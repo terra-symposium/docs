@@ -68,4 +68,4 @@ const sections: DocsSection[] = [
 </DocsSiteLayout>;
 ```
 
-`DocsSiteLayout` delegates to the canonical shared workspace and is intended for static React pages. Repository-backed hosts should use `DocsLocalWorkspace`, which loads each leaf and its adjacent attachments from the host-provided tree and remains read-only. Remote hosts should use `TerraDocsWorkspace` with a `DocsHostAdapter`; that adapter supplies the original tree controls and performs create, rename, duplicate, reorder, attachment, export, and delete operations after applying the host's own permission checks.
+Repository-backed hosts omit `capabilities`, so the browser shows View and Attachments. Remote hosts pass a `DocsRemoteProvider`, grant `capabilities={{ edit: true, save: true, history: true, publish: true }}`, and wire save, history, and publish callbacks after their own permission checks. These callbacks do not bypass host authorization. Astro hosts can use `@terra-symposium/docs/site-layout.astro` for read-only pages.

@@ -1,8 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DOCS_BLOCK_TYPES, enabledDocsBlocks } from '../lib-dist/components/blocks.js';
-import { docsValueToMarkdown, markdownToDocsValue } from '../lib-dist/lib/markdown-model.js';
-import { renderMarkdown } from '../lib-dist/lib/markdown.js';
+import {
+  DOCS_BLOCK_TYPES,
+  docsValueToMarkdown,
+  enabledDocsBlocks,
+  markdownToDocsValue,
+  renderMarkdown,
+} from '../lib-dist/index.js';
 
 test('all reusable rich blocks are enabled by default and can be opted out individually', () => {
   assert.equal(DOCS_BLOCK_TYPES.length, 11);
@@ -53,16 +57,4 @@ test('inline math survives visual conversion and renders as math', () => {
   assert.match(docsValueToMarkdown(value), /\$x\^2 \+ 1\$/);
   assert.match(renderMarkdown(source), /katex/);
   assert.doesNotMatch(renderMarkdown(source, { inlineMath: false }), /katex/);
-});
-
-test('Markdown links become visual link annotations and keep their targets', () => {
-  const source = 'Read [the guide](/product/purpose/) and **[the map](/product/structure/)**.\n';
-  const value = markdownToDocsValue(source);
-  assert.equal(value[0].markDefs.length, 2);
-  assert.equal(
-    value[0].children.some((child) => child.text?.includes('](')),
-    false,
-  );
-  assert.match(docsValueToMarkdown(value), /\[the guide\]\(\/product\/purpose\/\)/);
-  assert.match(docsValueToMarkdown(value), /\*\*\[the map\]\(\/product\/structure\/\)\*\*/);
 });

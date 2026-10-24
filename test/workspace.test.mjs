@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { DocsSiteLayout } from '../lib-dist/components/SiteLayout.js';
+import { DocsSiteLayout } from '../lib-dist/SiteLayout.js';
 
 const sections = [
   {
@@ -18,28 +18,42 @@ const sections = [
   },
 ];
 
-test('static layout delegates to the shared workspace and keeps its document order', () => {
+test('document header precedes the shared mode toolbar and body', () => {
   const html = renderToStaticMarkup(
     React.createElement(DocsSiteLayout, {
       title: 'Docs',
       pageTitle: 'Intro',
-      description: 'Site tagline stays in the sidebar.',
       nodes: [],
       sections,
       currentPath: '/intro',
       children: React.createElement('p', null, 'Body text'),
     }),
   );
-  assert.ok(html.indexOf('terra-docs-document-header') < html.indexOf('data-docs-toolbar-frame'));
-  assert.ok(html.indexOf('data-docs-toolbar-frame') < html.indexOf('Body text'));
-  assert.doesNotMatch(html, /Search pages/);
-  assert.match(html, /data-can-edit="false"/);
-  const header = html.match(
-    /<header class="terra-docs-document-header[^>]*>[\s\S]*?<\/header>/,
-  )?.[0];
-  assert.ok(header, 'the canonical document header renders');
-  assert.match(header, /Intro/);
-  assert.doesNotMatch(header, /Site tagline stays in the sidebar/);
-  assert.match(html, /Site tagline stays in the sidebar/);
-  assert.doesNotMatch(html, />Edit</);
+  assert.ok(html.indexOf('terra-docs-document-header') < html.indexOf('terra-docs-toolbar-shell'));
+  assert.ok(html.indexOf('terra-docs-toolbar-shell') < html.indexOf('Body text'));
+  assert.doesNotMatch(html, /Search pages|Search this section/);
+  assert.match(html, /Actions for Intro/);
+  assert.match(html, /Open in new tab/);
+  assert.doesNotMatch(html, /<option value="edit"/);
+});
+
+test('remote edit appears only when provider and capability are both supplied', () => {
+  const provider = {
+    loadDraft: async () => ({ markdown: '', revision: 0 }),
+    saveDraft: async () => 1,
+    publish: async () => 1,
+    history: async () => [],
+  };
+  const html = renderToStaticMarkup(
+    React.createElement(DocsSiteLayout, {
+      title: 'Docs',
+      nodes: [],
+      sections,
+      currentPath: '/intro',
+      capabilities: { edit: true },
+      remoteProvider: provider,
+      children: React.createElement('p', null, 'Body'),
+    }),
+  );
+  assert.match(html, /<button[^>]*>Edit<\/button>/);
 });

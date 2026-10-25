@@ -9,7 +9,7 @@ export type DocsNavNode = {
   href?: string;
   description?: string;
   updatedAt?: string;
-  attachments?: DocsAttachment[];
+  attachments?: import('./workspace.js').DocsAttachment[];
   children?: DocsNavNode[];
 };
 

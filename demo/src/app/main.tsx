@@ -38,8 +38,12 @@ function Playground(): React.JSX.Element {
       <header className="demo-header">
         <span>Terra Docs</span>
         <div role="group" aria-label="Preview mode">
-          <button onClick={() => setValue([])}>New document</button>
-          <button onClick={() => setValue(structuredClone(sample))}>Reset document</button>
+          <button  onClick={() => setValue([])}>
+            New document
+          </button>
+          <button  onClick={() => setValue(structuredClone(sample))}>
+            Reset document
+          </button>
           {(['edit', 'view'] as const).map((value) => (
             <button
               key={value}

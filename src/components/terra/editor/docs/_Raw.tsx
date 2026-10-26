@@ -9,7 +9,7 @@ IMPORTS
 
 // COMPONENTS
 import { CodeBlock } from './_CodeBlock.js';
-import { ErrorBoundary } from '../../ui.js';
+import { ErrorBoundary } from '../../runtime/ui.js';
 
 // TYPES
 import type { DocsBlock } from '../types.js';
@@ -25,15 +25,11 @@ HELPERS
  *
  * @return Rendered raw documentation content.
  */
-export function Raw({
-  block,
-}: {
-  block: /** Sanity Portable Text raw markup block fields. */ DocsBlock<'raw'>;
-}): JSX.Element {
-  return (
-    <ErrorBoundary name="Raw">
-      <CodeBlock docsSource code={block.markdown ?? ''} language="mdx" tone="view" />
-    </ErrorBoundary>
-  );
+export function Raw({ block }: { block: /** Sanity Portable Text raw markup block fields. */ DocsBlock<'raw'> }): JSX.Element {
+	return (
+		<ErrorBoundary name='Raw'>
+			<CodeBlock docsSource code={block.markdown ?? ''} language='mdx' tone='view' />
+		</ErrorBoundary>
+	);
 }
 Object.assign(Raw, { displayName: 'DocsRawMarkup' });

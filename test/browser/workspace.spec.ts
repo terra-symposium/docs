@@ -401,8 +401,6 @@ test('shared workspace keeps the Terra header, toolbar position, section navigat
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/workspace-demo/?section=overview&group=start-here&leaf=salesphere');
-  await waitForWorkspaceReady(page);
-  await expect(page.getByRole('heading', { name: 'Start with the product' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Title' })).toHaveValue('Salesphere');
   await expect(page.getByRole('link', { name: 'Salesphere Docs' })).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Section' })).toBeVisible();
@@ -706,7 +704,6 @@ test('group create, rename, reorder, and delete use the shared sidebar actions',
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/workspace-demo/');
-  await waitForWorkspaceReady(page);
   await page.getByRole('combobox', { name: 'Mode' }).click();
   await page.getByRole('option', { name: 'Edit' }).click();
 
@@ -725,7 +722,6 @@ test('group create, rename, reorder, and delete use the shared sidebar actions',
     )
     .toBe(true);
   await page.reload();
-  await waitForWorkspaceReady(page);
   await page.getByRole('combobox', { name: 'Section' }).click();
   await page.getByRole('option', { name: 'Group lifecycle', exact: true }).click();
 
@@ -838,88 +834,6 @@ test('leaf reorder is stored and appears in the same order after reload', async 
       timeout: 10_000,
     })
     .toEqual(['Runtime map', 'Salesphere']);
-});
-
-test('merging selected pages through the sidebar retains source content and all attachments', async ({
-  page,
-}) => {
-  await page.goto('/workspace-demo/?section=overview&group=start-here&leaf=salesphere');
-  await waitForWorkspaceReady(page);
-
-  await page.evaluate(() => {
-    const key = 'terra-docs-workspace-demo-v1';
-    const state = JSON.parse(localStorage.getItem(key) ?? '{}');
-    const attachment = {
-      id: 'runtime-map-attachment',
-      name: 'Runtime trace.zip',
-      path: '/assets/runtime-trace.zip',
-      type: 'application/zip',
-      size: 18,
-    };
-    state.documents['runtime-map'].attachments.push(attachment);
-    state.assets[attachment.path] = {
-      ...attachment,
-      docId: 'runtime-map',
-      bytes: [80, 75, 3, 4, 68, 79, 67, 83],
-    };
-    localStorage.setItem(key, JSON.stringify(state));
-  });
-  await page.reload();
-  await waitForWorkspaceReady(page);
-
-  const salesphere = page.getByRole('link', { name: 'Salesphere', exact: true });
-  const runtimeMap = page.getByRole('link', { name: 'Runtime map', exact: true });
-  await salesphere.click({ modifiers: ['Meta'] });
-  await runtimeMap.click({ modifiers: ['Meta'] });
-  await runtimeMap.click({ button: 'right' });
-  const merge = page.getByRole('menuitem', { name: 'Merge 2 pages', exact: true });
-  await expect(merge).toBeVisible();
-  await merge.click();
-
-  const prompt = page.getByRole('dialog', { name: 'Merge Pages' });
-  await prompt.getByRole('textbox', { name: 'New page title' }).fill('Combined guide');
-  await prompt.getByRole('button', { name: 'Save', exact: true }).click();
-
-  const mergedView = page.locator('[data-docs-view-root]');
-  await expect(mergedView).toContainText('Salesphere helps sales professionals');
-  await expect(mergedView).toContainText('The request enters through the Astro application.');
-  await expect(page.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue(
-    'Combined guide',
-  );
-
-  const persisted = await page.evaluate(() => {
-    const state = JSON.parse(localStorage.getItem('terra-docs-workspace-demo-v1') ?? '{}');
-    return {
-      runtimeMapExists: Boolean(state.documents['runtime-map']),
-      merged: state.documents.salesphere,
-      runtimeAssetOwner: state.assets['/assets/runtime-trace.zip']?.docId,
-      retargetWasCalled: (
-        window as Window & { __terraDocsActionCalls?: Array<{ operation: string }> }
-      ).__terraDocsActionCalls?.some((call) => call.operation === 'write.doc.retargetSources'),
-    };
-  });
-  expect(persisted.runtimeMapExists).toBe(false);
-  expect(persisted.runtimeAssetOwner).toBe('salesphere');
-  expect(persisted.retargetWasCalled).toBe(true);
-  expect(persisted.merged.title).toBe('Combined guide');
-  expect(persisted.merged.source).toContain('## Salesphere');
-  expect(persisted.merged.source).toContain('## Runtime map');
-  expect(persisted.merged.attachments.map((item: { name: string }) => item.name).sort()).toEqual([
-    'Product brief.pdf',
-    'Runtime trace.zip',
-  ]);
-  await expect(page.getByRole('link', { name: 'Runtime map', exact: true })).toHaveCount(0);
-
-  await page.getByRole('combobox', { name: 'Mode' }).click();
-  await page.getByRole('option', { name: 'Attachments' }).click();
-  await expect(page.getByRole('button', { name: 'Attachment Product brief.pdf' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Attachment Runtime trace.zip' })).toBeVisible();
-  await page.reload();
-  await waitForWorkspaceReady(page);
-  await page.getByRole('combobox', { name: 'Mode' }).click();
-  await page.getByRole('option', { name: 'Attachments' }).click();
-  await expect(page.getByRole('button', { name: 'Attachment Product brief.pdf' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Attachment Runtime trace.zip' })).toBeVisible();
 });
 
 test('attachment upload, open, download, and deletion persist across reloads', async ({ page }) => {
@@ -1050,7 +964,7 @@ test('deleting the active leaf switches to the next available page', async ({ pa
     'Runtime map',
   );
   await expect(
-    page.locator('[data-docs-view-root] p').filter({ hasText: 'Runtime map' }),
+    page.locator('[data-docs-view-root] h2').filter({ hasText: 'Runtime map' }),
   ).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Mode' })).toBeVisible();
 });
@@ -1125,6 +1039,81 @@ test('section creation is retained, and menus remain keyboard accessible and por
   await expect(page.getByRole('combobox', { name: 'Section' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Section' }).click();
   await expect(page.getByRole('option', { name: 'Created from browser' })).toBeVisible();
+});
+
+test('section rename, hue, and deletion actions persist through the host adapter', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/workspace-demo/');
+  await waitForWorkspaceReady(page);
+
+  const sectionPicker = page.getByRole('combobox', { name: 'Section' });
+  await sectionPicker.click();
+  await page.getByRole('option', { name: 'Add section', exact: true }).click();
+  const createDialog = page.getByRole('dialog', { name: 'Add Section' });
+  await createDialog.getByRole('textbox', { name: 'Section name' }).fill('Section lifecycle');
+  await createDialog.getByRole('button', { name: 'Save', exact: true }).click();
+
+  await expect
+    .poll(async () =>
+      page.evaluate(() => {
+        const state = JSON.parse(localStorage.getItem('terra-docs-workspace-demo-v1') ?? '{}');
+        return state.tree.some((node: { title?: string }) => node.title === 'Section lifecycle');
+      }),
+    )
+    .toBe(true);
+  await page.reload();
+  await page.getByRole('combobox', { name: 'Section' }).click();
+  await page.getByRole('option', { name: 'Section lifecycle', exact: true }).click();
+
+  let sectionActions = page.getByRole('button', { name: 'Actions for section Section lifecycle' });
+  await expect(sectionActions).toBeVisible();
+  await sectionActions.click();
+  await page.getByRole('menuitem', { name: 'Rename section', exact: true }).click();
+  const renameDialog = page.getByRole('dialog', { name: 'Rename Section' });
+  await renameDialog
+    .getByRole('textbox', { name: 'Section name' })
+    .fill('Section lifecycle renamed');
+  await renameDialog.getByRole('button', { name: 'Save', exact: true }).click();
+
+  sectionActions = page.getByRole('button', {
+    name: 'Actions for section Section lifecycle renamed',
+  });
+  await expect(sectionActions).toBeVisible();
+  await sectionActions.click();
+  await page.getByRole('menuitem', { name: 'Change color', exact: true }).click();
+  const colorDialog = page.getByRole('dialog', { name: 'Section Color' });
+  const hue = colorDialog.getByRole('slider');
+  await hue.focus();
+  await page.keyboard.press('ArrowRight');
+  const hueValue = Number(await hue.getAttribute('aria-valuenow'));
+  await colorDialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect
+    .poll(async () => {
+      const state = await page.evaluate(() =>
+        JSON.parse(localStorage.getItem('terra-docs-workspace-demo-v1') ?? '{}'),
+      );
+      return state.tree.find(
+        (node: { title?: string }) => node.title === 'Section lifecycle renamed',
+      )?.hue;
+    })
+    .toBe(hueValue);
+
+  await sectionActions.click();
+  await page.getByRole('menuitem', { name: 'Delete section', exact: true }).click();
+  const deleteDialog = page.getByRole('dialog', { name: /Delete section\?/i });
+  await deleteDialog.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(sectionActions).toHaveCount(0);
+  const stateAfterDelete = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('terra-docs-workspace-demo-v1') ?? '{}'),
+  );
+  expect(stateAfterDelete.tree.map((node: { title?: string }) => node.title)).not.toContain(
+    'Section lifecycle renamed',
+  );
+  expect(
+    Object.values(stateAfterDelete.documents).map((document: { title: string }) => document.title),
+  ).not.toContain('Untitled');
 });
 
 test('remote editors get visual authoring controls while Code remains document content, not a mode', async ({

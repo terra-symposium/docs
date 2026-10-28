@@ -124,15 +124,7 @@ HOOKS
  *
  * @return The read-only editor view for the supplied document body.
  */
-function View({
-  body,
-  blocks,
-  resetKey,
-}: {
-  body: DocBody;
-  blocks?: DocsBlockOptions;
-  resetKey?: string;
-}): JSX.Element {
+function View({ body, resetKey }: { body: DocBody; resetKey?: string }): JSX.Element {
   const transition = useTransitionState();
   useEffect(() => {
     return ((timer: number) => () => {
@@ -150,7 +142,6 @@ function View({
       <TerraContentEditor
         content={body as unknown as any[]}
         readOnly
-        {...(blocks ? { blocks } : {})}
         {...(resetKey !== undefined ? { resetKey } : {})}
       />
     </Suspense>
@@ -520,14 +511,12 @@ const EditorSurfaces = {
 							Description
 						</Label>
 						<Textarea
-							ref={descriptionRef}
 							id='docs-description'
-							rows={1}
 							value={draft.description}
 							onChange={e => edit?.update({ description: e.currentTarget.value })}
 							placeholder='Add a description...'
 							disabled={!editable}
-							className='min-h-0 resize-none overflow-hidden border-none bg-transparent p-0 text-base text-pretty text-primary-11 shadow-none focus-visible:ring-0 disabled:cursor-default disabled:opacity-100 dark:bg-transparent'
+							className='min-h-0 resize-none border-none bg-transparent p-0 text-base text-pretty text-primary-11 shadow-none focus-visible:ring-0 disabled:cursor-default disabled:opacity-100 dark:bg-transparent'
 							suppressHydrationWarning
 						/>
 					</div>
@@ -607,7 +596,7 @@ export default function Scaffold({
   blocks?: DocsBlockOptions;
 }): JSX.Element {
   // STATES
-  const navigationState = { open: useAtom($sidebar) };
+  const navigationState = { open: useAtom($sidebar), leafTitle: useAtom($leafTitle) };
   // Match the original Docs shell: only render the Portable Text editor after hydration.
   // Its external store is not SSR-safe, and rendering it in the initial HTML causes React #419.
   const [hydrated, setHydrated] = useState<boolean>(standalone);

@@ -28,16 +28,8 @@ import { renderSections } from './docs/_Tabs.js';
 import { TsDocs } from './docs/_TsDocs.js';
 import MathInline from './docs/_math_inline.js';
 import { DocsHeading } from './docs/heading.js';
-import { TerraToolbar } from './docs/TerraToolbar.js';
-import type { DocsHostAttachment } from '../../../lib/host.js';
-import { createDocsSchema, safeLink } from '../../../lib/schema.js';
-import { ErrorBoundary } from '../ui.js';
-
-type ContentMember = Record<string, any> & { _key?: string; _type: string };
-type EditorValue = PortableTextBlock[];
-
-const containerTypes = new Set(['accordion', 'callout', 'tabs']);
-const INLINE_CODE_MARK = 'terra-inline-code';
+import { createElement } from 'react';
+import type { JSX } from 'react';
 
 const rendererByType: Record<string, (props: any) => JSX.Element | null> = {
   accordion: renderSections,
@@ -475,72 +467,49 @@ export function TerraContentEditor({
           schemaDefinition: createDocsSchema(blocks),
         }}
       >
-        <NodePlugin nodes={nodes} />
-        {!readOnly && <ContentChangeListener onChange={updateContent} />}
-        {!readOnly && (
-          <div className="not-prose sticky top-3 z-20 mb-3">
-            <TerraToolbar
-              nested={nested}
-              actions={toolbarActions}
-              attachments={docsAttachments}
-              blocks={blocks}
-              onChange={(value) => updateContent(toTerraValue(value as EditorValue))}
-            />
-          </div>
-        )}
-        {nestingError && <p role="alert">{nestingError}</p>}
-        <BlockContext enabled={!readOnly}>
-          <section
-            aria-label={readOnly ? 'Terra content preview' : 'Terra content editor'}
-            className="bg-transparent"
-            data-terra-content-editor
-          >
-            <div className={nested ? (readOnly ? '' : 'my-4 min-h-24') : 'my-6 min-h-96'}>
-              <PortableTextEditable
-                aria-label={readOnly ? 'Document viewer' : 'Document editor'}
-                aria-readonly={readOnly || undefined}
-                className={`terra-docs-content ${TERRA_CONTENT_PROSE_CLASS} outline-none`}
-                contentEditable={!readOnly}
-                renderListItem={({ block, children, level, value }) => {
-                  const item = (
-                    <li data-level={level} data-list-item={value}>
-                      {children}
-                    </li>
-                  );
-                  return value === 'number' ? (
-                    <OrderedListItem block={block} level={level}>
-                      {children}
-                    </OrderedListItem>
-                  ) : (
-                    <ul
-                      className="list-outside list-disc pl-6 leading-6"
-                      data-docs-list-level={level}
-                      style={{ marginInlineStart: `${Math.max(0, level - 1) * 1.5}rem` }}
-                    >
-                      {item}
-                    </ul>
-                  );
-                }}
-                renderAnnotation={({ children, value }) => {
-                  const href = safeLink(value.href);
-                  return href ? <a href={href}>{children}</a> : <>{children}</>;
-                }}
-                renderBlock={({ children }) => <>{children}</>}
-                renderDecorator={({ children, value }) => {
-                  if (value === 'strong') return <strong>{children}</strong>;
-                  if (value === 'em') return <em>{children}</em>;
-                  if (value === 'underline') return <u>{children}</u>;
-                  if (value === 'strike-through') return <s>{children}</s>;
-                  if (value === INLINE_CODE_MARK) return <code>{children}</code>;
-                  return <>{children}</>;
-                }}
-                renderStyle={({ children, schemaType }) =>
-                  renderTextStyle(schemaType.value, children, readOnly)
-                }
-              />
-            </div>
-          </section>
-        </BlockContext>
+        <EventListenerPlugin
+          on={(event) => {
+            if (event.type === 'mutation' && !readOnly) onChange?.(event.value ?? []);
+          }}
+        />
+        <NodePlugin nodes={docsNodes()} />
+        <PortableTextEditable
+          aria-label={readOnly ? 'Document viewer' : 'Document editor'}
+          contentEditable={!readOnly}
+          className="terra-docs-content outline-none"
+          renderStyle={({ children, schemaType }) => {
+            const style = schemaType.value;
+            if (style === 'blockquote') return <blockquote>{children}</blockquote>;
+            if (readOnly && typeof style === 'string' && /^h[2-6]$/.test(style))
+              return (
+                <DocsHeading level={style as 'h2' | 'h3' | 'h4' | 'h5' | 'h6'}>
+                  {children}
+                </DocsHeading>
+              );
+            if (typeof style === 'string' && /^h[1-6]$/.test(style))
+              return createElement(style, {}, children);
+            return <p>{children}</p>;
+          }}
+          renderDecorator={({ children, value }) =>
+            value === 'strong' ? (
+              <strong>{children}</strong>
+            ) : value === 'em' ? (
+              <em>{children}</em>
+            ) : value === 'underline' ? (
+              <u>{children}</u>
+            ) : value === 'strike-through' ? (
+              <s>{children}</s>
+            ) : value === 'code' ? (
+              <code>{children}</code>
+            ) : (
+              <>{children}</>
+            )
+          }
+          renderAnnotation={({ children, value }) => {
+            const href = safeLink(value.href);
+            return href ? <a href={href}>{children}</a> : <>{children}</>;
+          }}
+        />
       </EditorProvider>
     </ErrorBoundary>
   );

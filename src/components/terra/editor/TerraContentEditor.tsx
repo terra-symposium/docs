@@ -7,15 +7,11 @@ import {
   useEditor,
   useEditorSelector,
 } from '@portabletext/editor';
-import * as selectors from '@portabletext/editor/selectors';
-import { createElement, useEffect, useRef, useState } from 'react';
-import type { JSX, ReactNode } from 'react';
-import type { PortableTextBlock } from '@portabletext/editor';
-import { NodePlugin } from '@portabletext/editor/plugins';
-import { DOCS_BLOCK_TYPES } from '../../blocks.js';
-import type { DocsBlockOptions, DocsBlockType } from '../../blocks.js';
-import { BlockContext } from './docs/BlockContext.js';
-import { TERRA_CONTENT_PROSE_CLASS } from './terra-content.styles.js';
+import { EventListenerPlugin, NodePlugin } from '@portabletext/editor/plugins';
+import { createDocsSchema, safeLink } from '../../../lib/schema.js';
+import type { DocsBlockOptions } from '../../blocks.js';
+import { Toolbar } from '../../_Toolbar.js';
+import { Embed } from './docs/_Embed.js';
 import { renderCallout } from './docs/_Callout.js';
 import { renderCode } from './docs/_DocsCode.js';
 import { renderImage } from './docs/_DocsImage.js';
@@ -416,55 +412,25 @@ export function TerraContentEditor({
   readOnly = false,
   resetKey,
   nested = false,
-  docsAttachments = [],
-  toolbarActions,
-  blocks = {},
+  toolbar = false,
 }: {
   content?: unknown[];
   onChange?: (content: unknown[]) => void;
   readOnly?: boolean;
   resetKey?: string;
   nested?: boolean;
-  docsAttachments?: DocsHostAttachment[];
-  toolbarActions?: ReactNode;
-  blocks?: DocsBlockOptions;
+  toolbar?: boolean;
+  [key: string]: any;
 }): JSX.Element {
-  const [nestingError, setNestingError] = useState<string | undefined>(undefined);
-  const [rejectedChanges, setRejectedChanges] = useState(0);
-  const updateContent = (value: unknown[]): void => {
-    const result = validateNesting(value, nested ? 1 : 0);
-    if (result !== true) {
-      setNestingError(result);
-      setRejectedChanges((count: number) => count + 1);
-      return;
-    }
-    setNestingError(undefined);
-    onChange?.(value);
-  };
-  const nodes = [
-    defineTextBlock({
-      type: 'block',
-      render: (props) => <TerraTextBlock {...props} />,
-    }),
-    ...Object.entries(rendererByType)
-      .filter(([type]) => blocks[type as DocsBlockType] !== false)
-      .map(([type, render]) =>
-        defineBlockObject({ type, render: (props) => render(props as any) ?? <></> }),
-      ),
-    ...(blocks.inlineMath === false
-      ? []
-      : [defineInlineObject({ type: 'math', render: (props) => <MathInline {...props} /> })]),
-    defineBlockObject({ type: 'todoBlock', render: (props) => <UnsupportedBlock {...props} /> }),
-    defineInlineObject({ type: 'todoInline', render: (props) => <UnsupportedInline {...props} /> }),
-  ];
+  const nestedBlocks: DocsBlockOptions = { accordion: false, callout: false, tabs: false };
   return (
     <ErrorBoundary name="TerraContent">
       <EditorProvider
-        key={`${resetKey ?? ''}:${rejectedChanges}`}
+        key={resetKey}
         initialConfig={{
-          initialValue: toEditorValue(content, blocks),
+          schemaDefinition: createDocsSchema(nested ? nestedBlocks : undefined),
+          initialValue: content,
           readOnly,
-          schemaDefinition: createDocsSchema(blocks),
         }}
       >
         <EventListenerPlugin
@@ -473,6 +439,7 @@ export function TerraContentEditor({
           }}
         />
         <NodePlugin nodes={docsNodes()} />
+        {toolbar && <Toolbar blocks={nested ? nestedBlocks : undefined} />}
         <PortableTextEditable
           aria-label={readOnly ? 'Document viewer' : 'Document editor'}
           contentEditable={!readOnly}

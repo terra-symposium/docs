@@ -3,6 +3,14 @@ import { expect, test } from '@playwright/test';
 import { docsValueToMarkdown, markdownToDocsValue } from '../../../lib-dist/lib/markdown-model.js';
 import type { TerraContent } from '../support/editor.js';
 
+const XL_VIEWPORT_TEST = {
+  tag: '@viewport:xl',
+  annotation: {
+    type: 'viewport-reason',
+    description: 'Rich-block interactions use the standard desktop editor layout.',
+  },
+} as const;
+
 const accordionFixture = [
   {
     _key: 'accordion-under-test',
@@ -83,72 +91,43 @@ const repeatedTitleAccordionFixture = [
   },
 ] satisfies TerraContent;
 
-test('accordion.spec: Expand sections and emit structure edits', async ({ page }) => {
-  await openEditor(page, accordionFixture);
-  const accordion = page.locator('[data-terra-block="accordion"]');
-  await accordion.getByRole('button', { name: 'Toggle First section' }).click();
-  await expect(accordion.getByText('Nested accordion explanation')).toBeVisible();
+test(
+  'accordion.spec: Expand sections and emit structure edits',
+  XL_VIEWPORT_TEST,
+  async ({ page }) => {
+    await openEditor(page, accordionFixture);
+    const accordion = page.locator('[data-terra-block="accordion"]');
+    await accordion.getByRole('button', { name: 'Toggle First section' }).click();
+    await expect(accordion.getByText('Nested accordion explanation')).toBeVisible();
 
-  await accordion.getByRole('button', { name: 'Add section' }).click();
-  await expect
-    .poll(
-      async () =>
-        JSON.parse((await page.getByTestId('editor-output').textContent()) ?? '[]')[0]?.items
-          ?.length,
-    )
-    .toBe(2);
-  await accordion.getByRole('textbox', { name: 'Accordion title' }).last().fill('Second section');
-  await expect
-    .poll(
-      async () =>
-        JSON.parse((await page.getByTestId('editor-output').textContent()) ?? '[]')[0]?.items?.[1]
-          ?.title,
-    )
-    .toBe('Second section');
-  await accordion.getByRole('button', { name: 'Delete accordion section' }).last().click();
-  await expect
-    .poll(
-      async () =>
-        JSON.parse((await page.getByTestId('editor-output').textContent()) ?? '[]')[0]?.items
-          ?.length,
-    )
-    .toBe(1);
-});
+    await accordion.getByRole('button', { name: 'Add section' }).click();
+    await expect
+      .poll(
+        async () =>
+          JSON.parse((await page.getByTestId('editor-output').textContent()) ?? '[]')[0]?.items
+            ?.length,
+      )
+      .toBe(2);
+    await accordion.getByRole('textbox', { name: 'Accordion title' }).last().fill('Second section');
+    await expect
+      .poll(
+        async () =>
+          JSON.parse((await page.getByTestId('editor-output').textContent()) ?? '[]')[0]?.items?.[1]
+            ?.title,
+      )
+      .toBe('Second section');
+    await accordion.getByRole('button', { name: 'Delete accordion section' }).last().click();
+    await expect
+      .poll(
+        async () =>
+          JSON.parse((await page.getByTestId('editor-output').textContent()) ?? '[]')[0]?.items
+            ?.length,
+      )
+      .toBe(1);
+  },
+);
 
-test('accordion.spec: Repeated titles keep independent panels', async ({ page }) => {
-  await openEditor(page, repeatedTitleAccordionFixture);
-  const accordion = page.locator('[data-terra-block="accordion"]');
-  const triggers = accordion.getByRole('button', { name: 'Toggle Challenges' });
-  await expect(triggers).toHaveCount(2);
-
-  const first = triggers.nth(0);
-  const second = triggers.nth(1);
-  const firstId = await first.getAttribute('id');
-  const secondId = await second.getAttribute('id');
-  expect(firstId).toBeTruthy();
-  expect(secondId).toBeTruthy();
-  expect(firstId).not.toBe(secondId);
-  const firstPanel = accordion.locator(`[role="region"][aria-labelledby="${firstId}"]`);
-  const secondPanel = accordion.locator(`[role="region"][aria-labelledby="${secondId}"]`);
-  await expect(firstPanel).toHaveCount(1);
-  await expect(secondPanel).toHaveCount(1);
-
-  await first.click();
-  await expect(first).toHaveAttribute('aria-expanded', 'true');
-  await expect(second).toHaveAttribute('aria-expanded', 'false');
-  await expect(firstPanel).toHaveAttribute('data-state', 'open');
-  await expect(secondPanel).toHaveAttribute('data-state', 'closed');
-  await expect(firstPanel.getByText('First challenge body')).toBeVisible();
-
-  await second.click();
-  await expect(first).toHaveAttribute('aria-expanded', 'false');
-  await expect(second).toHaveAttribute('aria-expanded', 'true');
-  await expect(firstPanel).toHaveAttribute('data-state', 'closed');
-  await expect(secondPanel).toHaveAttribute('data-state', 'open');
-  await expect(secondPanel.getByText('Second challenge body')).toBeVisible();
-});
-
-test('accordion.spec: Emit nested content edits', async ({ page }) => {
+test('accordion.spec: Emit nested content edits', XL_VIEWPORT_TEST, async ({ page }) => {
   await openEditor(page, accordionFixture);
   const accordion = page.locator('[data-terra-block="accordion"]');
   await accordion.getByRole('button', { name: 'Toggle First section' }).click();

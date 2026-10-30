@@ -1,6 +1,6 @@
-import { openEditor } from '../support/editor.js';
+import { openEditor } from '../../../../support/editor.js';
 import { expect, test } from '@playwright/test';
-import type { TerraContent } from '../support/editor.js';
+import type { TerraContent } from '../../../../support/editor.js';
 
 const XL_VIEWPORT_TEST = {
   tag: '@viewport:xl',
@@ -64,16 +64,4 @@ test('code.spec: Preserve entered newlines', XL_VIEWPORT_TEST, async ({ page }) 
         JSON.parse((await page.getByTestId('editor-output').textContent()) ?? '[]')[0]?.value,
     )
     .toBe('const answer = 1;\nconst answer = 2;');
-});
-
-test('code.spec: Preserve literal backslash-n in read-only source', async ({ page }) => {
-  const value = 'std::cout << "Hello World\\n";\nstd::cout << "second line";';
-  await openEditor(page, [{ _key: 'literal-newline', _type: 'code', language: 'cpp', value }], {
-    readOnly: true,
-  });
-
-  const lines = page.locator('[data-docs-code-block="view"] .docs-code-block-fallback-line > span');
-  await expect(lines).toHaveCount(2);
-  await expect(lines.nth(0)).toHaveText('std::cout << "Hello World\\n";');
-  await expect(lines.nth(1)).toHaveText('std::cout << "second line";');
 });

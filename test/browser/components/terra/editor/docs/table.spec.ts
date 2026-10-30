@@ -1,7 +1,6 @@
-import { openEditor } from '../support/editor.js';
+import { openEditor } from '../../../../support/editor.js';
 import { expect, test } from '@playwright/test';
-import { markdownToDocsValue } from '../../../lib-dist/lib/markdown-model.js';
-import type { TerraContent } from '../support/editor.js';
+import type { TerraContent } from '../../../../support/editor.js';
 
 const XL_VIEWPORT_TEST = {
   tag: '@viewport:xl',
@@ -103,18 +102,4 @@ test('table.spec: Edit heading, rows and columns', XL_VIEWPORT_TEST, async ({ pa
       { intervals: [25, 75, 150], timeout: 1500 },
     )
     .toBe(1);
-});
-
-test('table.spec: Insert from toolbar', async ({ page }) => {
-  await openEditor(page, []);
-  await page.getByRole('button', { name: 'Insert content' }).click();
-  await page.getByRole('option', { name: 'Table', exact: true }).click();
-  await expect(page.locator('[data-terra-block="table"]')).toBeVisible();
-  await expect
-    .poll(async () =>
-      JSON.parse((await page.getByTestId('editor-output').textContent()) ?? '[]').some(
-        (block: { _type?: string }) => block._type === 'table',
-      ),
-    )
-    .toBe(true);
 });

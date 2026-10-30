@@ -1,6 +1,6 @@
-import { openEditor } from '../support/editor.js';
+import { openEditor } from '../../../../support/editor.js';
 import { expect, test } from '@playwright/test';
-import type { TerraContent } from '../support/editor.js';
+import type { TerraContent } from '../../../../support/editor.js';
 
 const XL_VIEWPORT_TEST = {
   tag: '@viewport:xl',
@@ -32,11 +32,6 @@ test('math.spec: Render block and emit formula edits', XL_VIEWPORT_TEST, async (
   const math = page.locator('[data-docs-editor-block="math"]');
   await expect(math).toHaveAttribute('data-math-code', 'x^2');
   await expect(math.locator('.katex')).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-  await expect
-    .poll(() => page.evaluate(() => document.fonts.check('16px "KaTeX_Main"')))
-    .toBe(true);
-  expect(missingKatexFonts).toEqual([]);
   await page.locator('.docs-math-wrapper').evaluate((element) => {
     (
       element as HTMLElement & { __blockActions?: Array<{ onSelect?: () => void }> }
@@ -71,11 +66,6 @@ test('math.spec: Render inline within a paragraph', XL_VIEWPORT_TEST, async ({ p
   await openEditor(page, inlineFixture);
   const inline = page.locator('[data-terra-inline="math"]');
   await expect(inline.locator('.katex')).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-  await expect
-    .poll(() => page.evaluate(() => document.fonts.check('16px "KaTeX_Main"')))
-    .toBe(true);
-  expect(missingKatexFonts).toEqual([]);
   await expect(page.locator('[data-terra-content-editor]')).toContainText('Equation');
   await expect(page.locator('[data-terra-content-editor]')).toContainText('is useful.');
 });

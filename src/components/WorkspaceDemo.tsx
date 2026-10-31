@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { colors } from '@terra-symposium/styling';
+import { colors, flattenColors, invert } from '@terra-symposium/styling';
 import { DocsLocalWorkspace, TerraDocsWorkspace } from '@terra-symposium/docs';
 import {
   createWorkspaceDemoHost,

@@ -10,6 +10,8 @@ declare global {
   interface Window {
     __terraContentFixture?: unknown[];
     __terraContentOptions?: {
+      attachments?: DocsHostAttachment[];
+      blocks?: DocsBlockOptions;
       nested?: boolean;
       persistKey?: string;
       readOnly?: boolean;
@@ -76,20 +78,27 @@ export default function EditorHarness(): JSX.Element {
     );
   });
   return (
-    <main className="terra-docs-workspace mx-auto min-h-svh max-w-5xl p-6">
-      <TerraContentEditor
-        content={content}
-        nested={options.nested ?? false}
-        readOnly={readOnly}
-        toolbar={options.toolbar ?? false}
-        onChange={(value) => {
-          setContent(value);
-          if (options.persistKey) sessionStorage.setItem(options.persistKey, JSON.stringify(value));
-        }}
-      />
-      <pre data-testid="editor-output" className="sr-only">
-        {JSON.stringify(content)}
-      </pre>
-    </main>
+    <StrictMode>
+      <div className="docs-theme-scope">
+        <main className="terra-docs-workspace mx-auto min-h-svh max-w-5xl p-6">
+          <TerraContentEditor
+            content={content}
+            {...(options.attachments ? { docsAttachments: options.attachments } : {})}
+            {...(options.blocks ? { blocks: options.blocks } : {})}
+            nested={options.nested ?? false}
+            toolbar={options.toolbar ?? true}
+            readOnly={readOnly}
+            onChange={(value) => {
+              setContent(value);
+              if (options.persistKey)
+                sessionStorage.setItem(options.persistKey, JSON.stringify(value));
+            }}
+          />
+          <pre data-testid="editor-output" className="sr-only">
+            {JSON.stringify(content)}
+          </pre>
+        </main>
+      </div>
+    </StrictMode>
   );
 }

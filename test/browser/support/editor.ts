@@ -8,6 +8,8 @@ export async function openEditor(
   page: Page,
   content: TerraContent,
   options: {
+    attachments?: DocsHostAttachment[];
+    blocks?: DocsBlockOptions;
     nested?: boolean;
     persistKey?: string;
     readOnly?: boolean;
@@ -25,6 +27,6 @@ export async function openEditor(
     },
     { fixture: content, settings: options },
   );
-  await page.goto('/editor-harness/', { waitUntil: 'domcontentloaded' });
-  await page.locator('[data-terra-content-editor]').first().waitFor({ state: 'visible' });
+  await page.goto('/editor-harness/');
+  await page.locator('[data-terra-content-editor]').first().waitFor();
 }

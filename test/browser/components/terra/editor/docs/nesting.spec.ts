@@ -152,3 +152,36 @@ test(
     );
   },
 );
+
+test(
+  'nested container editors prevent inserting another recursive container',
+  XL_VIEWPORT_TEST,
+  async ({ page }) => {
+    const nestedContent = [
+      {
+        _key: 'nested-text',
+        _type: 'terraBlock',
+        style: 'normal',
+        markDefs: [],
+        children: [{ _key: 'nested-span', _type: 'span', text: 'Nested text', marks: [] }],
+      },
+    ] satisfies TerraContent;
+    const container = {
+      _key: 'accordion',
+      _type: 'accordion',
+      items: [{ _key: 'item', _type: 'item', title: 'Section', content: nestedContent }],
+    };
+
+    await openEditor(page, [container]);
+    await page.getByRole('button', { name: 'Toggle Section', exact: true }).click();
+    await page
+      .locator('[data-terra-block="accordion"]')
+      .getByRole('button', { name: 'Insert content', exact: true })
+      .click();
+    const menu = page.getByRole('listbox');
+    for (const label of ['Tabs', 'Accordion', 'Callout']) {
+      await expect(menu.getByRole('option', { name: label, exact: true })).toHaveCount(0);
+    }
+    await expect(menu.getByRole('option', { name: 'Code', exact: true })).toBeVisible();
+  },
+);

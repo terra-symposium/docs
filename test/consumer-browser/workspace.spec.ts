@@ -2,13 +2,108 @@ import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
-const CONSUMER_VIEWPORT_TEST = {
-  tag: '@viewport:consumer',
-  annotation: {
-    type: 'viewport-reason',
-    description: 'The installed consumer contract uses its declared 1987×1248 desktop viewport.',
-  },
-} as const;
+const CONSUMER_VIEWPORT_REASON = {
+  type: 'viewport-reason',
+  description: 'The installed consumer contract uses its declared 1987×1248 desktop viewport.',
+};
+
+const XL_VIEWPORT_REASON = {
+  type: 'viewport-reason',
+  description: 'The Docs consumer workspace uses the standard 1280×720 desktop viewport.',
+};
+
+const expectedDocsVersion = (
+  JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
+    version: string;
+  }
+).version;
+const expectedStylingVersion = (
+  JSON.parse(
+    readFileSync(
+      new URL('../../node_modules/@terra-symposium/styling/package.json', import.meta.url),
+      'utf8',
+    ),
+  ) as { version: string }
+).version;
+
+async function assertViteArtifactVersion(
+  page: import('@playwright/test').Page,
+  targetUrl: string,
+  artifact: 'docs' | 'styling',
+): Promise<void> {
+  const packageName = `@terra-symposium/${artifact}`;
+  // Vite can optimize an installed package, leave it as an @fs module, or serve
+  // its package.json directly. Read the package manifest from the running host;
+  // this checks the package that host resolves rather than guessing from the
+  // optimizer's implementation details.
+  const packageUrl = new URL(`/node_modules/${packageName}/package.json`, targetUrl);
+  const response = await page.request.get(packageUrl.toString());
+  const expectedVersion =
+    artifact === 'docs' ? expectedDocsVersion : expectedStylingVersionFor(targetUrl);
+  if (response.ok()) {
+    const manifest = (await response.json()) as { name?: string; version?: string };
+    expect(manifest.name).toBe(packageName);
+    expect(manifest.version, `Resolved ${packageName} version for ${targetUrl}`).toBe(
+      expectedVersion,
+    );
+    return;
+  }
+
+  // Styling's Astro docs host resolves Docs from a nested pnpm package, which
+  // Vite serves through its optimizer instead of exposing a top-level manifest.
+  const metadataUrl = new URL('/node_modules/.vite/deps/_metadata.json', targetUrl);
+  const metadataResponse = await page.request.get(metadataUrl.toString());
+  expect(metadataResponse.ok(), `Vite must expose dependency metadata for ${targetUrl}`).toBe(true);
+  const metadata = (await metadataResponse.json()) as {
+    optimized?: Record<string, { src?: string }>;
+  };
+  const source = metadata.optimized?.[packageName]?.src;
+  expect(source, `Vite must identify the resolved ${packageName} entry`).toBeTruthy();
+  const packageSlug = artifact === 'docs' ? 'terra-symposium-docs' : 'terra-symposium-styling';
+  const sourceVersion = source?.match(new RegExp(`${packageSlug}-(\\d+\\.\\d+\\.\\d+)\\.tgz`))?.[1];
+  if (source?.endsWith('/dist/lib/index.js') && !sourceVersion) {
+    const stylingRoot = process.env.DOCS_STYLING_SOURCE_ROOT;
+    expect(
+      stylingRoot,
+      'Set DOCS_STYLING_SOURCE_ROOT for the local Styling workspace',
+    ).toBeTruthy();
+    const stylingManifest = JSON.parse(
+      readFileSync(resolve(stylingRoot!, '../../package.json'), 'utf8'),
+    ) as { name?: string; version?: string };
+    expect(stylingManifest.name).toBe('@terra-symposium/styling');
+    expect(stylingManifest.version).toBe(expectedVersion);
+    return;
+  }
+  // The Docs package's own Astro demo resolves the in-repository library
+  // build directly, while external consumers resolve a vendored tarball.
+  // Port acquisition may move the demo, so identify the artifact by its source
+  // and package version instead of assuming a fixed port.
+  if (source?.endsWith('/lib-dist/lib/index.js') && !sourceVersion) {
+    const docsSourceRoot = process.env.DOCS_PACKAGE_SOURCE_ROOT;
+    expect(
+      docsSourceRoot,
+      'Set DOCS_PACKAGE_SOURCE_ROOT for the local Docs workspace',
+    ).toBeTruthy();
+    const docsManifest = JSON.parse(
+      readFileSync(resolve(docsSourceRoot!, '../../../package.json'), 'utf8'),
+    ) as { name?: string; version?: string };
+    expect(docsManifest.name).toBe('@terra-symposium/docs');
+    expect(docsManifest.version).toBe(expectedDocsVersion);
+    return;
+  }
+  expect(sourceVersion, `Resolved package entry should identify its version: ${source}`).toBe(
+    expectedVersion,
+  );
+}
+
+function expectedStylingVersionFor(targetUrl: string): string {
+  const origin = new URL(targetUrl).origin;
+  const configured = (process.env.DOCS_CONSUMER_STYLING_VERSIONS ?? '')
+    .split(',')
+    .map((entry) => entry.trim().split('='))
+    .find(([host]) => host === origin)?.[1];
+  return configured || expectedStylingVersion;
+}
 
 const consumerUrls = (process.env.DOCS_CONSUMER_URLS ?? '')
   .split(',')
@@ -164,24 +259,15 @@ async function assertAttachmentToolbarFits(page: import('@playwright/test').Page
 const targetUrls = consumerUrls.length ? consumerUrls : [''];
 
 for (const targetUrl of targetUrls) {
-  const label =
-    targetUrl === 'http://127.0.0.1:4336/workspace-demo/'
-      ? 'local packaged workspace'
-      : new URL(targetUrl).host + new URL(targetUrl).pathname;
-  test(
-    `packaged Docs consumer mounts the public workspace with host-provided document data: ${label}`,
-    CONSUMER_VIEWPORT_TEST,
-    async ({ page }) => {
-      expect(page.viewportSize()).toEqual({ width: 1987, height: 1248 });
-      const browserErrors: string[] = [];
-      page.on('pageerror', (error) => browserErrors.push(`pageerror: ${error.message}`));
-      page.on('console', (message) => {
-        if (message.type() === 'error') browserErrors.push(`console: ${message.text()}`);
-      });
-      page.on('response', (response) => {
-        if (response.status() >= 400)
-          browserErrors.push(`HTTP ${response.status()}: ${response.url()}`);
-      });
+  const label = targetUrl
+    ? new URL(targetUrl).host + new URL(targetUrl).pathname
+    : 'no URL supplied';
+  test(`installed Docs consumer preserves the shared workspace contract: ${label} @viewport:consumer`, async ({
+    page,
+  }) => {
+    test.skip(!targetUrl, 'Set DOCS_CONSUMER_URLS to one or more installed Docs host URLs.');
+    test.info().annotations.push(CONSUMER_VIEWPORT_REASON);
+    expect(page.viewportSize()).toEqual({ width: 1987, height: 1248 });
 
     const browserErrors: string[] = [];
     const astroDevToolbarOptimizerErrors: string[] = [];
@@ -575,9 +661,10 @@ for (const targetUrl of targetUrls) {
 
 const uniUrl = process.env.DOCS_UNI_URL?.trim() ?? '';
 const uniTocPath = process.env.DOCS_UNI_TOC_PATH?.trim() ?? '';
-test('Uni hash routes preserve each leaf title and do not rename other index pages', async ({
+test('Uni hash routes preserve each leaf title and do not rename other index pages @viewport:xl', async ({
   page,
 }) => {
+  test.info().annotations.push(XL_VIEWPORT_REASON);
   test.skip(!uniUrl, 'Set DOCS_UNI_URL to the running Uni Docs app.');
   await page.emulateMedia({ colorScheme: 'light' });
   const javaId = 'BsQUwF6kisLoqnrcb5aIUF';
@@ -668,7 +755,10 @@ test('Uni hash routes preserve each leaf title and do not rename other index pag
   await expect(page.getByRole('link', { name: 'Languages', exact: true })).toBeVisible();
 });
 
-test('Uni local text attachments open with the adjacent file content', async ({ page }) => {
+test('Uni local text attachments open with the adjacent file content @viewport:xl', async ({
+  page,
+}) => {
+  test.info().annotations.push(XL_VIEWPORT_REASON);
   test.skip(!uniUrl || !uniTocPath, 'Set the Uni consumer URL and TOC path.');
   const sections = JSON.parse(readFileSync(uniTocPath, 'utf8')) as Array<{
     groups?: Array<{
@@ -707,9 +797,10 @@ test('Uni local text attachments open with the adjacent file content', async ({ 
 });
 
 for (const targetUrl of protectedUrls) {
-  test(`protected Docs host denies a signed-out browser: ${new URL(targetUrl).host}${new URL(targetUrl).pathname}`, async ({
+  test(`protected Docs host denies a signed-out browser: ${new URL(targetUrl).host}${new URL(targetUrl).pathname} @viewport:xl`, async ({
     page,
   }) => {
+    test.info().annotations.push(XL_VIEWPORT_REASON);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     const response = await page.goto(targetUrl, { waitUntil: 'networkidle' });

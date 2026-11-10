@@ -25,6 +25,8 @@ CONFIG
  * @return A global regular expression for replacing route word separators.
  */
 const G_REGEX = () => TerraQualityRegex.REGEX_G_REGEX_8();
+/** Matches a numeric ordering prefix at the start of a route segment. */
+const ORDER_PREFIX_REGEX = () => /^(\d+)[-_]+/;
 /**
  * Matches the first Unicode letter after a word boundary for title capitalization.
  *
@@ -142,7 +144,24 @@ HELPERS
  * @return Human-readable navigation text.
  */
 function label(value: string): string {
-  return value.replace(G_REGEX(), ' ').replace(B_P_L_GU_REGEX(), (letter) => letter.toUpperCase());
+  return value
+    .replace(ORDER_PREFIX_REGEX(), '')
+    .replace(G_REGEX(), ' ')
+    .replace(B_P_L_GU_REGEX(), (letter) => letter.toUpperCase());
+}
+
+/**
+ * Removes a route's numeric ordering prefix from its displayed page title.
+ *
+ * @param title Authored or generated page title.
+ * @param routeSegment Final route segment associated with the page.
+ *
+ * @return The title without the route's ordering prefix when present.
+ */
+function pageNavigationTitle(title: string, routeSegment: string): string {
+  const prefix = ORDER_PREFIX_REGEX().exec(routeSegment)?.[1];
+  if (!prefix) return title;
+  return title.replace(new RegExp(`^\\s*${prefix}[-_\\s]+`), '').trim();
 }
 
 /**
@@ -212,7 +231,10 @@ for (const page of sitePages.filter((i) => !i.hidden && i.slug !== '' && i.slug 
   if (current)
     Object.assign(current, {
       id: page.slug || 'index',
-      title: page.sidebarLabel ?? page.title,
+      title: pageNavigationTitle(
+        page.sidebarLabel ?? page.title,
+        page.slug.split('/').at(-1) ?? '',
+      ),
       href: pageHref(page.slug, base),
       ...(page.description ? { description: page.description } : {}),
       ...(page.hue !== undefined ? { hue: page.hue } : {}),

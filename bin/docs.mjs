@@ -161,6 +161,7 @@ async function buildSearchIndex() {
           frontmatter.title ??
           TerraQualityRegex.REGEX_S_S_S_M_REGEX().exec(body)?.[1]?.trim() ??
           (file.relativePath.replace(MD_MDX_I_REGEX, '').split('/').at(-1) ?? '')
+            .replace(/^\d+[-_]+/, '')
             .replace(TerraQualityRegex.REGEX_G_REGEX_8(), ' ')
             .replace(TerraQualityRegex.REGEX_B_P_L_GU_REGEX(), (letter) => letter.toUpperCase()),
         description: frontmatter.description ?? '',

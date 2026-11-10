@@ -9,21 +9,22 @@ IMPORTS
 // API
 import { $surfaceReady, useTransitionState } from '../lib/terra/docs/state.js';
 import { docsHueTheme } from '../lib/docs-theme.js';
-import { markdownToDocsValue } from '../lib/markdown-model.js';
+import { docsValueToMarkdown, markdownToDocsValue } from '../lib/markdown-model.js';
 import { useEffect } from 'react';
 
 // COMPONENTS
+import * as TerraQualityRegex from '../lib/terra/regex.mjs';
 import { Button } from '@terra-symposium/styling/ui';
-import { ErrorBoundary } from '@terra-symposium/standards-error-boundaries/react';
 import { DocsWorkspace } from './terra/Workspace.js';
-import type { DocsQuizConfig } from './quiz.js';
+import { ErrorBoundary } from '@terra-symposium/standards-error-boundaries/react';
+import { DocsMarkdown } from './MarkdownContent.js';
 
 // TYPES
 import type { DocsAttachment, DocsLeaf, DocsSection } from '../lib/workspace-types.js';
 import type { DocsHostAdapter, DocsHostAttachment, DocsHostTreeNode } from '../lib/host.js';
 import type { DocsNavNode } from './navigation.js';
+import type { DocsQuizConfig } from './quiz.js';
 import type { JSX, ReactNode } from 'react';
-import * as TerraQualityRegex from '../lib/terra/regex.mjs';
 
 /*//////////////////////////////////////////////////
 CONFIG
@@ -76,7 +77,7 @@ const slug = (value: string): string =>
     .trim()
     .toLowerCase()
     .replace(TerraQualityRegex.REGEX_A_Z0_9_G_REGEX(), '-')
-    .replace(/^-|-$/g, '') || 'index';
+    .replace(TerraQualityRegex.REGEX_G_REGEX_20(), '') || 'index';
 /**
  * Normalizes a route for comparison while preserving its fragment identifier.
  *
@@ -114,62 +115,6 @@ const storageKey = (value: string): string => {
     return value.replace(G_REGEX(), '') || 'index.mdx';
   }
 };
-/**
- * Converts the host's nested navigation nodes into Docs sections and leaf records.
- *
- * @param nodes Navigation roots supplied by the host site.
- *
- * @return Sections that preserve the source grouping and include only linked pages as leaves.
- */
-function sectionsFromNavigation(nodes: DocsNavNode[]): DocsSection[] {
-  /**
-   * Converts a linked navigation node to a Docs leaf while ignoring non-link groups.
-   *
-   * @param node Navigation node to map.
-   *
-   * @return Leaf metadata when the node has an `href`, otherwise `null`.
-   */
-  const toLeaf = (node: DocsNavNode): DocsLeaf | null =>
-    node.href
-      ? {
-          ...(node.id ? { id: node.id } : {}),
-          ...(node.path ? { path: node.path } : {}),
-          title: node.title,
-          href: node.href,
-          ...(node.description ? { description: node.description } : {}),
-          ...(node.hue !== undefined ? { hue: node.hue } : {}),
-          ...(node.updatedAt ? { updatedAt: node.updatedAt } : {}),
-          ...(node.attachments ? { attachments: node.attachments } : {}),
-        }
-      : null;
-  return nodes.map((section) => {
-    const children = section.children ?? [];
-    const groups = children.length
-      ? children.map((group) => ({
-          ...(group.id ? { id: group.id } : {}),
-          ...(group.path ? { path: group.path } : {}),
-          ...(group.hue !== undefined ? { hue: group.hue } : {}),
-          title: group.title,
-          leaves: (group.children?.length ? group.children : [group])
-            .map(toLeaf)
-            .filter((leaf): leaf is DocsLeaf => leaf !== null),
-        }))
-      : [
-          {
-            title: section.title,
-            leaves: [section].map(toLeaf).filter((leaf): leaf is DocsLeaf => leaf !== null),
-          },
-        ];
-    return {
-      ...(section.id ? { id: section.id } : {}),
-      ...(section.path ? { path: section.path } : {}),
-      ...(section.hue !== undefined ? { hue: section.hue } : {}),
-      title: section.title,
-      groups,
-    };
-  });
-}
-
 /*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/
@@ -177,8 +122,7 @@ COMPONENTS
 /**
  * Signals that static content is visible after the workspace transition completes.
  *
- * @param props Component props containing the host-rendered content.
- * @param props.children Markdown or MDX content to reveal when the workspace is ready.
+ * @param children Markdown or MDX content to reveal when the workspace is ready.
  *
  * @return The content fragment after marking the view surface as ready.
  */
@@ -194,7 +138,23 @@ function StaticContentSlot({ children }: { children: ReactNode }): JSX.Element {
 /**
  * Adapts a host's local Markdown pages to the original, read-only Docs workspace.
  *
- * @param props Page content, navigation, attachment metadata, and optional host render slots.
+ * @param title Site title shown by the host's shared Docs chrome.
+ * @param homeHref Destination for the site brand link.
+ * @param description Supporting site description shown in the sidebar.
+ * @param pageTitle Current page title used by navigation and document metadata.
+ * @param hue Optional Styling hue applied to the workspace palette.
+ * @param nodes Navigation tree used when explicit sections are not provided.
+ * @param sections Resolved section and leaf data for the current Docs tree.
+ * @param currentPath Browser path used to select and identify the current page.
+ * @param rootPath Host Docs root used when building fallback routes.
+ * @param markdown Markdown source converted when no structured content is supplied.
+ * @param content Pre-parsed content value used by the shared workspace.
+ * @param attachments Attachments available to the current page.
+ * @param updatedAt Optional document update timestamp.
+ * @param renderContent Optional static React body supplied by the host.
+ * @param children Fallback body content when `renderContent` is absent.
+ * @param staticContent Whether page content is already static and can skip editor transition work.
+ * @param quiz Optional host-owned quiz toolbar and generation callback.
  *
  * @return The Docs workspace configured for read-only navigation and page viewing.
  */
@@ -217,17 +177,87 @@ export function DocsStaticWorkspace({
   children,
   staticContent = false,
   quiz,
-}: Props): JSX.Element {
+}: {
+  title: string;
+  homeHref?: string;
+  description?: string;
+  pageTitle?: string;
+  hue?: number | null;
+  nodes?: DocsNavNode[];
+  sections?: DocsSection[];
+  currentPath: string;
+  rootPath?: string;
+  markdown?: string;
+  content?: unknown;
+  attachments?: DocsAttachment[];
+  updatedAt?: string;
+  renderContent?: ReactNode;
+  children?: ReactNode;
+  staticContent?: boolean;
+  /** Optional ephemeral quiz flow backed by the static host's server endpoint. */
+  quiz?: DocsQuizConfig;
+}): JSX.Element {
+  /**
+   * Adapts the host's nested navigation model to the shared Docs section/group shape.
+   * @param navigation Ordered navigation sections with optional linked children.
+   * @returns Docs sections preserving grouping, link metadata, and display order.
+   */
+  const sectionsFromNavigation = (navigation: DocsNavNode[]): DocsSection[] => {
+    /**
+     * Converts a linked navigation node to its page metadata and skips branch-only entries.
+     * @param node Navigation item whose `href` determines whether it represents a page.
+     * @returns Docs leaf metadata for linked items, or `null` for items without a URL.
+     */
+    const toLeaf = (node: DocsNavNode): DocsLeaf | null =>
+      node.href
+        ? {
+            ...(node.id ? { id: node.id } : {}),
+            ...(node.path ? { path: node.path } : {}),
+            title: node.title,
+            href: node.href,
+            ...(node.description ? { description: node.description } : {}),
+            ...(node.hue !== undefined ? { hue: node.hue } : {}),
+            ...(node.updatedAt ? { updatedAt: node.updatedAt } : {}),
+            ...(node.attachments ? { attachments: node.attachments } : {}),
+          }
+        : null;
+    return navigation.map((s) => {
+      const children = s.children ?? [];
+      return {
+        ...(s.id ? { id: s.id } : {}),
+        ...(s.path ? { path: s.path } : {}),
+        ...(s.hue !== undefined ? { hue: s.hue } : {}),
+        title: s.title,
+        groups: children.some((node) => Boolean(node.children?.length))
+          ? children.map((group) => ({
+              ...(group.id ? { id: group.id } : {}),
+              ...(group.path ? { path: group.path } : {}),
+              ...(group.hue !== undefined ? { hue: group.hue } : {}),
+              title: group.title,
+              leaves: (group.children ?? [])
+                .map(toLeaf)
+                .filter((leaf): leaf is DocsLeaf => leaf !== null),
+            }))
+          : [
+              {
+                title: s.title,
+                leaves: (children.length ? children : [s])
+                  .map(toLeaf)
+                  .filter((leaf): leaf is DocsLeaf => leaf !== null),
+              },
+            ],
+      };
+    });
+  };
   const workspaceSections: DocsSection[] = sections ?? sectionsFromNavigation(nodes);
   const theme = hue === undefined ? undefined : docsHueTheme(hue);
-  const currentKey = routeKey(currentPath);
-  const allLeaves = workspaceSections.flatMap((section, sectionIndex) =>
-    section.groups.flatMap((group, groupIndex) =>
+  const allLeaves = workspaceSections.flatMap((s, v) =>
+    s.groups.flatMap((group, groupIndex) =>
       group.leaves.map((leaf, leafIndex) => ({
-        section,
+        section: s,
         group,
         leaf,
-        sectionIndex,
+        sectionIndex: v,
         groupIndex,
         leafIndex,
       })),
@@ -246,24 +276,31 @@ export function DocsStaticWorkspace({
   const docPath = a?.leaf.href ?? currentPath;
   const effectivePageDescription = pageDescription ?? a?.leaf.description;
   const docContent = Array.isArray(content) ? content : markdownToDocsValue(markdown);
-  const contentSlot = renderContent ?? children;
+  const markdownSource = markdown.trim()
+    ? markdown
+    : Array.isArray(content)
+      ? docsValueToMarkdown(content as Parameters<typeof docsValueToMarkdown>[0])
+      : '';
+  const contentSlot =
+    renderContent ??
+    children ??
+    (markdownSource ? <DocsMarkdown markdown={markdownSource} /> : undefined);
   const readyContent =
     contentSlot !== undefined || staticContent ? (
       <StaticContentSlot key={currentPath}>{contentSlot ?? null}</StaticContentSlot>
     ) : undefined;
-  const tree: DocsHostTreeNode[] = workspaceSections.map((section) => {
-    const sectionId = section.id ?? slug(section.title);
+  const tree: DocsHostTreeNode[] = workspaceSections.map((s) => {
+    const sectionId = s.id ?? slug(s.title);
     return {
       type: 'branch',
       origName: sectionId,
-      title: section.title,
-      path: section.path ?? sectionId,
-      ...(section.hue !== undefined ? { hue: section.hue } : {}),
-      url: section.groups[0]?.leaves[0]?.href ?? rootPath,
+      title: s.title,
+      path: s.path ?? sectionId,
+      ...(s.hue !== undefined ? { hue: s.hue } : {}),
+      url: s.groups[0]?.leaves[0]?.href ?? rootPath,
       permission: 'read',
-      children: section.groups.map((group) => {
-        const groupId = group.id ?? slug(group.title);
-        const groupKey = `${sectionId}/${groupId}`;
+      children: s.groups.map((group) => {
+        const groupKey = `${sectionId}/${group.id ?? slug(group.title)}`;
         return {
           type: 'branch',
           origName: group.id ?? groupKey,
@@ -286,180 +323,13 @@ export function DocsStaticWorkspace({
       }),
     };
   });
-  /**
-   * Resolves a host route or storage path to the matching leaf, falling back to the current page.
-   *
-   * @param path Route or content-store path requested by the host.
-   *
-   * @return Matching leaf metadata, the current page for an empty path, or `undefined`.
-   */
-  const leafForPath = (path?: string): DocsLeaf | undefined => {
-    if (!path) return a?.leaf;
-    const requestedRoute = routeKey(path);
-    const requestedStoragePath = storageKey(path);
-    return (
-      allLeaves.find(
-        (i) =>
-          routeKey(i.leaf.href) === requestedRoute ||
-          storageKey(i.leaf.path ?? i.leaf.href) === requestedStoragePath,
-      )?.leaf ??
-      allLeaves
-        .filter((i) => routeOwnsPath(i.leaf.href, path))
-        .sort(
-          (left, right) => routeKey(right.leaf.href).length - routeKey(left.leaf.href).length,
-        )[0]?.leaf
-    );
-  };
-  const hostAttachments: DocsHostAttachment[] = currentAttachments.map((i, v) => ({
-    id: String(v),
-    name: i.title,
-    path: i.href,
-    ...(i.type ? { type: i.type } : {}),
-    ...(i.size !== undefined ? { size: i.size } : {}),
-  }));
-  const host: DocsHostAdapter = {
-    navigationMode: 'document',
-    capabilities: {
-      read: true,
-      write: false,
-      reorder: false,
-      attachments: false,
-      export: false,
-      history: false,
-      publish: false,
-    },
-    rootPath,
-    homePath: homeHref,
-    siteTitle: title,
-    ...(description ? { siteDescription: description } : {}),
-    /**
-     * Builds a page URL from the section, group, and leaf identifiers supplied by the workspace.
-     *
-     * @param sectionId Section identifier from the route state.
-     * @param groupId Optional group identifier within the section.
-     * @param leafId Optional leaf identifier within the group.
-     *
-     * @return The matching page URL, or `rootPath` when no page matches.
-     */
-    buildRoute(sectionId, groupId, leafId) {
-      const found = allLeaves.find(
-        (i) =>
-          (i.section.id ?? slug(i.section.title)) === sectionId &&
-          (groupId === undefined || (i.group.id ?? slug(i.group.title)) === groupId) &&
-          (leafId === undefined || (i.leaf.id ?? slug(i.leaf.title)) === leafId),
-      );
-      return found?.leaf.href ?? rootPath;
-    },
-    /**
-     * Resolves a page URL into the route identifiers used by the workspace.
-     *
-     * @param value Page URL selected by the host or Docs navigation.
-     *
-     * @return Matching section, group, and leaf identifiers with the canonical pathname.
-     */
-    resolveRoute(value) {
-      const match =
-        allLeaves.find((i) => routeKey(i.leaf.href) === routeKey(value)) ??
-        allLeaves
-          .filter((i) => routeOwnsPath(i.leaf.href, value))
-          .sort(
-            (left, right) => routeKey(right.leaf.href).length - routeKey(left.leaf.href).length,
-          )[0] ??
-        a;
-      return {
-        sectionId: match?.section.id ?? slug(match?.section.title ?? 'index'),
-        groupId: match?.group.id ?? slug(match?.group.title ?? 'index'),
-        leafId: match?.leaf.id ?? slug(match?.leaf.title ?? 'index'),
-        targetId: match?.leaf.id ?? slug(match?.leaf.title ?? 'index'),
-        pathname: match?.leaf.href ?? rootPath,
-      };
-    },
-    /**
-     * Makes a relative path root-relative while preserving absolute URLs and paths.
-     *
-     * @param path Route or asset path requested by a Docs action.
-     *
-     * @return The original absolute path or a path prefixed by the host root.
-     */
-    routePath(path) {
-      if (/^(?:https?:)?\/\//i.test(path) || path.startsWith('/')) return path;
-      return `${rootPath.replace(SHARED_REGEX, '')}/${path}`;
-    },
-    /**
-     * Handles the read-only operations exposed by the local Docs host adapter.
-     *
-     * @param op Read operation requested by a Docs workspace feature.
-     * @param input Optional operation-specific path or list request.
-     *
-     * @return Read data for supported operations or an error for unsupported operations.
-     */
-    async invoke<T = unknown>(
-      op: import('../lib/host.js').DocsActionOperation,
-      input?: unknown,
-    ): Promise<{ data?: T; error?: unknown }> {
-      let data: unknown;
-      if (op === 'read.doc.list') {
-        const request = input as { type?: string; path?: string } | undefined;
-        if (request?.type === 'nav') data = tree;
-        else if (request?.type === 'folderEntries') {
-          const folder = (request.path ?? '').replace(G_REGEX(), '');
-          data = allLeaves
-            .filter(
-              (i) =>
-                !folder ||
-                (i.leaf.path ?? i.leaf.href).replace(/^\/+/, '').startsWith(`${folder}/`),
-            )
-            .map((i) => i.leaf.path ?? i.leaf.href);
-        } else data = [];
-      } else if (op === 'read.doc.get') {
-        const request = input as { path?: string } | undefined;
-        const selected = leafForPath(request?.path) ?? a?.leaf;
-        if (
-          selected &&
-          typeof window !== 'undefined' &&
-          !routeOwnsPath(selected.href, currentPath)
-        ) {
-          window.location.assign(selected.href);
-        }
-        data = selected
-          ? {
-              path: selected.path ?? selected.href,
-              pathname: routeOwnsPath(selected.href, currentPath) ? currentPath : selected.href,
-              title: pageTitle ?? selected.title,
-              description: pageDescription ?? selected.description,
-              updatedAt: selected.updatedAt ?? updatedAt,
-              source: markdown,
-              content: docContent,
-            }
-          : null;
-      } else if (op === 'read.doc.attachments') {
-        data = hostAttachments;
-      } else if (op === 'read.util.pathname') {
-        data = currentPath;
-      } else if (op === 'read.util.node') {
-        data = {
-          title: pageTitle ?? a?.leaf.title ?? title,
-          origName: slug(pageTitle ?? a?.leaf.title ?? title),
-        };
-      } else if (op === 'read.tsdocs') {
-        data = { scopes: [] };
-      } else if (op === 'read.asset.get') {
-        data = new ArrayBuffer(0);
-      } else {
-        return { error: new Error(`The local Docs provider does not implement ${op}.`) };
-      }
-      return { data: data as T };
-    },
-  };
   return (
     <div className="docs-theme-scope" {...(theme ? { style: theme } : {})}>
       <ErrorBoundary
         name="Docs workspace"
         resetKey={currentPath}
-        onError={(error, context) =>
-          console.error(`[${context.name}]`, error, context.componentStack)
-        }
-        fallback={(error) => (
+        onError={(e, c) => console.error(`[${c.name}]`, e, c.componentStack)}
+        fallback={(e) => (
           <section
             aria-labelledby="docs-workspace-error-title"
             className="mx-auto my-12 max-w-2xl rounded-xl border border-primary-7 bg-primary-2 p-6 text-primary-12"
@@ -470,7 +340,7 @@ export function DocsStaticWorkspace({
             </h1>
             <p className="mb-4">The Docs workspace could not render this page.</p>
             <pre className="mb-4 overflow-auto whitespace-pre-wrap break-words rounded-md bg-primary-3 p-3 text-sm">
-              {error.message}
+              {e.message}
             </pre>
             <Button onClick={() => window.location.reload()} variant="primary-tonal">
               Reload page
@@ -479,7 +349,159 @@ export function DocsStaticWorkspace({
         )}
       >
         <DocsWorkspace
-          host={host}
+          host={
+            {
+              navigationMode: 'document',
+              capabilities: {
+                read: true,
+                write: false,
+                reorder: false,
+                attachments: false,
+                export: false,
+                history: false,
+                publish: false,
+              },
+              rootPath,
+              homePath: homeHref,
+              siteTitle: title,
+              ...(description ? { siteDescription: description } : {}),
+              /**
+               * Builds a page URL from the section, group, and leaf identifiers supplied by the workspace.
+               *
+               * @param sectionId Section identifier from the route state.
+               * @param groupId Optional group identifier within the section.
+               * @param leafId Optional leaf identifier within the group.
+               *
+               * @return The matching page URL, or `rootPath` when no page matches.
+               */
+              buildRoute(sectionId, groupId, leafId) {
+                return (
+                  allLeaves.find(
+                    (i) =>
+                      (i.section.id ?? slug(i.section.title)) === sectionId &&
+                      (groupId === undefined || (i.group.id ?? slug(i.group.title)) === groupId) &&
+                      (leafId === undefined || (i.leaf.id ?? slug(i.leaf.title)) === leafId),
+                  )?.leaf.href ?? rootPath
+                );
+              },
+              /**
+               * Resolves a page URL into the route identifiers used by the workspace.
+               *
+               * @param value Page URL selected by the host or Docs navigation.
+               *
+               * @return Matching section, group, and leaf identifiers with the canonical pathname.
+               */
+              resolveRoute(value) {
+                const match = allLeaves.find((i) => routeKey(i.leaf.href) === routeKey(value)) ?? a;
+                return {
+                  sectionId: match?.section.id ?? slug(match?.section.title ?? 'index'),
+                  groupId: match?.group.id ?? slug(match?.group.title ?? 'index'),
+                  leafId: match?.leaf.id ?? slug(match?.leaf.title ?? 'index'),
+                  targetId: match?.leaf.id ?? slug(match?.leaf.title ?? 'index'),
+                  pathname: match?.leaf.href ?? rootPath,
+                };
+              },
+              /**
+               * Makes a relative path root-relative while preserving absolute URLs and paths.
+               *
+               * @param path Route or asset path requested by a Docs action.
+               *
+               * @return The original absolute path or a path prefixed by the host root.
+               */
+              routePath(path) {
+                if (/^(?:https?:)?\/\//i.test(path) || path.startsWith('/')) return path;
+                return `${rootPath.replace(SHARED_REGEX, '')}/${path}`;
+              },
+              /**
+               * Handles the read-only operations exposed by the local Docs host adapter.
+               *
+               * @param op Read operation requested by a Docs workspace feature.
+               * @param input Optional operation-specific path or list request.
+               *
+               * @return Read data for supported operations or an error for unsupported operations.
+               */
+              async invoke<T = unknown>(
+                op: import('../lib/host.js').DocsActionOperation,
+                input?: unknown,
+              ): Promise<{ data?: T; error?: unknown }> {
+                let data: unknown;
+                if (op === 'read.doc.list') {
+                  const request = input as { type?: string; path?: string } | undefined;
+                  if (request?.type === 'nav') data = tree;
+                  else if (request?.type === 'folderEntries') {
+                    const folder = (request.path ?? '').replace(G_REGEX(), '');
+                    data = allLeaves
+                      .filter(
+                        (i) =>
+                          !folder ||
+                          (i.leaf.path ?? i.leaf.href)
+                            .replace(TerraQualityRegex.REGEX_PATTERN_REGEX_6(), '')
+                            .startsWith(`${folder}/`),
+                      )
+                      .map((i) => i.leaf.path ?? i.leaf.href);
+                  } else data = [];
+                } else if (op === 'read.doc.get') {
+                  /**
+                   * Finds a leaf by route while retaining the active-page fallback.
+                   * @param path Optional source path or route supplied by the reader action.
+                   * @returns The matching leaf, or the active leaf when no path was requested.
+                   */
+                  const leafForPath = (path?: string): DocsLeaf | undefined => {
+                    if (!path) return a?.leaf;
+                    return allLeaves.find(
+                      (i) =>
+                        routeKey(i.leaf.href) === routeKey(path) ||
+                        storageKey(i.leaf.path ?? i.leaf.href) === storageKey(path),
+                    )?.leaf;
+                  };
+                  const selected =
+                    leafForPath((input as { path?: string } | undefined)?.path) ?? a?.leaf;
+                  if (
+                    selected &&
+                    typeof window !== 'undefined' &&
+                    routeKey(selected.href) !== routeKey(currentPath)
+                  ) {
+                    window.location.assign(selected.href);
+                  }
+                  data = selected
+                    ? {
+                        path: selected.path ?? selected.href,
+                        pathname: selected.href,
+                        title: selected.title,
+                        description: selected.description,
+                        updatedAt: selected.updatedAt ?? updatedAt,
+                        source: markdown,
+                        content: docContent,
+                      }
+                    : null;
+                } else if (op === 'read.doc.attachments') {
+                  data = (a?.leaf.attachments ?? attachments).map((i, v) => ({
+                    id: String(v),
+                    name: i.title,
+                    path: i.href,
+                    ...(i.type ? { type: i.type } : {}),
+                    ...(i.size !== undefined ? { size: i.size } : {}),
+                  }));
+                } else if (op === 'read.util.pathname') {
+                  data = currentPath;
+                } else if (op === 'read.util.node') {
+                  data = {
+                    title: a?.leaf.title ?? pageTitle ?? title,
+                    origName: slug(a?.leaf.title ?? pageTitle ?? title),
+                  };
+                } else if (op === 'read.tsdocs') {
+                  data = { scopes: [] };
+                } else if (op === 'read.asset.get') {
+                  data = new ArrayBuffer(0);
+                } else {
+                  return {
+                    error: new Error(`The local Docs provider does not implement ${op}.`),
+                  };
+                }
+                return { data: data as T };
+              },
+            } satisfies DocsHostAdapter
+          }
           tree={tree}
           pathname={currentPath}
           permission="read"

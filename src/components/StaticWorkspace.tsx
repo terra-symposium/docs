@@ -69,13 +69,6 @@ const routeKey = (value: string): string => {
     return value;
   }
 };
-
-/** Returns whether a Docs leaf owns the requested route, including nested subpages. */
-const routeOwnsPath = (leafRoute: string, requestedRoute: string): boolean => {
-  const leaf = routeKey(leafRoute).split('#', 1)[0] ?? '';
-  const requested = routeKey(requestedRoute).split('#', 1)[0] ?? '';
-  return requested === leaf || requested.startsWith(`${leaf.replace(SHARED_REGEX, '')}/`);
-};
 /**
  * Converts a route or URL into the key used by the local Docs content store.
  *
@@ -130,7 +123,6 @@ export function DocsStaticWorkspace({
   homeHref = '/',
   description,
   pageTitle,
-  pageDescription,
   hue,
   nodes = [],
   sections,
@@ -451,7 +443,7 @@ export function DocsStaticWorkspace({
           permission="read"
           path={a?.leaf.path ?? a?.leaf.href ?? currentPath}
           title={pageTitle ?? a?.leaf.title ?? title}
-          {...(effectivePageDescription ? { description: effectivePageDescription } : {})}
+          {...(a?.leaf.description ? { description: a.leaf.description } : {})}
           {...((a?.leaf.updatedAt ?? updatedAt)
             ? { updatedAt: a?.leaf.updatedAt ?? updatedAt }
             : {})}

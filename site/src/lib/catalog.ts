@@ -142,24 +142,7 @@ HELPERS
  * @return Human-readable navigation text.
  */
 function label(value: string): string {
-  return value
-    .replace(ORDER_PREFIX_REGEX(), '')
-    .replace(G_REGEX(), ' ')
-    .replace(B_P_L_GU_REGEX(), (letter) => letter.toUpperCase());
-}
-
-/**
- * Removes a route's numeric ordering prefix from its displayed page title.
- *
- * @param title Authored or generated page title.
- * @param routeSegment Final route segment associated with the page.
- *
- * @return The title without the route's ordering prefix when present.
- */
-function pageNavigationTitle(title: string, routeSegment: string): string {
-  const prefix = ORDER_PREFIX_REGEX().exec(routeSegment)?.[1];
-  if (!prefix) return title;
-  return title.replace(new RegExp(`^\\s*${prefix}[-_\\s]+`), '').trim();
+  return value.replace(G_REGEX(), ' ').replace(B_P_L_GU_REGEX(), (letter) => letter.toUpperCase());
 }
 
 /**

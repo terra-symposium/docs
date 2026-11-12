@@ -42,27 +42,8 @@
     "./site-layout.astro": "./src/components/SiteLayout.astro",
     "./not-found.astro": "./src/components/NotFound.astro"
   },
-  "scripts": {
-    "dev": "vite --host 127.0.0.1 --open",
-    "docs:dev": "pnpm build && astro dev --host 127.0.0.1 --open",
-    "docs:build": "pnpm build && astro build",
-    "docs:preview": "pnpm docs:build && astro preview --host 127.0.0.1",
-    "dev:library": "tsc --watch",
-    "build": "rm -rf lib-dist && tsc && tailwindcss -c tailwind.docs.config.mjs -i src/styles/workspace.css -o lib-dist/docs-workspace-style.css --minify && node scripts/copy-runtime.mjs",
-    "build:demo": "vite build",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.demo.json",
-    "lint": "eslint .",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck",
-    "quality:all": "pnpm run check && pnpm run build:demo && pnpm docs:build && pnpm test && pnpm run test:browser && pnpm run test:consumer",
-    "test": "pnpm build && node --test test/*.test.mjs",
-    "test:browser": "playwright test",
-    "test:consumer": "playwright test --config=playwright.consumer.config.ts",
-    "test:report:slides": "node scripts/generate-screenshot-deck.mjs",
-    "prepare": "husky",
-    "changeset": "changeset",
-    "version-packages": "changeset version"
+  "bin": {
+    "docs": "bin/docs.mjs"
   },
   "docs": {
     "title": "Docs",

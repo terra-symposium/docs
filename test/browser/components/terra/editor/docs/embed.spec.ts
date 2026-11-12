@@ -17,6 +17,16 @@ import type { Content } from '../../../../support/editor.js';
 CONFIG
 //////////////////////////////////////////////////*/
 
+const embedFixture = [
+  {
+    _key: 'embed-under-test',
+    _type: 'embed',
+    src: 'about:blank',
+    title: 'Local example',
+    width: '320px',
+    height: '180px',
+  },
+] satisfies Content;
 test(
   'embed.spec: Render title and size without remote requests',
   {
@@ -27,16 +37,7 @@ test(
     },
   } as const,
   async ({ page: p }) => {
-    await openEditor(p, [
-      {
-        _key: 'embed-under-test',
-        _type: 'embed',
-        src: 'about:blank',
-        title: 'Local example',
-        width: '320px',
-        height: '180px',
-      },
-    ] satisfies Content);
+    await openEditor(p, embedFixture);
     const frame = p.getByTitle('Local example');
     await expect(frame).toHaveAttribute('src', 'about:blank');
     await expect(frame).toHaveCSS('width', '320px');

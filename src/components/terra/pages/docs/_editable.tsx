@@ -52,11 +52,11 @@ HELPERS
 //////////////////////////////////////////////////*/
 
 /**
- * Shows Docs loading progress while expected editor blocks mount.
+ * Renders the loader component.
  *
- * @param className Optional classes added to the loading indicator.
+ * @param className - Additional classes merged into the loading indicator.
  *
- * @return An accessible progress indicator with the host-provided illustration when available.
+ * @return The accessible loading indicator used by Docs transitions.
  */
 export function Loader({ className }: { className?: string }): React.JSX.Element {
   const mounts = useAtom($editorMounts);
@@ -95,15 +95,15 @@ export function Loader({ className }: { className?: string }): React.JSX.Element
 }
 
 /**
- * Coordinates route transitions with editor and viewer readiness before revealing document content.
+ * Orchestrates layout math and hydration visibility to prevent FOUC during navigation.
  *
- * @param children Document surface rendered inside the transition shell.
- * @param className Additional classes applied to the outer transition container.
- * @param mode Current Docs surface mode used to match transitions to the mounted editor or viewer.
- * @param path Optional document path used to match the transition with editor readiness signals.
- * @param staticContent Whether already-rendered content should skip editor-mount readiness checks.
+ * @param children - Child content nested inside transition shell's rendered output.
+ * @param className - Additional CSS classes merged into transition shell.
+ * @param mode - Mode input supplied to transition shell's operation.
+ * @param path - Source or route path resolved for transition shell.
+ * @param staticContent Whether the page is static and can skip client editor-mount visibility gating.
  *
- * @return A transition provider and content wrapper with a loading overlay until the surface is ready.
+ * @return A transition wrapper that keeps page visibility synchronized with route hydration.
  */
 export function TransitionShell({
   children,
@@ -195,7 +195,10 @@ export function TransitionShell({
     if (staticContent) return;
     const root = container.current;
     if (!root) return;
-    /** Reconciles the loading overlay with transition, hydration, and editor-mount readiness. */
+    /**
+     * Handles check.
+     *
+     */
     const check = () => {
       const tgt =
         typeof transition === 'string' && transition.startsWith('to-')
@@ -222,7 +225,9 @@ export function TransitionShell({
       $hydrating.listen(check),
     ];
     check();
-    return (): void => stop.forEach((unsubscribe) => unsubscribe());
+    return (): void => {
+      for (let i = 0; i < stop.length; i++) stop[i]?.();
+    };
   }, [mode, path, staticContent, transition]);
 
   // restores cursor or scroll position globally once shell unlocks
@@ -274,18 +279,18 @@ export function TransitionShell({
 }
 
 /**
- * Provides document draft state and save actions to the nested Docs editor surfaces.
+ * Renders the editable component.
  *
- * @param children Editor and viewer surfaces that consume the document state contexts.
- * @param content Initial Portable Text body for the document draft.
- * @param description Optional description stored with the document draft.
- * @param path Optional canonical document path used for saving and attachment uploads.
- * @param permission Access level that controls which editing and save actions are available.
- * @param pathname Route path used to identify the current Docs document.
- * @param title Document title stored with the draft and shown by its editor surface.
- * @param src Optional host source identifier used to load content when no body is supplied.
+ * @param children - Child content nested inside editable's rendered output.
+ * @param content - Content input supplied to editable's operation.
+ * @param description - Supporting text shown in editable.
+ * @param path - Source or route path resolved for editable.
+ * @param permission - Permission input supplied to editable's operation.
+ * @param pathname - Pathname input supplied to editable's operation.
+ * @param title - Heading text shown in editable.
+ * @param src Markdown source associated with the editor draft.
  *
- * @return Children rendered inside the Docs editor-state and surface providers.
+ * @return The document editor or read-only view configured for the supplied document and permission.
  */
 export default function Editable({
   children,

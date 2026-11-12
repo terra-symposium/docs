@@ -17,6 +17,22 @@ import type { Content } from '../../../../support/editor.js';
 CONFIG
 //////////////////////////////////////////////////*/
 
+const blockFixture = [
+  { _key: 'math-under-test', _type: 'math', code: 'x^2', inline: false },
+] satisfies Content;
+const inlineFixture = [
+  {
+    _key: 'inline-math-paragraph',
+    _type: 'block',
+    style: 'normal',
+    markDefs: [],
+    children: [
+      { _key: 'before-math', _type: 'span', marks: [], text: 'Equation ' },
+      { _key: 'inline-math', _type: 'math', code: 'x^2', inline: true },
+      { _key: 'after-math', _type: 'span', marks: [], text: ' is useful.' },
+    ],
+  },
+] satisfies Content;
 test('math.spec: Render block and emit formula edits', async ({ page: p }) => {
   const missingKatexFonts: string[] = [];
   p.on('response', (response) => {
@@ -25,9 +41,7 @@ test('math.spec: Render block and emit formula edits', async ({ page: p }) => {
         missingKatexFonts.push(`${response.status()} ${response.url()}`);
     }
   });
-  await openEditor(p, [
-    { _key: 'math-under-test', _type: 'math', code: 'x^2', inline: false },
-  ] satisfies Content);
+  await openEditor(p, blockFixture);
   const math = p.locator('[data-docs-editor-block="math"]');
   await expect(math).toHaveAttribute('data-math-code', 'x^2');
   await expect(math.locator('.katex')).toBeVisible();
@@ -70,19 +84,7 @@ test('math.spec: Render inline within a paragraph', async ({ page: p }) => {
         missingKatexFonts.push(`${response.status()} ${response.url()}`);
     }
   });
-  await openEditor(p, [
-    {
-      _key: 'inline-math-paragraph',
-      _type: 'block',
-      style: 'normal',
-      markDefs: [],
-      children: [
-        { _key: 'before-math', _type: 'span', marks: [], text: 'Equation ' },
-        { _key: 'inline-math', _type: 'math', code: 'x^2', inline: true },
-        { _key: 'after-math', _type: 'span', marks: [], text: ' is useful.' },
-      ],
-    },
-  ] satisfies Content);
+  await openEditor(p, inlineFixture);
   await expect(p.locator('[data-terra-inline="math"]').locator('.katex')).toBeVisible();
   await p.evaluate(() => document.fonts.ready);
   await expect.poll(() => p.evaluate(() => document.fonts.check('16px "KaTeX_Main"'))).toBe(true);

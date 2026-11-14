@@ -1,5 +1,3 @@
-packages:
-  - .
-  - packages/*
-lockfileDir: config
-virtualStoreDir: ../node_modules/.pnpm
+allowBuilds:
+  '@carbon/icon-helpers': false
+  '@carbon/icons-react': false

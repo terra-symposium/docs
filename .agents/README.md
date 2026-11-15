@@ -1,11 +1,12 @@
 # Agent skills
 
-Skill instructions are authored in Docs. Run `pnpm run skills:prepare` to generate executable skills.
+Executable skills in this repository. Open a skill for its workflow and references.
 
-| Skill                      | Purpose                                                                                                                                                                                                                       | Source                                                                                                |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| custom-components          | Add reusable React/TSX examples to Docs Markdown pages while keeping the shared Docs layout, generated navigation, and existing Styling UI.                                                                                   | [docs/consumer/2-authoring/components/SKILL.md](../docs/consumer/2-authoring/components/SKILL.md)     |
-| docs-content-render-parity | Diagnose and fix mismatches between local Markdown or remote Docs records and what a Docs instance displays. Use for content conversion, host adapters, rich blocks, TOCs, attachments, or shared Docs rendering regressions. | [docs/consumer/2-authoring/parity/SKILL.md](../docs/consumer/2-authoring/parity/SKILL.md)             |
-| docs-sanitization          | Audit and safely repair Terra Docs Markdown migrations, including fenced blocks, diagram data, and legacy component tags.                                                                                                     | [docs/consumer/2-authoring/sanitization/SKILL.md](../docs/consumer/2-authoring/sanitization/SKILL.md) |
+| Skill | Purpose | Source |
+| --- | --- | --- |
+| align | Compare generated content with production Docs locally. | [.agents/skills/align/SKILL.md](skills/align/SKILL.md) |
+| docs-authoring | Author and verify Terra Docs documents and rich blocks. | [.agents/skills/docs-authoring/SKILL.md](skills/docs-authoring/SKILL.md) |
+| gem | Update and verify the Document Gem in the browser. | [.agents/skills/gem/SKILL.md](skills/gem/SKILL.md) |
+| generation-content-authoring | Generate and review local Docs content from authorized source material. | [.agents/skills/generation-content-authoring/SKILL.md](skills/generation-content-authoring/SKILL.md) |
 
-3 skills.
+4 skills.

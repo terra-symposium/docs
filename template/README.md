@@ -1,19 +1,32 @@
 # Docs site
 
-This site turns Markdown files in `docs/` into a static documentation website. No application code is required.
+This folder is reserved for a reusable starter for new Docs content.
 
-## Write and preview
+For validation and pull-request guidance, see the [repository README](../README.md).
+
+## Get started
 
 Run `pnpm run docs` and open the local address it prints. Then:
 
-- Replace `docs/index.md` with your home page.
-- Add pages in folders under `docs/`; filenames become URLs.
-- Set the title and description in `package.json` under `docs`.
+No template-specific validation command applies because there are no template files. For the parent
+Docs site, run `pnpm docs:build` from `docs/main/` to build the site.
 
-## Publish
+## Configuration
 
-Run `pnpm run build` and publish `dist/docs/` with a static web host. The included GitHub Actions workflow checks that the site builds; it does not deploy it.
+No template source or configuration exists here; the parent Docs site is the only runnable consumer
+in this snapshot.
 
-The starter's error reporting URL points to a local placeholder. Set `docs.errorReporting.endpoint` to your own receiver if you want error reports.
+## Contributing
 
-For syntax and authoring guidance, see the [Terra Docs documentation](https://github.com/Terra-Symposium/docs). Browser editing and access controls require a separate host integration.
+This directory contains only its README; there is no template configuration to protect.
+
+Add new template assets here with a short usage note and coverage in the parent Docs package.
+
+## Documentation
+
+See the parent [Docs package README](../README.md) for editor and workspace guidance.
+
+## License
+
+The Docs workspace has an [Apache-2.0 license](../LICENSE). Check the source and third-party notices
+of each future template; this README does not establish rights to external content.

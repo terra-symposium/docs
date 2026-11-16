@@ -1,12 +1,10 @@
 # docs documentation
 
-This index helps readers find the guides and source material for this project.
+Terra documentation package, examples, and template.
 
-See the [repository overview](../README.md) for setup and project structure.
+Start with the [repository overview](../README.md). Configuration lives in `config/`, authored implementation stays in its owning source tree, test plans and source are in `tests/`, and generated output belongs in `dist/`.
 
-For validation and pull-request guidance, see the [repository README](../README.md).
-
-## Documentation
+## Contents
 
 - `developer/`: developer documentation.
 - [interface.mdx](interface.mdx)

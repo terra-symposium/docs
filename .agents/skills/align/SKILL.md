@@ -16,11 +16,7 @@ When editing Docs Markdown callouts, leave a blank line immediately after the op
 
 The generation driver and schema live in Website. Inspect the current Website checkout before relying on a command or provider behavior. A comparison needs a saved Canvas capture and a representative production Docs leaf.
 
-:::note[Evidence needed]
-
-If either the source capture or production leaf is missing, report the gap rather than claiming that generated output matches production.
-
-:::
+:::note[Evidence needed] If either the source capture or production leaf is missing, report the gap rather than claiming that generated output matches production. :::
 
 ## Prepare the comparison
 
@@ -57,11 +53,7 @@ For inline `<Nodes>` data, put one complete node or edge object on each line. Ke
 
 Keep style rules general. Do not turn a single production example into a rule or mistake a model's repair explanation for a corrected artifact.
 
-:::note[Schema and parser disagreement]
-
-The supplied Website schema comment labels `===` as tabs and `|||` as accordions, while the Docs parser maps them in the opposite direction. Resolve that disagreement in the current generation target before calling either form canonical. Check the actual block registry and parser for examples rather than relying on a prompt claim that every block has one. The schema's authoring rules govern the writing; executable parser behavior governs syntax.
-
-:::
+:::note[Schema and parser disagreement] The supplied Website schema comment labels `===` as tabs and `|||` as accordions, while the Docs parser maps them in the opposite direction. Resolve that disagreement in the current generation target before calling either form canonical. Check the actual block registry and parser for examples rather than relying on a prompt claim that every block has one. The schema's authoring rules govern the writing; executable parser behavior governs syntax. :::
 
 ## Document fixture changes
 

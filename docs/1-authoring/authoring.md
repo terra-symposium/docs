@@ -5,7 +5,13 @@ description: Turn source material into a useful, source-faithful explanation.
 
 A Docs page helps a reader understand a decision or complete a task. Begin with why the subject matters, then show the path to a useful result. Code can show _how_ software works; the page should also explain _why_ it exists, including constraints and trade-offs a reader cannot see in code.
 
-:::tip[The refactor test] If an internal performance refactor changes no behaviour, the explanation should still be useful without rewriting it. :::
+For callouts, tabs, accordions, and other fenced Docs blocks, put the opening and closing delimiters on their own lines. Leave a blank line after the opener and before the closer, with the body as ordinary Markdown between them. This gives formatters a stable block boundary and keeps content from collapsing onto a delimiter line.
+
+:::tip[The refactor test]
+
+If an internal performance refactor changes no behaviour, the explanation should still be useful without rewriting it.
+
+:::
 
 ## Begin with a purpose
 
@@ -43,7 +49,22 @@ Choose the task that matches the request. The same evidence can support differen
 
 For Website generation, assume a Documentation leaf unless the prompt explicitly names another schema. Use the Documentation leaf in Executive > Management for executive-management style and tone. An existing Website leaf has a separate regeneration path: pass its leaf ID directly to the generator and let the generator read the target leaf and attachments; do not manually read them first. Follow the current Docs MCP authoring workflow for direct generation, attachment handling, preservation, and verification. For a new page or source-based conversion, read the supplied content yourself before drafting.
 
-<Nodes nodes={[ {"id":"sources","type":"origin","data":{"title":"Understand the material"}}, {"id":"outcome","type":"process","data":{"title":"Choose the reader's outcome"}}, {"id":"page","type":"process","data":{"title":"Explain with useful blocks"}}, {"id":"check","type":"terminator","data":{"title":"Check facts and rendering"}} ]} edges={[ {"id":"sources-outcome","source":"sources","target":"outcome"}, {"id":"outcome-page","source":"outcome","target":"page"}, {"id":"page-check","source":"page","target":"check"} ]} direction="LR" height={300} />
+<!-- prettier-ignore -->
+<Nodes
+  nodes={[
+    { id: 'sources', type: 'origin', data: { title: 'Understand the material' } },
+    { id: 'outcome', type: 'process', data: { title: "Choose the reader's outcome" } },
+    { id: 'page', type: 'process', data: { title: 'Explain with useful blocks' } },
+    { id: 'check', type: 'terminator', data: { title: 'Check facts and rendering' } }
+  ]}
+  edges={[
+    { id: 'sources-outcome', source: 'sources', target: 'outcome' },
+    { id: 'outcome-page', source: 'outcome', target: 'page' },
+    { id: 'page-check', source: 'page', target: 'check' }
+  ]}
+  direction="LR"
+  height={300}
+/>
 
 ## Draft for the reader
 

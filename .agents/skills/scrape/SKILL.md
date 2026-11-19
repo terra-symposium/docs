@@ -1,6 +1,6 @@
 ---
 name: scrape
-description: Collect authorized Canvas source material for a local Docs drafting or alignment task.
+description: Collect authorized Canvas source material for a local Terra Docs drafting or alignment task.
 ---
 
 # Scrape
@@ -14,8 +14,6 @@ Follow the Scraping repository's [Canvas collection skill](../../../../scraping/
 Keep the capture and `coverage.json` together outside this repository. The coverage record should identify each visible item and say whether it was saved, excluded, or inaccessible. Keep source text separate from any explanation written about it.
 
 Capture the full readable page body and attachment contents, including explicit lists, questions, tasks, code, dates, and links. A title, filename, or module-item URL is not a substitute for the source body. Preserve source wording and provenance; [author](../../../docs/1-authoring/authoring.md) owns synthesis and reader-facing prose.
-
-When handing captured material off as Docs Markdown, format callouts with a blank line immediately after the opening fence and immediately before the closing `:::`. Keep the callout body between those lines so formatters preserve the block.
 
 ## Hand off the capture
 

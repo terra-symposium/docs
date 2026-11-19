@@ -21,4 +21,8 @@ The [getting started guide](/0-installation/getting-started/) builds a small hos
 
 The package supports Portable Text text and the reusable rich blocks listed in the [component reference](/0-installation/component/). Repository-backed instances can render Markdown and adjacent assets. Remote instances can add draft saving, publishing, history, and uploads through a host-provided storage adapter. The host supplies authentication and permissions.
 
-:::note[The boundary to remember] Docs owns editing and rendering. Your application owns storage, identity, permissions, and release decisions. :::
+:::note[The boundary to remember]
+
+Docs owns editing and rendering. Your application owns storage, identity, permissions, and release decisions.
+
+:::

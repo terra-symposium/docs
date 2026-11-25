@@ -14,14 +14,24 @@ import { URL } from 'node:url';
 import { docsValueToMarkdown, markdownToDocsValue } from '../dist/lib/lib/markdown-model.js';
 import { enabledDocsBlocks } from '../dist/lib/components/blocks.js';
 import { renderMarkdown } from '../dist/lib/lib/markdown.js';
+import { defaultDocsBlock } from '../dist/lib/components/blocks.js';
+import { parseDocsQuiz } from '../dist/lib/components/quiz.js';
 
 // DATA
 import { DOCS_BLOCK_TYPES } from '../dist/lib/components/blocks.js';
 test('all reusable rich blocks are enabled by default and can be opted out individually', () => {
-	assert.equal(DOCS_BLOCK_TYPES.length, 11);
-	assert.equal(enabledDocsBlocks().length, 11);
+	assert.equal(DOCS_BLOCK_TYPES.length, 12);
+	assert.equal(enabledDocsBlocks().length, 12);
 	assert.equal(enabledDocsBlocks({ embed: false }).includes('embed'), false);
 	assert.equal(enabledDocsBlocks({ code: false }).includes('math'), true);
+});
+test('quiz blocks have a portable default and validate generated question data', () => {
+	assert.deepEqual(defaultDocsBlock('quiz'), { _type: 'quiz' });
+	assert.deepEqual(parseDocsQuiz({ title: 'Docs quiz', questions: [{ type: 'multipleChoice', prompt: 'Which?', opts: ['A', 'B'], answer: 'B' }] }), {
+		title: 'Docs quiz',
+		questions: [{ type: 'multipleChoice', prompt: 'Which?', opts: ['A', 'B'], answer: 'B' }],
+	});
+	assert.throws(() => parseDocsQuiz({ title: '', questions: [] }), /title and between one and twenty/);
 });
 test('authoring documentation names every registered block and the separate inline math option', () => {
 	const documented = readFileSync(new URL('../docs/1-authoring/authoring.md', import.meta.url), 'utf8').match(/Its supported types are\s+([\s\S]*?)\. `inlineMath` is a separate option\./)?.[1];
@@ -35,6 +45,19 @@ test('Markdown keeps existing accordion syntax and unsupported source across con
 	const result = docsValueToMarkdown(markdownToDocsValue('## Heading\n\n=== [Item]\nOriginal **content**\n===\n\n<custom-widget value="1"></custom-widget>\n'));
 	assert.match(result, /=== \[Item\]\nOriginal \*\*content\*\*\n===/);
 	assert.match(result, /<custom-widget value="1"><\/custom-widget>/);
+});
+test('fenced Docs directives remain literal and accordion bodies preserve fenced examples', () => {
+	const standalone = markdownToDocsValue('```md\n=== [Further detail]\nSupporting explanation.\n===\n:::terra-docs table\n{}\n:::\n```');
+	assert.equal(standalone.length, 1);
+	assert.equal(standalone[0]._type, 'code');
+	assert.match(standalone[0].value, /=== \[Further detail\]/);
+	assert.match(standalone[0].value, /:::terra-docs table/);
+	assert.doesNotMatch(docsValueToMarkdown(standalone), /TERRAFENCE|TERRADOCSBLOCK/);
+
+	const nested = markdownToDocsValue('=== [Details]\n```md\n===\n```\nMore detail.\n===');
+	assert.equal(nested[0]._type, 'accordion');
+	assert.match(nested[0].items[0].markdown, /```md\n===\n```/);
+	assert.match(docsValueToMarkdown(nested), /```md\n===\n```/);
 });
 test('local documentation renders quoted emphasis and pipe tables as Docs blocks', () => {
 	const value = markdownToDocsValue('> Code explains *how* it works.\n\n| Material | Guidance |\n| --- | --- |\n| Engineering | Explain intent |\n');

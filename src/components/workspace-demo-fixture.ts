@@ -385,10 +385,11 @@ function removeDocsForNode(state: WorkspaceDemoState, node: DocsHostTreeNode): v
  * Creates a Docs host adapter backed by the local demo fixture.
  *
  * @param readOnly Whether the adapter should disable fixture mutations.
+ * @param navigationMode Whether sidebar links use client-side or document navigation.
  *
  * @return Host adapter implementing demo navigation, documents, and attachments.
  */
-export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
+export function createWorkspaceDemoHost(readOnly = false, navigationMode: DocsHostAdapter['navigationMode'] = 'client'): DocsHostAdapter {
 	return {
 		capabilities: {
 			read: true,
@@ -403,6 +404,7 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
 		homePath: WORKSPACE_DEMO_PATH,
 		siteTitle: 'Salesphere Docs',
 		siteDescription: 'Product and engineering documentation.',
+		navigationMode,
 		assetUrl: () => undefined,
 		resolveRoute(value) {
 			const url = new URL(value, 'http://localhost');

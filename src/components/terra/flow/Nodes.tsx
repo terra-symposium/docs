@@ -13,6 +13,7 @@ IMPORTS
 
 // API
 import katex from 'katex';
+import { toPng } from 'html-to-image';
 import { applyEdgeChanges, applyNodeChanges, useNodesInitialized, useReactFlow } from '@xyflow/react';
 import { cn, createTrace, errorLog, isRec, validateType, warn as logWarn } from '../../../lib/terra/runtime/runtime.js';
 import { getCustomPos, getGroupId, getNodeSize, layoutGraph, useEditor } from './_chrome.js';
@@ -21,7 +22,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // COMPONENTS
 import React from 'react';
 // prettier-ignore
-import { AlignHorizontalCenter as AlignHorizontalCenterIcon, AlignHorizontalLeft as AlignHorizontalLeftIcon, AlignHorizontalRight as AlignHorizontalRightIcon, AlignVerticalBottom as AlignVerticalBottomIcon, AlignVerticalCenter as AlignVerticalCenterIcon, AlignVerticalTop as AlignVerticalTopIcon, Choices as DecisionIcon, DataCategorical as TypeIcon, DataStructured as DataIcon, DistributeHorizontalCenter as DistributeHorizontalCenterIcon, DistributeHorizontalLeft as DistributeHorizontalLeftIcon, DistributeHorizontalRight as DistributeHorizontalRightIcon, DistributeVerticalBottom as DistributeVerticalBottomIcon, DistributeVerticalCenter as DistributeVerticalCenterIcon, DistributeVerticalTop as DistributeVerticalTopIcon, Document as NoteIcon, Edit as EditIcon, MagicWand as WandIcon, Maximize as MaximizeIcon, ObjectStorage as GroupIcon, PlayOutline as OriginIcon, RadioButton as TerminatorIcon, Redo as RedoIcon, StopOutline as TerminalIcon, Table as ErdIcon, Task as ProcessIcon, TrashCan as TrashIcon, Undo as UndoIcon } from '@carbon/icons-react';
+import { AlignHorizontalCenter as AlignHorizontalCenterIcon, AlignHorizontalLeft as AlignHorizontalLeftIcon, AlignHorizontalRight as AlignHorizontalRightIcon, AlignVerticalBottom as AlignVerticalBottomIcon, AlignVerticalCenter as AlignVerticalCenterIcon, AlignVerticalTop as AlignVerticalTopIcon, Choices as DecisionIcon, DataCategorical as TypeIcon, DataStructured as DataIcon, DistributeHorizontalCenter as DistributeHorizontalCenterIcon, DistributeHorizontalLeft as DistributeHorizontalLeftIcon, DistributeHorizontalRight as DistributeHorizontalRightIcon, DistributeVerticalBottom as DistributeVerticalBottomIcon, DistributeVerticalCenter as DistributeVerticalCenterIcon, DistributeVerticalTop as DistributeVerticalTopIcon, Document as NoteIcon, Download as DownloadIcon, Edit as EditIcon, MagicWand as WandIcon, Maximize as MaximizeIcon, ObjectStorage as GroupIcon, PlayOutline as OriginIcon, RadioButton as TerminatorIcon, Redo as RedoIcon, StopOutline as TerminalIcon, Table as ErdIcon, Task as ProcessIcon, TrashCan as TrashIcon, Undo as UndoIcon } from '@carbon/icons-react';
 import { Background, ControlButton, Controls, MarkerType, NodeResizer, ReactFlow, ReactFlowProvider } from '@xyflow/react';
 // prettier-ignore
 import { Button, ButtonGroup, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger } from '@terra-symposium/styling/ui/terra-original';
@@ -504,14 +505,16 @@ const FLOW_COMPS = {
 		readyWhenEmpty: boolean;
 	}): React.JSX.Element {
 		// STATES
-		const { fitView, screenToFlowPosition: screenToFlowPos, getIntersectingNodes, updateNodeData, getNodes } = useReactFlow();
+		const { fitView, getViewport, setViewport, screenToFlowPosition: screenToFlowPos, getIntersectingNodes, updateNodeData, getNodes } = useReactFlow();
 		const nodesInit = useNodesInitialized();
 		const hasInitialLayout = useRef(false);
 		const lastFit = useRef('');
 		const lastPos = useRef<{ x: number; y: number } | null>(null);
 		const dragTgtGroup = useRef<string | null>(null);
 		const reactFlowWrapper = useRef<HTMLDivElement>(null);
+		const exportViewport = useRef(getViewport());
 		const [ready, setReady] = useState(readyWhenEmpty && flow.nodes.length === 0);
+		const [isExporting, setIsExporting] = useState(false);
 		const notified = useRef(false);
 		const [menuCtx, setMenuCtx] = useState<FlowMenuContext>({ type: 'pane', id: null });
 
@@ -573,6 +576,41 @@ const FLOW_COMPS = {
 			}
 			return locked(tgtNode);
 		}, [flow.nodes.length, lockedTypes, menuCtx, tgtNode]);
+		const exportDiagram = useCallback(async (): Promise<void> => {
+			const wrapper = reactFlowWrapper.current;
+			if (!wrapper || isExporting || !ready) return;
+			exportViewport.current = getViewport();
+			const handles = wrapper.querySelectorAll<HTMLElement>('.flow-node-handle');
+			const handleVisibility = Array.from(handles, handle => handle.style.visibility);
+			setIsExporting(true);
+			try {
+				await fitView({ padding: 0.15, duration: 0 });
+				await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+				handles.forEach(handle => {
+					handle.style.visibility = 'hidden';
+				});
+				const link = document.createElement('a');
+				link.href = await toPng(wrapper, {
+					cacheBust: true,
+					pixelRatio: 2,
+					backgroundColor: '#fff',
+					style: { backgroundColor: '#fff', color: '#111827' },
+					filter: node => !['react-flow__controls', 'react-flow__background', 'react-flow__attribution', 'react-flow__handle'].some(className => node.classList?.contains(className)),
+				});
+				link.download = 'diagram.png';
+				link.click();
+			} catch (error) {
+				errorLog('Nodes', 'export.failed', error);
+			} finally {
+				handles.forEach((handle, index) => {
+					handle.style.visibility = handleVisibility[index] ?? '';
+				});
+				await setViewport(exportViewport.current, { duration: 0 }).catch(error => {
+					errorLog('Nodes', 'export.viewport-restore.failed', error);
+				});
+				setIsExporting(false);
+			}
+		}, [fitView, getViewport, isExporting, ready, setViewport]);
 
 		// RENDER
 		return (
@@ -684,6 +722,11 @@ const FLOW_COMPS = {
 											<Button variant='ghost' size='icon-sm' aria-label='Arrange nodes' title='Arrange nodes' onClick={onAutoLayout}>
 												<WandIcon aria-hidden='true' />
 											</Button>
+											{!editable && (
+												<Button variant='ghost' size='icon-sm' aria-label='Export diagram as PNG' title='Export diagram as PNG' disabled={isExporting || !ready} onClick={() => void exportDiagram()}>
+													<DownloadIcon aria-hidden='true' />
+												</Button>
+											)}
 										</ButtonGroup>
 									</Controls>
 									<ZoomControls position='bottom-right' />
@@ -703,6 +746,11 @@ const FLOW_COMPS = {
 										>
 											<MaximizeIcon aria-hidden='true' />
 										</ControlButton>
+										{!editable && (
+											<ControlButton aria-label='Export diagram as PNG' title='Export diagram as PNG' disabled={isExporting || !ready} onClick={() => void exportDiagram()}>
+												<DownloadIcon aria-hidden='true' />
+											</ControlButton>
+										)}
 									</Controls>
 								)
 							)}

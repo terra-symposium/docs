@@ -43,3 +43,27 @@ test('nodes.spec: Render nodes and edges', XL_VIEWPORT_TEST, async ({ page: p })
 	await expect(flowchart.getByText('Start step')).toBeVisible();
 	await expect(flowchart.getByText('Finish step')).toBeVisible();
 });
+test('nodes.spec: Export a read-only diagram and restore its viewport and handles', XL_VIEWPORT_TEST, async ({ page: p }) => {
+	await openEditor(p, nodesFixture, { readOnly: true });
+	const flowchart = p.locator('[data-docs-editor-block="Nodes"]');
+	await flowchart.evaluate(root => {
+		root.setAttribute(
+			'data-export-baseline',
+			JSON.stringify({
+				viewport: root.querySelector('.react-flow__viewport')?.getAttribute('style'),
+				handles: [...root.querySelectorAll<HTMLElement>('.flow-node-handle')].map(handle => handle.style.visibility),
+			}),
+		);
+	});
+	expect((await Promise.all([p.waitForEvent('download'), flowchart.getByRole('button', { name: 'Export diagram as PNG' }).click()]))[0].suggestedFilename()).toBe('diagram.png');
+	await expect
+		.poll(() =>
+			flowchart.evaluate(root =>
+				JSON.stringify({
+					viewport: root.querySelector('.react-flow__viewport')?.getAttribute('style'),
+					handles: [...root.querySelectorAll<HTMLElement>('.flow-node-handle')].map(handle => handle.style.visibility),
+				}),
+			),
+		)
+		.toBe(await flowchart.getAttribute('data-export-baseline'));
+});

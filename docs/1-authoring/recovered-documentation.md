@@ -89,8 +89,8 @@ _Source: `archive/docs-backup/development/3-documentation/000-Documentation/inde
 >
 > Rendered as `SidebarGroup` components, branches represent collapsible folder containers.
 >
-> * **Context Menus**: Branches provide administrative actions to add new pages, download the entire group (as a preserved ZIP, merged PDF, or visual snapshot), rename the group, or delete the section.
-> * **Drag and Drop**: Branch drop-zones accept both files and other folders, recalculating the `000-prefix` ordering architecture sequentially upon drop.
+> - **Context Menus**: Branches provide administrative actions to add new pages, download the entire group (as a preserved ZIP, merged PDF, or visual snapshot), rename the group, or delete the section.
+> - **Drag and Drop**: Branch drop-zones accept both files and other folders, recalculating the `000-prefix` ordering architecture sequentially upon drop.
 >
 > ===
 >
@@ -98,8 +98,8 @@ _Source: `archive/docs-backup/development/3-documentation/000-Documentation/inde
 >
 > Rendered as `SidebarMenuItem` components, leaves represent individual markdown documents.
 >
-> * **Context Menus**: Leaves include comprehensive file operations, such as renaming, duplicating, downloading, and deleting.
-> * **Attachments Management**: A dedicated "Files" submenu allows authors to upload local assets, rename attachments, duplicate them, or execute LLM content synthesis directly against them.
+> - **Context Menus**: Leaves include comprehensive file operations, such as renaming, duplicating, downloading, and deleting.
+> - **Attachments Management**: A dedicated "Files" submenu allows authors to upload local assets, rename attachments, duplicate them, or execute LLM content synthesis directly against them.
 >
 > ===
 >
@@ -107,8 +107,8 @@ _Source: `archive/docs-backup/development/3-documentation/000-Documentation/inde
 >
 > Active leaves automatically mount a `Toc` component that generates a dynamic scroll-spy navigation list.
 >
-> * **Tracking**: It utilizes a `MutationObserver` and event listeners (`scroll`, `resize`) to scan the active viewport for `<h2>` headings.
-> * **Visibility**: Headings are mapped to their respective IDs and dynamically highlighted in the sidebar as the user reads through the document.
+> - **Tracking**: It utilizes a `MutationObserver` and event listeners (`scroll`, `resize`) to scan the active viewport for `<h2>` headings.
+> - **Visibility**: Headings are mapped to their respective IDs and dynamically highlighted in the sidebar as the user reads through the document.
 >
 > ===
 >
@@ -116,8 +116,8 @@ _Source: `archive/docs-backup/development/3-documentation/000-Documentation/inde
 >
 > Both branches and leaves utilize a unified drag-and-drop state machine (`ReorderDropState`).
 >
-> * **Geometric Resolution**: Hover coordinates determine if a dropped item should be placed `before` or `after` a target node.
-> * **Cross-Layer Support**: The `uploadAsLeaf` and `mvLeaf` utilities safely transition nodes between entirely different branch directories natively.
+> - **Geometric Resolution**: Hover coordinates determine if a dropped item should be placed `before` or `after` a target node.
+> - **Cross-Layer Support**: The `uploadAsLeaf` and `mvLeaf` utilities safely transition nodes between entirely different branch directories natively.
 >
 > ===
 >
@@ -153,9 +153,9 @@ _Source: `archive/docs-backup/development/3-documentation/000-Documentation/inde
 >
 > Visual layout engine for diagrams. Utilizes **React Flow** and **Dagre** to automatically position nodes defined via YAML frontmatter.
 >
-> * **Auto-Layout**: Dagre automatically calculates coordinates based on graph topology (TB or LR).
-> * **Static Positioning**: Explicit coordinates provided in the frontmatter override Dagre's auto-layout.
-> * **Proximity Connections**: Handles can dynamically assign themselves based on the geometric relationship between nodes rather than strict directional anchoring.
+> - **Auto-Layout**: Dagre automatically calculates coordinates based on graph topology (TB or LR).
+> - **Static Positioning**: Explicit coordinates provided in the frontmatter override Dagre's auto-layout.
+> - **Proximity Connections**: Handles can dynamically assign themselves based on the geometric relationship between nodes rather than strict directional anchoring.
 >
 > ===
 >
@@ -163,8 +163,8 @@ _Source: `archive/docs-backup/development/3-documentation/000-Documentation/inde
 >
 > Integrates **CodeMirror** for syntax highlighting and raw editing.
 >
-> * **Capabilities**: Supports real-time theme swapping, line boundary selections, and robust clipboard interception to automatically convert pasted HTML into valid markdown.
-> * **Styling**: Inline code blocks use `bg-primary-4` and `text-primary-12` with a rounded border radius to cleanly stand out from regular prose.
+> - **Capabilities**: Supports real-time theme swapping, line boundary selections, and robust clipboard interception to automatically convert pasted HTML into valid markdown.
+> - **Styling**: Inline code blocks use `bg-primary-4` and `text-primary-12` with a rounded border radius to cleanly stand out from regular prose.
 >
 > ===
 >
@@ -172,8 +172,8 @@ _Source: `archive/docs-backup/development/3-documentation/000-Documentation/inde
 >
 > Renders LaTeX expressions securely via **KaTeX**.
 >
-> * **Inline vs Block**: Supports both inline (`\$`) and block (`\$\$`) display modes.
-> * **Visual Editor**: Managed through a dedicated Radix UI popover editor that allows authors to type and preview formulas in real-time, completely bypassing brittle remark AST plugins.
+> - **Inline vs Block**: Supports both inline (`\$`) and block (`\$\$`) display modes.
+> - **Visual Editor**: Managed through a dedicated Radix UI popover editor that allows authors to type and preview formulas in real-time, completely bypassing brittle remark AST plugins.
 >
 > ===
 >
@@ -181,8 +181,8 @@ _Source: `archive/docs-backup/development/3-documentation/000-Documentation/inde
 >
 > Renders as a native HTML `contenteditable` grid to support inline markdown formatting, bypassing deep nesting limitations in standard MDX editors.
 >
-> * **Toolkit**: Features a spreadsheet-like cell manipulation toolkit allowing authors to add, delete, and merge rows or columns intuitively.
-> * **Responsive**: Markdown tables use `border-collapse: separate` with rounded corners, dynamically wrapping in an overflow container for mobile viewports.
+> - **Toolkit**: Features a spreadsheet-like cell manipulation toolkit allowing authors to add, delete, and merge rows or columns intuitively.
+> - **Responsive**: Markdown tables use `border-collapse: separate` with rounded corners, dynamically wrapping in an overflow container for mobile viewports.
 >
 > ===
 >
@@ -190,8 +190,8 @@ _Source: `archive/docs-backup/development/3-documentation/000-Documentation/inde
 >
 > Provides dialog controls for device uploads and remote URL parsing.
 >
-> * **Interception**: Intercepts `dragover` and `paste` clipboard events to instantly transform dropped files or remote `<img>` tags into inline markdown syntax.
-> * **Context Actions**: Injects a floating hover-menu over active editor image nodes to quickly access dimension settings, alt-text parameters, or deletion commands.
+> - **Interception**: Intercepts `dragover` and `paste` clipboard events to instantly transform dropped files or remote `<img>` tags into inline markdown syntax.
+> - **Context Actions**: Injects a floating hover-menu over active editor image nodes to quickly access dimension settings, alt-text parameters, or deletion commands.
 >
 > ===
 >

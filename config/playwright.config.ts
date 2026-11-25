@@ -18,7 +18,7 @@ export default withResponsivePlaywright(
 		projects: [{ name: 'chromium' }],
 		webServer: {
 			cwd: fileURLToPath(new URL('../', import.meta.url)),
-			command: 'pnpm docs:build && python3 -m http.server 4335 --bind 127.0.0.1 --directory dist/site',
+			command: 'pnpm run docs:build && ASTRO_PREVIEW_BACKGROUND=0 pnpm exec astro preview --config config/astro.config.mjs --host 127.0.0.1 --port 4335',
 			url: 'http://127.0.0.1:4335/',
 			reuseExistingServer: false,
 			timeout: 120_000,

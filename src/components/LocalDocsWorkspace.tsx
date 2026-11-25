@@ -17,6 +17,7 @@ import { TerraDocsWorkspace } from './terra/Workspace.js';
 // TYPES
 import type { CSSProperties, JSX } from 'react';
 import type { DocsActionOperation, DocsActionResult, DocsCustomBlock, DocsHostAdapter, DocsHostAttachment, DocsHostTreeNode } from '../lib/host.js';
+import type { DocsQuizConfig } from './quiz.js';
 
 /*//////////////////////////////////////////////////
 REGEX
@@ -48,6 +49,8 @@ export type DocsLocalWorkspaceProps = {
 	rootPath?: string;
 	homePath?: string;
 	customBlocks?: DocsCustomBlock[];
+	/** Optional host-owned quiz generation for pages in this local workspace. */
+	quiz?: DocsQuizConfig;
 };
 function norm(value: string, base = 'http://docs.local'): string {
 	try {
@@ -100,10 +103,11 @@ function firstLeaf(nodes: DocsHostTreeNode[]): DocsHostTreeNode | undefined {
  * @param rootPath Fallback route used for the home document.
  * @param homePath Optional route used by the home link.
  * @param customBlocks Optional host-defined Portable Text block renderers.
+ * @param quiz Optional host-owned quiz generation callback and toolbar setting.
  *
  * @return Read-only Docs workspace element.
  */
-export function DocsLocalWorkspace({ tree, pages, pathname, title, description: desc, hue = 145, rootPath = '/', homePath, customBlocks }: DocsLocalWorkspaceProps): JSX.Element {
+export function DocsLocalWorkspace({ tree, pages, pathname, title, description: desc, hue = 145, rootPath = '/', homePath, customBlocks, quiz }: DocsLocalWorkspaceProps): JSX.Element {
 	const page = findPage(pages, pathname) ?? pages[0];
 	const content = useMemo(() => (page ? markdownToDocsValue(page.markdown) : []), [page]);
 	const [primary, secondary] = colors(hue);
@@ -223,6 +227,7 @@ export function DocsLocalWorkspace({ tree, pages, pathname, title, description: 
 				{...(page?.updatedAt ? { updatedAt: page.updatedAt } : {})}
 				{...(page ? { source: page.markdown, content } : { content })}
 				{...(customBlocks ? { customBlocks } : {})}
+				{...(quiz ? { quiz } : {})}
 			/>
 		</div>
 	);

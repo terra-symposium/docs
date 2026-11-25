@@ -5,7 +5,7 @@ import '@terra-symposium/docs-site/style.css';
 
 export function getStaticPaths() {
 	return docsPages.map(p => ({
-		params: { slug: p.id === 'index' ? undefined : p.id },
+		params: { slug: p.pathname.replace(/^\//, '').replace(/\/$/, '') || undefined },
 		props: { pageId: p.id },
 	}));
 }

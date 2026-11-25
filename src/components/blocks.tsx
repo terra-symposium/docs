@@ -13,6 +13,7 @@ import { renderMarkdown } from '../lib/markdown.js';
 import { useState } from 'react';
 import { CodeBlock } from './terra/editor/docs/_CodeBlock.js';
 import { NodesBlock } from './terra/editor/docs/_Nodes.js';
+import { DocsQuizBlock } from './quiz.js';
 import { Button, DataTableContent, Input, Textarea } from '@terra-symposium/styling/ui';
 
 // TYPES
@@ -27,7 +28,7 @@ const GRID_GAP_2_ROUNDED_MD_BORDER_BORDER_BORDER_P_2_5_CLASS = 'grid gap-2 round
 const GRID_GAP_1_TEXT_SM_FONT_SEMIBOLD_CLASS = 'grid gap-1 text-sm font-semibold';
 
 /** The portable Docs members. A host can disable any member without changing stored data. */
-export const DOCS_BLOCK_TYPES = ['accordion', 'tabs', 'table', 'callout', 'code', 'docImage', 'embed', 'math', 'nodes', 'raw', 'tsDocs'] as const;
+export const DOCS_BLOCK_TYPES = ['accordion', 'tabs', 'table', 'callout', 'code', 'docImage', 'embed', 'math', 'nodes', 'quiz', 'raw', 'tsDocs'] as const;
 /** Literal discriminator values supported by the Docs Portable Text editor. */
 export type DocsBlockType = (typeof DOCS_BLOCK_TYPES)[number];
 /** Per-block enablement flags for customizing a Docs editor instance. */
@@ -95,6 +96,7 @@ export const DOCS_BLOCK_FIELDS: Record<DocsBlockType, { name: string; type: 'str
 		{ name: 'scope', type: 'string' },
 		{ name: 'markdown', type: 'string' },
 	],
+	quiz: [{ name: 'markdown', type: 'string' }],
 };
 // hygiene-ignore single-use -- Keep one module-level default block map so editor insertions reuse the same authored shapes.
 const defaults: Record<DocsBlockType, RichBlock> = {
@@ -109,6 +111,7 @@ const defaults: Record<DocsBlockType, RichBlock> = {
 	nodes: { _type: 'nodes', nodes: [], edges: [], direction: 'TB' },
 	raw: { _type: 'raw', markdown: '' },
 	tsDocs: { _type: 'tsDocs', scope: '' },
+	quiz: { _type: 'quiz' },
 };
 
 /*//////////////////////////////////////////////////
@@ -269,6 +272,8 @@ export function DocsRichBlock({ block }: { block: RichBlock }): JSX.Element {
 		}
 		case 'nodes':
 			return <NodesBlock block={block as Parameters<typeof NodesBlock>[0]['block']} />;
+		case 'quiz':
+			return <DocsQuizBlock />;
 		case 'raw':
 			return <div className='terra-docs-raw' dangerouslySetInnerHTML={{ __html: renderMarkdown(text(block.markdown)) }} />;
 		case 'tsDocs':

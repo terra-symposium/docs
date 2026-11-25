@@ -7,20 +7,15 @@
 import type { DocsHostTreeNode } from '@terra-symposium/docs-site';
 import type { DocsLocalPage } from '@terra-symposium/docs-site/local-workspace';
 
-const sourcePrefix = '../../docs/';
-const sources = import.meta.glob('../../docs/**/*.md', {
+const srcPrefix = '../../docs/';
+const srcs = import.meta.glob('../../docs/**/*.md', {
 	query: '?raw',
 	import: 'default',
 	eager: true,
 }) as Record<string, string>;
-const modules = import.meta.glob('../../docs/**/*.md', { eager: true }) as Record<
-	string,
-	{ frontmatter?: { title?: string; description?: string; order?: number } }
->;
+const modules = import.meta.glob('../../docs/**/*.md', { eager: true }) as Record<string, { frontmatter?: { title?: string; description?: string; order?: number } }>;
 
-const pageOrder = new Map(
-	Object.entries(modules).map(([file, module]) => [file.slice(sourcePrefix.length), module.frontmatter?.order ?? 0]),
-);
+const pageOrder = new Map(Object.entries(modules).map(([file, module]) => [file.slice(srcPrefix.length), module.frontmatter?.order ?? 0]));
 
 function displayName(name: string): string {
 	return name
@@ -29,30 +24,28 @@ function displayName(name: string): string {
 		.replace(/\b\w/g, character => character.toUpperCase());
 }
 
-/** Every Markdown file in docs/ is a page; its relative path is its route. */
+/** Every Markdown file in docs/ is a page; index and skill files use their containing directory route. */
 export const docsPages: DocsLocalPage[] = Object.entries(modules)
 	.map(([file, module]) => {
-		const relativePath = file.slice(sourcePrefix.length);
+		const relativePath = file.slice(srcPrefix.length);
 		const id = relativePath.replace(/\.md$/, '');
-		const route = id === 'index' ? '' : id.replace(/\/index$/, '');
+		const route = id === 'index' ? '' : id.replace(/\/(?:index|SKILL)$/i, '');
 		const basename = id.split('/').at(-1) ?? 'Docs';
-		const titleSource = basename === 'index' ? id.split('/').at(-2) ?? 'Docs' : basename;
+		const markdown = String(srcs[file] ?? '').replace(/^---\s*\n[\s\S]*?\n---\s*\n/, '');
 		return {
 			id,
 			path: `docs/${relativePath}`,
 			pathname: route ? `/${route}/` : '/',
-			title: module.frontmatter?.title ?? displayName(titleSource),
+			title: module.frontmatter?.title ?? /^#\s+(.+)$/m.exec(markdown)?.[1]?.trim() ?? displayName(basename === 'index' || /^SKILL$/i.test(basename) ? (id.split('/').at(-2) ?? 'Docs') : basename),
 			...(module.frontmatter?.description ? { description: module.frontmatter.description } : {}),
-			markdown: String(sources[file] ?? '').replace(/^---\s*\n[\s\S]*?\n---\s*\n/, ''),
+			markdown,
 		};
 	})
 	.sort((a, b) => {
-		const aFolder = a.id.slice(0, a.id.lastIndexOf('/'));
-		const bFolder = b.id.slice(0, b.id.lastIndexOf('/'));
-		const byOrder = aFolder === bFolder
-			? (pageOrder.get(`${a.id}.md`) ?? 0) - (pageOrder.get(`${b.id}.md`) ?? 0)
-			: 0;
-		return byOrder || a.path.localeCompare(b.path, undefined, { numeric: true });
+		return (
+			(a.id.slice(0, a.id.lastIndexOf('/')) === b.id.slice(0, b.id.lastIndexOf('/')) ? (pageOrder.get(`${a.id}.md`) ?? 0) - (pageOrder.get(`${b.id}.md`) ?? 0) : 0) ||
+			a.path.localeCompare(b.path, undefined, { numeric: true })
+		);
 	});
 
 function leaf(page: DocsLocalPage): DocsHostTreeNode {
@@ -79,41 +72,75 @@ function childrenFor(pages: DocsLocalPage[], folder: string): DocsHostTreeNode[]
 		const name = relative.slice(0, slash);
 		folders.set(name, [...(folders.get(name) ?? []), page]);
 	}
-	const branches = [...folders].sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true })).map(([name, nested]) => {
-		const path = folder ? `${folder}/${name}` : name;
-		return {
-			type: 'branch' as const,
-			origName: path,
-			title: displayName(name),
-			path,
-			permission: 'read' as const,
-			children: childrenFor(nested, path),
-		};
-	});
-	return [...direct.map(leaf), ...branches];
+	return [
+		...direct.map(leaf),
+		...[...folders]
+			.sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+			.map(([name, nested]) => {
+				const path = folder ? `${folder}/${name}` : name;
+				return {
+					type: 'branch' as const,
+					origName: path,
+					title: displayName(name),
+					path,
+					permission: 'read' as const,
+					children: childrenFor(nested, path),
+				};
+			}),
+	];
 }
 
-/** Sections and leaves follow the current docs/ directory tree. The root index is the
- * site landing page, so it is addressable at `/` but is not a section or sidebar leaf.
+/** Sections and leaves follow the current docs/ directory tree. The root index is also
+ * exposed as a synthetic Docs section so it can be selected in workspace navigation.
  */
 const navigationPages = docsPages.filter(page => page.id !== 'index');
-const sectionIds = new Set(navigationPages.map(page => page.id.split('/')[0]!));
-const sortedSections = [...sectionIds].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-export const docsTree: DocsHostTreeNode[] = sortedSections.map(section => {
-		const pages = navigationPages.filter(page => page.id.startsWith(`${section}/`));
-		return {
-			type: 'branch',
-			origName: section,
-			title: displayName(section),
-			path: section,
-			permission: 'read',
-			children: [{
+const homePage = docsPages.find(page => page.id === 'index');
+
+export const docsTree: DocsHostTreeNode[] = [
+	...(homePage
+		? [
+				{
+					type: 'branch' as const,
+					origName: 'docs',
+					title: 'Docs',
+					path: 'docs',
+					permission: 'read' as const,
+					simulated: true,
+					children: [
+						{
+							type: 'branch' as const,
+							origName: 'docs/pages',
+							title: 'Pages',
+							path: 'docs/pages',
+							permission: 'read' as const,
+							children: [leaf(homePage)],
+						},
+					],
+				} satisfies DocsHostTreeNode,
+			]
+		: []),
+	...[...new Set(navigationPages.map(page => page.id.split('/')[0]!))]
+		.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+		.map((section): DocsHostTreeNode => {
+			return {
 				type: 'branch',
-				origName: `${section}/pages`,
-				title: 'Pages',
-				path: `${section}/pages`,
+				origName: section,
+				title: displayName(section),
+				path: section,
 				permission: 'read',
-				children: childrenFor(pages, section),
-			}],
-		};
-	});
+				children: [
+					{
+						type: 'branch',
+						origName: `${section}/pages`,
+						title: 'Pages',
+						path: `${section}/pages`,
+						permission: 'read',
+						children: childrenFor(
+							navigationPages.filter(page => page.id.startsWith(`${section}/`)),
+							section,
+						),
+					},
+				],
+			};
+		}),
+];

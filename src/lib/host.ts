@@ -8,6 +8,7 @@ IMPORTS
 
 // TYPES
 import type { ComponentType, ReactNode } from 'react';
+import type { DocsQuizConfig } from '../components/quiz.js';
 
 /*//////////////////////////////////////////////////
 CONFIG
@@ -106,6 +107,8 @@ export type DocsHostOperationContracts = {
 /** Host boundary for storage, authorization, URLs, and mutations. */
 export type DocsHostAdapter = {
 	capabilities: DocsHostCapabilities;
+	/** Whether sidebar links should use client navigation or load the host document route. */
+	navigationMode?: 'client' | 'document';
 	/**
 	 * Legacy action bridge for host-specific operations outside the stable contract.
 	 *
@@ -165,4 +168,6 @@ export type TerraDocsWorkspaceProps = {
 	full?: boolean;
 	mode?: 'view' | 'edit' | 'attachments';
 	customBlocks?: DocsCustomBlock[];
+	/** Optional ephemeral quiz flow; generation remains host-owned. */
+	quiz?: DocsQuizConfig;
 };

@@ -11,6 +11,8 @@ export type { DocsNavNode } from '../components/navigation.js';
 export { renderMarkdown } from './markdown.js';
 export { markdownToDocsValue, docsValueToMarkdown } from './markdown-model.js';
 export { DOCS_BLOCK_TYPES, DOCS_BLOCK_FIELDS, enabledDocsBlocks, defaultDocsBlock, DocsRichBlock } from '../components/blocks.js';
+export { DocsQuizBlock, DocsQuizGenerator, DocsQuizToolbarAction, parseDocsQuiz } from '../components/quiz.js';
+export type { DocsQuizConfig, DocsQuizDocument, DocsQuizGenerationInput, DocsQuizQuestion, DocsQuizQuestionType } from '../components/quiz.js';
 export type { DocsBlockOptions, DocsBlockType, RichBlock } from '../components/blocks.js';
 export { TerraDocsWorkspace } from '../components/terra/Workspace.js';
 export { DocsLocalWorkspace } from '../components/LocalDocsWorkspace.js';

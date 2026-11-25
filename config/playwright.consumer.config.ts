@@ -20,7 +20,7 @@ export default withResponsivePlaywright(
 		use: { browserName: 'chromium', viewport: { width: 1987, height: 1248 } },
 		webServer: {
 			cwd: fileURLToPath(new URL('../', import.meta.url)),
-			command: 'pnpm docs:build && python3 -m http.server 4336 --bind 127.0.0.1 --directory dist/site',
+			command: 'pnpm run docs:build && ASTRO_PREVIEW_BACKGROUND=0 pnpm exec astro preview --config config/astro.config.mjs --host 127.0.0.1 --port 4336',
 			url: 'http://127.0.0.1:4336/workspace-demo/',
 			reuseExistingServer: false,
 			timeout: 120_000,

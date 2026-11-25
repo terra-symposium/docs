@@ -12,6 +12,7 @@ import { markdownToDocsValue } from '../lib/markdown-model.js';
 
 // COMPONENTS
 import { TerraDocsWorkspace } from './terra/Workspace.js';
+import type { DocsQuizConfig } from './quiz.js';
 
 // TYPES
 import type { CSSProperties, JSX, ReactNode } from 'react';
@@ -78,6 +79,7 @@ const toLeaf = (node: DocsNavNode): DocsLeaf | null =>
  * @param attachments Attachments shown with the selected page when it has none of its own.
  * @param updatedAt Last update timestamp supplied for the selected page.
  * @param renderContent Optional host-rendered content displayed in the workspace.
+ * @param quiz Optional host-owned quiz generation settings.
  *
  * @return A read-only Docs workspace element.
  */
@@ -96,6 +98,7 @@ export function DocsStaticWorkspace({
 	attachments = [],
 	updatedAt,
 	renderContent,
+	quiz,
 }: {
 	title: string;
 	homeHref?: string;
@@ -111,6 +114,7 @@ export function DocsStaticWorkspace({
 	attachments?: DocsAttachment[];
 	updatedAt?: string;
 	renderContent?: ReactNode;
+	quiz?: DocsQuizConfig;
 }): JSX.Element {
 	const workspaceSections: DocsSection[] =
 		sections ??
@@ -303,6 +307,7 @@ export function DocsStaticWorkspace({
 				source={markdown}
 				content={docContent}
 				{...(renderContent !== undefined ? { renderContent } : {})}
+				{...(quiz ? { quiz } : {})}
 			/>
 		</div>
 	);

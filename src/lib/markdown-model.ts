@@ -30,6 +30,44 @@ type Token = {
 	[name: string]: unknown;
 };
 
+/** Replaces fenced Markdown while applying line-based Docs directives. */
+function shieldCodeFences(source: string) {
+	const ranges: { start: number; end: number }[] = [];
+	let open: { start: number; character: string; length: number } | undefined;
+	let index = 0;
+	while (index < source.length) {
+		const lineEnd = source.indexOf('\n', index);
+		const end = lineEnd === -1 ? source.length : lineEnd + 1;
+		const line = source.slice(index, lineEnd === -1 ? end : lineEnd).replace(/\r$/, '');
+		const marker = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+		if (open) {
+			const closing = line.match(/^ {0,3}(`+|~+)[ \t]*$/);
+			if (closing?.[1]?.[0] === open.character && closing[1].length >= open.length) {
+				ranges.push({ start: open.start, end });
+				open = undefined;
+			}
+		} else if (marker && !(marker[1]?.startsWith('`') && marker[2]?.includes('`'))) {
+			open = { start: index, character: marker[1]![0]!, length: marker[1]!.length };
+		}
+		index = end;
+	}
+	if (open) ranges.push({ start: open.start, end: source.length });
+	let cursor = 0;
+	let shielded = '';
+	ranges.forEach(({ start, end }, fenceIndex) => {
+		shielded += `${source.slice(cursor, start)}TERRAFENCE${fenceIndex}PLACEHOLDER`;
+		cursor = end;
+	});
+	return {
+		source: shielded + source.slice(cursor),
+		restore: (value: string) =>
+			value.replace(/TERRAFENCE(\d+)PLACEHOLDER/g, (match, number: string) => {
+				const range = ranges[Number(number)];
+				return range ? source.slice(range.start, range.end) : match;
+			}),
+	};
+}
+
 /*//////////////////////////////////////////////////
 HELPERS
 //////////////////////////////////////////////////*/
@@ -105,7 +143,8 @@ function textBlock(style: string, tokens: Token[] | undefined, fallback: string)
  */
 export function markdownToDocsValue(markdown: string, options: DocsBlockOptions = {}): DocsValue {
 	const blocks: RichBlock[] = [];
-	let src = markdown.replace(/^:::terra-docs ([A-Za-z]+)\s*\n([\s\S]*?)^:::\s*$/gm, (s, t: string, j: string) => {
+	const blockFences = shieldCodeFences(markdown);
+	let src = blockFences.source.replace(/^:::terra-docs ([A-Za-z]+)\s*\n([\s\S]*?)^:::\s*$/gm, (s, t: string, j: string) => {
 		try {
 			const data = JSON.parse(j) as RichBlock;
 			if (data._type === t && enabledDocsBlocks(options).includes(t as never)) {
@@ -118,15 +157,24 @@ export function markdownToDocsValue(markdown: string, options: DocsBlockOptions 
 		blocks.push({ _type: 'raw', _key: key(), markdown: s });
 		return `\n\nTERRADOCSBLOCK${blocks.length - 1}PLACEHOLDER\n\n`;
 	});
-	src = src.replace(/^(===|\|\|\|)\s*\[([^\]\n]+)\]\s*\n([\s\S]*?)^\1\s*$/gm, (_match, d: string, t: string, b: string) => {
-		blocks.push({
-			_type: d === '===' ? 'accordion' : 'tabs',
-			_key: key(),
-			items: [{ title: t, markdown: b, content: [] }],
-			markdown: _match,
-		});
+	src = src.replace(/^<Quiz\s*\/>\s*$/gm, match => {
+		if (!enabledDocsBlocks(options).includes('quiz')) return match;
+		blocks.push({ _type: 'quiz', _key: key() });
 		return `\n\nTERRADOCSBLOCK${blocks.length - 1}PLACEHOLDER\n\n`;
 	});
+	src = blockFences.restore(src);
+	const accordionFences = shieldCodeFences(src);
+	src = accordionFences.restore(
+		accordionFences.source.replace(/^(===|\|\|\|)\s*\[([^\]\n]+)\]\s*\n([\s\S]*?)^\1\s*$/gm, (_match, d: string, t: string, b: string) => {
+			blocks.push({
+				_type: d === '===' ? 'accordion' : 'tabs',
+				_key: key(),
+				items: [{ title: t, markdown: accordionFences.restore(b), content: [] }],
+				markdown: accordionFences.restore(_match),
+			});
+			return `\n\nTERRADOCSBLOCK${blocks.length - 1}PLACEHOLDER\n\n`;
+		}),
+	);
 	const parsed = marked.lexer(src, { gfm: true }) as Token[];
 	const result: RichBlock[] = [];
 	for (const token of parsed) {

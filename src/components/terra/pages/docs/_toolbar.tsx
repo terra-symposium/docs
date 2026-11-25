@@ -42,6 +42,7 @@ import { CodeBlock } from '../../editor/docs/_CodeBlock.js';
 import { EditStateCtx } from '../../../../lib/terra/docs/state.js';
 import { ErrorBoundary } from '../../ui.js';
 import { FindReplace } from './_toolbar-find-replace.js';
+import { DocsQuizToolbarAction } from '../../../quiz.js';
 
 // DATA
 import { ATTCH_TYPES } from '../../../../lib/terra/docs/attachments.js';
@@ -1589,19 +1590,22 @@ const TOOLBAR_COMPS = {
 							>
 								{mode === 'view' ? (
 									docs && (
-										<Mode
-											editable={editable}
-											mode={mode}
-											disabled={!ready}
-											onModeChange={v => {
-												if (!toolbar) return;
-												toolbar.setMode(v).catch(e => {
-													console.error('[Toolbar:mode] change-failed', { mode: v, error: e });
-													toast.error(e instanceof Error ? e.message : 'Failed to change mode.');
-													clearTransition();
-												});
-											}}
-										/>
+										<>
+											<Mode
+												editable={editable}
+												mode={mode}
+												disabled={!ready}
+												onModeChange={v => {
+													if (!toolbar) return;
+													toolbar.setMode(v).catch(e => {
+														console.error('[Toolbar:mode] change-failed', { mode: v, error: e });
+														toast.error(e instanceof Error ? e.message : 'Failed to change mode.');
+														clearTransition();
+													});
+												}}
+											/>
+											<DocsQuizToolbarAction />
+										</>
 									)
 								) : mode === 'attachments' ? (
 									// ATTACHMENT FILTERS

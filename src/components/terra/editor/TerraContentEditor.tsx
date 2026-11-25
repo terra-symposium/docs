@@ -27,6 +27,7 @@ import { NodesBlock } from './docs/_Nodes.js';
 import { Raw } from './docs/_Raw.js';
 import { Toolbar } from '../../_Toolbar.js';
 import { TsDocs } from './docs/_TsDocs.js';
+import { DocsQuizBlock } from '../../quiz.js';
 
 // TYPES
 import type { DocsBlockOptions } from '../../blocks.js';
@@ -66,6 +67,12 @@ const rendererByType: Record<string, (props: any) => JSX.Element | null> = {
 	tsDocs: ({ attributes: a, children: c, node: n }) => (
 		<div {...a}>
 			<TsDocs block={n} />
+			{c}
+		</div>
+	),
+	quiz: ({ attributes: a, children: c }) => (
+		<div {...a} data-docs-editor-block='Quiz generator'>
+			<DocsQuizBlock />
 			{c}
 		</div>
 	),

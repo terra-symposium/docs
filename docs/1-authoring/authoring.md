@@ -99,7 +99,7 @@ For a Website leaf, a leaf embed reuses another document inline: `<Leaf id="sani
 
 The target renderer determines the exact dialect. A Website leaf body begins with an H2 heading and is returned as Docs Markdown itself, not plain GitHub-flavoured Markdown or a field named `markdown`. Use only canonical blocks and tags named by that schema; do not invent JSX children such as `<AccordionItem>`, `<TabItem>`, or `<TabsList>`. Put block-specific warnings beside the block they affect. The installed Docs site package renders `=== [Title]` as an accordion, adjacent `||| [Title]` sections as grouped tabs, `:::note[Title]` as a callout, and `<Nodes>` with JSON attributes as a diagram. Put each node and edge object on its own line, keeping the full object and its nested data together on that line. If Prettier would expand those objects, put `<!-- prettier-ignore -->` immediately before the `<Nodes>` tag. The Website schema comments label the tab and accordion delimiters in the opposite order, so check the application that will render the finished page before writing either form. See the [live block examples](/1-authoring/structured-blocks/) for this package's output.
 
-Its supported types are `accordion`, `tabs`, `table`, `callout`, `code`, `docImage`, `embed`, `math`, `nodes`, `raw`, and `tsDocs`. `inlineMath` is a separate option. Preserve unknown or disabled source when converting a document rather than silently dropping it.
+Its supported types are `accordion`, `tabs`, `table`, `callout`, `code`, `docImage`, `embed`, `math`, `nodes`, `quiz`, `raw`, and `tsDocs`. `inlineMath` is a separate option. Preserve unknown or disabled source when converting a document rather than silently dropping it.
 
 ## Verify the page
 

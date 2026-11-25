@@ -3,7 +3,7 @@ title: Storage providers
 description: Keep persistence and identity in the host application.
 ---
 
-The standalone editor component is controlled: the host supplies `value` and receives edits in `onChange`. Repository-backed pages use `DocsLocalWorkspace` to render Markdown and adjacent files without an account or server. A remote Docs installation mounts `TerraDocsWorkspace` and implements the `DocsHostAdapter` operations required for drafts, publishing, history, and attachment upload.
+The standalone editor component is controlled: the host supplies `value` and receives edits in `onChange`. Repository-backed pages use `DocsLocalWorkspace` to render Markdown and adjacent files without an account or server. A remote Docs installation mounts `DocsWorkspace` and implements the `DocsHostAdapter` operations required for drafts, publishing, history, and attachment upload.
 
 ```tsx
 const [value, setValue] = useState<DocsValue>(initialValue);

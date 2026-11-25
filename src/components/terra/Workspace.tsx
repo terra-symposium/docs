@@ -11,6 +11,7 @@ import { configureDocsHost } from '../../lib/host-runtime.js';
 
 // COMPONENTS
 import Scaffold from './pages/docs/_main.js';
+import { DocsQuizProvider } from '../quiz.js';
 
 // TYPES
 import type { JSX } from 'react';
@@ -40,6 +41,7 @@ HELPERS
  * @param standalone Whether the workspace runs without the remote host shell.
  * @param full Whether the workspace fills the available page area.
  * @param mode Initial view or editing mode.
+ * @param quiz Optional host-owned quiz generation callback and toolbar setting.
  *
  * @return Shared Docs workspace element.
  */
@@ -61,25 +63,28 @@ export function TerraDocsWorkspace({
 	standalone,
 	full,
 	mode,
+	quiz,
 }: TerraDocsWorkspaceProps): JSX.Element {
 	configureDocsHost(host, customBlocks);
 	return (
-		<Scaffold
-			tree={tree as any}
-			pathname={pathname}
-			permission={permission}
-			userData={userData ?? null}
-			title={title}
-			{...(path ? { path } : {})}
-			{...(desc ? { description: desc } : {})}
-			{...(contributors ? { contributors } : {})}
-			{...(updatedAt ? { updatedAt } : {})}
-			{...(src ? { source: src } : {})}
-			{...(content !== undefined ? { content: content as any } : {})}
-			{...(renderContent !== undefined ? { viewContent: renderContent } : {})}
-			{...(standalone !== undefined ? { standalone } : {})}
-			{...(full !== undefined ? { full } : {})}
-			{...(mode ? { mode } : {})}
-		/>
+		<DocsQuizProvider config={quiz ?? {}} title={title} markdown={src ?? ''}>
+			<Scaffold
+				tree={tree as any}
+				pathname={pathname}
+				permission={permission}
+				userData={userData ?? null}
+				title={title}
+				{...(path ? { path } : {})}
+				{...(desc ? { description: desc } : {})}
+				{...(contributors ? { contributors } : {})}
+				{...(updatedAt ? { updatedAt } : {})}
+				{...(src ? { source: src } : {})}
+				{...(content !== undefined ? { content: content as any } : {})}
+				{...(renderContent !== undefined ? { viewContent: renderContent } : {})}
+				{...(standalone !== undefined ? { standalone } : {})}
+				{...(full !== undefined ? { full } : {})}
+				{...(mode ? { mode } : {})}
+			/>
+		</DocsQuizProvider>
 	);
 }

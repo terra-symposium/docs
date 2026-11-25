@@ -268,7 +268,7 @@ const EditorSurfaces = {
 		// prettier-ignore
 		return (
 			<header className='terra-docs-document-header relative z-10 w-full print:!mb-8 print:border-none'>
-				<div className={cn('mx-auto w-full px-6 transition-opacity duration-200 md:px-10 print:!pb-3', compact ? 'pb-3 pt-5' : 'pb-10 pt-7', full ? 'max-w-none' : 'max-w-5xl')}>
+				<div className={cn('mx-auto box-border w-full px-6 transition-opacity duration-200 md:px-10 print:!pb-3', compact ? 'pb-3 pt-5' : 'pb-10 pt-7', full ? 'max-w-none' : 'max-w-5xl')}>
 					<div>
 						<Label htmlFor='docs-title' className='sr-only'>
 							Title
@@ -663,7 +663,7 @@ export default function Scaffold({
 		return (
 			<TransitionShell className='size-full min-w-0 max-w-none overflow-visible text-inherit print:m-0 print:h-auto print:min-h-0 print:w-full print:overflow-visible print:p-0' mode='view'>
 				<div data-docs-shell data-docs-mode='view' className='w-full'>
-					<div className={cn('mx-auto w-full px-6 md:px-10', full ? 'max-w-none' : 'max-w-5xl')}>
+					<div className={cn('mx-auto box-border w-full px-6 md:px-10', full ? 'max-w-none' : 'max-w-5xl')}>
 						<div data-docs-body className='relative h-full min-h-[50vh] text-primary-12'>
 							<div className='prose max-w-none pb-40 pt-8 transition-opacity duration-200' data-docs-body-content data-docs-view-root='true'>
 								<ErrorBoundary name='StandaloneBody' fallback={() => <AlertError title='Standalone Surface Crashed' description='The standalone documentation surface crashed during rendering.' />}>
@@ -729,7 +729,7 @@ export default function Scaffold({
 									/>
 									{/* MAIN */}
 									<div className='w-full'>
-										<div className={cn('mx-auto w-full px-6 md:px-10', full ? 'max-w-none' : 'max-w-5xl')}>
+										<div className={cn('mx-auto box-border w-full px-6 md:px-10', full ? 'max-w-none' : 'max-w-5xl')}>
 											{/* root; must be relative and fill height to constrain absolute overlay */}
 											<div data-docs-body className='relative h-full min-h-[50vh] text-primary-12'>
 												{/* Keep the document mode and formatting controls in one shared toolbar in every mode. */}

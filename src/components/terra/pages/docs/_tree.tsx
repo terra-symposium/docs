@@ -19,6 +19,7 @@ import { actions } from '../../../../lib/terra/runtime/action-proxy.js';
 import { bName, cTitle, dirname, docsPath, docsRootPath, toNodeLabel, toPaths } from '../../../../lib/terra/runtime/shared.js';
 import { cn, notify } from '../../../../lib/terra/runtime/runtime.js';
 import { download, uploadAssetChunked } from '../../../../lib/terra/docs/assets.js';
+import { getDocsHostAdapter } from '../../../../lib/host-runtime.js';
 import { extractAllNodeIds, getStableKey, isIndexFile, sanitizeName } from '../../../../lib/terra/docs/tree.js';
 import { runMutation } from '../../../../lib/terra/docs/mutations.js';
 import { toPortableBody } from '../../../../lib/terra/runtime/leaf.js';
@@ -135,6 +136,7 @@ function Link({
 					onClick={async (e: ReactMouseEvent<HTMLAnchorElement>) => {
 						if (asset || (node.type === 'leaf' && node.fileType === 'pdf')) return;
 						if (e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+						if (getDocsHostAdapter()?.navigationMode === 'document') return;
 						e.preventDefault();
 						if (a || transitioning || !('url' in node) || !node.url) return;
 						if (node.type !== 'leaf') return;

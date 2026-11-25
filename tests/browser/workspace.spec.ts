@@ -76,13 +76,18 @@ test.afterEach(async ({ page: p }) => {
 });
 test('standalone Astro pages mount the extracted read-only workspace with their nested navigation', XL_VIEWPORT_TEST, async ({ page: p }) => {
 	await p.goto('/');
+	await waitForWorkspaceReady(p);
+	await expect(p.locator('astro-island[ssr]')).toHaveCount(0);
 	await expect(p.getByRole('link', { name: 'Docs', exact: true }).first()).toBeVisible();
 	await expect(p.getByRole('combobox', { name: 'Section' })).toBeVisible();
 	await expect(p.getByRole('combobox', { name: 'Mode' })).toBeVisible();
 	await expect(p.getByRole('textbox', { name: 'Search pages' })).toHaveCount(0);
 	await expect(p.getByRole('heading', { name: 'Install an instance' })).toBeVisible();
 	await p.screenshot({ path: '/tmp/terra-docs-static-desktop.png', fullPage: true });
-	await p.getByRole('combobox', { name: 'Section' }).click();
+	const sectionSelector = p.getByRole('combobox', { name: 'Section' });
+	await expect(sectionSelector).toBeEnabled();
+	await sectionSelector.click();
+	await expect(p.getByRole('listbox')).toBeVisible();
 	// hygiene-ignore single-use -- Build the expected labels once before asserting the full rendered option list.
 	const dirs = readdirSync(new URL('../../docs/', import.meta.url), { withFileTypes: true })
 		.filter(entry => entry.isDirectory())
@@ -94,11 +99,22 @@ test('standalone Astro pages mount the extracted read-only workspace with their 
 		);
 	await expect(p.getByRole('option')).toHaveText(['Docs', ...dirs]);
 	await p.getByRole('option', { name: 'Installation' }).click();
-	await expect(p.getByRole('link', { name: 'Create an instance' })).toBeVisible();
-	await expect(p.getByRole('link', { name: 'Storage providers' })).toBeVisible();
-	await p.getByRole('link', { name: 'Storage providers' }).click();
+	const navigation = p.locator('[data-sidebar="sidebar"]');
+	await expect(navigation.getByRole('link', { name: 'Create an instance', exact: true })).toBeVisible();
+	await expect(p.locator('main').getByRole('link', { name: 'Create an instance', exact: true })).toBeVisible();
+	const storageLink = navigation.getByRole('link', { name: 'Storage providers', exact: true });
+	await expect(storageLink).toBeVisible();
+	await storageLink.click();
 	await expect(p).toHaveURL(/\/0-installation\/storage\//);
 	await expect(p.getByRole('textbox', { name: 'Title' })).toHaveValue('Storage providers');
+	expect((await p.goto('/development/consumers/'))?.status()).toBe(200);
+	await expect(p).toHaveURL(/\/development\/consumers\/$/);
+	await expect(p.getByRole('textbox', { name: 'Title' })).toHaveValue('Docs integrations');
+	await expect(p.getByRole('heading', { name: 'Check the resolved package' })).toBeVisible();
+	expect((await p.goto('/agents/skills/docs-content-render-parity/'))?.status()).toBe(200);
+	await expect(p).toHaveURL(/\/agents\/skills\/docs-content-render-parity\/$/);
+	await expect(p.getByRole('textbox', { name: 'Title' })).toHaveValue('Docs content and rendering parity');
+	await expect(p.getByRole('heading', { name: 'Trace content from source to screen' })).toBeVisible();
 });
 test('shared workspace keeps the Terra header, toolbar position, section navigation, and nested leaf actions', XL_VIEWPORT_TEST, async ({ page: p }) => {
 	await p.goto('/workspace-demo/?section=overview&group=start-here&leaf=salesphere');
@@ -231,6 +247,19 @@ test('view headings keep hover permalinks and the sidebar table of contents beha
 				)?.y ?? Number.POSITIVE_INFINITY,
 		)
 		.toBeLessThan(180);
+});
+test('host document navigation follows the leaf URL instead of replacing content in place', XL_VIEWPORT_TEST, async ({ page: p }) => {
+	await p.addInitScript(() => {
+		const key = 'terra-docs-document-navigation-loads';
+		sessionStorage.setItem(key, String(Number(sessionStorage.getItem(key) ?? '0') + 1));
+	});
+	await p.goto('/workspace-document-demo/?section=overview&group=start-here&leaf=salesphere');
+	await waitForWorkspaceReady(p);
+	await p.getByRole('link', { name: 'Runtime map', exact: true }).click();
+	await expect(p).toHaveURL(/leaf=runtime-map/);
+	await waitForWorkspaceReady(p);
+	await expect(p.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue('Runtime map');
+	await expect.poll(() => p.evaluate(() => sessionStorage.getItem('terra-docs-document-navigation-loads'))).toBe('2');
 });
 test('shared workspace performs deletion and opens attachment management from its original controls', XL_VIEWPORT_TEST, async ({ page: p }) => {
 	await p.goto('/workspace-demo/');
@@ -374,11 +403,14 @@ test('group create, rename, reorder, and delete use the shared sidebar actions',
 });
 test('leaf reorder is stored and appears in the same order after reload', XL_VIEWPORT_TEST, async ({ page: p }) => {
 	await p.goto('/workspace-demo/');
-	await p
-		.locator('[data-docs-drop]')
-		.filter({ hasText: 'Salesphere' })
-		.getByRole('button', { name: 'Reorder item' })
-		.dragTo(p.locator('[data-docs-drop]').filter({ hasText: 'Runtime map' }));
+	await waitForWorkspaceReady(p);
+	await p.getByRole('combobox', { name: 'Mode' }).click();
+	await p.getByRole('option', { name: 'Edit', exact: true }).click();
+	const src = p.locator('[data-docs-drop^="leaf:"]').filter({ hasText: 'Salesphere' });
+	await src.hover();
+	const reorderHandle = src.getByRole('button', { name: 'Reorder item' });
+	await expect(reorderHandle).toBeVisible();
+	await reorderHandle.dragTo(p.locator('[data-docs-drop^="leaf:"]').filter({ hasText: 'Runtime map' }));
 	await expect
 		.poll(() =>
 			p.evaluate(() => {

@@ -19,7 +19,7 @@ import { WORKSPACE_DEMO_PATH } from './workspace-demo-fixture.js';
 
 // TYPES
 import type { CSSProperties, JSX } from 'react';
-import type { DocsHostTreeNode } from '../lib/host.js';
+import type { DocsHostAdapter, DocsHostTreeNode } from '../lib/host.js';
 import type { WorkspaceDemoState } from './workspace-demo-fixture.js';
 
 /*//////////////////////////////////////////////////
@@ -54,10 +54,15 @@ function currentLocation(): string {
  *
  * @param readOnly Whether the demo should disable mutations.
  * @param hue Base hue used to style the workspace.
+ * @param navigationMode Whether the demo host loads document routes or uses client navigation.
  *
  * @return Workspace demo route and editor surface.
  */
-export default function WorkspaceDemo({ readOnly = false, hue = 145 }: { readOnly?: boolean; hue?: number | null } = {}): JSX.Element {
+export default function WorkspaceDemo({
+	readOnly = false,
+	hue = 145,
+	navigationMode = 'client',
+}: { readOnly?: boolean; hue?: number | null; navigationMode?: DocsHostAdapter['navigationMode'] } = {}): JSX.Element {
 	const [state, setState] = useState<WorkspaceDemoState>(() => createWorkspaceDemoSeed());
 	const [location, setLocation] = useState(WORKSPACE_DEMO_PATH);
 	useEffect(() => {
@@ -93,7 +98,7 @@ export default function WorkspaceDemo({ readOnly = false, hue = 145 }: { readOnl
 			})()
 		] ?? state.documents.salesphere;
 	// hygiene-ignore single-use -- Memoize the demo host at a stable hook position so editor consumers retain its identity.
-	const host = useMemo(() => createWorkspaceDemoHost(readOnly), [readOnly]);
+	const host = useMemo(() => createWorkspaceDemoHost(readOnly, navigationMode), [readOnly, navigationMode]);
 	const [primary, secondary] = colors(hue);
 	if (!selectedDoc) return <div className='min-h-svh' />;
 	const localPage = {

@@ -132,15 +132,11 @@ Use tabs for related, parallel methods, versions, or configurations that answer 
 
 ### Accordions
 
-An accordion group is a run of at least two adjacent, titled disclosures under one descriptive heading. Each disclosure is one item in the group. Use the group only when those items are optional, self-contained peers of the same kind and readers benefit from opening them independently. Repeated worked examples or troubleshooting cases may qualify, but never mix item kinds within a group. Keep each item's instructions, examples, conditions, and expected result together. Practice questions belong in a sibling `quiz.json` file when the lesson requires a quiz, not in accordion groups. A single disclosure, a timetable, a single subject, a dependent sequence, or essential orientation does not qualify: keep it visible in the page hierarchy, with one-off examples in a `:::example` callout. Accordions change presentation only; they are not a reason to summarize, omit, defer content to an attachment, or compress a long page.
+Use an accordion group only for at least two optional, self-contained peers of the same kind. Give the group a meaningful heading and each item a concise label. Do not hide essential explanation, ordered steps, a schedule, or a whole lesson.
 
 Worked examples and troubleshooting cases may qualify when each item can be read independently. Quiz questions belong in a sibling `quiz.json`, never in accordions. For example size and callout rules, see [Asides](#asides).
 
-For university lessons, show an essential worked example in a `:::example[Worked example]` callout immediately after the explanation it demonstrates. Keep that aside to about 80 words or one code fragment of at most 8 lines; it must show one concrete input or situation, the essential reasoning, and the result. Never put a whole program, paired client/server files, several code blocks, a long table, or setup steps in an example callout. Move a substantial demonstration into a named subsection with ordinary prose and fenced code, or into complete parallel method tabs. Never label worked examples as tips or move them to an end-of-page collection. Remove a redundant example if it adds no distinct learning. Use `:::tip` for a short tip or warning; do not wrap a quiz prompt or answer in a callout. By default, omit practice questions; add a quiz only when the reader goal or source material requires one. Put all quiz data in `quiz.json` beside the leaf’s `index.md`; do not add a Quiz heading or component to the Markdown. Never scatter questions beneath the concepts they test. The JSON object contains `title` and `questions`; each question has `title`, `prompt`, and `answer` strings. Keep each string focused on its question or solution. The page-level **Quiz** button opens a dialog that shows one question at a time and reveals the answer on demand. Do not use an accordion for each quiz question. This pattern does not qualify ordinary prose, a schedule, or one-off essential content for an accordion. Keep task labels concise. The normal reading path must expose essential explanations and subject information.
-
-Before publication, list every tab group and accordion group in the agent-side critique record and state which rule it satisfies: name at least two exact peer item titles in each accordion group and why readers benefit from opening them independently, or name the related parallel topics and shared comparison question for each tab set. Quiz questions belong in the sibling `quiz.json` file and never count as qualifying accordion items. Reject a single disclosure, a mismatched set, or a group whose only reason is that the page is long, the content arrived together, or the items are convenient to hide. Do not group a worked example with a practice task or mix examples with explanations. Verify that every `:::example` stays within the compact callout limit; complete programs, paired files, long tables, and setup procedures must appear as ordinary lesson content or inside parallel method tabs. Check the rendered callout at normal reading size. Verify examples use the `example` aside and the default page still teaches its subject and exposes essential information without opening a block.
-
-=== [Accordion example]
+===[Accordion example]
 
 <DocsBlock data='{"_type":"blockGuidance","id":"accordions"}' />
 
@@ -148,11 +144,20 @@ Before publication, list every tab group and accordion group in the agent-side c
 
 ### Quiz
 
-Quiz content is JSON only. Put a source-controlled bank in `quiz.json` beside the leaf’s `index.md`. Its object has a `title` and `questions` array; each question has a `title`, plus focused `prompt` and `answer` Markdown strings. Do not place callouts, tabs, or accordions inside them. Keep quiz data out of the Markdown. The static Docs site discovers and validates the sibling file, then presents it through a page-level **Quiz** button and dialog. Local or remote hosts using `DocsLocalWorkspace` or `DocsWorkspace` pass the parsed bank as `authoredQuiz`.
+Keep authored quiz data in `quiz.json` beside the leaf's `index.md`. Do not put a Quiz component, heading, or question bank in Markdown.
 
-For a generated quiz, `<Quiz />` requests a host-backed quiz and needs no authored question data.
+The quiz object has:
 
-Example `quiz.json`:
+- `title`: the quiz name.
+- `questions`: an array of question records.
+
+Each question record has:
+
+- `title`: a short label.
+- `prompt`: the question text.
+- `answer`: the solution in Markdown.
+
+Keep each value focused on its purpose. The static site validates the sibling JSON and presents one question at a time in the page-level Quiz dialog, with answers revealed on demand. A host using `DocsLocalWorkspace` or `DocsWorkspace` passes its parsed bank as `authoredQuiz`. The `<Quiz />` generator is a separate host-backed feature: it requires a configured generator, and generated results persist only when the host explicitly saves them.
 
 ```json
 {
@@ -166,8 +171,6 @@ Example `quiz.json`:
   ]
 }
 ```
-
-Save the JSON file in the same leaf folder as `index.md`.
 
 ===[Quiz example]
 

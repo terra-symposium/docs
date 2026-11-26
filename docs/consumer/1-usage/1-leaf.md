@@ -41,22 +41,6 @@ The profile sets the level of detail and the kind of help the reader needs. Use 
   ]}
 />
 
-Before writing, describe the reader in one sentence: their role, what they already know, why they arrived, and what they need to do or decide. That picture tells you which prerequisites to explain, which details to leave in a reference, and which examples will feel familiar.
-
-For a learning page, assume the reader has no prior knowledge of the named subject unless the task explicitly establishes it. Start from the knowledge the reader must gain. Identify the core concept, prerequisite concepts, question it answers, and understanding the reader should leave with. Teach the concept first: define unfamiliar terms and notation, explain why the concept exists and how it works, connect it to the prerequisite ideas, and demonstrate it step by step. Keep a single essential worked example visible in a `:::example[Worked example]` aside. By default, do not add practice questions to a concept leaf: a clear explanation and worked example are the normal lesson. Add a quiz only when the reader goal or source material calls for one. Put all questions in a sibling `quiz.json` file beside the leaf’s `index.md`; do not add a Quiz heading or component to the Markdown. The JSON object contains a `title` and a `questions` array. Each question has a `title` plus complete `prompt` and `answer` Markdown strings. Keep those strings focused on the question and its solution; the page-level Quiz button opens a dialog that presents one question at a time and reveals its answer on demand. A page named for a concept fails its audience if it presents only course logistics, task prompts, or links to source documents. Do not put source inventories, coverage maps, audit notes, or missing-source reports in the leaf; communicate source coverage to the user in the agent's accompanying report.
-
-Source presence alone does not make material belong in a concept leaf. Keep tool instructions, environment checks, and course-specific procedures only when they directly teach or let the reader observe or apply that leaf's concept. Explain what concept each step demonstrates and what result the reader should inspect. Remove generic setup reminders, stray lab directions, and unrelated software descriptions; move a procedure elsewhere only when it has its own reader outcome and a clear owning leaf.
-
-For a beginner-facing technical page, never rely on the reader knowing another language, command, convention, or mathematical term. Define each needed term at first use, state what each symbol and input means, trace a nontrivial example step by step, and explain important boundary cases and common wrong turns. Before ending the explanation, check that the reader could solve a new problem without copying an example. A prompt that asks the reader to perform an operation is practice, not an explanation of that operation.
-
-Never define a term in a paragraph. Put each definition in a labeled list item or table row; use a `Term | Description | Examples` table for a group of concepts. Keep paragraphs for relationships, reasoning, and transitions. Add examples only when they clarify the term, and keep them short and specific.
-
-:::example[Identify the reader]
-
-“Anyone using Docs” is too broad to guide a page. “A developer embedding Docs who can render a page but has not yet saved edits” gives the writer a starting point, a gap, and a useful next step.
-
-:::
-
 ## Goal
 
 State what the reader should do, understand, or decide. Design the page hierarchy around that result before accepting a supplied folder or source order.
@@ -114,7 +98,7 @@ Match vocabulary and detail to the reader's knowledge. Use plain, direct languag
 
 ## Draft
 
-Shape the material around the reader's knowledge goal while preserving its source coverage. For a concept page, order content as prerequisites, concept explanation, and worked examples. Omit practice questions by default; when needed, put them in a sibling `quiz.json` file beside `index.md`; keep the teaching Markdown free of Quiz headings and components. Keep dependent concepts in visible heading order. Tabs are only for related, parallel topics a reader may compare; accordions are only for repeated optional peer items, such as worked examples or troubleshooting cases. Never wrap an entire leaf, dependent lesson sequence, schedule, or essential explanation in either block. Rebuild the outline when the material changes the concept dependencies; do not append a new section to the inherited outline merely because it arrived later or follows next in a course schedule.
+Arrange the page so each section answers a question raised by the preceding section. Put prerequisites before dependent ideas. Keep each sentence under the heading where it advances that explanation.
 
 For a learning page, follow this sequence:
 
@@ -124,6 +108,8 @@ For a learning page, follow this sequence:
 4. Ask the reader to apply the idea.
 
 Follow the [University profile](/consumer/2-audience-profiles/3-university/) for subject-specific teaching requirements.
+
+For learning pages, omit practice questions by default. Add one final quiz only when the reader goal or source calls for it; keep the authored bank in a sibling `quiz.json` and out of the lesson Markdown. See [Blocks: Quiz](/consumer/1-usage/2-blocks/#quiz) for its schema and rendered behavior.
 
 Before drafting, write a short outline. Keep independent topics at the same level; nest a topic only when it is part of its parent. Use the [Blocks reference](/consumer/1-usage/2-blocks/) to choose and validate rendered structures.
 
@@ -137,9 +123,7 @@ Set the leaf's title and description in frontmatter. Check that each is specific
 - Keep descriptions at or below 85 characters.
 - Keep each list item to one point and at or below 75 visible characters.
 
-- Use one aside for one bounded point.
-- Use accordion items only for repeated optional peer examples or troubleshooting cases; store quiz questions in a sibling `quiz.json` file.
-- Use a table for shared fields and a diagram for a sequence.
+Design each list to answer one question. When a list has more than five items, group them under meaningful categories or choose a more suitable structure. Consecutive lists do not make a long list shorter.
 
 Use [Tree](/consumer/1-usage/0-tree/) to place the page and form its route. Use [Blocks](/consumer/1-usage/2-blocks/) to choose and validate its rendered content.
 

@@ -746,9 +746,9 @@ export function DocsQuizGenerator({
  *
  * @docsId quiz
  * @docsUseWhen Readers should practise a concept after the page has explained it, using an authored or host-generated question bank.
- * @docsConstraint Place a quiz after its explanation.
- * @docsConstraint Keep authored banks in sibling `quiz.json` files.
- * @docsConstraint Keep each question and answer in one titled item.
+ * @docsConstraint Place a quiz after the explanation it tests; it tests understanding and does not replace required page content.
+ * @docsConstraint `<Quiz />` needs a host-supplied JSON generator; source-controlled banks belong in sibling `quiz.json` files passed to the page workspace.
+ * @docsConstraint Keep each authored question and worked answer together in one titled item; reveal answers on demand.
  * @docsDo Explain the concept before asking readers to practise it.
  * @docsDo Check generated questions and answers in the target host.
  * @docsDo Use choice questions to test recognition.

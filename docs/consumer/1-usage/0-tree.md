@@ -53,7 +53,15 @@ Choose an attachment owner by scope:
 | 🪾 Branch | Shared across a group   |
 | 🍁 Leaf   | Specific to one page    |
 
-Choose the narrowest owner that serves every intended reader. Store a page-specific resource with its leaf.
+For learning trees, order concepts by prerequisite and reader understanding, then group related concepts under concise numbered branches. Reduce leaf count by merging concepts only when one page can teach them coherently; do not create a leaf for every source document or week. Course weeks, source-document order, and assignment order can inform context, but do not define the navigation by themselves. Each learning leaf must teach its named concept before its exercises. Keep worked examples in the documented example aside. By default omit practice questions; if a quiz is needed, save it as `quiz.json` beside the leaf’s `index.md`; the static Docs site validates the JSON and presents it through a page-level Quiz button and dialog. Use task accordions for repeated optional procedural tasks only when their block criteria are met.
+
+For local repositories, prefix every attachment and other non-navigation file in a tree with `_` and do not number it (for example, `_pointer-examples.pdf`). Number prefixes belong only to tree, branch, and leaf names. Keep this filename rule in the tree inventory and verify every file, including nested assets, after moves and renames.
+
+| 🧭 Owner  | Resource scope           |
+| --------- | ------------------------ |
+| 🌳 Tree   | Shared across a subject  |
+| 🪾 Branch | Shared across a group    |
+| 🍁 Leaf   | Specific to one document |
 
 ### Add
 

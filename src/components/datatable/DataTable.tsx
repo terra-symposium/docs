@@ -35,7 +35,17 @@ export default function DataTable(props: DataTableProps): JSX.Element {
   // CONTROLLER
   // centralize table orchestration so this file only composes the render pieces
   const controller = useDataTableController(props);
-  const { config, createDraft, data, loading, onAdd, onDelete } = props;
+  const {
+    config,
+    configurable = true,
+    configReadOnly = false,
+    createDraft,
+    data,
+    loading,
+    loadingElement,
+    onAdd,
+    onDelete,
+  } = props;
 
   // RENDER
   return (
@@ -44,6 +54,8 @@ export default function DataTable(props: DataTableProps): JSX.Element {
       <DataTableToolbar
         toolbar={{
           autosave: config?.autosave,
+          configurable,
+          configReadOnly,
           cache: controller.cache,
           changeContext: controller.changeContext,
           createDraft,
@@ -55,6 +67,7 @@ export default function DataTable(props: DataTableProps): JSX.Element {
           options: controller.options,
           saveContext: controller.saveContext,
           store: controller.store,
+          loadingElement,
         }}
       />
       {/* GRID */}
@@ -67,6 +80,7 @@ export default function DataTable(props: DataTableProps): JSX.Element {
           fields: controller.fields,
           groups: controller.groups,
           loading,
+          loadingElement,
           rows: controller.rows,
           setCollapsed: controller.setCollapsed,
           setColumns: controller.setColumns,

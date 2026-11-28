@@ -61,7 +61,11 @@
       "import": "./dist/lib/components/LocalDocsWorkspace.js"
     },
     "./site-layout.astro": "./src/components/SiteLayout.astro",
-    "./not-found.astro": "./src/components/NotFound.astro"
+    "./not-found.astro": "./src/components/NotFound.astro",
+    "./datatable": {
+      "types": "./dist/lib/components/datatable/index.d.ts",
+      "import": "./dist/lib/components/datatable/index.js"
+    }
   },
   "bin": {
     "docs": "bin/docs.mjs"
@@ -118,7 +122,8 @@
     "typedoc": "0.28.20",
     "typescript": "5.9.3",
     "typescript-eslint": "8.71.2",
-    "vite": "8.3.4"
+    "vite": "8.3.4",
+    "@types/leaflet": "^1.9.21"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.5",
@@ -154,7 +159,12 @@
     "react-dom": "^19.3.1",
     "sonner": "^1.4.41",
     "use-sync-external-store": "1.7.0",
-    "yaml": "^2.7.0"
+    "yaml": "^2.7.0",
+    "@nanostores/react": "^1.1.0",
+    "@tanstack/react-table": "^8.21.3",
+    "date-fns": "^4.1.0",
+    "leaflet": "^1.9.4",
+    "react-leaflet": "^4.2.1"
   },
   "license": "Apache-2.0"
 }

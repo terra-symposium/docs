@@ -242,6 +242,12 @@ export interface DataTableConfigOptions {
 export interface DataTableProps {
   data: DataRecord[];
   schema: SchemaAttribute[];
+  /** Whether users can open the data interface configuration editor. Defaults to true. */
+  configurable?: boolean;
+  /** Show the configuration dialog as a read-only snapshot. */
+  configReadOnly?: boolean;
+  /** Optional host-application loading treatment. */
+  loadingElement?: import('react').ReactNode;
   loading?: boolean | undefined;
   columns?: TableColumn[];
   onUpdate?: (id: string, column: string, value: unknown) => void;
@@ -277,6 +283,8 @@ export interface DataTablePersistedUi {
 
 export interface DataTableToolbarProps {
   autosave?: boolean | undefined;
+  configurable: boolean;
+  configReadOnly: boolean;
   cache: MapStore<CacheRecord>;
   changeContext: ChangeDetectionContext;
   createDraft?: (() => DataRecord) | undefined;
@@ -288,6 +296,7 @@ export interface DataTableToolbarProps {
   options: Record<string, TagsOption[]>;
   saveContext: SaveActionContext;
   store: MapStore<InterfaceConfig>;
+  loadingElement?: import('react').ReactNode;
 }
 
 export interface DataTableGridProps {
@@ -298,6 +307,7 @@ export interface DataTableGridProps {
   fields: SchemaAttribute[];
   groups: [string, TableRow[]][] | null;
   loading?: boolean | undefined;
+  loadingElement?: import('react').ReactNode;
   rows: TableRow[];
   setCollapsed: Dispatch<SetStateAction<DataTableUiState['collapsed']>>;
   setColumns: Dispatch<SetStateAction<DataTableUiState['columns']>>;

@@ -42,7 +42,7 @@ COMPONENTS
  */
 export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Element {
   // prettier-ignore
-  const { columnCount, collapsed, duplicateRecord, deleteRecord, fields, groups, loading, rows, setCollapsed, setColumns, sort, table, updateSort, } = grid;
+  const { columnCount, collapsed, duplicateRecord, deleteRecord, fields, groups, loading, loadingElement, rows, setCollapsed, setColumns, sort, table, updateSort, } = grid;
 
   // CONTEXT
   // keep row-level menu focus local so the grid can highlight the row owning the open context menu
@@ -129,7 +129,7 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
   if (loading)
     return (
       <div className="flex min-h-60 items-center justify-center" role="status" aria-label="Loading">
-        <Spinner />
+        {loadingElement ?? <Spinner />}
       </div>
     );
   return (

@@ -8,11 +8,11 @@ IMPORTS
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  editedMarkdownSource,
-  markdownDownloadName,
+  editedMdSrc,
+  mdDownloadName,
   siteImageUrls,
-  splitMarkdownSource,
-} from '../dist/lib/lib/local-markdown.js';
+  splitMdSrc,
+} from '../dist/lib/lib/docs/local-markdown.js';
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -30,8 +30,8 @@ sidebar:
 
 ![Diagram](./start/diagram.png)
 `;
-  assert.equal(splitMarkdownSource(orig).body, '## Start\n\n![Diagram](./start/diagram.png)\n');
-  const saved = editedMarkdownSource({
+  assert.equal(splitMdSrc(orig).body, '## Start\n\n![Diagram](./start/diagram.png)\n');
+  const saved = editedMdSrc({
     original: orig,
     body: '## Changed\n\n![Diagram](./start/diagram.png)',
     title: 'Updated',
@@ -43,7 +43,7 @@ sidebar:
   assert.match(saved, /description: New description/);
   assert.match(saved, /label: Short name/);
   assert.match(saved, /!\[Diagram\]\(\.\/start\/diagram\.png\)/);
-  assert.equal(markdownDownloadName('docs/usage/2-guide.mdx'), '2-guide.mdx');
+  assert.equal(mdDownloadName('docs/usage/2-guide.mdx'), '2-guide.mdx');
   assert.equal(
     siteImageUrls('![Diagram](./start/diagram.png)', '/docs/usage/guide.md'),
     '![Diagram](/_docs/assets/usage/start/diagram.png)',

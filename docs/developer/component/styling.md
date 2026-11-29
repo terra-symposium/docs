@@ -13,9 +13,9 @@ The Docs workspace uses Inter for its chrome and reading surface. The article ti
 
 | Visible role           | Family and utility           | Where Docs applies it                                                      |
 | ---------------------- | ---------------------------- | -------------------------------------------------------------------------- |
-| Workspace and controls | Inter · `font-docs`          | `.workspace` in `src/components/terra/pages/docs/_main.tsx`                |
+| Workspace and controls | Inter · `font-docs`          | `.workspace` in `src/components/docs/_main.tsx`                            |
 | Article title          | Authentic Sans · `font-sans` | View title in `_main.tsx`; article heading rules in `src/styles/prose.css` |
-| Sidebar wordmark       | Avara · `font-serif`         | Brand link in `src/components/terra/pages/docs/_sidebar.tsx`               |
+| Sidebar wordmark       | Avara · `font-serif`         | Brand link in `src/components/docs/_sidebar.tsx`                           |
 
 Styling registers the local font files in `styling/src/styles/global.css` and maps the families in `styling/src/lib/tailwind-preset.ts`. The web family names are `Authentic Sans`, `Avara`, and `Inter`. See the [Styling typography guide](https://github.com/Terra-Symposium/styling/blob/development/docs/styling/1-colouring/4-typography.md) for their broader roles.
 
@@ -32,7 +32,7 @@ The active host hue changes the primary and complementary scales; light and dark
 | 🧩 Docs      | `docsHueTheme`       | Adds complementary secondary and gray scales       |
 | 🌗 Theme CSS | Light or dark mode   | Selects the token values used by surfaces and text |
 
-Docs creates the complementary scales in `src/lib/docs-theme.ts`:
+Docs creates the complementary scales in `src/lib/workspace/docs-theme.ts`:
 
 ```ts
 const [primary, baseGray] = colors(hue);

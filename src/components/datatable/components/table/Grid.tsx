@@ -1,25 +1,28 @@
-import type { JSX } from 'react';
 /**
- * astro/src/pages/docs/custom/datatable/components/table/Grid.tsx
- * Table header and body rendering for the data table.
+ * src/components/datatable/components/table/Grid.tsx
+ * Scrollable table header and body with sorting, resizing, and row actions.
  */
 
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
 
-// api
-import { extractVisibleCells, hasAccessor, resolvePreviewField } from '../../core/utils.js';
+// API
+import { extractVisibleCells, hasAccessor, resPreviewField } from '../../core/utils.js';
 import { flexRender } from '@tanstack/react-table';
-import { cn } from '@terra-symposium/styling/ui';
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
-// icons
-// prettier-ignore
-import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, } from '@terra-symposium/styling/ui';
-import { ResizableGrip } from '@terra-symposium/styling/ui';
-import { ScrollArea } from '@terra-symposium/styling/ui';
-import { Spinner } from '@terra-symposium/styling/ui';
+import { Fragment, useCallback, useEffect, useRef, useState, type JSX } from 'react';
+
+// COMPONENTS
 import {
+  cn,
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+  ResizableGrip,
+  ScrollArea,
+  Spinner,
   Table,
   TableBody,
   TableCell,
@@ -27,7 +30,8 @@ import {
   TableHeader,
   TableRow,
 } from '@terra-symposium/styling/ui';
-// types
+
+// TYPES
 import type { DataTableGridProps, TableMeta, TableRow as DataTableRow } from '../../core/types.js';
 
 /*//////////////////////////////////////////////////
@@ -37,32 +41,47 @@ COMPONENTS
 /**
  * Renders the scrollable table header and body.
  *
- * @param props - Table instance and UI state helpers.
+ * @param grid - Table instance, visible fields, and row action callbacks.
+ *
  * @returns Scrollable grid element.
  */
 export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Element {
-  // prettier-ignore
-  const { columnCount, collapsed, duplicateRecord, deleteRecord, fields, groups, loading, loadingElement, rows, setCollapsed, setColumns, sort, table, updateSort, } = grid;
+  const {
+    columnCount: colCount,
+    collapsed,
+    duplicateRecord,
+    deleteRecord,
+    fields,
+    groups,
+    loading,
+    loadingElement,
+    rows,
+    setCollapsed,
+    setColumns: setCols,
+    sort,
+    table,
+    updateSort,
+  } = grid;
 
   // CONTEXT
-  // keep row-level menu focus local so the grid can highlight the row owning the open context menu
-  const [contextRowId, setContextRowId] = useState<string | null>(null);
+  // Keep row-level menu focus local so the grid can highlight the row owning the open context menu.
+  const [ctxRowId, setCtxRowId] = useState<string | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const meta = table.options.meta as TableMeta | undefined;
 
   useEffect(() => {
     const clear = (event: PointerEvent): void => {
-      const target = event.target as HTMLElement | null;
+      const tgt = event.target as HTMLElement | null;
       if (
         !gridRef.current ||
-        gridRef.current.contains(target) ||
-        target?.closest(
+        gridRef.current.contains(tgt) ||
+        tgt?.closest(
           '[data-radix-popper-content-wrapper], [data-radix-select-content], [role="dialog"]',
         )
       )
         return;
-      meta?.setCells?.((current) => ({
-        ...current,
+      meta?.setCells?.((curr) => ({
+        ...curr,
         selected: null,
         list: [],
         anchor: null,
@@ -75,24 +94,25 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
   }, [meta]);
 
   // ROW RENDERING
-  // share the row shell so grouped and flat tables keep identical cell interactions
+  // Share the row shell so grouped and flat tables keep identical cell interactions.
+
   const renderRow = useCallback(
     (row: DataTableRow, className: string): JSX.Element => (
       <TableRow
         key={row.id}
         className={cn(
           className,
-          contextRowId === row.id && 'bg-primary-2 ring-1 ring-inset ring-primary-8',
+          ctxRowId === row.id && 'bg-primary-2 ring-1 ring-inset ring-primary-8',
         )}
       >
-        {extractVisibleCells(row).map((cell): JSX.Element => (
-          <ContextMenu key={cell.id} onOpenChange={(open) => setContextRowId(open ? row.id : null)}>
+        {extractVisibleCells(row).map((c): JSX.Element => (
+          <ContextMenu key={c.id} onOpenChange={(open) => setCtxRowId(open ? row.id : null)}>
             <ContextMenuTrigger asChild>
               <TableCell
                 className="h-8 !p-0 !text-left align-middle"
-                style={{ minWidth: cell.column.getSize(), width: cell.column.getSize() }}
+                style={{ minWidth: c.column.getSize(), width: c.column.getSize() }}
               >
-                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                {flexRender(c.column.columnDef.cell, c.getContext())}
               </TableCell>
             </ContextMenuTrigger>
             <ContextMenuContent onClick={(event) => event.stopPropagation()}>
@@ -108,14 +128,14 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
                   intent: 'destructive' as const,
                   onSelect: (): void => deleteRecord?.(row.original._id),
                 },
-              ].map((item) => (
+              ].map((i) => (
                 <ContextMenuItem
-                  key={item.label}
-                  disabled={item.disabled}
-                  {...(item.intent ? { intent: item.intent } : {})}
-                  onSelect={item.onSelect}
+                  key={i.label}
+                  disabled={i.disabled}
+                  {...(i.intent ? { intent: i.intent } : {})}
+                  onSelect={i.onSelect}
                 >
-                  {item.label}
+                  {i.label}
                 </ContextMenuItem>
               ))}
             </ContextMenuContent>
@@ -123,7 +143,7 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
         ))}
       </TableRow>
     ),
-    [contextRowId, deleteRecord, duplicateRecord],
+    [ctxRowId, deleteRecord, duplicateRecord],
   );
 
   if (loading)
@@ -140,35 +160,35 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
           style={{ tableLayout: 'fixed', minWidth: '100%', width: table.getTotalSize() }}
         >
           <TableHeader className="sticky top-0 z-10 !my-0 h-fit bg-primary-3 !py-0 shadow-sm">
-            {table.getHeaderGroups().map((group): JSX.Element => (
-              <tr key={group.id} className="border-b border-primary-6">
-                {group.headers.map((header): JSX.Element => {
+            {table.getHeaderGroups().map((g): JSX.Element => (
+              <tr key={g.id} className="border-b border-primary-6">
+                {g.headers.map((h): JSX.Element => {
                   const menu = {
-                    all: table.getAllLeafColumns().map((column) => column.id),
-                    visible: table.getVisibleLeafColumns().map((column) => column.id),
+                    all: table.getAllLeafColumns().map((c) => c.id),
+                    visible: table.getVisibleLeafColumns().map((c) => c.id),
                     sortable:
-                      header.id !== 'select' &&
-                      (Boolean(resolvePreviewField(fields, header.column.id)) ||
-                        hasAccessor(header.column.columnDef)),
+                      h.id !== 'select' &&
+                      (Boolean(resPreviewField(fields, h.column.id)) ||
+                        hasAccessor(h.column.columnDef)),
                     index: table
                       .getVisibleLeafColumns()
-                      .map((column) => column.id)
-                      .indexOf(header.column.id),
+                      .map((c) => c.id)
+                      .indexOf(h.column.id),
                   };
 
                   return (
-                    <ContextMenu key={header.id}>
+                    <ContextMenu key={h.id}>
                       <ContextMenuTrigger asChild>
                         <TableHead
                           className="relative !my-0 h-fit select-none !p-2"
-                          style={{ minWidth: header.getSize(), width: header.getSize() }}
+                          style={{ minWidth: h.getSize(), width: h.getSize() }}
                         >
                           <div className="flex items-center gap-1.5 overflow-hidden pr-3">
                             <span className={cn(menu.sortable && 'font-bold')}>
-                              {flexRender(header.column.columnDef.header, header.getContext())}
+                              {flexRender(h.column.columnDef.header, h.getContext())}
                             </span>
                           </div>
-                          {header.column.getCanResize() && (
+                          {h.column.getCanResize() && (
                             <div
                               className="absolute inset-y-0 right-0 z-10"
                               onClick={(event) => event.stopPropagation()}
@@ -176,11 +196,11 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
                               <ResizableGrip
                                 className={cn(
                                   'h-full w-3 cursor-col-resize bg-transparent after:w-3',
-                                  header.column.getIsResizing() && 'bg-primary-7',
+                                  h.column.getIsResizing() && 'bg-primary-7',
                                 )}
-                                onDoubleClick={() => header.column.resetSize()}
-                                onMouseDown={header.getResizeHandler()}
-                                onTouchStart={header.getResizeHandler()}
+                                onDoubleClick={() => h.column.resetSize()}
+                                onMouseDown={h.getResizeHandler()}
+                                onTouchStart={h.getResizeHandler()}
                               />
                             </div>
                           )}
@@ -192,81 +212,70 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
                           {
                             label: 'Sort asc',
                             disabled: !menu.sortable,
-                            sort: sort.some((item) => item.id === header.column.id)
-                              ? sort.map((item) =>
-                                  item.id === header.column.id ? { ...item, desc: false } : item,
-                                )
-                              : [...sort, { id: header.column.id, desc: false }],
+                            sort: sort.some((i) => i.id === h.column.id)
+                              ? sort.map((i) => (i.id === h.column.id ? { ...i, desc: false } : i))
+                              : [...sort, { id: h.column.id, desc: false }],
                           },
                           {
                             label: 'Sort desc',
                             disabled: !menu.sortable,
-                            sort: sort.some((item) => item.id === header.column.id)
-                              ? sort.map((item) =>
-                                  item.id === header.column.id ? { ...item, desc: true } : item,
-                                )
-                              : [...sort, { id: header.column.id, desc: true }],
+                            sort: sort.some((i) => i.id === h.column.id)
+                              ? sort.map((i) => (i.id === h.column.id ? { ...i, desc: true } : i))
+                              : [...sort, { id: h.column.id, desc: true }],
                           },
                           {
                             label: 'Clear sort',
-                            disabled: !menu.sortable || !header.column.getIsSorted(),
-                            sort: sort.filter((item) => item.id !== header.column.id),
+                            disabled: !menu.sortable || !h.column.getIsSorted(),
+                            sort: sort.filter((i) => i.id !== h.column.id),
                           },
-                        ].map((item) => (
+                        ].map((i) => (
                           <ContextMenuItem
-                            key={item.label}
-                            disabled={item.disabled}
-                            onSelect={() => updateSort(item.sort)}
+                            key={i.label}
+                            disabled={i.disabled}
+                            onSelect={() => updateSort(i.sort)}
                           >
-                            {item.label}
+                            {i.label}
                           </ContextMenuItem>
                         ))}
 
                         <ContextMenuSeparator />
 
                         {[
-                          {
-                            label: 'Move left',
-                            target: menu.index - 1,
-                            disabled: menu.index < 1,
-                          },
+                          { label: 'Move left', target: menu.index - 1, disabled: menu.index < 1 },
                           {
                             label: 'Move right',
                             target: menu.index + 1,
                             disabled: menu.index === -1 || menu.index === menu.visible.length - 1,
                           },
-                        ].map((item) => (
+                        ].map((i) => (
                           <ContextMenuItem
-                            key={item.label}
-                            disabled={item.disabled}
+                            key={i.label}
+                            disabled={i.disabled}
                             onSelect={() => {
                               const ids = [...menu.visible];
-                              const current = ids[menu.index];
-                              const target = ids[item.target];
-                              if (current === undefined || target === undefined) return;
-                              ids[menu.index] = target;
-                              ids[item.target] = current;
-                              setColumns((previous) => ({
-                                ...previous,
-                                order: menu.all.map((id) =>
-                                  menu.visible.includes(id) ? ids.shift()! : id,
+                              const curr = ids[menu.index];
+                              const tgt = ids[i.target];
+                              if (curr === undefined || tgt === undefined) return;
+                              ids[menu.index] = tgt;
+                              ids[i.target] = curr;
+                              setCols((prev) => ({
+                                ...prev,
+                                order: menu.all.map((i) =>
+                                  menu.visible.includes(i) ? ids.shift()! : i,
                                 ),
                               }));
                             }}
                           >
-                            {item.label}
+                            {i.label}
                           </ContextMenuItem>
                         ))}
 
                         <ContextMenuItem
                           disabled={menu.visible.length < 2}
                           onSelect={() =>
-                            setColumns((previous) => ({
-                              ...previous,
-                              visibility: {
-                                ...previous.visibility,
-                                [header.column.id]: false,
-                              },
+                            setCols((prev) => ({
+                              ...prev,
+                              visibility: { ...prev.visibility, [h.column.id]: false },
                             }))
                           }
                         >
@@ -283,50 +292,47 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
           {/* BODY */}
           <TableBody>
             {groups ? (
-              // custom grouped cells
+              // Render custom grouped cells.
               <>
-                {groups.map(([label, members]): JSX.Element => (
-                  <Fragment key={String(label ?? '') || 'Uncategorised'}>
+                {groups.map(([l, m]): JSX.Element => (
+                  <Fragment key={String(l ?? '') || 'Uncategorised'}>
                     <TableRow className="border-b border-primary-4 bg-primary-2 hover:bg-primary-2">
-                      <TableCell colSpan={columnCount} className="!p-0">
+                      <TableCell colSpan={colCount} className="!p-0">
                         <button
                           onClick={(): void =>
-                            setCollapsed((previous) => ({
-                              ...previous,
-                              [String(label ?? '')]: !previous[String(label ?? '')],
+                            setCollapsed((prev) => ({
+                              ...prev,
+                              [String(l ?? '')]: !prev[String(l ?? '')],
                             }))
                           }
                           className="flex w-full items-center gap-2 px-3 py-2 text-left font-semibold text-primary-12 print:pointer-events-none print:cursor-default"
                         >
-                          <span>{String(label ?? '') || 'Uncategorised'}</span>
+                          <span>{String(l ?? '') || 'Uncategorised'}</span>
                           <span className="ml-auto text-[11px] font-medium text-primary-9">
-                            {members.length}
+                            {m.length}
                           </span>
                         </button>
                       </TableCell>
                     </TableRow>
-                    {!collapsed[String(label ?? '')] &&
-                      members.map((row) =>
-                        renderRow(row, 'group h-8 border-b border-primary-3 hover:bg-primary-2'),
+                    {!collapsed[String(l ?? '')] &&
+                      m.map((r) =>
+                        renderRow(r, 'group h-8 border-b border-primary-3 hover:bg-primary-2'),
                       )}
                   </Fragment>
                 ))}
               </>
-            ) : // default cells
+            ) : // Render default cells.
             rows.length ? (
-              rows.map((row) =>
+              rows.map((r) =>
                 renderRow(
-                  row,
+                  r,
                   'group h-8 border-b border-primary-3 last:border-0 hover:bg-primary-2',
                 ),
               )
             ) : (
-              // no results
+              // Show the empty state when no rows match.
               <TableRow>
-                <TableCell
-                  colSpan={columnCount}
-                  className="h-32 text-center text-sm text-primary-10"
-                >
+                <TableCell colSpan={colCount} className="h-32 text-center text-sm text-primary-10">
                   No results found.
                 </TableCell>
               </TableRow>

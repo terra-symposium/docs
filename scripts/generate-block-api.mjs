@@ -27,15 +27,8 @@ const srcPaths = [
   'src/lib/host.ts',
   'src/lib/markdown-model.ts',
   'src/components/MarkdownContent.tsx',
-  'src/components/blocks.tsx',
-  'src/components/terra/editor/docs/_CodeBlock.tsx',
-  'src/components/terra/editor/docs/_Table.tsx',
-  'src/components/terra/editor/docs/_Nodes.tsx',
-  'src/components/terra/editor/docs/_Callout.tsx',
-  'src/components/terra/editor/docs/_DocsImage.tsx',
-  'src/components/terra/editor/docs/_Math.tsx',
-  'src/components/quiz.tsx',
-  'src/components/terra/editor/docs/_TsDocs.tsx',
+  'src/components/docs/blocks.tsx',
+  'src/components/docs/quiz.tsx',
 ].map((path) => resolve(root, path));
 // hygiene-ignore single-use -- Resolve TypeDoc from this package before deriving its CLI path.
 const typedocManifestPath = createRequire(import.meta.url).resolve('typedoc/package.json');

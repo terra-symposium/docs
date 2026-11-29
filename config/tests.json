@@ -5,7 +5,7 @@
       "name": "unit",
       "command": "pnpm",
       "args": ["run", "test:unit"],
-      "owns": ["tests/*.test.mjs", "tests/fixtures/**"]
+      "owns": ["tests/*.test.mjs", "tests/harnesses/**"]
     },
     {
       "name": "browser",

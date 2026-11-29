@@ -119,14 +119,14 @@ Use this sequence for the work and the final critique. Fix a failure and repeat 
 
 Organize by concepts and prerequisites. Weeks, lectures, tutorials, labs, assessments, and file order are source context, never the lesson outline. Teach each named subject fully; a task catalogue is not a lesson.
 
-| Lesson step     | Reader question                                          | Useful form                                                                                                        |
-| --------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| On-ramp         | What is this idea for, and what should I know first?     | Plain-language opening and links to prerequisites                                                                  |
-| Definition      | What does each term or symbol mean?                      | Short explanation, image, or focused comparison                                                                    |
-| Mechanism       | Why does the idea exist, and how does it work?           | Concise explanation, code, or Nodes diagram                                                                        |
-| Worked example  | How does it behave with real inputs?                     | Visible `:::example[Worked example]` aside traced step by step                                                   |
-| Boundaries      | What changes at the edges, and what commonly goes wrong? | Concise explanation with a relevant visual                                                                         |
-| Quiz (optional) | Does the reader goal or source call for a quiz?          | Optional authored bank in sibling `quiz.json`                                                                   |
+| Lesson step     | Reader question                                          | Useful form                                                    |
+| --------------- | -------------------------------------------------------- | -------------------------------------------------------------- |
+| On-ramp         | What is this idea for, and what should I know first?     | Plain-language opening and links to prerequisites              |
+| Definition      | What does each term or symbol mean?                      | Short explanation, image, or focused comparison                |
+| Mechanism       | Why does the idea exist, and how does it work?           | Concise explanation, code, or Nodes diagram                    |
+| Worked example  | How does it behave with real inputs?                     | Visible `:::example[Worked example]` aside traced step by step |
+| Boundaries      | What changes at the edges, and what commonly goes wrong? | Concise explanation with a relevant visual                     |
+| Quiz (optional) | Does the reader goal or source call for a quiz?          | Optional authored bank in sibling `quiz.json`                  |
 
 Omit practice questions by default. When the reader goal or source calls for a quiz, put its authored bank in sibling `quiz.json` beside `index.md`, outside lesson Markdown. Use a `title` and `questions` array with focused `title`, `prompt`, and `answer` Markdown strings. Docs View validates the bank and presents it in a page-level Quiz dialog. A host supplies the parsed bank as `authoredQuiz`; the separate `<Quiz />` generator requires a configured host generator. Follow [Blocks: Quiz](/consumer/1-usage/2-blocks/#quiz) for the schema.
 

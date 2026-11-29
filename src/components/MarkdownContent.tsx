@@ -7,33 +7,19 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { markdownToDocsValue } from '../lib/markdown-model.js';
-import { markdownHeadingDepthIssues } from '../lib/block-types.js';
-import { useDocsQuizContext, parseDocsAuthoredQuiz } from './quiz.js';
+import { mdToDocsVal } from '../lib/docs/markdown-model.js';
+import { markdownHeadingDepthIssues } from '../lib/docs/block-types.js';
+import { useDocsQuizContext, parseDocsAuthoredQuiz } from './docs/quiz.js';
 import { useCallback, useEffect, useMemo } from 'react';
 
 // COMPONENTS
-import { DocsRichBlock } from './blocks.js';
+import { DocsRichBlock } from './docs/blocks.js';
 import { Checkbox, Tabs, TabsContent, TabsList, TabsTrigger } from '@terra-symposium/styling/ui';
 
 // TYPES
-import type { DocsBlockOptions } from '../lib/block-types.js';
+import type { DocsBlockOpts, DocsMdProps } from '../lib/types.js';
 import type { JSX } from 'react';
-import type { RichBlock } from './blocks.js';
-
-/**
- * Props used by the shared React renderer for Docs Markdown.
- */
-export type DocsMarkdownProps = {
-  /**
-   * Markdown source parsed into Docs content blocks.
-   */
-  markdown: string;
-  /**
-   * Optional block capabilities forwarded to parsing and rendering.
-   */
-  options?: DocsBlockOptions | undefined;
-};
+import type { RichBlock } from '../lib/types.js';
 
 /**
  * One parsed list item plus its normalized descendants and nesting depth.
@@ -96,7 +82,7 @@ HELPERS
  *
  * [Read Docs setup](../../../0-configuration/0-install/)
  */
-export function DocsMarkdown({ markdown, options }: DocsMarkdownProps): JSX.Element {
+export function DocsMd({ markdown, options }: DocsMdProps): JSX.Element {
   const quizContext = useDocsQuizContext();
   const parsed = useMemo(() => {
     if (markdownHeadingDepthIssues(markdown).length)
@@ -119,7 +105,7 @@ export function DocsMarkdown({ markdown, options }: DocsMarkdownProps): JSX.Elem
         ] as RichBlock[],
         pageQuiz: null,
       };
-    const blocks = markdownToDocsValue(markdown, options) as RichBlock[];
+    const blocks = mdToDocsVal(markdown, options) as RichBlock[];
     if (!quizContext) return { blocks, pageQuiz: null };
     const quizBlock = blocks.at(-1);
     const heading = blocks.at(-2);
@@ -140,20 +126,20 @@ export function DocsMarkdown({ markdown, options }: DocsMarkdownProps): JSX.Elem
       return { blocks, pageQuiz: null };
     }
   }, [markdown, options, Boolean(quizContext)]);
-  const renderMarkdown = useCallback((source: string) => <DocsMarkdown markdown={source} />, []);
+  const renderMd = useCallback((source: string) => <DocsMd markdown={source} />, []);
   const registerAuthoredQuiz = quizContext?.registerAuthoredQuiz;
   useEffect(() => {
     if (!registerAuthoredQuiz || !parsed.pageQuiz) return;
     registerAuthoredQuiz({
       quiz: parsed.pageQuiz.quiz,
-      renderMarkdown,
+      renderMd,
     });
-  }, [parsed.pageQuiz, registerAuthoredQuiz, renderMarkdown]);
+  }, [parsed.pageQuiz, registerAuthoredQuiz, renderMd]);
   useEffect(() => {
     const authoredQuiz = quizContext?.authoredQuiz;
-    if (!registerAuthoredQuiz || !authoredQuiz || authoredQuiz.renderMarkdown) return;
-    registerAuthoredQuiz({ quiz: authoredQuiz.quiz, renderMarkdown });
-  }, [quizContext?.authoredQuiz, registerAuthoredQuiz, renderMarkdown]);
+    if (!registerAuthoredQuiz || !authoredQuiz || authoredQuiz.renderMd) return;
+    registerAuthoredQuiz({ quiz: authoredQuiz.quiz, renderMd });
+  }, [quizContext?.authoredQuiz, registerAuthoredQuiz, renderMd]);
   return <DocsBlocks blocks={parsed.blocks} options={options} />;
 }
 
@@ -184,7 +170,7 @@ export function DocsBlocks({
   options,
 }: {
   blocks: RichBlock[];
-  options?: DocsBlockOptions | undefined;
+  options?: DocsBlockOpts | undefined;
 }): JSX.Element {
   const output: JSX.Element[] = [];
   for (let index = 0; index < blocks.length;) {
@@ -316,7 +302,7 @@ function MarkdownGroup({
   options,
 }: {
   block: Record<string, unknown>;
-  options?: DocsBlockOptions | undefined;
+  options?: DocsBlockOpts | undefined;
 }): JSX.Element {
   const items = Array.isArray(block.items) ? (block.items as Record<string, unknown>[]) : [];
   /**
@@ -331,10 +317,7 @@ function MarkdownGroup({
     return content.length ? (
       <DocsBlocks blocks={content as RichBlock[]} options={options} />
     ) : (
-      <DocsMarkdown
-        markdown={typeof item.markdown === 'string' ? item.markdown : ''}
-        options={options}
-      />
+      <DocsMd markdown={typeof item.markdown === 'string' ? item.markdown : ''} options={options} />
     );
   };
   if (block._type === 'tabs') return <MarkdownTabs items={items} body={body} />;
@@ -524,4 +507,4 @@ export function MarkdownAccordions({
 /**
  * Internal compatibility name for existing Docs components using this renderer.
  */
-export { DocsMarkdown as MarkdownContent };
+export { DocsMd as MarkdownContent };

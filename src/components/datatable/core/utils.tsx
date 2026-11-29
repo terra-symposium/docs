@@ -1,36 +1,37 @@
 /**
- * astro/src/pages/docs/custom/datatable/core/utils.tsx
- * Helpers for the data table.
+ * src/components/datatable/core/utils.tsx
+ * DataTable stores, selectors, coercion, sorting, and export helpers.
  */
-
-/* eslint-disable react-refresh/only-export-components */
 
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
 
-// api
+// HELPERS
 // prettier-ignore
-import { applyFilter, collectUniqueValues, deepClone, extractInlineSort, extractInlineSorts, formatValue, getPath, isFilterToken, parseFilterQuery, setPath, stripInlineSort, toBoolean, } from './shared.js';
+import { applyFilter, collectUniqueVals, deepClone, extractInlineSort, extractInlineSorts, fmtVal, getPath, isFilterToken, parseFilterQuery, setPath, stripInlineSort, toBoolean, } from './shared.js';
+// prettier-ignore
+import { isBoolean, isFn, isNumber, isRecord, isString, trimmed, validType } from './guards.js';
+
+// FRAMEWORK
 import { useStore } from '@nanostores/react';
-// prettier-ignore
-import { isBoolean, isFunction, isNumber, isRecord, isString, trimmed, validateType } from './guards.js';
 import { map } from 'nanostores';
 import { useMemo } from 'react';
-// types
+
+// TYPES
 import type { FilterToken } from './shared.js';
 // prettier-ignore
-import type { CacheBucket, CacheRecord, DataRecord, DataTablePersistedUi, FilterState, InterfaceConfig, InterfaceExportBundle, InterfaceExportOptions, MergeMode, PatchBundle, RecordDiffOptions, SchemaAttribute, TableColumn, TableRow, TableRowCell, ViewConfig, } from './types.js';
+import type { CacheBucket, CacheRecord, DataRecord, DataTablePersistedUi, FilterState, InterfaceCfg, InterfaceExportBundle, InterfaceExportOpts, MergeMode, PatchBundle, RecordDiffOpts, SchemaAttr, TableCol, TableRow, TableRowCell, ViewCfg, } from './types.js';
 import type { SortingState } from '@tanstack/react-table';
 import type { MapStore } from 'nanostores';
 
 export {
   applyFilter,
-  collectUniqueValues,
+  collectUniqueVals as collectUniqueValues,
   deepClone,
   extractInlineSort,
   extractInlineSorts,
-  formatValue,
+  fmtVal as formatValue,
   getPath as get,
   parseFilterQuery,
   setPath as setDeep,
@@ -39,39 +40,41 @@ export {
 };
 
 /*//////////////////////////////////////////////////
-TYPES
+EXPORTED TYPES
 //////////////////////////////////////////////////*/
 
 export type {
-  AttributeType,
+  AttrType as AttributeType,
   CacheBucket,
   CacheRecord,
   DataRecord,
-  DataSource,
+  DataSrc as DataSource,
   DataTablePersistedUi,
   EditorField,
-  FieldOption,
+  FieldOpt as FieldOption,
   FilterState,
-  InterfaceConfig,
+  InterfaceCfg as InterfaceConfig,
   InterfaceExportBundle,
-  InterfaceExportOptions,
+  InterfaceExportOpts as InterfaceExportOptions,
   MergeMode,
   PatchBundle,
-  RecordDiffOptions,
-  SchemaAttribute,
-  SourceGroups,
+  RecordDiffOpts as RecordDiffOptions,
+  SchemaAttr as SchemaAttribute,
+  SrcGroups as SourceGroups,
   SubEditorProps,
-  TableColumn,
+  TableCol as TableColumn,
   TableMeta,
   TableRow,
   TableRowCell,
-  TagsOption,
-  ViewConfig,
+  TagsOpt as TagsOption,
+  ViewCfg as ViewConfig,
 } from './types.js';
 
-// SCHEMA TYPES
-/** Supported schema attribute types. */
-export const ATTRIBUTE_TYPES = [
+// SCHEMA CONSTANTS
+/**
+ * Attribute kinds accepted by the DataTable schema editor.
+ */
+export const ATTR_TYPES = [
   'text',
   'number',
   'boolean',
@@ -86,34 +89,74 @@ export const ATTRIBUTE_TYPES = [
 CACHE HELPERS
 //////////////////////////////////////////////////*/
 
-/** Returns `true` when a cache bucket is a patch bundle. */
-export const isPatchBundle = (value: unknown): value is PatchBundle =>
-  isRecord(value) && Array.isArray(value.updates);
+/**
+ * Returns `true` when a cache bucket is a patch bundle.
+ *
+ * @param val - Cache value to inspect.
+ *
+ * @returns Whether the value contains an array of record updates.
+ */
+export const isPatchBundle = (val: unknown): val is PatchBundle =>
+  isRecord(val) && Array.isArray(val.updates);
 
-/** Extracts row data from a cache bucket. */
+/**
+ * Extracts row data from a cache bucket.
+ *
+ * @param bucket - Array cache entry, patch bundle, or absent bucket.
+ *
+ * @returns Cached rows, patch updates, or an empty array when no rows exist.
+ */
 export const extractRows = (bucket: CacheBucket | undefined): unknown[] =>
   Array.isArray(bucket) ? bucket : isPatchBundle(bucket) ? bucket.updates : [];
 
-/** Resolves cache rows and an optional patch bundle. */
-export const resolveCacheBucket = (
+/**
+ * Resolves cache rows and an optional patch bundle.
+ *
+ * @param bucket - Cache entry to interpret.
+ *
+ * @returns Rows alongside the patch bundle when the entry uses that form.
+ */
+export const resCacheBucket = (
   bucket: CacheBucket | undefined,
 ): { rows: unknown[]; bundle: PatchBundle | null } => ({
   rows: extractRows(bucket),
   bundle: isPatchBundle(bucket) ? bucket : null,
 });
 
-/** Writes rows back into a cache bucket. */
+/**
+ * Writes rows back into a cache bucket.
+ *
+ * @param bucket - Existing cache entry whose representation should be preserved.
+ * @param rows - Replacement row values.
+ *
+ * @returns The rows in the original array or patch-bundle representation.
+ */
 export const assignCacheRows = (bucket: CacheBucket | undefined, rows: unknown[]): CacheBucket =>
   isPatchBundle(bucket) ? { ...bucket, updates: rows } : rows;
 
-/** Removes a top-level key from a record. */
+/**
+ * Removes a top-level key from a record.
+ *
+ * @param record - Source object to copy without the selected property.
+ * @param key - Property name to omit.
+ *
+ * @returns A shallow copy with the selected property removed.
+ */
 export function omitRecordKey<T extends Record<string, unknown>>(record: T, key: string): T {
   const { [key]: removed, ...rest } = record;
   void removed;
   return rest as T;
 }
 
-/** Renames a top-level key on a record. */
+/**
+ * Renames a top-level key on a record.
+ *
+ * @param record - Source object containing the current property.
+ * @param key - Existing property name to replace.
+ * @param nextKey - New property name for the existing value.
+ *
+ * @returns A shallow copy with the property stored under its new name.
+ */
 export function renameRecordKey(
   record: Record<string, unknown>,
   key: string,
@@ -122,13 +165,21 @@ export function renameRecordKey(
   return { ...omitRecordKey(record, key), [nextKey]: record[key] };
 }
 
-/** Replaces or removes the source key mapped by a field. */
-export function replaceMappingValue(
+/**
+ * Replaces or removes the source key mapped by a field.
+ *
+ * @param mapping - Field-to-source-key mapping to update.
+ * @param key - Current source key to find in the mapping values.
+ * @param nextKey - Replacement source key, or omitted to remove the mapping.
+ *
+ * @returns The updated mapping, or the original mapping when no match exists.
+ */
+export function replaceMappingVal(
   mapping: Record<string, string>,
   key: string,
   nextKey?: string,
 ): Record<string, string> {
-  const field = Object.keys(mapping).find((name) => mapping[name] === key);
+  const field = Object.keys(mapping).find((n) => mapping[n] === key);
   return !field
     ? mapping
     : nextKey
@@ -136,15 +187,23 @@ export function replaceMappingValue(
       : omitRecordKey(mapping, field);
 }
 
-/** Replaces or removes a value in a unique string list. */
-export function replaceListValue(
-  values: string[] | undefined,
-  value: string,
-  nextValue?: string,
+/**
+ * Replaces or removes a value in a unique string list.
+ *
+ * @param vals - Optional list to update.
+ * @param val - Existing list entry to remove.
+ * @param nextVal - Optional replacement entry to add.
+ *
+ * @returns A deduplicated list with the requested replacement applied.
+ */
+export function replaceListVal(
+  vals: string[] | undefined,
+  val: string,
+  nextVal?: string,
 ): string[] {
-  const next = new Set(values ?? []);
-  next.delete(value);
-  if (nextValue) next.add(nextValue);
+  const next = new Set(vals ?? []);
+  next.delete(val);
+  if (nextVal) next.add(nextVal);
   return Array.from(next);
 }
 
@@ -152,14 +211,28 @@ export function replaceListValue(
 STORES
 //////////////////////////////////////////////////*/
 
-/** Shared filter state for DataTable instances. */
+/**
+ * Shared filter state for DataTable instances.
+ */
 export const $filters = map<FilterState>({});
 
-/** Creates an interface config store. */
-export const createInterfaceStore = (config: InterfaceConfig): MapStore<InterfaceConfig> =>
-  map<InterfaceConfig>(config);
+/**
+ * Creates an interface config store.
+ *
+ * @param cfg - Initial interface definition.
+ *
+ * @returns A Nanostores store containing the editable interface state.
+ */
+export const createInterfaceStore = (cfg: InterfaceCfg): MapStore<InterfaceCfg> =>
+  map<InterfaceCfg>(cfg);
 
-/** Creates a cache store. */
+/**
+ * Creates a cache store.
+ *
+ * @param cache - Initial source cache; omitted input creates an empty cache.
+ *
+ * @returns A Nanostores store containing cache buckets by source id.
+ */
 export const createCacheStore = (cache: CacheRecord = {}): MapStore<CacheRecord> =>
   map<CacheRecord>(cache);
 
@@ -174,7 +247,12 @@ const LINK_PATTERN = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$
 UTILITIES
 //////////////////////////////////////////////////*/
 
-/** Downloads JSON in the browser. */
+/**
+ * Downloads a JSON value as a browser-generated file.
+ *
+ * @param data - Value serialized into the downloaded JSON document.
+ * @param name - Filename assigned to the downloaded document.
+ */
 export function download(data: unknown, name: string): void {
   Object.assign(document.createElement('a'), {
     href: `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify(data, null, 2))}`,
@@ -182,38 +260,65 @@ export function download(data: unknown, name: string): void {
   }).click();
 }
 
-/** Coerces loose values to strings. */
-export function toTrimmedString(
-  value: unknown,
-  options: { preserveWhitespace?: boolean } = {},
-): string {
-  return isString(value) || isNumber(value) || isBoolean(value) || typeof value === 'bigint'
-    ? options.preserveWhitespace
-      ? String(value)
-      : String(value).trim()
+/**
+ * Converts primitive schema values to strings, optionally preserving whitespace.
+ *
+ * @param val - Candidate scalar value from a field or configuration input.
+ * @param opts - Whether to retain leading and trailing whitespace.
+ *
+ * @returns The converted string, or an empty string for unsupported values.
+ */
+export function toTrimmedString(val: unknown, opts: { preserveWhitespace?: boolean } = {}): string {
+  return isString(val) || isNumber(val) || isBoolean(val) || typeof val === 'bigint'
+    ? opts.preserveWhitespace
+      ? String(val)
+      : String(val).trim()
     : '';
 }
 
-/** Returns an accessor key when a column reads directly from a record path. */
-export function getAccessorKey(column: TableColumn): string | null {
-  return 'accessorKey' in column && isString(column.accessorKey) ? column.accessorKey : null;
+/**
+ * Returns the direct record key when a column uses an accessor key.
+ *
+ * @param col - Column definition to inspect.
+ *
+ * @returns The accessor path, or `null` when the column uses another accessor form.
+ */
+export function getAccessorKey(col: TableCol): string | null {
+  return 'accessorKey' in col && isString(col.accessorKey) ? col.accessorKey : null;
 }
 
-/** Returns an accessor function when a column computes its value. */
-export function getAccessor(
-  column: TableColumn,
-): ((row: DataRecord, index: number) => unknown) | null {
-  return 'accessorFn' in column && isFunction(column.accessorFn)
-    ? (column.accessorFn as (row: DataRecord, index: number) => unknown)
+/**
+ * Returns the callback for columns that derive their value from a row.
+ *
+ * @param col - Column definition to inspect.
+ *
+ * @returns Its row accessor, or `null` when no accessor function is configured.
+ */
+export function getAccessor(col: TableCol): ((row: DataRecord, index: number) => unknown) | null {
+  return 'accessorFn' in col && isFn(col.accessorFn)
+    ? (col.accessorFn as (row: DataRecord, index: number) => unknown)
     : null;
 }
 
-/** Returns `true` when a column can resolve a value without schema fallback. */
-export const hasAccessor = (column: TableColumn): boolean =>
-  Boolean(getAccessor(column) || getAccessorKey(column));
+/**
+ * Checks whether a column can resolve values without falling back to schema paths.
+ *
+ * @param col - Column definition to inspect.
+ *
+ * @returns Whether the column has a direct key or computed accessor.
+ */
+export const hasAccessor = (col: TableCol): boolean =>
+  Boolean(getAccessor(col) || getAccessorKey(col));
 
-/** Merges an optional draft into a base record. */
-export function normalizeDraft(base: DataRecord, input?: DataRecord): DataRecord {
+/**
+ * Combines a draft with its base row while retaining a valid row identifier.
+ *
+ * @param base - Record supplying default values and the fallback `_id`.
+ * @param input - Optional draft values that override the base record.
+ *
+ * @returns The base row or a merged record with its identifier normalized.
+ */
+export function normDraft(base: DataRecord, input?: DataRecord): DataRecord {
   return !input
     ? base
     : {
@@ -223,24 +328,28 @@ export function normalizeDraft(base: DataRecord, input?: DataRecord): DataRecord
       };
 }
 
-/** Coerces saved UI state into a safe persisted snapshot. */
-export function coerceUi(source: unknown): DataTablePersistedUi {
-  const ui = isRecord(source) ? source : {};
-  const columns = isRecord(ui.columns) ? ui.columns : isRecord(ui.cols) ? ui.cols : {};
+/**
+ * Sanitizes persisted filter and column settings before table initialization.
+ *
+ * @param src - Untrusted persisted UI value.
+ *
+ * @returns A snapshot containing only supported filter, order, size, and visibility values.
+ */
+export function coerceUi(src: unknown): DataTablePersistedUi {
+  const ui = isRecord(src) ? src : {};
+  const cols = isRecord(ui.columns) ? ui.columns : isRecord(ui.cols) ? ui.cols : {};
   return {
     filter: isString(ui.filter) ? ui.filter : '',
     columns: {
-      order: Array.isArray(columns.order)
-        ? columns.order.filter((value): value is string => !!trimmed(value))
-        : [],
+      order: Array.isArray(cols.order) ? cols.order.filter((v): v is string => !!trimmed(v)) : [],
       sizing: Object.fromEntries(
-        Object.entries(isRecord(columns.sizing) ? columns.sizing : {}).filter(
-          ([, value]) => isNumber(value) && Number.isFinite(value),
+        Object.entries(isRecord(cols.sizing) ? cols.sizing : {}).filter(
+          ([, v]) => isNumber(v) && Number.isFinite(v),
         ),
       ) as Record<string, number>,
       visibility: Object.fromEntries(
-        Object.entries(isRecord(columns.visibility) ? columns.visibility : {}).filter(([, value]) =>
-          isBoolean(value),
+        Object.entries(isRecord(cols.visibility) ? cols.visibility : {}).filter(([, v]) =>
+          isBoolean(v),
         ) as [string, boolean][],
       ),
     },
@@ -248,27 +357,29 @@ export function coerceUi(source: unknown): DataTablePersistedUi {
 }
 
 /** Empty fallback view config. */
-export const EMPTY_VIEW_CONFIG: ViewConfig = { groups: [] };
+export const EMPTY_VIEW_CFG: ViewCfg = { groups: [] };
 
-/** Coerces raw view config into a safe shape. */
-export function coerceViewConfig(source: unknown): ViewConfig {
-  const groups = Array.isArray(source) ? source : isRecord(source) ? source.groups : null;
+/**
+ * Normalizes legacy or partial group data into a view configuration.
+ *
+ * @param src - Raw group array or object containing a `groups` array.
+ *
+ * @returns A view configuration with unique string fields and stable labels.
+ */
+export function coerceViewCfg(src: unknown): ViewCfg {
+  const groups = Array.isArray(src) ? src : isRecord(src) ? src.groups : null;
   return !Array.isArray(groups)
-    ? EMPTY_VIEW_CONFIG
+    ? EMPTY_VIEW_CFG
     : {
-        groups: groups.flatMap((group, index) => {
-          if (!isRecord(group)) return [];
-          const fields = Array.isArray(group.fields)
-            ? group.fields.filter((field): field is string => isString(field))
+        groups: groups.flatMap((g, i) => {
+          if (!isRecord(g)) return [];
+          const fields = Array.isArray(g.fields)
+            ? g.fields.filter((f): f is string => isString(f))
             : [];
-          const label = isString(group.label)
-            ? group.label
-            : isString(group.header)
-              ? group.header
-              : '';
+          const label = isString(g.label) ? g.label : isString(g.header) ? g.header : '';
           return [
             {
-              id: trimmed(group.id) || label || `group_${index + 1}`,
+              id: trimmed(g.id) || label || `group_${i + 1}`,
               label: label.trim() || 'Group',
               fields: Array.from(new Set(fields)),
             },
@@ -277,115 +388,154 @@ export function coerceViewConfig(source: unknown): ViewConfig {
       };
 }
 
-/** Returns ordered visible fields and hidden field names for a view. */
+/**
+ * Resolves configured field order and fields omitted from the view.
+ *
+ * @param schema - Available schema fields.
+ * @param view - Optional grouping and field-order configuration.
+ *
+ * @returns Visible fields in view order and the names excluded from that view.
+ */
 export function extractViewFieldOrder(
-  schema: SchemaAttribute[],
-  view?: ViewConfig,
-): { ordered: SchemaAttribute[]; hidden: Set<string> } {
-  const groups = coerceViewConfig(view).groups;
+  schema: SchemaAttr[],
+  view?: ViewCfg,
+): { ordered: SchemaAttr[]; hidden: Set<string> } {
+  const groups = coerceViewCfg(view).groups;
   if (!groups.length)
     return {
-      ordered: schema.filter(
-        (attribute): attribute is SchemaAttribute & { name: string } =>
-          isNamed(attribute) && !attribute.hidden,
-      ),
-      hidden: new Set(
-        schema.flatMap((attribute) =>
-          isNamed(attribute) && attribute.hidden ? [attribute.name] : [],
-        ),
-      ),
+      ordered: schema.filter((a): a is SchemaAttr & { name: string } => isNamed(a) && !a.hidden),
+      hidden: new Set(schema.flatMap((a) => (isNamed(a) && a.hidden ? [a.name] : []))),
     };
   const orderedNames = new Set(
-    groups.flatMap((group) => group.fields.map((field) => field.trim()).filter(Boolean)),
+    groups.flatMap((g) => g.fields.map((f) => f.trim()).filter(Boolean)),
   );
   return {
-    ordered: Array.from(orderedNames).flatMap((name) => {
-      const attribute = schema.find(
-        (field): field is SchemaAttribute & { name: string } =>
-          isNamed(field) && field.name === name,
+    ordered: Array.from(orderedNames).flatMap((n) => {
+      const attr = schema.find(
+        (f): f is SchemaAttr & { name: string } => isNamed(f) && f.name === n,
       );
-      return attribute ? [attribute] : [];
+      return attr ? [attr] : [];
     }),
     hidden: new Set(
-      schema.flatMap((attribute) =>
-        isNamed(attribute) && !orderedNames.has(attribute.name) ? [attribute.name] : [],
-      ),
+      schema.flatMap((a) => (isNamed(a) && !orderedNames.has(a.name) ? [a.name] : [])),
     ),
   };
 }
 
-/** Applies a view config to schema ordering and hidden flags. */
-export function applyViewToSchema(schema: SchemaAttribute[], view?: ViewConfig): SchemaAttribute[] {
+/**
+ * Reorders the schema and updates hidden flags to match a saved view.
+ *
+ * @param schema - Current schema field list.
+ * @param view - Optional view configuration that defines visible order.
+ *
+ * @returns The schema arranged and marked according to the view.
+ */
+export function applyViewToSchema(schema: SchemaAttr[], view?: ViewCfg): SchemaAttr[] {
   const { ordered, hidden } = extractViewFieldOrder(schema, view);
   if (!ordered.length && !hidden.size) return schema;
-  const visible = new Set(
-    ordered.flatMap((attribute) => (isNamed(attribute) ? [attribute.name] : [])),
-  );
+  const visible = new Set(ordered.flatMap((a) => (isNamed(a) ? [a.name] : [])));
   return [
-    ...ordered.map((attribute) =>
-      isNamed(attribute) && attribute.hidden ? { ...attribute, hidden: false } : attribute,
-    ),
+    ...ordered.map((a) => (isNamed(a) && a.hidden ? { ...a, hidden: false } : a)),
     ...schema
-      .filter((attribute) => !isNamed(attribute) || !visible.has(attribute.name))
-      .map((attribute) =>
-        !isNamed(attribute)
-          ? attribute
-          : hidden.has(attribute.name)
-            ? attribute.hidden
-              ? attribute
-              : { ...attribute, hidden: true }
-            : attribute.hidden
-              ? { ...attribute, hidden: false }
-              : attribute,
+      .filter((a) => !isNamed(a) || !visible.has(a.name))
+      .map((a) =>
+        !isNamed(a)
+          ? a
+          : hidden.has(a.name)
+            ? a.hidden
+              ? a
+              : { ...a, hidden: true }
+            : a.hidden
+              ? { ...a, hidden: false }
+              : a,
       ),
   ];
 }
 
-/** Creates a stable view group id. */
+/**
+ * Creates a unique identifier for a newly added view group.
+ *
+ * @returns A UUID when available, otherwise a randomly generated group id.
+ */
 export const createId = (): string =>
-  typeof crypto !== 'undefined' && isFunction(crypto.randomUUID)
+  typeof crypto !== 'undefined' && isFn(crypto.randomUUID)
     ? crypto.randomUUID()
     : `grp_${Math.random().toString(36).slice(2, 10)}`;
 
-/** Resolves a display label for a value. */
-export function resolve(value: unknown, attribute?: SchemaAttribute): string {
-  if (value == null || value === '')
-    return attribute?.aliases?.['null'] ?? attribute?.aliases?.[''] ?? '';
-  const key = formatValue(value);
-  return attribute?.aliases?.[key] ?? key;
+/**
+ * Applies schema aliases to a value, including aliases for empty values.
+ *
+ * @param val - Stored field value to display.
+ * @param attr - Optional schema field containing display aliases.
+ *
+ * @returns The matching alias or a formatted representation of the value.
+ */
+export function res(val: unknown, attr?: SchemaAttr): string {
+  if (val == null || val === '') return attr?.aliases?.['null'] ?? attr?.aliases?.[''] ?? '';
+  const key = fmtVal(val);
+  return attr?.aliases?.[key] ?? key;
 }
 
-/** Resolves a schema field label. */
-export const fieldLabel = (field: SchemaAttribute): string =>
+/**
+ * Resolves the label used for a schema field in the table UI.
+ *
+ * @param field - Schema attribute whose alias or path supplies the label.
+ *
+ * @returns The configured label, final path segment, or full field name.
+ */
+export const fieldLabel = (field: SchemaAttr): string =>
   field.aliases?.__label?.trim() || field.name.split('.').at(-1) || field.name;
 
-/** Returns a locale-aware alphabetical sort order for strings. */
+/**
+ * Compares strings using case-insensitive, numeric-aware locale ordering.
+ *
+ * @param first - Left string to compare.
+ * @param second - Right string to compare.
+ *
+ * @returns A negative, zero, or positive value according to locale order.
+ */
 export const sortText = (first: string, second: string): number =>
   first.localeCompare(second, undefined, { sensitivity: 'base', numeric: true });
 
-/** Returns schema fields sorted by canonical name. */
-export const sortFieldsByName = (fields: SchemaAttribute[]): SchemaAttribute[] =>
-  [...fields].sort((first, second) => sortText(first.name, second.name));
+/**
+ * Sorts schema fields by name without mutating the supplied array.
+ *
+ * @param fields - Schema fields to order.
+ *
+ * @returns A new array sorted by canonical field name.
+ */
+export const sortFieldsByName = (fields: SchemaAttr[]): SchemaAttr[] =>
+  [...fields].sort((f, s) => sortText(f.name, s.name));
 
-/** Resolves the field used to preview or sort a column. */
-export function resolvePreviewField(
-  fields: SchemaAttribute[],
+/**
+ * Finds the preferred schema field corresponding to a column name.
+ *
+ * @param fields - Available schema fields.
+ * @param name - Column name or parent path to resolve.
+ *
+ * @returns The marked preview field, first nested member, or exact match.
+ */
+export function resPreviewField(
+  fields: SchemaAttr[],
   name: string,
-): (SchemaAttribute & { name: string }) | undefined {
+): (SchemaAttr & { name: string }) | undefined {
   const members = fields.filter(
-    (field): field is SchemaAttribute & { name: string } =>
-      isNamed(field) && field.name.startsWith(`${name}.`),
+    (f): f is SchemaAttr & { name: string } => isNamed(f) && f.name.startsWith(`${name}.`),
   );
   return (
-    members.find((field) => field.preview) ??
+    members.find((f) => f.preview) ??
     members[0] ??
-    fields.find(
-      (field): field is SchemaAttribute & { name: string } => isNamed(field) && field.name === name,
-    )
+    fields.find((f): f is SchemaAttr & { name: string } => isNamed(f) && f.name === name)
   );
 }
 
-/** Coerces loose payloads into record arrays. */
+/**
+ * Extracts record rows from serialized data, arrays, or common export envelopes.
+ *
+ * @param payload - Candidate JSON string, record list, or wrapper object.
+ *
+ * @returns Cloned object records; unsupported or malformed values yield an empty list.
+ */
 export function coerceRecords(payload: unknown): Record<string, unknown>[] {
   if (isString(payload)) {
     try {
@@ -394,7 +544,7 @@ export function coerceRecords(payload: unknown): Record<string, unknown>[] {
       return [];
     }
   }
-  if (Array.isArray(payload)) return payload.filter(isRecord).map((entry) => deepClone(entry));
+  if (Array.isArray(payload)) return payload.filter(isRecord).map((e) => deepClone(e));
   if (!isRecord(payload)) return [];
   return payload.updates !== undefined
     ? coerceRecords(payload.updates)
@@ -403,7 +553,13 @@ export function coerceRecords(payload: unknown): Record<string, unknown>[] {
       : [deepClone(payload)];
 }
 
-/** Parses a filter query into AND and OR tokens. */
+/**
+ * Parses query text and retains only structurally valid filter tokens.
+ *
+ * @param text - Raw query text entered by the user.
+ *
+ * @returns AND and OR clauses in their original query order.
+ */
 export function parse(text: string): { and: FilterToken[]; or: FilterToken[] } {
   const parsed = parseFilterQuery(text);
   return {
@@ -412,23 +568,41 @@ export function parse(text: string): { and: FilterToken[]; or: FilterToken[] } {
   };
 }
 
-/** Resolves a sortable value from an accessor or record path. */
-function getSortValue(record: DataRecord, column: string, accessor?: TableColumn): unknown {
+/**
+ * Reads a row's sortable value from a computed accessor or field path.
+ *
+ * @param record - Row whose value is read.
+ * @param col - Field path used when no computed accessor is available.
+ * @param accessor - Optional column with a computed value callback.
+ *
+ * @returns The resolved value used by the sort comparator.
+ */
+function getSortVal(record: DataRecord, col: string, accessor?: TableCol): unknown {
   return accessor && getAccessor(accessor)
     ? getAccessor(accessor)!(record, 0)
-    : getPath(record, column);
+    : getPath(record, col);
 }
 
 /*//////////////////////////////////////////////////
 HOOKS
 //////////////////////////////////////////////////*/
 
-/** Filters and sorts table data. */
+/**
+ * Applies the shared query, schema aliases, and requested sort order to table rows.
+ *
+ * @param data - Rows before filtering and sorting.
+ * @param sort - TanStack sort state used when the query has no inline sort.
+ * @param schema - Field metadata for path resolution, aliases, and typed ordering.
+ * @param cols - Optional column accessors that define computed cell values.
+ * @param filter - Per-instance filter text combined with the shared query.
+ *
+ * @returns A filtered and sorted row array without mutating the input data.
+ */
 export function useTablePipeline(
   data: DataRecord[],
   sort: SortingState,
-  schema: SchemaAttribute[],
-  columns: TableColumn[] = [],
+  schema: SchemaAttr[],
+  cols: TableCol[] = [],
   filter = '',
 ): DataRecord[] {
   const query = useStore($filters).query ?? '';
@@ -436,9 +610,7 @@ export function useTablePipeline(
     const activeQuery = [query, filter].filter(Boolean).join(' ').trim();
     const parsed = parseFilterQuery(stripInlineSort(activeQuery));
     const fields = new Map(
-      schema.flatMap((field) =>
-        isNamed(field) ? [[field.name.toLowerCase(), field] as const] : [],
-      ),
+      schema.flatMap((f) => (isNamed(f) ? [[f.name.toLowerCase(), f] as const] : [])),
     );
     const filtered =
       parsed.and.length || parsed.or.length
@@ -448,32 +620,28 @@ export function useTablePipeline(
             (record, key) => {
               const direct = getPath(record, fields.get(key.toLowerCase())?.name ?? key);
               const fallback = Object.keys(record).find(
-                (name) => name.toLowerCase() === key.toLowerCase(),
+                (n) => n.toLowerCase() === key.toLowerCase(),
               );
               return direct !== undefined ? direct : fallback ? record[fallback] : undefined;
             },
-            (value, key) =>
-              fields.get(key.toLowerCase())?.aliases?.[
-                value == null ? 'null' : formatValue(value)
-              ] ?? value,
+            (val, key) =>
+              fields.get(key.toLowerCase())?.aliases?.[val == null ? 'null' : fmtVal(val)] ?? val,
           )
         : data;
     const active = extractInlineSorts(activeQuery);
     const order = active.length ? active : sort;
     if (!order.length) return filtered;
-    const rules = order.map((item) => ({
-      ...item,
-      accessor: columns.find(
-        (column) => column.id === item.id || getAccessorKey(column) === item.id,
-      ),
-      field: resolvePreviewField(schema, item.id) ?? fields.get(item.id.toLowerCase()),
-      mode: 'mode' in item ? item.mode : undefined,
+    const rules = order.map((i) => ({
+      ...i,
+      accessor: cols.find((c) => c.id === i.id || getAccessorKey(c) === i.id),
+      field: resPreviewField(schema, i.id) ?? fields.get(i.id.toLowerCase()),
+      mode: 'mode' in i ? i.mode : undefined,
     }));
-    return [...filtered].sort((left, right) => {
+    return [...filtered].sort((l, r) => {
       for (const { accessor, desc, field, id, mode } of rules) {
-        const column = field?.name ?? accessor?.id ?? id;
-        const a = getSortValue(left, column, accessor);
-        const b = getSortValue(right, column, accessor);
+        const col = field?.name ?? accessor?.id ?? id;
+        const a = getSortVal(l, col, accessor);
+        const b = getSortVal(r, col, accessor);
         if (mode === 'has') {
           const x = !(a == null || a === '');
           const y = !(b == null || b === '');
@@ -481,8 +649,8 @@ export function useTablePipeline(
           continue;
         }
         if (field?.type === 'date') {
-          const x = a ? Date.parse(formatValue(a)) : Number.NaN;
-          const y = b ? Date.parse(formatValue(b)) : Number.NaN;
+          const x = a ? Date.parse(fmtVal(a)) : Number.NaN;
+          const y = b ? Date.parse(fmtVal(b)) : Number.NaN;
           const xDefined = !Number.isNaN(x);
           const yDefined = !Number.isNaN(y);
           if (xDefined !== yDefined) return xDefined ? -1 : 1;
@@ -490,144 +658,196 @@ export function useTablePipeline(
           continue;
         }
         const result = (() => {
-          const x = Number(isNumber(a) ? a : formatValue(a));
-          const y = Number(isNumber(b) ? b : formatValue(b));
+          const x = Number(isNumber(a) ? a : fmtVal(a));
+          const y = Number(isNumber(b) ? b : fmtVal(b));
           return field?.type === 'number' || (!Number.isNaN(x) && !Number.isNaN(y))
             ? x - y
-            : resolve(a, field).localeCompare(resolve(b, field));
+            : res(a, field).localeCompare(res(b, field));
         })();
         if (result) return desc ? -result : result;
       }
       return 0;
     });
-  }, [columns, data, filter, query, schema, sort]);
+  }, [cols, data, filter, query, schema, sort]);
 }
 
-/** Coerces a value into a stable string. */
-export function toStr(value: unknown): string {
-  const text = formatValue(value);
+/**
+ * Formats values for comparisons while excluding unserializable placeholders.
+ *
+ * @param val - Value to normalize for display or matching.
+ *
+ * @returns A stable text value, or an empty string for unsupported sentinels.
+ */
+export function toStr(val: unknown): string {
+  const text = fmtVal(val);
   return text === '[unserializable]' || text === '[unknown]' ? '' : text;
 }
 
-/** Coerces a value into a valid `Date`. */
-export function toDate(value: unknown): Date | null {
+/**
+ * Parses supported scalar and object values as dates.
+ *
+ * @param val - Candidate date, timestamp, or date string.
+ *
+ * @returns A valid `Date`, or `null` when conversion fails.
+ */
+export function toDate(val: unknown): Date | null {
   const date =
-    value == null
+    val == null
       ? null
-      : value instanceof Date
-        ? value
-        : validateType(['number', 'bigint'], value)
-          ? new Date(Number(value))
-          : isString(value)
-            ? new Date(value)
-            : typeof value === 'object'
-              ? new Date(toStr(value))
+      : val instanceof Date
+        ? val
+        : validType(['number', 'bigint'], val)
+          ? new Date(Number(val))
+          : isString(val)
+            ? new Date(val)
+            : typeof val === 'object'
+              ? new Date(toStr(val))
               : null;
   return date && !Number.isNaN(date.valueOf()) ? date : null;
 }
 
-/** Returns `true` when a schema field has a name. */
-export function isNamed(attr: SchemaAttribute): attr is SchemaAttribute & { name: string } {
+/**
+ * Narrows a schema attribute to one with a non-empty field name.
+ *
+ * @param attr - Schema attribute to validate.
+ *
+ * @returns Whether `name` is a non-empty string.
+ */
+export function isNamed(attr: SchemaAttr): attr is SchemaAttr & { name: string } {
   return isString(attr.name) && attr.name.length > 0;
 }
 
-/** Assigns a nested value using dot notation. */
-export function assignNestedValue(target: DataRecord, path: string, value: unknown): void {
+/**
+ * Writes a value into a record path, creating intermediate objects as needed.
+ *
+ * @param tgt - Mutable record receiving the value.
+ * @param path - Dot-separated field path.
+ * @param val - Value assigned at the final path segment.
+ */
+export function assignNestedVal(tgt: DataRecord, path: string, val: unknown): void {
   const keys = path.split('.').filter(Boolean);
   if (!keys.length) return;
-  let node: Record<string, unknown> = target;
-  keys.forEach((key, index) => {
-    if (index === keys.length - 1) node[key] = value;
+  let node: Record<string, unknown> = tgt;
+  keys.forEach((k, i) => {
+    if (i === keys.length - 1) node[k] = val;
     else
       node =
-        typeof node[key] === 'object' && node[key] !== null && !Array.isArray(node[key])
-          ? (node[key] as Record<string, unknown>)
-          : ((node[key] = {}), node[key] as Record<string, unknown>);
+        typeof node[k] === 'object' && node[k] !== null && !Array.isArray(node[k])
+          ? (node[k] as Record<string, unknown>)
+          : ((node[k] = {}), node[k] as Record<string, unknown>);
   });
 }
 
-/** Builds schema with source metadata. */
-export function buildSchemaSnapshot(configuration: InterfaceConfig): SchemaAttribute[] {
-  return configuration.fields.map((field) => {
-    const transforms = { ...(field.transforms ?? {}) };
-    const sources: Record<
+/**
+ * Adds source mappings, defaults, overrides, and merge-key metadata to fields.
+ *
+ * @param configuration - Current interface definition.
+ *
+ * @returns A schema snapshot enriched with source-specific configuration.
+ */
+export function buildSchemaSnapshot(configuration: InterfaceCfg): SchemaAttr[] {
+  return configuration.fields.map((f) => {
+    const transforms = { ...(f.transforms ?? {}) };
+    const srcs: Record<
       string,
       { mode: MergeMode; mergeKey?: boolean; default?: string; override?: string }
     > = {};
-    configuration.sources.forEach((source) => {
-      const mapping = source.mapping[field.name];
-      if (mapping) transforms[source.id] = mapping;
-      else delete transforms[source.id];
+    configuration.sources.forEach((s) => {
+      const mapping = s.mapping[f.name];
+      if (mapping) transforms[s.id] = mapping;
+      else delete transforms[s.id];
       if (
-        (source.mergeKey || configuration.mergeKey) === field.name ||
-        source.defaults?.[field.name] ||
-        source.overrides?.[field.name]
+        (s.mergeKey || configuration.mergeKey) === f.name ||
+        s.defaults?.[f.name] ||
+        s.overrides?.[f.name]
       )
-        sources[source.id] = {
-          mode: source.mergeMode,
-          ...((source.mergeKey || configuration.mergeKey) === field.name && { mergeKey: true }),
-          ...(source.defaults?.[field.name] && { default: source.defaults[field.name] }),
-          ...(source.overrides?.[field.name] && { override: source.overrides[field.name] }),
+        srcs[s.id] = {
+          mode: s.mergeMode,
+          ...((s.mergeKey || configuration.mergeKey) === f.name && { mergeKey: true }),
+          ...(s.defaults?.[f.name] && { default: s.defaults[f.name] }),
+          ...(s.overrides?.[f.name] && { override: s.overrides[f.name] }),
         };
     });
-    const next: SchemaAttribute = { ...field, transforms };
-    if (Object.keys(sources).length) return { ...next, sources };
+    const next: SchemaAttr = { ...f, transforms };
+    if (Object.keys(srcs).length) return { ...next, sources: srcs };
     if ('sources' in next) delete (next as unknown as Record<string, unknown>).sources;
     return next;
   });
 }
 
-/** Computes the minimal update set for changed records. */
+/**
+ * Builds minimal patches for changed rows, honoring field persistence rules.
+ *
+ * @param data - Current rows being saved.
+ * @param original - Baseline rows used to detect changed values.
+ * @param schema - Fields eligible for comparison and persistence.
+ * @param mergeKey - Optional key copied into each emitted patch.
+ * @param persist - Optional per-field predicate that excludes transient fields.
+ *
+ * @returns New rows and changed-row patches; unchanged rows are omitted.
+ */
 export function computeRecordUpdates({
   data,
   original,
   schema,
   mergeKey,
   persist,
-}: RecordDiffOptions): DataRecord[] {
-  const originalById = new Map(original.map((record) => [record._id, record] as const));
-  return data.flatMap((current) => {
-    const baseline = originalById.get(current._id);
-    if (!baseline) return [current];
-    const patch: DataRecord = { _id: current._id };
-    schema.forEach((attribute) => {
-      if (!isNamed(attribute)) return;
-      if (persist && !persist(current, attribute)) return;
-      const next = getPath(current, attribute.name);
-      if (JSON.stringify(next) === JSON.stringify(getPath(baseline, attribute.name))) return;
-      assignNestedValue(patch, attribute.name, next);
+}: RecordDiffOpts): DataRecord[] {
+  const originalById = new Map(original.map((r) => [r._id, r] as const));
+  return data.flatMap((c) => {
+    const baseline = originalById.get(c._id);
+    if (!baseline) return [c];
+    const patch: DataRecord = { _id: c._id };
+    schema.forEach((a) => {
+      if (!isNamed(a)) return;
+      if (persist && !persist(c, a)) return;
+      const next = getPath(c, a.name);
+      if (JSON.stringify(next) === JSON.stringify(getPath(baseline, a.name))) return;
+      assignNestedVal(patch, a.name, next);
     });
     if (Object.keys(patch).length === 1) return [];
-    if (mergeKey) assignNestedValue(patch, mergeKey, getPath(current, mergeKey));
+    if (mergeKey) assignNestedVal(patch, mergeKey, getPath(c, mergeKey));
     return [patch];
   });
 }
 
-/** Applies record updates onto an existing local JSON layer. */
+/**
+ * Applies updates to local rows, appending records that are not already present.
+ *
+ * @param local - Existing local records to preserve.
+ * @param updates - Changed or newly created records to merge.
+ *
+ * @returns A cloned local layer containing the updates.
+ */
 export function mergeLocalRecords(local: DataRecord[], updates: DataRecord[]): DataRecord[] {
-  const rows = local.map((row) => deepClone(row));
-  updates.forEach((update) => {
-    const index = rows.findIndex((row) => row._id === update._id);
+  const rows = local.map((r) => deepClone(r));
+  updates.forEach((u) => {
+    const index = rows.findIndex((r) => r._id === u._id);
     if (index === -1) {
-      rows.push(deepClone(update));
+      rows.push(deepClone(u));
       return;
     }
-    rows[index] = { ...rows[index], ...deepClone(update) };
+    rows[index] = { ...rows[index], ...deepClone(u) };
   });
   return rows;
 }
 
-/** Rewrites duplicate or missing ids so exported JSON stays valid. */
-export function normalizeRecordIds(records: DataRecord[]): DataRecord[] {
+/**
+ * Preserves unique ids and assigns increasing numeric ids to missing or duplicate ones.
+ *
+ * @param records - Rows that will be included in the exported local dataset.
+ *
+ * @returns Cloned records with unique, non-empty identifiers.
+ */
+export function normRecordIds(records: DataRecord[]): DataRecord[] {
   const start = records.reduce(
-    (max, record) =>
-      isString(record._id) && /^\d+$/.test(record._id) ? Math.max(max, Number(record._id)) : max,
+    (m, r) => (isString(r._id) && /^\d+$/.test(r._id) ? Math.max(m, Number(r._id)) : m),
     0,
   );
   const state = { value: start };
   const used = new Set<string>();
-  return records.map((record) => {
-    const next = deepClone(record);
+  return records.map((r) => {
+    const next = deepClone(r);
     const id = trimmed(next._id);
     if (id && !used.has(id)) {
       used.add(id);
@@ -642,7 +862,19 @@ export function normalizeRecordIds(records: DataRecord[]): DataRecord[] {
   });
 }
 
-/** Creates an export bundle for the current interface state. */
+/**
+ * Builds an export snapshot containing schema, updates, local rows, UI, and interface data.
+ *
+ * @param configuration - Current interface state and source definitions.
+ * @param data - Current rows used to derive the update set.
+ * @param original - Baseline rows used for change detection.
+ * @param local - Optional local dataset merged with the updates.
+ * @param ui - Persisted filter and column settings.
+ * @param schema - Optional effective schema, falling back to configured fields.
+ * @param persist - Optional predicate controlling which fields are exported.
+ *
+ * @returns The complete export bundle consumed by callbacks and download controls.
+ */
 export function createInterfaceExport({
   configuration,
   data,
@@ -651,7 +883,7 @@ export function createInterfaceExport({
   ui,
   schema,
   persist,
-}: InterfaceExportOptions): InterfaceExportBundle {
+}: InterfaceExportOpts): InterfaceExportBundle {
   const snapshot = buildSchemaSnapshot(configuration);
   const updates = computeRecordUpdates({
     data,
@@ -663,43 +895,68 @@ export function createInterfaceExport({
   return {
     schema: snapshot,
     updates,
-    ...(local ? { local: normalizeRecordIds(mergeLocalRecords(local, updates)) } : {}),
+    ...(local ? { local: normRecordIds(mergeLocalRecords(local, updates)) } : {}),
     ui: deepClone(ui),
     interface: { ...deepClone(configuration), fields: snapshot },
   };
 }
 
-/** Returns `true` when a row exposes `getVisibleCells`. */
+/**
+ * Narrows an unknown value to a TanStack row with visible-cell access.
+ *
+ * @param row - Candidate value to inspect.
+ *
+ * @returns Whether the candidate has a callable visible-cell accessor.
+ */
 function hasVisibleCells(
   row: unknown,
 ): row is TableRow & { getVisibleCells: () => TableRowCell[] } {
-  return isRecord(row) && isFunction(row.getVisibleCells);
+  return isRecord(row) && isFn(row.getVisibleCells);
 }
 
-/** Extracts visible cells from a row. */
+/**
+ * Reads visible cells from a row when the row model exposes that method.
+ *
+ * @param row - Optional TanStack row to inspect.
+ *
+ * @returns Visible cells, or an empty list for an absent or incompatible row.
+ */
 export function extractVisibleCells(row: TableRow | null | undefined): TableRowCell[] {
   return hasVisibleCells(row) ? row.getVisibleCells() : [];
 }
 
-/** Extracts flattened dot paths from an object. */
-export function extract(target: unknown, prefix = ''): string[] {
-  if (!target || typeof target !== 'object') return [];
-  if (Array.isArray(target))
-    return target.length ? extract(target[0], prefix ? `${prefix}.0` : '0') : [];
-  return Object.entries(target).flatMap(([key, value]) =>
-    typeof value === 'object' && value
-      ? extract(value, prefix ? `${prefix}.${key}` : key)
-      : [prefix ? `${prefix}.${key}` : key],
+/**
+ * Produces leaf paths for object values, using the first array element as the shape.
+ *
+ * @param tgt - Object whose nested fields are enumerated.
+ * @param prefix - Path accumulated by a recursive call.
+ *
+ * @returns Dot-separated paths to leaf fields.
+ */
+export function extract(tgt: unknown, prefix = ''): string[] {
+  if (!tgt || typeof tgt !== 'object') return [];
+  if (Array.isArray(tgt)) return tgt.length ? extract(tgt[0], prefix ? `${prefix}.0` : '0') : [];
+  return Object.entries(tgt).flatMap(([k, v]) =>
+    typeof v === 'object' && v
+      ? extract(v, prefix ? `${prefix}.${k}` : k)
+      : [prefix ? `${prefix}.${k}` : k],
   );
 }
 
-/** Validates a value against a schema type. */
-export function validate(value: unknown, type: SchemaAttribute['type']): boolean {
-  return !value
+/**
+ * Applies type-specific validation for schema types with additional constraints.
+ *
+ * @param val - Candidate value entered for the field.
+ * @param type - Schema type that determines which validation applies.
+ *
+ * @returns Whether the value satisfies the applicable constraint.
+ */
+export function valid(val: unknown, type: SchemaAttr['type']): boolean {
+  return !val
     ? true
     : type === 'phone'
-      ? PHONE_PATTERN.test(formatValue(value))
+      ? PHONE_PATTERN.test(fmtVal(val))
       : type === 'url'
-        ? LINK_PATTERN.test(formatValue(value))
+        ? LINK_PATTERN.test(fmtVal(val))
         : true;
 }

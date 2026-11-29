@@ -867,7 +867,7 @@ for (const srcLeaf of sanityLeaves) {
   }
   srcAudit.markdownLeaves++;
   const parsedImgs = ofType(
-    docsPkg.markdownToDocsValue(await readFile(join(uniRoot, leaf.path), 'utf8')),
+    docsPkg.mdToDocsVal(await readFile(join(uniRoot, leaf.path), 'utf8')),
     'docImage',
   );
   const reconciliationPage = reconciliationPageById.get(srcLeaf._id);
@@ -1165,7 +1165,7 @@ for (let index = 0; index < leaves.length; index++) {
       tocPath: placement.leaf.path,
       manifestPath: leaf.path,
     });
-  const parsed = docsPkg.markdownToDocsValue(await readFile(join(uniRoot, leaf.path), 'utf8'));
+  const parsed = docsPkg.mdToDocsVal(await readFile(join(uniRoot, leaf.path), 'utf8'));
   const expectedSpans = ofType(parsed, 'span');
   const expectedCounts = {};
   walk(parsed, (i) => {
@@ -2478,7 +2478,7 @@ if (textAttachmentEntry?.attachment) {
   failures.push({ category: 'attachment-text-preview', issue: 'no-text-attachment-fixture-found' });
 }
 for (const leaf of leaves) {
-  const parsed = docsPkg.markdownToDocsValue(await readFile(join(uniRoot, leaf.path), 'utf8'));
+  const parsed = docsPkg.mdToDocsVal(await readFile(join(uniRoot, leaf.path), 'utf8'));
   if (!ofType(parsed, 'accordion').length && !ofType(parsed, 'tabs').length) continue;
   if (!(await openLeaf(leaf, parsed))) continue;
   const root = page.locator('[aria-label="Document viewer"]').first();
@@ -2640,7 +2640,7 @@ for (const leaf of leaves) {
 for (const sample of screenshotSamples) {
   const leaf = manifestById.get(sample.id);
   if (!leaf) continue;
-  const parsed = docsPkg.markdownToDocsValue(await readFile(join(uniRoot, leaf.path), 'utf8'));
+  const parsed = docsPkg.mdToDocsVal(await readFile(join(uniRoot, leaf.path), 'utf8'));
   if (!(await openLeaf(leaf, parsed))) continue;
   const root = page.locator('[aria-label="Document viewer"]').first();
   await root.waitFor({ timeout: 15000 });

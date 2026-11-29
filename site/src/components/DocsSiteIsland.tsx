@@ -8,7 +8,7 @@ IMPORTS
 
 // COMPONENTS
 import { ErrorBoundary } from '@terra-symposium/boundaries/react';
-import { DocsStaticWorkspace } from '../../../dist/lib/components/StaticWorkspace.js';
+import { DocsStaticWorkspace } from '../../../dist/lib/components/workspace/index.js';
 import { DocsSiteSearch } from './DocsSiteSearch.js';
 
 // TYPES

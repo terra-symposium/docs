@@ -10,7 +10,7 @@ IMPORTS
 import { useEffect, useMemo, useState } from 'react';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../../../src/lib/terra/regex.mjs';
+import * as TerraQualityRegex from '../../../src/lib/regex.mjs';
 import {
   CommandDialog,
   CommandEmpty,

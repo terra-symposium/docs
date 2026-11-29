@@ -26,7 +26,7 @@ import { terraErrorBoundaryIntegration as __terraErrorBoundaryIntegration } from
 import { unified } from '@astrojs/markdown-remark';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../../src/lib/terra/regex.mjs';
+import * as TerraQualityRegex from '../../src/lib/regex.mjs';
 
 // DATA
 import { DOCS_VITE_OPTIMIZE_DEPS } from '../../dist/lib/lib/astro.js';

@@ -11,7 +11,7 @@ IMPORTS
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-import * as TerraQualityRegex from '../src/lib/terra/regex.mjs';
+import * as TerraQualityRegex from '../src/lib/regex.mjs';
 
 /*//////////////////////////////////////////////////
 HELPERS

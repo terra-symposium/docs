@@ -1,18 +1,25 @@
-import type { JSX } from 'react';
 /**
- * astro/src/pages/docs/custom/datatable/components/table/Pager.tsx
+ * src/components/datatable/components/table/Pager.tsx
+ * Page navigation controls for the data table.
  */
 
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
 
-// api
-// prettier-ignore
-import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious, } from '@terra-symposium/styling/ui';
-import { cn } from '@terra-symposium/styling/ui';
-import { useMemo } from 'react';
-// types
+// API
+import {
+  cn,
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from '@terra-symposium/styling/ui';
+import { useMemo, type JSX } from 'react';
+
+// TYPES
 import type { DataTablePagerProps } from '../../core/types.js';
 
 /*//////////////////////////////////////////////////
@@ -22,7 +29,8 @@ COMPONENT
 /**
  * Renders pagination controls for the DataTable.
  *
- * @param props - Component properties.
+ * @param pager - Current page state, page count, and state update callback.
+ *
  * @returns Pagination element when multiple pages exist, otherwise `null`.
  */
 export function Pager({ pager }: { pager: DataTablePagerProps }): JSX.Element | null {
@@ -31,14 +39,14 @@ export function Pager({ pager }: { pager: DataTablePagerProps }): JSX.Element | 
   // COUNT PAGES
   const pages = useMemo(
     () =>
-      [1, total, ...Array.from({ length: 3 }, (_, index) => state.pageIndex + index + 1)]
-        .filter((page, index, list) => page > 0 && page <= total && list.indexOf(page) === index)
+      [1, total, ...Array.from({ length: 3 }, (_, i) => state.pageIndex + i + 1)]
+        .filter((p, i, l) => p > 0 && p <= total && l.indexOf(p) === i)
         .sort((a, b) => a - b)
-        .reduce<(number | string)[]>((list, page) => {
-          const last = list.at(-1);
-          if (typeof last === 'number' && page - last > 1) list.push('...');
-          list.push(page);
-          return list;
+        .reduce<(number | string)[]>((l, p) => {
+          const last = l.at(-1);
+          if (typeof last === 'number' && p - last > 1) l.push('...');
+          l.push(p);
+          return l;
         }, []),
     [state.pageIndex, total],
   );
@@ -50,7 +58,7 @@ export function Pager({ pager }: { pager: DataTablePagerProps }): JSX.Element | 
   return (
     <Pagination>
       <PaginationContent>
-        {/* prev */}
+        {/* PREVIOUS */}
         <PaginationItem>
           <PaginationPrevious
             onClick={() =>
@@ -59,7 +67,7 @@ export function Pager({ pager }: { pager: DataTablePagerProps }): JSX.Element | 
             className={cn(state.pageIndex === 0 && 'pointer-events-none opacity-50')}
           />
         </PaginationItem>
-        {/* pages */}
+        {/* PAGES */}
         {pages.map((p, i) =>
           typeof p === 'string' ? (
             <PaginationItem key={`ellipsis-${i}`} disabled aria-hidden>
@@ -76,14 +84,11 @@ export function Pager({ pager }: { pager: DataTablePagerProps }): JSX.Element | 
             </PaginationItem>
           ),
         )}
-        {/* next*/}
+        {/* NEXT */}
         <PaginationItem>
           <PaginationNext
             onClick={() =>
-              change((prev) => ({
-                ...prev,
-                pageIndex: Math.min(total - 1, prev.pageIndex + 1),
-              }))
+              change((prev) => ({ ...prev, pageIndex: Math.min(total - 1, prev.pageIndex + 1) }))
             }
             className={cn(state.pageIndex >= total - 1 && 'pointer-events-none opacity-50')}
           />

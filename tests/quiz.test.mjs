@@ -9,7 +9,7 @@ IMPORTS
 // API
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseDocsQuiz } from '../dist/lib/components/quiz.js';
+import { parseDocsQuiz } from '../dist/lib/components/docs/quiz.js';
 
 /*//////////////////////////////////////////////////
 TESTS

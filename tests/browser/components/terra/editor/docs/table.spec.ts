@@ -8,11 +8,11 @@ IMPORTS
 
 // API
 import { expect, test } from '@playwright/test';
-import { markdownToDocsValue } from '../../../../../../dist/lib/lib/markdown-model.js';
-import { openEditor } from '../../../../support/editor.js';
+import { mdToDocsVal } from '../../../../../../dist/lib/lib/docs/markdown-model.js';
+import { openEditor } from '../../../../../harnesses/editor-support.js';
 
 // TYPES
-import type { Content } from '../../../../support/editor.js';
+import type { Content } from '../../../../../harnesses/editor-support.js';
 
 /*//////////////////////////////////////////////////
 CONFIG
@@ -337,7 +337,7 @@ test.describe('Docs editor table contracts', () => {
       async ({ page: p }) => {
         await openEditor(
           p,
-          markdownToDocsValue('| Name | Value |\n| --- | --- |\n| Terra | **Shared Docs** |\n'),
+          mdToDocsVal('| Name | Value |\n| --- | --- |\n| Terra | **Shared Docs** |\n'),
         );
         const table = p.locator('[data-block="table"]');
         await expect(table).toBeVisible();

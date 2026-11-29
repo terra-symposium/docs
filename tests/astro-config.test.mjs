@@ -119,7 +119,7 @@ test('published site plugins resolve the shared regex helper from the package ro
   const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   assert.ok(
     JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8')).files.includes(
-      'src/lib/terra/regex.mjs',
+      'src/lib/regex.mjs',
     ),
   );
   for (const file of ['site/base-path-remark-plugin.mjs', 'site/docs-content-plugin.mjs']) {
@@ -130,7 +130,7 @@ test('published site plugins resolve the shared regex helper from the package ro
     assert.ok(match, `${file} must import the shared regex helper`);
     assert.equal(
       resolve(dirname(pluginPath), match[1]),
-      resolve(packageRoot, 'src/lib/terra/regex.mjs'),
+      resolve(packageRoot, 'src/lib/regex.mjs'),
       `${file} must resolve it in the packed layout`,
     );
   }

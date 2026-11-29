@@ -1,7 +1,5 @@
 /**
  * site/src/scripts/static-code-blocks.ts
- */
-/**
  * Give authored Markdown fences the same controls as editable Docs code blocks.
  *
  * @param root - Document subtree whose code blocks need copy controls.

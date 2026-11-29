@@ -1,5 +1,5 @@
 /**
- * astro/src/pages/docs/custom/datatable/core/shared.ts
+ * src/components/datatable/core/shared.ts
  *
  * This module deliberately avoids importing any React-specific APIs so that it can be
  * safely consumed by both client components and framework-agnostic code (e.g. tests,
@@ -12,20 +12,26 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-// api
-import { validateType } from './guards.js';
+// API
+import { validType } from './guards.js';
 
 /*//////////////////////////////////////////////////
 TYPE DEFINITIONS
 //////////////////////////////////////////////////*/
 
-/**  */
-const FILTER_OPERATOR_VALUES = ['=', '!=', '>', '>=', '<', '<=', '~'] as const;
+/**
+ * Filter operators accepted by the query parser and evaluator.
+ */
+const FILTER_OP_VALS = ['=', '!=', '>', '>=', '<', '<=', '~'] as const;
 
-/**  */
-export type FilterOp = (typeof FILTER_OPERATOR_VALUES)[number];
+/**
+ * One comparison operator supported by a parsed filter token.
+ */
+export type FilterOp = (typeof FILTER_OP_VALS)[number];
 
-/**  */
+/**
+ * A parsed field comparison, including its operator and negation state.
+ */
 export interface FilterToken {
   key: string;
   operator: FilterOp;
@@ -33,20 +39,27 @@ export interface FilterToken {
   negated: boolean;
 }
 
-/**  */
+/**
+ * Parsed query clauses; entries within each bucket are combined with AND or OR.
+ */
 export interface ParsedFilterQuery {
   and: FilterToken[];
   or: FilterToken[];
 }
 
-/**  */
-export type JsonValue =
-  null | string | number | boolean | JsonValue[] | { [key: string]: JsonValue };
+/**
+ * JSON-compatible data accepted by the table's cloning and export helpers.
+ */
+export type JsonVal = null | string | number | boolean | JsonVal[] | { [key: string]: JsonVal };
 
-/**  */
+/**
+ * A string-keyed object whose values have not yet been validated.
+ */
 export type UnknownRecord = Record<string, unknown>;
 
-/**  */
+/**
+ * A sort directive embedded in the filter query text.
+ */
 export interface InlineSortDirective {
   id: string;
   desc: boolean;
@@ -57,35 +70,38 @@ export interface InlineSortDirective {
 CONSTANTS
 //////////////////////////////////////////////////*/
 
-/**  */
-const INLINE_SORT_SOURCE = String.raw`Sort:(?:(has):)?([\w.]+)(?::(asc|desc|ascending|descending))?`;
-const INLINE_SORT_PATTERN_GLOBAL = new RegExp(INLINE_SORT_SOURCE, 'gi');
+/**
+ * Regular expression source for inline sort directives in a query.
+ */
+const INLINE_SORT_SRC = String.raw`Sort:(?:(has):)?([\w.]+)(?::(asc|desc|ascending|descending))?`;
+const INLINE_SORT_PATTERN_GLOBAL = new RegExp(INLINE_SORT_SRC, 'gi');
 
 /**
  * Supported comparison operators understood by the shared filter parser.
  * Exposed from the pure layer so framework-specific modules can surface
  * consistent operator listings without importing React-aware helpers.
  */
-export const FILTER_OPERATORS = FILTER_OPERATOR_VALUES;
+export const FILTER_OPS = FILTER_OP_VALS;
 
 /**
  * Determines whether a value conforms to the {@link FilterToken} contract.
  *
- * @param value - Candidate value to validate.
+ * @param val - Candidate value to validate.
+ *
  * @returns True when the value matches the filter token structure.
  */
-export function isFilterToken(value: unknown): value is FilterToken {
-  if (!value || typeof value !== 'object') return false;
-  const candidate = value as Record<string, unknown>;
-  const operatorValue = candidate.operator;
+export function isFilterToken(val: unknown): val is FilterToken {
+  if (!val || typeof val !== 'object') return false;
+  const candidate = val as Record<string, unknown>;
+  const opVal = candidate.operator;
 
   if (typeof candidate.key !== 'string') return false;
   if (typeof candidate.value !== 'string') return false;
   if (typeof candidate.negated !== 'boolean') return false;
-  if (typeof operatorValue !== 'string') return false;
+  if (typeof opVal !== 'string') return false;
 
-  const normalizedOperator = operatorValue as FilterOp;
-  return FILTER_OPERATORS.includes(normalizedOperator);
+  const normOp = opVal as FilterOp;
+  return FILTER_OPS.includes(normOp);
 }
 
 /*//////////////////////////////////////////////////
@@ -95,26 +111,34 @@ PRIMITIVE COERCION HELPERS
 /**
  * Safely clones JSON-compatible values using the fastest available strategy.
  * Falls back to `JSON.parse(JSON.stringify(value))` when `structuredClone` is unavailable.
+ *
+ * @param val - Value copied before mutation or independent storage.
+ *
+ * @returns A clone of the input, retaining the input type.
  */
-export function deepClone<T>(value: T): T {
-  if (typeof globalThis.structuredClone === 'function') return globalThis.structuredClone(value);
-  const serialised = JSON.stringify(value);
-  return serialised == null ? value : (JSON.parse(serialised) as T);
+export function deepClone<T>(val: T): T {
+  if (typeof globalThis.structuredClone === 'function') return globalThis.structuredClone(val);
+  const serialised = JSON.stringify(val);
+  return serialised == null ? val : (JSON.parse(serialised) as T);
 }
 
 /**
  * Normalises an unknown value into a predictable string form.
+ *
+ * @param val - Value to format for display, filtering, or comparison.
+ *
+ * @returns A stable string representation, with empty text for nullish values.
  */
-export function formatValue(value: unknown): string {
-  if (value == null) return '';
-  if (typeof value === 'string') return value;
-  if (validateType(['number', 'boolean', 'bigint'], value)) return String(value);
-  if (value instanceof Date) return value.toISOString();
-  if (typeof value === 'symbol') return `Symbol(${value.description ?? ''})`;
-  if (typeof value === 'function') return `[function ${value.name || 'anonymous'}]`;
-  if (Array.isArray(value)) return `[${value.map(formatValue).join(', ')}]`;
+export function fmtVal(val: unknown): string {
+  if (val == null) return '';
+  if (typeof val === 'string') return val;
+  if (validType(['number', 'boolean', 'bigint'], val)) return String(val);
+  if (val instanceof Date) return val.toISOString();
+  if (typeof val === 'symbol') return `Symbol(${val.description ?? ''})`;
+  if (typeof val === 'function') return `[function ${val.name || 'anonymous'}]`;
+  if (Array.isArray(val)) return `[${val.map(fmtVal).join(', ')}]`;
   try {
-    return JSON.stringify(value) ?? '';
+    return JSON.stringify(val) ?? '';
   } catch {
     return '[unserializable]';
   }
@@ -122,43 +146,57 @@ export function formatValue(value: unknown): string {
 
 /**
  * Coerces loosely typed inputs into a boolean flag.
+ *
+ * @param val - Value interpreted as a boolean setting.
+ *
+ * @returns False for the string values `false`, `0`, `no`, or `n`; otherwise its truthiness.
  */
-export function toBoolean(value: unknown): boolean {
-  if (typeof value === 'string')
-    return !['false', '0', 'no', 'n'].includes(value.trim().toLowerCase());
-  return Boolean(value);
+export function toBoolean(val: unknown): boolean {
+  if (typeof val === 'string') return !['false', '0', 'no', 'n'].includes(val.trim().toLowerCase());
+  return Boolean(val);
 }
 
 /**
  * Retrieves a nested value from a record using dot-notation.
+ *
+ * @param src - Root value from which the path is read.
+ * @param path - Dot-separated property path; an empty path returns the source.
+ *
+ * @returns The nested value, or `undefined` when an intermediate property is absent.
  */
-export function getPath(source: unknown, path: string): unknown {
-  if (!path.trim()) return source;
+export function getPath(src: unknown, path: string): unknown {
+  if (!path.trim()) return src;
   return path
     .split('.')
     .filter(Boolean)
-    .reduce<unknown>((current, key) => (current as UnknownRecord | undefined)?.[key], source);
+    .reduce<unknown>((c, k) => (c as UnknownRecord | undefined)?.[k], src);
 }
 
 /**
  * Writes a value to a nested path, producing a shallow clone of the target record.
+ *
+ * @param tgt - Record copied before the nested update is applied.
+ * @param path - Dot-separated destination path.
+ * @param val - Value assigned at the final path segment.
+ *
+ * @returns A shallow copy with cloned intermediate objects along the path.
  */
-export function setPath<T extends UnknownRecord>(target: T, path: string, value: unknown): T {
+export function setPath<T extends UnknownRecord>(tgt: T, path: string, val: unknown): T {
   const segments = path.split('.').filter(Boolean);
-  if (!segments.length) return target;
-  const clone: UnknownRecord = { ...target };
+  if (!segments.length) return tgt;
+  const clone: UnknownRecord = { ...tgt };
   let cursor: UnknownRecord = clone;
-  segments.forEach((segment, index) => {
-    if (index === segments.length - 1) {
-      cursor[segment] = value;
+  segments.forEach((s, i) => {
+    if (i === segments.length - 1) {
+      cursor[s] = val;
       return;
     }
-    const existing = cursor[segment];
+    const existing = cursor[s];
     const next =
       existing && typeof existing === 'object' && !Array.isArray(existing)
         ? { ...(existing as UnknownRecord) }
         : {};
-    cursor[segment] = next;
+    cursor[s] = next;
     cursor = next;
   });
 
@@ -174,19 +212,23 @@ FILTER PARSING AND EVALUATION
  *
  * Supported operators: =, !=, >, >=, <, <=, ~ (contains).
  * Negated clauses can be prefixed with `!` or `-`.
+ *
+ * @param input - Query text containing field comparisons and boolean clauses.
+ *
+ * @returns Parsed clauses split into AND and OR buckets.
  */
 export function parseFilterQuery(input: string): ParsedFilterQuery {
   if (!input.trim()) return { and: [], or: [] };
   const and: FilterToken[] = [];
   const or: FilterToken[] = [];
-  const normalised = input
+  const norm = input
     .replace(/\s*\|\|\s*/g, ' OR ')
     .replace(/\s*&&\s*/g, ' AND ')
     .trim();
-  normalised.split(' OR ').forEach((group) => {
-    const groupHasOr = group.includes(' OR ') || normalised.includes(' OR ');
-    group.split(' AND ').forEach((chunk) => {
-      const trimmed = chunk.trim();
+  norm.split(' OR ').forEach((g) => {
+    const groupHasOr = g.includes(' OR ') || norm.includes(' OR ');
+    g.split(' AND ').forEach((c) => {
+      const trimmed = c.trim();
       if (!trimmed) return;
       const match =
         trimmed.match(
@@ -200,30 +242,29 @@ export function parseFilterQuery(input: string): ParsedFilterQuery {
         list.push({ key: 'name', operator: '~', value: trimmed, negated: false });
         return;
       }
-      const [, negation, rawKey, rawOperator, dQuoted, sQuoted, fallback] = match;
+      const [, negation, rawKey, rawOp, dQuoted, sQuoted, fallback] = match;
       const key = (rawKey ?? 'name').trim();
-      const operatorToken = rawOperator?.toLowerCase();
-      let operator: FilterOp = '=';
-      if (operatorToken === 'contains' || operatorToken === '~') operator = '~';
-      else if (operatorToken && FILTER_OPERATORS.includes(operatorToken as FilterOp))
-        operator = operatorToken as FilterOp;
-      let value = dQuoted ?? sQuoted ?? fallback ?? '';
-      if ((rawOperator === ':' || rawOperator === '=') && value) {
-        const nested = value.match(/^((?:>=|<=|>|<|!=))(.+)/);
+      const opToken = rawOp?.toLowerCase();
+      let op: FilterOp = '=';
+      if (opToken === 'contains' || opToken === '~') op = '~';
+      else if (opToken && FILTER_OPS.includes(opToken as FilterOp)) op = opToken as FilterOp;
+      let val = dQuoted ?? sQuoted ?? fallback ?? '';
+      if ((rawOp === ':' || rawOp === '=') && val) {
+        const nested = val.match(/^((?:>=|<=|>|<|!=))(.+)/);
         if (nested) {
-          operator = nested[1] as FilterOp;
-          value = nested[2] ?? '';
+          op = nested[1] as FilterOp;
+          val = nested[2] ?? '';
         }
       }
       if (
-        (value.startsWith('"') && !value.endsWith('"')) ||
-        (value.startsWith("'") && !value.endsWith("'"))
+        (val.startsWith('"') && !val.endsWith('"')) ||
+        (val.startsWith("'") && !val.endsWith("'"))
       )
-        value = value.slice(1);
+        val = val.slice(1);
       list.push({
         key,
-        operator,
-        value,
+        operator: op,
+        value: val,
         negated: Boolean(negation),
       });
     });
@@ -233,64 +274,76 @@ export function parseFilterQuery(input: string): ParsedFilterQuery {
 
 /**
  * Evaluates a filter token against a record.
+ *
+ * @param record - Record whose field value is being checked.
+ * @param token - Parsed comparison, including field path and negation.
+ * @param resVal - Field resolver used for dotted paths or custom lookup.
+ * @param transformVal - Optional schema transform applied before comparison.
+ *
+ * @returns Whether the resolved field satisfies the token after negation.
  */
-export function evaluateFilterToken(
+export function evalFilterToken(
   record: UnknownRecord,
   token: FilterToken,
-  resolveValue: (record: UnknownRecord, key: string) => unknown = getPath,
-  transformValue?: (raw: unknown, key: string) => unknown,
+  resVal: (record: UnknownRecord, key: string) => unknown = getPath,
+  transformVal?: (raw: unknown, key: string) => unknown,
 ): boolean {
-  const raw = resolveValue(record, token.key);
-  const value = transformValue ? transformValue(raw, token.key) : raw;
-  const comparisonTarget = token.value.toLowerCase();
-  if (comparisonTarget === 'defined') return token.negated ? value == null : value != null;
-  if (comparisonTarget === 'null' || comparisonTarget === 'undefined')
-    return token.negated ? value != null : value == null;
+  const raw = resVal(record, token.key);
+  const val = transformVal ? transformVal(raw, token.key) : raw;
+  const comparisonTgt = token.value.toLowerCase();
+  if (comparisonTgt === 'defined') return token.negated ? val == null : val != null;
+  if (comparisonTgt === 'null' || comparisonTgt === 'undefined')
+    return token.negated ? val != null : val == null;
   if (token.operator === '~') {
-    const haystack = formatValue(value).toLowerCase();
+    const haystack = fmtVal(val).toLowerCase();
     // empty contains values show the full set while the user is still authoring a quoted phrase
-    const result = comparisonTarget ? haystack.includes(comparisonTarget) : true;
+    const result = comparisonTgt ? haystack.includes(comparisonTgt) : true;
     return token.negated ? !result : result;
   }
-  if (typeof value === 'boolean' || ['true', 'false'].includes(comparisonTarget)) {
-    const result = toBoolean(value) === (comparisonTarget === 'true');
+  if (typeof val === 'boolean' || ['true', 'false'].includes(comparisonTgt)) {
+    const result = toBoolean(val) === (comparisonTgt === 'true');
     return token.negated ? !result : result;
   }
-  const numericValue =
-    typeof value === 'number' ? value : Number.parseFloat(formatValue(value) || 'NaN');
-  const numericTarget = Number.parseFloat(token.value);
-  if (!Number.isNaN(numericValue) && !Number.isNaN(numericTarget)) {
-    const outcome = comparePrimitive(numericValue, numericTarget, token.operator);
+  const numericVal = typeof val === 'number' ? val : Number.parseFloat(fmtVal(val) || 'NaN');
+  const numericTgt = Number.parseFloat(token.value);
+  if (!Number.isNaN(numericVal) && !Number.isNaN(numericTgt)) {
+    const outcome = compPrimitive(numericVal, numericTgt, token.operator);
     return token.negated ? !outcome : outcome;
   }
-  const asDate = Date.parse(formatValue(value));
-  const targetDate = Date.parse(token.value);
-  if (!Number.isNaN(asDate) && !Number.isNaN(targetDate)) {
-    const outcome = comparePrimitive(asDate, targetDate, token.operator);
+  const asDate = Date.parse(fmtVal(val));
+  const tgtDate = Date.parse(token.value);
+  if (!Number.isNaN(asDate) && !Number.isNaN(tgtDate)) {
+    const outcome = compPrimitive(asDate, tgtDate, token.operator);
     return token.negated ? !outcome : outcome;
   }
-  const left = formatValue(value).toLowerCase();
-  const outcome = comparePrimitive(left, comparisonTarget, token.operator);
+  const left = fmtVal(val).toLowerCase();
+  const outcome = compPrimitive(left, comparisonTgt, token.operator);
   return token.negated ? !outcome : outcome;
 }
 
 /**
  * Applies a full filter query to a collection of records.
+ *
+ * @param records - Source rows to retain or exclude.
+ * @param query - Parsed AND and OR clauses to evaluate.
+ * @param resVal - Optional row-aware resolver for field paths.
+ * @param transformVal - Optional transform applied to resolved field values.
+ *
+ * @returns The original rows matching the query, preserving their order.
  */
 export function applyFilter<T extends UnknownRecord>(
   records: T[],
   query: ParsedFilterQuery,
-  resolveValue?: (record: T, key: string) => unknown,
-  transformValue?: (raw: unknown, key: string) => unknown,
+  resVal?: (record: T, key: string) => unknown,
+  transformVal?: (raw: unknown, key: string) => unknown,
 ): T[] {
   if (!query.and.length && !query.or.length) return records;
-  const resolver: (record: UnknownRecord, key: string) => unknown = resolveValue
-    ? (record, key) => resolveValue(record as T, key)
+  const resolver: (record: UnknownRecord, key: string) => unknown = resVal
+    ? (record, key) => resVal(record as T, key)
     : getPath;
-  return records.filter((record) => {
-    if (query.or.length)
-      return query.or.some((token) => evaluateFilterToken(record, token, resolver, transformValue));
-    return query.and.every((token) => evaluateFilterToken(record, token, resolver, transformValue));
+  return records.filter((r) => {
+    if (query.or.length) return query.or.some((t) => evalFilterToken(r, t, resolver, transformVal));
+    return query.and.every((t) => evalFilterToken(r, t, resolver, transformVal));
   });
 }
 
@@ -299,32 +352,43 @@ SORT UTILITIES
 //////////////////////////////////////////////////*/
 
 /**
- * Extracts inline sort directives from a query string.
+ * Extracts every inline sort directive in query order.
+ *
+ * @param query - Query text that may contain `Sort:` directives.
+ *
+ * @returns Sort rules in the order they appear in the query.
  */
 export function extractInlineSorts(query: string): InlineSortDirective[] {
-  return Array.from(query.matchAll(INLINE_SORT_PATTERN_GLOBAL)).flatMap(
-    ([, mode, id, direction]) =>
-      id
-        ? [
-            {
-              id,
-              desc: ['desc', 'descending'].includes((direction ?? '').toLowerCase()),
-              mode: mode === 'has' ? 'has' : 'value',
-            },
-          ]
-        : [],
+  return Array.from(query.matchAll(INLINE_SORT_PATTERN_GLOBAL)).flatMap(([, m, i, d]) =>
+    i
+      ? [
+          {
+            id: i,
+            desc: ['desc', 'descending'].includes((d ?? '').toLowerCase()),
+            mode: m === 'has' ? 'has' : 'value',
+          },
+        ]
+      : [],
   );
 }
 
 /**
- * Extracts the highest priority inline sort directive from a query string.
+ * Returns the first inline sort directive, which has the highest priority.
+ *
+ * @param query - Query text that may contain inline sort directives.
+ *
+ * @returns The first sort rule, or `null` when the query has none.
  */
 export function extractInlineSort(query: string): InlineSortDirective | null {
   return extractInlineSorts(query)[0] ?? null;
 }
 
 /**
- * Removes inline sort directives from a query string.
+ * Removes inline sort directives while preserving the remaining query terms.
+ *
+ * @param query - Query text that may contain inline sort directives.
+ *
+ * @returns Filter text with sort directives removed and whitespace normalized.
  */
 export function stripInlineSort(query: string): string {
   return query.replace(INLINE_SORT_PATTERN_GLOBAL, ' ').replace(/\s+/g, ' ').trim();
@@ -336,38 +400,47 @@ ARRAY HELPERS
 
 /**
  * Collects unique values along a dot-notation path while preserving discovery order.
+ *
+ * @param src - Rows or values in which the field path is inspected.
+ * @param path - Dot-notation path whose distinct values are collected.
+ * @param opts - Controls undefined values, filtering, and identity formatting.
+ *
+ * @returns The first value for each formatted key, in source order.
  */
-export function collectUniqueValues(
-  source: unknown[],
+export function collectUniqueVals(
+  src: unknown[],
   path: string,
-  options: {
+  opts: {
     includeUndefined?: boolean;
-    filter?: (value: unknown) => boolean;
-    format?: (value: unknown) => string;
+    filter?: (val: unknown) => boolean;
+    format?: (val: unknown) => string;
   } = {},
 ): unknown[] {
-  if (!Array.isArray(source) || !path.trim()) return [];
-  const { includeUndefined = false, filter = () => true, format = formatValue } = options;
+  if (!Array.isArray(src) || !path.trim()) return [];
+  const { includeUndefined = false, filter = () => true, format: fmt = fmtVal } = opts;
   const seen = new Map<string, unknown>();
-  source.forEach((entry) => {
-    const value = getPath(entry, path);
-    if (value === undefined && !includeUndefined) return;
-    if (!filter(value)) return;
-    const key = format(value);
-    if (!seen.has(key)) seen.set(key, value);
+  src.forEach((e) => {
+    const val = getPath(e, path);
+    if (val === undefined && !includeUndefined) return;
+    if (!filter(val)) return;
+    const key = fmt(val);
+    if (!seen.has(key)) seen.set(key, val);
   });
   return Array.from(seen.values());
 }
 
 /**
  * Performs a shallow equality check between two arrays.
+ *
+ * @param left - First array to compare by element identity.
+ * @param right - Second array to compare by element identity.
+ *
+ * @returns Whether both arrays contain the same references in the same order.
  */
 export function shallowArrayEqual<T>(left: readonly T[], right: readonly T[]): boolean {
   if (left === right) return true;
   if (left.length !== right.length) return false;
-  for (let index = 0; index < left.length; index += 1) {
-    if (left[index] !== right[index]) return false;
-  }
+  for (let i = 0; i < left.length; i += 1) if (left[i] !== right[i]) return false;
   return true;
 }
 
@@ -380,15 +453,11 @@ INTERNAL UTILITIES
  *
  * @param left - Left-hand operand.
  * @param right - Right-hand operand.
- * @param operator - Operator describing the comparison to perform.
+ * @param op - Operator describing the comparison to perform.
  * @returns True when the comparison succeeds.
  */
-function comparePrimitive<T extends string | number>(
-  left: T,
-  right: T,
-  operator: FilterOp,
-): boolean {
-  switch (operator) {
+function compPrimitive<T extends string | number>(left: T, right: T, op: FilterOp): boolean {
+  switch (op) {
     case '=':
       return left === right;
     case '!=':

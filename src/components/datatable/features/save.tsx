@@ -1,56 +1,71 @@
-import type { JSX } from 'react';
 /**
- * astro/src/pages/docs/custom/datatable/features/save.tsx
+ * src/components/datatable/features/save.tsx
  * Renders save and discard actions for data modifications.
  */
-
-/* eslint-disable react-refresh/only-export-components */
 
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
 
-// api
+// API
 import { deepClone, download, toTrimmedString } from '../core/utils.js';
-import { Button } from '@terra-symposium/styling/ui';
-import { cn } from '@terra-symposium/styling/ui';
 import { useMemo } from 'react';
-// icons
+
+// COMPONENTS
+import { Button, cn } from '@terra-symposium/styling/ui';
+
+// ICONS
 import { Save as SaveIcon } from '@carbon/icons-react';
-// types
-// prettier-ignore
-import type { DataRecord, DataTablePersistedUi, InterfaceConfig, InterfaceExportBundle, DiscardActionContext, SaveActionContext, ChangeDetectionContext, SaveControlsProps } from '../core/types.js';
+
+// TYPES
+import type { JSX } from 'react';
+import type {
+  ChangeDetectionCtx,
+  DataRecord,
+  DataTablePersistedUi,
+  DiscardActionCtx,
+  InterfaceCfg,
+  InterfaceExportBundle,
+  SaveActionCtx,
+  SaveControlsProps,
+} from '../core/types.js';
 
 /*//////////////////////////////////////////////////
-TYPES
+SAVE TYPES
 //////////////////////////////////////////////////*/
 
-type ComparableInterfaceConfig = Omit<InterfaceConfig, 'sources'> & {
-  sources: Array<Omit<InterfaceConfig['sources'][number], 'recordCount'>>;
+/**
+ * Interface snapshot that excludes volatile source record counts.
+ */
+type ComparableInterfaceCfg = Omit<InterfaceCfg, 'sources'> & {
+  sources: Array<Omit<InterfaceCfg['sources'][number], 'recordCount'>>;
 };
 
 /*//////////////////////////////////////////////////
 FUNCTIONS
 //////////////////////////////////////////////////*/
 
-// MUTATION NORMALISATION HELPERS
+// MUTATION NORMALISATION
 /**
  * Builds a mask of record identifiers to the set of fields they mutated.
  *
  * @param mutations - Candidate mutation rows to analyse.
+ *
  * @returns Map keyed by record identifier with the mutated field names.
  */
 function createFieldMask(mutations: DataRecord[]): Map<string, Set<string>> {
-  return mutations.reduce<Map<string, Set<string>>>((mask, mutation) => {
-    const id = toTrimmedString(mutation._id);
-    // skip rows without identifiers because they cannot be compared against the baseline
-    if (!id) return mask;
-    const fields = mask.get(id) ?? new Set<string>();
-    Object.keys(mutation)
-      .filter((property) => property !== '_id')
-      .forEach((property) => fields.add(property));
-    if (!mask.has(id)) mask.set(id, fields);
-    return mask;
+  return mutations.reduce<Map<string, Set<string>>>((m, u) => {
+    const id = toTrimmedString(u._id);
+
+    // Skip rows without identifiers because they cannot be matched to the baseline.
+    if (!id) return m;
+
+    const fields = m.get(id) ?? new Set<string>();
+    Object.keys(u)
+      .filter((p) => p !== '_id')
+      .forEach((p) => fields.add(p));
+    if (!m.has(id)) m.set(id, fields);
+    return m;
   }, new Map<string, Set<string>>());
 }
 
@@ -58,13 +73,14 @@ function createFieldMask(mutations: DataRecord[]): Map<string, Set<string>> {
  * Produces a deterministic signature for a mutation record.
  *
  * @param record - Mutation payload to serialise.
+ *
  * @returns Stable JSON signature excluding identifier metadata.
  */
 function createSignature(record: DataRecord): string {
   return JSON.stringify(
     Object.entries(record)
-      .filter(([property]) => property !== '_id')
-      .sort(([first], [second]) => first.localeCompare(second)),
+      .filter(([p]) => p !== '_id')
+      .sort(([f], [s]) => f.localeCompare(s)),
   );
 }
 
@@ -74,67 +90,62 @@ function createSignature(record: DataRecord): string {
  * @param mutations - Raw mutations emitted by the table.
  * @param key - Merge key used to exclude from comparison.
  * @param mask - Field mask restricting comparison to mutated paths.
+ *
  * @returns Sorted mutation list suitable for deep comparison.
  */
-function normalizeMutations(
+function normMutations(
   mutations: DataRecord[],
   key: string,
   mask?: Map<string, Set<string>>,
 ): DataRecord[] {
   const named = new Map<string, DataRecord>();
   const rest: DataRecord[] = [];
-  mutations.forEach((mutation) => {
-    const id = toTrimmedString(mutation._id);
+  mutations.forEach((m) => {
+    const id = toTrimmedString(m._id);
     const allowed = id && mask ? mask.get(id) : undefined;
-    const entries = Object.entries(mutation)
-      .filter(([property, value]) => {
-        if (property === '_id' || property === key || value === undefined) return false;
-        if (allowed && !allowed.has(property)) return false;
+    const entries = Object.entries(m)
+      .filter(([p, v]) => {
+        if (p === '_id' || p === key || v === undefined) return false;
+        if (allowed && !allowed.has(p)) return false;
         return true;
       })
-      .sort(([first], [second]) => first.localeCompare(second));
+      .sort(([f], [s]) => f.localeCompare(s));
     if (!entries.length) return;
     if (!id) {
       rest.push(Object.fromEntries(entries) as DataRecord);
       return;
     }
-    const merged =
-      named.get(id) ??
-      ({
-        _id: mutation._id,
-      } as DataRecord);
-    entries.forEach(([property, value]) => {
-      merged[property] = value;
+    const merged = named.get(id) ?? ({ _id: m._id } as DataRecord);
+    entries.forEach(([p, v]) => {
+      merged[p] = v;
     });
     named.set(id, merged);
   });
 
-  return [...named.values(), ...rest].sort((first, second) => {
-    const idDiff = toTrimmedString(first._id).localeCompare(
-      toTrimmedString(second._id),
-      undefined,
-      {
-        numeric: true,
-        sensitivity: 'base',
-      },
-    );
-    return idDiff !== 0 ? idDiff : createSignature(first).localeCompare(createSignature(second));
+  return [...named.values(), ...rest].sort((f, s) => {
+    const idDiff = toTrimmedString(f._id).localeCompare(toTrimmedString(s._id), undefined, {
+      numeric: true,
+      sensitivity: 'base',
+    });
+    return idDiff !== 0 ? idDiff : createSignature(f).localeCompare(createSignature(s));
   });
 }
 
 /**
  * Normalises interface configuration for structural comparisons.
  *
- * @param config - Interface configuration to sanitise.
+ * @param cfg - Interface configuration to sanitise.
+ *
  * @returns Interface snapshot stripped of transient source data.
  */
-function toComparableInterface(config: InterfaceConfig): ComparableInterfaceConfig {
+function toComparableInterface(cfg: InterfaceCfg): ComparableInterfaceCfg {
   return {
-    ...config,
-    sources: config.sources.map((source) => {
-      const { recordCount, ...rest } = source;
+    ...cfg,
+    sources: cfg.sources.map((s) => {
+      const { recordCount, ...rest } = s;
       void recordCount;
-      // drop record count so transient source tallies do not affect equality checks
+
+      // Exclude transient source tallies from structural equality checks.
       return rest;
     }),
   };
@@ -144,98 +155,96 @@ function toComparableInterface(config: InterfaceConfig): ComparableInterfaceConf
  * Produces a deterministic serialisable UI snapshot for equality checks.
  *
  * @param ui - Persisted table UI settings.
+ *
  * @returns Stable UI payload with sorted object keys.
  */
-function normalizeUi(ui: DataTablePersistedUi): DataTablePersistedUi {
+function normUi(ui: DataTablePersistedUi): DataTablePersistedUi {
   return {
     filter: ui.filter,
     columns: {
       order: [...ui.columns.order],
       sizing: Object.fromEntries(
-        Object.entries(ui.columns.sizing).sort(([first], [second]) => first.localeCompare(second)),
+        Object.entries(ui.columns.sizing).sort(([a], [b]) => a.localeCompare(b)),
       ),
       visibility: Object.fromEntries(
-        Object.entries(ui.columns.visibility).sort(([first], [second]) =>
-          first.localeCompare(second),
-        ),
+        Object.entries(ui.columns.visibility).sort(([a], [b]) => a.localeCompare(b)),
       ),
     },
   };
 }
 
-// BASELINE SNAPSHOT HELPERS
+// BASELINE SNAPSHOT
 /**
  * Creates the serialised baseline payload used to detect changes.
  *
- * @param context - Change detection context containing the export bundle.
+ * @param ctx - Change detection context containing the export bundle.
  * @param key - Merge key excluded from mutation equality checks.
+ *
  * @returns The baseline serialisation and mutation field mask.
  */
 function createBaselineSnapshot(
-  context: ChangeDetectionContext,
+  ctx: ChangeDetectionCtx,
   key: string,
-): {
-  mask: Map<string, Set<string>>;
-  payload: string;
-} {
-  const baselineMutations = normalizeMutations(context.payload.updates, key);
-  // mask ensures comparisons only evaluate fields mutated while editing
+): { mask: Map<string, Set<string>>; payload: string } {
+  const baselineMutations = normMutations(ctx.payload.updates, key);
+  // Limit comparisons to fields that changed during this editing session.
+
   return {
     mask: createFieldMask(baselineMutations),
     payload: JSON.stringify({
-      interface: toComparableInterface(context.payload.interface),
+      interface: toComparableInterface(ctx.payload.interface),
       mutations: baselineMutations,
-      ui: normalizeUi(context.payload.ui),
+      ui: normUi(ctx.payload.ui),
     }),
   };
 }
 
-// ACTION EXECUTION HELPERS
+// SAVE AND DISCARD ACTIONS
 /**
  * Creates a discard execution closure that resets the table state.
  *
- * @param context - Helpers and snapshots required to restore the interface state.
+ * @param ctx - Helpers and snapshots required to restore the interface state.
+ *
  * @returns Discard closure bound to the provided context.
  */
-function createDiscard(context: DiscardActionContext): () => void {
+function createDiscard(ctx: DiscardActionCtx): () => void {
   return (): void => {
     const snapshot = {
-      currentStore: context.store.get(),
-      initialStore: context.initialInterface,
-      currentCache: context.cache.get(),
-      initialCache: context.initialCache,
+      currentStore: ctx.store.get(),
+      initialStore: ctx.initialInterface,
+      currentCache: ctx.cache.get(),
+      initialCache: ctx.initialCache,
     };
-    if (context.logger) context.logger(snapshot);
-    context.setHasLocalEdits(false);
-    context.setDraftData(deepClone(context.baselineData));
-    context.setFilter(context.initialUi.filter);
-    context.setUi((previous) => ({
-      ...previous,
-      columns: deepClone(context.initialUi.columns),
-    }));
-    context.store.set(deepClone(context.initialInterface));
-    context.cache.set(deepClone(context.initialCache));
+    if (ctx.logger) ctx.logger(snapshot);
+    ctx.setHasLocalEdits(false);
+    ctx.setDraftData(deepClone(ctx.baselineData));
+    ctx.setFilter(ctx.initialUi.filter);
+    ctx.setUi((prev) => ({ ...prev, columns: deepClone(ctx.initialUi.columns) }));
+    ctx.store.set(deepClone(ctx.initialInterface));
+    ctx.cache.set(deepClone(ctx.initialCache));
   };
 }
 
 /**
  * Creates a save execution closure routing export requests.
  *
- * @param context - Save callbacks and metadata for the current table state.
+ * @param ctx - Save callbacks and metadata for the current table state.
+ *
  * @returns Save closure bound to the provided context.
  */
-function createSave(context: SaveActionContext): () => void {
+function createSave(ctx: SaveActionCtx): () => void {
   return (): void => {
-    if (context.onExport) {
-      context.onExport(context.payload);
+    if (ctx.onExport) {
+      ctx.onExport(ctx.payload);
       return;
     }
-    if (context.onSave) {
-      runSave(context.onSave, context.payload);
+    if (ctx.onSave) {
+      runSave(ctx.onSave, ctx.payload);
       return;
     }
-    // fall back to a local download when no external handlers are registered
-    (context.downloadBundle ?? download)(context.payload, context.exportName ?? '_data.json');
+    // Use a local download when no host save handler is configured.
+
+    (ctx.downloadBundle ?? download)(ctx.payload, ctx.exportName ?? '_data.json');
   };
 }
 
@@ -243,12 +252,10 @@ function createSave(context: SaveActionContext): () => void {
  * Invokes a save handler that may accept either zero or one payload argument.
  *
  * @param save - Save handler from the table configuration.
- * @param payload - Export bundle to forward when the handler expects it.
+ * @param payload - Export bundle passed to handlers that accept an argument.
+ *
  */
-function runSave(
-  save: NonNullable<SaveActionContext['onSave']>,
-  payload: InterfaceExportBundle,
-): void {
+function runSave(save: NonNullable<SaveActionCtx['onSave']>, payload: InterfaceExportBundle): void {
   if (save.length > 0) (save as (bundle: InterfaceExportBundle) => void)(payload);
   else (save as () => void)();
 }
@@ -256,70 +263,84 @@ function runSave(
 /**
  * Resolves whether the current table state differs from the comparison snapshot.
  *
- * @param props - Optional explicit flag or structured comparison inputs.
+ * @param changed - Optional change flag already computed by the caller.
+ * @param changeCtx - Optional contexts used to compare current and baseline state.
+ *
  * @returns True when exportable changes are present.
  */
 export function hasChanges({
   changed,
-  changeContext,
+  changeContext: changeCtx,
 }: {
   changed?: boolean | undefined;
-  changeContext?: ChangeDetectionContext | undefined;
+  changeContext?: ChangeDetectionCtx | undefined;
 }): boolean {
   if (typeof changed === 'boolean') return changed;
-  if (!changeContext) return false;
-  const baseline = changeContext.compareInterface ?? changeContext.view;
+  if (!changeCtx) return false;
+  const baseline = changeCtx.compareInterface ?? changeCtx.view;
   const mergeKey = baseline.mergeKey ?? '';
-  const base = createBaselineSnapshot(changeContext, mergeKey);
+  const base = createBaselineSnapshot(changeCtx, mergeKey);
   const next = JSON.stringify({
     interface: toComparableInterface(baseline),
-    mutations: normalizeMutations(changeContext.compareMutations ?? [], mergeKey, base.mask),
-    ui: normalizeUi(changeContext.compareUi ?? changeContext.payload.ui),
+    mutations: normMutations(changeCtx.compareMutations ?? [], mergeKey, base.mask),
+    ui: normUi(changeCtx.compareUi ?? changeCtx.payload.ui),
   });
   return base.payload !== next;
 }
 
 /*//////////////////////////////////////////////////
-COMPONENTS
+SAVE COMPONENT
 //////////////////////////////////////////////////*/
 
 /**
  * Renders the save/discard controls used in the data table toolbar.
  *
- * @param props - Component configuration.
+ * @param changed - Optional precomputed change flag.
+ * @param changeCtx - Contexts used to compare current and baseline table state.
+ * @param save - Save action overrides and callbacks.
+ * @param discard - Discard action overrides and callbacks.
+ * @param onDiscard - Fallback discard callback.
+ * @param onSave - Fallback save callback.
+ * @param discardCtx - Default context used to construct the discard action.
+ * @param saveCtx - Default context used to construct the save action.
+ * @param saveDisabled - Whether the caller disables the save button.
+ * @param discardDisabled - Whether the caller disables the discard button.
+ * @param className - Optional classes applied to the control group.
+ * @param rest - Native wrapper props forwarded to the control group.
+ *
  * @returns Button group when changes exist, otherwise null.
  */
 export function SaveControls({
   changed,
-  changeContext,
+  changeContext: changeCtx,
   save = {},
   discard = {},
   onDiscard,
   onSave,
-  discardContext,
-  saveContext,
+  discardContext: discardCtx,
+  saveContext: saveCtx,
   saveDisabled = false,
   discardDisabled = false,
   className,
   ...rest
 }: SaveControlsProps): JSX.Element | null {
   const modified = useMemo(
-    (): boolean => hasChanges({ changed, changeContext }),
-    [changed, changeContext],
+    (): boolean => hasChanges({ changed, changeContext: changeCtx }),
+    [changed, changeCtx],
   );
 
+  // ACTION RESOLUTION
   if (!modified) return null;
-
-  const discardActionContext = discard.context ?? discardContext;
+  const discardActionCtx = discard.context ?? discardCtx;
   const executeDiscard =
     discard.onClick ??
     onDiscard ??
-    (discardActionContext ? createDiscard(discardActionContext) : undefined);
-
-  const saveActionContext = save.context ?? saveContext;
+    (discardActionCtx ? createDiscard(discardActionCtx) : undefined);
+  const saveActionCtx = save.context ?? saveCtx;
   const executeSave =
-    save.onClick ?? onSave ?? (saveActionContext ? createSave(saveActionContext) : undefined);
+    save.onClick ?? onSave ?? (saveActionCtx ? createSave(saveActionCtx) : undefined);
 
+  // RENDER
   return (
     <div className={cn('flex items-center gap-2 print:hidden', className)} {...rest}>
       <Button

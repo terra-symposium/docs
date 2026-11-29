@@ -68,7 +68,7 @@ import type { DocsValue } from '@terra-symposium/docs';
 import '@terra-symposium/docs/style.css';
 ```
 
-Markdown hosts can use `renderMarkdown`, `markdownToDocsValue`, and `docsValueToMarkdown`; remote hosts implement the [host integration contract](docs/developer/component/host-integration.md).
+Markdown hosts can use `renderMd`, `mdToDocsVal`, and `docsValToMd`; remote hosts implement the [host integration contract](docs/developer/component/host-integration.md).
 
 ### Embed a Docs workspace
 

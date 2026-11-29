@@ -1,6 +1,6 @@
 {
   "name": "@terra-symposium/docs",
-  "version": "0.4.37",
+  "version": "0.4.39",
   "description": "Docs workspace and Markdown site generator.",
   "repository": {
     "type": "git",
@@ -24,13 +24,11 @@
     "template/pnpm-workspace.yaml",
     "template/docs/index.md",
     "site",
-    "src/components/navigation.tsx",
-    "src/components/quiz-demo-fixture.ts",
-    "src/lib/local-markdown.ts",
+    "src/components/workspace/navigation.tsx",
+    "src/lib/docs/local-markdown.ts",
     "src/components/SiteLayout.astro",
     "src/components/NotFound.astro",
-    "src/components/NotFound.tsx",
-    "src/lib/terra/regex.mjs"
+    "src/lib/regex.mjs"
   ],
   "exports": {
     "./authoring/authoring.md": "./docs/consumer/1-usage/0-authoring.md",
@@ -57,8 +55,8 @@
       "import": "./dist/lib/lib/astro.js"
     },
     "./local-workspace": {
-      "types": "./dist/lib/components/LocalDocsWorkspace.d.ts",
-      "import": "./dist/lib/components/LocalDocsWorkspace.js"
+      "types": "./dist/lib/components/workspace/index.d.ts",
+      "import": "./dist/lib/components/workspace/index.js"
     },
     "./site-layout.astro": "./src/components/SiteLayout.astro",
     "./not-found.astro": "./src/components/NotFound.astro",

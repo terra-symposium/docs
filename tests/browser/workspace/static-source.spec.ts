@@ -12,7 +12,7 @@ import {
   test,
   XL_VIEWPORT_TEST,
   waitForWorkspaceReady,
-} from '../support/workspace-fixture';
+} from '../../harnesses/workspace-support';
 import { readFile } from 'node:fs/promises';
 
 /*//////////////////////////////////////////////////

@@ -9,7 +9,7 @@ IMPORTS
 // API
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { findDocsLocalPage } from '../dist/lib/components/LocalDocsWorkspace.js';
+import { findDocsLocalPage } from '../dist/lib/components/workspace/index.js';
 
 /*//////////////////////////////////////////////////
 CONFIG

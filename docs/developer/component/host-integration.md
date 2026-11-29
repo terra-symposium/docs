@@ -15,6 +15,8 @@ The [Get started guide](/consumer/0-configuration/0-install/) covers the no-code
 | `DocsLocalWorkspace`  | A repository-backed tree with Markdown download on Save | Leaf index, route tree, and asset URLs                                    |
 | `DocsWorkspace`       | A hosted workspace with editing                         | Adapter, tree, current route, permission, draft and publication services  |
 
+The hosted, local, and static adapters are exported from `src/components/workspace/index.ts`; their implementations live in the same workspace folder. The public `@terra-symposium/docs/local-workspace` package subpath remains available.
+
 Import the package stylesheet once in the host application:
 
 ```tsx

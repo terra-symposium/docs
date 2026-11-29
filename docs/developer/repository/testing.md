@@ -39,7 +39,7 @@ The suites cover navigation, editable blocks, static publication, and visual sta
 
 ### Workspace
 
-The six specs under `tests/browser/workspace/` contain 29 tests across the generated site, local workspace, and hosted demo. Their shared fixture in `tests/browser/support/workspace-fixture.ts` resets the demo's `localStorage` and fails on uncaught page errors, console errors, or failed requests.
+The six specs under `tests/browser/workspace/` contain 29 tests across the generated site, local workspace, and hosted demo. Their shared fixture in `tests/harnesses/workspace-support.ts` resets the demo's `localStorage` and fails on uncaught page errors, console errors, or failed requests.
 
 | Area                  | Tests | What the browser does                                                                                                                                                                                 |
 | --------------------- | ----: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -54,7 +54,9 @@ The hosted demo uses a browser-local adapter. These tests exercise visible contr
 
 ### Blocks
 
-The 14 specs under `tests/browser/components/terra/editor/docs/` contain 48 tests. They load `editor-harness` with Portable Text fixtures through `tests/browser/support/editor.ts` and inspect rendered controls, emitted values, and compatibility with older content.
+The 14 specs under `tests/browser/components/terra/editor/docs/` contain 48 tests. They load `editor-harness` with Portable Text fixtures through `tests/harnesses/editor-support.ts` and inspect rendered controls, emitted values, and compatibility with older content.
+
+All test-only browser pages, route injection, fixtures, and shared browser helpers live in `tests/harnesses/`. The Astro test-site config injects those routes for browser testing; they are not part of the published application route tree.
 
 | Spec        | Tests | Coverage                                                                                                                              |
 | ----------- | ----: | ------------------------------------------------------------------------------------------------------------------------------------- |

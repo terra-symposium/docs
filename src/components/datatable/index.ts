@@ -1,3 +1,8 @@
+/**
+ * src/components/datatable/index.ts
+ * Public entry point for the DataTable component, helpers, and types.
+ */
+
 export { default, default as DataTable } from './DataTable.js';
 export { DataTableDialogCell, DataTableToggleList } from './components/field/DialogCells.js';
 export type {

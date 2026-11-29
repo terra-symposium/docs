@@ -1,7 +1,5 @@
 /**
  * config/playwright-selection.mjs
- */
-/**
  * Selects the published-site smoke tests from the shared browser suite.
  *
  * Keep this expression shared by the main suite's inverse filter and the

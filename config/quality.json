@@ -38,7 +38,7 @@
   },
   "regexDedup": {
     "minimumCount": 2,
-    "sharedModule": "src/lib/terra/regex.mjs"
+    "sharedModule": "src/lib/regex.mjs"
   },
   "tailwindCanonical": {
     "stylesheet": "src/styles/style.css"
@@ -51,13 +51,12 @@
   },
   "frameworkEntryExports": {
     "site/src/components/DocsSiteIsland.tsx": ["DocsSiteIsland"],
-    "src/components/LocalDocsWorkspace.tsx": [
+    "src/components/workspace/index.ts": [
       "DocsLocalWorkspace",
       "DocsLocalPage",
       "DocsLocalWorkspaceProps",
       "findDocsLocalPage"
     ],
-    "src/components/workspace-demo-fixture.ts": ["createWorkspaceDemoHost"],
     "src/lib/index.ts": [
       "Docs",
       "DocsSiteLayout",
@@ -67,15 +66,15 @@
       "DocsValue",
       "DocsNavigation",
       "DocsNavNode",
-      "renderMarkdown",
-      "markdownToDocsValue",
-      "docsValueToMarkdown",
+      "renderMd",
+      "mdToDocsVal",
+      "docsValToMd",
       "DOCS_BLOCK_TYPES",
       "DOCS_BLOCK_FIELDS",
       "enabledDocsBlocks",
       "defaultDocsBlock",
       "DocsRichBlock",
-      "DocsBlockOptions",
+      "DocsBlockOpts",
       "DocsBlockType",
       "RichBlock",
       "DocsQuizGenerator",
@@ -139,7 +138,7 @@
   },
   "typecheckCommand": {
     "command": "pnpm",
-    "args": ["exec", "tsc", "--noEmit", "-p", "config/tsconfig.json"]
+    "args": ["exec", "tsc", "--noEmit", "-p", "config/tsconfig.quality.json"]
   },
   "qualityCommands": [],
   "enabledChecks": {

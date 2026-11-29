@@ -1,39 +1,52 @@
-import type { JSX } from 'react';
 /**
- * astro/src/pages/docs/custom/datatable/features/columns.tsx
- * Column generation for schema-driven data tables.
+ * src/components/datatable/features/columns.tsx
+ * Builds visible table columns from schema fields and view settings.
  */
 
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
 
-// api
-// prettier-ignore
-import { coerceViewConfig, fieldLabel, get, getAccessorKey, isNamed, resolve, resolvePreviewField, toStr } from '../core/utils.js';
-// components
-import { Cell, Field } from '../components/field/Inputs.js';
-import { Button } from '@terra-symposium/styling/ui';
+// API
 import {
+  coerceViewCfg,
+  fieldLabel,
+  get,
+  getAccessorKey,
+  isNamed,
+  res,
+  resPreviewField,
+  toStr,
+} from '../core/utils.js';
+
+// COMPONENTS
+import { Cell, Field } from '../components/field/Inputs.js';
+import {
+  Button,
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@terra-symposium/styling/ui';
-// types
-import type { DataRecord, DataTableProps, SchemaAttribute, TableColumn } from '../core/types.js';
+
+// TYPES
 import type { CellContext } from '@tanstack/react-table';
+import type { JSX } from 'react';
+import type { DataRecord, DataTableProps, SchemaAttr, TableCol } from '../core/types.js';
 
 /*//////////////////////////////////////////////////
-TYPES
+COLUMN TYPES
 //////////////////////////////////////////////////*/
 
-type CreateColumnsProps = {
-  custom: TableColumn[];
+/**
+ * Inputs used to resolve explicit, grouped, and schema-derived columns.
+ */
+type CreateColsProps = {
+  custom: TableCol[];
   data: DataRecord[];
-  fields: SchemaAttribute[];
-  handleUpdate?: ((id: string, column: string, value: unknown) => void) | undefined;
+  fields: SchemaAttr[];
+  handleUpdate?: ((id: string, col: string, val: unknown) => void) | undefined;
   loading?: boolean | undefined;
   options: NonNullable<DataTableProps['options']>;
   slots: NonNullable<DataTableProps['slots']>;
@@ -45,16 +58,18 @@ HELPERS
 //////////////////////////////////////////////////*/
 
 // STABLE COLUMN IDS
-// keep column identity logic central so ordering and visibility prune the same keys
+// Keep column identity logic centralized so ordering and visibility use the same key.
+
 /**
  * Resolves a stable column identifier from either `id` or `accessorKey`.
  *
- * @param column - Candidate table column.
+ * @param col - Candidate table column.
+ *
  * @returns Stable identifier or `null` when unavailable.
  */
-export const getColumnId = (column: TableColumn): string | null => {
-  if (typeof column.id === 'string') return column.id;
-  return getAccessorKey(column);
+export const getColId = (col: TableCol): string | null => {
+  if (typeof col.id === 'string') return col.id;
+  return getAccessorKey(col);
 };
 
 /*//////////////////////////////////////////////////
@@ -64,162 +79,159 @@ FUNCTIONS
 /**
  * Builds the visible table columns from explicit columns, view config, and schema fields.
  *
- * @param props - Column generation inputs.
+ * @param custom - Explicit columns supplied by the table configuration.
+ * @param data - Records used by generated cell accessors.
+ * @param fields - Schema attributes available to the current table view.
+ * @param handleUpdate - Optional callback for editing a cell value.
+ * @param loading - Whether records are still loading.
+ * @param opts - Display and editing options passed to field controls.
+ * @param slots - Custom cell renderers keyed by schema field name.
+ * @param view - Persisted view configuration that determines field order.
+ *
  * @returns Ordered React Table columns.
  */
-export function createColumns({
+export function createCols({
   custom,
   data,
   fields,
   handleUpdate,
   loading,
-  options,
+  options: opts,
   slots,
   view,
-}: CreateColumnsProps): TableColumn[] {
+}: CreateColsProps): TableCol[] {
   if (loading && !data.length) return [];
-  const atEnd = (column: TableColumn): boolean =>
-    typeof column.meta === 'object' &&
-    column.meta !== null &&
-    'position' in column.meta &&
-    (column.meta as { position?: string }).position === 'end';
+  const atEnd = (col: TableCol): boolean =>
+    typeof col.meta === 'object' &&
+    col.meta !== null &&
+    'position' in col.meta &&
+    (col.meta as { position?: string }).position === 'end';
 
-  // derive explicit field order from the current view before filling gaps from schema
+  // VIEW ORDER
+  // Apply configured groups first, then add any remaining visible schema fields.
+
   const visible: string[] = Array.from(
     new Set(
-      coerceViewConfig(view).groups.flatMap((group): string[] =>
-        group.fields.map((field): string => field.trim()).filter(Boolean),
+      coerceViewCfg(view).groups.flatMap((g): string[] =>
+        g.fields.map((f): string => f.trim()).filter(Boolean),
       ),
     ),
   );
   const active: boolean = visible.length > 0;
   const index = active
-    ? new Map<string, number>(visible.map((field, position): [string, number] => [field, position]))
+    ? new Map<string, number>(visible.map((f, p): [string, number] => [f, p]))
     : new Map<string, number>();
-  const ordered: (SchemaAttribute & { name: string })[] = active
+  const ordered: (SchemaAttr & { name: string })[] = active
     ? (visible
-        .map((name): SchemaAttribute | undefined =>
-          fields.find((attribute): boolean => isNamed(attribute) && attribute.name === name),
-        )
-        .filter(Boolean) as (SchemaAttribute & { name: string })[])
-    : fields.filter(
-        (attribute): attribute is SchemaAttribute & { name: string } =>
-          isNamed(attribute) && !attribute.hidden,
-      );
+        .map((n): SchemaAttr | undefined => fields.find((a): boolean => isNamed(a) && a.name === n))
+        .filter(Boolean) as (SchemaAttr & { name: string })[])
+    : fields.filter((a): a is SchemaAttr & { name: string } => isNamed(a) && !a.hidden);
   const seen: Set<string> = new Set(
-    custom.map(getColumnId).filter((id): id is string => typeof id === 'string' && id.length > 0),
+    custom.map(getColId).filter((i): i is string => typeof i === 'string' && i.length > 0),
   );
 
   return [
-    ...custom.filter((column) => !atEnd(column)),
-    ...ordered.reduce(
-      (generated: TableColumn[], attribute: SchemaAttribute & { name: string }): TableColumn[] => {
-        if (
-          seen.has(attribute.name) ||
-          (!(active && index.has(attribute.name)) && attribute.hidden)
-        )
-          return generated;
+    ...custom.filter((c) => !atEnd(c)),
+    ...ordered.reduce((g: TableCol[], a: SchemaAttr & { name: string }): TableCol[] => {
+      if (seen.has(a.name) || (!(active && index.has(a.name)) && a.hidden)) return g;
 
-        if (attribute.name.includes('.')) {
-          const group: string = attribute.name.split('.')[0] ?? attribute.name;
-          if (seen.has(group)) return generated;
-          seen.add(group);
+      if (a.name.includes('.')) {
+        const group: string = a.name.split('.')[0] ?? a.name;
+        if (seen.has(group)) return g;
+        seen.add(group);
 
-          // collapse nested object fields into one dialog column when the schema groups them
-          const members: (SchemaAttribute & { name: string })[] = ordered
-            .filter(
-              (field): boolean =>
-                field.name.startsWith(`${group}.`) && (!field.hidden || index.has(field.name)),
-            )
-            .sort((first, second): number =>
-              active ? (index.get(first.name) ?? 1000) - (index.get(second.name) ?? 1000) : 0,
-            );
-          const groupField = fields.find(
-            (field): field is SchemaAttribute & { name: string } =>
-              isNamed(field) && field.name === group,
+        // NESTED FIELD GROUP
+        // Collapse nested schema members into one dialog column.
+
+        const members: (SchemaAttr & { name: string })[] = ordered
+          .filter(
+            (f): boolean => f.name.startsWith(`${group}.`) && (!f.hidden || index.has(f.name)),
+          )
+          .sort((f, s): number =>
+            active ? (index.get(f.name) ?? 1000) - (index.get(s.name) ?? 1000) : 0,
           );
-          const preview = resolvePreviewField(members, group);
+        const groupField = fields.find(
+          (f): f is SchemaAttr & { name: string } => isNamed(f) && f.name === group,
+        );
+        const preview = resPreviewField(members, group);
 
-          return members.length
-            ? [
-                ...generated,
-                {
-                  id: group,
-                  header: groupField ? fieldLabel(groupField) : group,
-                  accessorFn: (row: DataRecord): unknown => get(row, preview?.name ?? group),
-                  cell: ({ row, column }: CellContext<DataRecord, unknown>): JSX.Element | null => {
-                    return column.id ? (
-                      <Dialog>
-                        <DialogTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            className="size-full justify-start truncate rounded-none px-1 py-0 text-xs font-normal"
-                          >
-                            {preview ? resolve(get(row.original, preview.name), preview) : ''}
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent size="xl">
-                          <DialogHeader>
-                            <DialogTitle>{column.id}</DialogTitle>
-                          </DialogHeader>
+        return members.length
+          ? [
+              ...g,
+              {
+                id: group,
+                header: groupField ? fieldLabel(groupField) : group,
+                accessorFn: (row: DataRecord): unknown => get(row, preview?.name ?? group),
+                cell: ({
+                  row,
+                  column: col,
+                }: CellContext<DataRecord, unknown>): JSX.Element | null => {
+                  return col.id ? (
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          className="size-full justify-start truncate rounded-none px-1 py-0 text-xs font-normal"
+                        >
+                          {preview ? res(get(row.original, preview.name), preview) : ''}
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent size="xl">
+                        <DialogHeader>
+                          <DialogTitle>{col.id}</DialogTitle>
+                        </DialogHeader>
 
-                          <div className="grid grid-cols-3 gap-6 pt-4">
-                            {members.map((field): JSX.Element => (
-                              <div key={field.name} className="col-span-3">
-                                {slots[field.name] ? (
-                                  slots[field.name]!(row.original)
-                                ) : (
-                                  <div className="contents">
-                                    <div className="pt-2 font-medium capitalize text-primary-11">
-                                      {field.name.split('.')[1] ?? field.name}
-                                    </div>
-                                    <div className="col-span-2">
-                                      <Field
-                                        value={get(row.original, field.name)}
-                                        attribute={field}
-                                        record={row.original}
-                                        options={options}
-                                        {...(handleUpdate
-                                          ? {
-                                              update: (value: unknown): void =>
-                                                handleUpdate(
-                                                  toStr(row.original._id),
-                                                  field.name,
-                                                  value,
-                                                ),
-                                            }
-                                          : {})}
-                                      />
-                                    </div>
+                        <div className="grid grid-cols-3 gap-6 pt-4">
+                          {members.map((f): JSX.Element => (
+                            <div key={f.name} className="col-span-3">
+                              {slots[f.name] ? (
+                                slots[f.name]!(row.original)
+                              ) : (
+                                <div className="contents">
+                                  <div className="pt-2 font-medium capitalize text-primary-11">
+                                    {f.name.split('.')[1] ?? f.name}
                                   </div>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </DialogContent>
-                      </Dialog>
-                    ) : null;
-                  },
+                                  <div className="col-span-2">
+                                    <Field
+                                      value={get(row.original, f.name)}
+                                      attribute={f}
+                                      record={row.original}
+                                      options={opts}
+                                      {...(handleUpdate
+                                        ? {
+                                            update: (val: unknown): void =>
+                                              handleUpdate(toStr(row.original._id), f.name, val),
+                                          }
+                                        : {})}
+                                    />
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  ) : null;
                 },
-              ]
-            : generated;
-        }
+              },
+            ]
+          : g;
+      }
 
-        seen.add(attribute.name);
+      seen.add(a.name);
 
-        return [
-          ...generated,
-          {
-            id: attribute.name,
-            accessorKey: attribute.name,
-            header: fieldLabel(attribute),
-            cell: Cell,
-            meta: attribute,
-          },
-        ];
-      },
-      [],
-    ),
+      return [
+        ...g,
+        {
+          id: a.name,
+          accessorKey: a.name,
+          header: fieldLabel(a),
+          cell: Cell,
+          meta: a,
+        },
+      ];
+    }, []),
     ...custom.filter(atEnd),
   ];
 }

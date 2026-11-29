@@ -1,38 +1,43 @@
-import type { JSX } from 'react';
 /**
- * astro/src/pages/docs/custom/datatable/features/map.tsx
- * Geographic view of data. Not yet implemented.
- * Sister function to data table (reliant on the same data sourcing) but seperate (not a configuration of the controls).
+ * src/components/datatable/features/map.tsx
+ * Renders schema-backed records on an interactive map.
  */
 
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
 
-// api
-import { get, resolve } from '../core/utils.js';
+// API
+import { get, res } from '../core/utils.js';
 import { cn } from '@terra-symposium/styling/ui';
-import { useEffect, useMemo, useState, memo } from 'react';
-// style
+import { memo, useEffect, useMemo, useState } from 'react';
+
+// STYLE
 import 'leaflet/dist/leaflet.css';
-// types
-import type { DataRecord, SchemaAttribute } from '../core/types.js';
+
+// TYPES
+import type { JSX } from 'react';
+import type { DataRecord, SchemaAttr } from '../core/types.js';
 import type { LatLngExpression, DivIcon } from 'leaflet';
 import type * as Leaflet from 'leaflet';
 import type * as ReactLeaflet from 'react-leaflet';
 
 /*//////////////////////////////////////////////////
-TYPES
+MAP TYPES
 //////////////////////////////////////////////////*/
 
-/** Represents a mapped coordinate extracted from a data record. */
+/**
+ * Identifies a record and its map position after valid coordinates are resolved.
+ */
 interface MapPoint {
   id: string;
   pos: LatLngExpression;
   data: DataRecord;
 }
 
-/** Bundled Leaflet libraries loaded dynamically on the client. */
+/**
+ * Leaflet modules loaded on demand after the browser mounts the map.
+ */
 interface MapLibs {
   L: typeof Leaflet;
   RL: typeof ReactLeaflet;
@@ -42,9 +47,9 @@ interface MapLibs {
 CONSTANTS
 //////////////////////////////////////////////////*/
 
-// Adjust this value to shift the markers up (negative) or down (positive) in pixels.
-// Since "Too High" means the graphic is above the point, we move the graphic DOWN.
-// Moving the graphic DOWN means moving the anchor point UP (negative Y offset).
+// MARKER GEOMETRY
+// Offset the icon anchor to align the visible marker with its coordinate.
+
 const VERTICAL_OFFSET = -15;
 const MARKER_SIZE = 12;
 
@@ -56,6 +61,7 @@ COMPONENTS
  * Memoized layer that renders map markers with popups.
  *
  * @param props - Marker rendering configuration.
+ *
  * @returns Fragment containing marker elements.
  */
 const MarkerLayer = memo(
@@ -69,7 +75,7 @@ const MarkerLayer = memo(
   }: {
     points: MapPoint[];
     icon: DivIcon;
-    schema: SchemaAttribute[];
+    schema: SchemaAttr[];
     titleField?: string | undefined;
     Marker: typeof ReactLeaflet.Marker;
     Popup: typeof ReactLeaflet.Popup;
@@ -81,7 +87,7 @@ const MarkerLayer = memo(
             <Popup className="font-sans text-xs">
               <div className="flex flex-col gap-1">
                 <span className="font-semibold">
-                  {resolve(
+                  {res(
                     get(p.data, titleField || ''),
                     schema.find((s) => s.name === titleField),
                   )}
@@ -102,7 +108,11 @@ const MarkerLayer = memo(
 /**
  * Renders the interactive Leaflet map with derived markers and popups.
  *
- * @param props - Map configuration containing data, schema, styling, and library references.
+ * @param data - Records with coordinates to display.
+ * @param schema - Field metadata used to locate coordinates and titles.
+ * @param className - Optional layout classes applied to the map.
+ * @param libs - Loaded Leaflet modules used to construct the map.
+ *
  * @returns Map container element.
  */
 function MapImplementation({
@@ -112,18 +122,21 @@ function MapImplementation({
   libs,
 }: {
   data: DataRecord[];
-  schema: SchemaAttribute[];
+  schema: SchemaAttr[];
   className?: string;
   libs: MapLibs;
 }): JSX.Element {
   const { L, RL } = libs;
-  // use Marker instead of CircleMarker to enable pixel-anchoring
+
+  // Use Marker to support the pixel-based anchor offset.
+
   const { MapContainer, TileLayer, Marker, Popup, useMap } = RL;
 
   /**
    * Synchronises the map viewport with the provided bounds.
    *
-   * @param param0 - Bounds derived from rendered points.
+   * @param bounds - Coordinates used to fit the map viewport.
+   *
    * @returns Null render placeholder.
    */
   const Controller = ({ bounds }: { bounds: [number, number][] }) => {
@@ -137,7 +150,7 @@ function MapImplementation({
   /**
    * Observes container resizes to keep Leaflet tiles aligned.
    *
-   * @returns Null render placeholder.
+   * @returns Null render placeholder while the map owns its rendered output.
    */
   const Resizer = () => {
     const map = useMap();
@@ -151,7 +164,7 @@ function MapImplementation({
     return null;
   };
 
-  // CONFIG
+  // FIELD RESOLUTION
   const [latField, lonField, titleField] = useMemo(() => {
     const find = (rx: RegExp) => schema.find((s) => rx.test(s.name.split('.').pop() || ''))?.name;
     return [
@@ -161,24 +174,27 @@ function MapImplementation({
     ];
   }, [schema]);
 
-  // POINTS
+  // VALID MAP POINTS
   const points = useMemo<MapPoint[]>(() => {
     if (!latField || !lonField) return [];
-    // discard records with unusable coordinates so the map only plots actionable markers
+
+    // Exclude invalid coordinates and the Leaflet origin placeholder.
+
     return data
-      .map((record): MapPoint | null => {
-        const [lat, lon] = [Number(get(record, latField)), Number(get(record, lonField))];
+      .map((r): MapPoint | null => {
+        const [lat, lon] = [Number(get(r, latField)), Number(get(r, lonField))];
         if (isNaN(lat) || isNaN(lon) || (lat === 0 && lon === 0)) return null;
-        return { id: record._id, pos: [lat, lon] as [number, number], data: record };
+        return { id: r._id, pos: [lat, lon] as [number, number], data: r };
       })
       .filter((p): p is MapPoint => p !== null);
   }, [data, latField, lonField]);
 
-  // BOUNDS
+  // VIEWPORT BOUNDS
   const bounds = useMemo(() => points.map((p) => p.pos as [number, number]), [points]);
 
-  // CUSTOM ICON
-  // Use primary colors and strict styles for the custom marker
+  // MARKER ICON
+  // Keep the marker within the Docs palette and disable Leaflet's default spacing.
+
   const icon = useMemo(() => {
     return L.divIcon({
       className:
@@ -248,27 +264,29 @@ function MapImplementation({
 /**
  * Public-facing wrapper that lazy-loads Leaflet libraries before rendering the map.
  *
- * @param props - Data set, schema definition, and optional className.
+ * @param props - Records, schema metadata, and optional map container classes.
+ *
  * @returns Interactive map or loading placeholder.
  */
 export function DataMap(props: {
   data: DataRecord[];
-  schema: SchemaAttribute[];
+  schema: SchemaAttr[];
   className?: string;
 }): JSX.Element {
-  // STATES
+  // LOAD MAP LIBRARIES
   const [libs, setLibs] = useState<MapLibs | null>(null);
 
-  // IMPORTS
+  // Load Leaflet only in the browser because it depends on DOM APIs.
+
   useEffect(() => {
-    // dynamically import Leaflet only on the client
     void Promise.all([import('leaflet'), import('react-leaflet')]).then(([L, RL]) =>
       setLibs({ L, RL }),
     );
   }, []);
 
   // RENDER
-  // fall back to a skeleton container until the client-only libraries resolve
+  // Reserve the map area until its browser-only dependencies are ready.
+
   return libs ? (
     <MapImplementation {...props} libs={libs} />
   ) : (

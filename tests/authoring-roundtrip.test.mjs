@@ -12,9 +12,9 @@ import console from 'node:console';
 import { readFile } from 'node:fs/promises';
 import { URL } from 'node:url';
 import { createElement } from 'react';
-import { DocsMarkdown } from '../dist/lib/components/MarkdownContent.js';
-import { docsValueToMarkdown, markdownToDocsValue, renderMarkdown } from '../dist/lib/lib/index.js';
-import { replaceCanonicalComponents } from '../dist/lib/lib/markdown-model.js';
+import { DocsMd } from '../dist/lib/components/MarkdownContent.js';
+import { docsValToMd, mdToDocsVal, renderMd } from '../dist/lib/lib/index.js';
+import { replaceCanonicalComponents } from '../dist/lib/lib/docs/markdown-model.js';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { test } from 'node:test';
 
@@ -24,11 +24,11 @@ TESTS
 
 test('all authored aside types retain their type and render', () => {
   for (const kind of ['note', 'tip', 'caution', 'danger', 'example', 'warning']) {
-    const blocks = markdownToDocsValue(`:::${kind}[Title]\n\nBody **strong**.\n\n:::`);
+    const blocks = mdToDocsVal(`:::${kind}[Title]\n\nBody **strong**.\n\n:::`);
     assert.equal(blocks[0]?.kind, kind);
-    const exported = docsValueToMarkdown(blocks);
+    const exported = docsValToMd(blocks);
     assert.match(exported, new RegExp(`^:::${kind}\\[Title\\]`));
-    const rendered = renderMarkdown(exported);
+    const rendered = renderMd(exported);
     assert.match(rendered, new RegExp(`class="callout ${kind}"`));
     assert.match(rendered, new RegExp(`data-docs-aside="${kind}"`));
   }
@@ -47,10 +47,10 @@ test('authored blocks parse and render through the shared package', () => {
     ],
     ['embed', '<Embed src="https://example.com" title="Example" />', '<iframe'],
   ]) {
-    const blocks = markdownToDocsValue(src);
+    const blocks = mdToDocsVal(src);
     assert.equal(blocks[0]?._type, kind, src);
-    assert.ok(renderMarkdown(src).includes(marker), src);
-    assert.equal(markdownToDocsValue(docsValueToMarkdown(blocks))[0]?._type, kind, src);
+    assert.ok(renderMd(src).includes(marker), src);
+    assert.equal(mdToDocsVal(docsValToMd(blocks))[0]?._type, kind, src);
   }
 });
 test('canonical component scanning converts supported source without touching code fences', () => {
@@ -73,15 +73,15 @@ test('fenced authoring examples stay literal and do not leak parser placeholders
     '|||',
     '```',
   ].join('\n');
-  const value = markdownToDocsValue(src);
+  const value = mdToDocsVal(src);
   assert.equal(value.length, 1);
   assert.equal(value[0]?._type, 'code');
   assert.match(value[0].value, /===\[Further detail\]/);
   assert.match(value[0].value, /\|\|\|\[Linux\]/);
-  assert.doesNotMatch(renderMarkdown(src), /DOCSBLOCK|DOCSFENCE/);
+  assert.doesNotMatch(renderMd(src), /DOCSBLOCK|DOCSFENCE/);
 });
 test('accordion bodies can contain fenced delimiter examples', () => {
-  const value = markdownToDocsValue(
+  const value = mdToDocsVal(
     ['===[Details]', '```md', '===', '```', 'More detail.', '==='].join('\n'),
   );
   assert.equal(value[0]?._type, 'accordion');
@@ -95,13 +95,13 @@ test('Get started preview tabs parse as one complete group', async () => {
     'utf8',
   );
   // hygiene-ignore single-use -- Keep the parsed tab groups distinct from the rendered HTML assertions below.
-  const groups = markdownToDocsValue(src).filter((block) => block._type === 'tabs');
+  const groups = mdToDocsVal(src).filter((block) => block._type === 'tabs');
   assert.ok(
     groups.some(
       (group) => group.items.map((item) => item.title).join(',') === 'Preview,Build,Check',
     ),
   );
-  const html = renderToStaticMarkup(createElement(DocsMarkdown, { markdown: src }));
+  const html = renderToStaticMarkup(createElement(DocsMd, { markdown: src }));
   assert.match(html, /role="tab"[^>]*>Preview/);
   assert.match(html, /role="tab"[^>]*>Build/);
   assert.match(html, /role="tab"[^>]*>Check/);
@@ -114,7 +114,7 @@ test('unclosed tab markers report their source line', () => {
   const orig = console.error;
   console.error = (...args) => errs.push(args);
   try {
-    markdownToDocsValue('Intro\n\n|||[Build]\n\nBody\n\n|||[Check]\n\nMore\n\n|||');
+    mdToDocsVal('Intro\n\n|||[Build]\n\nBody\n\n|||[Check]\n\nMore\n\n|||');
   } finally {
     console.error = orig;
   }

@@ -5,8 +5,8 @@ skill: true
 metadata:
   related-files:
     - src/styles/prose.css
-    - src/components/terra/pages/docs/_main.tsx
-    - src/components/terra/pages/docs/_editable.tsx
+    - src/components/docs/_main.tsx
+    - src/components/docs/_editable.tsx
     - docs/developer/component/styling.md
     - tests/browser/workspace/static-source.spec.ts
 ---

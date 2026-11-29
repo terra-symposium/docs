@@ -18,8 +18,8 @@ CONFIG
 //////////////////////////////////////////////////*/
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const src = join(root, 'src', 'lib', 'terra');
-const output = join(root, 'dist', 'lib', 'lib', 'terra');
+const src = join(root, 'src', 'lib');
+const output = join(root, 'dist', 'lib', 'lib');
 const buildDir = process.argv[2];
 if (!buildDir) throw new Error('Pass the temporary stylesheet directory to copy-runtime.mjs.');
 // Keep authored Docs prose after generated utilities, matching the original

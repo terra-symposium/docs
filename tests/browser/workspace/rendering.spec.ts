@@ -13,7 +13,7 @@ import {
   XL_VIEWPORT_TEST,
   DESKTOP_BREAKPOINT_TEST,
   waitForWorkspaceReady,
-} from '../support/workspace-fixture';
+} from '../../harnesses/workspace-support';
 
 /*//////////////////////////////////////////////////
 TESTS

@@ -1,80 +1,106 @@
-import type { JSX } from 'react';
 /**
- * astro/src/pages/docs/custom/datatable/components/field/Inputs.tsx
- * All input types and variants for data table cells.
+ * src/components/datatable/components/field/Inputs.tsx
+ * Schema-aware display, editing, selection, and clipboard behavior for table fields.
  */
 
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
 
-// api
-import { resolve, toBoolean, toDate, toStr, validate } from '../../core/utils.js';
-import { cn } from '@terra-symposium/styling/ui';
+// API
 import { format } from 'date-fns';
-import { useEffect, useMemo, useRef, useState } from 'react';
-// components
-import { Badge } from '@terra-symposium/styling/ui';
-import { Button } from '@terra-symposium/styling/ui';
-import { Calendar } from '@terra-symposium/styling/ui';
-// prettier-ignore
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, } from '@terra-symposium/styling/ui';
-import { Dialog, DialogContent, DialogTrigger } from '@terra-symposium/styling/ui';
-import { Input } from '@terra-symposium/styling/ui';
-import { Popover, PopoverContent, PopoverTrigger } from '@terra-symposium/styling/ui';
+import { useEffect, useMemo, useRef, useState, type JSX } from 'react';
+import { FLEX_ITEMS_CENTER_GAP_2_CLASS } from '../../class-names.js';
+import { res, toBoolean, toDate, toStr, valid } from '../../core/utils.js';
+import { cn } from '@terra-symposium/styling/ui';
+
+// COMPONENTS
 import {
+  Badge,
+  Button,
+  Calendar,
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+  Input,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Switch,
 } from '@terra-symposium/styling/ui';
-import { Switch } from '@terra-symposium/styling/ui';
-// icons
-import { Checkmark as CheckIcon } from '@carbon/icons-react';
-import { ChevronLeft as ChevronLeftIcon } from '@carbon/icons-react';
-import { ChevronRight as ChevronRightIcon } from '@carbon/icons-react';
-// types
-// prettier-ignore
-import type { DataRecord, SchemaAttribute, TableCellState, TableMeta, TagsOption, } from '../../core/types.js';
+
+// ICONS
+import {
+  Checkmark as CheckIcon,
+  ChevronLeft as ChevronLeftIcon,
+  ChevronRight as ChevronRightIcon,
+} from '@carbon/icons-react';
+
+// TYPES
 import type { CellContext, Table as ReactTable } from '@tanstack/react-table';
+import type {
+  DataRecord,
+  SchemaAttr,
+  TableCellState,
+  TableMeta,
+  TagsOpt,
+} from '../../core/types.js';
 
 /*//////////////////////////////////////////////////
 TYPES
 //////////////////////////////////////////////////*/
 
-/** Props consumed by the Field component. */
+/**
+ * Values and callbacks used to render and edit a schema field.
+ */
 export interface FieldProps {
   value: unknown;
-  attribute: SchemaAttribute;
+  attribute: SchemaAttr;
   record?: DataRecord | undefined;
-  options?: Record<string, TagsOption[]>;
-  update?: ((value: unknown) => void) | undefined;
+  options?: Record<string, TagsOpt[]>;
+  update?: ((val: unknown) => void) | undefined;
   table?: boolean | undefined;
   editing?: boolean;
   editingChange?: ((editing: boolean) => void) | undefined;
 }
 
-/** Props accepted by the {@link Tags} component. */
+/**
+ * Values and callbacks for a multi-value tag selector.
+ */
 export interface TagsProps {
   value: string[];
-  options: TagsOption[];
-  onChange: (value: string[]) => void;
+  options: TagsOpt[];
+  onChange: (val: string[]) => void;
   table?: boolean | undefined;
 }
 
-/** Props accepted by the {@link DateSelect} component. */
+/**
+ * Values and callbacks for an editable date field.
+ */
 export interface DateSelectProps {
   value: unknown;
-  onChange: (value: string) => void;
+  onChange: (val: string) => void;
   table?: boolean | undefined;
   clearable?: boolean;
   openOnMount?: boolean | undefined;
   editingChange?: ((editing: boolean) => void) | undefined;
 }
 
-/** Props accepted by the {@link ImagePreview} component. */
-export interface ImagePreviewProps {
+/**
+ * Source and rendering context for an image preview.
+ */
+export interface ImgPreviewProps {
   source: string;
   record?: DataRecord | undefined;
   table?: boolean | undefined;
@@ -86,48 +112,98 @@ HELPERS
 
 const EMPTY = '—';
 
-const DATE_MONTHS = Array.from({ length: 12 }, (_, month) =>
-  new Date(2026, month, 1).toLocaleString('default', { month: 'short' }),
+const DATE_MONTHS = Array.from({ length: 12 }, (_, m) =>
+  new Date(2026, m, 1).toLocaleString('default', { month: 'short' }),
 );
 
-const DATE_YEARS = Array.from({ length: 201 }, (_, index) => 1900 + index);
-const TESTIMONIAL_PREVIEW = '/api/media/testimonial';
-const STIMULUS_PREVIEW = '/api/media/stimulus?id=';
+const DATE_YEARS = Array.from({ length: 201 }, (_, i) => 1900 + i);
 
-/** Resolve Website media routes from Studio without changing persisted source values. */
-const mediaSource = (source: string): string => {
-  if (!source.startsWith('/api/')) return source;
-  return new URL(source, window.location.origin).href;
+/**
+ * Resolve Website media routes from Studio without changing persisted source values.
+ *
+ * @param src - Stored media path or absolute URL.
+ *
+ * @returns Absolute URL for API paths, otherwise the original source.
+ */
+const mediaSrc = (src: string): string => {
+  if (!src.startsWith('/api/')) return src;
+  return new URL(src, window.location.origin).href;
 };
 
-/** Returns the empty value used when clearing a field. */
-const clearedValue = (attr: SchemaAttribute): unknown => (attr.multiple || attr.dynamic ? [] : '');
+/**
+ * Returns the empty value used when clearing a field.
+ *
+ * @param attr - Schema rules that determine the field's empty shape.
+ *
+ * @returns An empty array for multi-value fields or an empty string otherwise.
+ */
+const clearedVal = (attr: SchemaAttr): unknown => (attr.multiple || attr.dynamic ? [] : '');
 
-/** Returns `true` when the preview source is a testimonial image. */
-const testimonialPreview = (source: string): boolean => source.includes(TESTIMONIAL_PREVIEW);
+/**
+ * Checks whether a media path refers to a testimonial image.
+ *
+ * @param src - Stored media path or URL.
+ *
+ * @returns `true` for testimonial image routes.
+ */
+const testimonialPreview = (src: string): boolean => src.includes('/api/media/testimonial');
 
-/** Returns `true` when the preview source is a stimulus video. */
-const stimulusPreview = (source: string): boolean => source.includes(STIMULUS_PREVIEW);
+/**
+ * Checks whether a media path refers to a stimulus video.
+ *
+ * @param src - Stored media path or URL.
+ *
+ * @returns `true` for stimulus video routes.
+ */
+const stimulusPreview = (src: string): boolean => src.includes('/api/media/stimulus?id=');
 
-/** Normalizes a date to the first day of its month. */
+/**
+ * Normalizes a date to the first day of its month.
+ *
+ * @param val - Date to normalize, or `null`/`undefined` for the current month.
+ *
+ * @returns The first day of the selected month.
+ */
 const monthDate = (val?: Date | null): Date =>
   new Date((val ?? new Date()).getFullYear(), (val ?? new Date()).getMonth(), 1);
 
-/** Returns `true` when two cell references identify the same table cell. */
+/**
+ * Compares a selected-cell reference with a row and column pair.
+ *
+ * @param cell - Cell state to check.
+ * @param rowId - Target row identifier.
+ * @param colId - Target column identifier.
+ *
+ * @returns `true` when both identifiers match.
+ */
 const matchesCell = (
   cell: TableCellState | null | undefined,
   rowId: string,
-  columnId: string,
-): boolean => cell?.rowId === rowId && cell?.columnId === columnId;
+  colId: string,
+): boolean => cell?.rowId === rowId && cell?.columnId === colId;
 
-/** Returns `true` when a cell exists in the current multi-selection set. */
+/**
+ * Checks whether the multi-selection contains a row and column pair.
+ *
+ * @param cells - Current selected cells, if any.
+ * @param rowId - Target row identifier.
+ * @param colId - Target column identifier.
+ *
+ * @returns `true` when the cell is in the selection.
+ */
 const hasSelectedCell = (
   cells: TableCellState[] | undefined,
   rowId: string,
-  columnId: string,
-): boolean => (cells ?? []).some((c) => c.rowId === rowId && c.columnId === columnId);
+  colId: string,
+): boolean => (cells ?? []).some((c) => c.rowId === rowId && c.columnId === colId);
 
-/** Displays the shared empty state for field values. */
+/**
+ * Displays the shared empty state for field values.
+ *
+ * @param table - Whether the empty state should fill a table cell.
+ *
+ * @returns The table-aware empty value element.
+ */
 function Empty({ table = false }: { table?: boolean | undefined }): JSX.Element {
   return (
     <span
@@ -141,24 +217,35 @@ function Empty({ table = false }: { table?: boolean | undefined }): JSX.Element 
   );
 }
 
-/** Serialises a cell value for clipboard writes. */
-function copyValue(value: unknown, attr: SchemaAttribute): string {
+/**
+ * Serializes a cell value for clipboard writes.
+ *
+ * @param val - Current value stored in the cell.
+ * @param attr - Schema rules used to serialize the value.
+ *
+ * @returns Clipboard-safe text representation.
+ */
+function copyVal(val: unknown, attr: SchemaAttr): string {
   if (attr.multiple || attr.dynamic)
-    return (Array.isArray(value) ? value : value ? [value] : [])
-      .map(toStr)
-      .filter(Boolean)
-      .join(', ');
-  return value == null || value === ''
+    return (Array.isArray(val) ? val : val ? [val] : []).map(toStr).filter(Boolean).join(', ');
+  return val == null || val === ''
     ? ''
     : attr.type === 'boolean'
-      ? String(toBoolean(value))
-      : toStr(value);
+      ? String(toBoolean(val))
+      : toStr(val);
 }
 
-/** Coerces pasted clipboard text into a schema-compatible value. */
-function pasteValue(text: string, attr: SchemaAttribute): unknown {
+/**
+ * Coerces pasted clipboard text into a schema-compatible value.
+ *
+ * @param text - Clipboard text to parse.
+ * @param attr - Schema rules used to parse the value.
+ *
+ * @returns A value suitable for the field's schema type.
+ */
+function pasteVal(text: string, attr: SchemaAttr): unknown {
   const next = text.trim();
-  if (!next) return clearedValue(attr);
+  if (!next) return clearedVal(attr);
   if (attr.multiple || attr.dynamic)
     return next
       .split(/[\n,]/)
@@ -169,39 +256,57 @@ function pasteValue(text: string, attr: SchemaAttribute): unknown {
   return next;
 }
 
-/** Returns the adjacent visible cell after applying the requested movement. */
+/**
+ * Finds the visible cell reached by moving from a current cell.
+ *
+ * @param table - Table model providing visible rows and columns.
+ * @param rowId - Starting row identifier.
+ * @param colId - Starting column identifier.
+ * @param dr - Row movement in cells.
+ * @param dc - Column movement in cells.
+ *
+ * @returns The clamped destination cell, or `null` if the start is missing.
+ */
 function nextCell(
   table: ReactTable<DataRecord>,
   rowId: string,
-  columnId: string,
+  colId: string,
   dr: number,
   dc: number,
 ): TableCellState | null {
   const rows = table.getRowModel().rows;
-  const ids = table.getVisibleLeafColumns().map((column) => column.id);
-  const r = rows.findIndex((entry) => entry.original._id === rowId);
-  const c = ids.indexOf(columnId);
+  const ids = table.getVisibleLeafColumns().map((c) => c.id);
+  const r = rows.findIndex((e) => e.original._id === rowId);
+  const c = ids.indexOf(colId);
   if (r === -1 || c === -1) return null;
   const nr = rows[Math.max(0, Math.min(rows.length - 1, r + dr))];
   const nc = ids[Math.max(0, Math.min(ids.length - 1, c + dc))];
   return nr && nc ? { rowId: toStr(nr.original._id), columnId: nc } : null;
 }
 
-/** Returns all visible cells between two endpoints in the same column. */
+/**
+ * Lists the cells between two row endpoints in one column.
+ *
+ * @param table - Table model providing the current visible row order.
+ * @param anchor - First endpoint of the selected range.
+ * @param tgt - Second endpoint of the selected range.
+ *
+ * @returns Cells in the inclusive range, or an empty list across columns.
+ */
 function cellRange(
   table: ReactTable<DataRecord>,
   anchor: TableCellState,
-  target: TableCellState,
+  tgt: TableCellState,
 ): TableCellState[] {
-  if (anchor.columnId !== target.columnId) return [];
-  const rows = table.getRowModel().rows.map((entry) => toStr(entry.original._id));
+  if (anchor.columnId !== tgt.columnId) return [];
+  const rows = table.getRowModel().rows.map((e) => toStr(e.original._id));
   const s = rows.indexOf(anchor.rowId),
-    e = rows.indexOf(target.rowId);
+    e = rows.indexOf(tgt.rowId);
   return s === -1 || e === -1
     ? []
     : rows
         .slice(Math.min(s, e), Math.max(s, e) + 1)
-        .map((rowId) => ({ rowId, columnId: anchor.columnId }));
+        .map((r) => ({ rowId: r, columnId: anchor.columnId }));
 }
 
 /*//////////////////////////////////////////////////
@@ -211,28 +316,29 @@ COMPONENTS
 /**
  * Renders a schema-aware table cell.
  *
- * @param context - React Table cell context payload.
+ * @param ctx - React Table cell context payload.
+ *
  * @returns Table cell element.
  */
-export function Cell(context: CellContext<DataRecord, unknown>): JSX.Element {
-  const { getValue, row, column, table } = context;
-  const columnId = column.id,
+export function Cell(ctx: CellContext<DataRecord, unknown>): JSX.Element {
+  const { getValue: getVal, row, column: col, table } = ctx;
+  const colId = col.id,
     meta = table.options.meta as TableMeta,
-    attr = column.columnDef.meta as SchemaAttribute;
+    attr = col.columnDef.meta as SchemaAttr;
   const rowId = toStr(row.original._id),
-    cell = { rowId, columnId },
+    cell = { rowId, columnId: colId },
     cells = meta?.cells,
     cellRef = useRef<HTMLDivElement>(null);
-  const selected = matchesCell(cells?.selected, rowId, columnId),
-    multi = hasSelectedCell(cells?.list, rowId, columnId);
-  const editing = matchesCell(cells?.editing, rowId, columnId),
-    copied = matchesCell(cells?.copied, rowId, columnId);
-  const region = multi ? (cells?.list ?? []).filter((entry) => entry.columnId === columnId) : [];
-  const ids = table.getRowModel().rows.map((entry) => toStr(entry.original._id));
+  const selected = matchesCell(cells?.selected, rowId, colId),
+    multi = hasSelectedCell(cells?.list, rowId, colId);
+  const editing = matchesCell(cells?.editing, rowId, colId),
+    copied = matchesCell(cells?.copied, rowId, colId);
+  const region = multi ? (cells?.list ?? []).filter((e) => e.columnId === colId) : [];
+  const ids = table.getRowModel().rows.map((e) => toStr(e.original._id));
   const index = ids.indexOf(rowId);
-  const top = multi && !region.some((entry) => entry.rowId === ids[index - 1]);
-  const bottom = multi && !region.some((entry) => entry.rowId === ids[index + 1]);
-  const write = meta?.update ? (val: unknown) => meta.update?.(rowId, columnId, val) : undefined;
+  const top = multi && !region.some((e) => e.rowId === ids[index - 1]);
+  const bottom = multi && !region.some((e) => e.rowId === ids[index + 1]);
+  const write = meta?.update ? (val: unknown) => meta.update?.(rowId, colId, val) : undefined;
   const focusCell = (): void => {
     const element = cellRef.current;
     if (!element) return;
@@ -251,8 +357,7 @@ export function Cell(context: CellContext<DataRecord, unknown>): JSX.Element {
   };
 
   const patch = (
-    next:
-      Partial<TableMeta['cells']> | ((current: TableMeta['cells']) => Partial<TableMeta['cells']>),
+    next: Partial<TableMeta['cells']> | ((curr: TableMeta['cells']) => Partial<TableMeta['cells']>),
   ) =>
     meta?.setCells?.((curr) => ({ ...curr, ...(typeof next === 'function' ? next(curr) : next) }));
   const focus = (s: TableCellState, l: TableCellState[] = [s], a: TableCellState = s) =>
@@ -284,16 +389,16 @@ export function Cell(context: CellContext<DataRecord, unknown>): JSX.Element {
         !selected && !editing && !copied && !multi && 'hover:bg-primary-3',
       )}
       onClick={(e) => {
-        if (e.shiftKey && cells?.anchor?.columnId === columnId)
+        if (e.shiftKey && cells?.anchor?.columnId === colId)
           patch({ selected: cell, list: cellRange(table, cells.anchor, cell), copied: null });
         else if ((e.metaKey || e.ctrlKey) && !e.altKey) {
           const seed =
-            cells?.anchor?.columnId === columnId
-              ? (cells?.list.filter((en) => en.columnId === columnId) ?? [cells.anchor])
+            cells?.anchor?.columnId === colId
+              ? (cells?.list.filter((e) => e.columnId === colId) ?? [cells.anchor])
               : [cell];
           patch({
-            anchor: cells?.anchor?.columnId === columnId ? cells.anchor : cell,
-            list: hasSelectedCell(seed, rowId, columnId) ? seed : [...seed, cell],
+            anchor: cells?.anchor?.columnId === colId ? cells.anchor : cell,
+            list: hasSelectedCell(seed, rowId, colId) ? seed : [...seed, cell],
             selected: cell,
             copied: null,
           });
@@ -313,7 +418,7 @@ export function Cell(context: CellContext<DataRecord, unknown>): JSX.Element {
         }
         if (!write || editing) return;
         if (e.shiftKey && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
-          const t = nextCell(table, rowId, columnId, e.key === 'ArrowUp' ? -1 : 1, 0);
+          const t = nextCell(table, rowId, colId, e.key === 'ArrowUp' ? -1 : 1, 0);
           if (t)
             patch((c) => ({
               anchor: c.anchor ?? cell,
@@ -321,23 +426,23 @@ export function Cell(context: CellContext<DataRecord, unknown>): JSX.Element {
               selected: t,
               copied: null,
             }));
-        } else if (e.key === 'ArrowUp') focus(nextCell(table, rowId, columnId, -1, 0) ?? cell);
-        else if (e.key === 'ArrowDown') focus(nextCell(table, rowId, columnId, 1, 0) ?? cell);
-        else if (e.key === 'ArrowLeft') focus(nextCell(table, rowId, columnId, 0, -1) ?? cell);
-        else if (e.key === 'ArrowRight') focus(nextCell(table, rowId, columnId, 0, 1) ?? cell);
+        } else if (e.key === 'ArrowUp') focus(nextCell(table, rowId, colId, -1, 0) ?? cell);
+        else if (e.key === 'ArrowDown') focus(nextCell(table, rowId, colId, 1, 0) ?? cell);
+        else if (e.key === 'ArrowLeft') focus(nextCell(table, rowId, colId, 0, -1) ?? cell);
+        else if (e.key === 'ArrowRight') focus(nextCell(table, rowId, colId, 0, 1) ?? cell);
         else if (e.key === 'Enter') startEdit();
-        else if (['Backspace', 'Delete'].includes(e.key)) write(clearedValue(attr));
+        else if (['Backspace', 'Delete'].includes(e.key)) write(clearedVal(attr));
       }}
       onCopy={(e) => {
         e.preventDefault();
-        e.clipboardData.setData('text/plain', copyValue(getValue(), attr));
+        e.clipboardData.setData('text/plain', copyVal(getVal(), attr));
         patch({ copied: cell });
       }}
       onPaste={(e) => {
         e.preventDefault();
         const text = e.clipboardData.getData('text/plain');
         (multi ? (cells?.list ?? [cell]) : [cell]).forEach((c) =>
-          meta.update?.(c.rowId, c.columnId, pasteValue(text, attr)),
+          meta.update?.(c.rowId, c.columnId, pasteVal(text, attr)),
         );
       }}
     >
@@ -350,7 +455,7 @@ export function Cell(context: CellContext<DataRecord, unknown>): JSX.Element {
         }}
       >
         <Field
-          value={getValue()}
+          value={getVal()}
           attribute={attr}
           record={row.original}
           options={meta?.options}
@@ -367,11 +472,17 @@ export function Cell(context: CellContext<DataRecord, unknown>): JSX.Element {
 /**
  * Displays the date picker used by date fields in table and form contexts.
  *
- * @param props - Date value, update handler, and presentation options.
+ * @param val - Current cell value.
+ * @param onChange - Persists the selected or cleared date.
+ * @param table - Whether the picker is rendered inside a table cell.
+ * @param clearable - Whether the current date can be cleared.
+ * @param openOnMount - Whether to open the picker when it mounts.
+ * @param editingChange - Notifies the cell when editing begins or ends.
+ *
  * @returns Popover-backed date picker.
  */
 export function DateSelect({
-  value,
+  value: val,
   onChange,
   table,
   clearable = true,
@@ -380,7 +491,7 @@ export function DateSelect({
 }: DateSelectProps): JSX.Element {
   const [open, setOpen] = useState(openOnMount ?? false);
   const navigating = useRef(false);
-  const date = useMemo(() => toDate(value), [value]);
+  const date = useMemo(() => toDate(val), [val]);
   const [month, setMonth] = useState(() => monthDate(date));
   const close = () => {
     setOpen(false);
@@ -389,7 +500,7 @@ export function DateSelect({
   const shiftMonth = (delta: number): void => {
     navigating.current = true;
     setOpen(true);
-    setMonth((current) => new Date(current.getFullYear(), current.getMonth() + delta, 1));
+    setMonth((curr) => new Date(curr.getFullYear(), curr.getMonth() + delta, 1));
     window.setTimeout(() => {
       navigating.current = false;
     }, 0);
@@ -534,22 +645,25 @@ export function DateSelect({
 /**
  * Displays an image preview for table and form contexts.
  *
- * @param props - Image source and table context.
+ * @param src - Stored image or video source.
+ * @param record - Optional owning record for media metadata.
+ * @param table - Whether to show the expanded dialog preview.
+ *
  * @returns Preview element or the shared empty state.
  */
-export function ImagePreview({ source, record, table }: ImagePreviewProps): JSX.Element {
+export function ImgPreview({ source: src, record, table }: ImgPreviewProps): JSX.Element {
   const [ratio, setRatio] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const square = testimonialPreview(source);
-  const stimulus = stimulusPreview(source);
-  const previewSource = mediaSource(source);
+  const square = testimonialPreview(src);
+  const stimulus = stimulusPreview(src);
+  const previewSrc = mediaSrc(src);
 
   useEffect(() => {
     setRatio(null);
     setLoaded(false);
-  }, [source]);
+  }, [src]);
 
-  if (!source) return <Empty table={table} />;
+  if (!src) return <Empty table={table} />;
   if (stimulus)
     return table ? (
       <Dialog>
@@ -562,7 +676,7 @@ export function ImagePreview({ source, record, table }: ImagePreviewProps): JSX.
           <div className="grid gap-0 md:grid-cols-[minmax(0,1.3fr)_minmax(18rem,.7fr)]">
             <div className="bg-primary-12">
               <video
-                src={previewSource}
+                src={previewSrc}
                 controls
                 autoPlay
                 muted
@@ -582,18 +696,18 @@ export function ImagePreview({ source, record, table }: ImagePreviewProps): JSX.
         </DialogContent>
       </Dialog>
     ) : (
-      <div className="flex items-center gap-2">
+      <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
         <span className="rounded border border-primary-6 px-2 py-1 text-xs font-medium">
           Stimulus
         </span>
-        <span className="truncate text-xs">{source}</span>
+        <span className="truncate text-xs">{src}</span>
       </div>
     );
   return table ? (
     <Dialog>
       <DialogTrigger asChild>
         <img
-          src={previewSource}
+          src={previewSrc}
           className="h-6 cursor-zoom-in object-cover hover:opacity-80"
           onLoad={(event) =>
             setRatio(event.currentTarget.naturalWidth / event.currentTarget.naturalHeight)
@@ -608,7 +722,7 @@ export function ImagePreview({ source, record, table }: ImagePreviewProps): JSX.
           >
             {!loaded && <div className="absolute inset-0 animate-pulse bg-primary-3/60" />}
             <img
-              src={previewSource}
+              src={previewSrc}
               className={cn(
                 'absolute inset-0 size-full object-contain transition-opacity',
                 loaded ? 'opacity-100' : 'opacity-0',
@@ -623,11 +737,11 @@ export function ImagePreview({ source, record, table }: ImagePreviewProps): JSX.
       </DialogContent>
     </Dialog>
   ) : (
-    <div className="flex items-center gap-2">
+    <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
       <div className="size-10 rounded border">
-        <img src={previewSource} className="size-full object-cover" />
+        <img src={previewSrc} className="size-full object-cover" />
       </div>
-      <span className="text-xs">{source}</span>
+      <span className="text-xs">{src}</span>
     </div>
   );
 }
@@ -635,14 +749,22 @@ export function ImagePreview({ source, record, table }: ImagePreviewProps): JSX.
 /**
  * Renders a schema-aware field control adaptable to table and form contexts.
  *
- * @param props - Field configuration and data bindings.
+ * @param val - Current value to display or edit.
+ * @param attr - Schema definition controlling value rendering and validation.
+ * @param record - Optional owning record for media previews.
+ * @param opts - Field-specific choice options.
+ * @param update - Persists an edited value.
+ * @param table - Whether the field is rendered in a table cell.
+ * @param editing - Whether the table cell is currently being edited.
+ * @param editingChange - Notifies the cell when editing state changes.
+ *
  * @returns Rendered field element or `null` when unsupported.
  */
 export function Field({
-  value,
-  attribute,
+  value: val,
+  attribute: attr,
   record,
-  options = {},
+  options: opts = {},
   update,
   table,
   editing,
@@ -651,14 +773,14 @@ export function Field({
   const editable = !!update;
 
   // TAGS
-  if (attribute.multiple || attribute.dynamic) {
-    const vals = (Array.isArray(value) ? value : value ? [value] : []).map(toStr).filter(Boolean);
-    const items = attribute.dynamic
-      ? (options[attribute.name] ?? [])
-      : (attribute.options ?? []).map((o) => ({ label: resolve(o, attribute), value: String(o) }));
+  if (attr.multiple || attr.dynamic) {
+    const vals = (Array.isArray(val) ? val : val ? [val] : []).map(toStr).filter(Boolean);
+    const items = attr.dynamic
+      ? (opts[attr.name] ?? [])
+      : (attr.options ?? []).map((o) => ({ label: res(o, attr), value: String(o) }));
     if (!editable) {
       const labs = vals.map(
-        (v) => items.find((i) => i.value === v)?.label ?? attribute.aliases?.[v] ?? v,
+        (v) => items.find((i) => i.value === v)?.label ?? attr.aliases?.[v] ?? v,
       );
       return !labs.length ? (
         <Empty table={table} />
@@ -687,12 +809,12 @@ export function Field({
   }
 
   // SELECT
-  if (attribute.type === 'select') {
-    const s = toStr(value);
+  if (attr.type === 'select') {
+    const s = toStr(val);
     if (!editable)
       return (
         <span className={cn('text-xs', table && 'flex min-h-7 items-center px-1')}>
-          {(attribute.aliases?.[s] ?? s) || EMPTY}
+          {(attr.aliases?.[s] ?? s) || EMPTY}
         </span>
       );
     return (
@@ -709,13 +831,13 @@ export function Field({
           className={cn('h-7 w-full text-xs', table && 'border-0 bg-transparent px-1 shadow-none')}
         >
           <span className="min-w-0 flex-1 truncate text-left">
-            {(attribute.aliases?.[s] ?? s) || EMPTY}
+            {(attr.aliases?.[s] ?? s) || EMPTY}
           </span>
         </SelectTrigger>
         <SelectContent>
-          {(attribute.options ?? []).map((o) => (
+          {(attr.options ?? []).map((o) => (
             <SelectItem key={String(o)} value={String(o)}>
-              {attribute.aliases?.[String(o)] ?? o}
+              {attr.aliases?.[String(o)] ?? o}
             </SelectItem>
           ))}
         </SelectContent>
@@ -724,14 +846,14 @@ export function Field({
   }
 
   // DATE
-  if (attribute.type === 'date')
+  if (attr.type === 'date')
     return !editable ? (
       <span className="px-1 text-xs">
-        {value ? format(toDate(value)!, table ? 'MMM d, yyyy' : 'PPP') : EMPTY}
+        {val ? format(toDate(val)!, table ? 'MMM d, yyyy' : 'PPP') : EMPTY}
       </span>
     ) : (
       <DateSelect
-        value={value}
+        value={val}
         onChange={(n) => update?.(n)}
         table={table}
         openOnMount={table && editing}
@@ -740,38 +862,38 @@ export function Field({
     );
 
   // IMAGE
-  if (attribute.type === 'image')
+  if (attr.type === 'image')
     return !editable || table ? (
-      <ImagePreview source={toStr(value)} record={record} table={table} />
+      <ImgPreview source={toStr(val)} record={record} table={table} />
     ) : (
       <div className="flex gap-2">
         <Input
-          value={toStr(value)}
+          value={toStr(val)}
           onChange={(e) => update?.(e.target.value)}
           className="h-8 w-full border-0 bg-transparent px-1 text-xs shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
         />
-        {Boolean(value) && !stimulusPreview(toStr(value)) && (
-          <img src={mediaSource(toStr(value))} className="size-8 rounded border object-cover" />
+        {Boolean(val) && !stimulusPreview(toStr(val)) && (
+          <img src={mediaSrc(toStr(val))} className="size-8 rounded border object-cover" />
         )}
       </div>
     );
 
   // BOOLEAN
-  if (attribute.type === 'boolean') {
-    const b = toBoolean(value);
+  if (attr.type === 'boolean') {
+    const b = toBoolean(val);
     return !editable ? (
       <div className="px-2">
-        {value === '' ? (
+        {val === '' ? (
           <Empty />
         ) : (
           <span className="text-xs font-medium">
-            {attribute.aliases?.[String(b)] ?? (b ? 'Yes' : 'No')}
+            {attr.aliases?.[String(b)] ?? (b ? 'Yes' : 'No')}
           </span>
         )}
       </div>
     ) : (
       <div className="flex items-center px-2">
-        {value === '' && <Empty />}
+        {val === '' && <Empty />}
         <Switch
           checked={b}
           onCheckedChange={(n) => {
@@ -785,7 +907,7 @@ export function Field({
   }
 
   // REGULAR
-  const t = toStr(value);
+  const t = toStr(val);
   if (!editable)
     return (
       <span className={cn('text-xs', table && 'flex min-h-7 items-center truncate px-1')}>
@@ -798,11 +920,11 @@ export function Field({
         'h-8 w-full text-xs',
         table &&
           'h-7 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0',
-        !validate(value, attribute.type) && 'border-red-500 bg-red-50',
+        !valid(val, attr.type) && 'border-red-500 bg-red-50',
       )}
       value={t}
       placeholder={EMPTY}
-      type={attribute.type}
+      type={attr.type}
       autoFocus={table && editing}
       onBlur={() => table && editingChange?.(false)}
       onChange={(e) => update?.(e.target.value)}
@@ -814,12 +936,18 @@ export function Field({
 /**
  * Displays a multi-select tag control with search support.
  *
- * @param props - Component configuration.
+ * @param val - Selected tag values.
+ * @param opts - Available tag choices.
+ * @param onChange - Persists the next selected values.
+ * @param table - Whether the selector is rendered in a table cell.
+ * @param openOnMount - Whether to open the selector when it mounts.
+ * @param editingChange - Notifies the cell when editing state changes.
+ *
  * @returns Popover-based tag selector.
  */
 export function Tags({
-  value,
-  options,
+  value: val,
+  options: opts,
   onChange,
   table,
   openOnMount,
@@ -851,10 +979,10 @@ export function Tags({
             table ? 'justify-start border-0 bg-transparent shadow-none' : 'border',
           )}
         >
-          {value.length ? (
-            value.map((v) => (
+          {val.length ? (
+            val.map((v) => (
               <Badge key={v} variant="secondary-default" className="h-5 text-[10px]">
-                {options.find((i) => i.value === v)?.label ?? v}
+                {opts.find((i) => i.value === v)?.label ?? v}
               </Badge>
             ))
           ) : (
@@ -868,21 +996,19 @@ export function Tags({
           <CommandList>
             <CommandEmpty>No results.</CommandEmpty>
             <CommandGroup>
-              {options.map((o) => (
+              {opts.map((o) => (
                 <CommandItem
                   key={o.value}
                   onSelect={() =>
                     onChange(
-                      value.includes(o.value)
-                        ? value.filter((i) => i !== o.value)
-                        : [...value, o.value],
+                      val.includes(o.value) ? val.filter((i) => i !== o.value) : [...val, o.value],
                     )
                   }
                 >
                   <CheckIcon
                     className={cn(
                       'mr-2 size-3',
-                      value.includes(o.value) ? 'opacity-100' : 'opacity-0',
+                      val.includes(o.value) ? 'opacity-100' : 'opacity-0',
                     )}
                   />
                   {o.label}

@@ -9,11 +9,11 @@ IMPORTS
 // API
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { docsValueToMarkdown, markdownToDocsValue } from '../dist/lib/lib/markdown-model.js';
-import { renderMarkdown } from '../dist/lib/lib/markdown.js';
+import { docsValToMd, mdToDocsVal } from '../dist/lib/lib/docs/markdown-model.js';
+import { renderMd } from '../dist/lib/lib/docs/markdown.js';
 
 // DATA
-import { DOCS_BLOCK_TEST_CASES } from './fixtures/docs-block-cases.mjs';
+import { DOCS_BLOCK_TEST_CASES } from './harnesses/docs-block-cases.mjs';
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -21,14 +21,14 @@ TESTS
 
 test('data-driven block examples parse and render through the Docs package', () => {
   for (const { name, source: src, types } of DOCS_BLOCK_TEST_CASES) {
-    const value = markdownToDocsValue(src);
+    const value = mdToDocsVal(src);
     assert.deepEqual(
       value.map((block) => block._type),
       types,
       name,
     );
-    const markdown = docsValueToMarkdown(value);
+    const markdown = docsValToMd(value);
     assert.ok(markdown.trim(), `${name} should serialize to Docs Markdown`);
-    assert.doesNotThrow(() => renderMarkdown(markdown), name);
+    assert.doesNotThrow(() => renderMd(markdown), name);
   }
 });

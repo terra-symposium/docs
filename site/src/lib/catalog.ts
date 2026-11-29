@@ -11,15 +11,15 @@ IMPORTS
 // API
 import { getHue } from '@terra-symposium/styling';
 import { parse as parseYaml } from 'yaml';
-import { parseDocsAuthoredQuiz } from '../../../dist/lib/components/quiz.js';
+import { parseDocsAuthoredQuiz } from '../../../dist/lib/components/docs/quiz.js';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../../../src/lib/terra/regex.mjs';
-import { siteImageUrls } from '../../../src/lib/local-markdown.js';
+import * as TerraQualityRegex from '../../../src/lib/regex.mjs';
+import { siteImageUrls } from '../../../src/lib/docs/local-markdown.js';
 
 // TYPES
-import type { DocsNavNode } from '../../../dist/lib/components/navigation.js';
-import type { DocsAuthoredQuizDocument } from '../../../dist/lib/components/quiz.js';
+import type { DocsNavNode } from '../../../dist/lib/lib/index.js';
+import type { DocsAuthoredQuizDocument } from '../../../dist/lib/lib/index.js';
 
 /*//////////////////////////////////////////////////
 CONFIG

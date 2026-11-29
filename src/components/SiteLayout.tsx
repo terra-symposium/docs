@@ -7,12 +7,16 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import { DocsStaticWorkspace } from './StaticWorkspace.js';
+import { DocsStaticWorkspace } from './workspace/index.js';
 
 // TYPES
-import type { DocsAttachment, DocsSection, DocsTree } from '../lib/workspace-types.js';
-import type { DocsNavNode } from './navigation.js';
-import type { DocsQuizConfig } from './quiz.js';
+import type {
+  DocsAttachment,
+  DocsNavNode,
+  DocsSection,
+  DocsTree,
+  DocsQuizConfig,
+} from '../lib/types.js';
 import type { JSX, ReactNode } from 'react';
 
 /*//////////////////////////////////////////////////

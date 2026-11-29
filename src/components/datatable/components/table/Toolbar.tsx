@@ -1,25 +1,32 @@
-import type { JSX } from 'react';
 /**
- * astro/src/pages/docs/custom/datatable/components/table/Toolbar.tsx
- * Toolbar controls for the data table.
+ * src/components/datatable/components/table/Toolbar.tsx
+ * Actions, filters, save controls, and configuration entry point for the table.
  */
 
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
 
-// components
+// COMPONENTS
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@terra-symposium/styling/ui';
 import { AddSheet } from '../record/Record.js';
-import { Button } from '@terra-symposium/styling/ui';
-// data
 import { DataInterface } from '../../editor/interface.js';
 import { Filter } from '../../features/filter.js';
 import SaveControls from '../../features/save.js';
-// icons
-// prettier-ignore
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, } from '@terra-symposium/styling/ui';
+
+// ICONS
 import { Schematics as SchematicsIcon } from '@carbon/icons-react';
-// types
+
+// TYPES
+import { type JSX } from 'react';
 import type { DataTableToolbarProps } from '../../core/types.js';
 
 /*//////////////////////////////////////////////////
@@ -29,12 +36,27 @@ COMPONENTS
 /**
  * Renders the actions, filters, and config controls above the data table.
  *
- * @param props - Toolbar state and action handlers.
+ * @param toolbar - Data, configuration state, and action handlers for the table.
+ *
  * @returns Toolbar element.
  */
 export function DataTableToolbar({ toolbar }: { toolbar: DataTableToolbarProps }): JSX.Element {
-  // prettier-ignore
-  const { autosave, cache, changeContext, configReadOnly, configurable, createDraft, data, discardContext, fields, onAdd, onLoad, options, saveContext, store, } = toolbar;
+  const {
+    autosave,
+    cache,
+    changeContext: changeCtx,
+    configReadOnly: cfgReadOnly,
+    configurable,
+    createDraft,
+    data,
+    discardContext: discardCtx,
+    fields,
+    onAdd,
+    onLoad,
+    options: opts,
+    saveContext: saveCtx,
+    store,
+  } = toolbar;
 
   // RENDER
   return (
@@ -44,7 +66,7 @@ export function DataTableToolbar({ toolbar }: { toolbar: DataTableToolbarProps }
         <div className="print:hidden">
           <AddSheet
             schema={fields}
-            options={options}
+            options={opts}
             {...(createDraft ? { createDraft } : {})}
             onConfirm={onAdd}
           />
@@ -58,7 +80,7 @@ export function DataTableToolbar({ toolbar }: { toolbar: DataTableToolbarProps }
         className="mr-auto w-full min-w-[140px] max-w-sm border border-primary-6"
       />
 
-      {/* DIALoG */}
+      {/* DIALOG */}
       {configurable && (
         <Dialog>
           {/* TRIGGER */}
@@ -74,39 +96,34 @@ export function DataTableToolbar({ toolbar }: { toolbar: DataTableToolbarProps }
 
           {/* DIALOG */}
           <DialogContent size="xl" className="flex h-[85vh] flex-col">
-            {/* header */}
+            {/* HEADER */}
             <DialogHeader>
               <DialogTitle>Config</DialogTitle>
               <DialogDescription>
-                {configReadOnly
+                {cfgReadOnly
                   ? 'Review the table’s saved data interface.'
                   : "Configure the table's data interface."}
               </DialogDescription>
             </DialogHeader>
-            {/* body */}
+            {/* BODY */}
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-              {configReadOnly ? (
+              {cfgReadOnly ? (
                 <div className="min-h-0 flex-1 space-y-6 overflow-auto pr-2">
                   <section className="space-y-2">
                     <h3 className="font-semibold">Sources</h3>
+                    {/* prettier-ignore */}
                     <div className="divide-y divide-primary-6 rounded border border-primary-6">
-                      {store.get().sources.map((source) => (
+                      {store.get().sources.map((s) => (
                         <div
-                          key={source.id}
+                          key={s.id}
                           className="grid grid-cols-2 gap-2 px-3 py-2 text-sm md:grid-cols-4"
                         >
-                          <span className="font-medium">{source.name}</span>
-                          <span>
-                            {source.source} · {source.type}
-                          </span>
-                          <span>{source.recordCount} records</span>
-                          <span>
-                            {source.mergeMode} by {source.mergeKey ?? store.get().mergeKey}
-                          </span>
+                          <span className="font-medium">{s.name}</span>
+                          <span>{s.source} · {s.type}</span>
+                          <span>{s.recordCount} records</span>
+                          <span>{s.mergeMode} by {s.mergeKey ?? store.get().mergeKey}</span>
                           <span className="col-span-2 text-primary-9 md:col-span-4">
-                            {Object.entries(source.mapping)
-                              .map(([field, path]) => `${field} ← ${path}`)
-                              .join(' · ')}
+                            {Object.entries(s.mapping).map(([f, p]) => `${f} ← ${p}`).join(' · ')}
                           </span>
                         </div>
                       ))}
@@ -115,14 +132,14 @@ export function DataTableToolbar({ toolbar }: { toolbar: DataTableToolbarProps }
                   <section className="space-y-2">
                     <h3 className="font-semibold">Schema</h3>
                     <div className="divide-y divide-primary-6 rounded border border-primary-6">
-                      {store.get().fields.map((field) => (
+                      {store.get().fields.map((f) => (
                         <div
-                          key={field.name}
+                          key={f.name}
                           className="grid grid-cols-2 gap-2 px-3 py-2 text-sm md:grid-cols-3"
                         >
-                          <span className="font-medium">{field.name}</span>
-                          <span>{field.type}</span>
-                          <span>{field.hidden ? 'Hidden' : 'Visible'}</span>
+                          <span className="font-medium">{f.name}</span>
+                          <span>{f.type}</span>
+                          <span>{f.hidden ? 'Hidden' : 'Visible'}</span>
                         </div>
                       ))}
                     </div>
@@ -134,15 +151,15 @@ export function DataTableToolbar({ toolbar }: { toolbar: DataTableToolbarProps }
                         Visible columns:{' '}
                         {store
                           .get()
-                          .fields.filter((field) => !field.hidden)
-                          .map((field) => field.name)
+                          .fields.filter((f) => !f.hidden)
+                          .map((f) => f.name)
                           .concat(['users', 'permissions'])
                           .join(', ')}
                       </p>
-                      {(store.get().view?.groups ?? []).map((group) => (
-                        <div key={group.id}>
-                          <span className="font-medium">{group.label}</span>
-                          <span className="text-primary-9"> — {group.fields.join(', ')}</span>
+                      {(store.get().view?.groups ?? []).map((g) => (
+                        <div key={g.id}>
+                          <span className="font-medium">{g.label}</span>
+                          <span className="text-primary-9"> — {g.fields.join(', ')}</span>
                         </div>
                       ))}
                       {!store.get().view?.groups.length && (
@@ -162,9 +179,9 @@ export function DataTableToolbar({ toolbar }: { toolbar: DataTableToolbarProps }
       {/* SAVE */}
       {!autosave && (
         <SaveControls
-          changeContext={changeContext}
-          discard={{ context: discardContext }}
-          save={{ context: saveContext }}
+          changeContext={changeCtx}
+          discard={{ context: discardCtx }}
+          save={{ context: saveCtx }}
         />
       )}
     </div>

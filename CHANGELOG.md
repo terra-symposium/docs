@@ -1,5 +1,17 @@
 # @terra-symposium/docs
 
+## 0.4.39
+
+### Patch Changes
+
+- Share image rendering across Docs and its consumers, leaving definition behavior to each implementation.
+
+## 0.4.38
+
+### Patch Changes
+
+- Share standard Portable Text paragraph, heading, and code rendering with consumers.
+
 ## 0.4.36
 
 ### Patch Changes

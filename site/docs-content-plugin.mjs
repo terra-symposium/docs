@@ -11,7 +11,7 @@ import { existsSync } from 'node:fs';
 import { extname, relative, resolve, sep } from 'node:path';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../src/lib/terra/regex.mjs';
+import * as TerraQualityRegex from '../src/lib/regex.mjs';
 
 /*//////////////////////////////////////////////////
 CONFIG

@@ -1,7 +1,5 @@
 /**
  * scripts/render-audit-utils.mjs
- */
-/**
  * Normalizes rendered code before comparing it with its Markdown or Portable Text source.
  *
  * @param value Code text from the source model or rendered viewer.

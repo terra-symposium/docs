@@ -1,37 +1,46 @@
-import type { JSX } from 'react';
 /**
- * astro/src/pages/docs/custom/datatable/components/record/Record.tsx
+ * src/components/datatable/components/record/Record.tsx
+ * Record creation sheet backed by the data-table schema and field controls.
  */
 
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
 
-// api
-import { createId, get, isNamed, normalizeDraft, setDeep } from '../../core/utils.js';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-// components
+// API
+import { useCallback, useEffect, useMemo, useState, type JSX } from 'react';
+import { createId, get, isNamed, normDraft, setDeep } from '../../core/utils.js';
+
+// COMPONENTS
+import {
+  Button,
+  Label,
+  ScrollArea,
+  Sheet,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@terra-symposium/styling/ui';
 import { Field } from '../field/Inputs.js';
-import { Button } from '@terra-symposium/styling/ui';
-import { Label } from '@terra-symposium/styling/ui';
-import { ScrollArea } from '@terra-symposium/styling/ui';
-// icons
-// prettier-ignore
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, } from '@terra-symposium/styling/ui';
+
+// ICONS
 import { Add as AddIcon } from '@carbon/icons-react';
-// types
-import type { DataRecord, SchemaAttribute, TagsOption } from '../../core/types.js';
+
+// TYPES
+import type { DataRecord, SchemaAttr, TagsOpt } from '../../core/types.js';
 
 /*//////////////////////////////////////////////////
 TYPES
 //////////////////////////////////////////////////*/
 
 /**
- * Props for the `AddSheet` component.
+ * Schema, option data, and callbacks used to create a record in the add sheet.
  */
 export interface AddSheetProps {
-  schema: SchemaAttribute[];
-  options: Record<string, TagsOption[]>;
+  schema: SchemaAttr[];
+  options: Record<string, TagsOpt[]>;
   onConfirm: (record: DataRecord) => void;
   createDraft?: () => DataRecord;
 }
@@ -43,10 +52,19 @@ COMPONENT
 /**
  * Presents a sheet UI for crafting a new record based on the provided schema.
  *
- * @param props - Component props.
+ * @param schema - Visible fields used to build the initial record and form.
+ * @param opts - Select and tag options keyed by field name.
+ * @param onConfirm - Receives the completed record when the user creates it.
+ * @param createDraft - Optional factory for additional default record values.
+ *
  * @returns Sheet element.
  */
-export function AddSheet({ schema, options, onConfirm, createDraft }: AddSheetProps): JSX.Element {
+export function AddSheet({
+  schema,
+  options: opts,
+  onConfirm,
+  createDraft,
+}: AddSheetProps): JSX.Element {
   /*//////////////////////////////////////////////////
 	STATE
 	//////////////////////////////////////////////////*/
@@ -54,11 +72,11 @@ export function AddSheet({ schema, options, onConfirm, createDraft }: AddSheetPr
   // STATE
   const [open, setOpen] = useState(false);
   const buildDraft = useCallback((): DataRecord => {
-    const draft = normalizeDraft({ _id: createId() }, createDraft?.());
-    schema.forEach((field) => {
-      if (!isNamed(field) || field.hidden || field.name.includes('.')) return;
-      if (Object.prototype.hasOwnProperty.call(draft, field.name)) return;
-      draft[field.name] = field.type === 'boolean' ? false : '';
+    const draft = normDraft({ _id: createId() }, createDraft?.());
+    schema.forEach((f) => {
+      if (!isNamed(f) || f.hidden || f.name.includes('.')) return;
+      if (Object.prototype.hasOwnProperty.call(draft, f.name)) return;
+      draft[f.name] = f.type === 'boolean' ? false : '';
     });
     return draft;
   }, [createDraft, schema]);
@@ -73,12 +91,12 @@ export function AddSheet({ schema, options, onConfirm, createDraft }: AddSheetPr
     () =>
       Array.from(
         schema
-          .reduce((map, field) => {
-            if (!isNamed(field) || field.hidden) return map;
-            const name = field.name.includes('.') ? String(field.name.split('.')[0]) : 'General';
-            (map.get(name) ?? (map.set(name, []), map.get(name)!)).push(field);
-            return map;
-          }, new Map<string, (SchemaAttribute & { name: string })[]>())
+          .reduce((m, f) => {
+            if (!isNamed(f) || f.hidden) return m;
+            const name = f.name.includes('.') ? String(f.name.split('.')[0]) : 'General';
+            (m.get(name) ?? (m.set(name, []), m.get(name)!)).push(f);
+            return m;
+          }, new Map<string, (SchemaAttr & { name: string })[]>())
           .entries(),
       ),
     [schema],
@@ -109,27 +127,25 @@ export function AddSheet({ schema, options, onConfirm, createDraft }: AddSheetPr
       </SheetTrigger>
       {/* FORM */}
       <SheetContent className="flex w-full flex-col sm:max-w-xl">
-        {/* header */}
+        {/* HEADER */}
         <SheetHeader>
           <SheetTitle>New Record</SheetTitle>
         </SheetHeader>
-        {/* form */}
+        {/* FORM */}
         <ScrollArea className="flex-1">
           <div className="flex flex-col gap-8 py-6">
-            {groups.map(([name, fields]) => (
-              <div key={name} className="flex flex-col gap-4">
-                <h4 className="text-sm font-semibold text-primary-12">{name}</h4>
-                {fields.map((field) => (
-                  <div key={field.name} className="flex flex-col">
-                    <Label className="mb-1">{field.name.split('.').pop()}</Label>
+            {groups.map(([n, f]) => (
+              <div key={n} className="flex flex-col gap-4">
+                <h4 className="text-sm font-semibold text-primary-12">{n}</h4>
+                {f.map((f) => (
+                  <div key={f.name} className="flex flex-col">
+                    <Label className="mb-1">{f.name.split('.').pop()}</Label>
                     <Field
-                      value={get(draft, field.name)}
-                      attribute={field}
+                      value={get(draft, f.name)}
+                      attribute={f}
                       record={draft}
-                      options={options}
-                      update={(value) =>
-                        setDraft((previous) => setDeep(previous, field.name, value))
-                      }
+                      options={opts}
+                      update={(val) => setDraft((prev) => setDeep(prev, f.name, val))}
                     />
                   </div>
                 ))}
@@ -137,7 +153,7 @@ export function AddSheet({ schema, options, onConfirm, createDraft }: AddSheetPr
             ))}
           </div>
         </ScrollArea>
-        {/* action */}
+        {/* ACTION */}
         <SheetFooter>
           <Button
             onClick={() => {

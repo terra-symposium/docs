@@ -1,12 +1,68 @@
-export const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-export const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
-export const isFunction = (value: unknown): value is (...args: never[]) => unknown =>
-  typeof value === 'function';
-export const isNumber = (value: unknown): value is number => typeof value === 'number';
-export const isString = (value: unknown): value is string => typeof value === 'string';
-export const trimmed = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
-type ValueType = {
+/**
+ * src/components/datatable/core/guards.ts
+ * Runtime type guards used to validate untrusted DataTable values.
+ */
+
+/**
+ * Narrows a non-null, non-array object to a string-keyed record.
+ *
+ * @param val - Candidate object value.
+ *
+ * @returns Whether it is a non-null object and not an array.
+ */
+export const isRecord = (val: unknown): val is Record<string, unknown> =>
+  typeof val === 'object' && val !== null && !Array.isArray(val);
+
+/**
+ * Narrows a value to a boolean primitive.
+ *
+ * @param val - Candidate value to inspect.
+ *
+ * @returns Whether the value is a boolean.
+ */
+export const isBoolean = (val: unknown): val is boolean => typeof val === 'boolean';
+
+/**
+ * Narrows a value to a callable function.
+ *
+ * @param val - Candidate value to inspect.
+ *
+ * @returns Whether the value is callable.
+ */
+export const isFn = (val: unknown): val is (...args: never[]) => unknown =>
+  typeof val === 'function';
+
+/**
+ * Narrows a value to a number primitive.
+ *
+ * @param val - Candidate value to inspect.
+ *
+ * @returns Whether the value is a number.
+ */
+export const isNumber = (val: unknown): val is number => typeof val === 'number';
+
+/**
+ * Narrows a value to a string primitive.
+ *
+ * @param val - Candidate value to inspect.
+ *
+ * @returns Whether the value is a string.
+ */
+export const isString = (val: unknown): val is string => typeof val === 'string';
+
+/**
+ * Trims string input and returns an empty string for other values.
+ *
+ * @param val - Candidate string value.
+ *
+ * @returns Trimmed text, or an empty string when the input is not a string.
+ */
+export const trimmed = (val: unknown): string => (typeof val === 'string' ? val.trim() : '');
+
+/**
+ * Runtime value types recognized by {@link validateType}.
+ */
+type ValType = {
   bigint: bigint;
   boolean: boolean;
   function: (...args: never[]) => unknown;
@@ -16,9 +72,18 @@ type ValueType = {
   symbol: symbol;
   undefined: undefined;
 };
-export function validateType<T extends readonly (keyof ValueType)[]>(
+
+/**
+ * Narrows an unknown value when its runtime type matches any listed type.
+ *
+ * @param types - Runtime `typeof` labels accepted by the caller.
+ * @param val - Candidate value checked against the accepted labels.
+ *
+ * @returns Whether the value matches at least one listed runtime type.
+ */
+export function validType<T extends readonly (keyof ValType)[]>(
   types: T,
-  value: unknown,
-): value is ValueType[T[number]] {
-  return types.some((type) => typeof value === type);
+  val: unknown,
+): val is ValType[T[number]] {
+  return types.some((t) => typeof val === t);
 }

@@ -1,25 +1,31 @@
-import type { JSX } from 'react';
 /**
- * astro/src/pages/docs/custom/datatable/index.tsx
- * Interactive data table shell composed from controller and render components.
+ * src/components/datatable/DataTable.tsx
+ * Composes table state with its toolbar, grid, and pager.
  */
 
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
 
-// api
+// API
 import { useDataTableController } from './core/controller.js';
-// components
+import type { JSX } from 'react';
+import type { DataTableProps } from './core/types.js';
+
+// COMPONENTS
 import { DataTableGrid } from './components/table/Grid.js';
 import { Pager } from './components/table/Pager.js';
 import { DataTableToolbar } from './components/table/Toolbar.js';
 
+/*//////////////////////////////////////////////////
+EXPORTS
+//////////////////////////////////////////////////*/
+
 export { DataTableDialogCell, DataTableToggleList } from './components/field/DialogCells.js';
-// prettier-ignore
-export type { DataTableDialogCellProps, DataTableDialogCellRenderProps } from './components/field/DialogCells.js';
-// types
-import type { DataTableProps } from './core/types.js';
+export type {
+  DataTableDialogCellProps,
+  DataTableDialogCellRenderProps,
+} from './components/field/DialogCells.js';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -29,16 +35,18 @@ COMPONENTS
  * Displays the data table with configurable list and map views.
  *
  * @param props - Table data, schema, slots, and persistence controls.
+ *
  * @returns The composed data table.
  */
 export default function DataTable(props: DataTableProps): JSX.Element {
   // CONTROLLER
-  // centralize table orchestration so this file only composes the render pieces
-  const controller = useDataTableController(props);
+  // Keep table orchestration here while feature components own their rendering.
+
+  const ctrlr = useDataTableController(props);
   const {
-    config,
+    config: cfg,
     configurable = true,
-    configReadOnly = false,
+    configReadOnly: cfgReadOnly = false,
     createDraft,
     data,
     loading,
@@ -53,49 +61,45 @@ export default function DataTable(props: DataTableProps): JSX.Element {
       {/* TOOLBAR */}
       <DataTableToolbar
         toolbar={{
-          autosave: config?.autosave,
+          autosave: cfg?.autosave,
           configurable,
-          configReadOnly,
-          cache: controller.cache,
-          changeContext: controller.changeContext,
+          configReadOnly: cfgReadOnly,
+          cache: ctrlr.cache,
+          changeContext: ctrlr.changeContext,
           createDraft,
           data,
-          discardContext: controller.discardContext,
-          fields: controller.fields,
+          discardContext: ctrlr.discardContext,
+          fields: ctrlr.fields,
           onAdd,
-          onLoad: config?.onLoad,
-          options: controller.options,
-          saveContext: controller.saveContext,
-          store: controller.store,
+          onLoad: cfg?.onLoad,
+          options: ctrlr.options,
+          saveContext: ctrlr.saveContext,
+          store: ctrlr.store,
           loadingElement,
         }}
       />
       {/* GRID */}
       <DataTableGrid
         grid={{
-          columnCount: controller.columnCount,
-          collapsed: controller.ui.collapsed,
-          duplicateRecord: controller.duplicateRecord,
+          columnCount: ctrlr.columnCount,
+          collapsed: ctrlr.ui.collapsed,
+          duplicateRecord: ctrlr.duplicateRecord,
           deleteRecord: onDelete,
-          fields: controller.fields,
-          groups: controller.groups,
+          fields: ctrlr.fields,
+          groups: ctrlr.groups,
           loading,
           loadingElement,
-          rows: controller.rows,
-          setCollapsed: controller.setCollapsed,
-          setColumns: controller.setColumns,
-          sort: controller.ui.sort,
-          table: controller.table,
-          updateSort: controller.updateSort,
+          rows: ctrlr.rows,
+          setCollapsed: ctrlr.setCollapsed,
+          setColumns: ctrlr.setColumns,
+          sort: ctrlr.ui.sort,
+          table: ctrlr.table,
+          updateSort: ctrlr.updateSort,
         }}
       />
       {/* PAGER */}
       <Pager
-        pager={{
-          state: controller.ui.page,
-          change: controller.setPage,
-          total: controller.table.getPageCount(),
-        }}
+        pager={{ state: ctrlr.ui.page, change: ctrlr.setPage, total: ctrlr.table.getPageCount() }}
       />
     </div>
   );

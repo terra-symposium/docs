@@ -7,15 +7,12 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import {
-  docsValueToMarkdown,
-  markdownToDocsValue,
-} from '../../../../../../dist/lib/lib/markdown-model.js';
+import { docsValToMd, mdToDocsVal } from '../../../../../../dist/lib/lib/docs/markdown-model.js';
 import { expect, test } from '@playwright/test';
-import { openEditor } from '../../../../support/editor.js';
+import { openEditor } from '../../../../../harnesses/editor-support.js';
 
 // TYPES
-import type { Content } from '../../../../support/editor.js';
+import type { Content } from '../../../../../harnesses/editor-support.js';
 
 /*//////////////////////////////////////////////////
 CONFIG
@@ -86,10 +83,7 @@ test.describe(
     test('callout.spec: Imported directives retain rich body while edited content serializes', async ({
       page: p,
     }) => {
-      await openEditor(
-        p,
-        markdownToDocsValue(':::warning[Check this]\nReview **the source**.\n:::'),
-      );
+      await openEditor(p, mdToDocsVal(':::warning[Check this]\nReview **the source**.\n:::'));
       const callout = p.locator('[data-block="callout"]');
       await expect(callout).toContainText('Review the source.');
       await callout.getByRole('textbox', { name: 'Document editor' }).click();
@@ -104,8 +98,8 @@ test.describe(
         .toContain('Review the source. updated');
       const saved = JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]');
       expect(saved[0].markdown).toBe('');
-      expect(docsValueToMarkdown(saved as never)).toContain(':::warning[Check this]');
-      expect(docsValueToMarkdown(saved as never)).toContain('Review **the source**. updated');
+      expect(docsValToMd(saved as never)).toContain(':::warning[Check this]');
+      expect(docsValToMd(saved as never)).toContain('Review **the source**. updated');
     });
   },
 );

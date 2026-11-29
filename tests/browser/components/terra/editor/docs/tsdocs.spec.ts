@@ -8,10 +8,10 @@ IMPORTS
 
 // API
 import { expect, test } from '@playwright/test';
-import { openEditor } from '../../../../support/editor.js';
+import { openEditor } from '../../../../../harnesses/editor-support.js';
 
 // TYPES
-import type { Content } from '../../../../support/editor.js';
+import type { Content } from '../../../../../harnesses/editor-support.js';
 
 /*//////////////////////////////////////////////////
 CONFIG

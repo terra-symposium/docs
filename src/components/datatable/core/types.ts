@@ -1,9 +1,13 @@
 /**
- * astro/src/pages/docs/custom/datatable/core/types.ts
+ * src/components/datatable/core/types.ts
  *
  * Centralising these interfaces keeps runtime modules focused on behaviour while
  * preventing duplicate structural definitions across the package.
  */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
 
 import type {
   Cell as TableInstanceCell,
@@ -12,6 +16,7 @@ import type {
   PaginationState,
   Row,
   SortingState,
+  Table as TableInstance,
 } from '@tanstack/react-table';
 import type { Dispatch, HTMLAttributes, ReactNode, SetStateAction } from 'react';
 import type { MapStore } from 'nanostores';
@@ -20,16 +25,25 @@ import type { MapStore } from 'nanostores';
 BASIC TYPES
 //////////////////////////////////////////////////*/
 
+/**
+ * How records from a source are combined with records already in the table.
+ */
 export type MergeMode = 'upsert' | 'patch' | 'append';
 
-export type AttributeType =
+/**
+ * Data shape used to validate and render one schema field.
+ */
+export type AttrType =
   'text' | 'number' | 'boolean' | 'date' | 'select' | 'image' | 'phone' | 'url';
 
-export type TagsOption = {
-  label: string;
-  value: string;
-};
+/**
+ * A label and stored value offered by a select or tag field.
+ */
+export type TagsOpt = { label: string; value: string };
 
+/**
+ * Optional filter text shared by the table's filter store.
+ */
 export interface FilterState {
   query?: string;
 }
@@ -38,43 +52,46 @@ export interface FilterState {
 SCHEMA
 //////////////////////////////////////////////////*/
 
-export interface SchemaAttribute {
+/**
+ * Field configuration used for rendering, editing, source mapping, and persistence.
+ */
+export interface SchemaAttr {
   name: string;
-  type: AttributeType;
+  type: AttrType;
   preview?: boolean;
   hidden?: boolean;
   removable?: boolean;
   transforms?: Record<string, string>;
   sources?: Record<
     string,
-    {
-      mode: MergeMode;
-      mergeKey?: boolean;
-      default?: string;
-      override?: string;
-    }
+    { mode: MergeMode; mergeKey?: boolean; default?: string; override?: string }
   >;
   options?: string[];
   aliases?: Record<string, string>;
   multiple?: boolean;
-  dynamic?: {
-    index: string;
-    label: string;
-    value: string;
-  };
+  dynamic?: { index: string; label: string; value: string };
 }
 
+/**
+ * A named set of fields displayed together in the configured table view.
+ */
 export interface ViewGroup {
   id: string;
   label: string;
   fields: string[];
 }
 
-export interface ViewConfig {
+/**
+ * Ordered table view groups supplied by interface configuration.
+ */
+export interface ViewCfg {
   groups: ViewGroup[];
 }
 
-export interface DataSource {
+/**
+ * Source identity, merge policy, and per-field mapping used by the interface editor.
+ */
+export interface DataSrc {
   id: string;
   name: string;
   source: 'remote' | 'local';
@@ -93,69 +110,108 @@ export interface DataSource {
 INTERFACE CONFIGURATION
 //////////////////////////////////////////////////*/
 
-export interface InterfaceConfig {
-  sources: DataSource[];
-  fields: SchemaAttribute[];
+/**
+ * Editable table interface definition shared between the runtime and editor.
+ */
+export interface InterfaceCfg {
+  sources: DataSrc[];
+  fields: SchemaAttr[];
   mergeKey: string;
-  view?: ViewConfig | undefined;
+  view?: ViewCfg | undefined;
 }
 
+/**
+ * Shared state input for an interface editor panel.
+ */
 export interface SubEditorProps {
-  store: MapStore<InterfaceConfig>;
+  store: MapStore<InterfaceCfg>;
 }
 
 /*//////////////////////////////////////////////////
 DATA
 //////////////////////////////////////////////////*/
 
+/**
+ * A table row with a stable identifier and arbitrary schema-defined fields.
+ */
 export interface DataRecord {
   _id: string;
   [key: string]: unknown;
 }
 
-export interface FieldOption {
+/**
+ * A field identifier and its user-facing label in source configuration.
+ */
+export interface FieldOpt {
   name: string;
   label: string;
 }
 
-export interface SourceGroups {
+/**
+ * Schema field names partitioned into source-native and mapped inputs.
+ */
+export interface SrcGroups {
   native: string[];
   inputs: string[];
 }
 
-export interface SourceEditorState {
+/**
+ * Current source-editor selection, field groups, preview, and loading state.
+ */
+export interface SrcEditorState {
   active: string | null;
-  fields: SchemaAttribute[];
-  groups: SourceGroups;
+  fields: SchemaAttr[];
+  groups: SrcGroups;
   loading: boolean;
   preview: unknown[];
-  source?: DataSource | undefined;
-  sources: DataSource[];
+  source?: DataSrc | undefined;
+  sources: DataSrc[];
 }
 
-export interface SourceEditorActions {
+/**
+ * Mutations available to source-editor panels.
+ */
+export interface SrcEditorActions {
   removeVirtualField: (key: string) => void;
   renameVirtualField: (oldKey: string, newKey: string) => void;
   setActive: (id: string) => void;
-  updateSource: (patch: Partial<DataSource>) => void;
-  updateSourceConfig: (section: 'overrides' | 'defaults', key: string, value: string) => void;
-  updateSourceMapping: (key: string, value?: string) => void;
+  updateSource: (patch: Partial<DataSrc>) => void;
+  updateSourceConfig: (section: 'overrides' | 'defaults', key: string, val: string) => void;
+  updateSourceMapping: (key: string, val?: string) => void;
 }
 
-export interface SourceEditorProps {
-  actions: SourceEditorActions;
-  state: SourceEditorState;
+/**
+ * State and callbacks passed from the source editor to its child panels.
+ */
+export interface SrcEditorProps {
+  actions: SrcEditorActions;
+  state: SrcEditorState;
 }
 
-export type TableColumn = ColumnDef<DataRecord, unknown>;
+/**
+ * TanStack column definition specialized for DataTable records.
+ */
+export type TableCol = ColumnDef<DataRecord, unknown>;
+/**
+ * TanStack row model specialized for DataTable records.
+ */
 export type TableRow = Row<DataRecord>;
+/**
+ * TanStack cell model specialized for DataTable records.
+ */
 export type TableRowCell = TableInstanceCell<DataRecord, unknown>;
 
+/**
+ * Identifies a row and column pair in cell selection state.
+ */
 export interface TableCellState {
   rowId: string;
   columnId: string;
 }
 
+/**
+ * Selection, editing, and clipboard state for the table grid.
+ */
 export interface TableCellsState {
   selected: TableCellState | null;
   list: TableCellState[];
@@ -164,70 +220,98 @@ export interface TableCellsState {
   copied: TableCellState | null;
 }
 
+/**
+ * Callbacks and state exposed to cell renderers through TanStack table metadata.
+ */
 export interface TableMeta {
-  update?: (id: string, column: string, value: unknown) => void;
-  options: Record<string, TagsOption[]>;
+  update?: (id: string, col: string, val: unknown) => void;
+  options: Record<string, TagsOpt[]>;
   cells: TableCellsState;
   setCells?: Dispatch<SetStateAction<TableCellsState>>;
   undo?: () => void;
   redo?: () => void;
 }
 
-export type EditorField = SchemaAttribute & {
-  index: number;
-};
+/**
+ * Schema field annotated with its position in the editor's current field list.
+ */
+export type EditorField = SchemaAttr & { index: number };
 
 /*//////////////////////////////////////////////////
 CACHE
 //////////////////////////////////////////////////*/
 
+/**
+ * Cached record mutations associated with a source.
+ */
 export interface PatchBundle {
   updates: unknown[];
 }
 
+/**
+ * Cache representation: complete rows or a patch bundle.
+ */
 export type CacheBucket = unknown[] | PatchBundle;
 
+/**
+ * Cache buckets keyed by source identifier.
+ */
 export type CacheRecord = Record<string, CacheBucket>;
 
 /*//////////////////////////////////////////////////
 EXPORT BUNDLES
 //////////////////////////////////////////////////*/
 
+/**
+ * Complete schema, updates, local rows, UI state, and interface export payload.
+ */
 export interface InterfaceExportBundle {
-  schema: SchemaAttribute[];
+  schema: SchemaAttr[];
   updates: DataRecord[];
   local?: DataRecord[] | undefined;
   ui: DataTablePersistedUi;
-  interface: InterfaceConfig;
+  interface: InterfaceCfg;
 }
 
-export interface InterfaceExportOptions {
-  configuration: InterfaceConfig;
+/**
+ * Inputs used to derive a downloadable or callback-ready interface bundle.
+ */
+export interface InterfaceExportOpts {
+  configuration: InterfaceCfg;
   data: DataRecord[];
   original: DataRecord[];
   local?: DataRecord[] | undefined;
   ui: DataTablePersistedUi;
-  schema?: SchemaAttribute[];
-  persist?: ((record: DataRecord, attribute: SchemaAttribute) => boolean) | undefined;
+  schema?: SchemaAttr[];
+  persist?: ((record: DataRecord, attr: SchemaAttr) => boolean) | undefined;
 }
 
-export interface RecordDiffOptions {
+/**
+ * Inputs required to calculate persisted changes against an original dataset.
+ */
+export interface RecordDiffOpts {
   data: DataRecord[];
   original: DataRecord[];
-  schema: SchemaAttribute[];
+  schema: SchemaAttr[];
   mergeKey: string;
-  persist?: ((record: DataRecord, attribute: SchemaAttribute) => boolean) | undefined;
+  persist?: ((record: DataRecord, attr: SchemaAttr) => boolean) | undefined;
 }
 
 /*//////////////////////////////////////////////////
 DATATABLE COMPONENT CONTRACTS
 //////////////////////////////////////////////////*/
 
+/**
+ * Custom renderers keyed by field name and supplied with the current row.
+ */
 export type DataTableSlots = Record<string, (row: DataRecord) => ReactNode>;
 
-export interface DataTableConfigOptions {
+/**
+ * Runtime options for persistence, source loading, and export behavior.
+ */
+export interface DataTableCfgOpts {
   autosave?: boolean | undefined;
-  interface?: InterfaceConfig;
+  interface?: InterfaceCfg;
   cache?: Record<string, unknown>;
   onLoad?: ((id: string) => void) | undefined;
   original?: DataRecord[];
@@ -236,92 +320,112 @@ export interface DataTableConfigOptions {
   initialUi?: DataTablePersistedUi;
   exportName?: string;
   onExport?: (bundle: InterfaceExportBundle) => void;
-  persist?: ((record: DataRecord, attribute: SchemaAttribute) => boolean) | undefined;
+  persist?: ((record: DataRecord, attr: SchemaAttr) => boolean) | undefined;
 }
 
+/**
+ * Public input contract for the DataTable component.
+ */
 export interface DataTableProps {
   data: DataRecord[];
-  schema: SchemaAttribute[];
-  /** Whether users can open the data interface configuration editor. Defaults to true. */
+  schema: SchemaAttr[];
+  /**
+   * Whether users can open the data interface configuration editor. Defaults to true.
+   */
   configurable?: boolean;
-  /** Show the configuration dialog as a read-only snapshot. */
+  /**
+   * Show the configuration dialog as a read-only snapshot.
+   */
   configReadOnly?: boolean;
-  /** Optional host-application loading treatment. */
-  loadingElement?: import('react').ReactNode;
+  /**
+   * Optional host-application loading treatment.
+   */
+  loadingElement?: ReactNode;
   loading?: boolean | undefined;
-  columns?: TableColumn[];
-  onUpdate?: (id: string, column: string, value: unknown) => void;
+  columns?: TableCol[];
+  onUpdate?: (id: string, col: string, val: unknown) => void;
   onDelete?: (id: string) => void;
   onAdd?: ((record?: DataRecord) => void) | undefined;
   createDraft?: (() => DataRecord) | undefined;
   onSave?: ((bundle: InterfaceExportBundle) => void) | (() => void);
-  config?: DataTableConfigOptions;
+  config?: DataTableCfgOpts;
   filter?: string | undefined;
   defaultSort?: SortingState;
-  options?: Record<string, TagsOption[]>;
+  options?: Record<string, TagsOpt[]>;
   slots?: DataTableSlots;
 }
 
+/**
+ * Live sorting, pagination, grouping, and column settings for a table instance.
+ */
 export interface DataTableUiState {
   sort: SortingState;
-  page: {
-    pageIndex: number;
-    pageSize: number;
-  };
+  page: { pageIndex: number; pageSize: number };
   collapsed: Record<string, boolean>;
-  columns: {
-    order: string[];
-    sizing: ColumnSizingState;
-    visibility: Record<string, boolean>;
-  };
+  columns: { order: string[]; sizing: ColumnSizingState; visibility: Record<string, boolean> };
 }
 
+/**
+ * UI settings included in saved interface snapshots.
+ */
 export interface DataTablePersistedUi {
   filter: string;
   columns: DataTableUiState['columns'];
 }
 
+/**
+ * Data and actions required by the table toolbar controls.
+ */
 export interface DataTableToolbarProps {
   autosave?: boolean | undefined;
   configurable: boolean;
   configReadOnly: boolean;
   cache: MapStore<CacheRecord>;
-  changeContext: ChangeDetectionContext;
+  changeContext: ChangeDetectionCtx;
   createDraft?: (() => DataRecord) | undefined;
   data: DataRecord[];
-  discardContext: DiscardActionContext;
-  fields: SchemaAttribute[];
+  discardContext: DiscardActionCtx;
+  fields: SchemaAttr[];
   onAdd?: ((record?: DataRecord) => void) | undefined;
   onLoad?: ((id: string) => void) | undefined;
-  options: Record<string, TagsOption[]>;
-  saveContext: SaveActionContext;
-  store: MapStore<InterfaceConfig>;
-  loadingElement?: import('react').ReactNode;
+  options: Record<string, TagsOpt[]>;
+  saveContext: SaveActionCtx;
+  store: MapStore<InterfaceCfg>;
+  loadingElement?: ReactNode;
 }
 
+/**
+ * Data and state required to render the table grid.
+ */
 export interface DataTableGridProps {
   columnCount: number;
   collapsed: DataTableUiState['collapsed'];
   duplicateRecord?: ((record: DataRecord) => void) | undefined;
   deleteRecord?: ((id: string) => void) | undefined;
-  fields: SchemaAttribute[];
+  fields: SchemaAttr[];
   groups: [string, TableRow[]][] | null;
   loading?: boolean | undefined;
-  loadingElement?: import('react').ReactNode;
+  loadingElement?: ReactNode;
   rows: TableRow[];
   setCollapsed: Dispatch<SetStateAction<DataTableUiState['collapsed']>>;
   setColumns: Dispatch<SetStateAction<DataTableUiState['columns']>>;
   sort: DataTableUiState['sort'];
-  table: import('@tanstack/react-table').Table<DataRecord>;
+  table: TableInstance<DataRecord>;
   updateSort: (sort: Array<{ id: string; desc: boolean }>) => void;
 }
 
+/**
+ * Pagination state and total row count supplied to the table pager.
+ */
 export interface DataTablePagerProps {
   change: Dispatch<SetStateAction<PaginationState>>;
   state: PaginationState;
   total: number;
 }
 
+/**
+ * Props for composing the table toolbar, grid, and pager together.
+ */
 export interface DataTableLayoutProps {
   grid: DataTableGridProps;
   pager: DataTablePagerProps;
@@ -332,28 +436,37 @@ export interface DataTableLayoutProps {
 SAVE CONTROLS
 //////////////////////////////////////////////////*/
 
-export interface DiscardActionContext {
-  store: MapStore<InterfaceConfig>;
+/**
+ * State and reset callbacks needed to restore a table's initial snapshot.
+ */
+export interface DiscardActionCtx {
+  store: MapStore<InterfaceCfg>;
   cache: MapStore<CacheRecord>;
-  initialInterface: InterfaceConfig;
+  initialInterface: InterfaceCfg;
   initialCache: CacheRecord;
   initialUi: DataTablePersistedUi;
   baselineData: DataRecord[];
   setDraftData: (records: DataRecord[]) => void;
-  setHasLocalEdits: (value: boolean) => void;
-  setFilter: (value: string) => void;
+  setHasLocalEdits: (val: boolean) => void;
+  setFilter: (val: string) => void;
   setUi: Dispatch<SetStateAction<DataTableUiState>>;
   logger?: (payload: {
-    currentStore: InterfaceConfig;
-    initialStore: InterfaceConfig;
+    currentStore: InterfaceCfg;
+    initialStore: InterfaceCfg;
     currentCache: CacheRecord;
     initialCache: CacheRecord;
   }) => void;
 }
 
+/**
+ * Serializes and downloads an exported interface bundle under a filename.
+ */
 export type DownloadBundleFn = (bundle: InterfaceExportBundle, name: string) => void;
 
-export interface SaveActionContext {
+/**
+ * Export payload and callbacks shared by the save controls.
+ */
+export interface SaveActionCtx {
   payload: InterfaceExportBundle;
   onSave?: ((bundle: InterfaceExportBundle) => void) | (() => void);
   onExport?: (bundle: InterfaceExportBundle) => void;
@@ -361,35 +474,47 @@ export interface SaveActionContext {
   downloadBundle?: DownloadBundleFn;
 }
 
-export interface ChangeDetectionContext {
+/**
+ * Current and baseline data compared to determine whether a save is needed.
+ */
+export interface ChangeDetectionCtx {
   payload: InterfaceExportBundle;
-  view: InterfaceConfig;
-  compareInterface?: InterfaceConfig;
+  view: InterfaceCfg;
+  compareInterface?: InterfaceCfg;
   compareMutations?: DataRecord[];
   compareUi?: DataTablePersistedUi;
 }
 
+/**
+ * Click and disabled state for a standalone discard control.
+ */
 export interface DiscardControlProps {
   onClick?: () => void;
-  context?: DiscardActionContext;
+  context?: DiscardActionCtx;
   disabled?: boolean;
 }
 
+/**
+ * Click and disabled state for a standalone save control.
+ */
 export interface SaveControlProps {
   onClick?: () => void;
-  context?: SaveActionContext;
+  context?: SaveActionCtx;
   disabled?: boolean;
 }
 
+/**
+ * Combined save and discard controls with optional shared action contexts.
+ */
 export interface SaveControlsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSave'> {
   changed?: boolean | undefined;
-  changeContext?: ChangeDetectionContext | undefined;
+  changeContext?: ChangeDetectionCtx | undefined;
   discard?: DiscardControlProps;
   save?: SaveControlProps;
   onDiscard?: () => void;
   onSave?: () => void;
-  discardContext?: DiscardActionContext;
-  saveContext?: SaveActionContext;
+  discardContext?: DiscardActionCtx;
+  saveContext?: SaveActionCtx;
   saveDisabled?: boolean;
   discardDisabled?: boolean;
 }

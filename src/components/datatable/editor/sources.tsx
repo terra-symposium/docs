@@ -1,56 +1,65 @@
-import type { JSX } from 'react';
 /**
- * astro/src/pages/docs/custom/datatable/editor/sources.tsx
- * Controls the sourcing and processing of data for just in time aggregation.
+ * src/components/datatable/editor/sources.tsx
+ * Edits source mappings, merge settings, and field defaults.
  */
 
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
 
-// components
-import { Button } from '@terra-symposium/styling/ui';
-import { Input } from '@terra-symposium/styling/ui';
-import { Popover, PopoverContent, PopoverTrigger } from '@terra-symposium/styling/ui';
-// icons
+// API
+import { FLEX_ITEMS_CENTER_GAP_2_CLASS } from '../class-names.js';
 import { get, sortFieldsByName } from '../core/utils.js';
+
+// ICONS
 import {
+  ArrowRight as ArrowRightIcon,
+  InformationSquare as InfoIcon,
+  Json as JsonIcon,
+  Settings as SettingsIcon,
+  TrashCan as TrashIcon,
+  Wikis as GlobeIcon,
+} from '@carbon/icons-react';
+
+// COMPONENTS
+import {
+  Button,
+  Input,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@terra-symposium/styling/ui';
-import { Spinner } from '@terra-symposium/styling/ui';
-import {
+  Spinner,
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@terra-symposium/styling/ui';
-import { ArrowRight as ArrowRightIcon } from '@carbon/icons-react';
-import { InformationSquare as InfoIcon } from '@carbon/icons-react';
-import { Json as JsonIcon } from '@carbon/icons-react';
-import { Settings as SettingsIcon } from '@carbon/icons-react';
-import { TrashCan as TrashIcon } from '@carbon/icons-react';
-import { Wikis as GlobeIcon } from '@carbon/icons-react';
-// types
-import type { MergeMode, SourceEditorProps } from '../core/types.js';
+
+// TYPES
+import type { JSX } from 'react';
+import type { MergeMode, SrcEditorProps } from '../core/types.js';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/
 
 /**
- * Renders the data source mapping interface.
+ * Renders controls for source mappings, merge settings, and field values.
  *
- * @param props - Structured editor state and actions.
+ * @param editor - Current source editor state and its update actions.
+ *
+ * @returns The source editor interface.
  */
-export function SourcesEditor({ editor }: { editor: SourceEditorProps }): JSX.Element {
+export function SrcsEditor({ editor }: { editor: SrcEditorProps }): JSX.Element {
   // prettier-ignore
   const {
-		actions: { removeVirtualField, renameVirtualField, setActive, updateSource, updateSourceConfig, updateSourceMapping, },
-		state: { active, fields, preview, groups, loading, source, sources },
+		actions: { removeVirtualField, renameVirtualField, setActive, updateSource: updateSrc, updateSourceConfig: updateSrcCfg, updateSourceMapping: updateSrcMapping, },
+		state: { active, fields, preview, groups, loading, source: src, sources: srcs },
 	} = editor;
 
   // DATA
@@ -68,9 +77,9 @@ export function SourcesEditor({ editor }: { editor: SourceEditorProps }): JSX.El
             <SelectValue placeholder="Select Source" />
           </SelectTrigger>
           <SelectContent>
-            {sources.map((s) => (
+            {srcs.map((s) => (
               <SelectItem key={s.id} value={s.id}>
-                <div className="flex items-center gap-2">
+                <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
                   {s.source === 'local' ? <JsonIcon /> : <GlobeIcon />} {s.name}
                 </div>
               </SelectItem>
@@ -78,18 +87,18 @@ export function SourcesEditor({ editor }: { editor: SourceEditorProps }): JSX.El
           </SelectContent>
         </Select>
         {/* records in source */}
-        {source && (
+        {src && (
           <span className="mr-auto text-nowrap text-left text-xs text-primary-11">
-            {source.recordCount.toLocaleString()} records • {source.type}
+            {src.recordCount.toLocaleString()} records • {src.type}
           </span>
         )}
         {/* source merge type */}
-        {source && (
-          <div className="flex items-center gap-2">
-            {['upsert', 'patch'].includes(source.mergeMode) && (
+        {src && (
+          <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
+            {['upsert', 'patch'].includes(src.mergeMode) && (
               <Select
-                value={source.mergeKey || ''}
-                onValueChange={(mergeKey) => updateSource({ mergeKey })}
+                value={src.mergeKey || ''}
+                onValueChange={(mergeKey) => updateSrc({ mergeKey })}
               >
                 <SelectTrigger className="w-40">
                   <SelectValue placeholder="Merge Key" />
@@ -97,23 +106,21 @@ export function SourcesEditor({ editor }: { editor: SourceEditorProps }): JSX.El
                 <SelectContent>
                   {fields
                     .filter(
-                      (field) =>
-                        source.mapping[field.name] &&
-                        [...groups.native, ...groups.inputs].includes(
-                          source.mapping[field.name] ?? '',
-                        ),
+                      (f) =>
+                        src.mapping[f.name] &&
+                        [...groups.native, ...groups.inputs].includes(src.mapping[f.name] ?? ''),
                     )
-                    .map((field) => (
-                      <SelectItem key={field.name} value={field.name}>
-                        {field.name}
+                    .map((f) => (
+                      <SelectItem key={f.name} value={f.name}>
+                        {f.name}
                       </SelectItem>
                     ))}
                 </SelectContent>
               </Select>
             )}
             <Select
-              value={source.mergeMode}
-              onValueChange={(mergeMode: MergeMode) => updateSource({ mergeMode })}
+              value={src.mergeMode}
+              onValueChange={(mergeMode: MergeMode) => updateSrc({ mergeMode })}
             >
               <SelectTrigger className="w-40">
                 <SelectValue placeholder="Mode" />
@@ -123,9 +130,9 @@ export function SourcesEditor({ editor }: { editor: SourceEditorProps }): JSX.El
                   ['upsert', 'Upsert (Mix)'],
                   ['patch', 'Patch (Edit)'],
                   ['append', 'Append (New)'],
-                ].map(([value, label]) => (
-                  <SelectItem key={value ?? ''} value={value ?? ''}>
-                    {label ?? ''}
+                ].map(([v, l]) => (
+                  <SelectItem key={v ?? ''} value={v ?? ''}>
+                    {l ?? ''}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -150,8 +157,8 @@ export function SourcesEditor({ editor }: { editor: SourceEditorProps }): JSX.El
           ...groups.native.map((k) => ({ k, v: false })),
           ...groups.inputs.map((k) => ({ k, v: true })),
         ].map(({ k, v }) => {
-          const field = fields.find((item) => source?.mapping[item.name] === k);
-          const sample = Array.from(new Set(preview.map((item) => get(item, k))))
+          const field = fields.find((i) => src?.mapping[i.name] === k);
+          const sample = Array.from(new Set(preview.map((i) => get(i, k))))
             .filter(Boolean)
             .slice(0, 5);
           return (
@@ -160,7 +167,7 @@ export function SourcesEditor({ editor }: { editor: SourceEditorProps }): JSX.El
               className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-4 hover:bg-primary-2"
             >
               {/* origin field */}
-              <div className="flex items-center gap-2">
+              <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
                 {v ? (
                   // virtual
                   <>
@@ -193,9 +200,9 @@ export function SourcesEditor({ editor }: { editor: SourceEditorProps }): JSX.El
                     </TooltipTrigger>
                     <TooltipContent side="right">
                       <ul className="list-inside list-disc text-xs">
-                        {sample.map((value) => (
-                          <li key={String(value)} className="max-w-[200px] truncate">
-                            {String(value)}
+                        {sample.map((v) => (
+                          <li key={String(v)} className="max-w-[200px] truncate">
+                            {String(v)}
                           </li>
                         ))}
                       </ul>
@@ -209,17 +216,17 @@ export function SourcesEditor({ editor }: { editor: SourceEditorProps }): JSX.El
               <Select
                 value={field?.name || ''}
                 onValueChange={(val) => {
-                  if (!source) return;
-                  updateSourceMapping(k, val && val !== '__new__' ? val : undefined);
+                  if (!src) return;
+                  updateSrcMapping(k, val && val !== '__new__' ? val : undefined);
                 }}
               >
                 <SelectTrigger className="h-7 w-40 text-xs">
                   <SelectValue placeholder="Discard" />
                 </SelectTrigger>
                 <SelectContent>
-                  {list.map((item) => (
-                    <SelectItem key={item.name} value={item.name}>
-                      {item.name}
+                  {list.map((i) => (
+                    <SelectItem key={i.name} value={i.name}>
+                      {i.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -233,24 +240,22 @@ export function SourcesEditor({ editor }: { editor: SourceEditorProps }): JSX.El
                 </PopoverTrigger>
                 <PopoverContent className="w-80 space-y-3" align="end">
                   <h4 className="font-medium">Config</h4>
-                  {(['overrides', 'defaults'] as const).map((section) => (
-                    <div key={section} className="space-y-1">
+                  {(['overrides', 'defaults'] as const).map((s) => (
+                    <div key={s} className="space-y-1">
                       <p className="text-xs font-medium capitalize text-primary-11">
-                        {section === 'overrides' ? 'Override' : 'Default'} Value
+                        {s === 'overrides' ? 'Override' : 'Default'} Value
                       </p>
                       <Input
                         value={
-                          !source || !field?.name
+                          !src || !field?.name
                             ? ''
-                            : section === 'overrides'
-                              ? (source.overrides[field.name] ?? '')
-                              : (source.defaults[field.name] ?? '')
+                            : s === 'overrides'
+                              ? (src.overrides[field.name] ?? '')
+                              : (src.defaults[field.name] ?? '')
                         }
-                        onChange={(event) =>
-                          updateSourceConfig(section, field?.name ?? '', event.target.value)
-                        }
+                        onChange={(event) => updateSrcCfg(s, field?.name ?? '', event.target.value)}
                         className="font-mono text-xs"
-                        placeholder={section === 'overrides' ? 'Fixed Value' : 'Fallback Value'}
+                        placeholder={s === 'overrides' ? 'Fixed Value' : 'Fallback Value'}
                       />
                     </div>
                   ))}

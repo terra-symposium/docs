@@ -1,0 +1,153 @@
+---
+title: Data table playground
+description: Explore the exported Docs data table with sample CRM records.
+
+dataTable:
+  instructions: Try filtering, sorting, editing records, and opening Config. This fixture is local to the page; its sample data resets on reload.
+
+  schema: &schema
+    - name: Name
+      type: text
+      preview: true
+    - name: Organization
+      type: text
+    - name: Role
+      type: text
+    - name: Region
+      type: select
+      options:
+        - Australia
+        - New Zealand
+        - Europe
+        - North America
+    - name: Status
+      type: select
+      options:
+        - Prospect
+        - Active
+        - Follow up
+    - name: Priority
+      type: number
+    - name: LastContacted
+      type: date
+
+  data: &records
+    - _id: contact-1
+      Name: Amara Chen
+      Organization: Northstar Learning
+      Role: Director
+      Region: Australia
+      Status: Active
+      Priority: 1
+      LastContacted: '2026-11-24'
+    - _id: contact-2
+      Name: Felix Martin
+      Organization: Common Ground
+      Role: Program lead
+      Region: Europe
+      Status: Follow up
+      Priority: 2
+      LastContacted: '2026-11-18'
+    - _id: contact-3
+      Name: Mia Thompson
+      Organization: Westlake College
+      Role: Teacher
+      Region: Australia
+      Status: Prospect
+      Priority: 3
+      LastContacted: '2026-11-12'
+    - _id: contact-4
+      Name: Noah Patel
+      Organization: Bright Path
+      Role: Partnerships
+      Region: New Zealand
+      Status: Active
+      Priority: 1
+      LastContacted: '2026-11-25'
+    - _id: contact-5
+      Name: Sofia Reyes
+      Organization: Civic Ideas Lab
+      Role: Coordinator
+      Region: North America
+      Status: Prospect
+      Priority: 2
+      LastContacted: '2026-11-07'
+    - _id: contact-6
+      Name: Oliver Brooks
+      Organization: Harbour School
+      Role: Deputy principal
+      Region: Australia
+      Status: Follow up
+      Priority: 2
+      LastContacted: '2026-11-21'
+    - _id: contact-7
+      Name: Aroha Williams
+      Organization: Koru Education
+      Role: Facilitator
+      Region: New Zealand
+      Status: Active
+      Priority: 1
+      LastContacted: '2026-11-26'
+    - _id: contact-8
+      Name: Luca Rossi
+      Organization: Open Question
+      Role: Researcher
+      Region: Europe
+      Status: Prospect
+      Priority: 3
+      LastContacted: '2026-11-03'
+
+  source: &source
+    id: playground.json
+    name: Playground contacts
+    source: local
+    type: primary
+    mergeMode: upsert
+    mergeKey: Name
+    recordCount: 8
+    status: active
+    mapping:
+      Name: Name
+      Organization: Organization
+      Role: Role
+      Region: Region
+      Status: Status
+      Priority: Priority
+      LastContacted: LastContacted
+    defaults: {}
+    overrides: {}
+
+  config:
+    interface:
+      mergeKey: Name
+      fields: *schema
+      sources:
+        - *source
+      view:
+        groups:
+          - id: contacts
+            label: Contacts
+            fields:
+              - Name
+              - Organization
+              - Role
+              - Region
+              - Status
+              - Priority
+              - LastContacted
+    cache:
+      playground.json: *records
+---
+
+import DataTable from '@terra-symposium/docs/datatable';
+
+{frontmatter.dataTable.instructions}
+
+<div style="height: 70vh; min-height: 36rem; overflow: auto;">
+  <DataTable
+    data={frontmatter.dataTable.data}
+    schema={frontmatter.dataTable.schema}
+    config={frontmatter.dataTable.config}
+    client:load
+  />
+</div>

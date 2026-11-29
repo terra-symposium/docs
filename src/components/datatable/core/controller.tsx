@@ -391,20 +391,11 @@ export function useDataTableController(props: DataTableProps): DataTableControll
       columnVisibility: ui.columns.visibility,
     },
     onColumnOrderChange: (updater) =>
-      setCols((prev) => ({
-        ...prev,
-        order: functionalUpdate(updater, prev.order),
-      })),
+      setCols((prev) => ({ ...prev, order: functionalUpdate(updater, prev.order) })),
     onColumnVisibilityChange: (updater) =>
-      setCols((prev) => ({
-        ...prev,
-        visibility: functionalUpdate(updater, prev.visibility),
-      })),
+      setCols((prev) => ({ ...prev, visibility: functionalUpdate(updater, prev.visibility) })),
     onColumnSizingChange: (updater) =>
-      setCols((prev) => ({
-        ...prev,
-        sizing: functionalUpdate(updater, prev.sizing),
-      })),
+      setCols((prev) => ({ ...prev, sizing: functionalUpdate(updater, prev.sizing) })),
     onPaginationChange: (updater) => setPage((prev) => functionalUpdate(updater, prev)),
     onSortingChange: (updater) => updateSort(functionalUpdate(updater, ui.sort)),
     columnResizeMode: 'onChange',
@@ -412,14 +403,7 @@ export function useDataTableController(props: DataTableProps): DataTableControll
     getCoreRowModel: getCoreRowModel(),
     manualPagination: true,
     manualSorting: true,
-    meta: {
-      update: handleUpdate,
-      options: opts,
-      cells,
-      setCells,
-      undo,
-      redo,
-    },
+    meta: { update: handleUpdate, options: opts, cells, setCells, undo, redo },
   });
   const rows = table.getRowModel().rows;
   const groups: [string, DataTableRow[]][] | null = useMemo(() => {
@@ -439,10 +423,7 @@ export function useDataTableController(props: DataTableProps): DataTableControll
             )
             .entries(),
         ).sort(([f], [s]) =>
-          String(f).localeCompare(String(s), undefined, {
-            sensitivity: 'base',
-            numeric: true,
-          }),
+          String(f).localeCompare(String(s), undefined, { sensitivity: 'base', numeric: true }),
         );
   }, [fields, rows]);
   const colCount = cols.length || 1;
@@ -499,12 +480,12 @@ export function useDataTableController(props: DataTableProps): DataTableControll
       l.splice(index, 1);
       return [...l, val];
     }, []);
-    const resolved = next.length ? next : primarySort;
+    const res = next.length ? next : primarySort;
     if (
-      resolved.length !== ui.sort.length ||
-      resolved.some((t, i) => t.id !== ui.sort[i]?.id || t.desc !== ui.sort[i]?.desc)
+      res.length !== ui.sort.length ||
+      res.some((t, i) => t.id !== ui.sort[i]?.id || t.desc !== ui.sort[i]?.desc)
     )
-      setUi((prev) => ({ ...prev, sort: resolved }));
+      setUi((prev) => ({ ...prev, sort: res }));
   }, [fields, filter, primarySort, query, ui.sort]);
 
   // prune stale column UI state whenever regenerated columns add, remove, or rename identifiers

@@ -13,6 +13,7 @@
 		"bin",
 		"site",
 		"src/lib/terra/regex.mjs",
+		"src/styles/style.css",
 		"dist/lib",
 		"src/components/navigation.tsx",
 		"src/components/SiteLayout.astro",

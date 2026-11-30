@@ -15,7 +15,7 @@ The Docs site serves this repository's [`docs/`](docs/index.md) pages. Build the
 
 ## Generate a site for another repository
 
-Install `@terra-symposium/docs` in a repository with Markdown pages under `docs/`, then run `pnpm exec docs build`. The command generates the shared Docs workspace, navigation, search index, and not-found page under `dist/docs/`. Use `pnpm exec docs dev` while authoring. Set `docs.title`, `docs.description`, `docs.base`, `docs.site`, `docs.out`, and `docs.includeAgents` in the host `package.json`, or pass the corresponding `--title`, `--description`, `--base`, `--site`, `--out`, and `--agents` options to the CLI.
+Install `@terra-symposium/docs` in a repository with Markdown pages under `docs/`, then run `pnpm exec docs build`. The command generates the shared Docs workspace, navigation, search index, and not-found page under `dist/docs/`. Use `pnpm exec docs dev` while authoring. Set `docs.title`, `docs.description`, `docs.base`, `docs.site`, and `docs.includeAgents` in the host `package.json`, or pass the corresponding `--title`, `--description`, `--base`, `--site`, `--out`, and `--agents` options to the CLI. The `--out` option selects a path inside `dist/`.
 
 From the repository root, run `pnpm quality:all`, `pnpm test`, `pnpm test:browser`, and `pnpm test:consumer` as applicable.
 

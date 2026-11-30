@@ -41,6 +41,7 @@ import { ErrorBoundary } from '../../ui.js';
 import { Suspense } from 'react';
 import { Toaster } from 'sonner';
 import { Toolbar } from './_toolbar.js';
+import { Toc } from './_toc.js';
 
 // TYPES
 // prettier-ignore
@@ -268,7 +269,7 @@ const EditorSurfaces = {
 		// prettier-ignore
 		return (
 			<header className='terra-docs-document-header relative z-10 w-full print:!mb-8 print:border-none'>
-				<div className={cn('mx-auto box-border w-full px-6 transition-opacity duration-200 md:px-10 print:!pb-3', compact ? 'pb-3 pt-5' : 'pb-10 pt-7', full ? 'max-w-none' : 'max-w-5xl')}>
+				<div className={cn('mx-auto box-border w-full px-6 transition-opacity duration-200 md:px-10 print:!pb-3', compact ? 'pb-3 pt-5' : 'pb-10 pt-7', full ? 'max-w-none' : 'max-w-7xl')}>
 					<div>
 						<Label htmlFor='docs-title' className='sr-only'>
 							Title
@@ -524,6 +525,7 @@ export default function Scaffold({
 				return {
 					...previous,
 					...detail,
+						contributors: Array.isArray(detail.contributors) ? detail.contributors.filter((value): value is string => typeof value === 'string') : (previous.contributors ?? []),
 					source: Object.prototype.hasOwnProperty.call(detail, 'source') && typeof detail.source === 'string' ? detail.source : previous.source || '',
 					content: isDocBody(detail.content) ? detail.content : previous.content,
 					pathname: keepDeepPath(previous.pathname || '', rawPathname ? rawPathname.split('?')[0] || '' : previous.pathname || ''),
@@ -729,38 +731,47 @@ export default function Scaffold({
 									/>
 									{/* MAIN */}
 									<div className='w-full'>
-										<div className={cn('mx-auto box-border w-full px-6 md:px-10', full ? 'max-w-none' : 'max-w-5xl')}>
+										<div className={cn('mx-auto box-border w-full px-6 md:px-10', full ? 'max-w-none' : 'max-w-7xl')}>
 											{/* root; must be relative and fill height to constrain absolute overlay */}
 											<div data-docs-body className='relative h-full min-h-[50vh] text-primary-12'>
 												{/* Keep the document mode and formatting controls in one shared toolbar in every mode. */}
 												<Toolbar toolbar={toolbar} activeMode={a} editable={writable} />
 												{/* content */}
-												<div
-													className={cn('prose max-w-none pb-40 transition-opacity duration-200', a === 'edit' ? 'pt-2' : 'pt-8')}
-													data-docs-body-content
-													data-docs-view-root={a === 'view' ? 'true' : undefined}
-												>
-													<ErrorBoundary
-														name='EditorBody'
-														resetKey={`${a}:${currDoc.path ?? ''}`}
-														fallback={() => (
-															<div className='p-8'>
-																<AlertError
-																	title='Editor Surface Crashed'
-																	description='The workspace editor canvas encountered a rendering crash. You can safely switch to attachments view to recover.'
-																/>
-															</div>
-														)}
+												<div className='grid min-w-0 grid-cols-1 gap-12 2xl:grid-cols-[minmax(0,1fr)_14rem]'>
+													<div
+														className={cn('prose min-w-0 max-w-none pb-40 transition-opacity duration-200', a === 'edit' ? 'pt-2' : 'pt-8')}
+														data-docs-body-content
+														data-docs-view-root={a === 'view' ? 'true' : undefined}
 													>
-														{hydrated &&
-															(a === 'view' ? (
-																(viewContent ?? <View body={isDocBody(currDoc.content) ? currDoc.content : []} resetKey={currDoc.path ?? currDoc.pathname} />)
-															) : a === 'edit' ? (
-																<EditorSurfaces.Edit />
-															) : a === 'attachments' ? (
-																<Attachments dPath={currDoc.path ?? ''} tree={tree} />
-															) : null)}
-													</ErrorBoundary>
+														<ErrorBoundary
+															name='EditorBody'
+															resetKey={`${a}:${currDoc.path ?? ''}`}
+															fallback={() => (
+																<div className='p-8'>
+																	<AlertError
+																		title='Editor Surface Crashed'
+																		description='The workspace editor canvas encountered a rendering crash. You can safely switch to attachments view to recover.'
+																	/>
+																</div>
+															)}
+														>
+															{hydrated &&
+																(a === 'view' ? (
+																	(viewContent ?? <View body={isDocBody(currDoc.content) ? currDoc.content : []} resetKey={currDoc.path ?? currDoc.pathname} />)
+																) : a === 'edit' ? (
+																	<EditorSurfaces.Edit />
+																) : a === 'attachments' ? (
+																	<Attachments dPath={currDoc.path ?? ''} tree={tree} />
+																) : null)}
+														</ErrorBoundary>
+													</div>
+													{a === 'view' && (
+														<aside className='hidden 2xl:block' aria-label='Page navigation'>
+															<div className='sticky top-8 max-h-[calc(100vh-4rem)] overflow-y-auto pt-8'>
+																<Toc title={currDoc.title} />
+															</div>
+														</aside>
+													)}
 												</div>
 											</div>
 										</div>

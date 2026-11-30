@@ -1,5 +1,5 @@
-import { DocsLocalWorkspace } from '@terra-symposium/docs-site/local-workspace';
-import type { DocsLocalWorkspaceProps } from '@terra-symposium/docs-site/local-workspace';
+import { DocsLocalWorkspace } from './LocalDocsWorkspace.js';
+import type { DocsLocalWorkspaceProps } from './LocalDocsWorkspace.js';
 import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
 

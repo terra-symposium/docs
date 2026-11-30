@@ -69,7 +69,7 @@
 		"version-packages": "changeset version"
 	},
 	"peerDependencies": {
-		"@terra-symposium/styling": "^0.1.16",
+		"@terra-symposium/styling": "^0.2.0",
 		"react": "^19.0.0",
 		"react-dom": "^19.0.0"
 	},
@@ -77,10 +77,9 @@
 		"@changesets/cli": "^3.0.3",
 		"@eslint/js": "10.0.1",
 		"@playwright/test": "^1.64.1",
-		"@terra-symposium/docs-site": "npm:@terra-symposium/docs@^0.4.21",
-		"@terra-symposium/hygiene": "^2.4.5",
-		"@terra-symposium/reporting": "^0.8.0",
-		"@terra-symposium/styling": "0.1.34",
+		"@terra-symposium/hygiene": "latest",
+		"@terra-symposium/reporting": "latest",
+		"@terra-symposium/styling": "latest",
 		"@types/node": "^24.19.2",
 		"@types/react": "19.3.0",
 		"@types/react-dom": "19.3.0",
@@ -113,7 +112,7 @@
 		"@lexical/rich-text": "^0.35.0",
 		"@portabletext/editor": "7.9.0",
 		"@radix-ui/react-popover": "^1.1.15",
-		"@terra-symposium/boundaries": "^0.2.0",
+		"@terra-symposium/boundaries": "latest",
 		"@uiw/codemirror-theme-github": "^4.25.9",
 		"@xyflow/react": "^12.3.6",
 		"astro": "^7.4.2",

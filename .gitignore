@@ -13,8 +13,5 @@ tests/results/*
 
 # Legacy generated outputs
 /config/test-results/
-/demo-dist/
 /error.log
-/lib-dist/
-/site-dist/
 /test-results/

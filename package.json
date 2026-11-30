@@ -1,6 +1,6 @@
 {
 	"name": "@terra-symposium/docs",
-	"version": "0.5.2",
+	"version": "0.5.10",
 	"description": "Reusable React document editor and viewer.",
 	"repository": "https://github.com/Terra-Symposium/docs",
 	"type": "module",
@@ -9,9 +9,12 @@
 		"node": ">=24.12.0"
 	},
 	"files": [
-		"docs/authoring",
+		"docs/1-authoring",
 		"bin",
-		"site",
+		"site/base-path-remark-plugin.mjs",
+		"site/config",
+		"site/docs-content-plugin.mjs",
+		"site/src",
 		"src/lib/terra/regex.mjs",
 		"src/styles/style.css",
 		"dist/lib",
@@ -29,8 +32,8 @@
 		"out": "dist/docs"
 	},
 	"exports": {
-		"./authoring/blocks.md": "./docs/authoring/blocks/index.md",
-		"./authoring/composing.md": "./docs/authoring/composing/index.md",
+		"./authoring/blocks.md": "./docs/1-authoring/blocks/index.md",
+		"./authoring/composing.md": "./docs/1-authoring/composing/index.md",
 		".": {
 			"types": "./dist/lib/lib/index.d.ts",
 			"import": "./dist/lib/lib/index.js"

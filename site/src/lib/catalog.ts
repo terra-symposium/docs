@@ -10,6 +10,7 @@ IMPORTS
 
 // API
 import { getHue } from '@terra-symposium/styling';
+import { isPageHidden } from './visibility.mjs';
 
 // TYPES
 import type { DocsNavNode } from '../../../src/components/navigation.js';
@@ -108,7 +109,7 @@ export const sitePages: SitePage[] = Object.entries(pageInputs.modules)
 			...((frontmatter.sidebar?.label ?? frontmatter.label) ? { sidebarLabel: frontmatter.sidebar?.label ?? frontmatter.label } : {}),
 			description: frontmatter.description ?? '',
 			...(frontmatter.hue !== undefined ? { hue: frontmatter.hue } : {}),
-			hidden: frontmatter.sidebar?.hidden ?? frontmatter.hidden ?? frontmatter.visibility === 'hidden',
+			hidden: isPageHidden(relativeFile, frontmatter),
 			order: frontmatter.sidebar?.order ?? frontmatter.order ?? Number.MAX_SAFE_INTEGER,
 			content: module.Content ?? module.default,
 			markdown: markdown.replace(S_N_S_S_N_S_N_REGEX, ''),

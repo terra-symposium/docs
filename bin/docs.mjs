@@ -15,7 +15,9 @@ import * as console from 'node:console';
 import { watch } from 'node:fs';
 import process from 'node:process';
 import { clearTimeout, setTimeout } from 'node:timers';
+import { isPageHidden } from '../site/src/lib/visibility.mjs';
 import * as TerraQualityRegex from '../src/lib/terra/regex.mjs';
+import { resolveDocsProjectRoot } from './docs-project-root.mjs';
 
 /*//////////////////////////////////////////////////
 CONFIG
@@ -31,6 +33,7 @@ const INLINE_CODE_REGEX = /`([^`]+)`/g;
 const requestedMode = process.argv[2];
 const mode = requestedMode === 'docs' ? 'dev' : requestedMode;
 const root = resolve(process.cwd());
+const packageRoot = await resolveDocsProjectRoot(root, process.env.DOCS_PROJECT_ROOT);
 const args = [
 	resolve(dirname(createRequire(import.meta.url).resolve('astro/package.json')), 'bin/astro.mjs'),
 	mode,
@@ -58,7 +61,7 @@ for (let index = 3; index < process.argv.length; index += 1) {
 const docsRoot = resolve(root, 'docs');
 const publicRoot = resolve(root, 'dist/public');
 const publicAssetsRoot = resolve(publicRoot, '_docs/assets');
-const docsConfig = await readFile(resolve(root, 'package.json'), 'utf8')
+const docsConfig = await readFile(resolve(packageRoot, 'package.json'), 'utf8')
 	.then(JSON.parse)
 	.then(manifest => manifest.docs ?? {})
 	.catch(() => ({}));
@@ -126,7 +129,7 @@ async function buildSearchIndex() {
 				throw new Error(`Invalid YAML frontmatter: ${err.message}`, { cause: err });
 			}
 		}
-		if (!(frontmatter.sidebar?.hidden ?? frontmatter.hidden ?? frontmatter.visibility === 'hidden'))
+		if (!isPageHidden(file.relativePath, frontmatter))
 			records.push({
 				title:
 					frontmatter.title ??
@@ -186,6 +189,11 @@ if (!['dev', 'build', 'preview'].includes(mode)) {
 	process.exit(2);
 }
 if (mode !== 'preview') await buildSearchIndex();
+const requestedOutput = options.get('--out') ?? docsConfig.out ?? 'docs';
+const docsOutput = resolve(root, requestedOutput.startsWith('dist/') ? requestedOutput : `dist/${requestedOutput}`);
+if (docsOutput !== resolve(root, 'dist') && !docsOutput.startsWith(`${resolve(root, 'dist')}${sep}`)) {
+	throw new Error('--out must resolve inside dist/');
+}
 const port = options.get('--port') ?? docsConfig.port;
 const host = options.get('--host') ?? docsConfig.host;
 if (port) args.push('--port', String(port));
@@ -196,9 +204,10 @@ const child = spawn(process.execPath, args, {
 	env: {
 		...process.env,
 		DOCS_ROOT: root,
+		DOCS_PROJECT_ROOT: packageRoot,
 		DOCS_SITE: options.get('--site') ?? docsConfig.site ?? '',
 		DOCS_BASE: base,
-		DOCS_OUT: options.get('--out') ?? docsConfig.out ?? 'dist/docs',
+		DOCS_OUT: docsOutput,
 		PUBLIC_DOCS_TITLE: options.get('--title') ?? docsConfig.title ?? 'Documentation',
 		PUBLIC_DOCS_DESCRIPTION: options.get('--description') ?? docsConfig.description ?? '',
 		PUBLIC_DOCS_INCLUDE_AGENTS: String(includeAgents),

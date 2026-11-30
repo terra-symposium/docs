@@ -14,9 +14,6 @@ import { cn } from '../../../../lib/terra/runtime/runtime.js';
 import { toHeadingId } from '../../editor/docs/heading.js';
 import { useEffect, useState } from 'react';
 
-// COMPONENTS
-import { ButtonLink, SidebarMenuSub, SidebarMenuSubItem } from '@terra-symposium/styling/ui/terra-original';
-
 /*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
@@ -227,27 +224,24 @@ export function Toc({ title }: { title?: string }): JSX.Element | null {
 	}, [heads]);
 	if (!heads?.length) return null;
 	return (
-		<nav aria-label='Table of contents'>
-			<SidebarMenuSub className='mr-0 pr-0'>
+		<nav aria-label='On this page' className='space-y-3'>
+			<p className='m-0 text-xs font-semibold uppercase tracking-wide text-primary-10'>On this page</p>
+			<ul className='m-0 list-none space-y-2 border-l border-primary-6 p-0'>
 				{heads.map(h => (
-					<SidebarMenuSubItem key={h.id}>
-						<ButtonLink
+					<li key={h.id} className='m-0 p-0'>
+						<a
 							data-docs-toc-id={h.id}
 							data-docs-toc-heading={h.text}
 							href={`#${h.id}`}
-							variant='ghost'
-							size='xs'
 							aria-label={`Jump to ${h.text}`}
-							className={cn(
-								'relative w-full justify-start truncate pl-4 before:absolute before:left-1.5 before:top-1/2 before:size-1 before:-translate-y-1/2 before:rounded-full before:content-[""] hover:!bg-transparent',
-								a === h.id ? 'text-primary-12 before:bg-current' : 'text-primary-11 before:bg-primary-11 before:opacity-0 hover:before:opacity-100',
-							)}
+							aria-current={a === h.id ? 'location' : undefined}
+							className={cn('block truncate py-1 pl-3 text-sm no-underline transition-colors hover:text-primary-12', a === h.id ? 'font-medium text-primary-12' : 'text-primary-11')}
 						>
 							{h.text}
-						</ButtonLink>
-					</SidebarMenuSubItem>
+						</a>
+					</li>
 				))}
-			</SidebarMenuSub>
+			</ul>
 		</nav>
 	);
 }

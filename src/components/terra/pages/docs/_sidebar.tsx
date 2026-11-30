@@ -1523,9 +1523,6 @@ export default (function Nav({
 					</div>
 					{/* sects */}
 					<div className='mt-2'>
-						<Label htmlFor='docs-section-picker' className='mb-1 block text-[10px] font-semibold tracking-[0.12em] text-primary-10'>
-							SECTION
-						</Label>
 						<div className='flex items-center gap-1'>
 							<div className={cn('block min-w-0 flex-1 rounded-md transition-opacity')}>
 								<Select

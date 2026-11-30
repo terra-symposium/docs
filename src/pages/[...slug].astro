@@ -1,7 +1,7 @@
 ---
 import { DocsSiteWorkspace } from '../components/DocsSiteWorkspace';
 import { docsPages, docsTree } from '../lib/docs-catalog';
-import '@terra-symposium/docs-site/style.css';
+import '../../dist/lib/style.css';
 
 export function getStaticPaths() {
 	return docsPages.map(p => ({

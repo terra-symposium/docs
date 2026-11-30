@@ -4,8 +4,8 @@
 
 /// <reference types="vite/client" />
 
-import type { DocsHostTreeNode } from '@terra-symposium/docs-site';
-import type { DocsLocalPage } from '@terra-symposium/docs-site/local-workspace';
+import type { DocsHostTreeNode } from './host.js';
+import type { DocsLocalPage } from '../components/LocalDocsWorkspace.js';
 
 const srcPrefix = '../../docs/';
 const srcs = import.meta.glob('../../docs/**/*.md', {

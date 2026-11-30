@@ -34,7 +34,6 @@ import { Add as AddIcon, ArrowUpRight as PopOutIcon, Box as BoxIcon, Copy as Cop
 // prettier-ignore
 import { Button, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@terra-symposium/styling/ui/terra-original';
 import { ErrorBoundary } from '../../ui.js';
-import { Toc } from './_toc.js';
 
 // DATA
 import { REORDER } from '../../../../lib/terra/runtime/shared.js';
@@ -1003,7 +1002,6 @@ LEAF COMPONENTS
 				) : (
 					<Link active={a} node={node} mode={mode} />
 				)}
-				{a && <Toc title={node.title} />}
 			</SidebarMenuItem>
 		);
 	},

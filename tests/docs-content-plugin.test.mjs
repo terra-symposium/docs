@@ -4,11 +4,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { basePathRemarkPlugin } from '../site/base-path-remark-plugin.mjs';
-import { astroPackageExportAliases, packageDependencyAliases, packageExportAliases, sharedReactAliases, stylingDependencyAliases } from '../site/config/astro.config.mjs';
+import { astroPackageExportAliases, consumerDependencyAliases, packageDependencyAliases, packageExportAliases, sharedReactAliases, stylingDependencyAliases } from '../site/config/astro.config.mjs';
 import { docsContentPlugin, publicRoute } from '../site/docs-content-plugin.mjs';
 
 test('Docs site aliases resolve from the owning package installations', () => {
 	assert.ok(packageExportAliases().some(alias => alias.find.test('@terra-symposium/docs/astro')));
+	assert.ok(consumerDependencyAliases().some(alias => alias.find.test('react')));
+	assert.ok(consumerDependencyAliases().some(alias => alias.find.test('@terra-symposium/styling')));
 	assert.ok(astroPackageExportAliases().some(alias => alias.find.test('astro/config')));
 	assert.ok(packageDependencyAliases().some(alias => alias.find.test('@astrojs/mdx')));
 	assert.ok(stylingDependencyAliases().some(alias => alias.find.test('@radix-ui/react-popover')));

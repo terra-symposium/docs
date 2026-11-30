@@ -42,7 +42,7 @@ export function DocsNotFound({
 		<main className='terra-docs-workspace flex items-center justify-center bg-background px-5 text-primary-12'>
 			<Card variant='primary-outline' size='sm' className='w-full text-center sm:max-w-lg'>
 				<CardHeader className='items-center text-center'>
-					<Badge variant='primary' size='sm' rounded='md' aria-label='Error 404'>
+					<Badge variant='primary-default' size='sm' rounded='md' aria-label='Error 404'>
 						404
 					</Badge>
 					<CardHeading as='h1' className='font-serif text-4xl italic tracking-tight'>

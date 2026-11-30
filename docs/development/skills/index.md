@@ -1,19 +1,12 @@
 ---
 title: Skills inventory
-description: Build a searchable inventory of repository skills in a Docs site.
+description: How Docs sites render repository skill files.
 ---
 
 # Skills inventory
 
-Docs exports a reusable `SkillsExplorer` component for repositories that keep agent guidance in `SKILL.md` files. The Docs build indexes skill files in the repository and writes the cache to `dist/cache/skills.generated.json`.
+Docs sites load Markdown and MDX files from `docs/` as regular pages. A file named `SKILL.md` uses its containing directory as its route, so `docs/skills/example/SKILL.md` renders at `/skills/example/`. The site reads the page's frontmatter and Markdown alongside other Docs pages; it does not generate a separate `skills.generated.json` cache.
 
-For example, add `docs/skills/index.mdx` and pass the generated cache to the component:
+This Docs package does not currently export a `SkillsExplorer` component. For the cross-repository Terra skill inventory, use the catalog maintained in [Standards](https://github.com/Terra-Symposium/standards/blob/development/docs/contributing/4-skills/catalog.mdx).
 
-```mdx
-import skills from '../../dist/cache/skills.generated.json';
-import { SkillsExplorer } from '@terra-symposium/docs/skills';
-
-<SkillsExplorer client:load skills={skills} />
-```
-
-The index searches repository files named `SKILL.md`, including skills stored under `.agents/skills`, `.codex/skills`, or package-specific folders. The page groups skills by their owning repository path and shows their descriptions, frontmatter metadata, source paths, and full Markdown instructions. Rebuild Docs after changing skill files so the cached inventory stays current.
+Run `pnpm run docs:build` after changing skill pages to verify that they compile as Docs routes.

@@ -1,6 +1,6 @@
 {
 	"name": "@terra-symposium/docs",
-	"version": "0.1.23",
+	"version": "0.5.2",
 	"description": "Reusable React document editor and viewer.",
 	"repository": "https://github.com/Terra-Symposium/docs",
 	"type": "module",
@@ -12,6 +12,7 @@
 		"docs/authoring",
 		"bin",
 		"site",
+		"src/lib/terra/regex.mjs",
 		"dist/lib",
 		"src/components/navigation.tsx",
 		"src/components/SiteLayout.astro",

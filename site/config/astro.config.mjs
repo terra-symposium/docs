@@ -151,30 +151,27 @@ export function packageDependencyAliases() {
  * @returns Vite aliases for the consumer's declared packages and public exports.
  */
 export function consumerDependencyAliases() {
-	const names = new Set([
-		...Object.keys(projectManifest.dependencies ?? {}),
-		...Object.keys(projectManifest.devDependencies ?? {}),
-		...Object.keys(projectManifest.peerDependencies ?? {}),
-	]);
-	return [...names].flatMap(name => {
-		const manifest = dependencyManifest(name, requireFromProject, consumerRoot);
-		if (!manifest) return [];
-		const packageRootPath = resolve(consumerRoot, 'node_modules', ...name.split('/'));
-		const aliases = Object.entries(manifest.exports ?? {}).flatMap(([key, value]) => {
-			if (!key.startsWith('./') && key !== '.') return [];
-			const target = exportTarget(value);
-			if (typeof target !== 'string' || !target.startsWith('./')) return [];
-			const prefix = name + (key === '.' ? '' : key.slice(1));
-			if (key.includes('*')) return [{ find: new RegExp(`^${prefix.replace(G_REGEX(), '\\$&').replace('*', '(.+)')}$`), replacement: resolve(packageRootPath, target.replace('*', '$1')) }];
-			return [{ find: new RegExp(`^${prefix.replace(G_REGEX(), '\\$&')}$`), replacement: resolve(packageRootPath, target) }];
-		});
-		if (aliases.length) return aliases;
-		try {
-			return [{ find: new RegExp(`^${name.replace(G_REGEX(), '\\$&')}$`), replacement: requireFromProject.resolve(name) }];
-		} catch {
-			return [];
-		}
-	});
+	return [...new Set([...Object.keys(projectManifest.dependencies ?? {}), ...Object.keys(projectManifest.devDependencies ?? {}), ...Object.keys(projectManifest.peerDependencies ?? {})])].flatMap(
+		name => {
+			const manifest = dependencyManifest(name, requireFromProject, consumerRoot);
+			if (!manifest) return [];
+			const packageRootPath = resolve(consumerRoot, 'node_modules', ...name.split('/'));
+			const aliases = Object.entries(manifest.exports ?? {}).flatMap(([key, value]) => {
+				if (!key.startsWith('./') && key !== '.') return [];
+				const target = exportTarget(value);
+				if (typeof target !== 'string' || !target.startsWith('./')) return [];
+				const prefix = name + (key === '.' ? '' : key.slice(1));
+				if (key.includes('*')) return [{ find: new RegExp(`^${prefix.replace(G_REGEX(), '\\$&').replace('*', '(.+)')}$`), replacement: resolve(packageRootPath, target.replace('*', '$1')) }];
+				return [{ find: new RegExp(`^${prefix.replace(G_REGEX(), '\\$&')}$`), replacement: resolve(packageRootPath, target) }];
+			});
+			if (aliases.length) return aliases;
+			try {
+				return [{ find: new RegExp(`^${name.replace(G_REGEX(), '\\$&')}$`), replacement: requireFromProject.resolve(name) }];
+			} catch {
+				return [];
+			}
+		},
+	);
 }
 
 /** Ensures browser React dependencies imported by Styling resolve from the consumer project.
@@ -242,14 +239,7 @@ export default defineConfig({
 			// Astro's virtual build entries are resolved from the consumer project
 			// root. Consumers only need the Docs package, so map Astro's exported
 			// subpaths to the installation shipped with Docs.
-			alias: [
-				...packageExportAliases(),
-				...consumerDependencyAliases(),
-				...sharedReactAliases(),
-				...astroPackageExportAliases(),
-				...packageDependencyAliases(),
-				...stylingDependencyAliases(),
-			],
+			alias: [...packageExportAliases(), ...consumerDependencyAliases(), ...sharedReactAliases(), ...astroPackageExportAliases(), ...packageDependencyAliases(), ...stylingDependencyAliases()],
 			dedupe: ['react', 'react-dom'],
 		},
 		ssr: {

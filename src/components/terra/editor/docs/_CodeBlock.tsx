@@ -31,7 +31,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 // COMPONENTS
 import * as HygieneRegex from '../../../../lib/terra/regex.mjs';
 import { AlertError, Button, Select, SelectContent, SelectItem, SelectTrigger } from '@terra-symposium/styling/ui/terra-original';
-import { Checkmark as CheckIcon, Copy as CopyIcon } from '@carbon/icons-react';
+import { Checkmark as CheckIcon, Code as CodeIcon, Copy as CopyIcon } from '@carbon/icons-react';
 import { Compartment, EditorSelection, EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { ErrorBoundary } from '../../ui.js';
@@ -550,7 +550,10 @@ export function CodeBlock(
 			>
 				<div className='docs-code-block-header flex items-center justify-between gap-2 border-b border-primary-6 bg-primary-2 px-2 py-px'>
 					{config.tone === 'view' || !(config.tone === 'edit' ? config.languageEditable !== false && !src : false) ? (
-						<p className='!my-0 text-xs font-medium text-primary-11'>{langOf(curLang)}</p>
+						<p className='!my-0 flex items-center gap-2 text-xs font-medium text-primary-12'>
+							<CodeIcon className='size-4 text-primary-11' aria-hidden='true' />
+							{langOf(curLang)}
+						</p>
 					) : (
 						<Select
 							size='xs'

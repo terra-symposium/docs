@@ -48,6 +48,19 @@ const consumerProject = createConsumerProject(projectRoot, process.env.DOCS_PACK
 const consumerRoot = consumerProject.root;
 const projectManifest = consumerProject.manifest;
 const requireFromProject = consumerProject.require;
+if (
+  projectManifest.docs?.readmeAsIndex !== undefined &&
+  typeof projectManifest.docs.readmeAsIndex !== 'boolean'
+)
+  throw new Error('package.json docs.readmeAsIndex must be true or false');
+const docsIndexExists = ['index.md', 'index.mdx'].some((file) =>
+  existsSync(resolve(projectRoot, 'docs', file)),
+);
+const readmeAsIndex =
+  projectManifest.docs?.readmeAsIndex !== false &&
+  !docsIndexExists &&
+  existsSync(resolve(projectRoot, 'README.md'));
+const readmeSource = readmeAsIndex ? readFileSync(resolve(projectRoot, 'README.md'), 'utf8') : null;
 const reporting = projectManifest.docs?.errorReporting;
 const reportEndpoint = process.env.DOCS_ERROR_REPORT_ENDPOINT || reporting?.endpoint;
 const reportSite = reporting?.site || projectManifest.name;
@@ -105,6 +118,30 @@ function stylingAlias() {
   } catch {
     return [];
   }
+}
+
+/**
+ * Resolves React from the consumer for browser modules while leaving SSR imports to the runtime shims.
+ *
+ * @return Vite aliases for the consumer's React runtime and public subpaths.
+ */
+function reactAliases() {
+  return [
+    'react',
+    'react/jsx-runtime',
+    'react/jsx-dev-runtime',
+    'react/compiler-runtime',
+    'react-dom',
+    'react-dom/client',
+    'react-dom/server',
+  ].map((specifier) => ({
+    find: new RegExp(`^${specifier.replace(TerraQualityRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
+    replacement: requireFromProject.resolve(specifier),
+    customResolver(source, importer, options) {
+      if (options?.ssr) return null;
+      return requireFromProject.resolve(specifier);
+    },
+  }));
 }
 
 // hygiene-ignore single-use -- Astro internal runtime aliases follow a different package contract from consumer aliases.
@@ -355,7 +392,72 @@ export default defineConfig({
   ],
   markdown: { processor: unified({ remarkPlugins: [[basePathRemarkPlugin, { base }]] }) },
   vite: {
+    define: {
+      __DOCS_README_SOURCE__: JSON.stringify(readmeSource),
+    },
     plugins: [
+      {
+        name: 'docs-readme-index-live-reload',
+        configureServer(server) {
+          if (!readmeAsIndex) return;
+          const readmePath = resolve(projectRoot, 'README.md');
+          let timer;
+          const restartForReadme = (file) => {
+            if (resolve(projectRoot, file) !== readmePath) return;
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+              server.restart().catch((error) => server.config.logger.error(error));
+            }, 150);
+          };
+          server.watcher.add(readmePath);
+          server.watcher.on('change', restartForReadme);
+          server.watcher.on('add', restartForReadme);
+          server.watcher.on('unlink', restartForReadme);
+          server.httpServer?.once('close', () => clearTimeout(timer));
+        },
+      },
+      {
+        name: 'docs-react-jsx-ssr-interop',
+        enforce: 'pre',
+        resolveId(source, importer, options) {
+          const specifier = source
+            .replace(/^.*\/node_modules\//, '')
+            .replace(/\.js$/, '')
+            .replace(/\/index$/, '');
+          if (specifier === 'react-dom/client' && options?.ssr)
+            return fileURLToPath(new URL('../ssr/react-dom-client.mjs', import.meta.url));
+          if (!options?.ssr) {
+            if (
+              [
+                'react',
+                'react/jsx-runtime',
+                'react/jsx-dev-runtime',
+                'react/compiler-runtime',
+                'react-dom',
+                'react-dom/client',
+                'react-dom/server',
+              ].includes(specifier)
+            )
+              return requireFromProject.resolve(specifier);
+            return null;
+          }
+          if (specifier === 'react')
+            return fileURLToPath(new URL('../ssr/react-runtime.mjs', import.meta.url));
+          if (specifier === 'react-dom')
+            return fileURLToPath(new URL('../ssr/react-dom.mjs', import.meta.url));
+          if (specifier === 'react-dom/server')
+            return fileURLToPath(new URL('../ssr/react-dom-server.mjs', import.meta.url));
+          if (specifier === 'react-dom/client')
+            return fileURLToPath(new URL('../ssr/react-dom-client.mjs', import.meta.url));
+          if (specifier === 'react/jsx-runtime')
+            return fileURLToPath(new URL('../ssr/react-jsx-runtime.mjs', import.meta.url));
+          if (specifier === 'react/jsx-dev-runtime')
+            return fileURLToPath(new URL('../ssr/react-jsx-dev-runtime.mjs', import.meta.url));
+          if (specifier === 'react/compiler-runtime')
+            return fileURLToPath(new URL('../ssr/react-compiler-runtime.mjs', import.meta.url));
+          return null;
+        },
+      },
       docsContentPlugin({ root: projectRoot, base }),
       ...(resolve(consumerRoot) === resolve(packageRoot)
         ? [localSourceRebuildPlugin({ root: packageRoot })]
@@ -365,11 +467,13 @@ export default defineConfig({
       include: [...DOCS_VITE_OPTIMIZE_DEPS, 'react', 'react/jsx-runtime', 'react-dom/client'],
     },
     resolve: {
+      dedupe: ['react', 'react-dom'],
       // Astro's virtual build entries are resolved from the consumer project
       // root. Consumers only need the Docs package, so map Astro's exported
       // subpaths to the installation shipped with Docs.
       alias: [
         ...stylingAlias(),
+        ...reactAliases(),
         ...packageExportAliases(),
         ...createProjectExportAliases(docsManifest, packageRoot),
         ...astroPackageExportAliases(),
@@ -379,16 +483,8 @@ export default defineConfig({
       ],
     },
     ssr: {
-      // Let React resolve as one external module for both Vite components and
-      // ReactDOM's server renderer; absolute aliases bundle a second dispatcher.
-      external: [
-        'react',
-        'react/jsx-runtime',
-        'react/jsx-dev-runtime',
-        'react-dom',
-        'react-dom/server',
-        'react-dom/client',
-      ],
+      // Keep React and its server renderer on one runtime to avoid duplicate dispatchers.
+      external: [],
       noExternal: ['@terra-symposium/styling', '@terra-symposium/boundaries', /^@radix-ui\//],
     },
     server: { fs: { allow: [projectRoot, consumerRoot, packageRoot] } },

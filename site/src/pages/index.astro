@@ -1,14 +1,15 @@
 ---
 /** The Docs consumer root renders an index instead of redirecting to a leaf. */
 import DocsSiteLayout from '../../../src/components/SiteLayout.astro';
-import { pageForSlug, pageHref, siteNavigation } from '../lib/catalog.js';
+import { pageForSlug, pageHref, siteNavigation, sitePages } from '../lib/catalog.js';
 
-const page = pageForSlug('');
+const page = pageForSlug('') ?? sitePages.find((entry) => entry.file === '/docs/index.md');
 const title = import.meta.env.PUBLIC_DOCS_TITLE ?? 'Documentation';
 const description = import.meta.env.PUBLIC_DOCS_DESCRIPTION ?? '';
 const base = import.meta.env.BASE_URL;
 const markdown = page?.markdown ?? `# ${title}\n\nChoose a page from the navigation.\n`;
 ---
+
 <html lang="en">
   <head>
     <meta charset="utf-8" />

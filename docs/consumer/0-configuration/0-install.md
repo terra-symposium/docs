@@ -32,7 +32,7 @@ Select one path, complete its steps, then continue with site configuration below
 Use Markdown files to publish a website. No application code is needed.
 
 1. Create a folder named `docs` at the project root. This is where the website will read its pages.
-2. Create `docs/index.md` for the home page. Step 4 shows a page example.
+2. Add Markdown pages under `docs/`. If `docs/index.md` is absent, the repository `README.md` is the home page by default; set `docs.readmeAsIndex` to `false` to opt out. Step 4 shows a page example.
 3. Add the `docs` settings and preview/build scripts to `package.json` in step 3.
 4. Edit pages in a text editor, or select **Edit** on the site and press **Save** to download an updated Markdown file. Replace the original file with the download, then commit and deploy it. The browser cannot write directly to the source repository.
 
@@ -76,6 +76,7 @@ For a Local site, open `package.json` and add the `scripts` and `docs` objects b
     "host": "127.0.0.1",
     "port": 3000,
     "includeAgents": false,
+    "readmeAsIndex": true,
     "errorReporting": {
       "site": "acme-docs",
       "endpoint": "https://reports.example.com/docs",
@@ -92,6 +93,7 @@ For a Local site, open `package.json` and add the `scripts` and `docs` objects b
 | `out`                  | Choose the folder to publish; this example uses `dist/docs`.                                                                                                      |
 | `host`, `port`         | Set the address for local preview. Change or remove these entries if you want another address, then restart the preview.                                          |
 | `includeAgents`        | Set to `true` to include `docs/agents/` in navigation and search.                                                                                                 |
+| `readmeAsIndex`        | Use the repository `README.md` as the Docs home page when `docs/index.md` is absent. Defaults to `true`; set to `false` to disable this fallback.                 |
 | `errorReporting`       | Give this site an identifier and your own server endpoint. `delivery: "http"` sends reports to that receiver; `"email"` requires an endpoint that sends the mail. |
 
 :::caution[Provide a real report receiver]

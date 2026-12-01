@@ -75,6 +75,10 @@ const pageInputs = import.meta.glob<string>('/docs/**/*.{md,mdx}', {
   import: 'default',
   eager: true,
 });
+declare const __DOCS_README_SOURCE__: string | null;
+const hasDocsIndex = Object.keys(pageInputs).some((file) => /\/docs\/index\.mdx?$/i.test(file));
+const hasReadmeIndex = !hasDocsIndex && __DOCS_README_SOURCE__ !== null;
+if (hasReadmeIndex) pageInputs['/docs/index.md'] = __DOCS_README_SOURCE__;
 const quizInputs = import.meta.glob<string>('/docs/**/quiz.json', {
   query: '?raw',
   import: 'default',
@@ -297,7 +301,7 @@ export function firstAvailableLeafHref(): string | undefined {
   const page = sitePages.find((i) => !i.hidden && i.slug && i.slug !== '404');
   return page ? pageHref(page.slug, base) : undefined;
 }
-if (sitePages.length === 0)
+if (sitePages.length === 0 && !hasReadmeIndex)
   throw new Error('No Markdown files found in docs/. Add docs/index.md to start a Docs site.');
 for (const page of sitePages.filter((i) => !i.hidden && i.slug !== '' && i.slug !== '404')) {
   let currentNodes = rootNodes;

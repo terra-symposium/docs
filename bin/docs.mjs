@@ -8,6 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
+import { existsSync, watch } from 'node:fs';
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createConsumerProject } from '../site/project-config.mjs';
 import { createRequire } from 'node:module';
@@ -18,7 +19,6 @@ import { parseDocsArguments } from './arguments.mjs';
 import { initDocsProject } from './init.mjs';
 import { isPageHidden } from '../site/src/lib/visibility.mjs';
 import { spawn } from 'node:child_process';
-import { watch } from 'node:fs';
 
 // COMPONENTS
 import * as TerraQualityRegex from '../src/lib/regex.mjs';
@@ -105,8 +105,17 @@ async function buildSearchIndex() {
     }
   }
   const visibleFiles = files.filter((f) => includeAgents || !isAgentsContent(f.relativePath));
+  const hasDocsIndex = visibleFiles.some((file) =>
+    ['index.md', 'index.mdx'].includes(file.relativePath.toLowerCase()),
+  );
+  if (!hasDocsIndex && docsConfig.readmeAsIndex !== false) {
+    const readmePath = resolve(root, 'README.md');
+    if (existsSync(readmePath)) visibleFiles.push({ path: readmePath, relativePath: 'index.md' });
+  }
   if (visibleFiles.length === 0)
-    throw new Error('No Markdown files found in docs/. Add docs/index.md to start a Docs site.');
+    throw new Error(
+      'No Markdown files found in docs/ and no README.md is available for the home page.',
+    );
   const misplaced = visibleFiles.filter(
     (f) =>
       !['index.md', 'index.mdx'].includes(f.relativePath.toLowerCase()) &&
@@ -220,6 +229,8 @@ function isAgentsContent(relativePath) {
 }
 if (typeof configuredAgents !== 'boolean')
   throw new Error('package.json docs.includeAgents must be true or false');
+if (docsConfig.readmeAsIndex !== undefined && typeof docsConfig.readmeAsIndex !== 'boolean')
+  throw new Error('package.json docs.readmeAsIndex must be true or false');
 if (options.has('--agents') && options.has('--skills'))
   throw new Error('Use only one of --agents or --skills');
 let includeAgents = configuredAgents;
@@ -275,5 +286,26 @@ if (mode === 'dev') {
     process.on('SIGTERM', () => watcher.close());
   } catch (err) {
     console.warn(`Search index updates are disabled: ${err.message}`);
+  }
+  const hasDocsIndex = ['index.md', 'index.mdx'].some((file) =>
+    existsSync(resolve(docsRoot, file)),
+  );
+  const readmePath = resolve(root, 'README.md');
+  if (!hasDocsIndex && docsConfig.readmeAsIndex !== false && existsSync(readmePath)) {
+    let readmeTimer;
+    try {
+      const readmeWatcher = watch(root, (eventType, filename) => {
+        if (filename?.toString() !== 'README.md') return;
+        clearTimeout(readmeTimer);
+        readmeTimer = setTimeout(
+          () => buildSearchIndex().catch((error) => console.error(error.message)),
+          100,
+        );
+      });
+      process.on('SIGINT', () => readmeWatcher.close());
+      process.on('SIGTERM', () => readmeWatcher.close());
+    } catch (err) {
+      console.warn(`README search updates are disabled: ${err.message}`);
+    }
   }
 }

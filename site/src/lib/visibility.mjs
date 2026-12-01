@@ -16,5 +16,8 @@ HELPERS
  * @return Whether metadata hides the page or its path contains an underscore-prefixed segment.
  */
 export function isPageHidden(relativePath, frontmatter = {}) {
-	return relativePath.split(/[\\/]/u).some(segment => segment.startsWith('_')) || (frontmatter.sidebar?.hidden ?? frontmatter.hidden ?? frontmatter.visibility === 'hidden');
+  return (
+    relativePath.split(/[\\/]/u).some((segment) => segment.startsWith('_')) ||
+    (frontmatter.sidebar?.hidden ?? frontmatter.hidden ?? frontmatter.visibility === 'hidden')
+  );
 }

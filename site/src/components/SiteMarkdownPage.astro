@@ -1,0 +1,52 @@
+---
+/**
+ * site/src/components/SiteMarkdownPage.astro
+ */
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+import DocsSiteLayout from '../../../src/components/SiteLayout.astro';
+import { pageForSlug, pageHref, siteNavigation } from '../lib/catalog.js';
+import blockApi from '../../../dist/cache/blocks-api.json';
+type Props = { slug: string };
+const { slug } = Astro.props;
+const title = import.meta.env.PUBLIC_DOCS_TITLE ?? 'Documentation';
+const desc = import.meta.env.PUBLIC_DOCS_DESCRIPTION ?? '';
+const base = import.meta.env.BASE_URL;
+const currentPage = pageForSlug(slug);
+const blockGuidanceEntries = currentPage?.file.endsWith('/consumer/1-usage/2-blocks/index.md')
+	? blockApi
+	: undefined;
+const layoutProps = {
+	title,
+	homeHref: pageHref('', base),
+	description: desc,
+	pageTitle: currentPage?.title,
+	pageDescription: currentPage?.description,
+	...(blockGuidanceEntries ? { blockGuidanceEntries } : {}),
+	hue: currentPage?.hue,
+	nodes: siteNavigation,
+	currentPath: pageHref(slug, base),
+	rootPath: pageHref('', base),
+	markdown: currentPage?.markdown ?? '',
+	sourceMarkdown: currentPage?.sourceMarkdown ?? '',
+	sourcePath: currentPage?.file,
+	authoredQuiz: currentPage?.authoredQuiz,
+	searchBase: base,
+};
+---
+
+{currentPage ? (
+	<html lang="en">
+		<head>
+			<meta charset="utf-8" />
+			<meta name="viewport" content="width=device-width, initial-scale=1" />
+			{currentPage.description ? <meta name="description" content={currentPage.description} /> : desc ? <meta name="description" content={desc} /> : null}
+			<title>{currentPage.title} · {title}</title>
+		</head>
+		<body>
+			<DocsSiteLayout {...layoutProps} />
+		</body>
+	</html>
+) : null}

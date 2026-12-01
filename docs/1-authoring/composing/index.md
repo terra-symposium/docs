@@ -1,7 +1,6 @@
 ---
 title: Composing documentation
 description: Plan, write, and review a Docs leaf from verified source material.
-order: 2
 ---
 
 Start with the reader's task or question. Use the [block reference](../blocks/) to express relationships clearly, and keep the main reading path focused on what the reader needs to understand or do.

@@ -1,7 +1,6 @@
 ---
 title: Blocks and syntax
 description: The Markdown and rich blocks supported by Terra Docs.
-order: 1
 ---
 
 Write ordinary text as Markdown. The Docs package owns parsing and rendering; a host supplies content, routes, assets, permissions, and any registered custom blocks.

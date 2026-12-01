@@ -1,6 +1,6 @@
 ---
 title: Recovered development notes
-description: Undated legacy source material from the Docs Backup; current repository docs remain authoritative.
+description: Undated legacy notes from the Docs Backup. Current repository docs take precedence.
 ---
 
 # Recovered development notes
@@ -34,30 +34,45 @@ _Source: `archive/docs-backup/development/3-documentation/000-Documentation/inde
 > ```
 >
 > <table>
-> 	<thead>
-> 		<tr>
-> 			<th>⚙️ Stage</th>
-> 			<th>🧠 Logic</th>
-> 			<th>📄 Description</th>
-> 		</tr>
-> 	</thead>
-> 	<tbody>
-> 		<tr>
-> 			<td>Discovery</td>
-> 			<td><code>import.meta.glob</code></td>
-> 			<td>Scans the <code>/src/pages/docs</code> directory for all <code>.md</code>, <code>.mdx</code>, and <code>.astro</code> files.</td>
-> 		</tr>
-> 		<tr>
-> 			<td>Security</td>
-> 			<td><code>userWarrants</code></td>
-> 			<td>Intercepts the top-level folder of every file. If the active user lacks the specific warrant, the file is excluded from the tree entirely.</td>
-> 		</tr>
-> 		<tr>
-> 			<td>Ordering</td>
-> 			<td><code>convertAndSort</code></td>
-> 			<td>Sorts the hierarchy first by explicit frontmatter <code>order</code>, then by numeric filename prefix, and finally alphabetically.</td>
-> 		</tr>
-> 	</tbody>
+>   <thead>
+>     <tr>
+>       <th>⚙️ Stage</th>
+>       <th>🧠 Logic</th>
+>       <th>📄 Description</th>
+>     </tr>
+>   </thead>
+>   <tbody>
+>     <tr>
+>       <td>Discovery</td>
+>       <td>
+>         <code>import.meta.glob</code>
+>       </td>
+>       <td>
+>         Scans the <code>/src/pages/docs</code> directory for all <code>.md</code>,{' '}
+>         <code>.mdx</code>, and <code>.astro</code> files.
+>       </td>
+>     </tr>
+>     <tr>
+>       <td>Security</td>
+>       <td>
+>         <code>userWarrants</code>
+>       </td>
+>       <td>
+>         Intercepts the top-level folder of every file. If the active user lacks the specific
+>         warrant, the file is excluded from the tree entirely.
+>       </td>
+>     </tr>
+>     <tr>
+>       <td>Ordering</td>
+>       <td>
+>         <code>convertAndSort</code>
+>       </td>
+>       <td>
+>         Sorts the hierarchy first by explicit frontmatter <code>order</code>, then by numeric
+>         filename prefix, and finally alphabetically.
+>       </td>
+>     </tr>
+>   </tbody>
 > </table>
 >
 > ### Sidebar States
@@ -67,20 +82,22 @@ _Source: `archive/docs-backup/development/3-documentation/000-Documentation/inde
 > The sidebar state is managed by Nanostores to ensure continuity.
 >
 > <table>
-> 	<thead>
-> 		<tr>
-> 			<th>🧭 State</th>
-> 			<th>💾 Store</th>
-> 			<th>🎯 Purpose</th>
-> 		</tr>
-> 	</thead>
-> 	<tbody>
-> 		<tr>
-> 			<td>Expansion</td>
-> 			<td>URL matching</td>
-> 			<td>Branch nodes automatically expand or collapse based on the currently active route URL.</td>
-> 		</tr>
-> 	</tbody>
+>   <thead>
+>     <tr>
+>       <th>🧭 State</th>
+>       <th>💾 Store</th>
+>       <th>🎯 Purpose</th>
+>     </tr>
+>   </thead>
+>   <tbody>
+>     <tr>
+>       <td>Expansion</td>
+>       <td>URL matching</td>
+>       <td>
+>         Branch nodes automatically expand or collapse based on the currently active route URL.
+>       </td>
+>     </tr>
+>   </tbody>
 > </table>
 >
 > The `Tree` component acts as a recursive factory that dynamically maps structural layers and evaluates context dependencies to render the navigation interface.
@@ -210,30 +227,55 @@ _Source: `archive/docs-backup/development/3-documentation/000-Documentation/inde
 > The `parse` utility handles string manipulations, path resolution, and MDX compilation.
 >
 > <table>
-> 	<thead>
-> 		<tr>
-> 			<th>🧠 Function</th>
-> 			<th>🎯 Purpose</th>
-> 		</tr>
-> 	</thead>
-> 	<tbody>
-> 		<tr>
-> 			<td><code>path</code></td>
-> 			<td>Normalizes routing paths based on semantic entity types (<code>file</code>, <code>folder</code>, <code>asset</code>, <code>store</code>). Validates paths rigidly to ensure execution stays strictly within the documentation directory.</td>
-> 		</tr>
-> 		<tr>
-> 			<td><code>src</code></td>
-> 			<td>Deserializes markdown source into discrete content and frontmatter payloads. Strategically encapsulates fragile components (like tables and math) before passing them to the AST parser to prevent Acorn syntax crashes.</td>
-> 		</tr>
-> 		<tr>
-> 			<td><code>fmt</code></td>
-> 			<td>Injects raw code into <strong>Prettier</strong> for syntax-tree standardization. Preserves custom block delimiters (like <code>&#61;&#61;&#61;</code> or <code>&#94;&#94;&#94;</code>) by temporarily mapping them to standard markdown fenced blocks during the formatting phase.</td>
-> 		</tr>
-> 		<tr>
-> 			<td><code>mdx</code></td>
-> 			<td>Compiles the formatted string into an executable React function body using <code>@mdx-js/mdx</code>. Integrates specialized remark plugins to transform directives and asides during compilation.</td>
-> 		</tr>
-> 	</tbody>
+>   <thead>
+>     <tr>
+>       <th>🧠 Function</th>
+>       <th>🎯 Purpose</th>
+>     </tr>
+>   </thead>
+>   <tbody>
+>     <tr>
+>       <td>
+>         <code>path</code>
+>       </td>
+>       <td>
+>         Normalizes routing paths based on semantic entity types (<code>file</code>,{' '}
+>         <code>folder</code>, <code>asset</code>, <code>store</code>). Validates paths rigidly to
+>         ensure execution stays strictly within the documentation directory.
+>       </td>
+>     </tr>
+>     <tr>
+>       <td>
+>         <code>src</code>
+>       </td>
+>       <td>
+>         Deserializes markdown source into discrete content and frontmatter payloads. Strategically
+>         encapsulates fragile components (like tables and math) before passing them to the AST
+>         parser to prevent Acorn syntax crashes.
+>       </td>
+>     </tr>
+>     <tr>
+>       <td>
+>         <code>fmt</code>
+>       </td>
+>       <td>
+>         Injects raw code into <strong>Prettier</strong> for syntax-tree standardization. Preserves
+>         custom block delimiters (like <code>&#61;&#61;&#61;</code> or <code>&#94;&#94;&#94;</code>
+>         ) by temporarily mapping them to standard markdown fenced blocks during the formatting
+>         phase.
+>       </td>
+>     </tr>
+>     <tr>
+>       <td>
+>         <code>mdx</code>
+>       </td>
+>       <td>
+>         Compiles the formatted string into an executable React function body using{' '}
+>         <code>@mdx-js/mdx</code>. Integrates specialized remark plugins to transform directives
+>         and asides during compilation.
+>       </td>
+>     </tr>
+>   </tbody>
 > </table>
 >
 > ===
@@ -243,30 +285,53 @@ _Source: `archive/docs-backup/development/3-documentation/000-Documentation/inde
 > The `read` utility manages database queries, directory listings, and third-party extractions.
 >
 > <table>
-> 	<thead>
-> 		<tr>
-> 			<th>🧠 Function</th>
-> 			<th>🎯 Purpose</th>
-> 		</tr>
-> 	</thead>
-> 	<tbody>
-> 		<tr>
-> 			<td><code>verify</code></td>
-> 			<td>Checks specific path parameters against user RBAC warrants to confirm read permissions. Extends auth checks directly across binary store entries to ensure restricted assets cannot be bypassed via direct URL access.</td>
-> 		</tr>
-> 		<tr>
-> 			<td><code>nav</code></td>
-> 			<td>Constructs strictly scoped AST models mapping available navigation blocks globally. Sorts hierarchies numerically and filters out unauthorized paths or hidden attachment files automatically.</td>
-> 		</tr>
-> 		<tr>
-> 			<td><code>youtube</code></td>
-> 			<td>Fetches and processes YouTube transcripts using <code>youtube-transcript</code>, saving them to a structured JSON registry so they can be queried rapidly inside the attachments view without re-fetching.</td>
-> 		</tr>
-> 		<tr>
-> 			<td><code>pdf</code></td>
-> 			<td>Generates static PDF snapshots of provided URLs using headless <strong>Playwright</strong> browser instances, storing the resulting buffers directly in the asset bucket.</td>
-> 		</tr>
-> 	</tbody>
+>   <thead>
+>     <tr>
+>       <th>🧠 Function</th>
+>       <th>🎯 Purpose</th>
+>     </tr>
+>   </thead>
+>   <tbody>
+>     <tr>
+>       <td>
+>         <code>verify</code>
+>       </td>
+>       <td>
+>         Checks specific path parameters against user RBAC warrants to confirm read permissions.
+>         Extends auth checks directly across binary store entries to ensure restricted assets
+>         cannot be bypassed via direct URL access.
+>       </td>
+>     </tr>
+>     <tr>
+>       <td>
+>         <code>nav</code>
+>       </td>
+>       <td>
+>         Constructs strictly scoped AST models mapping available navigation blocks globally. Sorts
+>         hierarchies numerically and filters out unauthorized paths or hidden attachment files
+>         automatically.
+>       </td>
+>     </tr>
+>     <tr>
+>       <td>
+>         <code>youtube</code>
+>       </td>
+>       <td>
+>         Fetches and processes YouTube transcripts using <code>youtube-transcript</code>, saving
+>         them to a structured JSON registry so they can be queried rapidly inside the attachments
+>         view without re-fetching.
+>       </td>
+>     </tr>
+>     <tr>
+>       <td>
+>         <code>pdf</code>
+>       </td>
+>       <td>
+>         Generates static PDF snapshots of provided URLs using headless <strong>Playwright</strong>{' '}
+>         browser instances, storing the resulting buffers directly in the asset bucket.
+>       </td>
+>     </tr>
+>   </tbody>
 > </table>
 >
 > ===
@@ -276,30 +341,52 @@ _Source: `archive/docs-backup/development/3-documentation/000-Documentation/inde
 > The `write` utility executes rendering chains and saves payload parameters into native storage.
 >
 > <table>
-> 	<thead>
-> 		<tr>
-> 			<th>🧠 Function</th>
-> 			<th>🎯 Purpose</th>
-> 		</tr>
-> 	</thead>
-> 	<tbody>
-> 		<tr>
-> 			<td><code>doc</code></td>
-> 			<td>Normalizes and saves markdown files, triggering subsequent render cache updates. Ensures path uniqueness and creates localized file AST variants physically isolated in local caches.</td>
-> 		</tr>
-> 		<tr>
-> 			<td><code>uploadAsset</code></td>
-> 			<td>Assembles chunked file uploads and applies aggressive dynamic server-side compression to enforce size limits (10MB). Uses <strong>Ghostscript</strong> for PDFs and <strong>Sharp</strong> for images.</td>
-> 		</tr>
-> 		<tr>
-> 			<td><code>moveWarrants</code></td>
-> 			<td>Updates associated user access warrants in the PostgreSQL database when directory structures change. Ensures inherited read/write rules shift smoothly.</td>
-> 		</tr>
-> 		<tr>
-> 			<td><code>commit</code></td>
-> 			<td>A macro orchestration endpoint consolidating sequence moves, asset mapping, and content saving into a single transactional operation, drastically reducing client-side latency.</td>
-> 		</tr>
-> 	</tbody>
+>   <thead>
+>     <tr>
+>       <th>🧠 Function</th>
+>       <th>🎯 Purpose</th>
+>     </tr>
+>   </thead>
+>   <tbody>
+>     <tr>
+>       <td>
+>         <code>doc</code>
+>       </td>
+>       <td>
+>         Normalizes and saves markdown files, triggering subsequent render cache updates. Ensures
+>         path uniqueness and creates localized file AST variants physically isolated in local
+>         caches.
+>       </td>
+>     </tr>
+>     <tr>
+>       <td>
+>         <code>uploadAsset</code>
+>       </td>
+>       <td>
+>         Assembles chunked file uploads and applies aggressive dynamic server-side compression to
+>         enforce size limits (10MB). Uses <strong>Ghostscript</strong> for PDFs and{' '}
+>         <strong>Sharp</strong> for images.
+>       </td>
+>     </tr>
+>     <tr>
+>       <td>
+>         <code>moveWarrants</code>
+>       </td>
+>       <td>
+>         Updates associated user access warrants in the PostgreSQL database when directory
+>         structures change. Ensures inherited read/write rules shift smoothly.
+>       </td>
+>     </tr>
+>     <tr>
+>       <td>
+>         <code>commit</code>
+>       </td>
+>       <td>
+>         A macro orchestration endpoint consolidating sequence moves, asset mapping, and content
+>         saving into a single transactional operation, drastically reducing client-side latency.
+>       </td>
+>     </tr>
+>   </tbody>
 > </table>
 >
 > ===
@@ -309,26 +396,42 @@ _Source: `archive/docs-backup/development/3-documentation/000-Documentation/inde
 > The `reorder` utilities maintain the structural hierarchy and manage document sequencing.
 >
 > <table>
-> 	<thead>
-> 		<tr>
-> 			<th>🧠 Function</th>
-> 			<th>🎯 Purpose</th>
-> 		</tr>
-> 	</thead>
-> 	<tbody>
-> 		<tr>
-> 			<td><code>moveNode</code></td>
-> 			<td>The central orchestrator for moving nodes. Translates directory strings, resolves child dependencies, and shifts internal keys automatically.</td>
-> 		</tr>
-> 		<tr>
-> 			<td><code>placeNode</code></td>
-> 			<td>Resolves index injections, maintaining hierarchical structures natively to prevent client collisions when files are dropped between two existing numeric sequence boundaries.</td>
-> 		</tr>
-> 		<tr>
-> 			<td><code>normDir</code></td>
-> 			<td>Repairs sequences and normalizes lists within a directory. It resolves naming clashes and cleans paths structurally to maintain the rigorous <code>000-name</code> ordering convention behind the scenes.</td>
-> 		</tr>
-> 	</tbody>
+>   <thead>
+>     <tr>
+>       <th>🧠 Function</th>
+>       <th>🎯 Purpose</th>
+>     </tr>
+>   </thead>
+>   <tbody>
+>     <tr>
+>       <td>
+>         <code>moveNode</code>
+>       </td>
+>       <td>
+>         The central orchestrator for moving nodes. Translates directory strings, resolves child
+>         dependencies, and shifts internal keys automatically.
+>       </td>
+>     </tr>
+>     <tr>
+>       <td>
+>         <code>placeNode</code>
+>       </td>
+>       <td>
+>         Resolves index injections, maintaining hierarchical structures natively to prevent client
+>         collisions when files are dropped between two existing numeric sequence boundaries.
+>       </td>
+>     </tr>
+>     <tr>
+>       <td>
+>         <code>normDir</code>
+>       </td>
+>       <td>
+>         Repairs sequences and normalizes lists within a directory. It resolves naming clashes and
+>         cleans paths structurally to maintain the rigorous <code>000-name</code> ordering
+>         convention behind the scenes.
+>       </td>
+>     </tr>
+>   </tbody>
 > </table>
 >
 > ===
@@ -338,18 +441,24 @@ _Source: `archive/docs-backup/development/3-documentation/000-Documentation/inde
 > The `delete` utility cleans up orphaned assets and removes structural nodes.
 >
 > <table>
-> 	<thead>
-> 		<tr>
-> 			<th>🧠 Function</th>
-> 			<th>🎯 Purpose</th>
-> 		</tr>
-> 	</thead>
-> 	<tbody>
-> 		<tr>
-> 			<td><code>remove</code></td>
-> 			<td>Removes discrete targets across all storage layers. Once a file or folder is wiped, it automatically triggers sibling sequence normalization to close the newly created numeric gap.</td>
-> 		</tr>
-> 	</tbody>
+>   <thead>
+>     <tr>
+>       <th>🧠 Function</th>
+>       <th>🎯 Purpose</th>
+>     </tr>
+>   </thead>
+>   <tbody>
+>     <tr>
+>       <td>
+>         <code>remove</code>
+>       </td>
+>       <td>
+>         Removes discrete targets across all storage layers. Once a file or folder is wiped, it
+>         automatically triggers sibling sequence normalization to close the newly created numeric
+>         gap.
+>       </td>
+>     </tr>
+>   </tbody>
 > </table>
 >
 > ===

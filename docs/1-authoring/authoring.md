@@ -28,7 +28,7 @@ The component contract supplies the facts, but readers need the relationship bet
 Lead with that relationship and show the smallest working example:
 
 ```tsx
-<Docs mode='edit' value={value} onChange={setValue} />
+<Docs mode="edit" value={value} onChange={setValue} />
 ```
 
 This reports edits into the host's state; it does not persist them. Link to [storage providers](/0-installation/storage/) for the durable version. Check prop names and behaviour against current source or tests; use synthetic example data when demonstrating package behaviour.

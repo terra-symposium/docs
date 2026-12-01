@@ -1,251 +1,388 @@
-import { terraErrorBoundaryIntegration as __terraErrorBoundaryIntegration } from '@terra-symposium/boundaries/astro-integration';
-import { fileURLToPath, URL } from 'node:url';
-import { dirname, resolve } from 'node:path';
-import { readFileSync, realpathSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import process from 'node:process';
-import { defineConfig } from 'astro/config';
+/**
+ * site/config/astro.config.mjs
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
-import { unified } from '@astrojs/markdown-remark';
-import { DOCS_VITE_OPTIMIZE_DEPS } from '../../dist/lib/lib/astro.js';
 import { basePathRemarkPlugin } from '../base-path-remark-plugin.mjs';
+import {
+  createConsumerProject,
+  createProjectExportAliases,
+  resolveConsumerDependency,
+} from '../project-config.mjs';
+import { createRequire } from 'node:module';
+import { defineConfig } from 'astro/config';
+import { dirname, resolve } from 'node:path';
 import { docsContentPlugin } from '../docs-content-plugin.mjs';
-const G_REGEX = () => /[|\\{}()[\]^$+?.]/g;
+import { localSourceRebuildPlugin } from '../local-source-rebuild-plugin.mjs';
+import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync } from 'node:fs';
+import { terraErrorBoundaryIntegration as __terraErrorBoundaryIntegration } from '@terra-symposium/boundaries/astro-integration';
+import { unified } from '@astrojs/markdown-remark';
+
+// COMPONENTS
+import * as TerraQualityRegex from '../../src/lib/regex.mjs';
+
+// DATA
+import { DOCS_VITE_OPTIMIZE_DEPS } from '../../dist/lib/lib/astro.js';
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
 
 const packageRoot = fileURLToPath(new URL('../../', import.meta.url));
-const packageNodeModules = (() => {
-	const candidate = resolve(packageRoot, 'node_modules');
-	try {
-		return realpathSync(candidate);
-	} catch {
-		return candidate;
-	}
-})();
 const requireFromPackage = createRequire(import.meta.url);
 const astroManifestPath = requireFromPackage.resolve('astro/package.json');
+const astroManifest = JSON.parse(readFileSync(astroManifestPath, 'utf8'));
+const requireFromAstro = createRequire(astroManifestPath);
+const docsManifest = JSON.parse(readFileSync(resolve(packageRoot, 'package.json'), 'utf8'));
 const projectRoot = process.env.DOCS_ROOT ?? process.cwd();
-const consumerRoot = process.env.DOCS_PROJECT_ROOT ?? projectRoot;
 const site = process.env.DOCS_SITE;
 const base = process.env.DOCS_BASE ?? '/';
-const projectManifest = (() => {
-	try {
-		return JSON.parse(readFileSync(resolve(consumerRoot, 'package.json'), 'utf8'));
-	} catch {
-		return {};
-	}
-})();
-const requireFromProject = createRequire(resolve(consumerRoot, 'package.json'));
-/** Resolves this project's declared package exports to its source tree during a Docs build.
+const consumerProject = createConsumerProject(projectRoot, process.env.DOCS_PACKAGE_ROOT ?? '.');
+const consumerRoot = consumerProject.root;
+const projectManifest = consumerProject.manifest;
+const requireFromProject = consumerProject.require;
+const reporting = projectManifest.docs?.errorReporting;
+const reportEndpoint = process.env.DOCS_ERROR_REPORT_ENDPOINT || reporting?.endpoint;
+const reportSite = reporting?.site || projectManifest.name;
+// hygiene-ignore single-use -- Keep the explicit Docs block allowlist separate from its validation loop.
+const blockSectionIds = [
+  'frontmatter',
+  'prose',
+  'lists-and-links',
+  'code',
+  'tables',
+  'diagrams',
+  'tabs',
+  'accordions',
+  'asides',
+  'images',
+  'math',
+  'embeds-and-custom-blocks',
+  'custom-blocks',
+  'quiz',
+  'typescript-docs',
+];
+if (!reportEndpoint || !reportSite)
+  throw new Error(
+    'Docs error reporting requires docs.errorReporting.endpoint and a site name in the consumer package.json.',
+  );
+
+/*//////////////////////////////////////////////////
+HELPERS
+//////////////////////////////////////////////////*/
+
+// hygiene-ignore single-use -- Keep consumer export-map resolution separate from Astro runtime and package dependency aliases.
+/**
+ * Creates Vite aliases for package entry points declared by the consuming project's exports map.
  *
- * @return Vite aliases for each concrete project export.
+ * @return Alias records for concrete and wildcard project exports that target local files.
  */
-export function packageExportAliases(packageName = projectManifest.name) {
-	if (!projectManifest.name || !projectManifest.exports) return [];
-	const escapeRegex = value => value.replace(G_REGEX(), '\\$&');
-	return Object.entries(projectManifest.exports).flatMap(([key, value]) => {
-		const target = typeof value === 'string' ? value : (value?.import ?? value?.default);
-		if (!target?.startsWith('./')) return [];
-		const prefix = packageName + (key === '.' ? '' : key.slice(1));
-		if (key.includes('*')) return [{ find: new RegExp(`^${escapeRegex(prefix).replace('*', '(.+)')}$`), replacement: resolve(consumerRoot, target.replace('*', '$1')) }];
-		return [{ find: new RegExp(`^${escapeRegex(prefix)}$`), replacement: resolve(consumerRoot, target) }];
-	});
+function packageExportAliases() {
+  return createProjectExportAliases(projectManifest, consumerRoot);
 }
 
-/** Resolves Astro's public subpaths and the MDX runtime path from Docs' installed Astro.
+// hygiene-ignore single-use -- Styling may be absent from a consumer, so its optional alias has its own failure boundary.
+/**
+ * Use the consumer's Styling installation when it provides one.
  *
- * @return Vite aliases backed by the Astro dependency shipped with Docs.
+ * @return The Styling alias, or an empty list when the consumer has no installation.
  */
-export function astroPackageExportAliases() {
-	return [
-		{
-			// Astro's MDX renderer imports this internal runtime path, which Astro
-			// does not expose through package exports. Resolve it from Docs' Astro.
-			find: /^astro\/runtime\/(.+)$/,
-			replacement: resolve(dirname(astroManifestPath), 'dist/runtime/$1'),
-		},
-		...Object.keys(JSON.parse(readFileSync(astroManifestPath, 'utf8')).exports)
-			.filter(key => key.startsWith('./') && !key.includes('*'))
-			.map(key => {
-				const specifier = `astro${key.slice(1)}`;
-				return {
-					find: new RegExp(`^${specifier.replace(G_REGEX(), '\\$&')}$`),
-					replacement: requireFromPackage.resolve(specifier),
-				};
-			}),
-	];
+function stylingAlias() {
+  try {
+    return [
+      {
+        find: /^@terra-symposium\/styling$/,
+        replacement: requireFromProject.resolve('@terra-symposium/styling'),
+      },
+    ];
+  } catch {
+    return [];
+  }
 }
 
-function dependencyManifest(name, resolver = requireFromPackage, searchRoot = packageRoot) {
-	const packagePath = name.split('/');
-	for (let directory = searchRoot; ; directory = resolve(directory, '..')) {
-		try {
-			const manifest = JSON.parse(readFileSync(resolve(directory, 'node_modules', ...packagePath, 'package.json'), 'utf8'));
-			if (manifest.name === name) return manifest;
-		} catch {
-			// Continue through Node's ancestor node_modules lookup locations.
-		}
-		if (resolve(directory, '..') === directory) break;
-	}
-	let entry;
-	try {
-		entry = resolver.resolve(name);
-	} catch {
-		return null;
-	}
-	let dir = resolve(entry, '..');
-	while (dir !== resolve(dir, '..')) {
-		try {
-			const manifest = JSON.parse(readFileSync(resolve(dir, 'package.json'), 'utf8'));
-			if (manifest.name === name) return manifest;
-		} catch {
-			// Keep walking through package subdirectories until the owning manifest is found.
-		}
-		dir = resolve(dir, '..');
-	}
-	return null;
-}
-
-function exportTarget(value) {
-	if (typeof value === 'string') return value;
-	if (!value || typeof value !== 'object') return null;
-	for (const condition of ['import', 'browser', 'default', 'node', 'require', 'types']) {
-		const target = exportTarget(value[condition]);
-		if (target) return target;
-	}
-	return null;
-}
-
-/** Resolves the Docs package's dependencies from its installation for consumer-root builds.
+// hygiene-ignore single-use -- Astro internal runtime aliases follow a different package contract from consumer aliases.
+/**
+ * Resolves Astro's internal MDX runtime and public non-wildcard exports from the Docs installation.
  *
- * @return Vite aliases for installed dependencies and their concrete subpaths.
+ * @return Vite alias records that keep Astro imports on the package's compatible runtime.
  */
-export function packageDependencyAliases() {
-	return Object.keys(JSON.parse(readFileSync(resolve(packageRoot, 'package.json'), 'utf8')).dependencies ?? {})
-		.filter(name => name !== 'astro')
-		.flatMap(name => {
-			const manifest = dependencyManifest(name);
-			if (!manifest) return [];
-			return [
-				name,
-				...Object.keys(manifest.exports ?? {})
-					.filter(key => key.startsWith('./') && !key.includes('*'))
-					.map(key => `${name}${key.slice(1)}`),
-			].flatMap(specifier => {
-				try {
-					return [
-						{
-							find: new RegExp(`^${specifier.replace(G_REGEX(), '\\$&')}$`),
-							replacement: requireFromPackage.resolve(specifier),
-						},
-					];
-				} catch {
-					return [];
-				}
-			});
-		});
+function astroPackageExportAliases() {
+  return [
+    {
+      // Astro's MDX renderer imports this internal runtime path, which Astro
+      // does not expose through package exports. Resolve it from Docs' Astro.
+      find: /^astro\/runtime\/(.+)$/,
+      replacement: resolve(dirname(astroManifestPath), 'dist/runtime/$1'),
+    },
+    {
+      // astro:assets imports Image.astro through this wildcard export.
+      find: /^astro\/components\/(.+)$/,
+      replacement: resolve(dirname(astroManifestPath), 'components/$1'),
+    },
+    ...Object.keys(astroManifest.exports)
+      .filter((k) => k.startsWith('./') && !k.includes('*'))
+      .map((k) => {
+        const specifier = `astro${k.slice(1)}`;
+        return {
+          find: new RegExp(`^${specifier.replace(TerraQualityRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
+          replacement: requireFromPackage.resolve(specifier),
+        };
+      }),
+  ];
 }
 
-/** Resolves the consuming project's dependencies from its install root, even when Astro's content root is nested elsewhere.
+// hygiene-ignore single-use -- Keep Astro optimizer dependency resolution apart from Docs and Styling dependency graphs.
+/**
+ * Resolves Astro's optimizer dependencies from the consumer or the Astro installation used by Docs.
  *
- * @returns Vite aliases for the consumer's declared packages and public exports.
+ * @return Vite aliases for Astro's direct dependencies used by its client optimizer.
  */
-export function consumerDependencyAliases() {
-	return [...new Set([...Object.keys(projectManifest.dependencies ?? {}), ...Object.keys(projectManifest.devDependencies ?? {}), ...Object.keys(projectManifest.peerDependencies ?? {})])].flatMap(
-		name => {
-			const manifest = dependencyManifest(name, requireFromProject, consumerRoot);
-			if (!manifest) return [];
-			const packageRootPath = resolve(consumerRoot, 'node_modules', ...name.split('/'));
-			const aliases = Object.entries(manifest.exports ?? {}).flatMap(([key, value]) => {
-				if (!key.startsWith('./') && key !== '.') return [];
-				const target = exportTarget(value);
-				if (typeof target !== 'string' || !target.startsWith('./')) return [];
-				const prefix = name + (key === '.' ? '' : key.slice(1));
-				if (key.includes('*')) return [{ find: new RegExp(`^${prefix.replace(G_REGEX(), '\\$&').replace('*', '(.+)')}$`), replacement: resolve(packageRootPath, target.replace('*', '$1')) }];
-				return [{ find: new RegExp(`^${prefix.replace(G_REGEX(), '\\$&')}$`), replacement: resolve(packageRootPath, target) }];
-			});
-			if (aliases.length) return aliases;
-			try {
-				return [{ find: new RegExp(`^${name.replace(G_REGEX(), '\\$&')}$`), replacement: requireFromProject.resolve(name) }];
-			} catch {
-				return [];
-			}
-		},
-	);
+function astroDependencyAliases() {
+  return Object.keys(astroManifest.dependencies ?? {}).flatMap((n) => {
+    try {
+      const entry = resolveConsumerDependency(requireFromProject, requireFromAstro, n);
+      if (!isEsmDependencyEntry(entry)) return [];
+      return [
+        {
+          find: new RegExp(`^${n.replace(TerraQualityRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
+          replacement: entry,
+        },
+      ];
+    } catch {
+      return [];
+    }
+  });
 }
 
-/** Ensures browser React dependencies imported by Styling resolve from the consumer project.
+/**
+ * Checks whether a Node-resolved dependency entry is an ES module suitable for a Vite alias.
  *
- * @return Vite aliases for Styling's React-related dependencies.
+ * `require.resolve()` selects a package's CommonJS entry when it has conditional exports. Aliasing
+ * that file bypasses Vite's package resolution and makes the SSR module runner evaluate `require()`
+ * inside ESM. Leave CommonJS entries as package imports so Vite and Node retain their interop path.
+ *
+ * @param entry Resolved dependency entry selected by the consumer-first package resolver.
+ *
+ * @returns Whether the entry is an ES module file.
  */
-export function stylingDependencyAliases() {
-	const stylingManifest = projectManifest.name === '@terra-symposium/styling' ? projectManifest : dependencyManifest('@terra-symposium/styling', requireFromProject, consumerRoot);
-	if (!stylingManifest) return [];
-	return Object.keys(stylingManifest.dependencies ?? {})
-		.filter(name => name !== 'react' && name !== 'react-dom' && (name.includes('react') || ['cmdk', 'vaul'].includes(name)))
-		.flatMap(name => {
-			const manifest = dependencyManifest(name, requireFromProject, consumerRoot);
-			if (!manifest) return [];
-			return [
-				name,
-				...Object.keys(manifest.exports ?? {})
-					.filter(key => key.startsWith('./') && !key.includes('*'))
-					.map(key => `${name}${key.slice(1)}`),
-			].flatMap(specifier => {
-				try {
-					return [
-						{
-							find: new RegExp(`^${specifier.replace(G_REGEX(), '\\$&')}$`),
-							replacement: requireFromProject.resolve(specifier),
-						},
-					];
-				} catch {
-					return [];
-				}
-			});
-		});
+function isEsmDependencyEntry(entry) {
+  if (/\.mjs$/i.test(entry)) return true;
+  if (/\.cjs$/i.test(entry)) return false;
+  let dir = dirname(entry);
+  while (dir !== resolve(dir, '..')) {
+    try {
+      return JSON.parse(readFileSync(resolve(dir, 'package.json'), 'utf8')).type === 'module';
+    } catch {
+      dir = resolve(dir, '..');
+    }
+  }
+  return false;
 }
 
-/** Uses the browser renderer for Markdown preview bundles to avoid Node-only imports.
+/**
+ * Finds the package manifest owning a resolved entry by walking parent directories.
  *
- * @return The browser-safe React DOM server alias.
+ * @param name Expected package name used to confirm the owning manifest.
+ * @param resolver Module resolver whose installation tree should be searched.
+ *
+ * @return The matching package manifest, or `null` when resolution or lookup fails.
  */
-export function sharedReactAliases() {
-	// Markdown preview code reaches the renderer from browser bundles. Keep its
-	// browser entry point so Node's `util` dependency does not enter client code.
-	return [
-		{
-			find: /^react-dom\/server$/,
-			replacement: requireFromProject.resolve('react-dom/server.browser'),
-		},
-	];
+function dependencyManifest(name, resolver = requireFromPackage) {
+  let entry;
+  try {
+    entry = resolver.resolve(name);
+  } catch {
+    return null;
+  }
+  let dir = resolve(entry, '..');
+  while (dir !== resolve(dir, '..')) {
+    try {
+      const manifest = JSON.parse(readFileSync(resolve(dir, 'package.json'), 'utf8'));
+      if (manifest.name === name) return manifest;
+    } catch {
+      // Keep walking through package subdirectories until the owning manifest is found.
+    }
+    dir = resolve(dir, '..');
+  }
+  return null;
+}
+
+// hygiene-ignore single-use -- Docs package subpath aliases require their own export-map and ESM validation pass.
+/**
+ * Creates Vite aliases for Docs runtime dependencies and their concrete exported subpaths.
+ *
+ * @return Alias records resolved from the Docs package installation.
+ */
+function packageDependencyAliases() {
+  return Object.keys(docsManifest.dependencies ?? {})
+    .filter((n) => n !== 'astro' && n !== 'react' && n !== 'react-dom')
+    .flatMap((n) => {
+      const manifest = dependencyManifest(n);
+      if (!manifest) return [];
+      return [
+        n,
+        ...Object.keys(manifest.exports ?? {})
+          .filter((key) => key.startsWith('./') && !key.includes('*'))
+          .map((key) => `${n}${key.slice(1)}`),
+      ].flatMap((specifier) => {
+        try {
+          const entry = requireFromPackage.resolve(specifier);
+          if (!isEsmDependencyEntry(entry)) return [];
+          return [
+            {
+              find: new RegExp(
+                `^${specifier.replace(TerraQualityRegex.REGEX_G_REGEX_9(), '\\$&')}$`,
+              ),
+              replacement: entry,
+            },
+          ];
+        } catch {
+          return [];
+        }
+      });
+    });
+}
+
+// hygiene-ignore single-use -- Align Styling peers with the consumer as a distinct deduplication pass.
+/**
+ * Aligns styling dependencies with the consumer's installation to avoid duplicate runtime packages.
+ *
+ * @return Alias records for the styling package's non-React peer dependencies.
+ */
+function stylingDependencyAliases() {
+  const stylingManifest =
+    projectManifest.name === '@terra-symposium/styling'
+      ? projectManifest
+      : dependencyManifest('@terra-symposium/styling', requireFromProject);
+  if (!stylingManifest) return [];
+  return Object.keys(stylingManifest.dependencies ?? {})
+    .filter(
+      (n) =>
+        n !== 'react' && n !== 'react-dom' && (n.includes('react') || ['cmdk', 'vaul'].includes(n)),
+    )
+    .flatMap((n) => {
+      const manifest = dependencyManifest(n, requireFromProject);
+      if (!manifest) return [];
+      return [
+        n,
+        ...Object.keys(manifest.exports ?? {})
+          .filter((key) => key.startsWith('./') && !key.includes('*'))
+          .map((key) => `${n}${key.slice(1)}`),
+      ].flatMap((specifier) => {
+        try {
+          const entry = requireFromProject.resolve(specifier);
+          if (!isEsmDependencyEntry(entry)) return [];
+          return [
+            {
+              find: new RegExp(
+                `^${specifier.replace(TerraQualityRegex.REGEX_G_REGEX_9(), '\\$&')}$`,
+              ),
+              replacement: entry,
+            },
+          ];
+        } catch {
+          return [];
+        }
+      });
+    });
+}
+
+// hygiene-ignore single-use -- The 404 route registration must stay an independent Astro integration with its override check.
+/**
+ * Register the one Docs-owned 404 route for every generated Docs site.
+ *
+ * @returns {import('astro').AstroIntegration} Integration that reserves and injects the 404 route.
+ */
+function docsNotFoundRoute() {
+  return {
+    name: 'terra-docs-not-found',
+    hooks: {
+      'astro:config:setup': ({ config, injectRoute }) => {
+        for (const ext of ['astro', 'md', 'mdx']) {
+          const override = fileURLToPath(new URL(`pages/404.${ext}`, config.srcDir));
+          if (existsSync(override))
+            throw new Error(`Docs owns the 404 route; remove the host override: ${override}`);
+        }
+        injectRoute({
+          pattern: '/404',
+          entrypoint: fileURLToPath(new URL('../src/routes/404.astro', import.meta.url)),
+        });
+      },
+    },
+  };
 }
 
 export default defineConfig({
-	root: projectRoot,
-	srcDir: resolve(packageRoot, 'site/src'),
-	publicDir: resolve(projectRoot, 'dist/public'),
-	outDir: resolve(projectRoot, process.env.DOCS_OUT ?? 'dist/docs'),
-	...(site ? { site } : {}),
-	base,
-	devToolbar: { enabled: false },
-	build: { format: 'directory' },
-	integrations: [__terraErrorBoundaryIntegration(), react(), mdx()],
-	markdown: { processor: unified({ remarkPlugins: [[basePathRemarkPlugin, { base }]] }) },
-	vite: {
-		plugins: [docsContentPlugin({ root: projectRoot, base })],
-		optimizeDeps: { include: [...DOCS_VITE_OPTIMIZE_DEPS] },
-		resolve: {
-			// Astro's virtual build entries are resolved from the consumer project
-			// root. Consumers only need the Docs package, so map Astro's exported
-			// subpaths to the installation shipped with Docs.
-			alias: [...packageExportAliases(), ...consumerDependencyAliases(), ...sharedReactAliases(), ...astroPackageExportAliases(), ...packageDependencyAliases(), ...stylingDependencyAliases()],
-			dedupe: ['react', 'react-dom'],
-		},
-		ssr: {
-			external: ['react', 'react-dom'],
-			noExternal: ['@terra-symposium/styling', '@terra-symposium/boundaries'],
-		},
-		server: { fs: { allow: [projectRoot, consumerRoot, packageRoot, packageNodeModules] } },
-	},
+  root: consumerRoot,
+  srcDir: resolve(packageRoot, 'site/src'),
+  publicDir: resolve(consumerRoot, 'dist/public'),
+  outDir: resolve(projectRoot, process.env.DOCS_OUT ?? 'dist/docs'),
+  ...(site ? { site } : {}),
+  base,
+  devToolbar: { enabled: false },
+  build: { format: 'directory' },
+  redirects: Object.fromEntries([
+    ['/consumer/1-usage/2-tree-handling', '/consumer/1-usage/0-tree'],
+    ['/consumer/1-usage/1-authoring', '/consumer/1-usage/1-leaf'],
+    ['/consumer/1-usage/0-authoring', '/consumer/1-usage/1-leaf'],
+    ['/consumer/1-usage/3-posterity', '/consumer/1-usage/1-leaf'],
+    ['/consumer/1-usage/4-validation', '/consumer/1-usage/1-leaf'],
+    ['/consumer/1-usage/0-syntax', '/consumer/1-usage/2-blocks'],
+    ['/consumer/1-usage/1-syntax', '/consumer/1-usage/2-blocks'],
+    ...blockSectionIds.flatMap((id) =>
+      ['0-syntax', '1-syntax', '2-blocks'].map((prefix) => [
+        `/consumer/1-usage/${prefix}/${id}`,
+        `/consumer/1-usage/2-blocks/#${id}`,
+      ]),
+    ),
+  ]),
+  integrations: [
+    __terraErrorBoundaryIntegration({
+      endpoint: reportEndpoint,
+      site: reportSite,
+      delivery: reporting?.delivery ?? 'http',
+    }),
+    docsNotFoundRoute(),
+    react(),
+    mdx(),
+  ],
+  markdown: { processor: unified({ remarkPlugins: [[basePathRemarkPlugin, { base }]] }) },
+  vite: {
+    plugins: [
+      docsContentPlugin({ root: projectRoot, base }),
+      ...(resolve(consumerRoot) === resolve(packageRoot)
+        ? [localSourceRebuildPlugin({ root: packageRoot })]
+        : []),
+    ],
+    optimizeDeps: {
+      include: [...DOCS_VITE_OPTIMIZE_DEPS, 'react', 'react/jsx-runtime', 'react-dom/client'],
+    },
+    resolve: {
+      // Astro's virtual build entries are resolved from the consumer project
+      // root. Consumers only need the Docs package, so map Astro's exported
+      // subpaths to the installation shipped with Docs.
+      alias: [
+        ...stylingAlias(),
+        ...packageExportAliases(),
+        ...createProjectExportAliases(docsManifest, packageRoot),
+        ...astroPackageExportAliases(),
+        ...astroDependencyAliases(),
+        ...packageDependencyAliases(),
+        ...stylingDependencyAliases(),
+      ],
+    },
+    ssr: {
+      // Let React resolve as one external module for both Vite components and
+      // ReactDOM's server renderer; absolute aliases bundle a second dispatcher.
+      noExternal: ['@terra-symposium/styling', '@terra-symposium/boundaries', /^@radix-ui\//],
+    },
+    server: { fs: { allow: [projectRoot, consumerRoot, packageRoot] } },
+  },
 });

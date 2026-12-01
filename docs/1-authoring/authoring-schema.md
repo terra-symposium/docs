@@ -1,7 +1,6 @@
 ---
 title: Schema source excerpts
 description: Exact Website leaf-schema wording behind the Docs authoring guide.
-order: 90
 ---
 
 Use the [authoring guide](/1-authoring/authoring/) to plan and write a page. These excerpts preserve the Website `sanity/schemas/docs.tsx` comments reviewed on 17 November 2026 for checking exact wording. Check the current Website schema before relying on them for a new generation run.

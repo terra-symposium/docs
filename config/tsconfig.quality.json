@@ -1,0 +1,44 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "target": "ES2022",
+    "noEmit": true,
+    "rootDir": "../..",
+    "incremental": false,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false
+  },
+  "include": [
+    "../src/**/*.ts",
+    "../src/**/*.tsx",
+    "../src/**/*.mts",
+    "../src/**/*.cts",
+    "../site/src/**/*.ts",
+    "../site/src/**/*.tsx",
+    "../site/src/**/*.mts",
+    "../site/src/**/*.cts",
+    "../config/**/*.ts",
+    "../config/**/*.mts",
+    "../config/**/*.cts",
+    "../tests/**/*.ts",
+    "../tests/**/*.tsx",
+    "../tests/**/*.mts",
+    "../tests/**/*.cts",
+    "../.agents/**/*.ts",
+    "../.agents/**/*.tsx",
+    "../.agents/**/*.mts",
+    "../.agents/**/*.cts"
+  ],
+  "exclude": [
+    "../node_modules/**",
+    "../dist/**",
+    "../coverage/**",
+    "../test-results/**",
+    "../playwright-report/**",
+    "../.astro/**",
+    "../.netlify/**"
+  ]
+}

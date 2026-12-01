@@ -525,7 +525,7 @@ export default function Scaffold({
 				return {
 					...previous,
 					...detail,
-						contributors: Array.isArray(detail.contributors) ? detail.contributors.filter((value): value is string => typeof value === 'string') : (previous.contributors ?? []),
+					contributors: Array.isArray(detail.contributors) ? detail.contributors.filter((value): value is string => typeof value === 'string') : (previous.contributors ?? []),
 					source: Object.prototype.hasOwnProperty.call(detail, 'source') && typeof detail.source === 'string' ? detail.source : previous.source || '',
 					content: isDocBody(detail.content) ? detail.content : previous.content,
 					pathname: keepDeepPath(previous.pathname || '', rawPathname ? rawPathname.split('?')[0] || '' : previous.pathname || ''),

@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-async function readManifest(directory) {
+async function readManifest(dir) {
 	try {
-		return JSON.parse(await readFile(resolve(directory, 'package.json'), 'utf8'));
+		return JSON.parse(await readFile(resolve(dir, 'package.json'), 'utf8'));
 	} catch {
 		return undefined;
 	}

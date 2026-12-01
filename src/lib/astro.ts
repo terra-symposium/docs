@@ -26,6 +26,7 @@ export const DOCS_VITE_OPTIMIZE_DEPS = [
   '@terra-symposium/docs',
   '@terra-symposium/docs/astro',
   '@terra-symposium/docs/local-workspace',
+  '@terra-symposium/docs/datatable',
   // Docs imports shared UI and hue utilities from this peer package. Include
   // it as a root so Vite also pre-bundles its CommonJS runtime dependencies.
   '@terra-symposium/styling',

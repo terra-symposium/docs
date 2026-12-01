@@ -13,7 +13,7 @@ import { createElement } from 'react';
 import { docsValToMd, mdToDocsVal } from '../dist/lib/lib/docs/markdown-model.js';
 import { enabledDocsBlocks } from '../dist/lib/lib/docs/block-types.js';
 import { DocsMd } from '../dist/lib/components/MarkdownContent.js';
-import { renderMd } from '../dist/lib/lib/runtime/content/markdown.js';
+import { renderMd } from '../dist/lib/lib/docs/markdown.js';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { stringifyDocBody } from '../dist/lib/lib/runtime/content.js';
 import { fromBlockJsx, toCodeJsx } from '../dist/lib/lib/runtime/content.js';
@@ -146,14 +146,14 @@ test.describe('Docs block conversion and rendering contracts', () => {
         createElement(DocsMd, { markdown: canonicalMarkdown }),
       );
       assert.match(migrated, /role="tablist"/);
-      assert.match(migrated, /data-orientation="vertical"/);
+      assert.match(migrated, /class="docs-markdown-accordion"/);
       assert.match(migrated, /Overview/);
       assert.match(migrated, /Shared tab body/);
       assert.match(migrated, /Details/);
       assert.match(migrated, /Shared accordion body/);
       assert.doesNotMatch(migrated, /(?:^|\s)docs-tabs(?:\s|$)|(?:^|\s)docs-accordion(?:\s|$)/);
       assert.match(markdownRenderer, /role="tablist"/);
-      assert.match(markdownRenderer, /data-orientation="vertical"/);
+      assert.match(markdownRenderer, /class="docs-markdown-accordion"/);
       assert.match(markdownRenderer, /Shared tab body/);
       assert.match(markdownRenderer, /Shared accordion body/);
     });
@@ -748,7 +748,7 @@ test.describe('Docs block conversion and rendering contracts', () => {
           assert.equal((html.match(/role="tablist"/g) ?? []).length, 1);
           assert.equal((html.match(/role="tab"/g) ?? []).length, 2);
         } else {
-          assert.equal((html.match(/<button\b/g) ?? []).length, 2);
+          assert.equal((html.match(/<details\b/g) ?? []).length, 2);
         }
       }
     });
@@ -862,7 +862,7 @@ test.describe('Docs block conversion and rendering contracts', () => {
         withoutPortableTextKeys([value]),
       );
       const rendered = renderMd(markdown);
-      assert.match(rendered, /data-orientation="vertical"/);
+      assert.match(rendered, /class="docs-markdown-accordion"/);
       assert.match(rendered, /Contacts and resources/);
       assert.match(rendered, /week = 1/);
       assert.doesNotMatch(rendered, /_type: (?:item|block|block|span)/);
@@ -1591,7 +1591,7 @@ Identify suitable companies and provide:
         children: [{ _key: `span-${text}`, _type: 'span', marks: ['code'], text }],
       });
       const renderedInline = renderMd("`mode !== 'autonomous'`");
-      assert.match(renderedInline, /<code>mode !== &#39;autonomous&#39;<\/code>/);
+      assert.match(renderedInline, /<code>mode !== &#(?:39|x27);autonomous&#(?:39|x27);<\/code>/);
       assert.doesNotMatch(renderedInline, /&amp;#39;/);
       const markdown = stringifyDocBody([
         {
@@ -1614,7 +1614,7 @@ Identify suitable companies and provide:
           ],
         },
       ]);
-      assert.match(markdown, /<code>mode !== &#39;autonomous&#39;<\/code>/);
+      assert.match(markdown, /<code>mode !== &#(?:39|x27);autonomous&#(?:39|x27);<\/code>/);
       assert.match(markdown, /<code>&lt;PermissionsDialog \/&gt;<\/code>/);
       assert.doesNotMatch(markdown, /&amp;#39;|&amp;lt;|<Code>/);
       const src = '<table><tr><td><code>mode !== &#39;autonomous&#39;</code></td></tr></table>';

@@ -8,7 +8,10 @@ IMPORTS
 
 // API
 import { expect, test } from '@playwright/test';
-import { quizDemoLeaf, quizDemoResponse } from '../../../../../harnesses/quiz-demo-fixture.js';
+import {
+  quizDemoLeaf,
+  quizDemoResponse,
+} from '../../../../../../site/src/components/quiz-demo-fixture.js';
 
 /*//////////////////////////////////////////////////
 CONFIG

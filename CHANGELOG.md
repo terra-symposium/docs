@@ -1,5 +1,11 @@
 # @terra-symposium/docs
 
+## 0.6.4
+
+- Restore the current Docs renderer and workspace from the newer main history.
+- Route repository Markdown through one Docs rendering pipeline, including callouts and tables.
+- Share private-page visibility between navigation and search, and package the authoring routes.
+
 ## 0.4.39
 
 ### Patch Changes

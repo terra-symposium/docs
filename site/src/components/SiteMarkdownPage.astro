@@ -9,22 +9,12 @@ IMPORTS
 import DocsSiteLayout from '../../../src/components/SiteLayout.astro';
 import { pageForSlug, pageHref, siteNavigation } from '../lib/catalog.js';
 import blockApi from '../../../dist/cache/blocks-api.json';
-import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
-
 type Props = { slug: string };
-type MdxModule = {
-	Content: AstroComponentFactory;
-};
 const { slug } = Astro.props;
 const title = import.meta.env.PUBLIC_DOCS_TITLE ?? 'Documentation';
 const desc = import.meta.env.PUBLIC_DOCS_DESCRIPTION ?? '';
 const base = import.meta.env.BASE_URL;
 const currentPage = pageForSlug(slug);
-const mdxPages = import.meta.glob<MdxModule>('/docs/**/*.mdx', {
-	eager: true,
-});
-const mdxPage = currentPage?.file ? mdxPages[currentPage.file] : undefined;
-const PageContent = mdxPage?.Content;
 const blockGuidanceEntries = currentPage?.file.endsWith('/consumer/1-usage/2-blocks/index.md')
 	? blockApi
 	: undefined;
@@ -56,9 +46,7 @@ const layoutProps = {
 			<title>{currentPage.title} · {title}</title>
 		</head>
 		<body>
-			<DocsSiteLayout {...layoutProps}>
-				{PageContent && <PageContent />}
-			</DocsSiteLayout>
+			<DocsSiteLayout {...layoutProps} />
 		</body>
 	</html>
 ) : null}

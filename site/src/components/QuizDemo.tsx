@@ -7,7 +7,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { quizDemoLeaf, quizDemoResponse } from '../../../src/components/quiz-demo-fixture.js';
+import { quizDemoLeaf, quizDemoResponse } from './quiz-demo-fixture.js';
 
 // COMPONENTS
 import { DocsSiteIsland } from './DocsSiteIsland.js';

@@ -191,9 +191,7 @@ if (!['dev', 'build', 'preview'].includes(mode)) {
 if (mode !== 'preview') await buildSearchIndex();
 const requestedOutput = options.get('--out') ?? docsConfig.out ?? 'docs';
 const docsOutput = resolve(root, requestedOutput.startsWith('dist/') ? requestedOutput : `dist/${requestedOutput}`);
-if (docsOutput !== resolve(root, 'dist') && !docsOutput.startsWith(`${resolve(root, 'dist')}${sep}`)) {
-	throw new Error('--out must resolve inside dist/');
-}
+if (docsOutput !== resolve(root, 'dist') && !docsOutput.startsWith(`${resolve(root, 'dist')}${sep}`)) throw new Error('--out must resolve inside dist/');
 const port = options.get('--port') ?? docsConfig.port;
 const host = options.get('--host') ?? docsConfig.host;
 if (port) args.push('--port', String(port));

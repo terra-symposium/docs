@@ -125,7 +125,7 @@ test('published site plugins resolve the shared regex helper from the package ro
   for (const file of ['site/base-path-remark-plugin.mjs', 'site/docs-content-plugin.mjs']) {
     const pluginPath = join(packageRoot, file);
     const match = (await readFile(pluginPath, 'utf8')).match(
-      /from ['"]([^'"]*terra\/regex\.mjs)['"]/,
+      /from ['"]([^'"]*lib\/regex\.mjs)['"]/,
     );
     assert.ok(match, `${file} must import the shared regex helper`);
     assert.equal(

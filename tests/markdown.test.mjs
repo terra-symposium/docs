@@ -21,12 +21,12 @@ test('renders Terra accordion and tab syntax without dropping rich content', () 
   const html = renderMd(
     '===[Details]\nA **bold** answer.\n===\n\n|||[First]\n```ts\nconst x = 1;\n```\n|||',
   );
-  assert.match(html, /data-orientation="vertical"/);
-  assert.match(html, /<button[^>]*>.*Details/s);
+  assert.match(html, /class="docs-markdown-accordion"/);
+  assert.match(html, /<summary[^>]*>Details/s);
   assert.match(html, /<strong>bold<\/strong>/);
   assert.match(html, /role="tablist"/);
   assert.match(html, /role="tab"[^>]*>First<\/button>/);
-  assert.doesNotMatch(html, /<details|docs-tabs|docs-accordions/);
+  assert.match(html, /<details/);
   assert.match(html, /const x = 1/);
   assert.match(html, /role="tablist"/);
 });
@@ -71,7 +71,7 @@ test('mismatched group closers leave the malformed source readable', () => {
 });
 test('legacy spaced group delimiters remain readable', () => {
   const html = renderMd('=== [Older syntax]\nBody\n===');
-  assert.match(html, /data-orientation="vertical"/);
+  assert.match(html, /class="docs-markdown-accordion"/);
   assert.match(html, /Older syntax/);
   assert.match(html, /Body/);
 });

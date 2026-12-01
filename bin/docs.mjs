@@ -16,11 +16,12 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { parseDocsArguments } from './arguments.mjs';
 import { initDocsProject } from './init.mjs';
+import { isPageHidden } from '../site/src/lib/visibility.mjs';
 import { spawn } from 'node:child_process';
 import { watch } from 'node:fs';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../src/lib/terra/regex.mjs';
+import * as TerraQualityRegex from '../src/lib/regex.mjs';
 
 /*//////////////////////////////////////////////////
 CONFIG
@@ -163,7 +164,7 @@ async function buildSearchIndex() {
         .replace(TerraQualityRegex.REGEX_B_P_L_GU_REGEX(), (l) => l.toUpperCase());
     if (Array.from(title).length > 48)
       throw new Error(`Docs title must be at most 48 characters: docs/${file.relativePath}`);
-    if (!(frontmatter.sidebar?.hidden ?? frontmatter.hidden ?? frontmatter.visibility === 'hidden'))
+    if (!isPageHidden(file.relativePath, frontmatter))
       records.push({
         title,
         description: frontmatter.description ?? '',

@@ -24,8 +24,7 @@ const outputPath = resolve(cache, 'blocks-api.json');
 // hygiene-ignore single-use -- Keep the audited TSDoc input set explicit and pass it as one ordered command argument list.
 const srcPaths = [
   'site/src/lib/catalog.ts',
-  'src/lib/host.ts',
-  'src/lib/markdown-model.ts',
+  'src/lib/docs/markdown-model.ts',
   'src/components/MarkdownContent.tsx',
   'src/components/docs/blocks.tsx',
   'src/components/docs/quiz.tsx',
@@ -69,7 +68,6 @@ const orderedIds = [
   'images',
   'math',
   'embeds-and-custom-blocks',
-  'custom-blocks',
   'quiz',
   'typescript-docs',
 ];

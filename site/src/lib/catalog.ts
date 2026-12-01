@@ -16,6 +16,7 @@ import { parseDocsAuthoredQuiz } from '../../../dist/lib/components/docs/quiz.js
 // COMPONENTS
 import * as TerraQualityRegex from '../../../src/lib/regex.mjs';
 import { siteImageUrls } from '../../../src/lib/docs/local-markdown.js';
+import { isPageHidden } from './visibility.mjs';
 
 // TYPES
 import type { DocsNavNode } from '../../../dist/lib/lib/index.js';
@@ -199,8 +200,7 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
         : {}),
       description: frontmatter.description ?? '',
       ...(frontmatter.hue !== undefined ? { hue: frontmatter.hue } : {}),
-      hidden:
-        frontmatter.sidebar?.hidden ?? frontmatter.hidden ?? frontmatter.visibility === 'hidden',
+      hidden: isPageHidden(relativeFile, frontmatter),
       markdown: siteImageUrls(markdown.replace(S_N_S_S_N_S_N_REGEX, ''), relativeFile, base),
       sourceMarkdown: markdown,
       ...(authoredQuiz ? { authoredQuiz } : {}),

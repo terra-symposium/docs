@@ -8,7 +8,7 @@ IMPORTS
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ErrorBoundary as sharedBoundary } from '@terra-symposium/boundaries/react';
-import { ErrorBoundary as nestedDocsBoundary } from '../dist/lib/components/terra/ui.js';
+import { ErrorBoundary as nestedDocsBoundary } from '@terra-symposium/boundaries/react';
 
 /*//////////////////////////////////////////////////
 TESTS

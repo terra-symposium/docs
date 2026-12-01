@@ -17,7 +17,7 @@ import { pathToFileURL } from 'node:url';
 import { normCodeForAudit } from './render-audit-utils.mjs';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../src/lib/terra/regex.mjs';
+import * as TerraQualityRegex from '../src/lib/regex.mjs';
 
 /*//////////////////////////////////////////////////
 CONFIG

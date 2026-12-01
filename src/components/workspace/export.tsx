@@ -165,7 +165,14 @@ export function ExportDialog({
           </DialogHeader>
 
           {/* FIELD */}
-          <MappedFormFields data={exportFormData} layout="contents" className="space-y-6 py-4" />
+          <div className="space-y-6 py-4">
+            {exportFormData.groups.map((group) => (
+              <section key={group.title}>
+                <h3 className={group.titleClassName}>{group.title}</h3>
+                <MappedFormFields data={group.fields} layout="contents" className={group.grid} />
+              </section>
+            ))}
+          </div>
 
           {/* FOOTER */}
           <DialogFooter>

@@ -136,18 +136,31 @@ function sectsFromNav(nodes: DocsNavNode[]): DocsSection[] {
       : null;
   return nodes.map((s) => {
     const children = s.children ?? [];
+    const groups: DocsSection['groups'] = [];
+    let pages: DocsLeaf[] = [];
+    for (const child of children) {
+      if (child.children?.length) {
+        if (pages.length) {
+          groups.push({ title: 'Pages', leaves: pages });
+          pages = [];
+        }
+        groups.push({
+          ...child,
+          leaves: child.children.map(toLeaf).filter((leaf): leaf is DocsLeaf => leaf !== null),
+        });
+      } else {
+        const leaf = toLeaf(child);
+        if (leaf) pages.push(leaf);
+      }
+    }
+    if (pages.length) groups.push({ title: 'Pages', leaves: pages });
     return {
       ...(s.id ? { id: s.id } : {}),
       ...(s.path ? { path: s.path } : {}),
       ...(s.hue !== undefined ? { hue: s.hue } : {}),
       title: s.title,
       groups: children.length
-        ? children.map((g) => ({
-            ...g,
-            leaves: (g.children?.length ? g.children : [g])
-              .map(toLeaf)
-              .filter((leaf): leaf is DocsLeaf => leaf !== null),
-          }))
+        ? groups
         : [
             {
               title: s.title,

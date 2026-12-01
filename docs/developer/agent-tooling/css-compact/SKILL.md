@@ -5,8 +5,8 @@ skill: true
 metadata:
   related-files:
     - src/styles/prose.css
-    - src/components/docs/_main.tsx
-    - src/components/docs/_editable.tsx
+    - src/components/workspace/hosted.tsx
+    - src/components/workspace/editor.tsx
     - docs/developer/component/styling.md
     - tests/browser/workspace/static-source.spec.ts
 ---
@@ -32,4 +32,4 @@ Use this skill when cleaning a stylesheet such as `src/styles/prose.css`, replac
 
 ## Example
 
-For `data-docs-body-editor`, search the complete repository before renaming. Its producer and three consumers are in `_main.tsx`; `_editable.tsx` checks editor readiness, `prose.css` styles it, and `static-source.spec.ts` uses it to edit a page and verify the saved Markdown download. Check whether the proposed shorter name is already used and still distinguishes this surface from other editor hooks. Update every consumer and run the focused browser test.
+For `data-docs-body-editor`, search the complete repository before renaming. Its producer is in `src/components/workspace/hosted.tsx`; `src/components/workspace/editor.tsx` checks editor readiness, `src/styles/prose.css` styles it, and `tests/browser/workspace/static-source.spec.ts` uses it to edit a page and verify the saved Markdown download. Check whether the proposed shorter name is already used and still distinguishes this surface from other editor hooks. Update every consumer and run the focused browser test.

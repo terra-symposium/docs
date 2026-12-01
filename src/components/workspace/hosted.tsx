@@ -2784,7 +2784,7 @@ function DocsWorkspaceScaffold({
   // STATES
   // Match the original Docs shell: only render the Portable Text editor after hydration.
   // Its external store is not SSR-safe, and rendering it in the initial HTML causes React #419.
-  const [hydrated, setHydrated] = useState<boolean>(standalone || staticContent);
+  const [hydrated, setHydrated] = useState<boolean>(standalone);
   const shellState = { hydrated, sidebarOpen: useAtom($sidebar) };
   const toolbar = useAtom($toolbar);
   const stored = useAtom($mode);

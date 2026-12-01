@@ -2196,8 +2196,8 @@ export const {
       <DocsErrorBoundary name="Toolbar">
         <div
           className={cn(
-            'max-w-full px-6 md:px-10 toolbar-scroll not-prose pointer-events-auto sm:sticky sm:top-10 isolate z-50 self-start overflow-visible text-primary-12 print:hidden',
-            mode === 'view' ? 'mb-2 w-fit' : 'mx-auto mb-5 !w-full',
+            'max-w-full w-full px-6 md:px-10 toolbar-scroll not-prose pointer-events-auto sm:sticky sm:top-10 isolate z-50 self-start overflow-visible text-primary-12 print:hidden',
+            mode === 'view' ? 'mb-2 !w-full' : 'mx-auto mb-5 !w-full',
           )}
           data-docs-toolbar-frame
           data-docs-toolbar-scroll
@@ -2207,12 +2207,12 @@ export const {
             aria-hidden="true"
             className="toolbar-backdrop pointer-events-none absolute inset-x-0 -bottom-12 -top-16 z-0"
           />
-          <div className="relative z-10 rounded-lg border border-primary-6 bg-primary-3 shadow-lg shadow-primary-12/20">
+          <div className="relative z-10 w-full rounded-lg border border-primary-6 bg-primary-3 shadow-lg shadow-primary-12/20">
             <TooltipProvider>
               <div
                 className={cn(
-                  'mdxeditor-toolbar not-prose relative z-10 box-border flex max-w-full min-w-0 flex-wrap items-center justify-between gap-0.5 px-2 py-1 text-primary-12 print:hidden',
-                  mode === 'view' ? 'w-fit' : '!w-full',
+                  'mdxeditor-toolbar not-prose relative z-10 box-border flex max-w-full w-full min-w-0 flex-wrap items-center justify-between gap-0.5 px-2 py-1 text-primary-12 print:hidden',
+                  '!w-full',
                 )}
                 data-docs-main-toolbar
               >

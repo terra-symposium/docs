@@ -8,54 +8,52 @@ IMPORTS
 
 // COMPONENTS
 import {
-	Badge,
-	ButtonLink,
-	Card,
-	CardContent,
-	CardDescription,
-	CardFooter,
-	CardHeader,
-	CardHeading,
+  Badge,
+  ButtonLink,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardHeading,
 } from '@terra-symposium/styling/ui';
-import { docsHueTheme } from '../lib/docs/docs-theme.js';
+import { docsHueTheme } from '../../dist/lib/lib/docs/docs-theme.js';
 
 // STYLES
 import '../../dist/lib/style.css';
 
 type Props = {
-	appName?: string;
-	homeHref?: string;
-	description?: string;
+  appName?: string;
+  homeHref?: string;
+  description?: string;
 };
 
 const {
-	appName = 'Docs',
-	homeHref = '/',
-	description = 'The page may have moved, or the link may be out of date.',
+  appName = 'Docs',
+  homeHref = '/',
+  description = 'The page may have moved, or the link may be out of date.',
 } = Astro.props;
 ---
 
 <div class="theme-scope" style={docsHueTheme(145)}>
-	<main class="workspace flex min-h-screen items-center justify-center bg-background px-5 py-12 text-primary-12">
-		<Card variant="primary-outline" size="sm" className="w-full text-center sm:max-w-lg">
-			<CardHeader className="items-center text-center">
-				<Badge variant="destructive-default" size="sm" rounded="md" aria-label="Error 404">
-					404
-				</Badge>
-				<CardHeading as="h1" className="font-serif text-4xl italic tracking-tight">
-					Page not found
-				</CardHeading>
-			</CardHeader>
-			<CardContent className="text-center">
-				<CardDescription className="text-base leading-relaxed">
-					{description}
-				</CardDescription>
-			</CardContent>
-			<CardFooter className="justify-center">
-				<ButtonLink href={homeHref} variant="primary-tonal" size="sm">
-					Return to {appName}
-				</ButtonLink>
-			</CardFooter>
-		</Card>
-	</main>
+  <main class="workspace flex min-h-screen items-center justify-center bg-background px-5 py-12 text-primary-12">
+    <Card variant="primary-outline" size="sm" className="w-full text-center sm:max-w-lg">
+      <CardHeader className="items-center text-center">
+        <Badge variant="destructive-default" size="sm" rounded="md" aria-label="Error 404">
+          404
+        </Badge>
+        <CardHeading as="h1" className="font-serif text-4xl italic tracking-tight">
+          Page not found
+        </CardHeading>
+      </CardHeader>
+      <CardContent className="text-center">
+        <CardDescription className="text-base leading-relaxed">{description}</CardDescription>
+      </CardContent>
+      <CardFooter className="justify-center">
+        <ButtonLink href={homeHref} variant="primary-tonal" size="sm">
+          Return to {appName}
+        </ButtonLink>
+      </CardFooter>
+    </Card>
+  </main>
 </div>

@@ -381,6 +381,14 @@ export default defineConfig({
     ssr: {
       // Let React resolve as one external module for both Vite components and
       // ReactDOM's server renderer; absolute aliases bundle a second dispatcher.
+      external: [
+        'react',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'react-dom',
+        'react-dom/server',
+        'react-dom/client',
+      ],
       noExternal: ['@terra-symposium/styling', '@terra-symposium/boundaries', /^@radix-ui\//],
     },
     server: { fs: { allow: [projectRoot, consumerRoot, packageRoot] } },

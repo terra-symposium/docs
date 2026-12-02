@@ -70,6 +70,9 @@ await cp(
   join(root, 'dist', 'lib', 'assets', 'fonts'),
   { recursive: true },
 );
+await cp(join(root, 'src', 'assets'), join(root, 'dist', 'lib', 'assets'), {
+  recursive: true,
+});
 const stagedStylesPath = join(buildDir, 'style.css');
 await appendFile(stagedStylesPath, `\n${workspaceStyles}`);
 for (const rule of [...effectCss.nodes]) {

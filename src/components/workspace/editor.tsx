@@ -55,6 +55,7 @@ import { toast } from 'sonner';
 // COMPONENTS
 import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
 import { Progress } from '@terra-symposium/styling/ui';
+import loadingImg from '../../assets/loading-boulder/loading-boulder.gif?url';
 
 /*//////////////////////////////////////////////////
 EDITOR COMPONENTS
@@ -65,14 +66,10 @@ EDITOR COMPONENTS
  *
  * @param className Optional classes added to the loading indicator.
  *
- * @return An accessible progress indicator with the host-provided illustration when available.
+ * @return An accessible progress indicator with the Docs-owned loading illustration.
  */
 export function Loader({ className }: { className?: string }): React.JSX.Element {
   const mounts = useAtom($editorMounts);
-  const loadingImg = getDocsHostAdapter()?.assetUrl?.(
-    'image-1e365a8f99a0859fa0ad38617b1b399520b32767-984x984',
-    1200,
-  );
   return (
     <DocsErrorBoundary name="Loader">
       <div
@@ -85,9 +82,13 @@ export function Loader({ className }: { className?: string }): React.JSX.Element
         data-docs-loading-overlay
         role="status"
       >
-        {loadingImg && (
-          <img alt="" src={loadingImg} className={cn('size-40', 'max-w-full object-contain')} />
-        )}
+        <img
+          alt=""
+          src={loadingImg}
+          className={cn(
+            'size-40 max-w-full object-contain mix-blend-color-burn dark:mix-blend-screen dark:invert',
+          )}
+        />
         <Progress
           className="h-3 w-56"
           value={Math.max(

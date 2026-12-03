@@ -9,12 +9,14 @@ IMPORTS
 import DocsSiteLayout from '../../../src/components/SiteLayout.astro';
 import { pageForSlug, pageHref, siteNavigation } from '../lib/catalog.js';
 import blockApi from '../../../dist/cache/blocks-api.json';
+import { REPOSITORY_MDX_COMPONENTS } from './RepositoryMdxComponents.js';
 type Props = { slug: string };
 const { slug } = Astro.props;
 const title = import.meta.env.PUBLIC_DOCS_TITLE ?? 'Documentation';
 const desc = import.meta.env.PUBLIC_DOCS_DESCRIPTION ?? '';
 const base = import.meta.env.BASE_URL;
 const currentPage = pageForSlug(slug);
+const MdxContent = currentPage?.mdxContent;
 const blockGuidanceEntries = currentPage?.file.endsWith('/consumer/1-usage/2-blocks/index.md')
 	? blockApi
 	: undefined;
@@ -46,7 +48,19 @@ const layoutProps = {
 			<title>{currentPage.title} · {title}</title>
 		</head>
 		<body>
-			<DocsSiteLayout {...layoutProps} />
+			<DocsSiteLayout {...layoutProps}>
+				<MdxContent components={REPOSITORY_MDX_COMPONENTS as never} />
+			</DocsSiteLayout>
 		</body>
 	</html>
 ) : null}
+
+<script>
+	import { createElement } from 'react';
+	import { createRoot } from 'react-dom/client';
+	import { BrandLogoGallery } from '@terra-symposium/styling/brand-kit';
+
+	for (const gallery of document.querySelectorAll<HTMLElement>('[data-brand-logo-gallery]')) {
+		createRoot(gallery).render(createElement(BrandLogoGallery, { assetBase: gallery.dataset.assetBase }));
+	}
+</script>

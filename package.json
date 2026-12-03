@@ -89,6 +89,8 @@
     "quality:fix": "node scripts/quality.mjs quality --all --fix",
     "docs:sanitize": "python3 scripts/docs-sanitize/cli.py check",
     "docs:sanitize:fix": "python3 scripts/docs-sanitize/cli.py fix",
+    "docs:tree:check": "node scripts/docs-tree-hygiene/cli.mjs check",
+    "docs:tree:fix": "node scripts/docs-tree-hygiene/cli.mjs fix",
     "docs": "pnpm run build && node bin/docs.mjs build",
     "generate:blocks-api": "node scripts/generate-block-api.mjs",
     "build": "pnpm run generate:blocks-api && mkdir -p dist/lib && tsc -p config/tsconfig.json && node scripts/build-styles.mjs",

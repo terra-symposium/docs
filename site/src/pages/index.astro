@@ -2,12 +2,14 @@
 /** The Docs consumer root renders an index instead of redirecting to a leaf. */
 import DocsSiteLayout from '../../../src/components/SiteLayout.astro';
 import { pageForSlug, pageHref, siteNavigation, sitePages } from '../lib/catalog.js';
+import { REPOSITORY_MDX_COMPONENTS } from '../components/RepositoryMdxComponents.js';
 
 const page = pageForSlug('') ?? sitePages.find((entry) => entry.file === '/docs/index.md');
 const title = import.meta.env.PUBLIC_DOCS_TITLE ?? 'Documentation';
 const description = import.meta.env.PUBLIC_DOCS_DESCRIPTION ?? '';
 const base = import.meta.env.BASE_URL;
 const markdown = page?.markdown ?? `# ${title}\n\nChoose a page from the navigation.\n`;
+const MdxContent = page?.mdxContent;
 ---
 
 <html lang="en">
@@ -18,7 +20,7 @@ const markdown = page?.markdown ?? `# ${title}\n\nChoose a page from the navigat
     {description && <meta name="description" content={description} />}
   </head>
   <body>
-    <DocsSiteLayout
+    {MdxContent ? <DocsSiteLayout
       title={title}
       homeHref={pageHref('', base)}
       description={description}
@@ -31,6 +33,21 @@ const markdown = page?.markdown ?? `# ${title}\n\nChoose a page from the navigat
       sourceMarkdown={page?.sourceMarkdown ?? markdown}
       sourcePath={page?.file}
       searchBase={base}
-    />
+    >
+      <MdxContent components={REPOSITORY_MDX_COMPONENTS as never} />
+    </DocsSiteLayout> : <DocsSiteLayout
+      title={title}
+      homeHref={pageHref('', base)}
+      description={description}
+      pageTitle={page?.title ?? title}
+      hue={page?.hue}
+      nodes={siteNavigation}
+      currentPath={pageHref('', base)}
+      rootPath={pageHref('', base)}
+      markdown={markdown}
+      sourceMarkdown={page?.sourceMarkdown ?? markdown}
+      sourcePath={page?.file}
+      searchBase={base}
+    />}
   </body>
 </html>

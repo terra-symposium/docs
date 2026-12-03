@@ -202,11 +202,16 @@ The result column describes what each operation changes. Use the tabs for local 
 
 **Order**
 
-1. Number tree, branch, and leaf names; prefix attachments with `_` only.
+1. Name:
+
+- Use lowercase names and separate words with hyphens.
+- Number tree, branch, and leaf names
+- Prefix attachments with `_` only.
+
 2. Rebuild to check sibling order.
 3. Update page and asset links after path changes.
 
-`2-publish/` sorts before `10-reference/`. Prefixes disappear from labels but remain in URLs. Do not use `order` or `sidebar.order` in frontmatter.
+Use the fewest leading zeroes needed to keep names in the intended lexical order: for a sequence with ten or more siblings, write `09-reference/` before `10-publish/`; with fewer than ten, write `9-reference/` without padding. Keep names lowercase and use `-` where labels have spaces, such as `2-publish/`. Prefixes disappear from labels but remain in URLs. Do not use `order` or `sidebar.order` in frontmatter.
 
 **Move**
 

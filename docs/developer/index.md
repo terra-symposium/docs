@@ -22,7 +22,7 @@ These guides cover the Docs package and its generated site.
 
 ## Agent tooling
 
-[Skill authoring][skills] documents the separate `@terra-symposium/skills` package.
+[Skill authoring][skills] documents the separate `@terra-symposium/skills` package. [Docs tree hygiene][tree-hygiene] covers navigation and attachment naming.
 
 [host]: /developer/component/host-integration/
 [api]: /developer/component/blocks/
@@ -32,3 +32,4 @@ These guides cover the Docs package and its generated site.
 [migrations]: /developer/repository/content-migration/
 [release]: /developer/repository/release-and-upgrades/
 [skills]: /developer/agent-tooling/skill-authoring/
+[tree-hygiene]: /developer/agent-tooling/tree-hygiene-guide/

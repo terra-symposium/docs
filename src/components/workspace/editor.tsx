@@ -86,7 +86,7 @@ export function Loader({ className }: { className?: string }): React.JSX.Element
           alt=""
           src={loadingImg}
           className={cn(
-            'size-40 max-w-full object-contain mix-blend-color-burn dark:mix-blend-screen dark:invert',
+            'size-40 max-w-full object-contain grayscale contrast-150 mix-blend-color-burn dark:mix-blend-screen dark:invert',
           )}
         />
         <Progress
@@ -161,7 +161,7 @@ export function TransitionShell({
   }, [mode]);
   // A missing editor readiness event must not leave the document hidden without feedback.
   useEffect(() => {
-    if (staticContent || !state.loading || !state.armed) return;
+    if (staticContent || !state.loading) return;
     let a = true;
     window.setTimeout(() => {
       if (!a || reported.current) return;
@@ -174,7 +174,7 @@ export function TransitionShell({
     return () => {
       a = false;
     };
-  }, [state.armed, state.loading, staticContent]);
+  }, [state.loading, staticContent]);
   // releases layout lock once the internal editor or viewer confirms mounting
   useEffect(() => {
     if (transition === 'idle' || !state.ready || pending.current) return;

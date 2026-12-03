@@ -140,3 +140,61 @@ test('Docs sanitizer accepts typed block guidance but still reports legacy DocsB
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('Docs sanitizer removes unused frontmatter diagrams and preserves inline renderers', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'docs-sanitize-'));
+  try {
+    const path = join(dir, 'target-market.mdx');
+    const orphan = fixture('orphan-diagram.mdx');
+    writeFileSync(path, orphan);
+
+    const check = run('check', path);
+    assert.equal(check.status, 1);
+    assert.match(check.stdout, /unused frontmatter diagram data \(nodes, edges\)/);
+
+    const fix = run('fix', path);
+    assert.equal(fix.status, 0);
+    assert.doesNotMatch(readFileSync(path, 'utf8'), /^(nodes|edges):/m);
+    assert.match(readFileSync(path, 'utf8'), /title: Target Market/);
+
+    writeFileSync(
+      path,
+      `${orphan}\n<Nodes nodes={[{ id: 'now' }]} edges={[{ id: 'e', source: 'now', target: 'next' }]} />\n`,
+    );
+    assert.match(run('check', path).stdout, /unused frontmatter diagram data/);
+    assert.equal(run('fix', path).status, 0);
+    assert.match(readFileSync(path, 'utf8'), /<Nodes nodes=/);
+    assert.equal(run('check', path).status, 0);
+
+    writeFileSync(path, `${orphan}\n\n\`\`\`mdx\n<Nodes nodes={[]} edges={[]} />\n\`\`\`\n`);
+    assert.match(run('check', path).stdout, /unused frontmatter diagram data/);
+    assert.equal(run('fix', path).status, 0);
+    assert.doesNotMatch(readFileSync(path, 'utf8'), /^(nodes|edges):/m);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('Docs sanitizer heals HTML break tags and leaves fenced examples untouched', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'docs-sanitize-'));
+  try {
+    const path = join(dir, 'breaks.mdx');
+    writeFileSync(
+      path,
+      '| Response | Example |\n| --- | --- |\n| Sign-off | "Kind regards,<br/>Kai" |\n\n```html\n<br>\n```\n',
+    );
+    const check = run('check', path);
+    assert.equal(check.status, 1);
+    assert.match(check.stdout, /MDX break tags must use <br \/>/);
+
+    assert.equal(run('fix', path).status, 0);
+    const fixed = readFileSync(path, 'utf8');
+    assert.match(fixed, /Kind regards,<br \/>Kai/);
+    assert.match(fixed, /```html\n<br>\n```/);
+    assert.equal(run('check', path).status, 0);
+    assert.equal(run('fix', path).status, 0);
+    assert.equal(readFileSync(path, 'utf8'), fixed);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

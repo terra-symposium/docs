@@ -19,6 +19,7 @@ import { siteImageUrls } from '../../../src/lib/docs/local-markdown.js';
 import { isPageHidden } from './visibility.mjs';
 
 // TYPES
+import type { MDXContent } from 'astro';
 import type { DocsNavNode } from '../../../dist/lib/lib/index.js';
 import type { DocsAuthoredQuizDocument } from '../../../dist/lib/lib/index.js';
 
@@ -68,15 +69,22 @@ export type SitePage = {
   hidden: boolean;
   markdown: string;
   sourceMarkdown: string;
+  mdxContent?: MDXContent;
   authoredQuiz?: DocsAuthoredQuizDocument;
 };
-const pageInputs = import.meta.glob<string>('/docs/**/*.{md,mdx}', {
+const pageInputs = import.meta.glob<string>('/docs/**/*.mdx', {
   query: '?raw',
   import: 'default',
   eager: true,
 });
+// Repository-authored MDX is compiled by Astro so imports resolve through Vite's build graph.
+// The parallel raw glob above remains the source of truth for downloads and metadata.
+const mdxContentInputs = import.meta.glob<MDXContent>('/docs/**/*.mdx', {
+  eager: true,
+  import: 'Content',
+});
 declare const __DOCS_README_SOURCE__: string | null;
-const hasDocsIndex = Object.keys(pageInputs).some((file) => /\/docs\/index\.mdx?$/i.test(file));
+const hasDocsIndex = Object.keys(pageInputs).some((file) => /\/docs\/index\.mdx$/i.test(file));
 const hasReadmeIndex = !hasDocsIndex && __DOCS_README_SOURCE__ !== null;
 if (hasReadmeIndex) pageInputs['/docs/index.md'] = __DOCS_README_SOURCE__;
 const quizInputs = import.meta.glob<string>('/docs/**/quiz.json', {
@@ -84,7 +92,7 @@ const quizInputs = import.meta.glob<string>('/docs/**/quiz.json', {
   import: 'default',
   eager: true,
 });
-const leafDirectory = (file: string): string => file.replace(/(?:index\.mdx?|quiz\.json)$/, '');
+const leafDirectory = (file: string): string => file.replace(/(?:index\.mdx|quiz\.json)$/, '');
 const authoredQuizzes = new Map<string, DocsAuthoredQuizDocument>();
 for (const [file, source] of Object.entries(quizInputs)) {
   try {
@@ -207,6 +215,7 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
       hidden: isPageHidden(relativeFile, frontmatter),
       markdown: siteImageUrls(markdown.replace(S_N_S_S_N_S_N_REGEX, ''), relativeFile, base),
       sourceMarkdown: markdown,
+      ...(mdxContentInputs[f] ? { mdxContent: mdxContentInputs[f] } : {}),
       ...(authoredQuiz ? { authoredQuiz } : {}),
     };
   })

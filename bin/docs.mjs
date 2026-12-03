@@ -65,6 +65,20 @@ try {
 }
 const { options, passthrough } = parsedArgs;
 const searchIndexPath = resolve(publicRoot, '_docs/search-index.json');
+
+/** Strip static imports from searchable prose without changing fenced examples. */
+function stripMdxImports(source) {
+  return source
+    .split(/(```[\s\S]*?```|~~~[\s\S]*?~~~)/g)
+    .map((part, index) => {
+      if (index % 2) return part;
+      return part.replace(
+        /^[ \t]*import\b[^\n]*(?:\n[ \t]+[^\n]*)*?\bfrom\s*(['"])[^'"\n]+\1;?[ \t]*$/gm,
+        ' ',
+      );
+    })
+    .join('');
+}
 const excludedDirs = new Set(['node_modules', '.astro', 'dist']);
 const configuredAgents = docsConfig.includeAgents ?? docsConfig.includeSkills ?? true;
 const agentsOption = options.get('--agents') ?? options.get('--skills');
@@ -178,7 +192,7 @@ async function buildSearchIndex() {
         title,
         description: frontmatter.description ?? '',
         href: route ? `${base}${route}/` : base,
-        text: body
+        text: stripMdxImports(body)
           .replace(/^\s*import\s+.+$/gm, ' ')
           .replace(/^\s*export\s+.+$/gm, ' ')
           .replace(/```[^\n]*\n?/g, ' ')

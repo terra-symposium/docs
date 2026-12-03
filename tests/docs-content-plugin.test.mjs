@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { adaptDocsGroups } from '../site/docs-content-plugin.mjs';
+
+test('repository MDX adapts accordions and tab panels into interactive disclosures', () => {
+  const source = [
+    '===[Resolve]',
+    'A **useful** procedure.',
+    '===',
+    '',
+    '|||[Local]',
+    'Edit the source.',
+    '|||',
+    '',
+    '|||[Hosted]',
+    'Save through the host.',
+    '|||',
+  ].join('\n');
+
+  const adapted = adaptDocsGroups(source);
+  assert.match(adapted, /<DocsAccordion title=\{"Resolve"\}>/);
+  assert.match(adapted, /A \*\*useful\*\* procedure\./);
+  assert.match(adapted, /<DocsTab title=\{"Local"\}>[\s\S]*<\/DocsTab>/);
+  assert.match(adapted, /<DocsTab title=\{"Hosted"\}>[\s\S]*<\/DocsTab>/);
+  assert.doesNotMatch(adapted, /^===|^\|\|\|/m);
+});
+
+test('repository MDX adapts nested groups and leaves fenced delimiter examples alone', () => {
+  const source = [
+    '|||[Topic]',
+    '=== [Resolve]',
+    'Nested procedure.',
+    '===',
+    '|||',
+    '',
+    '```md',
+    '===[Example syntax]',
+    '||[not a Docs delimiter]',
+    '===',
+    '```',
+  ].join('\n');
+
+  const adapted = adaptDocsGroups(source);
+  assert.match(adapted, /<DocsTab title=\{"Topic"\}>[\s\S]*<DocsAccordion title=\{"Resolve"\}>/);
+  assert.match(adapted, /```md\n===\[Example syntax\]/);
+  assert.match(adapted, /```md\n===\[Example syntax\]\n\|\|\[not a Docs delimiter\]/);
+});

@@ -20,6 +20,25 @@ EMPTY = re.compile(
     r'\b(nodes|edges)\s*=\s*\{\s*(?:`|["\'])?\s*\[\s*\]\s*(?:`|["\'])?\s*\}', re.DOTALL
 )
 BLOCK_GUIDANCE = re.compile(r"^\s*<DocsBlock\s+data=(['\"])(.*?)\1\s*/>\s*$")
+FRONTMATTER = re.compile(r"\A---\s*\r?\n(?P<yaml>.*?)(?:\r?\n)---\s*(?:\r?\n|\Z)", re.DOTALL)
+DIAGRAM_DATA = re.compile(r"(?m)^(?P<key>[A-Za-z0-9_-]*(?:nodes|edges))\s*:")
+NONCANONICAL_BR = re.compile(r"<br\s*/?>", re.IGNORECASE)
+
+
+def normalize_break_tags(source: str) -> str:
+    """Normalize HTML break tags outside fenced examples for MDX parsing.
+
+    Args:
+        source (str): Authored Markdown or MDX source.
+
+    Returns:
+        str: Source with break tags written as the explicit JSX void element.
+    """
+    parts = re.split(r"(`{3,}[\s\S]*?`{3,}|~{3,}[\s\S]*?~{3,})", source)
+    return "".join(
+        part if index % 2 else NONCANONICAL_BR.sub("<br />", part)
+        for index, part in enumerate(parts)
+    )
 
 
 def is_block_guidance(source: str, candidate: re.Match[str]) -> bool:
@@ -124,6 +143,72 @@ def json_array_prop(props: str, name: str) -> bool:
     return False
 
 
+def diagram_frontmatter_references(source: str) -> set[str]:
+    """Return frontmatter fields referenced by live Nodes components.
+
+    Args:
+        source (str): Markdown source with code fences already masked.
+
+    Returns:
+        set[str]: Referenced frontmatter field names.
+    """
+    referenced = set()
+    for tag in NODES.finditer(source):
+        try:
+            end = tag_end(source, tag.end())
+        except ValueError:
+            continue
+        referenced.update(
+            re.findall(r"\bfrontmatter\.([A-Za-z0-9_-]+)\b", source[tag.end() : end])
+        )
+    return referenced
+
+
+def remove_unused_diagram_frontmatter(source: str) -> str:
+    """Remove frontmatter diagram arrays that no live Nodes block reads.
+
+    Args:
+        source (str): Markdown source to repair.
+
+    Returns:
+        str: Source without unused top-level diagram fields.
+    """
+    frontmatter = FRONTMATTER.match(source)
+    if not frontmatter:
+        return source
+
+    yaml = frontmatter.group("yaml")
+    body = visible_source(source[frontmatter.end() :])
+    referenced_keys = diagram_frontmatter_references(body)
+    keys = list(DIAGRAM_DATA.finditer(yaml))
+    removable = [
+        match
+        for match in keys
+        if match.group("key") not in referenced_keys
+    ]
+    if not removable:
+        return source
+
+    spans = []
+    for match in removable:
+        line_start = match.start()
+        line_end = yaml.find("\n", line_start)
+        line_end = len(yaml) if line_end == -1 else line_end + 1
+        while line_end < len(yaml):
+            next_end = yaml.find("\n", line_end)
+            next_end = len(yaml) if next_end == -1 else next_end + 1
+            line = yaml[line_end:next_end]
+            if line and not line[0].isspace():
+                break
+            line_end = next_end
+        spans.append((line_start, line_end))
+
+    for start, end in reversed(spans):
+        yaml = yaml[:start] + yaml[end:]
+    yaml = yaml.rstrip()
+    return source[: frontmatter.start("yaml")] + yaml + source[frontmatter.end("yaml") :]
+
+
 def findings(source: str, validate_markdown_nodes: bool = True) -> list[str]:
     """Collect delimiter, obsolete block, and incomplete diagram findings.
 
@@ -137,8 +222,25 @@ def findings(source: str, validate_markdown_nodes: bool = True) -> list[str]:
     issues = []
     if normalize(source) != source:
         issues.append("Docs delimiter spacing")
+    if normalize_break_tags(source) != source:
+        issues.append("MDX break tags must use <br />")
     issues.extend(content_findings(source))
     visible = visible_source(source)
+    frontmatter = FRONTMATTER.match(visible)
+    if frontmatter:
+        diagram_keys = list(DIAGRAM_DATA.finditer(frontmatter.group("yaml")))
+        referenced_keys = diagram_frontmatter_references(visible[frontmatter.end() :])
+        unused_keys = [
+            match
+            for match in diagram_keys
+            if match.group("key") not in referenced_keys
+        ]
+        if unused_keys:
+            line = visible.count("\n", 0, frontmatter.start("yaml") + unused_keys[0].start()) + 1
+            keys = ", ".join(dict.fromkeys(match.group("key") for match in unused_keys))
+            issues.append(
+                f"unused frontmatter diagram data ({keys}); inline it in <Nodes> or remove it at line {line}"
+            )
     for match in DIRECT_NODES_BLOCK.finditer(visible):
         line = visible.count("\n", 0, match.start()) + 1
         issues.append(f"direct <NodesBlock> requires migration at line {line}")
@@ -153,7 +255,6 @@ def findings(source: str, validate_markdown_nodes: bool = True) -> list[str]:
             end = tag_end(visible, match.end())
         except ValueError:
             # Legacy escaped JSX can contain literal backticks and angle
-            # brackets. Leave it for the renderer rather than misreporting it.
             continue
         props = visible[match.end() : end]
         if "frontmatter." in props:
@@ -221,6 +322,8 @@ def main() -> bool:
         if args.mode == "fix":
             # Only lossless conversions are automatic. DocsBlock and missing
             # diagram data require an author to recover the original source.
+            source = remove_unused_diagram_frontmatter(source)
+            source = normalize_break_tags(source)
             if not re.search(r"^\s*<CodeBlock\b", visible_source(source), re.MULTILINE):
                 source = normalize(source)
             else:

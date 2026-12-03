@@ -518,7 +518,7 @@ test.describe('Docs block conversion and rendering contracts', () => {
       assert.match(markdown, /^\| Task \| Details \|$/m);
       assert.match(
         markdown,
-        /Released Monday\.<br data-docs-paragraph-break>\*\*Complete before lecture\.\*\*<br data-docs-paragraph-break>Product<br>Operation: Usability/,
+        /Released Monday\.<br data-docs-paragraph-break>\*\*Complete before lecture\.\*\*<br data-docs-paragraph-break>Product<br\/>Operation: Usability/,
       );
       assert.doesNotMatch(markdown, /^:::docs table/m);
       assert.deepEqual(
@@ -1227,7 +1227,7 @@ Identify suitable companies and provide:
       const restored = mdToDocsVal(markdown);
       assert.match(
         markdown,
-        /^## Human-centred design prioritises end-users\.<br>This document covers two stages\./,
+        /^## Human-centred design prioritises end-users\.<br\/>This document covers two stages\./,
       );
       assert.equal(restored.length, 1);
       assert.equal(restored[0].style, 'h2');

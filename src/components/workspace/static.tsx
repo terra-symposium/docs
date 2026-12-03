@@ -20,7 +20,15 @@ import { docsValToMd, mdToDocsVal } from '../../lib/docs/markdown-model.js';
 import { document } from '../../lib/workspace/editor-dom.js';
 import { $surfaceReady, useTransitionState } from '../../lib/workspace/state.js';
 import * as TerraQualityRegex from '../../lib/regex.mjs';
-import { useEffect, useState, Fragment, isValidElement, type JSX, type ReactNode } from 'react';
+import {
+  useEffect,
+  useState,
+  Fragment,
+  isValidElement,
+  type CSSProperties,
+  type JSX,
+  type ReactNode,
+} from 'react';
 
 // COMPONENTS
 import { DocsMd } from '../MarkdownContent.js';
@@ -239,6 +247,7 @@ export function DocsStaticWorkspace({
   pageTitle,
   pageDescription: pageDesc,
   hue,
+  themeStyle,
   nodes = [],
   trees,
   sections: sects,
@@ -263,6 +272,7 @@ export function DocsStaticWorkspace({
   pageTitle?: string;
   pageDescription?: string;
   hue?: number | null;
+  themeStyle?: CSSProperties;
   nodes?: DocsNavNode[];
   trees?: DocsTree[];
   /**
@@ -305,7 +315,7 @@ export function DocsStaticWorkspace({
   const workspaceSects: DocsSection[] = trees
     ? trees.map(({ branches, ...tree }) => ({ ...tree, groups: branches }))
     : (sects ?? sectsFromNav(nodes));
-  const theme = hue === undefined ? undefined : docsHueTheme(hue);
+  const theme = themeStyle ?? (hue === undefined ? undefined : docsHueTheme(hue));
   const currentKey = routeKey(currPath);
   const allLeaves = workspaceSects.flatMap((s, v) =>
     s.groups.flatMap((group, groupIndex) =>

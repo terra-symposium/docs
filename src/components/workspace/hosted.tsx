@@ -78,9 +78,14 @@ import { toImgAlt, toImgMd } from '../docs/blocks.js';
 import type { DocsBlockOpts } from '../../lib/types.js';
 import { toHeadingId } from '../docs/heading.js';
 import { DocsQuizProvider } from '../docs/quiz.js';
+import { Fragment } from 'react';
 import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
 import {
   Button,
+  Card,
+  CardHeader,
+  CardContent,
+  CardTitle,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -397,6 +402,7 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
           tree={workspaceOpts.tree as unknown as Tree[]}
           userData={workspaceOpts.userData ?? null}
           content={workspaceOpts.content as string | DocVer[] | DocBody | undefined}
+          viewContent={workspaceOpts.renderContent}
         />
       </DocsQuizProvider>
     </div>
@@ -2784,7 +2790,7 @@ function DocsWorkspaceScaffold({
   // STATES
   // Match the original Docs shell: only render the Portable Text editor after hydration.
   // Its external store is not SSR-safe, and rendering it in the initial HTML causes React #419.
-  const [hydrated, setHydrated] = useState<boolean>(standalone);
+  const [hydrated, setHydrated] = useState<boolean>(standalone || staticContent);
   const shellState = { hydrated, sidebarOpen: useAtom($sidebar) };
   const toolbar = useAtom($toolbar);
   const stored = useAtom($mode);
@@ -3265,7 +3271,6 @@ function DocsWorkspaceScaffold({
             surfaceObserver.observe(root, { childList: true, characterData: true, subtree: true });
             syncState.observedRoot = root;
           }
-          const lowerTitle = currDoc.title ? currDoc.title.toLowerCase() : null;
           const validEls: HTMLElement[] = [];
           const headings: { id: string; text: string; level: 2 | 3; parentId?: string }[] = [];
           let currParentId: string | undefined;
@@ -3287,7 +3292,6 @@ function DocsWorkspaceScaffold({
               text += child.textContent || '';
             }
             text = text.trim();
-            if (lowerTitle && text.toLowerCase() === lowerTitle) continue;
             const id = el.id || (el.id = toHeadingId(text));
             if (!id || seen.has(id)) continue;
             seen.add(id);
@@ -3389,7 +3393,7 @@ function DocsWorkspaceScaffold({
           <div className={cn('mx-auto w-full px-6 md:px-10', full ? 'max-w-none' : 'max-w-5xl')}>
             <div data-docs-body className="relative h-full min-h-[50vh] text-primary-12">
               <div
-                className="prose !max-w-none pb-40 pt-12 transition-opacity duration-200"
+                className="prose !max-w-none pb-40 pt-0 transition-opacity duration-200"
                 data-docs-body-content
                 data-docs-view-root="true"
               >
@@ -3522,7 +3526,7 @@ function DocsWorkspaceScaffold({
                             <div className="order-2 min-w-0 xl:order-1">
                               {/* content */}
                               <div
-                                className="prose !max-w-none pb-40 pt-12"
+                                className="prose !max-w-none pb-40 pt-0"
                                 data-docs-body-content
                                 data-docs-view-root={a === 'view' ? 'true' : undefined}
                               >
@@ -3566,65 +3570,65 @@ function DocsWorkspaceScaffold({
                                 </DocsErrorBoundary>
                               </div>
                             </div>
-                            <aside className="order-1 max-h-[35vh] min-w-0 overflow-y-auto overscroll-contain rounded-lg border border-primary-6 bg-primary-2/50 p-3 xl:sticky xl:top-32 xl:order-2 xl:mt-28 xl:max-h-[calc(100svh-11rem)] xl:self-start xl:rounded-none xl:border-0 xl:bg-transparent xl:p-0">
-                              {tocHeadings.length > 0 && (
-                                <nav aria-label="On this page" className="space-y-1">
-                                  <p className="m-0 px-2 pb-1 text-[0.65rem] font-semibold uppercase tracking-wide text-primary-11">
-                                    On this page
-                                  </p>
-                                  <ol className="m-0 flex list-none flex-col gap-y-0 p-0">
-                                    {tocHeadings
-                                      .filter((h) => h.level === 2)
-                                      .map((parent) => (
-                                        <li key={parent.id} className="h-fit py-0">
-                                          <ButtonLink
-                                            data-docs-toc-id={parent.id}
-                                            data-docs-toc-heading={parent.text}
-                                            href={`#${parent.id}`}
-                                            variant="ghost"
-                                            size="xs"
-                                            aria-label={`Jump to ${parent.text}`}
-                                            className={cn(
-                                              'relative !my-0 !h-12 !min-h-12 w-full justify-start gap-0.5 truncate !py-0 !leading-5 pl-4 text-xs before:absolute before:left-1.5 before:top-1/2 before:size-1 before:-translate-y-1/2 before:rounded-full before:content-[""] hover:!bg-transparent',
-                                              tocState.path === currDoc.pathname &&
-                                                tocState.active === parent.id
-                                                ? 'text-primary-12 before:bg-current'
-                                                : 'text-primary-11 before:bg-primary-11 before:opacity-0 hover:before:opacity-100',
-                                            )}
-                                          >
-                                            {parent.text}
-                                          </ButtonLink>
-                                          {tocHeadings.some((h) => h.parentId === parent.id) && (
-                                            <ol className="m-0 flex list-none flex-col gap-y-0 p-0">
-                                              {tocHeadings
-                                                .filter((h) => h.parentId === parent.id)
-                                                .map((c) => (
-                                                  <li key={c.id} className="h-fit py-0">
-                                                    <ButtonLink
-                                                      data-docs-toc-id={c.id}
-                                                      data-docs-toc-heading={c.text}
-                                                      href={`#${c.id}`}
-                                                      variant="ghost"
-                                                      size="xs"
-                                                      aria-label={`Jump to ${c.text}`}
-                                                      className={cn(
-                                                        '!my-0 !h-6 !min-h-6 w-full justify-start truncate !py-0 !leading-5 pl-7 text-[0.7rem] hover:!bg-transparent',
-                                                        // prettier-ignore
-                                                        tocState.path === currDoc.pathname && tocState.active === c.id ? 'text-primary-12' : 'text-primary-11',
-                                                      )}
-                                                    >
-                                                      {c.text}
-                                                    </ButtonLink>
-                                                  </li>
-                                                ))}
-                                            </ol>
+                            {tocHeadings.length > 0 && (
+                              <Card
+                                variant="primary-ghost"
+                                className="order-1 max-h-[35vh] overflow-y-auto overscroll-contain p-3 xl:sticky xl:top-32 xl:order-2 xl:max-h-[calc(100svh-11rem)] xl:self-start"
+                              >
+                                <CardHeader>
+                                  <CardTitle>On this page</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                  {/* h2s */}
+                                  {tocHeadings
+                                    .filter((h) => h.level === 2)
+                                    .map((h) => (
+                                      <Fragment key={h.id}>
+                                        <ButtonLink
+                                          data-docs-toc-id={h.id}
+                                          data-docs-toc-heading={h.text}
+                                          href={`#${h.id}`}
+                                          variant="ghost"
+                                          size="xs"
+                                          aria-label={`Jump to ${h.text}`}
+                                          className={cn(
+                                            'relative !mb-0 mt-1 !h-fit w-full justify-start truncate !py-0 !leading-5 pl-4 text-xs',
+                                            'before:absolute before:left-1.5 before:top-1/2 before:size-1 before:-translate-y-1/2 before:rounded-full before:content-[""] hover:!bg-transparent',
+                                            tocState.path === currDoc.pathname &&
+                                              tocState.active === h.id
+                                              ? 'text-primary-12 before:bg-current'
+                                              : 'text-primary-11 before:bg-primary-11 before:opacity-0 hover:before:opacity-100',
                                           )}
-                                        </li>
-                                      ))}
-                                  </ol>
-                                </nav>
-                              )}
-                            </aside>
+                                        >
+                                          {h.text}
+                                        </ButtonLink>
+
+                                        {/* h3s */}
+                                        {tocHeadings
+                                          .filter((c) => c.parentId === h.id)
+                                          .map((c) => (
+                                            <ButtonLink
+                                              key={c.id}
+                                              data-docs-toc-id={c.id}
+                                              data-docs-toc-heading={c.text}
+                                              href={`#${c.id}`}
+                                              variant="ghost"
+                                              size="xs"
+                                              aria-label={`Jump to ${c.text}`}
+                                              className={cn(
+                                                '!my-0 !-mt-2 !h-fit w-full justify-start truncate !py-0 !leading-5 pl-7 text-[0.7rem] hover:!bg-transparent',
+                                                // prettier-ignore
+                                                tocState.path === currDoc.pathname && tocState.active === c.id ? 'text-primary-12' : 'text-primary-11',
+                                              )}
+                                            >
+                                              {c.text}
+                                            </ButtonLink>
+                                          ))}
+                                      </Fragment>
+                                    ))}
+                                </CardContent>
+                              </Card>
+                            )}
                           </div>
                         </div>
                       </div>

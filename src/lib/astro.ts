@@ -35,9 +35,6 @@ export const DOCS_VITE_OPTIMIZE_DEPS = [
   // Also expose the CommonJS package as a root entry. Some consumer Vite
   // roots do not discover the nested edge when styling is loaded lazily.
   resolvablePrebundle('bezier-easing', import.meta.resolve('bezier-easing')),
-  'react',
-  'react-dom/client',
-  'react-dom',
   resolvablePrebundle(
     '@terra-symposium/docs > @xstate/react',
     import.meta.resolve('@xstate/react'),
@@ -54,6 +51,4 @@ export const DOCS_VITE_OPTIMIZE_DEPS = [
   '@terra-symposium/docs > @dagrejs/dagre',
   '@terra-symposium/docs > @portabletext/editor',
   '@terra-symposium/docs > @xyflow/react',
-  'react/compiler-runtime',
-  'react-dom/server',
 ] as const;

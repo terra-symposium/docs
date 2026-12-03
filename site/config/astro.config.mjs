@@ -42,6 +42,9 @@ const astroManifest = JSON.parse(readFileSync(astroManifestPath, 'utf8'));
 const requireFromAstro = createRequire(astroManifestPath);
 const docsManifest = JSON.parse(readFileSync(resolve(packageRoot, 'package.json'), 'utf8'));
 const projectRoot = process.env.DOCS_ROOT ?? process.cwd();
+const browserReactCompilerRuntimePath = fileURLToPath(
+  new URL('../browser/react-compiler-runtime.mjs', import.meta.url),
+);
 const site = process.env.DOCS_SITE;
 const base = process.env.DOCS_BASE ?? '/';
 const consumerProject = createConsumerProject(projectRoot, process.env.DOCS_PACKAGE_ROOT ?? '.');
@@ -108,38 +111,44 @@ function packageExportAliases() {
  * @return The Styling alias, or an empty list when the consumer has no installation.
  */
 function stylingAlias() {
+  const aliases = [
+    {
+      find: /^@terra-symposium\/styling\/brand-kit$/,
+      replacement: resolve(packageRoot, '../styling/dist/components/brand-kit.js'),
+    },
+  ];
   try {
     return [
       {
         find: /^@terra-symposium\/styling$/,
         replacement: requireFromProject.resolve('@terra-symposium/styling'),
       },
+      ...aliases,
     ];
   } catch {
-    return [];
+    return aliases;
   }
 }
 
 /**
- * Resolves React from the consumer for browser modules while leaving SSR imports to the runtime shims.
+ * Resolves browser React imports to the same package installation used by the Docs SSR renderer.
  *
- * @return Vite aliases for the consumer's React runtime and public subpaths.
+ * @return Vite aliases for the Docs React runtime and public subpaths.
  */
 function reactAliases() {
   return [
     'react',
     'react/jsx-runtime',
     'react/jsx-dev-runtime',
-    'react/compiler-runtime',
     'react-dom',
     'react-dom/client',
     'react-dom/server',
   ].map((specifier) => ({
     find: new RegExp(`^${specifier.replace(TerraQualityRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
-    replacement: requireFromProject.resolve(specifier),
+    replacement: requireFromPackage.resolve(specifier),
     customResolver(source, importer, options) {
       if (options?.ssr) return null;
-      return requireFromProject.resolve(specifier);
+      return requireFromPackage.resolve(specifier);
     },
   }));
 }
@@ -287,9 +296,9 @@ function packageDependencyAliases() {
     });
 }
 
-// hygiene-ignore single-use -- Align Styling peers with the consumer as a distinct deduplication pass.
+// hygiene-ignore single-use -- Align Styling dependencies with the Docs runtime as a distinct deduplication pass.
 /**
- * Aligns styling dependencies with the consumer's installation to avoid duplicate runtime packages.
+ * Resolves Styling dependencies from the Docs installation so its components share the same runtime packages.
  *
  * @return Alias records for the styling package's non-React peer dependencies.
  */
@@ -305,7 +314,7 @@ function stylingDependencyAliases() {
         n !== 'react' && n !== 'react-dom' && (n.includes('react') || ['cmdk', 'vaul'].includes(n)),
     )
     .flatMap((n) => {
-      const manifest = dependencyManifest(n, requireFromProject);
+      const manifest = dependencyManifest(n, requireFromPackage);
       if (!manifest) return [];
       return [
         n,
@@ -314,7 +323,7 @@ function stylingDependencyAliases() {
           .map((key) => `${n}${key.slice(1)}`),
       ].flatMap((specifier) => {
         try {
-          const entry = requireFromProject.resolve(specifier);
+          const entry = requireFromPackage.resolve(specifier);
           if (!isEsmDependencyEntry(entry)) return [];
           return [
             {
@@ -421,24 +430,33 @@ export default defineConfig({
         enforce: 'pre',
         resolveId(source, importer, options) {
           const specifier = source
+            .split('?')[0]
             .replace(/^.*\/node_modules\//, '')
             .replace(/\.js$/, '')
             .replace(/\/index$/, '');
           if (specifier === 'react-dom/client' && options?.ssr)
             return fileURLToPath(new URL('../ssr/react-dom-client.mjs', import.meta.url));
           if (!options?.ssr) {
+            if (specifier === 'react/compiler-runtime') {
+              // React Compiler imports `c` as a named export, while Vite's CJS
+              // interop exposes the runtime object as default. Adapt that shape
+              // after Vite prebundles the dependency.
+              const cleanImporter = importer?.split('?')[0];
+              if (cleanImporter && resolve(cleanImporter) === browserReactCompilerRuntimePath)
+                return null;
+              return browserReactCompilerRuntimePath;
+            }
             if (
               [
                 'react',
                 'react/jsx-runtime',
                 'react/jsx-dev-runtime',
-                'react/compiler-runtime',
                 'react-dom',
                 'react-dom/client',
                 'react-dom/server',
               ].includes(specifier)
             )
-              return requireFromProject.resolve(specifier);
+              return requireFromPackage.resolve(specifier);
             return null;
           }
           if (specifier === 'react')
@@ -458,13 +476,14 @@ export default defineConfig({
           return null;
         },
       },
-      docsContentPlugin({ root: projectRoot, base }),
+      docsContentPlugin({ root: projectRoot, base, packageRoot }),
       ...(resolve(consumerRoot) === resolve(packageRoot)
         ? [localSourceRebuildPlugin({ root: packageRoot })]
         : []),
     ],
     optimizeDeps: {
-      include: [...DOCS_VITE_OPTIMIZE_DEPS, 'react', 'react/jsx-runtime', 'react-dom/client'],
+      include: [...DOCS_VITE_OPTIMIZE_DEPS, 'react/compiler-runtime'],
+      exclude: ['react', 'react-dom'],
     },
     resolve: {
       dedupe: ['react', 'react-dom'],
@@ -485,7 +504,12 @@ export default defineConfig({
     ssr: {
       // Keep React and its server renderer on one runtime to avoid duplicate dispatchers.
       external: [],
-      noExternal: ['@terra-symposium/styling', '@terra-symposium/boundaries', /^@radix-ui\//],
+      noExternal: [
+        '@terra-symposium/styling',
+        '@terra-symposium/boundaries',
+        'react-hook-form',
+        /^@radix-ui\//,
+      ],
     },
     server: { fs: { allow: [projectRoot, consumerRoot, packageRoot] } },
   },

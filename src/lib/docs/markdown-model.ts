@@ -2463,7 +2463,7 @@ export function docsValToMd(value: DocsValue): string {
       const content = blockContentToMarkdown(item);
       const style = String(item.style ?? 'normal');
       if (TerraQualityRegex.REGEX_H_2_6_REGEX().test(style))
-        result.push('#'.repeat(Number(style[1])) + ' ' + content.replace(R_N_G_REGEX(), '<br>'));
+        result.push('#'.repeat(Number(style[1])) + ' ' + content.replace(R_N_G_REGEX(), '<br/>'));
       else if (style === 'blockquote') result.push('> ' + content);
       else if (style === 'normal') result.push(content);
       else result.push(richBlockDirective(item));
@@ -2662,7 +2662,7 @@ export function docsValToMd(value: DocsValue): string {
                           if (emptyPortableTextParagraph(block)) return '';
                           return docsValToMd([block] as DocsValue)
                             .replace(R_N_CLASS_2_3, '')
-                            .replace(R_N_G_REGEX(), '<br>');
+                            .replace(R_N_G_REGEX(), '<br/>');
                         })
                         .join('<br data-docs-paragraph-break>')
                     : ''
@@ -2677,7 +2677,7 @@ export function docsValToMd(value: DocsValue): string {
                   (_match, i: string) => protectedParts[Number(i)] ?? _match,
                 )
                 .replace(/\|/g, '\\|')
-                .replace(N_G_CLASS_2_3(), '<br>');
+                .replace(N_G_CLASS_2_3(), '<br/>');
             }),
           );
           const width = Math.max(1, ...cells.map((r) => r.length));

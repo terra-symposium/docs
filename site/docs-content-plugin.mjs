@@ -8,6 +8,7 @@ IMPORTS
 
 // API
 import { existsSync } from 'node:fs';
+import { readdir, readFile } from 'node:fs/promises';
 import { extname, relative, resolve, sep } from 'node:path';
 
 // COMPONENTS
@@ -109,6 +110,176 @@ function mapOutsideCode(src, callback) {
     .join('');
 }
 
+/**
+ * Adapts Docs container callouts to MDX components while preserving fenced examples.
+ *
+ * @param source - MDX source containing Docs `:::kind[title]` callouts.
+ *
+ * @return MDX source with static component boundaries around each callout body.
+ */
+export function adaptDocsCallouts(source) {
+  let fence = null;
+  return source
+    .split('\n')
+    .map((line) => {
+      const fenceMatch = /^\s*(`{3,}|~{3,})/.exec(line);
+      if (fenceMatch) {
+        const marker = fenceMatch[1];
+        if (!fence) fence = marker[0];
+        else if (fence === marker[0]) fence = null;
+        return line;
+      }
+      if (fence) return line;
+      const open = /^(\s*):{3,}([A-Za-z][\w-]*)\[(.*?)\]\s*$/.exec(line);
+      if (open)
+        return `${open[1]}<DocsCallout kind="${open[2]}" title={${JSON.stringify(open[3])}}>`;
+      if (/^\s*:{3,}\s*$/.test(line)) return line.replace(/:{3,}/, '</DocsCallout>');
+      return line;
+    })
+    .join('\n');
+}
+
+/** Convert Docs tab and accordion delimiters into interactive MDX components. */
+export function adaptDocsGroups(source) {
+  const ranges = [];
+  const stack = [];
+  let fence = null;
+  let offset = 0;
+  for (const line of source.matchAll(/[^\n]*(?:\n|$)/g)) {
+    const value = line[0];
+    const lineOffset = offset;
+    offset += value.length;
+    if (!value) continue;
+    const fenceMatch = /^\s*(`{3,}|~{3,})/.exec(value);
+    if (fenceMatch) {
+      if (!fence) fence = fenceMatch[1][0];
+      else if (fence === fenceMatch[1][0]) fence = null;
+      continue;
+    }
+    if (fence) continue;
+    const start = /^(===|\|\|\|)\s*\[((?:\\.|[^\]\n])+)]\s*\r?\n?$/.exec(value);
+    if (start) {
+      const range = {
+        delimiter: start[1],
+        title: start[2].replace(/\\([\\\]])/g, '$1').trim(),
+        start: lineOffset,
+        bodyStart: offset,
+      };
+      if (stack.length === 0) ranges.push(range);
+      stack.push(range);
+      continue;
+    }
+    const open = stack.at(-1);
+    if (open && value.trim() === open.delimiter) {
+      open.closeStart = lineOffset;
+      open.end = offset;
+      stack.pop();
+    }
+  }
+  const closed = ranges.filter((range) => range.end !== undefined);
+  if (closed.length === 0) return source;
+
+  const groups = [];
+  for (const range of closed) {
+    const previous = groups.at(-1)?.at(-1);
+    if (
+      previous?.delimiter === range.delimiter &&
+      source.slice(previous.end, range.start).trim() === ''
+    )
+      groups.at(-1).push(range);
+    else groups.push([range]);
+  }
+  for (const group of groups.reverse()) {
+    const first = group[0];
+    const last = group.at(-1);
+    const items = group.map((range) => {
+      const body = adaptDocsGroups(source.slice(range.bodyStart, range.closeStart).trim());
+      const title = `{${JSON.stringify(range.title)}}`;
+      return range.delimiter === '==='
+        ? `<DocsAccordion title=${title}>\n\n${body}\n\n</DocsAccordion>`
+        : `<DocsTab title=${title}>\n\n${body}\n\n</DocsTab>`;
+    });
+    const replacement = items.join('\n\n');
+    source = `${source.slice(0, first.start)}${replacement}\n${source.slice(last.end)}`;
+  }
+  return source;
+}
+
+/** Normalize HTML void elements for MDX's stricter JSX parser. */
+function normalizeMdxVoidElements(source) {
+  return source.replace(/<(br|hr|img|input|source|wbr)(\s[^<>]*?)?\s*(?<!\/)\s*>/gi, '<$1$2 />');
+}
+
+/** Repair short closing fences so the compiled MDX keeps their full code example. */
+function normalizeMdxFences(source) {
+  let fence = null;
+  return source
+    .split('\n')
+    .map((line) => {
+      const marker = /^([ \t]*)(`{3,}|~{3,})(.*)$/.exec(line);
+      if (!marker) return line;
+      if (!fence) {
+        fence = { character: marker[2][0], length: marker[2].length };
+        return line;
+      }
+      if (marker[2][0] !== fence.character) return line;
+      if (/^\s*$/.test(marker[3])) {
+        const closing =
+          marker[2].length < fence.length ? fence.character.repeat(fence.length) : marker[2];
+        fence = null;
+        return `${marker[1]}${closing}${marker[3]}`;
+      }
+      return line;
+    })
+    .join('\n');
+}
+
+/** Route TeX braces through a Docs component instead of MDX's expression parser. */
+function adaptMdxMath(source) {
+  return source.replace(
+    /(?<!\\)\$([^$\n]*[{}][^$\n]*)\$/g,
+    (_match, code) => `<DocsMath code={${JSON.stringify(code)}} inline />`,
+  );
+}
+
+/** Apply MDX compatibility transforms outside code fences using their real fence lengths. */
+function adaptMdxProse(source) {
+  const lines = source.split('\n');
+  const output = [];
+  let fence = null;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    const marker = /^([ \t]*)(`{3,}|~{3,})(.*)$/.exec(line);
+    if (marker) {
+      if (!fence) fence = { character: marker[2][0], length: marker[2].length };
+      else if (
+        marker[2][0] === fence.character &&
+        marker[2].length >= fence.length &&
+        /^\s*$/.test(marker[3])
+      )
+        fence = null;
+      output.push(line);
+      continue;
+    }
+    if (fence) {
+      output.push(line);
+      continue;
+    }
+    if (line.trim() === '$$') {
+      const end = lines.indexOf('$$', index + 1);
+      if (end !== -1) {
+        output.push(
+          `<DocsMath code={${JSON.stringify(lines.slice(index + 1, end).join('\n'))}} />`,
+        );
+        index = end;
+        continue;
+      }
+    }
+    output.push(adaptMdxMath(normalizeMdxVoidElements(line)));
+  }
+  return output.join('\n');
+}
+
 // hygiene-ignore single-use -- This exported Vite plugin is the site build integration entry point.
 /**
  * Configures Vite to rewrite local Docs links and asset references during Markdown transforms.
@@ -118,11 +289,61 @@ function mapOutsideCode(src, callback) {
  *
  * @return A pre-transform plugin that leaves files outside `docs/` untouched.
  */
-export function docsContentPlugin({ root, base }) {
+export function docsContentPlugin({ root, base, packageRoot }) {
   const docsRoot = resolve(root, 'docs');
   return {
     name: 'docs-content-assets',
     enforce: 'pre',
+    async buildStart() {
+      const copyAssets = async (directory) => {
+        for (const entry of await readdir(directory, { withFileTypes: true })) {
+          const file = resolve(directory, entry.name);
+          if (entry.isDirectory()) {
+            await copyAssets(file);
+            continue;
+          }
+          if (!entry.isFile() || markdownExts.has(extname(file).toLowerCase())) continue;
+          const relativePath = relative(docsRoot, file).split(sep).join('/');
+          this.emitFile({
+            type: 'asset',
+            fileName: `_docs/assets/${relativePath}`,
+            source: await readFile(file),
+          });
+        }
+      };
+      await copyAssets(docsRoot);
+    },
+    configureServer(server) {
+      server.middlewares.use(async (request, response, next) => {
+        let pathname;
+        try {
+          pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
+        } catch {
+          next();
+          return;
+        }
+        const prefix = `${base}_docs/assets/`;
+        if (!pathname.startsWith(prefix)) return next();
+        const file = resolve(docsRoot, pathname.slice(prefix.length));
+        const relativePath = relative(docsRoot, file);
+        if (relativePath.startsWith(`..${sep}`) || relativePath === '..' || !existsSync(file))
+          return next();
+        try {
+          response.setHeader(
+            'Content-Type',
+            {
+              '.jpg': 'image/jpeg',
+              '.jpeg': 'image/jpeg',
+              '.png': 'image/png',
+              '.svg': 'image/svg+xml',
+            }[extname(file).toLowerCase()] ?? 'application/octet-stream',
+          );
+          response.end(await readFile(file));
+        } catch (error) {
+          next(error);
+        }
+      });
+    },
     /**
      * Rewrites local documentation links and asset URLs before Markdown compilation.
      *
@@ -136,7 +357,7 @@ export function docsContentPlugin({ root, base }) {
       const srcFile = resolve(id);
       const relativePath = relative(docsRoot, srcFile);
       if (relativePath.startsWith(`..${sep}`) || relativePath === '..') return null;
-      return mapOutsideCode(
+      const rewritten = mapOutsideCode(
         src.replace(
           /(!?\[[^\]]*\]\()([^)]+)(\))/g,
           (_full, b, t, a) => `${b}${rewriteTgt(t, srcFile, docsRoot, base)}${a}`,
@@ -148,6 +369,27 @@ export function docsContentPlugin({ root, base }) {
               `${attribute}=${quote}${rewriteTgt(target, srcFile, docsRoot, base)}${quote}`,
           ),
       );
+      if (extname(id).toLowerCase() !== '.mdx') return rewritten;
+      const fenceNormalized = normalizeMdxFences(rewritten);
+      const adapted = adaptDocsGroups(adaptDocsCallouts(adaptMdxProse(fenceNormalized)));
+      const adapters = resolve(packageRoot, 'site/src/components/RepositoryMdxComponents.tsx');
+      const imports = `import { Code, DocsAccordion, DocsBlock, DocsCallout, DocsMath, DocsTab, Emails, Embed, Form, Nodes } from ${JSON.stringify(adapters)};`;
+      const frontmatter = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/.exec(adapted)?.[0] ?? '';
+      let body = adapted.slice(frontmatter.length);
+      let prefix = '';
+      while (true) {
+        const leadingSpace = /^[ \t\r\n]*/.exec(body)?.[0] ?? '';
+        const remaining = body.slice(leadingSpace.length);
+        if (!remaining.startsWith('import ')) break;
+        const declaration =
+          /^(?:import\b[\s\S]*?\bfrom\s*(['"])[^'"\n]+\1|import\s*(['"])[^'"\n]+\2);?[ \t]*(?:\r?\n|$)/.exec(
+            remaining,
+          );
+        if (!declaration) break;
+        prefix += `${leadingSpace}${declaration[0]}`;
+        body = remaining.slice(declaration[0].length);
+      }
+      return `${frontmatter}${prefix}${prefix.endsWith('\n') ? '' : '\n'}${imports}\n\n${body.replace(/^[ \t\r\n]*/, '')}`;
     },
   };
 }

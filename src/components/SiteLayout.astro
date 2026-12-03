@@ -8,6 +8,7 @@ IMPORTS
 
 // COMPONENTS
 import { DocsSiteIsland } from '../../site/src/components/DocsSiteIsland.js';
+import { docsHueTheme } from '../lib/docs/docs-theme.js';
 
 // INTEGRATIONS
 import AstroErrorBoundary from '@terra-symposium/boundaries/astro-boundary';
@@ -49,6 +50,7 @@ type Props = {
 const { title, homeHref = '/', description: desc, pageTitle, pageDescription: pageDesc, hue = 145, nodes = [], trees, sections, currentPath, rootPath = '/', markdown = '', sourceMarkdown: srcMarkdown, sourcePath: srcPath, content, blockGuidanceEntries, attachments = [], updatedAt, authoredQuiz, searchBase = '/' } = Astro.props;
 const hasStaticSlot = Astro.slots.has('default');
 const staticContent = hasStaticSlot || markdown.trim().length > 0;
+const themeStyle = docsHueTheme(hue);
 const siteIslandProps = {
 	title,
 	homeHref,
@@ -56,6 +58,7 @@ const siteIslandProps = {
 	pageTitle,
 	pageDescription: pageDesc,
 	hue,
+	themeStyle,
 	nodes,
 	trees,
 	sections,
@@ -74,7 +77,7 @@ const siteIslandProps = {
 };
 ---
 
-<AstroErrorBoundary title="Documentation could not load" description="The Docs interface failed to start. Reload to try again." reloadLabel="Reload Docs">
+<AstroErrorBoundary title="Documentation interface could not load" description="The interactive Docs controls failed to start. The page content and navigation remain available above. Reload to try again." reloadLabel="Reload Docs">
 	{hasStaticSlot ? (
 		<DocsSiteIsland client:load {...siteIslandProps}>
 			<slot />

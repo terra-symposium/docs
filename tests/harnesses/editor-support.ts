@@ -42,7 +42,10 @@ export async function openEditor(
     nested?: boolean;
     persistKey?: string;
     readOnly?: boolean;
-    mockResponses?: Record<string, { data?: unknown; error?: string }>;
+    mockResponses?: Record<
+      string,
+      { data?: unknown; dataByInput?: Record<string, unknown>; error?: string }
+    >;
     toolbar?: boolean;
   } = {},
 ): Promise<void> {

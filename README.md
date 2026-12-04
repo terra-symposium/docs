@@ -18,7 +18,7 @@ Build the library with `pnpm run build` and run package checks with `pnpm run ch
 
 ### Commands
 
-Run `pnpm run test:unit`, `pnpm run test:browser`, or `pnpm test` for both. The [Testing guide](docs/developer/repository/testing.md) explains the checks, browser coverage, and CI.
+Run `pnpm run test:unit`, `pnpm run test:browser`, or `pnpm test` for both. The [Testing guide](docs/1-developer/2-lifecycle/1-tests.md) explains the checks, browser coverage, and CI.
 
 ## Security and Limitations
 
@@ -30,7 +30,7 @@ The package never accepts or stores API keys. Hosts that enable quiz generation 
 
 ### Create a repository Docs site
 
-The [getting started guide](docs/consumer/0-configuration/0-install.md) begins with an empty project and lets you choose local Markdown or hosted browser editing. If you have already chosen a local Markdown site, the initializer copies a starter with `docs/index.md` and installs its dependencies:
+The [getting started guide](docs/0-consumer/0-installation/0-getting-started.md) begins with an empty project and lets you choose local Markdown or hosted browser editing. If you have already chosen a local Markdown site, the initializer copies a starter with `docs/index.md` and installs its dependencies:
 
 ```sh
 pnpm dlx @terra-symposium/docs init my-docs
@@ -56,7 +56,7 @@ Set each site's `title` and `description` explicitly in its `docs` configuration
 
 ### Create an instance
 
-For a site, start with the [getting started guide](docs/consumer/0-configuration/0-install.md). Developers embedding the editor in an existing React 19 app can install the component separately:
+For a site, start with the [getting started guide](docs/0-consumer/0-installation/0-getting-started.md). Developers embedding the editor in an existing React 19 app can install the component separately:
 
 ```sh
 pnpm add @terra-symposium/docs
@@ -65,10 +65,13 @@ pnpm add @terra-symposium/docs
 ```tsx
 import { Docs } from '@terra-symposium/docs';
 import type { DocsValue } from '@terra-symposium/docs';
-import '@terra-symposium/docs/style.css';
+import '@terra-symposium/styling/global.css';
+import '@terra-symposium/styling/effects.css';
+import '@terra-symposium/docs/utilities.css';
+import '@terra-symposium/docs/prose.css';
 ```
 
-Markdown hosts can use `renderMd`, `mdToDocsVal`, and `docsValToMd`; remote hosts implement the [host integration contract](docs/developer/component/host-integration.md).
+Markdown hosts can use `renderMd`, `mdToDocsVal`, and `docsValToMd`; remote hosts implement the [host integration contract](docs/1-developer/3-component/0-host-integration.md).
 
 ### Embed a Docs workspace
 
@@ -115,10 +118,10 @@ Hosts can enable the ephemeral leaf quiz flow with `quiz={{ toolbar: true, gener
 
 ## References
 
-- [API reference](docs/developer/component/blocks.md)
-- [Host integration](docs/developer/component/host-integration.md)
-- [Migrations](docs/developer/repository/content-migration.md)
-- [Release](docs/developer/repository/release-and-upgrades.md)
+- [API reference](docs/1-developer/3-component/1-api-reference.md)
+- [Host integration](docs/1-developer/3-component/0-host-integration.md)
+- [Migrations](docs/1-developer/2-lifecycle/3-content-migration.md)
+- [Release](docs/1-developer/2-lifecycle/2-release-and-upgrades.md)
 - [Package exports](package.json)
 - [Apache-2.0 license](LICENSE)
 

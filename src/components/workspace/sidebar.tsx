@@ -31,7 +31,7 @@ import {
   parseDocsRoute,
 } from '../../lib/workspace/tree.js';
 import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
-import * as TerraQualityRegex from '../../lib/regex.mjs';
+import * as HygieneRegex from '../../lib/regex.mjs';
 import { actions } from '../../lib/runtime/action-proxy.js';
 import { currLeafSrc } from '../../lib/runtime/leaf.js';
 import { cn, notify, createTrace, errorMessage } from '../../lib/runtime/runtime.js';
@@ -53,7 +53,7 @@ import {
   Doc,
   Download,
   Edit,
-  Link as AttachmentsLinkIcon,
+  Link as AttchsLinkIcon,
   MagicWand,
   TrashCan,
   Catalog,
@@ -69,7 +69,7 @@ import React, { useEffect, useRef, useState, useMemo, useCallback, type JSX } fr
 import { toast } from 'sonner';
 
 // COMPONENTS
-import { TsDocsSelect } from '../docs/blocks.js';
+import { TsDocsSelect } from '../docs/blocks/index.js';
 import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
 import { Empty } from '@terra-symposium/styling/ui';
 import {
@@ -113,7 +113,7 @@ import { Menu, TreeComponent } from './tree.js';
 import type { DocsHostUser } from '../../lib/types.js';
 import {
   type ActionRes,
-  type DocsTreeMenuAction,
+  type TreeMenuAction,
   type DragState,
   type Leaf,
   type Md,
@@ -573,10 +573,10 @@ export function Nav({
         const cPath = (value: string): string =>
           value
             .replace(/\\/g, '/')
-            .split(TerraQualityRegex.REGEX_PATTERN_REGEX_4(), 1)[0]!
-            .replace(TerraQualityRegex.REGEX_DRAFTS_REGEX(), '')
-            .replace(TerraQualityRegex.REGEX_MD_MDX_PDF_I_REGEX(), '')
-            .replace(TerraQualityRegex.REGEX_G_REGEX_35(), '');
+            .split(HygieneRegex.REGEX_PATTERN_REGEX_4(), 1)[0]!
+            .replace(HygieneRegex.REGEX_DRAFTS_REGEX(), '')
+            .replace(HygieneRegex.REGEX_MD_MDX_PDF_I_REGEX(), '')
+            .replace(HygieneRegex.REGEX_G_REGEX_35(), '');
         const tgtPath = cPath(leafTitle.path);
         const tgtBasename = tgtPath.split('/').at(-1)?.toLowerCase() ?? '';
         let basenameCount = 0;
@@ -678,9 +678,9 @@ export function Nav({
                   title: d.title ?? n.title,
                   url: docsPath(
                     d.nfilepath
-                      .replace(TerraQualityRegex.REGEX_PATTERN_REGEX_6(), '')
-                      .replace(TerraQualityRegex.REGEX_MD_MDX_I_REGEX_2(), '')
-                      .replace(TerraQualityRegex.REGEX_INDEX_I_REGEX(), ''),
+                      .replace(HygieneRegex.REGEX_PATTERN_REGEX_6(), '')
+                      .replace(HygieneRegex.REGEX_MD_MDX_I_REGEX_2(), '')
+                      .replace(HygieneRegex.REGEX_INDEX_I_REGEX(), ''),
                   ),
                 });
                 continue;
@@ -892,7 +892,7 @@ export function Nav({
                 if (srcErr) throw srcErr;
                 // pass the raw path string straight out of the selection array to the RM action to safely hit Sanity identifiers without verifyWrite injecting `.mdx`
                 for (const p of restPaths) {
-                  if (TerraQualityRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(p))
+                  if (HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(p))
                     await actions.write.doc.rm({ path: dirname(p), type: 'folder' });
                   else await actions.write.doc.rm({ path: p, assets: false, type: 'doc' });
                 }
@@ -1034,15 +1034,15 @@ export function Nav({
           const dir = dirname(t);
           for (let i = 0; i < f.length; i++) {
             const file = f[i];
-            if (!file || !TerraQualityRegex.REGEX_MD_MDX_I_REGEX().test(file.name)) {
+            if (!file || !HygieneRegex.REGEX_MD_MDX_I_REGEX().test(file.name)) {
               toast.error(`File ${file?.name} must be a Markdown document to be a leaf.`);
               continue;
             }
             const baseName =
-              sanitizeName(file.name.replace(TerraQualityRegex.REGEX_I_REGEX(), '')) || 'untitled';
+              sanitizeName(file.name.replace(HygieneRegex.REGEX_I_REGEX(), '')) || 'untitled';
             const { error: wErr } = await actions.write.doc.editor({
               path: `${dir && dir !== '.' ? `${dir}/` : ''}${baseName}`,
-              title: baseName.replace(TerraQualityRegex.REGEX_G_REGEX_2(), ' '),
+              title: baseName.replace(HygieneRegex.REGEX_G_REGEX_2(), ' '),
               source: await file.text(),
             });
             if (wErr) throw wErr;
@@ -1099,7 +1099,7 @@ export function Nav({
   const SidebarActions: {
     saveHue: () => void;
     makeAsset?: () => Promise<void>;
-    renderSects?: (t: Tree) => DocsTreeMenuAction[];
+    renderSects?: (t: Tree) => TreeMenuAction[];
   } = {
     saveHue: useCallback(() => {
       if ($transition.get() || !hueDlg?.section || hueDlg.section.type !== 'branch') return;
@@ -1168,17 +1168,15 @@ export function Nav({
         if (idx !== -1) sibs.splice(idx, 1);
         return nTree;
       });
-      const currPath = cPathname
-        .toLowerCase()
-        .replace(TerraQualityRegex.REGEX_PATTERN_REGEX_3(), '');
+      const currPath = cPathname.toLowerCase().replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '');
       const currPrefix = docsPath(s)
         .toLowerCase()
-        .replace(TerraQualityRegex.REGEX_PATTERN_REGEX_3(), '');
+        .replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '');
       const nPrefix = docsPath(dirname(s));
       const redirect =
         currPath !== currPrefix && !currPath.startsWith(`${currPrefix}/`)
           ? null
-          : `${nPrefix.replace(TerraQualityRegex.REGEX_PATTERN_REGEX_3(), '')}${currPath.slice(currPrefix.length)}` ||
+          : `${nPrefix.replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '')}${currPath.slice(currPrefix.length)}` ||
             nPrefix;
       try {
         const { error: err } = await actions.write.doc.rm({ path: s, type: 'folder' });
@@ -1194,7 +1192,7 @@ export function Nav({
   );
   const rmLeaf = useCallback(
     async (p: string, b: string, a: boolean): Promise<void> => {
-      const isIdx = TerraQualityRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(p);
+      const isIdx = HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(p);
       const tgtPath = isIdx ? dirname(p) : p;
       const tgtType = isIdx ? 'folder' : 'doc';
       let prevTree: Tree[] = [];
@@ -1544,11 +1542,11 @@ export function Nav({
         setTree(nTree);
         if (isMovingBranch) {
           const tgtNorm = v === '.' ? '' : v;
-          const folderBacked = TerraQualityRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(p);
+          const folderBacked = HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(p);
           const leafDirName = folderBacked
             ? p.split('/').slice(-2)[0]
-            : bName(p, p.match(TerraQualityRegex.REGEX_I_REGEX())?.[0]);
-          const ext = p.match(TerraQualityRegex.REGEX_I_REGEX())?.[0] ?? '.mdx';
+            : bName(p, p.match(HygieneRegex.REGEX_I_REGEX())?.[0]);
+          const ext = p.match(HygieneRegex.REGEX_I_REGEX())?.[0] ?? '.mdx';
           const nPath = folderBacked
             ? `${tgtNorm === '.' ? '' : `${tgtNorm}/`}${leafDirName}/index${ext}`
             : `${tgtNorm === '.' ? '' : `${tgtNorm}/`}${leafDirName}${ext}`;
@@ -1722,11 +1720,11 @@ export function Nav({
     (t: Tree) => {
       const origName = t.type === 'branch' ? t.origName : '';
       const slugPath =
-        'url' in t && t.url ? t.url.replace(TerraQualityRegex.REGEX_DOCS_REGEX(), '') : '';
+        'url' in t && t.url ? t.url.replace(HygieneRegex.REGEX_DOCS_REGEX(), '') : '';
       const titleStr = cTitle(toNodeLabel(t.title || origName));
       return [
         {
-          icon: <AttachmentsLinkIcon />,
+          icon: <AttchsLinkIcon />,
           label: 'Copy link',
           disabled: actionDisabled,
           onSelect: () => {
@@ -1963,7 +1961,7 @@ export function Nav({
         title: `${gTitle} (Index)`,
         fullTitle: gTitle,
         id: (n as Branch).origName,
-        path: 'url' in n && n.url ? n.url.replace(TerraQualityRegex.REGEX_DOCS_REGEX(), '') : '',
+        path: 'url' in n && n.url ? n.url.replace(HygieneRegex.REGEX_DOCS_REGEX(), '') : '',
         type: 'Index' as const,
         node: n,
       });
@@ -1996,13 +1994,13 @@ export function Nav({
       }[] = [];
       const sectTitle = cTitle(toNodeLabel(manageAttTgt.title));
       // prettier-ignore
-      groups.push({ groupTitle: 'Tree Root', nodes: [{ title: `${sectTitle} (Index)`, fullTitle: sectTitle, id: (n as Branch).origName, path: 'url' in n && n.url ? n.url.replace(TerraQualityRegex.REGEX_DOCS_REGEX(), '') : '', type: 'Index' as const, node: n },] });
+      groups.push({ groupTitle: 'Tree Root', nodes: [{ title: `${sectTitle} (Index)`, fullTitle: sectTitle, id: (n as Branch).origName, path: 'url' in n && n.url ? n.url.replace(HygieneRegex.REGEX_DOCS_REGEX(), '') : '', type: 'Index' as const, node: n },] });
       (n as Branch).children?.forEach((c) => {
         if (c.type === 'branch') {
           const gTitle = cTitle(toNodeLabel(c.title || c.origName));
           const gNodes = [];
           // prettier-ignore
-          gNodes.push({ title: `${gTitle} (Index)`, fullTitle: `${sectTitle} / ${gTitle}`, id: c.origName, path: 'url' in c && c.url ? c.url.replace(TerraQualityRegex.REGEX_DOCS_REGEX(), '') : '', type: 'Index' as const, node: c });
+          gNodes.push({ title: `${gTitle} (Index)`, fullTitle: `${sectTitle} / ${gTitle}`, id: c.origName, path: 'url' in c && c.url ? c.url.replace(HygieneRegex.REGEX_DOCS_REGEX(), '') : '', type: 'Index' as const, node: c });
           c.children?.forEach((l) => {
             if (l.type === 'leaf') {
               const lTitle = cTitle(toNodeLabel(l.title || l.origName));
@@ -2109,7 +2107,7 @@ export function Nav({
                     isMd:
                       typeof sister.isMd === 'boolean'
                         ? sister.isMd
-                        : TerraQualityRegex.REGEX_MD_MDX_I_REGEX().test(attachment.path),
+                        : HygieneRegex.REGEX_MD_MDX_I_REGEX().test(attachment.path),
                   };
                 })
               : [];
@@ -2224,7 +2222,7 @@ export function Nav({
   ) => {
     if (!tgtPath || !v.trim()) return;
     const urls = v
-      .split(TerraQualityRegex.REGEX_N_S_REGEX())
+      .split(HygieneRegex.REGEX_N_S_REGEX())
       .filter((u) =>
         type === 'tsdocs'
           ? u.trim().length > 0
@@ -2239,7 +2237,7 @@ export function Nav({
             if (t === 'other')
               t = (u.toLowerCase().split('?')[0] ?? '').endsWith('.pdf')
                 ? 'document'
-                : TerraQualityRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(
+                : HygieneRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(
                       u.toLowerCase().split('?')[0] ?? '',
                     )
                   ? 'image'
@@ -2250,7 +2248,7 @@ export function Nav({
               await actions.write.attachment.docRef({
                         path: tgtPath,
                         refId: u, // u is the pure Sanity path/id
-                        title: titleOverride || u.split('/').filter(Boolean).pop()?.replace(TerraQualityRegex.REGEX_G_REGEX_7(), ' ').replace(TerraQualityRegex.REGEX_B_W_G_REGEX(), c => c.toUpperCase()) || 'Leaf',
+                        title: titleOverride || u.split('/').filter(Boolean).pop()?.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ').replace(HygieneRegex.REGEX_B_W_G_REGEX(), c => c.toUpperCase()) || 'Leaf',
                     });
             } else if (t === 'youtube') {
               await actions.write.attachment.youtube({ path: tgtPath, url: u });
@@ -2269,7 +2267,7 @@ export function Nav({
               });
             } else if (t === 'tsdocs') {
               // prettier-ignore
-              await actions.write.attachment.link({ path: tgtPath, url: u.startsWith('http') ? u : u.startsWith('/') ? `${window.location.origin}${u}` : `${window.location.origin}${docsPath(`tsdocs/${u}`)}`, type: 'tsdocs', title: u.split('/').filter(Boolean).pop()?.replace(TerraQualityRegex.REGEX_G_REGEX_7(), ' ').replace(TerraQualityRegex.REGEX_B_W_G_REGEX(), c => c.toUpperCase()) || 'Reference' });
+              await actions.write.attachment.link({ path: tgtPath, url: u.startsWith('http') ? u : u.startsWith('/') ? `${window.location.origin}${u}` : `${window.location.origin}${docsPath(`tsdocs/${u}`)}`, type: 'tsdocs', title: u.split('/').filter(Boolean).pop()?.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ').replace(HygieneRegex.REGEX_B_W_G_REGEX(), c => c.toUpperCase()) || 'Reference' });
             } else
               await actions.write.attachment.remoteFile({
                 path: tgtPath,
@@ -2425,7 +2423,7 @@ export function Nav({
             });
             if (!v?.length && !r) throw new Error('No docs files found to download.');
             let allPaths: string[] = v && v.length > 0 ? [...v] : [];
-            const isMdFile = TerraQualityRegex.REGEX_MD_MDX_I_REGEX().test(r) || !r.includes('.');
+            const isMdFile = HygieneRegex.REGEX_MD_MDX_I_REGEX().test(r) || !r.includes('.');
             if (allPaths.length === 0) {
               if (isMdFile) {
                 if (isIndexFile(r)) {
@@ -2455,7 +2453,7 @@ export function Nav({
             await Promise.allSettled(
               [...new Set([...allPaths, ...n])].map(async (p) => {
                 const c = p.split('?')[0] || p;
-                if (TerraQualityRegex.REGEX_MD_MDX_I_REGEX().test(c) || !c.includes('.')) {
+                if (HygieneRegex.REGEX_MD_MDX_I_REGEX().test(c) || !c.includes('.')) {
                   try {
                     const { data: atts, error: err } = await actions.read.doc.attachments({
                       path: p,
@@ -2541,11 +2539,7 @@ export function Nav({
               const isTsDoc = p.includes(`${docsRootPath()}/tsdocs/`);
               const isHttp = p.startsWith('http');
               const noDot = !assetNameMap.has(p) && !c.includes('.');
-              if (
-                !isHttp &&
-                !isTsDoc &&
-                (TerraQualityRegex.REGEX_MD_MDX_I_REGEX().test(c) || noDot)
-              )
+              if (!isHttp && !isTsDoc && (HygieneRegex.REGEX_MD_MDX_I_REGEX().test(c) || noDot))
                 mdPaths.push(p);
               let matched = false;
               if (
@@ -2559,11 +2553,11 @@ export function Nav({
                 textPaths.push(p);
                 matched = true;
               }
-              if (isExtMatch(p, TerraQualityRegex.REGEX_PDF_I_REGEX())) {
+              if (isExtMatch(p, HygieneRegex.REGEX_PDF_I_REGEX())) {
                 pdfPaths.push(p);
                 matched = true;
               }
-              if (isExtMatch(p, TerraQualityRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2())) {
+              if (isExtMatch(p, HygieneRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2())) {
                 imgPaths.push(p);
                 matched = true;
               }
@@ -2633,8 +2627,8 @@ export function Nav({
                   if (urlObj.search) {
                     const sQuery = urlObj.search
                       .replace(/[^a-zA-Z0-9]/g, '-')
-                      .replace(TerraQualityRegex.REGEX_G_REGEX_3(), '-')
-                      .replace(TerraQualityRegex.REGEX_G_REGEX_20(), '');
+                      .replace(HygieneRegex.REGEX_G_REGEX_3(), '-')
+                      .replace(HygieneRegex.REGEX_G_REGEX_20(), '');
                     if (sQuery) baseName = `${baseName}-${sQuery}`;
                   }
                   rel = baseName;
@@ -2652,12 +2646,12 @@ export function Nav({
               if (o.flatten) {
                 if (/(?:\/|^)index\.[^.]+$/i.test(p) && p.includes('/')) {
                   const parts = p.split('/');
-                  rel = `${parts[parts.length - 2]}${p.match(TerraQualityRegex.REGEX_PATTERN_REGEX())?.[0] || ''}`;
+                  rel = `${parts[parts.length - 2]}${p.match(HygieneRegex.REGEX_PATTERN_REGEX())?.[0] || ''}`;
                 } else rel = p.split('/').pop() || rel;
               }
               if (forceExt) {
-                if (rel.match(TerraQualityRegex.REGEX_A_Z0_9_I_REGEX_2()))
-                  rel = rel.replace(TerraQualityRegex.REGEX_A_Z0_9_I_REGEX_2(), forceExt);
+                if (rel.match(HygieneRegex.REGEX_A_Z0_9_I_REGEX_2()))
+                  rel = rel.replace(HygieneRegex.REGEX_A_Z0_9_I_REGEX_2(), forceExt);
                 else rel = `${rel}${forceExt}`;
               }
               return rel || 'untitled-file';
@@ -2675,7 +2669,7 @@ export function Nav({
               buffer: ArrayBuffer;
               contentType: string;
             } | null> => {
-              if (TerraQualityRegex.REGEX_HTTPS_I_REGEX().test(p)) {
+              if (HygieneRegex.REGEX_HTTPS_I_REGEX().test(p)) {
                 try {
                   console.info('[archive] fetching remote asset directly', { path: p });
                   const res = await fetch(p, { signal: AbortSignal.timeout(20000) });
@@ -2780,11 +2774,11 @@ export function Nav({
                     const fm = ['---'];
                     if (doc.title)
                       fm.push(
-                        `title: "${doc.title.replace(TerraQualityRegex.REGEX_G_REGEX_5(), '\\"')}"`,
+                        `title: "${doc.title.replace(HygieneRegex.REGEX_G_REGEX_5(), '\\"')}"`,
                       );
                     if (doc.description)
                       fm.push(
-                        `description: "${doc.description.replace(TerraQualityRegex.REGEX_G_REGEX_5(), '\\"')}"`,
+                        `description: "${doc.description.replace(HygieneRegex.REGEX_G_REGEX_5(), '\\"')}"`,
                       );
                     fm.push('---');
                     let localSrc = typeof doc.source === 'string' ? doc.source : '';
@@ -2805,9 +2799,7 @@ export function Nav({
                         : '.';
                       const fname = relPath.split('/').pop() || '';
                       const key =
-                        dir === '.'
-                          ? fname.replace(TerraQualityRegex.REGEX_PATTERN_REGEX(), '')
-                          : dir;
+                        dir === '.' ? fname.replace(HygieneRegex.REGEX_PATTERN_REGEX(), '') : dir;
                       if (!gJson[key]) gJson[key] = [];
                       let src = typeof doc.source === 'string' ? doc.source : '';
                       src = src.replace(/\]\((?!http|#)([^)]+)\)/g, (m, l) => {
@@ -2967,7 +2959,7 @@ export function Nav({
                 }
               } else if (type === 'tsdocs') {
                 try {
-                  const scope = p.match(TerraQualityRegex.REGEX_DOCS_TSDOCS_REGEX())?.[1] ?? p;
+                  const scope = p.match(HygieneRegex.REGEX_DOCS_TSDOCS_REGEX())?.[1] ?? p;
                   const { data: tsData, error: tsErr } = await actions.read.tsdocs({
                     scope,
                   });
@@ -2984,7 +2976,7 @@ export function Nav({
                       ];
                     } else {
                       // prettier-ignore
-                      zip.file(resolvePath(`${sanitizeName(scope.replace(TerraQualityRegex.REGEX_G_REGEX_10(), '-'))}.json`), JSON.stringify(items.map(d => ({ title: d.title, slug: d.slug, source: d.body })), null, 2));
+                      zip.file(resolvePath(`${sanitizeName(scope.replace(HygieneRegex.REGEX_G_REGEX_10(), '-'))}.json`), JSON.stringify(items.map(d => ({ title: d.title, slug: d.slug, source: d.body })), null, 2));
                     }
                   } else if (tsErr)
                     console.error(`[archive] Error fetching TSDocs for scope ${scope}:`, tsErr);
@@ -2996,7 +2988,7 @@ export function Nav({
                   const res = await fetchAssetData(p);
                   if (res && res.buffer) {
                     let tgtPath = resolvePath(p);
-                    if (!TerraQualityRegex.REGEX_A_Z0_9_I_REGEX_2().test(tgtPath)) {
+                    if (!HygieneRegex.REGEX_A_Z0_9_I_REGEX_2().test(tgtPath)) {
                       let forcedExt = '';
                       if (res.contentType.includes('application/pdf')) forcedExt = '.pdf';
                       else if (res.contentType.includes('image/jpeg')) forcedExt = '.jpg';
@@ -3296,7 +3288,7 @@ export function Nav({
                                 { Icon: Doc, text: 'Document', type: 'document' },
                                 { Icon: Image, text: 'Image', type: 'image' },
                                 { Icon: LogoYoutube, text: 'YouTube', type: 'youtube' },
-                                { Icon: AttachmentsLinkIcon, text: 'Website', type: 'website' },
+                                { Icon: AttchsLinkIcon, text: 'Website', type: 'website' },
                                 { Icon: Catalog, text: 'TsDocs', type: 'tsdocs' },
                                 { Icon: Box, text: 'Other', type: 'other' },
                               ].map(({ Icon: i, text: t, type: v }) => (
@@ -3477,7 +3469,7 @@ export function Nav({
                                     actions={[
                                       {
                                         label: 'Copy URL',
-                                        icon: <AttachmentsLinkIcon />,
+                                        icon: <AttchsLinkIcon />,
                                         onSelect: () => {
                                           void navigator.clipboard.writeText(
                                             `${window.location.origin}${docsPath(v.path)}`,

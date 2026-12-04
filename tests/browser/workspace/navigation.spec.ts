@@ -344,6 +344,7 @@ test.describe('shared shell and document navigation', () => {
       await expect(childLinks).toHaveCount(2);
       const childLinkGap = await childLinks.evaluateAll((links) => {
         const [first, second] = links.map((link) => link.getBoundingClientRect());
+        if (!first || !second) throw new Error('Expected two implementation detail links.');
         return second.top - first.bottom;
       });
       expect(childLinkGap).toBeLessThanOrEqual(2);

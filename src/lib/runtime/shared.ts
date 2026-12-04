@@ -10,7 +10,7 @@ IMPORTS
 import { getDocsHostAdapter } from '../workspace/host-runtime.js';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../regex.mjs';
+import * as HygieneRegex from '../regex.mjs';
 
 // TYPES
 import type { Tree } from '../types.js';
@@ -62,7 +62,7 @@ export function docsRootPath(): string {
  * @return The path without trailing slashes.
  */
 export function trimTrailingSlashes(path: string): string {
-  return path.replace(TerraQualityRegex.REGEX_PATTERN_REGEX_7(), '');
+  return path.replace(HygieneRegex.REGEX_PATTERN_REGEX_7(), '');
 }
 /**
  * Builds a Docs route through the host adapter or the default root path.
@@ -213,7 +213,7 @@ export function parseRoute(value: string): {
             ? pathname.slice(root.length + 1)
             : pathname.replace(SHARED_REGEX, '')
     )
-      .replace(TerraQualityRegex.REGEX_PATTERN_REGEX_3(), '')
+      .replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '')
       .split('/')
       .filter(Boolean)
       .map((p) =>

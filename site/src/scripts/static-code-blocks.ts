@@ -1,8 +1,14 @@
 /**
  * site/src/scripts/static-code-blocks.ts
- * Give authored Markdown fences the same controls as editable Docs code blocks.
+ * Static enhancement for authored code blocks.
+ */
+
+/**
+ * Enhances authored Markdown fences with the copy controls used by Docs code blocks.
  *
  * @param root - Document subtree whose code blocks need copy controls.
+ *
+ * @return Nothing; matching code blocks are enhanced in place.
  */
 export function enhanceStaticCodeBlocks(root: ParentNode = document): void {
   for (const pre of root.querySelectorAll<HTMLPreElement>(

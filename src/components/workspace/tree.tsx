@@ -26,7 +26,7 @@ import {
   isIndexFile,
   sanitizeName,
 } from '../../lib/workspace/tree.js';
-import * as TerraQualityRegex from '../../lib/regex.mjs';
+import * as HygieneRegex from '../../lib/regex.mjs';
 import { actions } from '../../lib/runtime/action-proxy.js';
 import { toPortableBody } from '../../lib/runtime/leaf.js';
 import { cn, notify, warn } from '../../lib/runtime/runtime.js';
@@ -60,13 +60,13 @@ import {
   Download,
   Draggable,
   Edit,
-  Link as AttachmentsLinkIcon,
+  Link as AttchsLinkIcon,
   MagicWand,
   TrashCan,
 } from '@carbon/icons-react';
 
 // COMPONENTS
-import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrorBoundary } from '@terra-symposium/boundaries/react';
 import {
   Button,
   ContextMenu,
@@ -88,7 +88,7 @@ import {
 // TYPES
 import type {
   ActionRes,
-  DocsTreeMenuAction,
+  TreeMenuAction,
   DragState,
   Leaf,
   Md,
@@ -116,9 +116,9 @@ const UI = {
  *
  * @return The context menu with the supplied actions and any nested menus.
  */
-export function Menu({ actions }: { actions: DocsTreeMenuAction[] }): React.JSX.Element {
+export function Menu({ actions }: { actions: TreeMenuAction[] }): React.JSX.Element {
   return (
-    <DocsErrorBoundary name="Menu">
+    <ErrorBoundary name="Menu">
       {actions.map((a, i) => (
         <Fragment key={a.label + i}>
           {a.separator && <ContextMenuSeparator />}
@@ -146,7 +146,7 @@ export function Menu({ actions }: { actions: DocsTreeMenuAction[] }): React.JSX.
           )}
         </Fragment>
       ))}
-    </DocsErrorBoundary>
+    </ErrorBoundary>
   );
 }
 
@@ -501,7 +501,7 @@ const TREE_COMPS = {
               }[] = [];
               for (const p of d as string[]) {
                 if (p === path || dirname(p) !== dir) continue;
-                const isMd = TerraQualityRegex.REGEX_MD_MDX_I_REGEX().test(p);
+                const isMd = HygieneRegex.REGEX_MD_MDX_I_REGEX().test(p);
                 if (!isIdx && isMd) continue;
                 const sNode = siblingByPath.get(p);
                 sisList.push({
@@ -616,7 +616,7 @@ const TREE_COMPS = {
           open: true,
           title: m === 'reference' ? 'Duplicate by Reference' : 'Duplicate by Content',
           label: 'New leaf name',
-          value: `${path.split('/').at(-1)?.replace(TerraQualityRegex.REGEX_MD_MDX_I_REGEX(), '') ?? ''}-copy`,
+          value: `${path.split('/').at(-1)?.replace(HygieneRegex.REGEX_MD_MDX_I_REGEX(), '') ?? ''}-copy`,
           onCancel: () => {},
           onSave: (t) =>
             runMutation(async () => {
@@ -714,7 +714,7 @@ const TREE_COMPS = {
             const file = files[i];
             if (!file) continue;
             const tmpId = `temp-${Date.now()}-${i}`;
-            const isMdFile = TerraQualityRegex.REGEX_MD_MDX_I_REGEX().test(file.name);
+            const isMdFile = HygieneRegex.REGEX_MD_MDX_I_REGEX().test(file.name);
             setSis((p) => [...p, { id: tmpId, path: tmpId, name: file.name, isMd: isMdFile }]);
             const finalAsset = await uploadAssetChunked(file, node.path!, {
               onProgress: ({ bytes }) => {
@@ -756,12 +756,12 @@ const TREE_COMPS = {
           open: true,
           title: 'Rename Attachment',
           label: 'New name',
-          value: s.name.replace(TerraQualityRegex.REGEX_I_REGEX(), ''),
+          value: s.name.replace(HygieneRegex.REGEX_I_REGEX(), ''),
           onCancel: () => {},
           onSave: (nName) =>
             runMutation(async () => {
               const fileName = {
-                extension: s.name.match(TerraQualityRegex.REGEX_I_REGEX())?.[0] ?? '',
+                extension: s.name.match(HygieneRegex.REGEX_I_REGEX())?.[0] ?? '',
                 stem: sanitizeName(nName),
               };
               const nFilename = `${fileName.stem}${fileName.extension}`;
@@ -820,7 +820,7 @@ const TREE_COMPS = {
           open: true,
           title: 'Duplicate Attachment',
           label: 'New name',
-          value: `${s.name.replace(TerraQualityRegex.REGEX_I_REGEX(), '')}-copy`,
+          value: `${s.name.replace(HygieneRegex.REGEX_I_REGEX(), '')}-copy`,
           onCancel: () => {},
           onSave: (n) =>
             runMutation(async () => {
@@ -1049,7 +1049,7 @@ const TREE_COMPS = {
                 <Menu
                   actions={[
                     {
-                      icon: <AttachmentsLinkIcon />,
+                      icon: <AttchsLinkIcon />,
                       label: 'Copy link',
                       onSelect: () => {
                         void navigator.clipboard.writeText(
@@ -1085,7 +1085,7 @@ const TREE_COMPS = {
                   actions={[
                     {
                       disabled: disabled,
-                      icon: <AttachmentsLinkIcon />,
+                      icon: <AttchsLinkIcon />,
                       label: 'Copy link',
                       onSelect: () => {
                         void navigator.clipboard.writeText(
@@ -1118,7 +1118,7 @@ const TREE_COMPS = {
                             ]
                           : [
                               ...sis.map((s) => ({
-                                icon: s.isMd ? <Doc /> : <AttachmentsLinkIcon />,
+                                icon: s.isMd ? <Doc /> : <AttchsLinkIcon />,
                                 label: cTitle(toNodeLabel(s.title || s.name)) || s.name,
                                 subActions: [
                                   {
@@ -1176,7 +1176,7 @@ const TREE_COMPS = {
                                         let dlName = s.name;
                                         const extMatch = s.path
                                           .split('?')[0]
-                                          ?.match(TerraQualityRegex.REGEX_A_Z0_9_I_REGEX());
+                                          ?.match(HygieneRegex.REGEX_A_Z0_9_I_REGEX());
                                         if (
                                           extMatch &&
                                           !dlName.toLowerCase().endsWith(extMatch[0].toLowerCase())
@@ -1236,7 +1236,7 @@ const TREE_COMPS = {
                       label: 'Duplicate leaf',
                       subActions: [
                         {
-                          icon: <AttachmentsLinkIcon />,
+                          icon: <AttchsLinkIcon />,
                           label: 'By reference (Point to same leaf)',
                           onSelect: () => {
                             pageActions.duplicate('reference');
@@ -1418,8 +1418,7 @@ const TREE_COMPS = {
     const nodeUrl = 'url' in n ? n.url : '';
     const permission = shellPermission === 'write' ? 'write' : n.permission;
     const fPath = [bPath, n.type === 'branch' ? n.origName : ''].filter(Boolean).join('/');
-    const slugPath =
-      'url' in n && n.url ? n.url.replace(TerraQualityRegex.REGEX_DOCS_REGEX(), '') : '';
+    const slugPath = 'url' in n && n.url ? n.url.replace(HygieneRegex.REGEX_DOCS_REGEX(), '') : '';
     const [renaming, setRenaming] = useState(false);
     const [contexting, setContexting] = useState(false);
     const drop = n.type === 'branch' ? `branch:${fPath}` : `leaf:${n.path ?? ''}`;
@@ -1532,7 +1531,7 @@ const TREE_COMPS = {
     // leaf
     if (n.type === 'leaf')
       return (
-        <DocsErrorBoundary name="Tree">
+        <ErrorBoundary name="Tree">
           <TREE_COMPS.Leaf
             active={pathname !== '' && pathname === nodeUrl}
             bPath={bPath}
@@ -1540,7 +1539,7 @@ const TREE_COMPS = {
             ctx={ctx}
             {...(sibs === undefined ? {} : { siblings: sibs })}
           />
-        </DocsErrorBoundary>
+        </ErrorBoundary>
       );
     // branch
     const label = (
@@ -1631,7 +1630,7 @@ const TREE_COMPS = {
       </SidebarGroupLabel>
     );
     return (
-      <DocsErrorBoundary name="Tree">
+      <ErrorBoundary name="Tree">
         <SidebarGroup className={cn('p-0', !bPath.includes('/') && 'mt-4 first:mt-0')}>
           {/* SECTIONS */}
           {permission === 'write' && !n.simulated ? (
@@ -1642,7 +1641,7 @@ const TREE_COMPS = {
                   actions={[
                     {
                       disabled,
-                      icon: <AttachmentsLinkIcon />,
+                      icon: <AttchsLinkIcon />,
                       label: 'Copy link',
                       onSelect: () => {
                         void navigator.clipboard.writeText(`${window.location.origin}${nodeUrl}`);
@@ -1731,7 +1730,7 @@ const TREE_COMPS = {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-      </DocsErrorBoundary>
+      </ErrorBoundary>
     );
   },
 };

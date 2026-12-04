@@ -48,15 +48,12 @@ test.describe('sidebar and page organization actions', () => {
       await expect(
         p.getByRole('link', { name: 'Regression page renamed', exact: true }),
       ).toBeVisible();
-      expect(
-        Object.values(
-          (
-            await p.evaluate(() =>
-              JSON.parse(localStorage.getItem('docs-workspace-demo-v1') ?? '{}'),
-            )
-          ).documents,
-        ).map((item: { title: string }) => item.title),
-      ).toContain('Regression page renamed');
+      const documents = (
+        await p.evaluate(() => JSON.parse(localStorage.getItem('docs-workspace-demo-v1') ?? '{}'))
+      ).documents as Record<string, { title: string }>;
+      expect(Object.values(documents).map((item) => item.title)).toContain(
+        'Regression page renamed',
+      );
       await p.reload({ waitUntil: 'commit' });
       await expect(
         p.getByRole('link', { name: 'Regression page renamed', exact: true }),
@@ -96,15 +93,12 @@ test.describe('sidebar and page organization actions', () => {
         .getByRole('button', { name: 'Delete', exact: true })
         .click();
       await expect(duplicate).toHaveCount(0);
-      expect(
-        Object.values(
-          (
-            await p.evaluate(() =>
-              JSON.parse(localStorage.getItem('docs-workspace-demo-v1') ?? '{}'),
-            )
-          ).documents,
-        ).map((item: { title: string }) => item.title),
-      ).not.toContain('Regression page copy');
+      const documents = (
+        await p.evaluate(() => JSON.parse(localStorage.getItem('docs-workspace-demo-v1') ?? '{}'))
+      ).documents as Record<string, { title: string }>;
+      expect(Object.values(documents).map((item) => item.title)).not.toContain(
+        'Regression page copy',
+      );
       await p.reload({ waitUntil: 'commit' });
       await expect(p.getByRole('link', { name: 'Salesphere', exact: true })).toBeVisible();
       await expect(p.getByRole('link', { name: 'Regression page copy', exact: true })).toHaveCount(

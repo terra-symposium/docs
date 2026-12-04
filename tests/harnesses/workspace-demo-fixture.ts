@@ -10,7 +10,7 @@ IMPORTS
 import { docsValToMd, mdToDocsVal } from '../../src/lib/docs/markdown-model.js';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../../src/lib/regex.mjs';
+import * as HygieneRegex from '../../src/lib/regex.mjs';
 
 // TYPES
 import type { DocVer } from '../../src/lib/types.js';
@@ -382,7 +382,7 @@ function findNode(
 function findDoc(state: WorkspaceDemoState, value: unknown): WorkspaceDemoDoc | undefined {
   if (typeof value !== 'string' || !value) return undefined;
   const c =
-    value.split(TerraQualityRegex.REGEX_PATTERN_REGEX_4(), 1)[0]?.replace(G_REGEX(), '') ?? value;
+    value.split(HygieneRegex.REGEX_PATTERN_REGEX_4(), 1)[0]?.replace(G_REGEX(), '') ?? value;
   const leafName = c.split('/').at(-1)?.replace(MD_MDX_I_REGEX, '') ?? c;
   return Object.values(state.documents).find(
     (d) =>
@@ -406,7 +406,7 @@ function slug(value: string): string {
     value
       .trim()
       .toLowerCase()
-      .replace(TerraQualityRegex.REGEX_A_Z0_9_G_REGEX(), '-')
+      .replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-')
       .replace(/^-+|-+$/g, '') || 'untitled'
   );
 }

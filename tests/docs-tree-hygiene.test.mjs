@@ -1,3 +1,12 @@
+/**
+ * tests/docs-tree-hygiene.test.mjs
+ * Exercises Docs tree ordering, attachment naming, and link rewriting.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -7,10 +16,24 @@ import { fileURLToPath, URL } from 'node:url';
 import { test } from 'node:test';
 
 const repo = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const cli = join(repo, 'scripts/docs-tree-hygiene/cli.mjs');
+const cli = join(repo, 'scripts/hygiene/tree/cli.mjs');
+/**
+ * Runs the Docs tree hygiene CLI against a fixture tree.
+ *
+ * @param mode - CLI mode to run.
+ * @param root - Docs fixture root.
+ * @param args - Additional CLI arguments.
+ *
+ * @return Captured process status and output.
+ */
 const run = (mode, root, ...args) =>
   spawnSync('node', [cli, mode, root, ...args], { encoding: 'utf8' });
 
+/**
+ * Creates a temporary Docs tree for an isolated CLI test.
+ *
+ * @return Temporary parent directory and its Docs subdirectory.
+ */
 function fixture() {
   const directory = mkdtempSync(join(tmpdir(), 'docs-tree-'));
   const docs = join(directory, 'docs');
@@ -25,6 +48,10 @@ test('normalises navigation and attachment names, rewrites links, and is idempot
     writeFileSync(join(docs, '01-My_Folder/index.mdx'), '[page](02-Old_Page)\n');
     writeFileSync(join(docs, '01-My_Folder/quiz.json'), '{"ok":true}\n');
     writeFileSync(join(docs, '01-My_Folder/02-Old_Page.md'), '# Page\n');
+    writeFileSync(
+      join(docs, '01-My_Folder/styles.css'),
+      '.hero { background: url("Images/Hero%20Image.PNG"); }\n',
+    );
     mkdirSync(join(docs, '01-My_Folder/Images'));
     writeFileSync(join(docs, '01-My_Folder/Images/Hero Image.PNG'), 'image');
     const inbound = join(directory, 'README.md');
@@ -40,6 +67,10 @@ test('normalises navigation and attachment names, rewrites links, and is idempot
     assert.equal(readFileSync(join(docs, '0-my-folder/_images/_hero-image.png'), 'utf8'), 'image');
     assert.match(readFileSync(inbound, 'utf8'), /docs\/0-my-folder\//);
     assert.match(readFileSync(inbound, 'utf8'), /docs\/0-my-folder\/_images\/_hero-image.png/);
+    assert.equal(
+      readFileSync(join(docs, '0-my-folder/_styles.css'), 'utf8'),
+      '.hero { background: url("_images/_hero-image.png"); }\n',
+    );
     assert.equal(run('check', docs).status, 0);
   } finally {
     rmSync(directory, { recursive: true, force: true });

@@ -168,5 +168,3 @@ export function AddSheet({
     </Sheet>
   );
 }
-
-export default AddSheet;

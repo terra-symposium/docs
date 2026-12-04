@@ -1,5 +1,6 @@
 /**
- * src/lib/workspace/markdown-model.ts
+ * src/lib/docs/markdown-model.ts
+ * Converts between Markdown source and the Portable Text document model.
  */
 
 /*//////////////////////////////////////////////////
@@ -12,7 +13,7 @@ import { marked } from 'marked';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../regex.mjs';
+import * as HygieneRegex from '../regex.mjs';
 
 // TYPES
 import type { DocsBlockOpts, DocsValue, RichBlock } from '../types.js';
@@ -56,14 +57,14 @@ const S_CLASS_2 = /\/\s*$/;
  *
  * @return A fresh global matcher for ampersand escaping.
  */
-const G_CLASS_2 = () => TerraQualityRegex.REGEX_G_REGEX_17();
+const G_CLASS_2 = () => HygieneRegex.REGEX_G_REGEX_17();
 const DOCSBLOCK_D_PLACEHOLDER_REGEX = /DOCSBLOCK\d+PLACEHOLDER/;
 /**
  * Matches quotes escaped while preserving a code block's literal HTML.
  *
  * @return A fresh global matcher for double-quote escaping.
  */
-const G_CLASS_2_3 = () => TerraQualityRegex.REGEX_G_REGEX_5();
+const G_CLASS_2_3 = () => HygieneRegex.REGEX_G_REGEX_5();
 /**
  * Matches long blank-line runs before converting them to Markdown spacing.
  *
@@ -83,7 +84,7 @@ const R_N_G_REGEX = () => /\r?\n/g;
  *
  * @return A fresh global matcher for line-feed boundaries.
  */
-const N_G_CLASS_2_3 = () => TerraQualityRegex.REGEX_N_G_REGEX_3();
+const N_G_CLASS_2_3 = () => HygieneRegex.REGEX_N_G_REGEX_3();
 const N_CLASS_2 = /\n+$/;
 /**
  * Escapes closing brackets in link text before writing Markdown.
@@ -509,7 +510,7 @@ function codeFenceRanges(src: string): SrcRange[] {
       const marker = src
         .slice(index, end)
         .replace(R_N_REGEX, '')
-        .match(TerraQualityRegex.REGEX_0_3_3_3_REGEX());
+        .match(HygieneRegex.REGEX_0_3_3_3_REGEX());
       if (marker) {
         const fence = marker[1]!;
         open = { start: index, char: fence[0]!, length: fence.length };
@@ -522,7 +523,7 @@ function codeFenceRanges(src: string): SrcRange[] {
       const marker = src
         .slice(index, end)
         .replace(R_N_REGEX, '')
-        .match(TerraQualityRegex.REGEX_0_3_3_3_S_REGEX());
+        .match(HygieneRegex.REGEX_0_3_3_3_S_REGEX());
       if (marker && marker[1]![0] === open.char && marker[1]!.length >= open.length) {
         ranges.push({ start: open.start, end });
         open = undefined;
@@ -1207,9 +1208,9 @@ function tableBlock(
  * @docsDont Do not use decorative emoji in headings.
  * @docsDont Do not use H4, H5, or H6.
  * @docsTip Recheck the outline after moving or adding content.
- * @docsEditorImage /_docs/assets/consumer/1-usage/2-blocks/docs-authoring-ui.png | Docs Authoring page showing headings and a code example
- * @docsEditorImage /_docs/assets/consumer/1-usage/2-blocks/block-type-menu.png | Docs editor Block type menu with Heading 2 highlighted
- * @docsEditorImage /_docs/assets/consumer/1-usage/2-blocks/formatting.png | Docs editor toolbar with inline formatting and link controls
+ * @docsEditorImage /_docs/assets/0-consumer/1-authoring/2-blocks/_docs-authoring-ui.png | Docs Authoring page showing headings and a code example
+ * @docsEditorImage /_docs/assets/0-consumer/1-authoring/2-blocks/_block-type-menu.png | Docs editor Block type menu with Heading 2 highlighted
+ * @docsEditorImage /_docs/assets/0-consumer/1-authoring/2-blocks/_formatting.png | Docs editor toolbar with inline formatting and link controls
  * @docsInsertionStep Choose Normal, Heading 2, Heading 3, or Quote.
  * @docsInsertionStep Use inline controls for emphasis and links.
  * @docsInsertionStep Preview the heading outline, formatting, and links.
@@ -1264,12 +1265,12 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
       if (i)
         return `<code>${String(b.value ?? b.source ?? '')
           .replace(G_CLASS_2(), '&amp;')
-          .replace(TerraQualityRegex.REGEX_G_REGEX_7(), '&lt;')
-          .replace(TerraQualityRegex.REGEX_G_REGEX_8(), '&gt;')}</code>`;
+          .replace(HygieneRegex.REGEX_G_REGEX_7(), '&lt;')
+          .replace(HygieneRegex.REGEX_G_REGEX_8(), '&gt;')}</code>`;
       return richPlaceholder(blocks, b);
     })
       .replace(
-        TerraQualityRegex.REGEX_3_DOCS_TABLE_S_N_S_S_1_S_GM_REGEX(),
+        HygieneRegex.REGEX_3_DOCS_TABLE_S_N_S_S_1_S_GM_REGEX(),
         (s, _fence: string, p: string) => {
           try {
             let tableData = parseYaml(p) as RichBlock;
@@ -1316,7 +1317,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
         },
       )
       .replace(
-        TerraQualityRegex.REGEX_DOCS_TABLE_R_N_T_R_N_S_S_T_GM_REGEX(),
+        HygieneRegex.REGEX_DOCS_TABLE_R_N_T_R_N_S_S_T_GM_REGEX(),
         (s, c: string, b: string) => {
           if (!enabled(options, 'table')) return rawPlaceholder(blocks, s);
           let header = c;
@@ -1499,7 +1500,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
   }
   const fencedMath = shieldCodeFences(calloutSrc);
   let src = fencedMath.restore(
-    fencedMath.source.replace(TerraQualityRegex.REGEX_S_N_S_S_S_GM_REGEX(), (r, c: string) =>
+    fencedMath.source.replace(HygieneRegex.REGEX_S_N_S_S_S_GM_REGEX(), (r, c: string) =>
       enabled(options, 'math')
         ? richPlaceholder(blocks, { _type: 'math', code: c.trim(), inline: false, markdown: r })
         : rawPlaceholder(blocks, r),
@@ -2462,7 +2463,7 @@ export function docsValToMd(value: DocsValue): string {
       }
       const content = blockContentToMarkdown(item);
       const style = String(item.style ?? 'normal');
-      if (TerraQualityRegex.REGEX_H_2_6_REGEX().test(style))
+      if (HygieneRegex.REGEX_H_2_6_REGEX().test(style))
         result.push('#'.repeat(Number(style[1])) + ' ' + content.replace(R_N_G_REGEX(), '<br/>'));
       else if (style === 'blockquote') result.push('> ' + content);
       else if (style === 'normal') result.push(content);

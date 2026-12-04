@@ -11,17 +11,17 @@ IMPORTS
 // API
 import { getHue } from '@terra-symposium/styling';
 import { parse as parseYaml } from 'yaml';
-import { parseDocsAuthoredQuiz } from '../../../dist/lib/components/docs/quiz.js';
+import { parseQuiz } from '../../../dist/lib/components/docs/quiz.js';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../../../src/lib/regex.mjs';
+import * as HygieneRegex from '../../../src/lib/regex.mjs';
 import { siteImageUrls } from '../../../src/lib/docs/local-markdown.js';
 import { isPageHidden } from './visibility.mjs';
 
 // TYPES
 import type { MDXContent } from 'astro';
 import type { DocsNavNode } from '../../../dist/lib/lib/index.js';
-import type { DocsAuthoredQuizDocument } from '../../../dist/lib/lib/index.js';
+import type { QuizDocument } from '../../../dist/lib/lib/index.js';
 
 /*//////////////////////////////////////////////////
 CONFIG
@@ -32,7 +32,7 @@ CONFIG
  *
  * @return A global regular expression for replacing route word separators.
  */
-const G_REGEX = () => TerraQualityRegex.REGEX_G_REGEX_8();
+const G_REGEX = () => HygieneRegex.REGEX_G_REGEX_8();
 /**
  * Matches a numeric ordering prefix at the start of a route segment.
  *
@@ -44,13 +44,13 @@ const ORDER_PREFIX_REGEX = () => /^(\d+)[-_]+/;
  *
  * @return A global Unicode-aware regular expression for capitalizing word initials.
  */
-const B_P_L_GU_REGEX = () => TerraQualityRegex.REGEX_B_P_L_GU_REGEX();
+const B_P_L_GU_REGEX = () => HygieneRegex.REGEX_B_P_L_GU_REGEX();
 /**
  * Matches leading or trailing slashes that should be removed from a path.
  *
  * @return A regular expression that matches leading or trailing slashes.
  */
-const G_CLASS_2 = () => TerraQualityRegex.REGEX_G_REGEX_35();
+const G_CLASS_2 = () => HygieneRegex.REGEX_G_REGEX_35();
 /**
  * Matches a leading YAML frontmatter block in a Markdown or MDX page.
  */
@@ -70,9 +70,9 @@ export type SitePage = {
   markdown: string;
   sourceMarkdown: string;
   mdxContent?: MDXContent;
-  authoredQuiz?: DocsAuthoredQuizDocument;
+  authoredQuiz?: QuizDocument;
 };
-const pageInputs = import.meta.glob<string>('/docs/**/*.mdx', {
+const pageInputs = import.meta.glob<string>('/docs/**/*.{md,mdx}', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -84,7 +84,7 @@ const mdxContentInputs = import.meta.glob<MDXContent>('/docs/**/*.mdx', {
   import: 'Content',
 });
 declare const __DOCS_README_SOURCE__: string | null;
-const hasDocsIndex = Object.keys(pageInputs).some((file) => /\/docs\/index\.mdx$/i.test(file));
+const hasDocsIndex = Object.keys(pageInputs).some((file) => /\/docs\/index\.mdx?$/i.test(file));
 const hasReadmeIndex = !hasDocsIndex && __DOCS_README_SOURCE__ !== null;
 if (hasReadmeIndex) pageInputs['/docs/index.md'] = __DOCS_README_SOURCE__;
 const quizInputs = import.meta.glob<string>('/docs/**/quiz.json', {
@@ -92,11 +92,18 @@ const quizInputs = import.meta.glob<string>('/docs/**/quiz.json', {
   import: 'default',
   eager: true,
 });
+/**
+ * Returns the leaf directory key shared by its page and authored quiz file.
+ *
+ * @param file - Imported page or quiz filename.
+ *
+ * @return Path with the leaf filename removed.
+ */
 const leafDirectory = (file: string): string => file.replace(/(?:index\.mdx|quiz\.json)$/, '');
-const authoredQuizzes = new Map<string, DocsAuthoredQuizDocument>();
+const authoredQuizzes = new Map<string, QuizDocument>();
 for (const [file, source] of Object.entries(quizInputs)) {
   try {
-    authoredQuizzes.set(leafDirectory(file), parseDocsAuthoredQuiz(JSON.parse(source)));
+    authoredQuizzes.set(leafDirectory(file), parseQuiz(JSON.parse(source)));
   } catch (error) {
     throw new Error(
       `Invalid authored quiz in ${file}: ${error instanceof Error ? error.message : String(error)}`,
@@ -154,10 +161,10 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
     )
       throw new Error(`Markdown pages must be grouped in folders directly under docs/: ${f}`);
     const slug = f
-      .replace(TerraQualityRegex.REGEX_DOCS_REGEX_2(), '')
-      .replace(TerraQualityRegex.REGEX_MD_MDX_I_REGEX_2(), '')
-      .replace(TerraQualityRegex.REGEX_SKILL_I_REGEX(), '')
-      .replace(TerraQualityRegex.REGEX_INDEX_I_REGEX_2(), '')
+      .replace(HygieneRegex.REGEX_DOCS_REGEX_2(), '')
+      .replace(HygieneRegex.REGEX_MD_MDX_I_REGEX_2(), '')
+      .replace(HygieneRegex.REGEX_SKILL_I_REGEX(), '')
+      .replace(HygieneRegex.REGEX_INDEX_I_REGEX_2(), '')
       .replace(G_CLASS_2(), '');
     if (routes.has(slug))
       throw new Error(`Duplicate Docs route "${slug || '/'}": ${routes.get(slug)} and ${f}`);
@@ -195,7 +202,7 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
       throw new Error(`Docs page order comes from its filename, not frontmatter: ${f}`);
     const title =
       frontmatter.title ??
-      (TerraQualityRegex.REGEX_S_S_S_M_REGEX()
+      (HygieneRegex.REGEX_S_S_S_M_REGEX()
         .exec(markdown.replace(S_N_S_S_N_S_N_REGEX, ''))?.[1]
         ?.trim() ||
         (slug.split('/').at(-1) || 'Overview')
@@ -302,7 +309,7 @@ export function firstAvailableLeafHref(): string | undefined {
     if (!node) continue;
     if (node.children?.length) pending.push(...[...node.children].reverse());
     else if (node.href && node.href !== pageHref('', base)) {
-      if (!node.id.startsWith('agents/')) return node.href;
+      if (!node.id?.startsWith('agents/')) return node.href;
       agentLeaf ??= node.href;
     }
   }

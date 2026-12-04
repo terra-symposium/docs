@@ -57,7 +57,7 @@ test.describe('read-only routes, Markdown, and responsive rendering', () => {
         .getByRole('link', { name: 'Tree', exact: true });
       await expect(treeRef).toBeVisible();
       await treeRef.click();
-      await expect(p).toHaveURL(/\/consumer\/1-usage\/0-tree\//);
+      await expect(p).toHaveURL(/\/0-consumer\/1-authoring\/0-tree\//);
       await expect(p.getByRole('textbox', { name: 'Title' })).toHaveValue('Tree');
     },
   );

@@ -1,5 +1,6 @@
 /**
- * src/lib/workspace/markdown.ts
+ * src/lib/docs/markdown.ts
+ * Renders Portable Text values into safe Markdown output.
  */
 
 /*//////////////////////////////////////////////////
@@ -11,7 +12,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 // COMPONENTS
-import { DocsMd } from '../../components/MarkdownContent.js';
+import { DocsMd } from '../../components/docs/view.js';
 
 // TYPES
 import type { DocsBlockOpts } from '../types.js';

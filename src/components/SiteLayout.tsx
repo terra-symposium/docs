@@ -15,7 +15,7 @@ import type {
   DocsNavNode,
   DocsSection,
   DocsTree,
-  DocsQuizConfig,
+  QuizConfig,
 } from '../lib/types.js';
 import type { JSX, ReactNode } from 'react';
 
@@ -87,7 +87,7 @@ export function DocsSiteLayout({
   sourceMarkdown?: string;
   sourcePath?: string;
   content?: unknown;
-  quiz?: DocsQuizConfig;
+  quiz?: QuizConfig;
 }): JSX.Element {
   return (
     <DocsStaticWorkspace

@@ -16,7 +16,7 @@ import { stringifyCodeValue } from './content/markdown.js';
 import { PROBLEM_BLOCK_TYPES } from './schema.js';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../regex.mjs';
+import * as HygieneRegex from '../regex.mjs';
 
 // DATA
 import { TESTIMONIALS_EXPORT } from './shared.js';
@@ -130,11 +130,11 @@ const quote = (val: string): string => JSON.stringify(val);
  */
 const escHtml = (val: string): string =>
   val
-    .replace(TerraQualityRegex.REGEX_G_REGEX_17(), '&amp;')
-    .replace(TerraQualityRegex.REGEX_G_REGEX_23(), '&lt;')
-    .replace(TerraQualityRegex.REGEX_G_REGEX_24(), '&gt;')
-    .replace(TerraQualityRegex.REGEX_G_REGEX_5(), '&quot;')
-    .replace(TerraQualityRegex.REGEX_G_REGEX_4(), '&#39;');
+    .replace(HygieneRegex.REGEX_G_REGEX_17(), '&amp;')
+    .replace(HygieneRegex.REGEX_G_REGEX_23(), '&lt;')
+    .replace(HygieneRegex.REGEX_G_REGEX_24(), '&gt;')
+    .replace(HygieneRegex.REGEX_G_REGEX_5(), '&quot;')
+    .replace(HygieneRegex.REGEX_G_REGEX_4(), '&#39;');
 
 /**
  * Extracts readable text from nested docs content when structured serializers cannot recover it.
@@ -150,9 +150,9 @@ const bodyText = (val: unknown): string => {
   if (!isRec(val)) return '';
   if (typeof val.text === 'string') return val.text;
   if (typeof val.markdown === 'string' && val.markdown.trim())
-    return fromBlockJsx(val.markdown).replace(TerraQualityRegex.REGEX_G_REGEX_22(), '');
+    return fromBlockJsx(val.markdown).replace(HygieneRegex.REGEX_G_REGEX_22(), '');
   if (typeof val.html === 'string' && val.html.trim())
-    return val.html.replace(TerraQualityRegex.REGEX_G_REGEX_22(), ' ');
+    return val.html.replace(HygieneRegex.REGEX_G_REGEX_22(), ' ');
   const children = Array.isArray(val.children) ? val.children : [];
   return bodyText(children.length > 0 ? children : (val.c ?? val.content ?? val.body ?? []));
 };
@@ -180,9 +180,9 @@ const LEGACY_GROUPS = [
  */
 const normBlockMarkers = (md: string): string =>
   md
-    .replace(TerraQualityRegex.REGEX_N_T_T_G_REGEX(), '$1\n\n')
-    .replace(TerraQualityRegex.REGEX_T_N_T_S_G_REGEX(), '$1\n\n')
-    .replace(TerraQualityRegex.REGEX_N_T_T_T_GM_REGEX(), '$1|||\n\n');
+    .replace(HygieneRegex.REGEX_N_T_T_G_REGEX(), '$1\n\n')
+    .replace(HygieneRegex.REGEX_T_N_T_S_G_REGEX(), '$1\n\n')
+    .replace(HygieneRegex.REGEX_N_T_T_T_GM_REGEX(), '$1|||\n\n');
 
 /**
  * Converts legacy JSX group wrappers from consumer-persisted content to canonical Markdown.
@@ -199,51 +199,51 @@ export function fromBlockJsx(jsx: string): string {
   if (!jsx) return '';
   const code = new Map<string, string>();
   let _rs = toCodeJsx(jsx)
-    .replace(TerraQualityRegex.REGEX_CODE_B_S_S_CODE_G_REGEX_3(), (m) => {
+    .replace(HygieneRegex.REGEX_CODE_B_S_S_CODE_G_REGEX_3(), (m) => {
       const key = `TERRA_CODE_${code.size}`;
       code.set(key, m);
       return key;
     })
-    .replace(TerraQualityRegex.REGEX_GM_REGEX_3(), '===')
-    .replace(TerraQualityRegex.REGEX_GM_REGEX_2(), '|||')
-    .replace(TerraQualityRegex.REGEX_GM_REGEX(), ':::')
+    .replace(HygieneRegex.REGEX_GM_REGEX_3(), '===')
+    .replace(HygieneRegex.REGEX_GM_REGEX_2(), '|||')
+    .replace(HygieneRegex.REGEX_GM_REGEX(), ':::')
     .replace(
-      TerraQualityRegex.REGEX_T_GM_REGEX(),
+      HygieneRegex.REGEX_T_GM_REGEX(),
       (_m, p, c) =>
-        `${p}[${c.replace(TerraQualityRegex.REGEX_G_REGEX_28(), ']').replace(TerraQualityRegex.REGEX_G_REGEX_27(), '[')}]`,
+        `${p}[${c.replace(HygieneRegex.REGEX_G_REGEX_28(), ']').replace(HygieneRegex.REGEX_G_REGEX_27(), '[')}]`,
     );
   _rs = _rs
-    .replace(TerraQualityRegex.REGEX_XA0_U2002_U2003_U200B_G_REGEX(), ' ')
+    .replace(HygieneRegex.REGEX_XA0_U2002_U2003_U200B_G_REGEX(), ' ')
     .replace(
-      TerraQualityRegex.REGEX_DOCSMATH_B_S_S_CODE_S_S_S_S_S_S_S_S_S_S_3_S_S_GI_REGEX(),
+      HygieneRegex.REGEX_DOCSMATH_B_S_S_CODE_S_S_S_S_S_S_S_S_S_S_3_S_S_GI_REGEX(),
       (_m, p, e, _quote, s, v) => {
         // prettier-ignore
         const parsed = e
 					? e.startsWith('`')
-						? e.slice(1, -1).replace(TerraQualityRegex.REGEX_G_REGEX_15(), '`').replace(TerraQualityRegex.REGEX_G_REGEX_14(), '$').replace(TerraQualityRegex.REGEX_G_REGEX_13(), '\\')
-						: e.startsWith('"') ? JSON.parse(e.replace(TerraQualityRegex.REGEX_N_G_REGEX_3(), '\\n')) : e.slice(1, -1).replace(TerraQualityRegex.REGEX_G_REGEX_26(), '$1')
+						? e.slice(1, -1).replace(HygieneRegex.REGEX_G_REGEX_15(), '`').replace(HygieneRegex.REGEX_G_REGEX_14(), '$').replace(HygieneRegex.REGEX_G_REGEX_13(), '\\')
+						: e.startsWith('"') ? JSON.parse(e.replace(HygieneRegex.REGEX_N_G_REGEX_3(), '\\n')) : e.slice(1, -1).replace(HygieneRegex.REGEX_G_REGEX_26(), '$1')
 					: s;
-        return TerraQualityRegex.REGEX_BINLINE_B_I_REGEX().test(p) ||
-          TerraQualityRegex.REGEX_BINLINE_B_I_REGEX().test(v)
+        return HygieneRegex.REGEX_BINLINE_B_I_REGEX().test(p) ||
+          HygieneRegex.REGEX_BINLINE_B_I_REGEX().test(v)
           ? `$${parsed}$`
           : `\n\n$$${parsed}$$\n\n`;
       },
     )
-    .replace(TerraQualityRegex.REGEX_S_S_N_G_REGEX(), (_m) =>
+    .replace(HygieneRegex.REGEX_S_S_N_G_REGEX(), (_m) =>
       _m
-        .replace(TerraQualityRegex.REGEX_G_REGEX_29(), '{')
-        .replace(TerraQualityRegex.REGEX_G_REGEX_30(), '}')
-        .replace(TerraQualityRegex.REGEX_G_REGEX_31(), '<')
-        .replace(TerraQualityRegex.REGEX_G_REGEX_32(), '>'),
+        .replace(HygieneRegex.REGEX_G_REGEX_29(), '{')
+        .replace(HygieneRegex.REGEX_G_REGEX_30(), '}')
+        .replace(HygieneRegex.REGEX_G_REGEX_31(), '<')
+        .replace(HygieneRegex.REGEX_G_REGEX_32(), '>'),
     );
   _rs = _rs
     .replace(
-      TerraQualityRegex.REGEX_ACCORDIONGROUP_TABSGROUP_ACCORDIONITEM_TABSITEM_B_G_REGEX(),
+      HygieneRegex.REGEX_ACCORDIONGROUP_TABSGROUP_ACCORDIONITEM_TABSITEM_B_G_REGEX(),
       '\n$1\n',
     )
-    .replace(TerraQualityRegex.REGEX_N_3_G_REGEX(), '\n\n');
+    .replace(HygieneRegex.REGEX_N_3_G_REGEX(), '\n\n');
   if (code.size)
-    _rs = _rs.replace(TerraQualityRegex.REGEX_TERRA_CODE_D_G_REGEX(), (k) => code.get(k) || k);
+    _rs = _rs.replace(HygieneRegex.REGEX_TERRA_CODE_D_G_REGEX(), (k) => code.get(k) || k);
   const lns = _rs.split('\n');
   const out: string[] = [];
   let icode = false;
@@ -253,7 +253,7 @@ export function fromBlockJsx(jsx: string): string {
     const t = raw.trimStart();
     if (t.startsWith('```')) {
       icode = !icode;
-      if (icode) pad = raw.match(TerraQualityRegex.REGEX_T_REGEX())?.[0] || '';
+      if (icode) pad = raw.match(HygieneRegex.REGEX_T_REGEX())?.[0] || '';
       out.push(t);
       continue;
     }
@@ -287,14 +287,14 @@ export function fromBlockJsx(jsx: string): string {
       out.push('');
       continue;
     }
-    if (TerraQualityRegex.REGEX_PATTERN_REGEX_5().test(t)) {
+    if (HygieneRegex.REGEX_PATTERN_REGEX_5().test(t)) {
       out.push(t);
       continue;
     }
-    out.push(raw.replace(TerraQualityRegex.REGEX_T_1_8_REGEX(), ''));
+    out.push(raw.replace(HygieneRegex.REGEX_T_1_8_REGEX(), ''));
   }
   return (
-    /* prettier-ignore */ out.join('\n').replace(TerraQualityRegex.REGEX_N_3_G_REGEX(), '\n\n').trim() + '\n'
+    /* prettier-ignore */ out.join('\n').replace(HygieneRegex.REGEX_N_3_G_REGEX(), '\n\n').trim() + '\n'
   );
 }
 
@@ -325,7 +325,7 @@ const codeAttrs = (lang?: string): string =>
  */
 export function codeJsx(lang: string | undefined, val: string): string {
   return `\n<Code${codeAttrs(lang)}>\n{\`
-${val.replace(TerraQualityRegex.REGEX_G_REGEX_12(), '\\\\').replace(TerraQualityRegex.REGEX_G_REGEX_18(), '\\`').replace(TerraQualityRegex.REGEX_G_REGEX_16(), '\\$')}
+${val.replace(HygieneRegex.REGEX_G_REGEX_12(), '\\\\').replace(HygieneRegex.REGEX_G_REGEX_18(), '\\`').replace(HygieneRegex.REGEX_G_REGEX_16(), '\\$')}
 \`}\n</Code>\n`;
 }
 
@@ -358,7 +358,7 @@ export function toCodeJsx(src: string): string {
   let fenced = false;
   let lang = '';
   let body: string[] = [];
-  for (const line of src.replace(TerraQualityRegex.REGEX_R_N_G_REGEX(), '\n').split('\n')) {
+  for (const line of src.replace(HygieneRegex.REGEX_R_N_G_REGEX(), '\n').split('\n')) {
     const trim = line.trimStart();
     if (trim.startsWith('```')) {
       if (fenced) {
@@ -384,7 +384,7 @@ export function toCodeJsx(src: string): string {
   res = protectMarkupBlocks(res, 'Code', blocks);
   if (res.includes('<pre><code'))
     res = res.replace(
-      TerraQualityRegex.REGEX_PRE_CODE_S_CLASS_LANGUAGE_S_S_CODE_PRE_GI_REGEX(),
+      HygieneRegex.REGEX_PRE_CODE_S_CLASS_LANGUAGE_S_S_CODE_PRE_GI_REGEX(),
       (_, l: string, v: string) => codeJsx(l || '', v),
     );
   res = res.replace(
@@ -397,12 +397,9 @@ export function toCodeJsx(src: string): string {
       }
     },
   );
-  res = res.replace(
-    TerraQualityRegex.REGEX_CODE_B_S_S_S_CODE_S_S_S_G_REGEX(),
-    (_match, p, q, e) => {
-      return `<Code${p} source=${quote(e !== undefined ? e.replace(TerraQualityRegex.REGEX_G_REGEX_11(), '$1') : q)} />`;
-    },
-  );
+  res = res.replace(HygieneRegex.REGEX_CODE_B_S_S_S_CODE_S_S_S_G_REGEX(), (_match, p, q, e) => {
+    return `<Code${p} source=${quote(e !== undefined ? e.replace(HygieneRegex.REGEX_G_REGEX_11(), '$1') : q)} />`;
+  });
   return blocks.reduce((n, b, i) => n.replace(new RegExp(`TERRA_PROTECTED_${i}__`, 'g'), b), res);
 }
 
@@ -443,7 +440,7 @@ export const mdTableToHtml = (
   md: string,
   renderCell: (val: string) => string = escHtml,
 ): string | null => {
-  const lines = md.replace(TerraQualityRegex.REGEX_R_N_G_REGEX(), '\n').trim().split('\n');
+  const lines = md.replace(HygieneRegex.REGEX_R_N_G_REGEX(), '\n').trim().split('\n');
   if (lines.length < 2 || lines.some((l) => !l.trim())) return null;
   const rows = lines.map((l) => {
     const cells: string[] = [];
@@ -475,7 +472,7 @@ export const mdTableToHtml = (
     !header ||
     !width ||
     rows.some((r) => r.length !== width) ||
-    !rows[1]?.every((v) => TerraQualityRegex.REGEX_3_U_REGEX().test(v.trim()))
+    !rows[1]?.every((v) => HygieneRegex.REGEX_3_U_REGEX().test(v.trim()))
   )
     return null;
 
@@ -501,27 +498,27 @@ CONTENT SERIALIZATION
 const renderMd = (val: string): string => {
   const text = val.trim();
   if (!text) return '';
-  const code = text.match(TerraQualityRegex.REGEX_N_N_S_S_N_REGEX());
+  const code = text.match(HygieneRegex.REGEX_N_N_S_S_N_REGEX());
   if (code)
     return `<pre><code${code[1]?.trim() ? ` class="language-${escHtml(code[1].trim())}"` : ''}>${escHtml(code[2] || '')}</code></pre>`;
   const codes: string[] = [];
-  const lines = text.split(TerraQualityRegex.REGEX_N_2_REGEX());
+  const lines = text.split(HygieneRegex.REGEX_N_2_REGEX());
   let html = escHtml(
-    text.replace(TerraQualityRegex.REGEX_G_REGEX_34(), (_, c: string) => {
+    text.replace(HygieneRegex.REGEX_G_REGEX_34(), (_, c: string) => {
       codes.push(`<code>${escHtml(c)}</code>`);
       return `__CODE_${codes.length - 1}__`;
     }),
   )
     .replace(
-      TerraQualityRegex.REGEX_G_REGEX_25(),
+      HygieneRegex.REGEX_G_REGEX_25(),
       (_, l: string, h: string) => `<a href="${escHtml(h)}">${l}</a>`,
     )
-    .replace(TerraQualityRegex.REGEX_S_S_G_REGEX(), '<strong>$1</strong>')
+    .replace(HygieneRegex.REGEX_S_S_G_REGEX(), '<strong>$1</strong>')
     .replace(
-      TerraQualityRegex.REGEX_N_G_REGEX(),
+      HygieneRegex.REGEX_N_G_REGEX(),
       (_, a: string, b: string, v: string) => `${a}<em>${b}</em>${v}`,
     )
-    .replace(TerraQualityRegex.REGEX_N_G_REGEX_3(), '<br />');
+    .replace(HygieneRegex.REGEX_N_G_REGEX_3(), '<br />');
   codes.forEach((c, i) => {
     html = html.replace(`__CODE_${i}__`, c);
   });
@@ -538,8 +535,8 @@ const renderMd = (val: string): string => {
  */
 export const sanitizeTableHtml = (val: string): string =>
   val
-    .replace(TerraQualityRegex.REGEX_STYLE_B_S_S_STYLE_S_GI_REGEX(), '')
-    .replace(TerraQualityRegex.REGEX_SSTYLE_S_S_S_GI_REGEX(), '');
+    .replace(HygieneRegex.REGEX_STYLE_B_S_S_STYLE_S_GI_REGEX(), '')
+    .replace(HygieneRegex.REGEX_SSTYLE_S_S_S_GI_REGEX(), '');
 
 /**
  * Formats raw table HTML with consistent indentation so docs tables round-trip cleanly.
@@ -549,23 +546,22 @@ export const sanitizeTableHtml = (val: string): string =>
  * @return The input when it is not a table, or normalized indentation for table markup.
  */
 const fmtRawTable = (val: string): string => {
-  if (!TerraQualityRegex.REGEX_TABLE_B_I_REGEX().test(val)) return val;
+  if (!HygieneRegex.REGEX_TABLE_B_I_REGEX().test(val)) return val;
   let depth = 0;
   return val
-    .replace(TerraQualityRegex.REGEX_S_N_S_G_REGEX(), ' ')
-    .replace(TerraQualityRegex.REGEX_TD_TH_B_S_P_UL_OL_TABLE_PRE_DIV_B_GI_REGEX(), '$1')
-    .replace(TerraQualityRegex.REGEX_TH_TD_S_TH_TD_B_GI_REGEX(), '$1\n')
-    .replace(TerraQualityRegex.REGEX_P_UL_OL_PRE_DIV_S_TD_GI_REGEX(), '$1')
-    .replace(TerraQualityRegex.REGEX_LI_S_LI_B_GI_REGEX(), '$1\n')
-    .replace(TerraQualityRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_UL_OL_B_GI_REGEX(), '\n$1\n')
+    .replace(HygieneRegex.REGEX_S_N_S_G_REGEX(), ' ')
+    .replace(HygieneRegex.REGEX_TD_TH_B_S_P_UL_OL_TABLE_PRE_DIV_B_GI_REGEX(), '$1')
+    .replace(HygieneRegex.REGEX_TH_TD_S_TH_TD_B_GI_REGEX(), '$1\n')
+    .replace(HygieneRegex.REGEX_P_UL_OL_PRE_DIV_S_TD_GI_REGEX(), '$1')
+    .replace(HygieneRegex.REGEX_LI_S_LI_B_GI_REGEX(), '$1\n')
+    .replace(HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_UL_OL_B_GI_REGEX(), '\n$1\n')
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean)
     .map((l) => {
-      if (TerraQualityRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX_2().test(l))
+      if (HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX_2().test(l))
         depth = Math.max(0, depth - 1);
-      if (TerraQualityRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX().test(l))
-        depth++;
+      if (HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX().test(l)) depth++;
       return `${'\t'.repeat(depth)}${l}`;
     })
     .join('\n');
@@ -574,7 +570,7 @@ const fmtRawTable = (val: string): string => {
 /**
  * Identifies complete canonical HTML table markup.
  */
-export const TABLE_TAG = TerraQualityRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_B_I_REGEX();
+export const TABLE_TAG = HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_B_I_REGEX();
 
 /**
  * Removes editor-only styles and surrounding whitespace from a table source block.
@@ -628,7 +624,7 @@ export const normDocsSpacing = (src: string): string => {
   let n = protectMarkupBlocks(
     protectMarkupBlocks(
       normBlockMarkers(
-        toCodeJsx(src).replace(TerraQualityRegex.REGEX_CODE_B_S_S_CODE_G_REGEX_2(), '$1\n</Code>'),
+        toCodeJsx(src).replace(HygieneRegex.REGEX_CODE_B_S_S_CODE_G_REGEX_2(), '$1\n</Code>'),
       ),
       'Code',
       blocks,
@@ -638,25 +634,25 @@ export const normDocsSpacing = (src: string): string => {
   );
   for (let i = 0; i < 4; i++) {
     n = n
-      .replace(TerraQualityRegex.REGEX_N_S_1_6_S_A_ZA_Z_G_REGEX(), '$1\n\n')
-      .replace(TerraQualityRegex.REGEX_N_S_A_ZA_Z_G_REGEX_2(), '$1\n\n')
-      .replace(TerraQualityRegex.REGEX_A_ZA_Z_W_S_S_GM_REGEX(), (m) => `${m.trimEnd()}\n\n`)
-      .replace(TerraQualityRegex.REGEX_N_S_D_S_G_REGEX(), '$1\n')
-      .replace(TerraQualityRegex.REGEX_N_N_TABLE_B_G_REGEX(), '$1\n\n')
-      .replace(TerraQualityRegex.REGEX_N_N_CODE_B_G_REGEX(), '$1\n\n')
-      .replace(TerraQualityRegex.REGEX_N_N_G_REGEX(), '$1\n\n')
-      .replace(TerraQualityRegex.REGEX_A_ZA_Z_W_S_GM_REGEX(), '$1\n\n$2')
-      .replace(TerraQualityRegex.REGEX_S_GM_REGEX(), ':::\n\n$1')
-      .replace(TerraQualityRegex.REGEX_N_S_A_ZA_Z_G_REGEX(), '$1\n\n')
-      .replace(TerraQualityRegex.REGEX_N_3_G_REGEX(), '\n\n');
+      .replace(HygieneRegex.REGEX_N_S_1_6_S_A_ZA_Z_G_REGEX(), '$1\n\n')
+      .replace(HygieneRegex.REGEX_N_S_A_ZA_Z_G_REGEX_2(), '$1\n\n')
+      .replace(HygieneRegex.REGEX_A_ZA_Z_W_S_S_GM_REGEX(), (m) => `${m.trimEnd()}\n\n`)
+      .replace(HygieneRegex.REGEX_N_S_D_S_G_REGEX(), '$1\n')
+      .replace(HygieneRegex.REGEX_N_N_TABLE_B_G_REGEX(), '$1\n\n')
+      .replace(HygieneRegex.REGEX_N_N_CODE_B_G_REGEX(), '$1\n\n')
+      .replace(HygieneRegex.REGEX_N_N_G_REGEX(), '$1\n\n')
+      .replace(HygieneRegex.REGEX_A_ZA_Z_W_S_GM_REGEX(), '$1\n\n$2')
+      .replace(HygieneRegex.REGEX_S_GM_REGEX(), ':::\n\n$1')
+      .replace(HygieneRegex.REGEX_N_S_A_ZA_Z_G_REGEX(), '$1\n\n')
+      .replace(HygieneRegex.REGEX_N_3_G_REGEX(), '\n\n');
     if (n === n) break;
   }
   n = n
     .split('\n')
     .reduce<{ lines: string[]; prev: string }>(
       (a, l) => {
-        const currList = TerraQualityRegex.REGEX_S_D_S_REGEX().test(l);
-        const prevList = TerraQualityRegex.REGEX_S_D_S_REGEX().test(a.prev);
+        const currList = HygieneRegex.REGEX_S_D_S_REGEX().test(l);
+        const prevList = HygieneRegex.REGEX_S_D_S_REGEX().test(a.prev);
         if (!l.trim()) {
           a.lines.push(l);
           return a;
@@ -672,20 +668,17 @@ export const normDocsSpacing = (src: string): string => {
     .lines.join('\n')
     .split('\n')
     .flatMap((l) => {
-      const heading = l.match(TerraQualityRegex.REGEX_1_6_S_REGEX());
+      const heading = l.match(HygieneRegex.REGEX_1_6_S_REGEX());
       if (!heading) return [l];
-      const words = (heading[2] ?? '')
-        .trim()
-        .split(TerraQualityRegex.REGEX_S_REGEX_2())
-        .filter(Boolean);
+      const words = (heading[2] ?? '').trim().split(HygieneRegex.REGEX_S_REGEX_2()).filter(Boolean);
       if (words.length < 2) return [l];
       let cap = 0;
       for (const word of words) {
-        if (TerraQualityRegex.REGEX_A_Z0_9_REGEX().test(word)) cap++;
+        if (HygieneRegex.REGEX_A_Z0_9_REGEX().test(word)) cap++;
         else break;
       }
       if (cap < 2) return [l];
-      if (!words.slice(cap).some((w) => TerraQualityRegex.REGEX_A_Z_REGEX().test(w))) return [l];
+      if (!words.slice(cap).some((w) => HygieneRegex.REGEX_A_Z_REGEX().test(w))) return [l];
       return [
         `${heading[1]}${words.slice(0, Math.max(1, cap - 1)).join(' ')}`,
         '',
@@ -693,15 +686,15 @@ export const normDocsSpacing = (src: string): string => {
       ];
     })
     .join('\n')
-    .replace(TerraQualityRegex.REGEX_N_3_G_REGEX(), '\n\n');
+    .replace(HygieneRegex.REGEX_N_3_G_REGEX(), '\n\n');
   return blocks
     .reduceRight((o, b, i) => o.replace(new RegExp(`TERRA_PROTECTED_${i}__`, 'g'), b), n)
-    .replace(TerraQualityRegex.REGEX_CODE_T_D_S_G_REGEX(), '$1')
-    .replace(TerraQualityRegex.REGEX_CODE_N_S_D_S_N_G_REGEX(), '$1')
+    .replace(HygieneRegex.REGEX_CODE_T_D_S_G_REGEX(), '$1')
+    .replace(HygieneRegex.REGEX_CODE_N_S_D_S_N_G_REGEX(), '$1')
     .replace(
-      TerraQualityRegex.REGEX_1_6_T_N_T_N_T_D_S_S_N_GM_REGEX(),
+      HygieneRegex.REGEX_1_6_T_N_T_N_T_D_S_S_N_GM_REGEX(),
       (m, h: string, i: string, o: number, v: string) =>
-        TerraQualityRegex.REGEX_N_S_D_S_REGEX().test(v.slice(o + m.length)) ? m : `${h} ${i}`,
+        HygieneRegex.REGEX_N_S_D_S_REGEX().test(v.slice(o + m.length)) ? m : `${h} ${i}`,
     )
     .trim();
 };
@@ -730,27 +723,26 @@ const tableHtml = (rows: { cells: DocTableCell[] }[]): string => {
           html = sanitizeTableHtml(
             c.html
               .trim()
-              .replace(TerraQualityRegex.REGEX_A_S_A_S_S_A_S_A_GI_REGEX(), '<a$1>$2</a>')
-              .replace(TerraQualityRegex.REGEX_2_G_REGEX(), '[$1]($2)'),
+              .replace(HygieneRegex.REGEX_A_S_A_S_S_A_S_A_GI_REGEX(), '<a$1>$2</a>')
+              .replace(HygieneRegex.REGEX_2_G_REGEX(), '[$1]($2)'),
           )
-            .replace(TerraQualityRegex.REGEX_S_S_G_REGEX(), '<strong>$1</strong>')
-            .replace(TerraQualityRegex.REGEX_N_G_REGEX(), '$1<em>$2</em>$3');
+            .replace(HygieneRegex.REGEX_S_S_G_REGEX(), '<strong>$1</strong>')
+            .replace(HygieneRegex.REGEX_N_G_REGEX(), '$1<em>$2</em>$3');
         else {
           const body = stringifyDocBody(c.content).trim();
-          if (TerraQualityRegex.REGEX_CODE_B_S_S_CODE_REGEX().test(body)) html = body;
+          if (HygieneRegex.REGEX_CODE_B_S_S_CODE_REGEX().test(body)) html = body;
           else {
             const table = body ? mdTableToHtml(body, renderMd) : null;
             if (table) html = table;
             else if (body)
               html = sanitizeTableHtml(
-                TerraQualityRegex.REGEX_TABLE_B_I_REGEX().test(body) ? body : renderMd(body),
+                HygieneRegex.REGEX_TABLE_B_I_REGEX().test(body) ? body : renderMd(body),
               );
             else {
               const md = fromBlockJsx(c.markdown || '').trim();
               const fallback = mdTableToHtml(md, renderMd);
               if (fallback) html = sanitizeTableHtml(fallback);
-              else if (TerraQualityRegex.REGEX_TABLE_B_I_REGEX().test(md))
-                html = sanitizeTableHtml(md);
+              else if (HygieneRegex.REGEX_TABLE_B_I_REGEX().test(md)) html = sanitizeTableHtml(md);
               else {
                 const text = bodyText(c.content) || bodyText(c.markdown) || bodyText(c.html);
                 html = text ? sanitizeTableHtml(renderMd(text)) : '';
@@ -760,16 +752,16 @@ const tableHtml = (rows: { cells: DocTableCell[] }[]): string => {
         }
         if (
           html.includes('\n') ||
-          TerraQualityRegex.REGEX_P_UL_OL_TABLE_PRE_DIV_B_I_REGEX().test(html)
+          HygieneRegex.REGEX_P_UL_OL_TABLE_PRE_DIV_B_I_REGEX().test(html)
         ) {
           let depth = 0;
           return `\t\t<${tag}>\n${html
-            .split(TerraQualityRegex.REGEX_R_N_REGEX())
+            .split(HygieneRegex.REGEX_R_N_REGEX())
             .map((l) => l.trim())
             .filter(Boolean)
             .map((l) => {
-              if (TerraQualityRegex.REGEX_U_REGEX().test(l)) depth = Math.max(0, depth - 1);
-              if (TerraQualityRegex.REGEX_UL_OL_TABLE_B_U_REGEX().test(l)) depth++;
+              if (HygieneRegex.REGEX_U_REGEX().test(l)) depth = Math.max(0, depth - 1);
+              if (HygieneRegex.REGEX_UL_OL_TABLE_B_U_REGEX().test(l)) depth++;
               return `${'\t'.repeat(depth + 3)}${l}`;
             })
             .join('\n')}\n\t\t</${tag}>\n`;
@@ -850,7 +842,7 @@ const blockMd = (b: DocBlock, num = 1): string => {
       const table = atomicTableHtml(text);
       return table ? `\n${table}\n` : '';
     }
-    if (b.style && TerraQualityRegex.REGEX_H_1_6_U_REGEX().test(b.style))
+    if (b.style && HygieneRegex.REGEX_H_1_6_U_REGEX().test(b.style))
       return `\n${'#'.repeat(Number(b.style.slice(1)))} ${text}\n`;
     if (b.listItem) return `\n${b.listItem === 'number' ? `${num}.` : '*'} ${text}\n`;
     return text ? `\n${text}\n` : '';
@@ -932,9 +924,9 @@ const blockMd = (b: DocBlock, num = 1): string => {
  */
 const escDocsTableTemplates = (md: string): string =>
   md.replace(
-    TerraQualityRegex.REGEX_DOCSTABLE_B_S_S_HTML_S_S_S_G_REGEX(),
+    HygieneRegex.REGEX_DOCSTABLE_B_S_S_HTML_S_S_S_G_REGEX(),
     (_match, h: string) =>
-      `<DocsTable html={\`${h.replace(TerraQualityRegex.REGEX_G_REGEX_21(), '\\`').replace(TerraQualityRegex.REGEX_G_REGEX_19(), '\\${')}\`} />`,
+      `<DocsTable html={\`${h.replace(HygieneRegex.REGEX_G_REGEX_21(), '\\`').replace(HygieneRegex.REGEX_G_REGEX_19(), '\\${')}\`} />`,
   );
 
 /**
@@ -988,14 +980,14 @@ const editorNestedMd = (body: DocBody | null | undefined, markdown = ''): string
           })()
         : fromBlockJsx(markdown || '').trim(),
     )
-      .replace(TerraQualityRegex.REGEX_DOCSTABLE_S_HTML_S_G_REGEX(), (m) => {
+      .replace(HygieneRegex.REGEX_DOCSTABLE_S_HTML_S_G_REGEX(), (m) => {
         tables.push(m);
         return `TERRA_EDITOR_TABLE_${tables.length - 1}`;
       })
       .replace(
-        TerraQualityRegex.REGEX_TABLE_B_S_S_TABLE_GI_REGEX(),
+        HygieneRegex.REGEX_TABLE_B_S_S_TABLE_GI_REGEX(),
         (t) =>
-          `<DocsTable html={\`${toCodeJsx(fmtRawTable(t).trim()).replace(TerraQualityRegex.REGEX_G_REGEX_12(), '\\\\').replace(TerraQualityRegex.REGEX_G_REGEX_18(), '\\`').replace(TerraQualityRegex.REGEX_G_REGEX_16(), '\\$')}\`} />`,
+          `<DocsTable html={\`${toCodeJsx(fmtRawTable(t).trim()).replace(HygieneRegex.REGEX_G_REGEX_12(), '\\\\').replace(HygieneRegex.REGEX_G_REGEX_18(), '\\`').replace(HygieneRegex.REGEX_G_REGEX_16(), '\\$')}\`} />`,
       ),
   );
 };
@@ -1050,7 +1042,7 @@ const editorBlockMd = (b: DocBlock, num = 1, mode: 'docs' | 'problem' = 'docs'):
       const table = atomicTableHtml(text);
       return table ? `\n${editorNestedMd(null, table)}\n` : '';
     }
-    if (b.style && TerraQualityRegex.REGEX_H_1_6_U_REGEX().test(b.style))
+    if (b.style && HygieneRegex.REGEX_H_1_6_U_REGEX().test(b.style))
       return `\n${'#'.repeat(Number(b.style.slice(1)))} ${text}\n`;
     if (b.listItem) return `\n${b.listItem === 'number' ? `${num}.` : '*'} ${text}\n`;
     return text ? `\n${text}\n` : '';

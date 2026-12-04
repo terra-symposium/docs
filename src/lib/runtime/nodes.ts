@@ -13,7 +13,7 @@ import { createTrace, validateType } from './runtime.js';
 import { parse as fromYaml } from 'yaml';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../regex.mjs';
+import * as HygieneRegex from '../regex.mjs';
 
 // TYPES
 import type { Field, Md } from '../types.js';
@@ -128,22 +128,22 @@ const NODES = {
         const vals: Record<string, boolean | string | undefined> = {};
         let i = c.indexOf('Nodes') + 5;
         while (i < c.length) {
-          while (TerraQualityRegex.REGEX_S_U_REGEX().test(c[i] ?? '')) i++;
+          while (HygieneRegex.REGEX_S_U_REGEX().test(c[i] ?? '')) i++;
           if (c.slice(i).startsWith('/>') || c[i] === '>') break;
-          const name = c.slice(i).match(TerraQualityRegex.REGEX_A_ZA_Z_W_U_REGEX())?.[0];
+          const name = c.slice(i).match(HygieneRegex.REGEX_A_ZA_Z_W_U_REGEX())?.[0];
           if (!name) {
             i++;
             continue;
           }
           i += name.length;
           const field = FIELDS.get(name);
-          while (TerraQualityRegex.REGEX_S_U_REGEX().test(c[i] ?? '')) i++;
+          while (HygieneRegex.REGEX_S_U_REGEX().test(c[i] ?? '')) i++;
           if (c[i] !== '=') {
             if (field?.kind === 'boolean') vals[field.key] = true;
             continue;
           }
           i++;
-          while (TerraQualityRegex.REGEX_S_U_REGEX().test(c[i] ?? '')) i++;
+          while (HygieneRegex.REGEX_S_U_REGEX().test(c[i] ?? '')) i++;
           if (!field) continue;
           if (c[i] === '{') {
             i++;
@@ -225,7 +225,7 @@ const NODES = {
             recs.push(line);
             continue;
           }
-          if (TerraQualityRegex.REGEX_A_ZA_Z_W_S_U_REGEX().test(line.trim())) {
+          if (HygieneRegex.REGEX_A_ZA_Z_W_S_U_REGEX().test(line.trim())) {
             statements.push(line);
             continue;
           }
@@ -275,13 +275,13 @@ const NODES = {
 							i++;
 							continue;
 						}
-							if (depth === 0 && TerraQualityRegex.REGEX_S_U_REGEX().test(char ?? '') && TerraQualityRegex.REGEX_A_ZA_Z_W_S_U_REGEX().test(line.slice(i).trimStart())) break;
+							if (depth === 0 && HygieneRegex.REGEX_S_U_REGEX().test(char ?? '') && HygieneRegex.REGEX_A_ZA_Z_W_S_U_REGEX().test(line.slice(i).trimStart())) break;
 						v += char;
 						i++;
 					}
 					const trimmed = v.trim();
 						assignmentVals[attrName] = scalar((trimmed.match(/^\{([^{}\n]+)\}$/u)?.[1]?.trim() ?? (/^\{[-\w.'"`$]+\}$/u.test(trimmed) ? trimmed.slice(1, -1).trim() : null)) ?? trimmed);
-						while (i < line.length && TerraQualityRegex.REGEX_S_U_REGEX().test(line[i] ?? '')) i++;
+						while (i < line.length && HygieneRegex.REGEX_S_U_REGEX().test(line[i] ?? '')) i++;
 				}
 			}
         const asgn = Object.keys(assignmentVals).length ? assignmentVals : null;
@@ -342,9 +342,9 @@ const NODES = {
  */
 export const encodeNodesPayload = (val: unknown): string =>
   `\`${(Array.isArray(val) ? `[\n${val.map((i) => `    ${literal(i)}`).join(',\n')}\n  ]` : '[]')
-    .replace(TerraQualityRegex.REGEX_G_REGEX_12(), '\\\\')
-    .replace(TerraQualityRegex.REGEX_G_REGEX_18(), '\\`')
-    .replace(TerraQualityRegex.REGEX_G_REGEX_16(), '\\$')}\``;
+    .replace(HygieneRegex.REGEX_G_REGEX_12(), '\\\\')
+    .replace(HygieneRegex.REGEX_G_REGEX_18(), '\\`')
+    .replace(HygieneRegex.REGEX_G_REGEX_16(), '\\$')}\``;
 
 /**
  * Decodes a serializer-safe node payload back into arrays.
@@ -365,9 +365,9 @@ export const decodeNodesPayload = (val: unknown): unknown[] => {
         ? val
             .trim()
             .slice(1, -1)
-            .replace(TerraQualityRegex.REGEX_G_REGEX_15(), '`')
-            .replace(TerraQualityRegex.REGEX_G_REGEX_14(), '$')
-            .replace(TerraQualityRegex.REGEX_G_REGEX_13(), '\\')
+            .replace(HygieneRegex.REGEX_G_REGEX_15(), '`')
+            .replace(HygieneRegex.REGEX_G_REGEX_14(), '$')
+            .replace(HygieneRegex.REGEX_G_REGEX_13(), '\\')
         : val.trim(),
     ) as unknown;
     if (Array.isArray(parsed)) return parsed;
@@ -427,7 +427,7 @@ const scalar = (val: string): unknown => {
       trimmed.startsWith('"') ||
       trimmed.startsWith("'") ||
       trimmed.startsWith('`') ||
-      TerraQualityRegex.REGEX_TRUE_FALSE_NULL_UNDEFINED_D_D_U_REGEX().test(trimmed)
+      HygieneRegex.REGEX_TRUE_FALSE_NULL_UNDEFINED_D_D_U_REGEX().test(trimmed)
     )
       return Function(`"use strict"; return (${trimmed});`)() as unknown;
     return Function(`"use strict"; return (${quote(trimmed)});`)() as unknown;
@@ -492,7 +492,7 @@ const quote = (x: string): string => {
   if (!y) return '""';
   if (
     ['"', "'", '`', '{', '['].includes(y.charAt(0)) ||
-    TerraQualityRegex.REGEX_TRUE_FALSE_NULL_UNDEFINED_D_D_U_REGEX().test(y)
+    HygieneRegex.REGEX_TRUE_FALSE_NULL_UNDEFINED_D_D_U_REGEX().test(y)
   )
     return y;
   return JSON.stringify(y);

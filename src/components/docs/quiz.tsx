@@ -13,14 +13,14 @@ import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
 // TYPES
 import type { JSX, ReactNode } from 'react';
 import type {
-  DocsAuthoredQuizDocument,
-  DocsAuthoredQuizQuestion,
+  QuizDocument,
+  QuizQuestion,
   DocsPageQuiz,
-  DocsQuizBlockProps,
-  DocsQuizConfig,
-  DocsQuizDocument,
-  DocsQuizQuestion,
-  DocsQuizQuestionType,
+  QuizBlockProps,
+  QuizConfig,
+  QuizQuestionType,
+  GeneratedQuizDocument,
+  GeneratedQuizQuestion,
 } from '../../lib/types.js';
 
 /*//////////////////////////////////////////////////
@@ -32,18 +32,19 @@ const ROUNDED_MD_BORDER_BORDER_PRIMARY_6_BG_BACKGROUND_PX_3_PY_2_CLASS =
 const FLEX_FLEX_COL_GAP_1_TEXT_SM_CLASS = 'flex flex-col gap-1 text-sm';
 const ROUNDED_MD_BG_PRIMARY_9_PX_4_PY_2_TEXT_PRIMARY_1_CLASS =
   'rounded-md bg-primary-9 px-4 py-2 text-primary-1';
+const QUIZ_CLASS = 'quiz my-6 rounded-xl border border-primary-6 bg-primary-2 p-5';
 
 /**
  * Current document, authored bank, and generation settings shared with quiz controls.
  */
-type DocsQuizContextValue = {
-  config: DocsQuizConfig;
+type QuizContextValue = {
+  config: QuizConfig;
   title: string;
   markdown: string;
   authoredQuiz: DocsPageQuiz | null;
   registerAuthoredQuiz: (quiz: DocsPageQuiz) => void;
 };
-const DocsQuizContext = createContext<DocsQuizContextValue | null>(null);
+const QuizContext = createContext<QuizContextValue | null>(null);
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -60,17 +61,17 @@ HELPERS
  *
  * @returns The provider subtree with quiz context available to descendants.
  */
-export function DocsQuizProvider({
+export function QuizProvider({
   children,
   config,
   title,
   markdown,
   authoredQuiz,
 }: {
-  config: DocsQuizConfig;
+  config: QuizConfig;
   title: string;
   markdown: string;
-  authoredQuiz?: DocsAuthoredQuizDocument;
+  authoredQuiz?: QuizDocument;
   children: ReactNode;
 }): JSX.Element {
   const [registered, setRegistered] = useState<{ markdown: string; quiz: DocsPageQuiz } | null>(
@@ -81,7 +82,7 @@ export function DocsQuizProvider({
     [markdown],
   );
   return (
-    <DocsQuizContext.Provider
+    <QuizContext.Provider
       value={{
         config,
         title,
@@ -96,7 +97,7 @@ export function DocsQuizProvider({
       }}
     >
       {children}
-    </DocsQuizContext.Provider>
+    </QuizContext.Provider>
   );
 }
 
@@ -105,8 +106,8 @@ export function DocsQuizProvider({
  *
  * @returns The current page title, Markdown, and generation settings.
  */
-export function useDocsQuizContext(): DocsQuizContextValue | null {
-  return useContext(DocsQuizContext);
+export function useQuizContext(): QuizContextValue | null {
+  return useContext(QuizContext);
 }
 
 /**
@@ -118,7 +119,7 @@ export function useDocsQuizContext(): DocsQuizContextValue | null {
  *
  * @throws When the response, question prompts, answer options, or accepted answers are invalid.
  */
-export function parseDocsQuiz(v: unknown): DocsQuizDocument {
+export function parseGeneratedQuiz(v: unknown): GeneratedQuizDocument {
   if (!v || typeof v !== 'object') throw new Error('The quiz endpoint returned invalid quiz data.');
   const candidate = v as Record<string, unknown>;
   if (
@@ -131,7 +132,7 @@ export function parseDocsQuiz(v: unknown): DocsQuizDocument {
     throw new Error('The quiz endpoint must return a title and between one and twenty questions.');
   return {
     title: candidate.title,
-    questions: candidate.questions.map((v): DocsQuizQuestion => {
+    questions: candidate.questions.map((v): GeneratedQuizQuestion => {
       if (!v || typeof v !== 'object')
         throw new Error('The quiz endpoint returned an invalid question.');
       const question = v as Record<string, unknown>;
@@ -189,11 +190,12 @@ export function parseDocsQuiz(v: unknown): DocsQuizDocument {
 /**
  * Validates an authored quiz JSON document loaded from a leaf or supplied by a host.
  *
- * @param v JSON value expected to contain a title and at least one prompt/answer pair.
- * @returns A validated authored quiz document.
+ * @param v - JSON value expected to contain a title and at least one prompt/answer pair.
+ *
+ * @return A validated authored quiz document.
  * @throws When the document or any question is missing required text.
  */
-export function parseDocsAuthoredQuiz(v: unknown): DocsAuthoredQuizDocument {
+export function parseQuiz(v: unknown): QuizDocument {
   if (!v || typeof v !== 'object') throw new Error('The authored quiz data must be a JSON object.');
   const candidate = v as Record<string, unknown>;
   if (
@@ -205,7 +207,7 @@ export function parseDocsAuthoredQuiz(v: unknown): DocsAuthoredQuizDocument {
     throw new Error('Authored quiz data needs a title and at least one question.');
   return {
     title: candidate.title,
-    questions: candidate.questions.map((item): DocsAuthoredQuizQuestion => {
+    questions: candidate.questions.map((item): QuizQuestion => {
       if (!item || typeof item !== 'object')
         throw new Error('Each authored quiz question must be a JSON object.');
       const question = item as Record<string, unknown>;
@@ -225,7 +227,13 @@ export function parseDocsAuthoredQuiz(v: unknown): DocsAuthoredQuizDocument {
   };
 }
 
-/** Detects Docs block wrappers that would override the quiz's own presentation. */
+/**
+ * Detects Docs block wrappers that would override the quiz's own presentation.
+ *
+ * @param markdown - Authored prompt or answer Markdown.
+ *
+ * @return Whether the text contains a standalone Docs container delimiter.
+ */
 function containsQuizNestedContainer(markdown: string): boolean {
   return /^(?:\s*:{3,}(?:[\w-]+(?:\[[^\]\n]*\])?)?\s*|\s*\|\|\|(?:\[[^\]\n]*\])?\s*|\s*===(?:\[[^\]\n]*\])?\s*)$/m.test(
     markdown,
@@ -240,7 +248,7 @@ function containsQuizNestedContainer(markdown: string): boolean {
  *
  * @returns Whether the response satisfies the question's accepted-answer rules.
  */
-function isCorrectAnswer(question: DocsQuizQuestion, response: string): boolean {
+function isCorrectAnswer(question: GeneratedQuizQuestion, response: string): boolean {
   const norm = response.trim().toLowerCase();
   if (!norm) return false;
   if (question.type === 'multipleChoice') return response.trim() === question.answer;
@@ -262,19 +270,19 @@ function isCorrectAnswer(question: DocsQuizQuestion, response: string): boolean 
  *
  * @returns The quiz UI for the current page and generation settings.
  */
-export function DocsQuizGenerator({
+export function QuizGenerator({
   title,
   markdown,
   generate: gen,
 }: {
   title: string;
   markdown: string;
-  generate?: DocsQuizConfig['generate'];
+  generate?: QuizConfig['generate'];
 }): JSX.Element {
   const [stage, setStage] = useState<'setup' | 'review' | 'quiz' | 'results'>('setup');
   const [count, setCount] = useState(5);
-  const [types, setTypes] = useState<DocsQuizQuestionType[]>(['multipleChoice']);
-  const [quiz, setQuiz] = useState<DocsQuizDocument | null>(null);
+  const [types, setTypes] = useState<QuizQuestionType[]>(['multipleChoice']);
+  const [quiz, setQuiz] = useState<GeneratedQuizDocument | null>(null);
   const [answers, setAnswers] = useState<string[]>([]);
   const [checkedAnswers, setCheckedAnswers] = useState<boolean[]>([]);
   const [index, setIndex] = useState(0);
@@ -288,7 +296,7 @@ export function DocsQuizGenerator({
    */
   const updateQuestion = (
     questionIndex: number,
-    update: (question: DocsQuizQuestion) => DocsQuizQuestion,
+    update: (question: GeneratedQuizQuestion) => GeneratedQuizQuestion,
   ) => {
     setQuiz((c) =>
       c
@@ -303,10 +311,7 @@ export function DocsQuizGenerator({
   };
   const question = quiz?.questions[index];
   return (
-    <section
-      className="quiz my-6 rounded-xl border border-primary-6 bg-primary-2 p-5"
-      aria-label="Quiz generator"
-    >
+    <section className={QUIZ_CLASS} aria-label="Quiz generator">
       <h2 className="mb-2 text-xl font-semibold">{quiz?.title ?? `Quiz: ${title}`}</h2>
       {err && (
         <p
@@ -365,7 +370,9 @@ export function DocsQuizGenerator({
                 }
                 setLoading(true);
                 try {
-                  const generated = parseDocsQuiz(await gen({ title, markdown, count, types }));
+                  const generated = parseGeneratedQuiz(
+                    await gen({ title, markdown, count, types }),
+                  );
                   if (generated.questions.length !== count)
                     throw new Error(
                       `The quiz endpoint returned ${generated.questions.length} questions; ${count} were requested.`,
@@ -504,7 +511,7 @@ export function DocsQuizGenerator({
               type="button"
               onClick={() => {
                 try {
-                  parseDocsQuiz(quiz);
+                  parseGeneratedQuiz(quiz);
                   setErr('');
                   setAnswers([]);
                   setCheckedAnswers([]);
@@ -688,7 +695,10 @@ export function DocsQuizGenerator({
 /**
  * Renders a JSON-authored question bank or the host-backed generator directive.
  *
- * @returns An authored question navigator, configured quiz generator, or a host setup message.
+ * @param data - Optional JSON payload for a pre-authored question bank.
+ * @param renderMd - Optional Markdown renderer for question prompts and answers.
+ *
+ * @return An authored question navigator, configured quiz generator, or a host setup message.
  *
  * @docsId quiz
  * @docsUseWhen Readers should practise a concept after the page has explained it, using an authored or host-generated question bank.
@@ -703,7 +713,7 @@ export function DocsQuizGenerator({
  * @docsTip Tell readers whether questions or results are saved.
  * @docsRenderKind quiz
  * @docsTip Multiple choice tests recognition; keywords test recall.
- * @docsEditorImage /_docs/assets/consumer/1-usage/2-blocks/insert-quiz.png | Docs Insert content menu with Quiz generator highlighted
+ * @docsEditorImage /_docs/assets/0-consumer/1-authoring/2-blocks/_insert-quiz.png | Docs Insert content menu with Quiz generator highlighted
  * @docsInsertionStep After the explanation, choose + Insert content → Quiz generator.
  * @docsInsertionStep In View mode, choose question count and types, then inspect the results.
  * @docsInsertionStep Tell readers whether the host saves results.
@@ -715,12 +725,10 @@ export function DocsQuizGenerator({
  * @docsRenderedExample
  * After explaining the concept, practise the key ideas with a generated or authored quiz.
  */
-export function DocsQuizBlock({ data, renderMd }: DocsQuizBlockProps = {}): JSX.Element {
+export function QuizBlock({ data, renderMd }: QuizBlockProps = {}): JSX.Element {
   if (data !== undefined) {
     try {
-      return (
-        <DocsAuthoredQuiz quiz={parseDocsAuthoredQuiz(data)} {...(renderMd ? { renderMd } : {})} />
-      );
+      return <Quiz quiz={parseQuiz(data)} {...(renderMd ? { renderMd } : {})} />;
     } catch (cause) {
       return (
         <p
@@ -732,10 +740,10 @@ export function DocsQuizBlock({ data, renderMd }: DocsQuizBlockProps = {}): JSX.
       );
     }
   }
-  const context = useDocsQuizContext();
+  const context = useQuizContext();
   if (!context) return <p>Quiz generation is available when configured by this Docs host.</p>;
   return (
-    <DocsQuizGenerator
+    <QuizGenerator
       title={context.title}
       markdown={context.markdown}
       generate={context.config.generate}
@@ -743,11 +751,19 @@ export function DocsQuizBlock({ data, renderMd }: DocsQuizBlockProps = {}): JSX.
   );
 }
 
-export function DocsAuthoredQuiz({
+/**
+ * Presents an authored quiz with answer reveal and question navigation.
+ *
+ * @param quiz - Validated authored quiz document.
+ * @param renderMd - Optional Markdown renderer for prompts and answers.
+ *
+ * @return Interactive quiz content.
+ */
+export function Quiz({
   quiz,
   renderMd,
 }: {
-  quiz: DocsAuthoredQuizDocument;
+  quiz: QuizDocument;
   renderMd?: (markdown: string) => ReactNode;
 }): JSX.Element {
   const questions = quiz.questions;
@@ -758,10 +774,7 @@ export function DocsAuthoredQuiz({
 
   if (!question)
     return (
-      <section
-        className="quiz my-6 rounded-xl border border-primary-6 bg-primary-2 p-5"
-        data-docs-quiz
-      >
+      <section className={QUIZ_CLASS} data-docs-quiz>
         <h3 className="mb-2 text-xl font-semibold">Question bank unavailable</h3>
         <p>This quiz has no readable question and worked-answer pairs.</p>
       </section>
@@ -773,11 +786,7 @@ export function DocsAuthoredQuiz({
   };
 
   return (
-    <section
-      className="quiz my-6 rounded-xl border border-primary-6 bg-primary-2 p-5"
-      data-docs-quiz
-      aria-label={quiz.title}
-    >
+    <section className={QUIZ_CLASS} data-docs-quiz aria-label={quiz.title}>
       <div className="mb-4">
         <p className="text-sm" aria-live="polite">
           Question {index + 1} of {questions.length}

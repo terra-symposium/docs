@@ -9,14 +9,14 @@ IMPORTS
 // API
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseDocsQuiz } from '../dist/lib/components/docs/quiz.js';
+import { parseQuiz } from '../dist/lib/components/docs/quiz.js';
 
 /*//////////////////////////////////////////////////
 TESTS
 //////////////////////////////////////////////////*/
 
 test('quiz response validation accepts both supported question types', () => {
-  const quiz = parseDocsQuiz({
+  const quiz = parseQuiz({
     title: 'Leaf quiz',
     questions: [
       { type: 'multipleChoice', prompt: 'Pick one', opts: ['A', 'B'], answer: 'B' },
@@ -30,14 +30,14 @@ test('quiz response validation accepts both supported question types', () => {
 test('quiz response validation rejects malformed question data', () => {
   assert.throws(
     () =>
-      parseDocsQuiz({
+      parseQuiz({
         title: 'Invalid',
         questions: [{ type: 'multipleChoice', prompt: 'Pick one', opts: ['A', 'B'], answer: 'C' }],
       }),
     /correct answer selected from those options/,
   );
   assert.throws(
-    () => parseDocsQuiz({ title: 'Empty', questions: [] }),
+    () => parseQuiz({ title: 'Empty', questions: [] }),
     /between one and twenty questions/,
   );
 });

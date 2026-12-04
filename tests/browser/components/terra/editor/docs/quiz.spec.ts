@@ -58,7 +58,7 @@ async function openQuizWorkspace(
 ) {
   await page.addInitScript(
     ({ docsFixture: d, quizHarness: q }) => {
-      Object.assign(window, { __docsLocalWorkspaceFixture: d, __docsQuizHarness: q });
+      Object.assign(window, { __docsLocalWorkspaceFixture: d, __QuizHarness: q });
     },
     { docsFixture: fixture, quizHarness: { response, ...config } },
   );
@@ -88,7 +88,7 @@ test(
     await expect(dialog.getByText('Question 2 · Keyword')).toBeVisible();
     expect(JSON.parse((await p.locator('html').getAttribute('data-quiz-input')) ?? '{}')).toEqual({
       title: 'Course Leaf',
-      markdown: fixture.pages[0].markdown,
+      markdown: fixture.pages[0]?.markdown ?? '',
       count: 2,
       types: ['multipleChoice', 'keyword'],
     });

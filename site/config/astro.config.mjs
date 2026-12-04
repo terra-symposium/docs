@@ -26,7 +26,7 @@ import { terraErrorBoundaryIntegration as __terraErrorBoundaryIntegration } from
 import { unified } from '@astrojs/markdown-remark';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../../src/lib/regex.mjs';
+import * as HygieneRegex from '../../src/lib/regex.mjs';
 
 // DATA
 import { DOCS_VITE_OPTIMIZE_DEPS } from '../../dist/lib/lib/astro.js';
@@ -84,6 +84,46 @@ const blockSectionIds = [
   'custom-blocks',
   'quiz',
   'typescript-docs',
+];
+const movedConsumerPagePaths = [
+  '0-installation/0-getting-started',
+  '1-authoring/0-tree',
+  '1-authoring/1-leaf',
+  '1-authoring/2-blocks',
+  '1-authoring/3-tasks',
+  '2-audience-profiles/0-product',
+  '2-audience-profiles/1-consumer',
+  '2-audience-profiles/2-developer',
+  '2-audience-profiles/3-university',
+];
+const movedDeveloperPagePaths = [
+  '',
+  '0-repository/0-overview',
+  '0-repository/1-root-files',
+  '0-repository/2-bin',
+  '0-repository/3-config',
+  '0-repository/4-docs',
+  '1-implementation/0-packages',
+  '1-implementation/1-scripts',
+  '1-implementation/2-site',
+  '1-implementation/3-src',
+  '2-lifecycle/0-template',
+  '2-lifecycle/1-tests',
+  '2-lifecycle/2-release-and-upgrades',
+  '2-lifecycle/3-content-migration',
+  '3-component/0-host-integration',
+  '3-component/1-api-reference',
+  '3-component/2-styling',
+  '4-fixture/0-fixtures',
+  '4-fixture/1-all-blocks',
+  '4-fixture/2-code',
+  '4-fixture/3-controls',
+  '4-fixture/4-data-table',
+  '4-fixture/5-nodes',
+  '5-agent-tooling/0-css-compact',
+  '5-agent-tooling/1-skill-authoring',
+  '5-agent-tooling/2-tree-hygiene',
+  '5-agent-tooling/3-tree-hygiene-guide',
 ];
 if (!reportEndpoint || !reportSite)
   throw new Error(
@@ -144,7 +184,7 @@ function reactAliases() {
     'react-dom/client',
     'react-dom/server',
   ].map((specifier) => ({
-    find: new RegExp(`^${specifier.replace(TerraQualityRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
+    find: new RegExp(`^${specifier.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
     replacement: requireFromPackage.resolve(specifier),
     customResolver(source, importer, options) {
       if (options?.ssr) return null;
@@ -177,7 +217,7 @@ function astroPackageExportAliases() {
       .map((k) => {
         const specifier = `astro${k.slice(1)}`;
         return {
-          find: new RegExp(`^${specifier.replace(TerraQualityRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
+          find: new RegExp(`^${specifier.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
           replacement: requireFromPackage.resolve(specifier),
         };
       }),
@@ -197,7 +237,7 @@ function astroDependencyAliases() {
       if (!isEsmDependencyEntry(entry)) return [];
       return [
         {
-          find: new RegExp(`^${n.replace(TerraQualityRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
+          find: new RegExp(`^${n.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
           replacement: entry,
         },
       ];
@@ -283,9 +323,7 @@ function packageDependencyAliases() {
           if (!isEsmDependencyEntry(entry)) return [];
           return [
             {
-              find: new RegExp(
-                `^${specifier.replace(TerraQualityRegex.REGEX_G_REGEX_9(), '\\$&')}$`,
-              ),
+              find: new RegExp(`^${specifier.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
               replacement: entry,
             },
           ];
@@ -327,9 +365,7 @@ function stylingDependencyAliases() {
           if (!isEsmDependencyEntry(entry)) return [];
           return [
             {
-              find: new RegExp(
-                `^${specifier.replace(TerraQualityRegex.REGEX_G_REGEX_9(), '\\$&')}$`,
-              ),
+              find: new RegExp(`^${specifier.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
               replacement: entry,
             },
           ];
@@ -375,17 +411,135 @@ export default defineConfig({
   devToolbar: { enabled: false },
   build: { format: 'directory' },
   redirects: Object.fromEntries([
-    ['/consumer/1-usage/2-tree-handling', '/consumer/1-usage/0-tree'],
-    ['/consumer/1-usage/1-authoring', '/consumer/1-usage/1-leaf'],
-    ['/consumer/1-usage/0-authoring', '/consumer/1-usage/1-leaf'],
-    ['/consumer/1-usage/3-posterity', '/consumer/1-usage/1-leaf'],
-    ['/consumer/1-usage/4-validation', '/consumer/1-usage/1-leaf'],
-    ['/consumer/1-usage/0-syntax', '/consumer/1-usage/2-blocks'],
-    ['/consumer/1-usage/1-syntax', '/consumer/1-usage/2-blocks'],
+    ...movedConsumerPagePaths.flatMap((path) => [
+      [`/1-consumer/${path}`, `/0-consumer/${path}`],
+      [`/2-consumer/${path}`, `/0-consumer/${path}`],
+    ]),
+    ...movedDeveloperPagePaths.flatMap((path) => [
+      [`/2-developer/${path}`, `/1-developer/${path}`],
+      [`/3-developer/${path}`, `/1-developer/${path}`],
+    ]),
+    ['/developer', '/1-developer'],
+    ['/developer/index', '/1-developer'],
+    ['/developer/agent-tooling/css-compact', '/1-developer/5-agent-tooling/0-css-compact'],
+    ['/developer/agent-tooling/skill-authoring', '/1-developer/5-agent-tooling/1-skill-authoring'],
+    ['/developer/agent-tooling/tree-hygiene', '/1-developer/5-agent-tooling/2-tree-hygiene'],
+    [
+      '/developer/agent-tooling/tree-hygiene-guide',
+      '/1-developer/5-agent-tooling/3-tree-hygiene-guide',
+    ],
+    ['/developer/component/blocks', '/1-developer/3-component/1-api-reference'],
+    ['/developer/component/host-integration', '/1-developer/3-component/0-host-integration'],
+    ['/developer/component/styling', '/1-developer/3-component/2-styling'],
+    ['/developer/fixture/all-blocks', '/1-developer/4-fixture/1-all-blocks'],
+    ['/developer/fixture/code', '/1-developer/4-fixture/2-code'],
+    ['/developer/fixture/controls', '/1-developer/4-fixture/3-controls'],
+    ['/developer/fixture/data-table', '/1-developer/4-fixture/4-data-table'],
+    ['/developer/fixture/nodes', '/1-developer/4-fixture/5-nodes'],
+    ['/developer/repository/consumers', '/1-developer/0-repository/1-root-files'],
+    ['/developer/repository/content-migration', '/1-developer/2-lifecycle/3-content-migration'],
+    ['/developer/repository/development', '/1-developer/0-repository/0-overview'],
+    [
+      '/developer/repository/release-and-upgrades',
+      '/1-developer/2-lifecycle/2-release-and-upgrades',
+    ],
+    ['/developer/repository/testing', '/1-developer/2-lifecycle/1-tests'],
+    ['/developer/scripts', '/1-developer/1-implementation/1-scripts'],
+    ['/1-developer/0-agent-tooling', '/1-developer/5-agent-tooling/1-skill-authoring'],
+    ['/1-developer/1-component', '/1-developer/3-component/1-api-reference'],
+    ['/1-developer/2-fixture', '/1-developer/4-fixture/0-fixtures'],
+    ['/1-developer/3-agent-tooling', '/1-developer/5-agent-tooling/1-skill-authoring'],
+    ['/1-developer/0-repository/01-root-files', '/1-developer/0-repository/1-root-files'],
+    ['/1-developer/0-repository/02-bin', '/1-developer/0-repository/2-bin'],
+    ['/1-developer/0-repository/03-config', '/1-developer/0-repository/3-config'],
+    ['/1-developer/0-repository/04-docs', '/1-developer/0-repository/4-docs'],
+    ['/1-developer/0-repository/06-scripts', '/1-developer/1-implementation/1-scripts'],
+    ['/1-developer/0-repository/07-site', '/1-developer/1-implementation/2-site'],
+    ['/1-developer/0-repository/08-src', '/1-developer/1-implementation/3-src'],
+    ['/1-developer/0-repository/09-template', '/1-developer/2-lifecycle/0-template'],
+    [
+      '/1-developer/0-repository/1-foundation/0-root-files',
+      '/1-developer/0-repository/1-root-files',
+    ],
+    ['/1-developer/0-repository/1-foundation/1-bin', '/1-developer/0-repository/2-bin'],
+    ['/1-developer/0-repository/1-foundation/2-config', '/1-developer/0-repository/3-config'],
+    ['/1-developer/0-repository/1-foundation/3-docs', '/1-developer/0-repository/4-docs'],
+    [
+      '/1-developer/0-repository/1-foundation/4-packages',
+      '/1-developer/1-implementation/0-packages',
+    ],
+    ['/1-developer/0-repository/2-runtime/0-scripts', '/1-developer/1-implementation/1-scripts'],
+    ['/1-developer/0-repository/2-runtime/1-site', '/1-developer/1-implementation/2-site'],
+    ['/1-developer/0-repository/2-runtime/2-src', '/1-developer/1-implementation/3-src'],
+    ['/1-developer/0-repository/3-lifecycle/0-template', '/1-developer/2-lifecycle/0-template'],
+    ['/1-developer/0-repository/3-lifecycle/1-testing', '/1-developer/2-lifecycle/1-tests'],
+    [
+      '/1-developer/0-repository/3-lifecycle/2-release-and-upgrades',
+      '/1-developer/2-lifecycle/2-release-and-upgrades',
+    ],
+    [
+      '/1-developer/0-repository/3-lifecycle/3-content-migration',
+      '/1-developer/2-lifecycle/3-content-migration',
+    ],
+    ['/1-developer/1-component/0-host-integration', '/1-developer/3-component/0-host-integration'],
+    ['/1-developer/1-component/1-api-reference', '/1-developer/3-component/1-api-reference'],
+    ['/1-developer/1-component/2-styling', '/1-developer/3-component/2-styling'],
+    ['/1-developer/2-fixture/0-fixtures', '/1-developer/4-fixture/0-fixtures'],
+    ['/1-developer/2-fixture/1-all-blocks', '/1-developer/4-fixture/1-all-blocks'],
+    ['/1-developer/2-fixture/2-code', '/1-developer/4-fixture/2-code'],
+    ['/1-developer/2-fixture/3-controls', '/1-developer/4-fixture/3-controls'],
+    ['/1-developer/2-fixture/4-data-table', '/1-developer/4-fixture/4-data-table'],
+    ['/1-developer/2-fixture/5-nodes', '/1-developer/4-fixture/5-nodes'],
+    ['/1-developer/3-agent-tooling/0-css-compact', '/1-developer/5-agent-tooling/0-css-compact'],
+    [
+      '/1-developer/3-agent-tooling/1-skill-authoring',
+      '/1-developer/5-agent-tooling/1-skill-authoring',
+    ],
+    ['/1-developer/3-agent-tooling/2-tree-hygiene', '/1-developer/5-agent-tooling/2-tree-hygiene'],
+    [
+      '/1-developer/3-agent-tooling/3-tree-hygiene-guide',
+      '/1-developer/5-agent-tooling/3-tree-hygiene-guide',
+    ],
+    ['/1-developer/4-repository-map', '/1-developer/0-repository/0-overview'],
+    ['/1-developer/4-repository-map/index', '/1-developer/0-repository/0-overview'],
+    ['/1-developer/4-repository-map/00-root', '/1-developer/0-repository/0-overview'],
+    ['/1-developer/4-repository-map/01-bin', '/1-developer/0-repository/2-bin'],
+    ['/1-developer/4-repository-map/02-config', '/1-developer/0-repository/3-config'],
+    ['/1-developer/4-repository-map/03-docs', '/1-developer/0-repository/4-docs'],
+    ['/1-developer/4-repository-map/04-packages', '/1-developer/1-implementation/0-packages'],
+    ['/1-developer/4-repository-map/05-scripts', '/1-developer/1-implementation/1-scripts'],
+    ['/1-developer/4-repository-map/06-site', '/1-developer/1-implementation/2-site'],
+    ['/1-developer/4-repository-map/07-src', '/1-developer/1-implementation/3-src'],
+    ['/1-developer/4-repository-map/08-template', '/1-developer/2-lifecycle/0-template'],
+    ['/1-developer/4-repository-map/09-tests', '/1-developer/2-lifecycle/1-tests'],
+    ['/0-installation/getting-started', '/0-consumer/0-installation/0-getting-started'],
+    ['/0-installation/0-getting-started', '/0-consumer/0-installation/0-getting-started'],
+    ['/0-installation/configuration', '/0-consumer/0-installation/1-component'],
+    ['/0-installation/1-configuration', '/0-consumer/0-installation/1-component'],
+    ['/0-installation/storage', '/0-consumer/0-installation/2-storage'],
+    ['/0-installation/2-storage', '/0-consumer/0-installation/2-storage'],
+    ['/0-installation/component', '/0-consumer/0-installation/1-component'],
+    ['/0-installation/3-component', '/0-consumer/0-installation/1-component'],
+    ['/0-installation/deploy', '/0-consumer/0-installation/3-deploy'],
+    ['/0-installation/4-deploy', '/0-consumer/0-installation/3-deploy'],
+    ['/1-consumer/0-configuration/0-install', '/0-consumer/0-installation/0-getting-started'],
+    ['/2-consumer/0-configuration/0-install', '/0-consumer/0-installation/0-getting-started'],
+    ['/consumer/0-configuration/0-install', '/0-consumer/0-installation/0-getting-started'],
+    ['/2-consumer/1-usage/0-tree', '/0-consumer/1-authoring/0-tree'],
+    ['/2-consumer/1-usage/1-leaf', '/0-consumer/1-authoring/1-leaf'],
+    ['/2-consumer/1-usage/2-blocks', '/0-consumer/1-authoring/2-blocks'],
+    ['/2-consumer/1-usage/3-tasks', '/0-consumer/1-authoring/3-tasks'],
+    ['/consumer/1-usage/2-tree-handling', '/0-consumer/1-authoring/0-tree'],
+    ['/consumer/1-usage/1-authoring', '/0-consumer/1-authoring/1-leaf'],
+    ['/consumer/1-usage/0-authoring', '/0-consumer/1-authoring/1-leaf'],
+    ['/consumer/1-usage/3-posterity', '/0-consumer/1-authoring/1-leaf'],
+    ['/consumer/1-usage/4-validation', '/0-consumer/1-authoring/1-leaf'],
+    ['/consumer/1-usage/0-syntax', '/0-consumer/1-authoring/2-blocks'],
+    ['/consumer/1-usage/1-syntax', '/0-consumer/1-authoring/2-blocks'],
     ...blockSectionIds.flatMap((id) =>
       ['0-syntax', '1-syntax', '2-blocks'].map((prefix) => [
         `/consumer/1-usage/${prefix}/${id}`,
-        `/consumer/1-usage/2-blocks/#${id}`,
+        `/0-consumer/1-authoring/2-blocks/#${id}`,
       ]),
     ),
   ]),
@@ -407,6 +561,11 @@ export default defineConfig({
     plugins: [
       {
         name: 'docs-readme-index-live-reload',
+        /**
+         * Restarts the dev server when the README-backed site index changes.
+         *
+         * @param server - Vite development server to watch and restart.
+         */
         configureServer(server) {
           if (!readmeAsIndex) return;
           const readmePath = resolve(projectRoot, 'README.md');
@@ -428,6 +587,15 @@ export default defineConfig({
       {
         name: 'docs-react-jsx-ssr-interop',
         enforce: 'pre',
+        /**
+         * Resolves React runtime imports to the matching browser or SSR adapters.
+         *
+         * @param source - Imported module specifier.
+         * @param importer - Module requesting the import, when known.
+         * @param options - Vite resolver options, including the SSR flag.
+         *
+         * @return Adapter path when this plugin handles the import, otherwise `null`.
+         */
         resolveId(source, importer, options) {
           const specifier = source
             .split('?')[0]
@@ -486,7 +654,6 @@ export default defineConfig({
       exclude: ['react', 'react-dom'],
     },
     resolve: {
-      dedupe: ['react', 'react-dom'],
       // Astro's virtual build entries are resolved from the consumer project
       // root. Consumers only need the Docs package, so map Astro's exported
       // subpaths to the installation shipped with Docs.

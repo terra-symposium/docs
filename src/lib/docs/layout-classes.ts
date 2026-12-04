@@ -1,5 +1,5 @@
 /**
- * src/lib/workspace/layout-classes.ts
+ * src/lib/docs/layout-classes.ts
  * Shared utility fragments for recurring Docs layout patterns.
  */
 export const DOCS_LAYOUT_CLASSES = {

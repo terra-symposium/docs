@@ -1,3 +1,12 @@
+/**
+ * tests/docs-content-plugin.test.mjs
+ * Verifies repository-authored MDX transformations used by the site build.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { adaptDocsGroups } from '../site/docs-content-plugin.mjs';

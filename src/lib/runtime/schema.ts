@@ -60,7 +60,13 @@ export const PROBLEM_BLOCK_TYPES = [
 GUARDS
 //////////////////////////////////////////////////*/
 
-/** Checks that a value is an array of block-shaped objects before rendering stored content. */
+/**
+ * Checks that a value is an array of block-shaped objects before rendering stored content.
+ *
+ * @param value - Untrusted value to check.
+ *
+ * @return Whether the value is an array of Docs blocks.
+ */
 export const isDocBody = (value: unknown): value is DocBody =>
   Array.isArray(value) &&
   value.every((block) => block && typeof block === 'object' && '_type' in block);

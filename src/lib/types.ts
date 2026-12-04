@@ -286,14 +286,14 @@ export type Sister = {
 /**
  * One action or submenu entry in a Docs navigation context menu.
  */
-export type DocsTreeMenuAction = {
+export type TreeMenuAction = {
   destructive?: boolean;
   disabled?: boolean;
   icon?: ReactNode;
   label: string;
   onSelect?: () => void;
   separator?: boolean;
-  subActions?: DocsTreeMenuAction[];
+  subActions?: TreeMenuAction[];
 };
 /**
  * Export format, content filters, and merge policy selected by the user.
@@ -835,7 +835,7 @@ export type DocsWorkspaceProps = {
   source?: string;
   content?: unknown;
   /** Optional authored quiz loaded from the current leaf's sibling `quiz.json`. */
-  authoredQuiz?: DocsAuthoredQuizDocument;
+  authoredQuiz?: QuizDocument;
   /**
    * Optional static React content slot rendered inside the canonical View surface.
    */
@@ -863,7 +863,7 @@ export type DocsWorkspaceProps = {
   /**
    * Optional ephemeral quiz flow. Hosts own the server-side generation endpoint and credentials.
    */
-  quiz?: DocsQuizConfig;
+  quiz?: QuizConfig;
 };
 
 /**
@@ -971,23 +971,23 @@ export type DocsProps = {
 export type DocsMdProps = { markdown: string; options?: DocsBlockOpts | undefined };
 
 /** One source-controlled open-response question in an authored quiz bank. */
-export type DocsAuthoredQuizQuestion = { title: string; prompt: string; answer: string };
+export type QuizQuestion = { title: string; prompt: string; answer: string };
 /** Authored question bank loaded from a leaf's sibling `quiz.json`. */
-export type DocsAuthoredQuizDocument = {
+export type QuizDocument = {
   title: string;
-  questions: DocsAuthoredQuizQuestion[];
+  questions: QuizQuestion[];
 };
 /** Question formats supported by the shared quiz runner. */
-export type DocsQuizQuestionType = 'multipleChoice' | 'keyword';
+export type QuizQuestionType = 'multipleChoice' | 'keyword';
 /** Source and constraints sent to a host when it generates a page quiz. */
-export type DocsQuizGenerationInput = {
+export type QuizGenerationInput = {
   title: string;
   markdown: string;
   count: number;
-  types: DocsQuizQuestionType[];
+  types: QuizQuestionType[];
 };
 /** Validated question data consumed by the Docs quiz review and answer screens. */
-export type DocsQuizQuestion =
+export type GeneratedQuizQuestion =
   | {
       type: 'multipleChoice';
       prompt: string;
@@ -1005,19 +1005,19 @@ export type DocsQuizQuestion =
       section?: string;
     };
 /** A generated quiz title and its validated questions. */
-export type DocsQuizDocument = { title: string; questions: DocsQuizQuestion[] };
+export type GeneratedQuizDocument = { title: string; questions: GeneratedQuizQuestion[] };
 /** Host options for showing quiz controls and requesting generated question data. */
-export type DocsQuizConfig = {
+export type QuizConfig = {
   toolbar?: boolean;
-  generate?: (input: DocsQuizGenerationInput) => Promise<unknown>;
+  generate?: (input: QuizGenerationInput) => Promise<unknown>;
 };
 /** A source-authored quiz bank and renderer lifted into the page-level quiz dialog. */
 export type DocsPageQuiz = {
-  quiz: DocsAuthoredQuizDocument;
+  quiz: QuizDocument;
   renderMd?: (markdown: string) => ReactNode;
 };
 /** Props accepted by the shared authored and host-generated Docs quiz block. */
-export type DocsQuizBlockProps = {
+export type QuizBlockProps = {
   data?: unknown;
   renderMd?: (markdown: string) => ReactNode;
 };
@@ -1047,7 +1047,7 @@ export type DocsLocalPage = {
   pathname: string;
   title: string;
   markdown: string;
-  authoredQuiz?: DocsAuthoredQuizDocument;
+  authoredQuiz?: QuizDocument;
   description?: string;
   contributors?: string[];
   updatedAt?: string;
@@ -1067,5 +1067,5 @@ export type DocsLocalWorkspaceProps = {
   afterContent?: ReactNode;
   customBlocks?: DocsCustomBlock[];
   blocks?: DocsBlockOpts;
-  quiz?: DocsQuizConfig;
+  quiz?: QuizConfig;
 };

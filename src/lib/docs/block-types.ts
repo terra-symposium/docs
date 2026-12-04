@@ -1,5 +1,5 @@
 /**
- * src/lib/workspace/block-types.ts
+ * src/lib/docs/block-types.ts
  * Portable block configuration and heading validation.
  */
 
@@ -24,7 +24,13 @@ export const DOCS_BLOCK_TYPES = [
   'raw',
   'tsDocs',
 ] as const;
-/** Reports Markdown or HTML headings deeper than H3, outside code and comments. */
+/**
+ * Reports Markdown or HTML headings deeper than H3, outside code and comments.
+ *
+ * @param markdown - Markdown source to inspect.
+ *
+ * @return One-based line numbers containing headings deeper than H3.
+ */
 export function markdownHeadingDepthIssues(markdown: string): number[] {
   const issues: number[] = [];
   const source = markdown.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ''));

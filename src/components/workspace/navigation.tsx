@@ -8,15 +8,11 @@ IMPORTS
 
 // API
 import { colors } from '@terra-symposium/styling';
-import * as TerraQualityRegex from '../../lib/regex.mjs';
+import * as HygieneRegex from '../../lib/regex.mjs';
 
 // TYPES
 import type { CSSProperties, JSX } from 'react';
 import type { DocsNavNode } from '../../lib/types.js';
-
-/*//////////////////////////////////////////////////
-CONFIG
-//////////////////////////////////////////////////*/
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -34,14 +30,12 @@ const pathKey = (value: string): string => {
   try {
     return (
       new URL(value, 'http://docs.local').pathname.replace(
-        TerraQualityRegex.REGEX_PATTERN_REGEX_7(),
+        HygieneRegex.REGEX_PATTERN_REGEX_7(),
         '',
       ) || '/'
     );
   } catch {
-    return (
-      (value.split('#', 1)[0] ?? '').replace(TerraQualityRegex.REGEX_PATTERN_REGEX_7(), '') || '/'
-    );
+    return (value.split('#', 1)[0] ?? '').replace(HygieneRegex.REGEX_PATTERN_REGEX_7(), '') || '/';
   }
 };
 
@@ -96,9 +90,13 @@ export function DocsNavigation({
         const parentList = lists.at(-1);
         if (parentList)
           parentList.items.push(
-            <li key={`${list.parent.node.href ?? list.parent.node.title}-${list.parent.index}`}>
+            <li
+              className="my-0.5"
+              key={`${list.parent.node.href ?? list.parent.node.title}-${list.parent.index}`}
+            >
               {list.parent.node.href ? (
                 <a
+                  className="block rounded px-2 py-1 text-inherit no-underline hover:bg-[color-mix(in_srgb,var(--docs-accent)_10%,rgb(var(--primary-1)))] hover:text-[var(--docs-accent)] aria-[current=page]:bg-[color-mix(in_srgb,var(--docs-accent)_10%,rgb(var(--primary-1)))] aria-[current=page]:text-[var(--docs-accent)]"
                   href={list.parent.node.href}
                   aria-current={
                     pathKey(list.parent.node.href) === pathKey(currentPath) ? 'page' : undefined
@@ -107,9 +105,11 @@ export function DocsNavigation({
                   {list.parent.node.title}
                 </a>
               ) : (
-                <span>{list.parent.node.title}</span>
+                <span className="block px-2 pb-1 pt-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-gray-11">
+                  {list.parent.node.title}
+                </span>
               )}
-              <ul className="nav-list">{list.items}</ul>
+              <ul className="m-0 list-none pl-4">{list.items}</ul>
             </li>,
           );
       }
@@ -127,16 +127,19 @@ export function DocsNavigation({
       });
     } else {
       list.items.push(
-        <li key={`${node.href ?? node.title}-${index}`}>
+        <li className="my-0.5" key={`${node.href ?? node.title}-${index}`}>
           {node.href ? (
             <a
+              className="block rounded px-2 py-1 text-inherit no-underline hover:bg-[color-mix(in_srgb,var(--docs-accent)_10%,rgb(var(--primary-1)))] hover:text-[var(--docs-accent)] aria-[current=page]:bg-[color-mix(in_srgb,var(--docs-accent)_10%,rgb(var(--primary-1)))] aria-[current=page]:text-[var(--docs-accent)]"
               href={node.href}
               aria-current={isActivePath(node.href, currentPath) ? 'page' : undefined}
             >
               {node.title}
             </a>
           ) : (
-            <span>{node.title}</span>
+            <span className="block px-2 pb-1 pt-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-gray-11">
+              {node.title}
+            </span>
           )}
         </li>,
       );
@@ -144,11 +147,11 @@ export function DocsNavigation({
   }
   return (
     <nav
-      className="nav"
+      className="text-sm leading-6"
       aria-label="Documentation"
       style={{ '--docs-accent': `rgb(${accent.light[8]})` } as CSSProperties}
     >
-      <ul className="nav-list">{rootItems}</ul>
+      <ul className="m-0 list-none p-0">{rootItems}</ul>
     </nav>
   );
 }

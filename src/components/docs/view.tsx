@@ -24,9 +24,9 @@ import type { RichBlock } from '../../lib/types.js';
 /**
  * One parsed list item plus its normalized descendants and nesting depth.
  */
-type MarkdownListNode = {
+type MdListNode = {
   block: RichBlock;
-  children: MarkdownListNode[];
+  children: MdListNode[];
   level: number;
 };
 
@@ -83,7 +83,7 @@ HELPERS
  * [Read Docs setup](/0-consumer/0-installation/0-getting-started/)
  */
 export function DocsMd({ markdown, options }: DocsMdProps): JSX.Element {
-  const quizContext = useQuizContext();
+  const quizCtx = useQuizContext();
   const parsed = useMemo(() => {
     if (markdownHeadingDepthIssues(markdown).length)
       return {
@@ -106,7 +106,7 @@ export function DocsMd({ markdown, options }: DocsMdProps): JSX.Element {
         pageQuiz: null,
       };
     const blocks = mdToDocsVal(markdown, options) as RichBlock[];
-    if (!quizContext) return { blocks, pageQuiz: null };
+    if (!quizCtx) return { blocks, pageQuiz: null };
     const quizBlock = blocks.at(-1);
     const heading = blocks.at(-2);
     if (
@@ -125,21 +125,18 @@ export function DocsMd({ markdown, options }: DocsMdProps): JSX.Element {
     } catch {
       return { blocks, pageQuiz: null };
     }
-  }, [markdown, options, Boolean(quizContext)]);
-  const renderMd = useCallback((source: string) => <DocsMd markdown={source} />, []);
-  const registerAuthoredQuiz = quizContext?.registerAuthoredQuiz;
+  }, [markdown, options, Boolean(quizCtx)]);
+  const renderMd = useCallback((src: string) => <DocsMd markdown={src} />, []);
+  const registerAuthoredQuiz = quizCtx?.registerAuthoredQuiz;
   useEffect(() => {
     if (!registerAuthoredQuiz || !parsed.pageQuiz) return;
-    registerAuthoredQuiz({
-      quiz: parsed.pageQuiz.quiz,
-      renderMd,
-    });
+    registerAuthoredQuiz({ quiz: parsed.pageQuiz.quiz, renderMd });
   }, [parsed.pageQuiz, registerAuthoredQuiz, renderMd]);
   useEffect(() => {
-    const authoredQuiz = quizContext?.authoredQuiz;
+    const authoredQuiz = quizCtx?.authoredQuiz;
     if (!registerAuthoredQuiz || !authoredQuiz || authoredQuiz.renderMd) return;
     registerAuthoredQuiz({ quiz: authoredQuiz.quiz, renderMd });
-  }, [quizContext?.authoredQuiz, registerAuthoredQuiz, renderMd]);
+  }, [quizCtx?.authoredQuiz, registerAuthoredQuiz, renderMd]);
   return <DocsBlocks blocks={parsed.blocks} options={options} />;
 }
 
@@ -153,10 +150,8 @@ export function DocsMd({ markdown, options }: DocsMdProps): JSX.Element {
 function blockText(block: RichBlock): string {
   return Array.isArray(block.children)
     ? block.children
-        .map((child) =>
-          child && typeof child === 'object' && 'text' in child && typeof child.text === 'string'
-            ? child.text
-            : '',
+        .map((c) =>
+          c && typeof c === 'object' && 'text' in c && typeof c.text === 'string' ? c.text : '',
         )
         .join('')
     : '';
@@ -179,19 +174,18 @@ export function DocsBlocks({
   options?: DocsBlockOpts | undefined;
 }): JSX.Element {
   const output: JSX.Element[] = [];
-  for (let index = 0; index < blocks.length;) {
-    const block = blocks[index]!;
-    if (isMarkdownListItem(block)) {
+  for (let i = 0; i < blocks.length;) {
+    const block = blocks[i]!;
+    if (isMdListItem(block)) {
       const run: RichBlock[] = [];
-      while (index < blocks.length && isMarkdownListItem(blocks[index]!))
-        run.push(blocks[index++]!);
-      output.push(<MarkdownList key={block._key ?? index} blocks={run} />);
+      while (i < blocks.length && isMdListItem(blocks[i]!)) run.push(blocks[i++]!);
+      output.push(<MdList key={block._key ?? i} blocks={run} />);
       continue;
     }
     if (block._type === 'tabs' || block._type === 'accordion')
-      output.push(<MarkdownGroup key={block._key ?? index} block={block} options={options} />);
-    else output.push(<DocsRichBlock key={block._key ?? index} block={block} options={options} />);
-    index += 1;
+      output.push(<MdGroup key={block._key ?? i} block={block} options={options} />);
+    else output.push(<DocsRichBlock key={block._key ?? i} block={block} options={options} />);
+    i += 1;
   }
   return <>{output}</>;
 }
@@ -203,13 +197,13 @@ export function DocsBlocks({
  *
  * @returns Nested ordered or unordered lists that retain the items' marker and depth.
  */
-function MarkdownList({ blocks }: { blocks: RichBlock[] }): JSX.Element {
-  const roots: MarkdownListNode[] = [];
-  const parents: MarkdownListNode[] = [];
+function MdList({ blocks }: { blocks: RichBlock[] }): JSX.Element {
+  const roots: MdListNode[] = [];
+  const parents: MdListNode[] = [];
   for (const block of blocks) {
     const level = Math.max(1, Number(block.level) || 1);
     while (parents.length && parents.at(-1)!.level >= level) parents.pop();
-    const node: MarkdownListNode = { block, children: [], level };
+    const node: MdListNode = { block, children: [], level };
     const parent = parents.at(-1);
     if (level > 1 && parent) parent.children.push(node);
     else roots.push(node);
@@ -225,18 +219,18 @@ function MarkdownList({ blocks }: { blocks: RichBlock[] }): JSX.Element {
  *
  * @returns One or more nested list elements grouped by bullet or ordered markers.
  */
-function renderListNodes(nodes: MarkdownListNode[]): JSX.Element[] {
+function renderListNodes(nodes: MdListNode[]): JSX.Element[] {
   const output: JSX.Element[] = [];
-  for (let index = 0; index < nodes.length;) {
-    const first = nodes[index]!;
+  for (let i = 0; i < nodes.length;) {
+    const first = nodes[i]!;
     const marker = first.block.listItem;
     const group = [];
     while (
-      index < nodes.length &&
-      nodes[index]!.block.listItem === marker &&
-      nodes[index]!.level === first.level
+      i < nodes.length &&
+      nodes[i]!.block.listItem === marker &&
+      nodes[i]!.level === first.level
     )
-      group.push(nodes[index++]!);
+      group.push(nodes[i++]!);
     const items = group.map(({ block: b, children: c }, i) => {
       const content = { ...b };
       delete content.listItem;
@@ -271,11 +265,11 @@ function renderListNodes(nodes: MarkdownListNode[]): JSX.Element[] {
     });
     output.push(
       marker === 'number' ? (
-        <ol key={`${first.block._key ?? index}-list`} data-docs-list-level={first.level}>
+        <ol key={`${first.block._key ?? i}-list`} data-docs-list-level={first.level}>
           {items}
         </ol>
       ) : (
-        <ul key={`${first.block._key ?? index}-list`} data-docs-list-level={first.level}>
+        <ul key={`${first.block._key ?? i}-list`} data-docs-list-level={first.level}>
           {items}
         </ul>
       ),
@@ -291,7 +285,7 @@ function renderListNodes(nodes: MarkdownListNode[]): JSX.Element[] {
  *
  * @returns `true` when the block carries a bullet or ordered-list marker.
  */
-function isMarkdownListItem(block: RichBlock): boolean {
+function isMdListItem(block: RichBlock): boolean {
   return block._type === 'block' && (block.listItem === 'bullet' || block.listItem === 'number');
 }
 
@@ -303,7 +297,7 @@ function isMarkdownListItem(block: RichBlock): boolean {
  *
  * @returns An interactive Styling tab group or accordion with Markdown-rendered item bodies.
  */
-function MarkdownGroup({
+function MdGroup({
   block,
   options,
 }: {
@@ -326,8 +320,8 @@ function MarkdownGroup({
       <DocsMd markdown={typeof item.markdown === 'string' ? item.markdown : ''} options={options} />
     );
   };
-  if (block._type === 'tabs') return <MarkdownTabs items={items} body={body} />;
-  return <MarkdownAccordions items={items} body={body} />;
+  if (block._type === 'tabs') return <MdTabs items={items} body={body} />;
+  return <MdAccordions items={items} body={body} />;
 }
 
 // hygiene-ignore single-use -- Astro MDX maps this named renderer as a custom Markdown component.
@@ -391,7 +385,7 @@ function MarkdownGroup({
  *
  * |||
  */
-export function MarkdownTabs({
+export function MdTabs({
   items,
   body,
 }: {
@@ -486,7 +480,7 @@ export function MarkdownTabs({
  *
  * ===
  */
-export function MarkdownAccordions({
+export function MdAccordions({
   items,
   body,
 }: {
@@ -512,8 +506,3 @@ export function MarkdownAccordions({
     </div>
   );
 }
-
-/**
- * Internal compatibility name for existing Docs components using this renderer.
- */
-export { DocsMd as MarkdownContent };

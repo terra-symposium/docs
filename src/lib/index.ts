@@ -15,7 +15,7 @@ export {
 } from '../components/docs/blocks/index.js';
 export type { DocsNavNode } from './types.js';
 export { renderMd } from './docs/markdown.js';
-export { DocsMd, MarkdownAccordions, MarkdownTabs } from '../components/docs/view.js';
+export { DocsMd, MdAccordions, MdTabs } from '../components/docs/view.js';
 export type { DocsMdProps } from './types.js';
 export { mdToDocsVal, docsValToMd } from './docs/markdown-model.js';
 export {

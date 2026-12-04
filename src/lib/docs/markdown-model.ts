@@ -1346,7 +1346,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
   /**
    * One complete top-level tab or accordion item found in the Markdown source.
    */
-  type MarkdownGroup = {
+  type MdGroup = {
     delimiter: '===' | '|||';
     title: string;
     start: number;
@@ -1354,8 +1354,8 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
     closeStart: number;
     end: number;
   };
-  const groupStack: Omit<MarkdownGroup, 'closeStart' | 'end'>[] = [];
-  const groupRanges: MarkdownGroup[] = [];
+  const groupStack: Omit<MdGroup, 'closeStart' | 'end'>[] = [];
+  const groupRanges: MdGroup[] = [];
   const groupFences = codeFenceRanges(calloutSrc);
   let groupFenceIndex = 0;
   let groupOffset = 0;
@@ -1373,7 +1373,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
     const open = line.match(/^(===|\|\|\|)\s*\[((?:\\.|[^\]\n])+)\]\s*$/);
     if (open)
       groupStack.push({
-        delimiter: open[1] as MarkdownGroup['delimiter'],
+        delimiter: open[1] as MdGroup['delimiter'],
         title: open[2]!.replace(/\\([\\\]])/g, '$1').trim(),
         start: groupOffset,
         bodyStart: lineEnd,
@@ -1392,7 +1392,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
       line: calloutSrc.slice(0, group.start).split('\n').length,
     });
   }
-  const adjacentGroups: MarkdownGroup[][] = [];
+  const adjacentGroups: MdGroup[][] = [];
   for (const range of groupRanges) {
     const prevGroup = adjacentGroups.at(-1);
     const prevRange = prevGroup?.at(-1);

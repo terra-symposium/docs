@@ -31,7 +31,7 @@ export const DOCS_BLOCK_TYPES = [
  *
  * @return One-based line numbers containing headings deeper than H3.
  */
-export function markdownHeadingDepthIssues(markdown: string): number[] {
+export function mdHeadingDepthIssues(markdown: string): number[] {
   const issues: number[] = [];
   const source = markdown.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ''));
   let fence: { character: string; length: number } | undefined;

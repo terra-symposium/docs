@@ -8,7 +8,7 @@ IMPORTS
 
 // API
 import { mdToDocsVal } from '../../lib/docs/markdown-model.js';
-import { markdownHeadingDepthIssues } from '../../lib/docs/block-types.js';
+import { mdHeadingDepthIssues } from '../../lib/docs/block-types.js';
 import { useQuizContext, parseQuiz } from './quiz.js';
 import { useCallback, useEffect, useMemo } from 'react';
 
@@ -20,6 +20,10 @@ import { Checkbox, Tabs, TabsContent, TabsList, TabsTrigger } from '@terra-sympo
 import type { DocsBlockOpts, DocsMdProps } from '../../lib/types.js';
 import type { JSX } from 'react';
 import type { RichBlock } from '../../lib/types.js';
+
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
 
 /**
  * One parsed list item plus its normalized descendants and nesting depth.
@@ -85,7 +89,7 @@ HELPERS
 export function DocsMd({ markdown, options }: DocsMdProps): JSX.Element {
   const quizCtx = useQuizContext();
   const parsed = useMemo(() => {
-    if (markdownHeadingDepthIssues(markdown).length)
+    if (mdHeadingDepthIssues(markdown).length)
       return {
         blocks: [
           {

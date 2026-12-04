@@ -23,11 +23,7 @@ export {
   defaultDocsBlock,
   DocsRichBlock,
 } from '../components/docs/blocks/index.js';
-export {
-  DOCS_BLOCK_TYPES,
-  enabledDocsBlocks,
-  markdownHeadingDepthIssues,
-} from './docs/block-types.js';
+export { DOCS_BLOCK_TYPES, enabledDocsBlocks, mdHeadingDepthIssues } from './docs/block-types.js';
 export type {
   DocsBlockOpts,
   DocsBlockType,

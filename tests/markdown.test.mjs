@@ -10,7 +10,7 @@ IMPORTS
 import assert from 'node:assert/strict';
 import { renderMd } from '../dist/lib/lib/docs/markdown.js';
 import { mdToDocsVal } from '../dist/lib/lib/docs/markdown-model.js';
-import { markdownHeadingDepthIssues } from '../dist/lib/lib/index.js';
+import { mdHeadingDepthIssues } from '../dist/lib/lib/index.js';
 import { test } from 'node:test';
 
 /*//////////////////////////////////////////////////
@@ -31,9 +31,9 @@ test('renders Terra accordion and tab syntax without dropping rich content', () 
   assert.match(html, /role="tablist"/);
 });
 test('heading depth check ignores code and rejects headings deeper than H3', () => {
-  assert.deepEqual(markdownHeadingDepthIssues('## Topic\n### Part\n#### Too deep'), [3]);
-  assert.deepEqual(markdownHeadingDepthIssues('```md\n#### Example\n```\n## Topic'), []);
-  assert.deepEqual(markdownHeadingDepthIssues('~~~\n##### Example\n~~~'), []);
+  assert.deepEqual(mdHeadingDepthIssues('## Topic\n### Part\n#### Too deep'), [3]);
+  assert.deepEqual(mdHeadingDepthIssues('```md\n#### Example\n```\n## Topic'), []);
+  assert.deepEqual(mdHeadingDepthIssues('~~~\n##### Example\n~~~'), []);
 });
 test('renderer replaces Markdown that contains H4 headings with an error', () => {
   assert.match(renderMd('## Topic\n#### Too deep'), /H2 and H3 headings only/);

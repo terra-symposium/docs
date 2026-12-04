@@ -179,25 +179,21 @@ function ContentChangeListener({
   const editor = useEditor();
   const value = useEditorSelector(editor, (s) => s.context.value);
   const prev = useRef(value);
-  const [attachmentPickerOpen, setAttachmentPickerOpen] = useState(false);
+  const [attchPickerOpen, setAttchPickerOpen] = useState(false);
   const [receivedValueOpen, setReceivedValueOpen] = useState(false);
   const [endpoint, setEndpoint] = useState('');
   const [insertMenuOpen, setInsertMenuOpen] = useState(false);
-  const [attachmentMode, setAttachmentMode] = useState<'embed' | 'link'>('embed');
-  const [attachmentPath, setAttachmentPath] = useState('');
+  const [attchMode, setAttchMode] = useState<'embed' | 'link'>('embed');
+  const [attchPath, setAttchPath] = useState('');
   const [toolbarSlot, setToolbarSlot] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
     if (!n) setToolbarSlot(document.querySelector<HTMLElement>('[data-docs-edit-toolbar-slot]'));
   }, [n]);
   const enabled = new Set(enabledDocsBlocks(b));
-  const attachment = v.find((i) => i.path === attachmentPath);
-  const visualEmbedAvailable = attachment
-    ? canEmbedAttachment(attachment, b)
-    : v.some((i) => canEmbedAttachment(i, b));
+  const attch = v.find((i) => i.path === attchPath);
+  const visualEmbedAvailable = attch ? canEmbedAttch(attch, b) : v.some((i) => canEmbedAttch(i, b));
   const selectedMode =
-    attachmentMode === 'embed' &&
-    visualEmbedAvailable &&
-    (!attachment || canEmbedAttachment(attachment, b))
+    attchMode === 'embed' && visualEmbedAvailable && (!attch || canEmbedAttch(attch, b))
       ? 'embed'
       : 'link';
   useEffect(() => {
@@ -207,12 +203,12 @@ function ContentChangeListener({
   }, [o, value]);
   useEffect(() => {
     if (t) return;
-    setAttachmentPickerOpen(false);
+    setAttchPickerOpen(false);
     setReceivedValueOpen(false);
     setEndpoint('');
     setInsertMenuOpen(false);
-    setAttachmentMode('embed');
-    setAttachmentPath('');
+    setAttchMode('embed');
+    setAttchPath('');
   }, [t]);
   /**
    * Commits the editor's current snapshot through the host value callback.
@@ -374,10 +370,10 @@ function ContentChangeListener({
           <div className="ml-auto flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1.5 sm:flex-none">
             <ErrorBoundary name="DocsAttachmentPicker">
               <Dialog
-                open={attachmentPickerOpen}
+                open={attchPickerOpen}
                 onOpenChange={(n) => {
-                  setAttachmentPickerOpen(n);
-                  if (!n) setAttachmentPath('');
+                  setAttchPickerOpen(n);
+                  if (!n) setAttchPath('');
                 }}
               >
                 <DialogContent size="xs" className="space-y-4">
@@ -387,7 +383,7 @@ function ContentChangeListener({
                       Select an existing document attachment, then choose how it should appear.
                     </DialogDescription>
                   </div>
-                  <Select value={attachmentPath} onValueChange={setAttachmentPath}>
+                  <Select value={attchPath} onValueChange={setAttchPath}>
                     <SelectTrigger aria-label="Document attachment">
                       <SelectValue placeholder="Select an attachment" />
                     </SelectTrigger>
@@ -408,7 +404,7 @@ function ContentChangeListener({
                       <Button
                         aria-pressed={selectedMode === 'embed'}
                         className="flex-1"
-                        onClick={() => setAttachmentMode('embed')}
+                        onClick={() => setAttchMode('embed')}
                         size="sm"
                         type="button"
                         variant={selectedMode === 'embed' ? 'default' : 'outline'}
@@ -419,7 +415,7 @@ function ContentChangeListener({
                     <Button
                       aria-pressed={selectedMode === 'link'}
                       className="flex-1"
-                      onClick={() => setAttachmentMode('link')}
+                      onClick={() => setAttchMode('link')}
                       size="sm"
                       type="button"
                       variant={selectedMode === 'link' ? 'default' : 'outline'}
@@ -429,9 +425,9 @@ function ContentChangeListener({
                   </div>
                   <Button
                     className="w-full"
-                    disabled={!attachment}
+                    disabled={!attch}
                     onClick={() => {
-                      if (!attachment) return;
+                      if (!attch) return;
                       let member: Record<string, unknown>;
                       if (selectedMode === 'link') {
                         const linkKey = crypto.randomUUID();
@@ -443,32 +439,32 @@ function ContentChangeListener({
                               _key: crypto.randomUUID(),
                               _type: 'span',
                               marks: [linkKey],
-                              text: attachment.name,
+                              text: attch.name,
                             },
                           ],
                           markDefs: [
                             {
                               _key: linkKey,
                               _type: 'link',
-                              href: attachment.path,
+                              href: attch.path,
                             },
                           ],
                           style: 'normal',
                         };
-                      } else if (imgFile.test(attachment.name)) {
+                      } else if (imgFile.test(attch.name)) {
                         member = {
                           _key: crypto.randomUUID(),
                           _type: 'docImage',
-                          alt: attachment.name,
-                          title: attachment.name,
-                          url: attachment.path,
+                          alt: attch.name,
+                          title: attch.name,
+                          url: attch.path,
                         };
                       } else {
                         member = {
                           _key: crypto.randomUUID(),
                           _type: 'embed',
-                          src: attachment.path,
-                          title: attachment.name,
+                          src: attch.path,
+                          title: attch.name,
                         };
                       }
                       if (member._type === 'block') {
@@ -486,7 +482,7 @@ function ContentChangeListener({
                       }
                       sync();
                       editor.send({ type: 'focus' });
-                      setAttachmentPickerOpen(false);
+                      setAttchPickerOpen(false);
                     }}
                   >
                     {selectedMode === 'embed' ? 'Insert visual attachment' : 'Insert text link'}
@@ -561,7 +557,7 @@ function ContentChangeListener({
                           keywords={['Docs', c.label, c.type]}
                           onSelect={() =>
                             choose(() => {
-                              if (c.type === 'attachment') setAttachmentPickerOpen(true);
+                              if (c.type === 'attachment') setAttchPickerOpen(true);
                               else if (c.value === 'docs:code-received') setReceivedValueOpen(true);
                               else {
                                 const insertion = DOCS_INSERTIONS.find(
@@ -699,13 +695,13 @@ HELPERS
 /**
  * Determines whether the document allows an attachment to use its image or embed block type.
  *
- * @param attachment - Attachment whose filename determines whether it uses an image or embed block.
+ * @param attch Attachment whose filename determines whether it uses an image or embed block.
  * @param blocks - Per-document enabled block configuration.
  *
  * @returns `true` when the document enables the matching visual renderer.
  */
-function canEmbedAttachment(attachment: DocsHostAttachment, blocks: DocsBlockOptions): boolean {
-  return imgFile.test(attachment.name) ? blocks.docImage !== false : blocks.embed !== false;
+function canEmbedAttch(attch: DocsHostAttachment, blocks: DocsBlockOptions): boolean {
+  return imgFile.test(attch.name) ? blocks.docImage !== false : blocks.embed !== false;
 }
 
 /**
@@ -1168,7 +1164,7 @@ function OrderedListItem({
  * @param resetKey Key that resets the editor when the host switches documents or versions.
  * @param nested Whether this editor is already inside a nestable Docs block.
  * @param toolbar Whether to show Docs insertion and formatting controls.
- * @param docsAttachments Attachments available to the insertion and preview controls.
+ * @param docsAttchs Attachments available to the insertion and preview controls.
  * @param toolbarActions Additional host-provided controls displayed with the toolbar.
  * @param blocks Per-document switches controlling supported Docs block types.
  * @param className Optional classes for the editor container.
@@ -1183,7 +1179,7 @@ export function ContentEditor({
   resetKey,
   nested = false,
   toolbar = true,
-  docsAttachments = [],
+  docsAttachments: docsAttchs = [],
   toolbarActions,
   blocks = {},
   className,
@@ -1290,7 +1286,7 @@ export function ContentEditor({
             }}
             toolbar={toolbar}
             actions={toolbarActions}
-            attachments={docsAttachments}
+            attachments={docsAttchs}
             blocks={blocks}
             nested={nested}
           />

@@ -80,6 +80,8 @@ PROSE AND EDITOR CONTENT
 [data-docs-body-content] .copy > [data-pt-block] { display: block !important; }
 [data-docs-body-content] .copy > :not([data-pt-block], h1, h2, h3, h4, h5, h6, p, ul, ol, li, blockquote, hr) { margin-block-start: var(--docs-block-mt) !important; }
 :is(.flow, .docs-block-stack) > :not(h1, h2, h3, h4, h5, h6, p, ul, ol, li, blockquote, hr) { margin-block-start: var(--docs-block-mt, 1.5rem) !important; }
+/* Keep rows within one consecutive accordion group compact. */
+.docs-accordion-item + .docs-accordion-item { margin-block-start: 0 !important; }
 :is(.prose[data-docs-body-content], .copy, .flow, .docs-block-stack) > :first-child {
   margin-block-start: 0 !important;
   padding-block-start: 0 !important;

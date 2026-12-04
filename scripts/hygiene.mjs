@@ -11,7 +11,10 @@ IMPORTS
 // API
 import { spawnSync } from 'node:child_process';
 import process from 'node:process';
-import { fileURLToPath, URL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+
+// DATA
+import { URL } from 'node:url';
 
 /*//////////////////////////////////////////////////
 CONFIG

@@ -10,11 +10,10 @@ IMPORTS
 // API
 import { deepClone, download, toTrimmedString } from '../core/utils.js';
 import { useMemo } from 'react';
+import { cn } from '@terra-symposium/styling/ui';
 
 // COMPONENTS
-import { Button, cn } from '@terra-symposium/styling/ui';
-
-// ICONS
+import { Button } from '@terra-symposium/styling/ui';
 import { Save as SaveIcon } from '@carbon/icons-react';
 
 // TYPES

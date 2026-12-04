@@ -7,7 +7,12 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+// API
+import { cn, logErr } from '../../../lib/runtime/runtime.js';
+import { actions } from '../../../lib/runtime/action-proxy.js';
+import { useEffect, useMemo, useState } from 'react';
+
+// COMPONENTS
 import {
   AlertError,
   Button,
@@ -24,10 +29,9 @@ import {
   PopoverTrigger,
   SearchEmpty,
 } from '@terra-symposium/styling/ui';
-import type { Content, DocsBlock, TsDocsItem } from '../../../lib/types.js';
-import { cn, logErr } from '../../../lib/runtime/runtime.js';
-import { actions } from '../../../lib/runtime/action-proxy.js';
-import React, { useEffect, useMemo, useState } from 'react';
+import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+
+import React from 'react';
 import {
   Checkmark,
   ChevronDown,
@@ -38,6 +42,9 @@ import {
   Search,
 } from '@carbon/icons-react';
 import { Editor } from './shared.js';
+
+// TYPES
+import type { Content, DocsBlock, TsDocsItem } from '../../../lib/types.js';
 
 /**
  * Loads and renders TypeScript documentation for a selected scope.
@@ -66,13 +73,7 @@ function TsDocsRenderer({
           data: d,
           error: e,
         }: {
-          data?: {
-            docs?: Array<{
-              slug: string;
-              title: string;
-              body: string;
-            }>;
-          } | null;
+          data?: { docs?: Array<{ slug: string; title: string; body: string }> } | null;
           error?: unknown;
         }) => {
           if (e || !d?.docs) throw e || new Error('Failed to fetch tsdocs');
@@ -295,8 +296,8 @@ export function TsDocsSelect({
           <div key={s.path} className="flex w-full items-center">
             <div style={{ width: `${depth * 1.25}rem` }} className="shrink-0" />
             {!isSearching && (
-              <button
-                type="button"
+              <Button
+                variant="ghost"
                 aria-label={
                   isExpanded
                     ? `Collapse ${s.path.split('/').pop() ?? 'folder'}`
@@ -312,7 +313,7 @@ export function TsDocsSelect({
                   });
                 }}
                 className={cn(
-                  'flex size-6 shrink-0 items-center justify-center rounded text-primary-10 transition-colors hover:bg-primary-3 hover:text-primary-12',
+                  'flex size-6 shrink-0 rounded text-primary-10 hover:bg-primary-3 hover:text-primary-12',
                   !isFolder && 'invisible',
                 )}
               >
@@ -322,10 +323,10 @@ export function TsDocsSelect({
                   ) : (
                     <ChevronRight aria-hidden="true" />
                   ))}
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               onClick={() => {
                 if (multiple) {
                   const n = new Set(selSet);
@@ -338,7 +339,7 @@ export function TsDocsSelect({
                 }
               }}
               className={cn(
-                'flex w-full min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-primary-3',
+                'flex w-full min-w-0 flex-1 px-2 py-1.5 text-left hover:bg-primary-3',
                 isSel ? 'bg-primary-4 font-medium text-primary-12' : 'text-primary-11',
                 isSearching && 'ml-1',
               )}
@@ -354,7 +355,7 @@ export function TsDocsSelect({
               {multiple && isSel && (
                 <Checkmark className="size-4 shrink-0 text-primary-12" aria-hidden="true" />
               )}
-            </button>
+            </Button>
           </div>
         );
       })}
@@ -398,7 +399,6 @@ export function TsDocsSelect({
             >
               {s.split('/').pop()}
               <Button
-                type="button"
                 variant="ghost"
                 aria-label={`Remove ${s.split('/').pop() ?? s}`}
                 onClick={(e) => {

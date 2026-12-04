@@ -12,13 +12,13 @@ import test from 'node:test';
 import { createElement } from 'react';
 import { docsValToMd, mdToDocsVal } from '../dist/lib/lib/docs/markdown-model.js';
 import { enabledDocsBlocks } from '../dist/lib/lib/docs/block-types.js';
-import { DocsMd } from '../dist/lib/components/docs/view.js';
 import { renderMd } from '../dist/lib/lib/docs/markdown.js';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { stringifyDocBody } from '../dist/lib/lib/runtime/content.js';
 import { fromBlockJsx, toCodeJsx } from '../dist/lib/lib/runtime/content.js';
 
 // COMPONENTS
+import { DocsMd } from '../dist/lib/components/docs/view.js';
 import { DocsRichBlock } from '../dist/lib/components/docs/blocks/index.js';
 
 // DATA

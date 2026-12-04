@@ -9,6 +9,8 @@ IMPORTS
 
 // API
 import { colors, invert } from '@terra-symposium/styling';
+
+// TYPES
 import type { CSSProperties } from 'react';
 
 /*//////////////////////////////////////////////////

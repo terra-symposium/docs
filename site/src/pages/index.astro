@@ -3,9 +3,14 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
+import { pageForSlug, pageHref, siteNavigation, sitePages } from '../lib/catalog.js';
+
+// COMPONENTS
 /** The Docs consumer root renders an index instead of redirecting to a leaf. */
 import DocsSiteLayout from '../../../src/components/SiteLayout.astro';
-import { pageForSlug, pageHref, siteNavigation, sitePages } from '../lib/catalog.js';
+
+// DATA
 import { REPOSITORY_MDX_COMPONENTS } from '../components/RepositoryMdxComponents.js';
 
 const page = pageForSlug('') ?? sitePages.find((entry) => entry.file === '/docs/index.md');
@@ -24,34 +29,38 @@ const MdxContent = page?.mdxContent;
     {description && <meta name="description" content={description} />}
   </head>
   <body>
-    {MdxContent ? <DocsSiteLayout
-      title={title}
-      homeHref={pageHref('', base)}
-      description={description}
-      pageTitle={page?.title ?? title}
-      hue={page?.hue}
-      nodes={siteNavigation}
-      currentPath={pageHref('', base)}
-      rootPath={pageHref('', base)}
-      markdown={markdown}
-      sourceMarkdown={page?.sourceMarkdown ?? markdown}
-      sourcePath={page?.file}
-      searchBase={base}
-    >
-      <MdxContent components={REPOSITORY_MDX_COMPONENTS as never} />
-    </DocsSiteLayout> : <DocsSiteLayout
-      title={title}
-      homeHref={pageHref('', base)}
-      description={description}
-      pageTitle={page?.title ?? title}
-      hue={page?.hue}
-      nodes={siteNavigation}
-      currentPath={pageHref('', base)}
-      rootPath={pageHref('', base)}
-      markdown={markdown}
-      sourceMarkdown={page?.sourceMarkdown ?? markdown}
-      sourcePath={page?.file}
-      searchBase={base}
-    />}
+    {MdxContent ? (
+      <DocsSiteLayout
+        title={title}
+        homeHref={pageHref('', base)}
+        description={description}
+        pageTitle={page?.title ?? title}
+        hue={page?.hue}
+        nodes={siteNavigation}
+        currentPath={pageHref('', base)}
+        rootPath={pageHref('', base)}
+        markdown={markdown}
+        sourceMarkdown={page?.sourceMarkdown ?? markdown}
+        sourcePath={page?.file}
+        searchBase={base}
+      >
+        <MdxContent components={REPOSITORY_MDX_COMPONENTS as never} />
+      </DocsSiteLayout>
+    ) : (
+      <DocsSiteLayout
+        title={title}
+        homeHref={pageHref('', base)}
+        description={description}
+        pageTitle={page?.title ?? title}
+        hue={page?.hue}
+        nodes={siteNavigation}
+        currentPath={pageHref('', base)}
+        rootPath={pageHref('', base)}
+        markdown={markdown}
+        sourceMarkdown={page?.sourceMarkdown ?? markdown}
+        sourcePath={page?.file}
+        searchBase={base}
+      />
+    )}
   </body>
 </html>

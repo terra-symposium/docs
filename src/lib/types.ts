@@ -930,8 +930,6 @@ export type DocsBlockOpts = Partial<Record<DocsBlockType | 'inlineMath', boolean
   /** TSDoc-generated reference entries used by the Blocks authoring page. */
   blockGuidanceEntries?: Record<string, unknown>;
 };
-/** Legacy public name for the block capability configuration. */
-export type DocsBlockOptions = DocsBlockOpts;
 /** Open record shape used while converting host blocks to and from Portable Text. */
 export type RichBlock = { _type: string; _key?: string; markdown?: string; [key: string]: unknown };
 

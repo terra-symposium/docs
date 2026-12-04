@@ -8,6 +8,9 @@ IMPORTS
 
 // API
 import { colors } from '@terra-symposium/styling';
+import { ButtonLink } from '@terra-symposium/styling/ui';
+
+// COMPONENTS
 import * as HygieneRegex from '../../lib/regex.mjs';
 
 // TYPES
@@ -95,7 +98,8 @@ export function DocsNavigation({
               key={`${list.parent.node.href ?? list.parent.node.title}-${list.parent.index}`}
             >
               {list.parent.node.href ? (
-                <a
+                <ButtonLink
+                  variant="plain"
                   className="block rounded px-2 py-1 text-inherit no-underline hover:bg-[color-mix(in_srgb,var(--docs-accent)_10%,rgb(var(--primary-1)))] hover:text-[var(--docs-accent)] aria-[current=page]:bg-[color-mix(in_srgb,var(--docs-accent)_10%,rgb(var(--primary-1)))] aria-[current=page]:text-[var(--docs-accent)]"
                   href={list.parent.node.href}
                   aria-current={
@@ -103,7 +107,7 @@ export function DocsNavigation({
                   }
                 >
                   {list.parent.node.title}
-                </a>
+                </ButtonLink>
               ) : (
                 <span className="block px-2 pb-1 pt-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-gray-11">
                   {list.parent.node.title}
@@ -129,13 +133,14 @@ export function DocsNavigation({
       list.items.push(
         <li className="my-0.5" key={`${node.href ?? node.title}-${index}`}>
           {node.href ? (
-            <a
+            <ButtonLink
+              variant="plain"
               className="block rounded px-2 py-1 text-inherit no-underline hover:bg-[color-mix(in_srgb,var(--docs-accent)_10%,rgb(var(--primary-1)))] hover:text-[var(--docs-accent)] aria-[current=page]:bg-[color-mix(in_srgb,var(--docs-accent)_10%,rgb(var(--primary-1)))] aria-[current=page]:text-[var(--docs-accent)]"
               href={node.href}
               aria-current={isActivePath(node.href, currentPath) ? 'page' : undefined}
             >
               {node.title}
-            </a>
+            </ButtonLink>
           ) : (
             <span className="block px-2 pb-1 pt-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-gray-11">
               {node.title}

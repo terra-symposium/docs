@@ -30,8 +30,6 @@ import {
   getSiblings,
   parseDocsRoute,
 } from '../../lib/workspace/tree.js';
-import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
-import * as HygieneRegex from '../../lib/regex.mjs';
 import { actions } from '../../lib/runtime/action-proxy.js';
 import { currLeafSrc } from '../../lib/runtime/leaf.js';
 import { cn, notify, createTrace, errorMessage } from '../../lib/runtime/runtime.js';
@@ -46,6 +44,47 @@ import {
   isDocsPath,
   buildRoute,
 } from '../../lib/runtime/shared.js';
+import { getHue } from '@terra-symposium/styling';
+import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
+import { toast } from 'sonner';
+
+// COMPONENTS
+import {
+  Empty,
+  Button,
+  CtxMenu,
+  CtxMenuContent,
+  CtxMenuTrigger,
+  SidebarMenu,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Label,
+  Card,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectVal,
+  Textarea,
+  AlertError,
+  Avatar,
+  AvatarFallback,
+  AvatarImg,
+  Separator,
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarRail,
+  Slider,
+  Spinner,
+} from '@terra-symposium/styling/ui';
+import * as HygieneRegex from '../../lib/regex.mjs';
 import {
   Add,
   ArrowUpRight,
@@ -64,69 +103,35 @@ import {
   Search,
   ColorPalette,
 } from '@carbon/icons-react';
-import { getHue } from '@terra-symposium/styling';
-import React, { useEffect, useRef, useState, useMemo, useCallback, type JSX } from 'react';
-import { toast } from 'sonner';
-
-// COMPONENTS
+import React from 'react';
 import { TsDocsSelect } from '../docs/blocks/index.js';
 import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
-import { Empty } from '@terra-symposium/styling/ui';
-import {
-  Button,
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuTrigger,
-  SidebarMenu,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Label,
-  Card,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Textarea,
-  AlertError,
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Separator,
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
-  SidebarRail,
-  Slider,
-  Spinner,
-} from '@terra-symposium/styling/ui';
+
 import { ExportDialog } from './export.js';
 import { Menu, TreeComponent } from './tree.js';
 
+// DATA
+import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
+
 // TYPES
+import type { JSX } from 'react';
 import type { DocsHostUser } from '../../lib/types.js';
-import {
-  type ActionRes,
-  type TreeMenuAction,
-  type DragState,
-  type Leaf,
-  type Md,
-  type ReorderDropState,
-  type Tree,
-  type DocsExportOpts,
-  type AttchType,
-  type Sister,
-  type Branch,
-  type DelTgt,
-  type PromptState,
+import type {
+  ActionRes,
+  TreeMenuAction,
+  DragState,
+  Leaf,
+  Md,
+  ReorderDropState,
+  Tree,
+  DocsExportOpts,
+  AttchType,
+  Sister,
+  Branch,
+  DelTgt,
+  PromptState,
 } from '../../lib/types.js';
-import { type PDFDocument, type PDFImage } from 'pdf-lib';
+import type { PDFDocument, PDFImage } from 'pdf-lib';
 
 /*//////////////////////////////////////////////////
 SIDEBAR NAVIGATION
@@ -3194,8 +3199,8 @@ export function Nav({
                                   });
                               }}
                             >
-                              <button
-                                type="button"
+                              <Button
+                                variant="ghost"
                                 aria-label={`Open ${n.title}`}
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -3217,7 +3222,7 @@ export function Nav({
                                   )}
                                   {n.title}
                                 </p>
-                              </button>
+                              </Button>
                               <div className="flex flex-1 flex-wrap content-start gap-2 p-4">
                                 {(atts[n.id] || []).length === 0 ? (
                                   <div className="flex h-12 w-full items-center justify-center opacity-50">
@@ -3229,9 +3234,10 @@ export function Nav({
                                       (s) => (s.a.id || s.a.path) === (a.id || a.path),
                                     );
                                     return (
-                                      <button
+                                      <Button
+                                        variant="ghost"
                                         key={a.id || a.path}
-                                        type="button"
+
                                         aria-pressed={isSelected}
                                         aria-label={`Select attachment ${a.name}`}
                                         draggable
@@ -3253,7 +3259,7 @@ export function Nav({
                                           toggleSel(e, n.id, a);
                                         }}
                                         className={cn(
-                                          'flex cursor-grab items-center gap-2 rounded-md border px-2 py-1 text-xs shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-8',
+                                          'flex cursor-grab border px-2 py-1 text-xs shadow-sm focus-visible:ring-primary-8',
                                           isSelected
                                             ? 'border-primary-9 bg-primary-5 ring-1 ring-primary-8'
                                             : 'border-primary-6 bg-primary-3',
@@ -3264,7 +3270,7 @@ export function Nav({
                                           aria-hidden="true"
                                         />
                                         <span className="max-w-[100px] truncate">{a.name}</span>
-                                      </button>
+                                      </Button>
                                     );
                                   })
                                 )}
@@ -3292,9 +3298,10 @@ export function Nav({
                                 { Icon: Catalog, text: 'TsDocs', type: 'tsdocs' },
                                 { Icon: Box, text: 'Other', type: 'other' },
                               ].map(({ Icon: i, text: t, type: v }) => (
-                                <button
+                                <Button
+                                  variant="ghost"
                                   key={t}
-                                  type="button"
+
                                   aria-label={`Add ${t}`}
                                   className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-primary-6 bg-transparent p-4 transition-colors hover:border-primary-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-8"
                                   onClick={(e) => {
@@ -3313,7 +3320,7 @@ export function Nav({
                                   <span className="mt-2 text-sm font-medium text-primary-11">
                                     {t}
                                   </span>
-                                </button>
+                                </Button>
                               ))}
                             </div>
                           </>
@@ -3447,8 +3454,8 @@ export function Nav({
                             <Empty variant="compact">No attachments yet.</Empty>
                           ) : (
                             (atts[a.id] || []).map((v) => (
-                              <ContextMenu key={v.id || v.path}>
-                                <ContextMenuTrigger
+                              <CtxMenu key={v.id || v.path}>
+                                <CtxMenuTrigger
                                   className={cn(
                                     'flex cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-xs shadow-sm outline-none transition-colors',
                                     selAtts.some((s) => (s.a.id || s.a.path) === (v.id || v.path))
@@ -3463,8 +3470,8 @@ export function Nav({
                                   <span className="max-w-[200px] truncate font-medium">
                                     {v.name}
                                   </span>
-                                </ContextMenuTrigger>
-                                <ContextMenuContent>
+                                </CtxMenuTrigger>
+                                <CtxMenuContent>
                                   <Menu
                                     actions={[
                                       {
@@ -3497,15 +3504,15 @@ export function Nav({
                                         : []),
                                     ]}
                                   />
-                                </ContextMenuContent>
-                              </ContextMenu>
+                                </CtxMenuContent>
+                              </CtxMenu>
                             ))
                           )}
                         </div>
                       </>
                     )}
                     {/* Uploads the selected local files as attachments to the active document. */}
-                    <input
+                    <Input
                       ref={fileRef}
                       type="file"
                       className="hidden"
@@ -3573,7 +3580,7 @@ export function Nav({
 							<div className='space-y-1.5'>
 								<Label>Component</Label>
 								<Select value={assetComp} onValueChange={setAssetComp}>
-									<SelectTrigger aria-label='Select a component...'><SelectValue placeholder='Select a component...'/></SelectTrigger>
+									<SelectTrigger aria-label='Select a component...'><SelectVal placeholder='Select a component...'/></SelectTrigger>
 									<SelectContent>{assetChoices.map(c => <SelectItem key={c.name} value={c.name}>{c.label}</SelectItem>)}</SelectContent>
 								</Select>
 							</div>
@@ -3717,8 +3724,8 @@ export function Nav({
                     setViewedSecId(v);
                   }}
                 >
-                  <ContextMenu>
-                    <ContextMenuTrigger asChild>
+                  <CtxMenu>
+                    <CtxMenuTrigger asChild>
                       <SelectTrigger
                         className="w-full"
                         aria-label="Tree"
@@ -3727,15 +3734,15 @@ export function Nav({
                           if (e.button === 0) setSectionOpen(true);
                         }}
                       >
-                        <SelectValue placeholder="Tree" />
+                        <SelectVal placeholder="Tree" />
                       </SelectTrigger>
-                    </ContextMenuTrigger>
+                    </CtxMenuTrigger>
                     {aViewed && (
-                      <ContextMenuContent>
+                      <CtxMenuContent>
                         <Menu actions={SidebarActions.renderSects!(aViewed)} />
-                      </ContextMenuContent>
+                      </CtxMenuContent>
                     )}
-                  </ContextMenu>
+                  </CtxMenu>
                   <SelectContent className="w-[var(--radix-select-trigger-width)] shadow-lg">
                     {sects.map((s) => {
                       if (s.simulated)
@@ -3795,8 +3802,8 @@ export function Nav({
           )}
         </SidebarHeader>
         {/* TOC */}
-        <ContextMenu>
-          <ContextMenuTrigger className="flex min-h-0 flex-1 flex-col outline-none">
+        <CtxMenu>
+          <CtxMenuTrigger className="flex min-h-0 flex-1 flex-col outline-none">
             <SidebarContent className={DOCS_LAYOUT_CLASSES.flexScrollArea}>
               <SidebarMenu>
                 {children.map((n) => (
@@ -3810,9 +3817,9 @@ export function Nav({
                 ))}
               </SidebarMenu>
             </SidebarContent>
-          </ContextMenuTrigger>
+          </CtxMenuTrigger>
           {permission === 'write' && aViewed && (
-            <ContextMenuContent>
+            <CtxMenuContent>
               <Menu
                 actions={[
                   {
@@ -3830,9 +3837,9 @@ export function Nav({
                   },
                 ]}
               />
-            </ContextMenuContent>
+            </CtxMenuContent>
           )}
-        </ContextMenu>
+        </CtxMenu>
         {/* USER */}
         <SidebarFooter className="!flex-row justify-between">
           <div
@@ -3840,7 +3847,7 @@ export function Nav({
             title={userLabel}
           >
             <Avatar size="sm" aria-label={userLabel}>
-              {userData?.image ? <AvatarImage src={userData.image} alt={userLabel} /> : null}
+              {userData?.image ? <AvatarImg src={userData.image} alt={userLabel} /> : null}
               <AvatarFallback>
                 {userData ? (
                   (userData.name ?? userData.email ?? '?')

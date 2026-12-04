@@ -10,16 +10,16 @@ IMPORTS
 // API
 import { extractVisibleCells, hasAccessor, resPreviewField } from '../../core/utils.js';
 import { flexRender } from '@tanstack/react-table';
-import { Fragment, useCallback, useEffect, useRef, useState, type JSX } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 // COMPONENTS
 import {
   cn,
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
+  CtxMenu,
+  CtxMenuContent,
+  CtxMenuItem,
+  CtxMenuSeparator,
+  CtxMenuTrigger,
   ResizableGrip,
   ScrollArea,
   Spinner,
@@ -29,9 +29,12 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  Button,
 } from '@terra-symposium/styling/ui';
+import { Fragment } from 'react';
 
 // TYPES
+import type { JSX } from 'react';
 import type { DataTableGridProps, TableMeta, TableRow as DataTableRow } from '../../core/types.js';
 
 /*//////////////////////////////////////////////////
@@ -106,16 +109,16 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
         )}
       >
         {extractVisibleCells(row).map((c): JSX.Element => (
-          <ContextMenu key={c.id} onOpenChange={(open) => setCtxRowId(open ? row.id : null)}>
-            <ContextMenuTrigger asChild>
+          <CtxMenu key={c.id} onOpenChange={(open) => setCtxRowId(open ? row.id : null)}>
+            <CtxMenuTrigger asChild>
               <TableCell
                 className="h-8 !p-0 !text-left align-middle"
                 style={{ minWidth: c.column.getSize(), width: c.column.getSize() }}
               >
                 {flexRender(c.column.columnDef.cell, c.getContext())}
               </TableCell>
-            </ContextMenuTrigger>
-            <ContextMenuContent onClick={(event) => event.stopPropagation()}>
+            </CtxMenuTrigger>
+            <CtxMenuContent onClick={(event) => event.stopPropagation()}>
               {[
                 {
                   label: 'Duplicate record',
@@ -129,17 +132,17 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
                   onSelect: (): void => deleteRecord?.(row.original._id),
                 },
               ].map((i) => (
-                <ContextMenuItem
+                <CtxMenuItem
                   key={i.label}
                   disabled={i.disabled}
                   {...(i.intent ? { intent: i.intent } : {})}
                   onSelect={i.onSelect}
                 >
                   {i.label}
-                </ContextMenuItem>
+                </CtxMenuItem>
               ))}
-            </ContextMenuContent>
-          </ContextMenu>
+            </CtxMenuContent>
+          </CtxMenu>
         ))}
       </TableRow>
     ),
@@ -177,8 +180,8 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
                   };
 
                   return (
-                    <ContextMenu key={h.id}>
-                      <ContextMenuTrigger asChild>
+                    <CtxMenu key={h.id}>
+                      <CtxMenuTrigger asChild>
                         <TableHead
                           className="relative !my-0 h-fit select-none !p-2"
                           style={{ minWidth: h.getSize(), width: h.getSize() }}
@@ -205,9 +208,9 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
                             </div>
                           )}
                         </TableHead>
-                      </ContextMenuTrigger>
+                      </CtxMenuTrigger>
 
-                      <ContextMenuContent onClick={(event) => event.stopPropagation()}>
+                      <CtxMenuContent onClick={(event) => event.stopPropagation()}>
                         {[
                           {
                             label: 'Sort asc',
@@ -229,16 +232,16 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
                             sort: sort.filter((i) => i.id !== h.column.id),
                           },
                         ].map((i) => (
-                          <ContextMenuItem
+                          <CtxMenuItem
                             key={i.label}
                             disabled={i.disabled}
                             onSelect={() => updateSort(i.sort)}
                           >
                             {i.label}
-                          </ContextMenuItem>
+                          </CtxMenuItem>
                         ))}
 
-                        <ContextMenuSeparator />
+                        <CtxMenuSeparator />
 
                         {[
                           { label: 'Move left', target: menu.index - 1, disabled: menu.index < 1 },
@@ -248,7 +251,7 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
                             disabled: menu.index === -1 || menu.index === menu.visible.length - 1,
                           },
                         ].map((i) => (
-                          <ContextMenuItem
+                          <CtxMenuItem
                             key={i.label}
                             disabled={i.disabled}
                             onSelect={() => {
@@ -267,10 +270,10 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
                             }}
                           >
                             {i.label}
-                          </ContextMenuItem>
+                          </CtxMenuItem>
                         ))}
 
-                        <ContextMenuItem
+                        <CtxMenuItem
                           disabled={menu.visible.length < 2}
                           onSelect={() =>
                             setCols((prev) => ({
@@ -280,9 +283,9 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
                           }
                         >
                           Hide column
-                        </ContextMenuItem>
-                      </ContextMenuContent>
-                    </ContextMenu>
+                        </CtxMenuItem>
+                      </CtxMenuContent>
+                    </CtxMenu>
                   );
                 })}
               </tr>
@@ -298,7 +301,8 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
                   <Fragment key={String(l ?? '') || 'Uncategorised'}>
                     <TableRow className="border-b border-primary-4 bg-primary-2 hover:bg-primary-2">
                       <TableCell colSpan={colCount} className="!p-0">
-                        <button
+                        <Button
+                          variant="ghost"
                           onClick={(): void =>
                             setCollapsed((prev) => ({
                               ...prev,
@@ -311,7 +315,7 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
                           <span className="ml-auto text-[11px] font-medium text-primary-9">
                             {m.length}
                           </span>
-                        </button>
+                        </Button>
                       </TableCell>
                     </TableRow>
                     {!collapsed[String(l ?? '')] &&

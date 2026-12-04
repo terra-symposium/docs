@@ -1,6 +1,6 @@
 /**
  * src/components/datatable/features/filter.tsx
- * Command-style filter input that builds structured queries with contextual suggestions.
+ * Cmd-style filter input that builds structured queries with contextual suggestions.
  */
 
 /*//////////////////////////////////////////////////
@@ -10,18 +10,14 @@ IMPORTS
 // API
 import { useStore } from '@nanostores/react';
 import { useEffect, useMemo, useState } from 'react';
-import { FILTER_OPS as FILTER_OPS } from '../core/shared.js';
 import { $filters, collectUniqueValues, parse, res } from '../core/utils.js';
+import { cn } from '@terra-symposium/styling/ui';
 
 // COMPONENTS
-import {
-  Command,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  cn,
-} from '@terra-symposium/styling/ui';
+import { Cmd, CmdGroup, CmdInput, CmdItem, CmdList } from '@terra-symposium/styling/ui';
+
+// DATA
+import { FILTER_OPS as FILTER_OPS } from '../core/shared.js';
 
 // TYPES
 import type { JSX } from 'react';
@@ -255,12 +251,9 @@ export function Filter({
   if (!hydrated) return null;
 
   return (
-    <Command
-      shouldFilter={false}
-      className={cn('relative overflow-visible print:hidden', className)}
-    >
+    <Cmd shouldFilter={false} className={cn('relative overflow-visible print:hidden', className)}>
       {/* INPUT */}
-      <CommandInput
+      <CmdInput
         value={query}
         onValueChange={(val) => {
           setQuery(val);
@@ -281,10 +274,10 @@ export function Filter({
       {/* SUGGESTIONS */}
       {open && suggestions.length > 0 && (
         <div className="absolute left-0 top-full z-50 mt-1 w-full rounded-md border border-primary-6 bg-primary-2 shadow-lg">
-          <CommandList>
-            <CommandGroup>
+          <CmdList>
+            <CmdGroup>
               {suggestions.map((s, i) => (
-                <CommandItem
+                <CmdItem
                   key={i}
                   value={s.value}
                   onSelect={() => {
@@ -296,12 +289,12 @@ export function Filter({
                   }}
                 >
                   {s.label}
-                </CommandItem>
+                </CmdItem>
               ))}
-            </CommandGroup>
-          </CommandList>
+            </CmdGroup>
+          </CmdList>
         </div>
       )}
-    </Command>
+    </Cmd>
   );
 }

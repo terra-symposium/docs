@@ -13,12 +13,12 @@ import { createTrace } from './runtime.js';
 import { encodeNodesPayload } from './nodes.js';
 import { isEndpointVal } from './shared.js';
 import { stringifyCodeValue } from './content/markdown.js';
-import { PROBLEM_BLOCK_TYPES } from './schema.js';
 
 // COMPONENTS
 import * as HygieneRegex from '../regex.mjs';
 
 // DATA
+import { PROBLEM_BLOCK_TYPES } from './schema.js';
 import { TESTIMONIALS_EXPORT } from './shared.js';
 
 // TYPES

@@ -7,6 +7,7 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// COMPONENTS
 import { DocsMd } from './view.js';
 import { DocsRichBlock } from './blocks/index.js';
 import Nodes from './blocks/nodes/Nodes.js';
@@ -26,6 +27,8 @@ import {
   TabsList,
   TabsTrigger,
 } from '@terra-symposium/styling/ui';
+
+// TYPES
 import type { JSX } from 'react';
 import type { RichBlock } from '../../lib/types.js';
 

@@ -7,9 +7,18 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import { useEditor } from '@portabletext/editor';
+import { isRec } from '../../../lib/runtime/runtime.js';
+
+// COMPONENTS
 import { ErrorBoundary } from '@terra-symposium/boundaries/react';
-import { Button, DataTableContent, Input } from '@terra-symposium/styling/ui';
+import { Button, DataTableContent, Input, Textarea } from '@terra-symposium/styling/ui';
+import React from 'react';
+import { Add, TrashCan } from '@carbon/icons-react';
+import { Editor } from './shared.js';
+
+// TYPES
 import type {
   Content,
   DocTableCell,
@@ -17,10 +26,10 @@ import type {
   PortableTextBlockEditorProps,
   PortableTextBlockRendererProps,
 } from '../../../lib/types.js';
-import React from 'react';
-import { Add, TrashCan } from '@carbon/icons-react';
-import { Editor } from './shared.js';
-import { isRec } from '../../../lib/runtime/runtime.js';
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
 
 /**
  * Sanity Portable Text table rows and headers.
@@ -43,6 +52,10 @@ type TableRow = {
  * Sanity Portable Text table cell content and formatting.
  */
 type TableCell = DocTableCell;
+
+/*//////////////////////////////////////////////////
+HELPERS
+//////////////////////////////////////////////////*/
 
 // hygiene-ignore single-use -- Keep authored key resolution separate from row and cell rendering so persisted keys have one rule.
 /**
@@ -85,6 +98,10 @@ const cell = (text = ''): TableCell => ({
       ]
     : [],
 });
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
 
 /**
  * Renders a Docs table and its nested cell content.
@@ -230,7 +247,7 @@ function TableEditor({
                       key={r.cells?.[i]?._key ?? i}
                       className="border border-primary-5 p-1 align-top"
                     >
-                      <textarea
+                      <Textarea
                         aria-label={`Table cell ${v + 1}, ${i + 1}`}
                         className="min-h-10 w-full resize-y bg-transparent p-1 outline-none"
                         value={((c: TableCell | undefined) => {
@@ -365,7 +382,5 @@ export function renderTable({
 }
 
 Object.assign(Table, { displayName: 'DocsTablePreview' });
-
 Object.assign(TableEditor, { displayName: 'DocsTableEditor' });
-
 Object.assign(renderTable, { displayName: 'DocsTableRenderer' });

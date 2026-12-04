@@ -9,8 +9,11 @@ IMPORTS
 
 // API
 import process from 'node:process';
-import { fileURLToPath, URL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { runQualityFromCfg } from '@terra-symposium/hygiene/cli';
+
+// DATA
+import { URL } from 'node:url';
 
 /*//////////////////////////////////////////////////
 CONFIG

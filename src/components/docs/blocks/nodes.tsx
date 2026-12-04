@@ -7,11 +7,16 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
-import type { DocsBlock, Edge, FlowNode, NodesProps } from '../../../lib/types.js';
+// API
 import { cn } from '../../../lib/runtime/runtime.js';
 import { decodeNodesPayload } from '../../../lib/runtime/nodes.js';
+
+// COMPONENTS
+import { ErrorBoundary } from '@terra-symposium/boundaries/react';
 import Canvas from '.././blocks/nodes/Nodes.js';
+
+// TYPES
+import type { DocsBlock, Edge, FlowNode, NodesProps } from '../../../lib/types.js';
 import type { JSX } from 'react';
 
 /**
@@ -128,38 +133,26 @@ function NodesRenderer(
  * @docsRenderedExample
  * The relationship is shown as a flow: Docs receives edit → Host saves value.
  */
-export function NodesBlock({ block }: { block: DocsBlock<'nodes'> }): JSX.Element {
-  const height = Number(block.height);
+export function NodesBlock({ block: b }: { block: DocsBlock<'nodes'> }): JSX.Element {
+  const height = Number(b.height);
   return (
     <ErrorBoundary name="NodesBlock">
+      {/* prettier-ignore */}
       <NodesRenderer
-        {...(block.nodes === undefined
-          ? {}
-          : {
-              nodes: block.nodes as unknown as NonNullable<NodesProps['nodes']>,
-            })}
-        {...(block.edges === undefined
-          ? {}
-          : {
-              edges: block.edges as unknown as NonNullable<NodesProps['edges']>,
-            })}
-        {...(block.direction === 'TB' || block.direction === 'LR'
-          ? { direction: block.direction }
-          : {})}
+        {...(b.nodes === undefined ? {} : { nodes: b.nodes as unknown as NonNullable<NodesProps['nodes']>, })}
+        {...(b.edges === undefined ? {} : { edges: b.edges as unknown as NonNullable<NodesProps['edges']>, })}
+        {...(b.direction === 'TB' || b.direction === 'LR' ? { direction: b.direction } : {})}
         {...(Number.isFinite(height) ? { height } : {})}
-        {...(block.nodeSep === undefined ? {} : { nodeSep: block.nodeSep })}
-        {...(block.proximityConnect === undefined
-          ? {}
-          : { proximityConnect: block.proximityConnect })}
-        {...(block.rankSep === undefined ? {} : { rankSep: block.rankSep })}
-        {...(typeof block.showBg === 'boolean' ? { showBg: block.showBg } : {})}
-        {...(typeof block.showCtrls === 'boolean' ? { showCtrls: block.showCtrls } : {})}
-        {...(typeof block.className === 'string' ? { className: block.className } : {})}
+        {...(b.nodeSep === undefined ? {} : { nodeSep: b.nodeSep })}
+        {...(b.proximityConnect === undefined ? {} : { proximityConnect: b.proximityConnect })}
+        {...(b.rankSep === undefined ? {} : { rankSep: b.rankSep })}
+        {...(typeof b.showBg === 'boolean' ? { showBg: b.showBg } : {})}
+        {...(typeof b.showCtrls === 'boolean' ? { showCtrls: b.showCtrls } : {})}
+        {...(typeof b.className === 'string' ? { className: b.className } : {})}
       />
     </ErrorBoundary>
   );
 }
 
 Object.assign(NodesRenderer, { displayName: 'DocsNodesRenderer' });
-
 Object.assign(NodesBlock, { displayName: 'DocsNodesBlock' });

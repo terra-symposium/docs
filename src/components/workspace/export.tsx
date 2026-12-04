@@ -8,7 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { useState, type ReactElement } from 'react';
+import { useState } from 'react';
 
 // COMPONENTS
 import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
@@ -25,7 +25,8 @@ import {
 } from '@terra-symposium/styling/ui';
 
 // TYPES
-import { type DocsExportOpts, type ExportTgt } from '../../lib/types.js';
+import type { ReactElement } from 'react';
+import type { DocsExportOpts, ExportTgt } from '../../lib/types.js';
 
 /*//////////////////////////////////////////////////
 EXPORT OPTIONS

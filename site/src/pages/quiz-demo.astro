@@ -6,29 +6,36 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-// COMPONENTS
-import { QuizDemo } from '../components/QuizDemo.js';
-
-// STYLES
+// API
 import '@terra-symposium/styling/global.css';
 import '@terra-symposium/styling/effects.css';
 import '@terra-symposium/docs/utilities.css';
 import '@terra-symposium/docs/prose.css';
+
+// COMPONENTS
+import { QuizDemo } from '../components/QuizDemo.js';
 ---
+
 <!doctype html>
 <html lang="en" class="light">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="description" content="Try the shared Docs leaf quiz flow with the Playwright workspace fixture." />
-		<title>Leaf quiz demo · Docs</title>
-	</head>
-	<body>
-		<header class="ml-[22rem] bg-[#f7f4fb] px-[clamp(1rem,4vw,3rem)] py-5 text-[#24172f] max-md:ml-0">
-			<p class="mb-[0.35rem] text-xs font-bold uppercase tracking-[0.08em]">Docs component demo</p>
-			<h1 class="m-0 text-[clamp(1.25rem,2.5vw,1.8rem)]">Generate a quiz from a leaf</h1>
-			<p class="mb-0 mt-[0.35rem] text-[0.9rem]">Select a leaf, then choose <strong>Generate quiz</strong>. This fixture returns clearly marked sample questions and never sends content to an AI service.</p>
-		</header>
-		<QuizDemo client:load />
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Try the shared Docs leaf quiz flow with the Playwright workspace fixture."
+    />
+    <title>Leaf quiz demo · Docs</title>
+  </head>
+  <body>
+    <header class="ml-[22rem] bg-[#f7f4fb] px-[clamp(1rem,4vw,3rem)] py-5 text-[#24172f] max-md:ml-0">
+      <p class="mb-[0.35rem] text-xs font-bold uppercase tracking-[0.08em]">Docs component demo</p>
+      <h1 class="m-0 text-[clamp(1.25rem,2.5vw,1.8rem)]">Generate a quiz from a leaf</h1>
+      <p class="mb-0 mt-[0.35rem] text-[0.9rem]">
+        Select a leaf, then choose <strong>Generate quiz</strong>. This fixture returns clearly
+        marked sample questions and never sends content to an AI service.
+      </p>
+    </header>
+    <QuizDemo client:load />
+  </body>
 </html>

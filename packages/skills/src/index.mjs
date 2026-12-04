@@ -7,12 +7,12 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { Buffer } from 'node:buffer';
 import { readFile, readdir, mkdir, rm, writeFile, stat } from 'node:fs/promises';
 import { basename, dirname, extname, join, normalize, relative, resolve, sep } from 'node:path';
-
-// DATA
 import { parse, stringify } from 'yaml';
+
+// COMPONENTS
+import { Buffer } from 'node:buffer';
 
 /*//////////////////////////////////////////////////
 CONFIG

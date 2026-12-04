@@ -9,6 +9,7 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// TYPES
 import type {
   Cell as TableInstanceCell,
   ColumnSizingState,

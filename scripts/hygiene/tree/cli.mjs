@@ -8,6 +8,7 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import { readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import process from 'node:process';
@@ -371,7 +372,7 @@ async function applyMoves(moves) {
 /**
  * Validates command arguments, prints the plan, and checks or applies renames.
  *
- * @param argv - Command-line arguments after the executable name.
+ * @param argv - Cmd-line arguments after the executable name.
  *
  * @return The process exit code.
  */

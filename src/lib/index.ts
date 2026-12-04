@@ -24,13 +24,7 @@ export {
   DocsRichBlock,
 } from '../components/docs/blocks/index.js';
 export { DOCS_BLOCK_TYPES, enabledDocsBlocks, mdHeadingDepthIssues } from './docs/block-types.js';
-export type {
-  DocsBlockOpts,
-  DocsBlockType,
-  DocsEditorBlockType,
-  RichBlock,
-  DocsBlockOptions,
-} from './types.js';
+export type { DocsBlockOpts, DocsBlockType, DocsEditorBlockType, RichBlock } from './types.js';
 export { QuizBlock, QuizGenerator } from '../components/docs/quiz.js';
 export { parseQuiz, parseGeneratedQuiz } from '../components/docs/quiz.js';
 export type {

@@ -6,14 +6,14 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-// COMPONENTS
-import { DocsStaticWorkspace } from '../../src/components/workspace/index.js';
-
-// STYLES
+// API
 import '@terra-symposium/styling/global.css';
 import '@terra-symposium/styling/effects.css';
 import '@terra-symposium/docs/utilities.css';
 import '@terra-symposium/docs/prose.css';
+
+// COMPONENTS
+import { DocsStaticWorkspace } from '../../src/components/workspace/index.js';
 
 export function getStaticPaths() {
   return [
@@ -54,6 +54,7 @@ const trees = [
   },
 ];
 ---
+
 <!doctype html>
 <html lang="en" class="light">
   <head>

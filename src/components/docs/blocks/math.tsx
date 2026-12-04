@@ -7,27 +7,44 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import katex from 'katex';
 import { useEditor } from '@portabletext/editor';
+import { cn } from '../../../lib/runtime/runtime.js';
+import { createElement, useEffect, useMemo, useRef, useState } from 'react';
+
+// COMPONENTS
 import { ErrorBoundary } from '@terra-symposium/boundaries/react';
 import { Button, Popover, PopoverContent, Textarea } from '@terra-symposium/styling/ui';
+import React from 'react';
+import { Edit, FunctionMath } from '@carbon/icons-react';
+import * as PopoverPrimitive from '@radix-ui/react-popover';
+
+// DATA
+import { DOCS_LAYOUT_CLASSES } from '../../../lib/docs/layout-classes.js';
+
+// TYPES
 import type {
   BlockTgt,
   DocsBlock,
   PortableTextBlockEditorProps,
   PortableTextBlockRendererProps,
 } from '../../../lib/types.js';
-import { cn } from '../../../lib/runtime/runtime.js';
-import React, { createElement, useEffect, useMemo, useRef, useState, type JSX } from 'react';
-import { Edit, FunctionMath } from '@carbon/icons-react';
-import { DOCS_LAYOUT_CLASSES } from '../../../lib/docs/layout-classes.js';
-import * as PopoverPrimitive from '@radix-ui/react-popover';
+import type { JSX } from 'react';
 import type { InlineObjectRenderProps } from '@portabletext/editor';
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
 
 /**
  * Sanity Portable Text math expression block fields.
  */
 type MathBlockData = DocsBlock<'math'>;
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
 
 /**
  * Renders the formula display and, when supplied, its edit popover.
@@ -229,16 +246,16 @@ export function renderMathBlock({
 /**
  * Connects an editable Portable Text math block to the current editor state.
  *
- * @param mathOptions Portable Text editor attributes, nested content, math block data, and its update path.
- * @param mathOptions.attributes DOM attributes applied to the editable block container.
- * @param mathOptions.children Nested editor content rendered after the math controls.
- * @param mathOptions.node Math block whose source and display mode are edited.
- * @param mathOptions.path Portable Text path used to apply math block updates.
+ * @param mathOpts Portable Text editor attributes, nested content, math block data, and its update path.
+ * @param mathOpts.attributes DOM attributes applied to the editable block container.
+ * @param mathOpts.children Nested editor content rendered after the math controls.
+ * @param mathOpts.node Math block whose source and display mode are edited.
+ * @param mathOpts.path Portable Text path used to apply math block updates.
  *
  * @return Math expression controls and nested content connected to Portable Text updates.
  */
-function MathEditor(mathOptions: PortableTextBlockEditorProps<MathBlockData>): JSX.Element {
-  return <MathEditorContent {...mathOptions} editor={useEditor()} />;
+function MathEditor(mathOpts: PortableTextBlockEditorProps<MathBlockData>): JSX.Element {
+  return <MathEditorContent {...mathOpts} editor={useEditor()} />;
 }
 
 /**
@@ -279,11 +296,8 @@ function MathEditorContent({
 }
 
 Object.assign(MathBlock, { displayName: 'DocsMathPreview' });
-
 Object.assign(renderMathBlock, { displayName: 'DocsMathRenderer' });
-
 Object.assign(MathEditor, { displayName: 'DocsMathEditor' });
-
 Object.assign(MathEditorContent, { displayName: 'DocsMathEditorContent' });
 
 /**

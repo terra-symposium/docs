@@ -8,7 +8,10 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import { parseDocument } from 'yaml';
+
+// COMPONENTS
 import * as HygieneRegex from '../regex.mjs';
 
 /**

@@ -12,11 +12,11 @@ IMPORTS
 import { getHue } from '@terra-symposium/styling';
 import { parse as parseYaml } from 'yaml';
 import { parseQuiz } from '../../../dist/lib/components/docs/quiz.js';
+import { siteImageUrls } from '../../../src/lib/docs/local-markdown.js';
+import { isPageHidden } from './visibility.mjs';
 
 // COMPONENTS
 import * as HygieneRegex from '../../../src/lib/regex.mjs';
-import { siteImageUrls } from '../../../src/lib/docs/local-markdown.js';
-import { isPageHidden } from './visibility.mjs';
 
 // TYPES
 import type { MDXContent } from 'astro';

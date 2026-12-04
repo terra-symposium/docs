@@ -10,36 +10,25 @@ IMPORTS
 // API
 import { getDocsHostAdapter } from '../../lib/workspace/host-runtime.js';
 import { components } from '../../lib/docs/custom-components.js';
-import { $attachmentFilter, ATTCH_TYPES } from '../../lib/workspace/attachments.js';
+import { $attachmentFilter } from '../../lib/workspace/attachments.js';
 import { codeViewOf, document } from '../../lib/workspace/editor-dom.js';
-import {
-  clearTransition,
-  setTransition,
-  useAtom,
-  EditStateCtx,
-} from '../../lib/workspace/state.js';
+import { clearTransition, setTransition, useAtom } from '../../lib/workspace/state.js';
 import { toolbarFocusValue } from '../../lib/workspace/toolbar.js';
-import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
-import * as HygieneRegex from '../../lib/regex.mjs';
 import { actions } from '../../lib/runtime/action-proxy.js';
 import { stringifyDocBody } from '../../lib/runtime/content.js';
-import { EMPTY_NODES } from '../../lib/runtime/nodes.js';
 import { cn, notify } from '../../lib/runtime/runtime.js';
 import { dirname, docsRootPath } from '../../lib/runtime/shared.js';
 import { isDocBody } from '../../lib/runtime/schema.js';
-import {
-  type Md,
-  type Mode,
-  type Tree,
-  type DocBody,
-  type ToolbarState,
-  type AttchType,
-  type BlockOpt,
-  type DocVer,
-  type EditorToolbarAdapter,
-  type MenuTree,
-  type RepoComponentWithLabel,
-} from '../../lib/types.js';
+import { redo, redoDepth, undo, undoDepth } from '@codemirror/commands';
+import { $createHeadingNode } from '@lexical/rich-text';
+import { $createParagraphNode, $getNearestNodeFromDOMNode, $isElementNode } from 'lexical';
+import { useEffect, useRef, useState, useMemo, useCallback, useContext } from 'react';
+import { toast } from 'sonner';
+import { useQuizContext } from '../docs/quiz.js';
+
+// COMPONENTS
+import { EditStateCtx } from '../../lib/workspace/state.js';
+import * as HygieneRegex from '../../lib/regex.mjs';
 import {
   ArrowUpRight,
   Link as AttchsLinkIcon,
@@ -65,32 +54,9 @@ import {
   TextUnderline,
   Undo as UndoIcon,
 } from '@carbon/icons-react';
-import { redo, redoDepth, undo, undoDepth } from '@codemirror/commands';
-import { $createHeadingNode } from '@lexical/rich-text';
-import {
-  $createParagraphNode,
-  $getNearestNodeFromDOMNode,
-  $isElementNode,
-  type LexicalEditor,
-  type LexicalNode,
-} from 'lexical';
-import React, {
-  useEffect,
-  useRef,
-  useState,
-  useMemo,
-  useCallback,
-  useContext,
-  type JSX,
-  type ReactNode,
-  type MouseEvent,
-  type ComponentType,
-} from 'react';
-import { toast } from 'sonner';
-
-// COMPONENTS
-import { CodeBlock, DOCS_BLOCK_ICONS } from '../docs/blocks/index.js';
-import { Quiz, useQuizContext, QuizGenerator } from '../docs/quiz.js';
+import React from 'react';
+import { CodeBlock } from '../docs/blocks/index.js';
+import { Quiz, QuizGenerator } from '../docs/quiz.js';
 import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
 import {
   Button,
@@ -106,7 +72,7 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
+  SelectVal,
   Textarea,
   ButtonGroup,
   DropdownMenu,
@@ -130,6 +96,29 @@ import {
   ToggleGroupItem,
   TooltipProvider,
 } from '@terra-symposium/styling/ui';
+
+// DATA
+import { ATTCH_TYPES } from '../../lib/workspace/attachments.js';
+import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
+import { EMPTY_NODES } from '../../lib/runtime/nodes.js';
+import { DOCS_BLOCK_ICONS } from '../docs/blocks/index.js';
+
+// TYPES
+import type {
+  Md,
+  Mode,
+  Tree,
+  DocBody,
+  ToolbarState,
+  AttchType,
+  BlockOpt,
+  DocVer,
+  EditorToolbarAdapter,
+  MenuTree,
+  RepoComponentWithLabel,
+} from '../../lib/types.js';
+import type { LexicalEditor, LexicalNode } from 'lexical';
+import type { JSX, ReactNode, MouseEvent, ComponentType } from 'react';
 
 /*//////////////////////////////////////////////////
 WORKSPACE TOOLBAR
@@ -267,7 +256,7 @@ const ToolbarButton = React.forwardRef<
           disabled={d}
           onClick={o}
           onMouseDown={r}
-          className={cn('inline-flex h-6 !p-0.5 shadow-none', v)}
+          className={cn('h-6 !p-0.5 shadow-none', v)}
           {...p}
         >
           {c}
@@ -314,7 +303,7 @@ function ToolbarModeSelect({
       }}
     >
       <SelectTrigger aria-label="Mode" width="fit">
-        <SelectValue placeholder="Mode" />
+        <SelectVal placeholder="Mode" />
       </SelectTrigger>
       {/* prettier-ignore */}
       <SelectContent align='start'>
@@ -489,7 +478,7 @@ export const {
                     </DialogDescription>
                     <Select value={selectedVersionId} onValueChange={setSelectedVersionId}>
                       <SelectTrigger className="h-14" aria-label="Select a version">
-                        <SelectValue placeholder="Select a version" />
+                        <SelectVal placeholder="Select a version" />
                       </SelectTrigger>
                       <SelectContent>
                         {versions.map((v) => (
@@ -788,7 +777,7 @@ export const {
               }}
             >
               <SelectTrigger aria-label="Document Attachment">
-                <SelectValue placeholder="Select an attachment" />
+                <SelectVal placeholder="Select an attachment" />
               </SelectTrigger>
               {/* prettier-ignore */}
               <SelectContent>
@@ -1605,7 +1594,7 @@ export const {
         size="xs"
       >
         <SelectTrigger aria-label="Block type" className="w-40" onMouseDown={preserveSel}>
-          <SelectValue />
+          <SelectVal />
         </SelectTrigger>
         <SelectContent align="start">
           {/* prettier-ignore */}
@@ -2236,7 +2225,6 @@ export const {
                     {docs && quizCtx?.authoredQuiz && (
                       <>
                         <Button
-                          type="button"
                           size="sm"
                           variant="outline"
                           onClick={() => setAuthoredQuizOpen(true)}
@@ -2264,12 +2252,7 @@ export const {
                     )}
                     {docs && quizCtx?.config.toolbar && (
                       <>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setQuizOpen(true)}
-                        >
+                        <Button size="sm" variant="outline" onClick={() => setQuizOpen(true)}>
                           Generate quiz
                         </Button>
                         <Dialog open={quizOpen} onOpenChange={setQuizOpen}>
@@ -2699,7 +2682,7 @@ export const {
                                       className="h-14"
                                       aria-label="Select a version..."
                                     >
-                                      <SelectValue placeholder="Select a version..." />
+                                      <SelectVal placeholder="Select a version..." />
                                     </SelectTrigger>
                                     <SelectContent>
                                       {vers.map((v) => (

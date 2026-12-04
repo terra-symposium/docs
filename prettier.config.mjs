@@ -8,6 +8,8 @@ IMPORTS
 
 // API
 import { readFileSync } from 'node:fs';
+
+// DATA
 import { URL } from 'node:url';
 
 export default {

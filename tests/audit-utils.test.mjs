@@ -8,8 +8,6 @@ IMPORTS
 // API
 import assert from 'node:assert/strict';
 import test from 'node:test';
-
-// UTILITIES
 import { normCodeForAudit } from '../scripts/audit-utils.mjs';
 
 /*//////////////////////////////////////////////////

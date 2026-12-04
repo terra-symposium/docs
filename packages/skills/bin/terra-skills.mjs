@@ -11,8 +11,6 @@ IMPORTS
 import console from 'node:console';
 import process from 'node:process';
 import { resolve } from 'node:path';
-
-// SKILLS
 import { prepareSkills, checkSkills } from '../src/index.mjs';
 
 /*//////////////////////////////////////////////////

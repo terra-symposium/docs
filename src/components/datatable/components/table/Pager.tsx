@@ -8,18 +8,21 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
+import { cn } from '@terra-symposium/styling/ui';
+import { useMemo } from 'react';
+
+// COMPONENTS
 import {
-  cn,
   Pagination,
   PaginationContent,
   PaginationItem,
   PaginationLink,
   PaginationNext,
-  PaginationPrevious,
+  PaginationPrev,
 } from '@terra-symposium/styling/ui';
-import { useMemo, type JSX } from 'react';
 
 // TYPES
+import type { JSX } from 'react';
 import type { DataTablePagerProps } from '../../core/types.js';
 
 /*//////////////////////////////////////////////////
@@ -60,7 +63,7 @@ export function Pager({ pager }: { pager: DataTablePagerProps }): JSX.Element | 
       <PaginationContent>
         {/* PREVIOUS */}
         <PaginationItem>
-          <PaginationPrevious
+          <PaginationPrev
             onClick={() =>
               change((prev) => ({ ...prev, pageIndex: Math.max(0, prev.pageIndex - 1) }))
             }

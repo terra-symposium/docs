@@ -75,14 +75,14 @@ import {
 import {
   Button,
   ButtonGroup,
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
-  ContextMenuTrigger,
+  CtxMenu,
+  CtxMenuContent,
+  CtxMenuItem,
+  CtxMenuSeparator,
+  CtxMenuSub,
+  CtxMenuSubContent,
+  CtxMenuSubTrigger,
+  CtxMenuTrigger,
 } from '@terra-symposium/styling/ui';
 import { ErrorBoundary } from '@terra-symposium/boundaries/react';
 import { Handles, SkeletonCard } from './_chrome.js';
@@ -111,71 +111,65 @@ CONFIG
 //////////////////////////////////////////////////*/
 
 const HANDLES: Pos[] = ['top', 'right', 'bottom', 'left'];
+// prettier-ignore
 const NODE_STYLES = {
   process: 'rounded border-2 border-primary-6 bg-primary-3 p-2 text-primary-12',
   terminator: 'rounded-full border-2 border-secondary-7 bg-secondary-3 px-4 py-2 text-secondary-11',
-  decision:
-    'rounded border-2 border-dashed border-yellow-700 bg-yellow-300 p-2 text-yellow-900 dark:border-yellow-700 dark:bg-yellow-950 dark:text-yellow-100',
+  decision: 'rounded border-2 border-dashed border-yellow-700 bg-yellow-300 p-2 text-yellow-900 dark:border-yellow-700 dark:bg-yellow-950 dark:text-yellow-100',
   data: '-skew-x-12 border-2 border-gray-7 bg-gray-3 p-2 text-gray-11',
-  origin:
-    'rounded-full border-2 border-green-300 bg-green-100 px-4 py-2 font-bold text-green-900 dark:border-green-700 dark:bg-green-950 dark:text-green-100',
-  terminal:
-    'rounded-full border-2 border-red-300 bg-red-100 px-4 py-2 font-bold text-red-900 dark:border-red-700 dark:bg-red-950 dark:text-red-100',
+  origin: 'rounded-full border-2 border-green-300 bg-green-100 px-4 py-2 font-bold text-green-900 dark:border-green-700 dark:bg-green-950 dark:text-green-100',
+  terminal: 'rounded-full border-2 border-red-300 bg-red-100 px-4 py-2 font-bold text-red-900 dark:border-red-700 dark:bg-red-950 dark:text-red-100',
 } as const;
 const NODE_CLASS = {
   attribute: 'break-words text-right opacity-70',
   selected: 'ring-2 ring-red-500 ring-offset-2 ring-offset-transparent',
 } as const;
 
-// prettier-ignore
-const NODE_CFG: Record<keyof typeof NODE_TYPES, ({
+const NODE_CFG: Record<
+  keyof typeof NODE_TYPES,
+  {
     label: string;
-    Icon: import('react').ComponentType<{
-        className?: string;
-    }>;
+    Icon: import('react').ComponentType<{ className?: string }>;
     colorCls: string;
-})> = {
-	data: { label: 'Data', Icon: DataIcon, colorCls: 'text-gray-11' },
-	decision: { label: 'Decision', Icon: DecisionIcon, colorCls: 'text-yellow-600' },
-	erd: { label: 'ERD', Icon: ErdIcon, colorCls: 'text-primary-11' },
-	group: { label: 'Container', Icon: GroupIcon, colorCls: 'text-primary-11' },
-	note: { label: 'Sticky note', Icon: NoteIcon, colorCls: 'text-gray-11' },
-	origin: { label: 'Origin', Icon: OriginIcon, colorCls: 'text-green-600' },
-	process: { label: 'Process', Icon: ProcessIcon, colorCls: 'text-primary-11' },
-	terminal: { label: 'Terminal', Icon: TerminalIcon, colorCls: 'text-red-600' },
-	terminator: { label: 'Terminator', Icon: TerminatorIcon, colorCls: 'text-secondary-11' },
+  }
+> = {
+  data: { label: 'Data', Icon: DataIcon, colorCls: 'text-gray-11' },
+  decision: { label: 'Decision', Icon: DecisionIcon, colorCls: 'text-yellow-600' },
+  erd: { label: 'ERD', Icon: ErdIcon, colorCls: 'text-primary-11' },
+  group: { label: 'Container', Icon: GroupIcon, colorCls: 'text-primary-11' },
+  note: { label: 'Sticky note', Icon: NoteIcon, colorCls: 'text-gray-11' },
+  origin: { label: 'Origin', Icon: OriginIcon, colorCls: 'text-green-600' },
+  process: { label: 'Process', Icon: ProcessIcon, colorCls: 'text-primary-11' },
+  terminal: { label: 'Terminal', Icon: TerminalIcon, colorCls: 'text-red-600' },
+  terminator: { label: 'Terminator', Icon: TerminatorIcon, colorCls: 'text-secondary-11' },
 };
 const trace = createTrace('AUTHORING:Nodes', true);
 
-// prettier-ignore
 const NODE_MENUS = {
-	align: [
-	{ label: 'Align horizontal left', Icon: AlignHorizontalLeftIcon, val: 'left' as const },
-	{ label: 'Align horizontal center', Icon: AlignHorizontalCenterIcon, val: 'center' as const },
-	{ label: 'Align horizontal right', Icon: AlignHorizontalRightIcon, val: 'right' as const },
-	{ label: 'sep', val: 'sep1' as const },
-	{ label: 'Align vertical top', Icon: AlignVerticalTopIcon, val: 'top' as const },
-	{ label: 'Align vertical center', Icon: AlignVerticalCenterIcon, val: 'middle' as const },
-	{ label: 'Align vertical bottom', Icon: AlignVerticalBottomIcon, val: 'bottom' as const },
-],
-
-	// prettier-ignore
-	distribute: [
-	{ label: 'Distribute horizontal left', Icon: DistributeHorizontalLeftIcon, val: 'horizontal-left' },
-	{ label: 'Distribute horizontal center', Icon: DistributeHorizontalCenterIcon, val: 'horizontal-center' },
-	{ label: 'Distribute horizontal right', Icon: DistributeHorizontalRightIcon, val: 'horizontal-right' },
-	{ label: 'sep', val: 'sep2' },
-	{ label: 'Distribute vertical top', Icon: DistributeVerticalTopIcon, val: 'vertical-top' },
-	{ label: 'Distribute vertical center', Icon: DistributeVerticalCenterIcon, val: 'vertical-center' },
-	{ label: 'Distribute vertical bottom', Icon: DistributeVerticalBottomIcon, val: 'vertical-bottom' },
-],
-
-	// prettier-ignore
-	edges: [
-	{ label: 'Solid Line', val: 'solid' as const },
-	{ label: 'Dashed Line', val: 'dashed' as const, dash: '4 2' },
-	{ label: 'Dotted Line', val: 'dotted' as const, dash: '1 3', cap: 'round' as const },
-],
+  align: [
+    { label: 'Align horizontal left', Icon: AlignHorizontalLeftIcon, val: 'left' as const },
+    { label: 'Align horizontal center', Icon: AlignHorizontalCenterIcon, val: 'center' as const },
+    { label: 'Align horizontal right', Icon: AlignHorizontalRightIcon, val: 'right' as const },
+    { label: 'sep', val: 'sep1' as const },
+    { label: 'Align vertical top', Icon: AlignVerticalTopIcon, val: 'top' as const },
+    { label: 'Align vertical center', Icon: AlignVerticalCenterIcon, val: 'middle' as const },
+    { label: 'Align vertical bottom', Icon: AlignVerticalBottomIcon, val: 'bottom' as const },
+  ],
+  // prettier-ignore
+  distribute: [
+    { label: 'Distribute horizontal left', Icon: DistributeHorizontalLeftIcon, val: 'horizontal-left', },
+    { label: 'Distribute horizontal center', Icon: DistributeHorizontalCenterIcon, val: 'horizontal-center', },
+    { label: 'Distribute horizontal right', Icon: DistributeHorizontalRightIcon, val: 'horizontal-right', },
+    { label: 'sep', val: 'sep2' },
+    { label: 'Distribute vertical top', Icon: DistributeVerticalTopIcon, val: 'vertical-top' },
+    { label: 'Distribute vertical center', Icon: DistributeVerticalCenterIcon, val: 'vertical-center', },
+    { label: 'Distribute vertical bottom', Icon: DistributeVerticalBottomIcon, val: 'vertical-bottom', },
+  ],
+  edges: [
+    { label: 'Solid Line', val: 'solid' as const },
+    { label: 'Dashed Line', val: 'dashed' as const, dash: '4 2' },
+    { label: 'Dotted Line', val: 'dotted' as const, dash: '1 3', cap: 'round' as const },
+  ],
 };
 const MENU_CLASS = {
   content: 'min-w-40 !border-primary-6 p-1',
@@ -816,12 +810,12 @@ const FLOW_COMPS = {
 
     // RENDER
     return (
-      <ContextMenu
+      <CtxMenu
         onOpenChange={(o) => {
           trace('menu.state', { open: o, context: menuCtx });
         }}
       >
-        <ContextMenuTrigger
+        <CtxMenuTrigger
           asChild
           onContextMenu={(_e) => {
             lastPos.current = { x: _e.clientX, y: _e.clientY };
@@ -1054,19 +1048,19 @@ const FLOW_COMPS = {
               )}
             </ReactFlow>
           </div>
-        </ContextMenuTrigger>
+        </CtxMenuTrigger>
         {editable && (
-          <ContextMenuContent className={MENU_CLASS.content}>
+          <CtxMenuContent className={MENU_CLASS.content}>
             {selNodes.length > 1 ? (
               <>
-                <ContextMenuSub>
-                  <ContextMenuSubTrigger>Align</ContextMenuSubTrigger>
-                  <ContextMenuSubContent className={MENU_CLASS.subContent}>
+                <CtxMenuSub>
+                  <CtxMenuSubTrigger>Align</CtxMenuSubTrigger>
+                  <CtxMenuSubContent className={MENU_CLASS.subContent}>
                     {NODE_MENUS.align.map((m) =>
                       m.label === 'sep' ? (
-                        <ContextMenuSeparator key={m.val} />
+                        <CtxMenuSeparator key={m.val} />
                       ) : (
-                        <ContextMenuItem
+                        <CtxMenuItem
                           key={m.val}
                           onClick={() => {
                             onAlignNodes(
@@ -1076,34 +1070,34 @@ const FLOW_COMPS = {
                           }}
                         >
                           {m.Icon && <m.Icon className={MENU_CLASS.icon} />} {m.label}
-                        </ContextMenuItem>
+                        </CtxMenuItem>
                       ),
                     )}
-                  </ContextMenuSubContent>
-                </ContextMenuSub>
+                  </CtxMenuSubContent>
+                </CtxMenuSub>
                 {selNodes.length > 2 && (
-                  <ContextMenuSub>
-                    <ContextMenuSubTrigger>Distribute</ContextMenuSubTrigger>
-                    <ContextMenuSubContent className={MENU_CLASS.subContent}>
+                  <CtxMenuSub>
+                    <CtxMenuSubTrigger>Distribute</CtxMenuSubTrigger>
+                    <CtxMenuSubContent className={MENU_CLASS.subContent}>
                       {NODE_MENUS.distribute.map((m) =>
                         m.label === 'sep' ? (
-                          <ContextMenuSeparator key={m.val} />
+                          <CtxMenuSeparator key={m.val} />
                         ) : (
-                          <ContextMenuItem
+                          <CtxMenuItem
                             key={m.val}
                             onClick={() => {
                               onDistributeNodes(selNodes, m.val);
                             }}
                           >
                             {m.Icon && <m.Icon className={MENU_CLASS.icon} />} {m.label}
-                          </ContextMenuItem>
+                          </CtxMenuItem>
                         ),
                       )}
-                    </ContextMenuSubContent>
-                  </ContextMenuSub>
+                    </CtxMenuSubContent>
+                  </CtxMenuSub>
                 )}
-                <ContextMenuSeparator />
-                <ContextMenuItem
+                <CtxMenuSeparator />
+                <CtxMenuItem
                   className="cursor-pointer focus:!bg-primary-3 focus:!text-primary-12"
                   onClick={() => {
                     const minX = Math.min(
@@ -1142,8 +1136,8 @@ const FLOW_COMPS = {
                   }}
                 >
                   <GroupIcon className={MENU_CLASS.icon} /> Create Group
-                </ContextMenuItem>
-                <ContextMenuItem
+                </CtxMenuItem>
+                <CtxMenuItem
                   intent="destructive"
                   onClick={() => {
                     onDeleteSelected(selNodes.filter((n) => !locked(n)));
@@ -1151,27 +1145,27 @@ const FLOW_COMPS = {
                   disabled={selNodes.every(locked)}
                 >
                   <TrashIcon className={MENU_CLASS.icon} /> Delete Selected
-                </ContextMenuItem>
+                </CtxMenuItem>
               </>
             ) : menuCtx.type === '_node' && menuCtx.id ? (
               <>
-                <ContextMenuItem
+                <CtxMenuItem
                   disabled={isTgtLocked}
                   onClick={() => {
                     onRenameNode(menuCtx.id!);
                   }}
                 >
                   <EditIcon className={MENU_CLASS.icon} /> Rename Node
-                </ContextMenuItem>
-                <ContextMenuSub>
-                  <ContextMenuSubTrigger disabled={isTgtLocked}>
+                </CtxMenuItem>
+                <CtxMenuSub>
+                  <CtxMenuSubTrigger disabled={isTgtLocked}>
                     <TypeIcon className={MENU_CLASS.icon} /> Change Type
-                  </ContextMenuSubTrigger>
-                  <ContextMenuSubContent className={MENU_CLASS.content}>
+                  </CtxMenuSubTrigger>
+                  <CtxMenuSubContent className={MENU_CLASS.content}>
                     {allowedTypes.map((t) => {
                       const { Icon, label, colorCls } = NODE_CFG[t];
                       return (
-                        <ContextMenuItem
+                        <CtxMenuItem
                           key={t}
                           disabled={isTgtLocked}
                           onClick={() => {
@@ -1180,29 +1174,29 @@ const FLOW_COMPS = {
                         >
                           <Icon className={cn('size-4 shrink-0', colorCls)} />
                           <span>{nodeLabels[t] || label}</span>
-                        </ContextMenuItem>
+                        </CtxMenuItem>
                       );
                     })}
-                  </ContextMenuSubContent>
-                </ContextMenuSub>
-                <ContextMenuSeparator />
-                <ContextMenuItem
+                  </CtxMenuSubContent>
+                </CtxMenuSub>
+                <CtxMenuSeparator />
+                <CtxMenuItem
                   disabled={isTgtLocked}
                   intent="destructive"
                   onClick={() => tgtNode && onDeleteSelected([tgtNode])}
                 >
                   <TrashIcon className={MENU_CLASS.icon} /> Delete Node
-                </ContextMenuItem>
+                </CtxMenuItem>
               </>
             ) : menuCtx.type === 'e' && menuCtx.id ? (
               <>
-                <ContextMenuSub>
-                  <ContextMenuSubTrigger>
+                <CtxMenuSub>
+                  <CtxMenuSubTrigger>
                     <TypeIcon className={MENU_CLASS.icon} /> Change Style
-                  </ContextMenuSubTrigger>
-                  <ContextMenuSubContent className={MENU_CLASS.content}>
+                  </CtxMenuSubTrigger>
+                  <CtxMenuSubContent className={MENU_CLASS.content}>
                     {NODE_MENUS.edges.map((m) => (
-                      <ContextMenuItem
+                      <CtxMenuItem
                         key={m.val}
                         onClick={() => {
                           onChangeEdgeStyle(menuCtx.id!, m.val);
@@ -1220,30 +1214,30 @@ const FLOW_COMPS = {
                           <line x1="0" y1="8" x2="16" y2="8" />
                         </svg>
                         <span>{m.label}</span>
-                      </ContextMenuItem>
+                      </CtxMenuItem>
                     ))}
-                  </ContextMenuSubContent>
-                </ContextMenuSub>
-                <ContextMenuSeparator />
-                <ContextMenuItem
+                  </CtxMenuSubContent>
+                </CtxMenuSub>
+                <CtxMenuSeparator />
+                <CtxMenuItem
                   intent="destructive"
                   onClick={() => {
                     onDeleteEdge(menuCtx.id!);
                   }}
                 >
                   <TrashIcon className={MENU_CLASS.icon} /> Delete Edge
-                </ContextMenuItem>
+                </CtxMenuItem>
               </>
             ) : menuCtx.type === 'pane' ? (
-              <ContextMenuSub>
-                <ContextMenuSubTrigger>
+              <CtxMenuSub>
+                <CtxMenuSubTrigger>
                   <TypeIcon className={MENU_CLASS.icon} /> Add Node
-                </ContextMenuSubTrigger>
-                <ContextMenuSubContent className={MENU_CLASS.content}>
+                </CtxMenuSubTrigger>
+                <CtxMenuSubContent className={MENU_CLASS.content}>
                   {allowedTypes.map((t) => {
                     const { Icon, label, colorCls } = NODE_CFG[t];
                     return (
-                      <ContextMenuItem
+                      <CtxMenuItem
                         key={t}
                         onClick={() => {
                           try {
@@ -1264,15 +1258,15 @@ const FLOW_COMPS = {
                       >
                         <Icon className={cn('size-4 shrink-0', colorCls)} />
                         <span>{nodeLabels[t] || label}</span>
-                      </ContextMenuItem>
+                      </CtxMenuItem>
                     );
                   })}
-                </ContextMenuSubContent>
-              </ContextMenuSub>
+                </CtxMenuSubContent>
+              </CtxMenuSub>
             ) : null}
-          </ContextMenuContent>
+          </CtxMenuContent>
         )}
-      </ContextMenu>
+      </CtxMenu>
     );
   },
 };
@@ -1353,10 +1347,7 @@ export default function Nodes({
     nodes: initialNodes,
     edges: initialEdges,
   });
-  const [flow, setFlow] = useState<{ nodes: FlowNode[]; edges: Edge[] }>({
-    nodes: [],
-    edges: [],
-  });
+  const [flow, setFlow] = useState<{ nodes: FlowNode[]; edges: Edge[] }>({ nodes: [], edges: [] });
   const [isFocused, setIsFocused] = useState(false);
   const [internalHeight, setInternalHeight] = useState(384);
   const graphRef = useRef(graph);
@@ -1380,10 +1371,7 @@ export default function Nodes({
     (
       v:
         | { nodes: FlowNode[]; edges: Edge[] }
-        | ((curr: { nodes: FlowNode[]; edges: Edge[] }) => {
-            nodes: FlowNode[];
-            edges: Edge[];
-          }),
+        | ((curr: { nodes: FlowNode[]; edges: Edge[] }) => { nodes: FlowNode[]; edges: Edge[] }),
       c = true,
     ) => {
       const n = typeof v === 'function' ? v(graphRef.current) : v;
@@ -1476,15 +1464,13 @@ export default function Nodes({
     nodes: FlowNode[];
     edges: Edge[];
   } | null => {
-    const selectedNodes = editorRef.current.nodes.filter(
-      (node) => node.selected && editorEditable(node),
-    );
-    if (!selectedNodes.length) return null;
-    const ids = new Set(selectedNodes.map((node) => node.id));
+    const selNodes = editorRef.current.nodes.filter((n) => n.selected && editorEditable(n));
+    if (!selNodes.length) return null;
+    const ids = new Set(selNodes.map((node) => node.id));
     return {
       version: 1,
-      nodes: selectedNodes,
-      edges: editorRef.current.edges.filter((edge) => ids.has(edge.source) && ids.has(edge.target)),
+      nodes: selNodes,
+      edges: editorRef.current.edges.filter((e) => ids.has(e.source) && ids.has(e.target)),
     };
   }, [editorEditable]);
   const editorCopy = useCallback((): void => {
@@ -1495,16 +1481,12 @@ export default function Nodes({
   const editorDeleteSelection = useCallback((): void => {
     if (disabled) return;
     const ids = new Set(
-      editorRef.current.nodes
-        .filter((node) => node.selected && editorEditable(node))
-        .map((node) => node.id),
+      editorRef.current.nodes.filter((n) => n.selected && editorEditable(n)).map((n) => n.id),
     );
     if (!ids.size) return;
     editorWrite({
-      nodes: editorRef.current.nodes.filter((node) => !ids.has(node.id)),
-      edges: editorRef.current.edges.filter(
-        (edge) => !ids.has(edge.source) && !ids.has(edge.target),
-      ),
+      nodes: editorRef.current.nodes.filter((n) => !ids.has(n.id)),
+      edges: editorRef.current.edges.filter((e) => !ids.has(e.source) && !ids.has(e.target)),
     });
   }, [disabled, editorEditable, editorWrite]);
   const editorCut = useCallback((): void => {
@@ -1586,32 +1568,32 @@ export default function Nodes({
     /**
      * Routes copy, cut, paste, and duplicate shortcuts to the active flow editor.
      *
-     * @param event Browser key event to inspect and handle.
+     * @param e Browser key event to inspect and handle.
      *
      * @returns No value; matching shortcuts are prevented and delegated to the editor.
      */
-    const keydown = (event: KeyboardEvent): void => {
+    const keydown = (e: KeyboardEvent): void => {
       if (
-        !(event.target instanceof Node) ||
-        !flowContainerRef.current?.contains(event.target) ||
+        !(e.target instanceof Node) ||
+        !flowContainerRef.current?.contains(e.target) ||
         window.getSelection()?.toString() ||
-        !(event.metaKey || event.ctrlKey) ||
-        event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLTextAreaElement ||
-        (event.target as HTMLElement | null)?.isContentEditable
+        !(e.metaKey || e.ctrlKey) ||
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        (e.target as HTMLElement | null)?.isContentEditable
       )
         return;
-      if (event.key.toLowerCase() === 'c') {
-        event.preventDefault();
+      if (e.key.toLowerCase() === 'c') {
+        e.preventDefault();
         editorCopy();
-      } else if (event.key.toLowerCase() === 'x') {
-        event.preventDefault();
+      } else if (e.key.toLowerCase() === 'x') {
+        e.preventDefault();
         editorCut();
-      } else if (event.key.toLowerCase() === 'v') {
-        event.preventDefault();
+      } else if (e.key.toLowerCase() === 'v') {
+        e.preventDefault();
         editorPaste();
-      } else if (event.key.toLowerCase() === 'd') {
-        event.preventDefault();
+      } else if (e.key.toLowerCase() === 'd') {
+        e.preventDefault();
         editorDuplicate();
       }
     };
@@ -1680,13 +1662,11 @@ export default function Nodes({
       const size = getNodeSize(
         node,
         { width: 175, height: 60, groupWidth: 160, groupHeight: 100, erdWidth: 224, erdHeight: 60 },
-        (candidate) => {
-          if (candidate.type !== 'erd') return;
+        (n) => {
+          if (n.type !== 'erd') return;
           const attrs =
-            candidate.data &&
-            validateType(['object'], candidate.data) &&
-            'attributes' in candidate.data
-              ? (candidate.data as { attributes?: unknown[] }).attributes
+            n.data && validateType(['object'], n.data) && 'attributes' in n.data
+              ? (n.data as { attributes?: unknown[] }).attributes
               : undefined;
           return 60 + (Array.isArray(attrs) ? attrs.length : 0) * 20;
         },
@@ -1707,13 +1687,9 @@ export default function Nodes({
     const groupNodeIds = new Set(
       graph.nodes.filter((node) => node.type === 'group').map((node) => node.id),
     );
-    graph.edges.forEach((edge) => {
-      if (
-        edge.source !== edge.target &&
-        !groupNodeIds.has(edge.source) &&
-        !groupNodeIds.has(edge.target)
-      )
-        layout.setEdge(edge.source, edge.target);
+    graph.edges.forEach((e) => {
+      if (e.source !== e.target && !groupNodeIds.has(e.source) && !groupNodeIds.has(e.target))
+        layout.setEdge(e.source, e.target);
     });
     Dagre.layout(layout);
     const graphHeight = (layout.graph() as { height?: number }).height ?? 0;
@@ -1761,9 +1737,7 @@ export default function Nodes({
     setFlow({
       nodes: nodes.map((node) => ({
         ...node,
-        selected: flowRef.current.nodes.some(
-          (selectedNode) => selectedNode.id === node.id && selectedNode.selected,
-        ),
+        selected: flowRef.current.nodes.some((n) => n.id === node.id && n.selected),
       })),
       edges,
     });
@@ -1817,75 +1791,114 @@ export default function Nodes({
             {...(edgeTypes ? { edgeTypes } : {})}
             nodeLabels={nodeLabels}
             {...(onNodeClick === undefined ? {} : { onNodeClick })}
-            onNodesChange={
-              /* prettier-ignore */ useCallback((r: NodeChange[]) => {
-		const typedChanges = r as NodeChange<FlowNode>[];
-		const nodeChanges = { byId: new Map(flowRef.current.nodes.map(n => [n.id, n])), positionIds: new Set(typedChanges.filter(c => c.type === 'position').map(c => c.id)) };
-		const childrenByGroupMap = new Map<string, FlowNode[]>();
-		flowRef.current.nodes.forEach(n => {
-			const gId = getGroupId(n);
-			if (gId) {
-				const children = childrenByGroupMap.get(gId) ?? [];
-				children.push(n);
-				childrenByGroupMap.set(gId, children);
-			}
-		});
-		const extraChanges: NodeChange<FlowNode>[] = [];
-		typedChanges.forEach(v => {
-			if (v.type === 'position') {
-				const n = nodeChanges.byId.get(v.id);
-				if (n && n.type === 'group') {
-					(childrenByGroupMap.get(n.id) ?? []).forEach(c => {
-						if (!nodeChanges.positionIds.has(c.id)) {
-							const childChange: NodeChange<FlowNode> = { type: 'position', id: c.id };
-							if (v.position) {
-								childChange.position = { x: c.position.x + (v.position.x - n.position.x), y: c.position.y + (v.position.y - n.position.y) };
-							}
-							if (v.dragging !== undefined) childChange.dragging = v.dragging;
-							if (childChange.position || childChange.dragging !== undefined) extraChanges.push(childChange);
-						}
-					});
-				}
-			}
-		});
-		const allChanges = [...typedChanges, ...extraChanges];
-		const isDragFinished = editable && allChanges.some(c => c.type === 'position' && c.dragging === false);
-		const hasRemoval = editable && allChanges.some(c => c.type === 'remove');
-		const nNodes = applyNodeChanges<FlowNode>(allChanges, flowRef.current.nodes);
-		let fNodes = nNodes;
-		let fEdges = flowRef.current.edges;
-		if (proximityConnect || isDragFinished) {
-			const synced = syncGraph(nNodes, flowRef.current.edges, dir, proximityConnect, editable, arcControls, handleResizeEnd);
-			fNodes = synced.nodes;
-			fEdges = synced.edges;
-		}
-		setFlow({ nodes: fNodes, edges: fEdges });
-		flowRef.current = { nodes: fNodes, edges: fEdges };
-		if (isDragFinished || hasRemoval) {
-			writeGraph(v => {
-				let nNodes = v.nodes;
-				const nodeUpdates = {
-					removedIds: hasRemoval ? new Set(allChanges.filter(c => c.type === 'remove').map(c => (c as { id: string }).id)) : undefined,
-					draggedById: isDragFinished ? new Map(fNodes.map(n => [n.id, n])) : undefined,
-				};
-				if (hasRemoval) {
-					nNodes = nNodes.filter(n => !nodeUpdates.removedIds?.has(n.id));
-				}
-				if (isDragFinished) {
-					nNodes = nNodes.map(n => {
-						const dragged = nodeUpdates.draggedById?.get(n.id);
-						if (!dragged) return n;
-						// use gracefully checked positions to avoid TypeErrors when nodes don't have static initial positions
-						const prevPos = n.position;
-						if (!prevPos || dragged.position.x !== prevPos.x || dragged.position.y !== prevPos.y) return {...n,position: dragged.position,data: { ...(n.data ?? { title: '', attributes: [] }), customPosition: dragged.position },};
-						return n;
-					});
-				}
-				return { ...v, nodes: nNodes };
-			});
-		}
-	}, [dir, proximityConnect, editable, arcControls, handleResizeEnd, writeGraph])
-            }
+            onNodesChange={useCallback(
+              (r: NodeChange[]) => {
+                const typedChanges = r as NodeChange<FlowNode>[];
+                const nodeChanges = {
+                  byId: new Map(flowRef.current.nodes.map((n) => [n.id, n])),
+                  positionIds: new Set(
+                    typedChanges.filter((c) => c.type === 'position').map((c) => c.id),
+                  ),
+                };
+                const childrenByGroupMap = new Map<string, FlowNode[]>();
+                flowRef.current.nodes.forEach((n) => {
+                  const gId = getGroupId(n);
+                  if (gId) {
+                    const children = childrenByGroupMap.get(gId) ?? [];
+                    children.push(n);
+                    childrenByGroupMap.set(gId, children);
+                  }
+                });
+                const extraChanges: NodeChange<FlowNode>[] = [];
+                typedChanges.forEach((v) => {
+                  if (v.type === 'position') {
+                    const n = nodeChanges.byId.get(v.id);
+                    if (n && n.type === 'group') {
+                      (childrenByGroupMap.get(n.id) ?? []).forEach((c) => {
+                        if (!nodeChanges.positionIds.has(c.id)) {
+                          const childChange: NodeChange<FlowNode> = { type: 'position', id: c.id };
+                          if (v.position) {
+                            childChange.position = {
+                              x: c.position.x + (v.position.x - n.position.x),
+                              y: c.position.y + (v.position.y - n.position.y),
+                            };
+                          }
+                          if (v.dragging !== undefined) childChange.dragging = v.dragging;
+                          if (childChange.position || childChange.dragging !== undefined)
+                            extraChanges.push(childChange);
+                        }
+                      });
+                    }
+                  }
+                });
+                const allChanges = [...typedChanges, ...extraChanges];
+                const isDragFinished =
+                  editable && allChanges.some((c) => c.type === 'position' && c.dragging === false);
+                const hasRemoval = editable && allChanges.some((c) => c.type === 'remove');
+                const nNodes = applyNodeChanges<FlowNode>(allChanges, flowRef.current.nodes);
+                let fNodes = nNodes;
+                let fEdges = flowRef.current.edges;
+                if (proximityConnect || isDragFinished) {
+                  const synced = syncGraph(
+                    nNodes,
+                    flowRef.current.edges,
+                    dir,
+                    proximityConnect,
+                    editable,
+                    arcControls,
+                    handleResizeEnd,
+                  );
+                  fNodes = synced.nodes;
+                  fEdges = synced.edges;
+                }
+                setFlow({ nodes: fNodes, edges: fEdges });
+                flowRef.current = { nodes: fNodes, edges: fEdges };
+                if (isDragFinished || hasRemoval) {
+                  writeGraph((v) => {
+                    let nNodes = v.nodes;
+                    const nodeUpdates = {
+                      removedIds: hasRemoval
+                        ? new Set(
+                            allChanges
+                              .filter((c) => c.type === 'remove')
+                              .map((c) => (c as { id: string }).id),
+                          )
+                        : undefined,
+                      draggedById: isDragFinished
+                        ? new Map(fNodes.map((n) => [n.id, n]))
+                        : undefined,
+                    };
+                    if (hasRemoval) {
+                      nNodes = nNodes.filter((n) => !nodeUpdates.removedIds?.has(n.id));
+                    }
+                    if (isDragFinished) {
+                      nNodes = nNodes.map((n) => {
+                        const dragged = nodeUpdates.draggedById?.get(n.id);
+                        if (!dragged) return n;
+                        // use gracefully checked positions to avoid TypeErrors when nodes don't have static initial positions
+                        const prevPos = n.position;
+                        if (
+                          !prevPos ||
+                          dragged.position.x !== prevPos.x ||
+                          dragged.position.y !== prevPos.y
+                        )
+                          return {
+                            ...n,
+                            position: dragged.position,
+                            data: {
+                              ...(n.data ?? { title: '', attributes: [] }),
+                              customPosition: dragged.position,
+                            },
+                          };
+                        return n;
+                      });
+                    }
+                    return { ...v, nodes: nNodes };
+                  });
+                }
+              },
+              [dir, proximityConnect, editable, arcControls, handleResizeEnd, writeGraph],
+            )}
             onEdgesChange={useCallback(
               (v: EdgeChange<Edge>[]) => {
                 const nEdges = applyEdgeChanges<Edge>(v, flowRef.current.edges);
@@ -2075,11 +2088,7 @@ export default function Nodes({
                             break;
                         }
                         const nPos = { x: nAbsX, y: nAbsY };
-                        return {
-                          ...n,
-                          position: nPos,
-                          data: { ...n.data, customPosition: nPos },
-                        };
+                        return { ...n, position: nPos, data: { ...n.data, customPosition: nPos } };
                       }
                       return n;
                     }),
@@ -2191,10 +2200,7 @@ export default function Nodes({
             )}
             onDeleteEdge={useCallback(
               (i: string) => {
-                writeGraph((c) => ({
-                  ...c,
-                  edges: c.edges.filter((_e) => _e.id !== i),
-                }));
+                writeGraph((c) => ({ ...c, edges: c.edges.filter((_e) => _e.id !== i) }));
               },
               [writeGraph],
             )}

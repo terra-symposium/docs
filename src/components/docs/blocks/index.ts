@@ -2,6 +2,11 @@
  * src/components/docs/blocks/index.ts
  * Re-exports the public Docs block modules from their individual implementations.
  */
+
+/*//////////////////////////////////////////////////
+EXPORTS
+//////////////////////////////////////////////////*/
+
 export * from './text.js';
 export * from './rich.js';
 export * from './image.js';

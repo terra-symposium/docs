@@ -6,6 +6,7 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import { pageHref } from '../../../../lib/catalog.js';
 
 const dest = pageHref('0-consumer/0-installation/0-getting-started', import.meta.env.BASE_URL);
@@ -21,6 +22,8 @@ const dest = pageHref('0-consumer/0-installation/0-getting-started', import.meta
     <title>Redirecting to Get started</title>
   </head>
   <body>
-    <p>Redirecting to <a href={dest}>Get started</a>.</p>
+    <p>
+      Redirecting to <a href={dest}>Get started</a>.
+    </p>
   </body>
 </html>

@@ -12,20 +12,18 @@ import { useStore } from '@nanostores/react';
 import { useMemo, useState } from 'react';
 import { coerceViewCfg, createId, fieldLabel } from '../core/utils.js';
 
-// ICONS
-import { Add as AddIcon, Close as CloseIcon } from '@carbon/icons-react';
-
 // COMPONENTS
+import { Add as AddIcon, Close as CloseIcon } from '@carbon/icons-react';
 import {
   Button,
   Card,
   CardContent,
   CardHeader,
-  Command,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
+  Cmd,
+  CmdGroup,
+  CmdInput,
+  CmdItem,
+  CmdList,
   Input,
   Popover,
   PopoverContent,
@@ -177,12 +175,12 @@ export function ViewEditor({ store }: SubEditorProps): JSX.Element {
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-60 p-0" align="start">
-                    <Command>
-                      <CommandInput placeholder="Search fields…" />
-                      <CommandList>
-                        <CommandGroup>
+                    <Cmd>
+                      <CmdInput placeholder="Search fields…" />
+                      <CmdList>
+                        <CmdGroup>
                           {fields.map((o) => (
-                            <CommandItem
+                            <CmdItem
                               key={`${g.id}-${o.name}`}
                               value={o.name}
                               disabled={g.fields.includes(o.name)}
@@ -201,11 +199,11 @@ export function ViewEditor({ store }: SubEditorProps): JSX.Element {
                                   Added
                                 </span>
                               ) : null}
-                            </CommandItem>
+                            </CmdItem>
                           ))}
-                        </CommandGroup>
-                      </CommandList>
-                    </Command>
+                        </CmdGroup>
+                      </CmdList>
+                    </Cmd>
                   </PopoverContent>
                 </Popover>
               </div>

@@ -11,8 +11,6 @@ IMPORTS
 import { get, res } from '../core/utils.js';
 import { cn } from '@terra-symposium/styling/ui';
 import { memo, useEffect, useMemo, useState } from 'react';
-
-// STYLE
 import 'leaflet/dist/leaflet.css';
 
 // TYPES

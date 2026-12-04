@@ -7,7 +7,7 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-import type { DocsEditorBlockType, RichBlock } from '../../../lib/types.js';
+// COMPONENTS
 import * as HygieneRegex from '../../../lib/regex.mjs';
 import {
   Image,
@@ -23,6 +23,13 @@ import {
   TextFont,
   WatsonHealthStackedScrolling_1,
 } from '@carbon/icons-react';
+
+// TYPES
+import type { DocsEditorBlockType, RichBlock } from '../../../lib/types.js';
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
 
 /* Block schema and default values. */
 export const DOCS_BLOCK_FIELDS: Record<
@@ -86,6 +93,10 @@ export const DOCS_BLOCK_FIELDS: Record<
     { name: 'markdown', type: 'string' },
   ],
 };
+
+/*//////////////////////////////////////////////////
+HELPERS
+//////////////////////////////////////////////////*/
 
 /**
  * Creates a fresh default payload for one supported Docs editor block type.

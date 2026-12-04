@@ -6,9 +6,14 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-import DocsSiteLayout from '../../../src/components/SiteLayout.astro';
+// API
 import { pageForSlug, pageHref, siteNavigation } from '../lib/catalog.js';
 import blockApi from '../../../dist/cache/blocks-api.json';
+
+// COMPONENTS
+import DocsSiteLayout from '../../../src/components/SiteLayout.astro';
+
+// DATA
 import { REPOSITORY_MDX_COMPONENTS } from './RepositoryMdxComponents.js';
 type Props = { slug: string };
 const { slug } = Astro.props;
@@ -18,53 +23,59 @@ const base = import.meta.env.BASE_URL;
 const currentPage = pageForSlug(slug);
 const MdxContent = currentPage?.mdxContent;
 const blockGuidanceEntries = currentPage?.file.endsWith('/0-consumer/1-authoring/2-blocks/index.md')
-	? blockApi
-	: undefined;
+  ? blockApi
+  : undefined;
 const layoutProps = {
-	title,
-	homeHref: pageHref('', base),
-	description: desc,
-	pageTitle: currentPage?.title,
-	pageDescription: currentPage?.description,
-	...(blockGuidanceEntries ? { blockGuidanceEntries } : {}),
-	hue: currentPage?.hue,
-	nodes: siteNavigation,
-	currentPath: pageHref(slug, base),
-	rootPath: pageHref('', base),
-	markdown: currentPage?.markdown ?? '',
-	sourceMarkdown: currentPage?.sourceMarkdown ?? '',
-	sourcePath: currentPage?.file,
-	authoredQuiz: currentPage?.authoredQuiz,
-	searchBase: base,
+  title,
+  homeHref: pageHref('', base),
+  description: desc,
+  pageTitle: currentPage?.title,
+  pageDescription: currentPage?.description,
+  ...(blockGuidanceEntries ? { blockGuidanceEntries } : {}),
+  hue: currentPage?.hue,
+  nodes: siteNavigation,
+  currentPath: pageHref(slug, base),
+  rootPath: pageHref('', base),
+  markdown: currentPage?.markdown ?? '',
+  sourceMarkdown: currentPage?.sourceMarkdown ?? '',
+  sourcePath: currentPage?.file,
+  authoredQuiz: currentPage?.authoredQuiz,
+  searchBase: base,
 };
 ---
 
 {currentPage ? (
-	<html lang="en">
-		<head>
-			<meta charset="utf-8" />
-			<meta name="viewport" content="width=device-width, initial-scale=1" />
-			{currentPage.description ? <meta name="description" content={currentPage.description} /> : desc ? <meta name="description" content={desc} /> : null}
-			<title>{currentPage.title} · {title}</title>
-		</head>
-		<body>
-			{MdxContent ? (
-				<DocsSiteLayout {...layoutProps}>
-					<MdxContent components={REPOSITORY_MDX_COMPONENTS as never} />
-				</DocsSiteLayout>
-			) : (
-				<DocsSiteLayout {...layoutProps} />
-			)}
-		</body>
-	</html>
+  <html lang="en">
+    <head>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      {currentPage.description ? (
+        <meta name="description" content={currentPage.description} />
+      ) : desc ? (
+        <meta name="description" content={desc} />
+      ) : null}
+      <title>{currentPage.title} · {title}</title>
+    </head>
+    <body>
+      {MdxContent ? (
+        <DocsSiteLayout {...layoutProps}>
+          <MdxContent components={REPOSITORY_MDX_COMPONENTS as never} />
+        </DocsSiteLayout>
+      ) : (
+        <DocsSiteLayout {...layoutProps} />
+      )}
+    </body>
+  </html>
 ) : null}
 
 <script>
-	import { createElement } from 'react';
-	import { createRoot } from 'react-dom/client';
-	import { BrandLogoGallery } from '@terra-symposium/styling/brand-kit';
+  import { createElement } from 'react';
+  import { createRoot } from 'react-dom/client';
+  import { BrandLogoGallery } from '@terra-symposium/styling/brand-kit';
 
-	for (const gallery of document.querySelectorAll<HTMLElement>('[data-brand-logo-gallery]')) {
-		createRoot(gallery).render(createElement(BrandLogoGallery, { assetBase: gallery.dataset.assetBase }));
-	}
+  for (const gallery of document.querySelectorAll<HTMLElement>('[data-brand-logo-gallery]')) {
+    createRoot(gallery).render(
+      createElement(BrandLogoGallery, { assetBase: gallery.dataset.assetBase }),
+    );
+  }
 </script>

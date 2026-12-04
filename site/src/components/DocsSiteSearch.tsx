@@ -12,12 +12,12 @@ import { useEffect, useMemo, useState } from 'react';
 // COMPONENTS
 import * as HygieneRegex from '../../../src/lib/regex.mjs';
 import {
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
+  CmdDialog,
+  CmdEmpty,
+  CmdGroup,
+  CmdInput,
+  CmdItem,
+  CmdList,
 } from '@terra-symposium/styling/ui';
 
 /*//////////////////////////////////////////////////
@@ -148,7 +148,7 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
       });
   }, [docs, query]);
   return (
-    <CommandDialog
+    <CmdDialog
       open={opened}
       onOpenChange={(n) => {
         setOpened(n);
@@ -158,17 +158,17 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
       className="max-w-2xl"
       aria-label="Search documentation"
     >
-      <CommandInput value={query} onValueChange={setQuery} placeholder="Search documentation…" />
-      <CommandList className="max-h-[min(60vh,32rem)] p-2">
-        {failed ? <CommandEmpty>Search is unavailable right now.</CommandEmpty> : null}
-        {!loaded && !failed ? <CommandEmpty>Loading search…</CommandEmpty> : null}
+      <CmdInput value={query} onValueChange={setQuery} placeholder="Search documentation…" />
+      <CmdList className="max-h-[min(60vh,32rem)] p-2">
+        {failed ? <CmdEmpty>Search is unavailable right now.</CmdEmpty> : null}
+        {!loaded && !failed ? <CmdEmpty>Loading search…</CmdEmpty> : null}
         {loaded && query.trim() && results.length === 0 ? (
-          <CommandEmpty>No matching pages.</CommandEmpty>
+          <CmdEmpty>No matching pages.</CmdEmpty>
         ) : null}
         {results.length > 0 ? (
-          <CommandGroup>
+          <CmdGroup>
             {results.map(({ document: d, excerpt: e }) => (
-              <CommandItem
+              <CmdItem
                 key={d.href}
                 value={`${d.title} ${d.description} ${d.text}`}
                 onSelect={() => {
@@ -184,11 +184,11 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
                   ) : null}
                   <small className="line-clamp-2 text-xs text-primary-10">{e}</small>
                 </span>
-              </CommandItem>
+              </CmdItem>
             ))}
-          </CommandGroup>
+          </CmdGroup>
         ) : null}
-      </CommandList>
-    </CommandDialog>
+      </CmdList>
+    </CmdDialog>
   );
 }

@@ -8,10 +8,9 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { FLEX_ITEMS_CENTER_GAP_2_CLASS } from '../class-names.js';
 import { get, sortFieldsByName } from '../core/utils.js';
 
-// ICONS
+// COMPONENTS
 import {
   ArrowRight as ArrowRightIcon,
   InformationSquare as InfoIcon,
@@ -20,8 +19,6 @@ import {
   TrashCan as TrashIcon,
   Wikis as GlobeIcon,
 } from '@carbon/icons-react';
-
-// COMPONENTS
 import {
   Button,
   Input,
@@ -32,13 +29,16 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
+  SelectVal,
   Spinner,
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@terra-symposium/styling/ui';
+
+// DATA
+import { FLEX_ITEMS_CENTER_GAP_2_CLASS } from '../class-names.js';
 
 // TYPES
 import type { JSX } from 'react';
@@ -74,7 +74,7 @@ export function SrcsEditor({ editor }: { editor: SrcEditorProps }): JSX.Element 
         {/* select */}
         <Select value={active || ''} onValueChange={setActive}>
           <SelectTrigger className="w-full max-w-sm">
-            <SelectValue placeholder="Select Source" />
+            <SelectVal placeholder="Select Source" />
           </SelectTrigger>
           <SelectContent>
             {srcs.map((s) => (
@@ -101,7 +101,7 @@ export function SrcsEditor({ editor }: { editor: SrcEditorProps }): JSX.Element 
                 onValueChange={(mergeKey) => updateSrc({ mergeKey })}
               >
                 <SelectTrigger className="w-40">
-                  <SelectValue placeholder="Merge Key" />
+                  <SelectVal placeholder="Merge Key" />
                 </SelectTrigger>
                 <SelectContent>
                   {fields
@@ -123,7 +123,7 @@ export function SrcsEditor({ editor }: { editor: SrcEditorProps }): JSX.Element 
               onValueChange={(mergeMode: MergeMode) => updateSrc({ mergeMode })}
             >
               <SelectTrigger className="w-40">
-                <SelectValue placeholder="Mode" />
+                <SelectVal placeholder="Mode" />
               </SelectTrigger>
               <SelectContent>
                 {[
@@ -221,7 +221,7 @@ export function SrcsEditor({ editor }: { editor: SrcEditorProps }): JSX.Element 
                 }}
               >
                 <SelectTrigger className="h-7 w-40 text-xs">
-                  <SelectValue placeholder="Discard" />
+                  <SelectVal placeholder="Discard" />
                 </SelectTrigger>
                 <SelectContent>
                   {list.map((i) => (

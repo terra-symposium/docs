@@ -8,7 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { useCallback, useEffect, useMemo, useState, type JSX } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createId, get, isNamed, normDraft, setDeep } from '../../core/utils.js';
 
 // COMPONENTS
@@ -24,11 +24,10 @@ import {
   SheetTrigger,
 } from '@terra-symposium/styling/ui';
 import { Field } from '../field/Inputs.js';
-
-// ICONS
 import { Add as AddIcon } from '@carbon/icons-react';
 
 // TYPES
+import type { JSX } from 'react';
 import type { DataRecord, SchemaAttr, TagsOpt } from '../../core/types.js';
 
 /*//////////////////////////////////////////////////

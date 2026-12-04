@@ -12,6 +12,7 @@ import { isValidElement, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 // COMPONENTS
+import { Button } from '@terra-symposium/styling/ui';
 import * as HygieneRegex from '../../lib/regex.mjs';
 import { Children } from 'react';
 import { Link as LinkIcon } from '@carbon/icons-react';
@@ -75,8 +76,8 @@ export function Heading({
   const Heading = level;
   return (
     <Heading id={id} ref={headingRef}>
-      <button
-        type="button"
+      <Button
+        variant="plain"
         className="heading-anchor"
         aria-label={`Copy link to ${text}`}
         title={`Copy link to ${text}`}
@@ -102,7 +103,7 @@ export function Heading({
         <span className="heading-anchor-icon" aria-hidden="true">
           <LinkIcon />
         </span>
-      </button>
+      </Button>
     </Heading>
   );
 }

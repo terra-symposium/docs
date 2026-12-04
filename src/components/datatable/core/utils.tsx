@@ -7,13 +7,11 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-// HELPERS
+// API
 // prettier-ignore
 import { applyFilter, collectUniqueVals, deepClone, extractInlineSort, extractInlineSorts, fmtVal, getPath, isFilterToken, parseFilterQuery, setPath, stripInlineSort, toBoolean, } from './shared.js';
 // prettier-ignore
 import { isBoolean, isFn, isNumber, isRecord, isString, trimmed, validType } from './guards.js';
-
-// FRAMEWORK
 import { useStore } from '@nanostores/react';
 import { map } from 'nanostores';
 import { useMemo } from 'react';

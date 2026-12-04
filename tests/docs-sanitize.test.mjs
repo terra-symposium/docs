@@ -5,13 +5,17 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { fileURLToPath, URL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+
+// DATA
+import { URL } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 /**
@@ -28,7 +32,7 @@ const fixture = (name) => readFileSync(join(root, 'scripts/hygiene/docs/fixtures
  * @param {string} mode - Check or fix command to execute.
  * @param {string} path - Temporary Markdown file to inspect.
  *
- * @returns {import('node:child_process').SpawnSyncReturns<string>} Command result.
+ * @returns {import('node:child_process').SpawnSyncReturns<string>} Cmd result.
  */
 const run = (mode, path) =>
   spawnSync('python3', [join(root, 'scripts/hygiene/docs/cli.py'), mode, path], {

@@ -7,30 +7,9 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import { useEditor } from '@portabletext/editor';
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  AlertError,
-  Label,
-  DialogHeader,
-  DialogTitle,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from '@terra-symposium/styling/ui';
-import type {
-  BlockTgt,
-  DocsBlock,
-  PortableTextBlockEditorProps,
-  PortableTextBlockRendererProps,
-} from '../../../lib/types.js';
 import { $hydrating, $transition } from '../../../lib/workspace/state.js';
-import * as HygieneRegex from '../../../lib/regex.mjs';
 import { cn, isDarkMode, logErr } from '../../../lib/runtime/runtime.js';
 import {
   copyLineDown,
@@ -46,19 +25,54 @@ import {
   selectLineBoundaryForward,
   standardKeymap,
 } from '@codemirror/commands';
-import { drawSelection, keymap, lineNumbers, placeholder, EditorView } from '@codemirror/view';
+import { drawSelection, keymap, lineNumbers, placeholder } from '@codemirror/view';
 import { githubLight } from '@uiw/codemirror-theme-github';
 import { htmlToMd } from '../../../lib/workspace/editor-dom.js';
 import { indentUnit } from '@codemirror/language';
 import { isEndpointVal } from '../../../lib/runtime/shared.js';
-import { languages } from '@codemirror/language-data';
+import { languages as langs } from '@codemirror/language-data';
 import { markdown } from '@codemirror/lang-markdown';
 import { mdTableToHtml, stringifyCodeValue } from '../../../lib/runtime/content/markdown.js';
 import { oneDark } from '@codemirror/theme-one-dark';
-import { useEffect, useRef, useState, type JSX } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+// COMPONENTS
+import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  AlertError,
+  Label,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+} from '@terra-symposium/styling/ui';
+import * as HygieneRegex from '../../../lib/regex.mjs';
+import { EditorView } from '@codemirror/view';
 import { Checkmark, Copy } from '@carbon/icons-react';
-import { Compartment, EditorSelection, EditorState, type Extension } from '@codemirror/state';
+import { Compartment, EditorSelection, EditorState } from '@codemirror/state';
+
+// DATA
 import { DOCS_LAYOUT_CLASSES } from '../../../lib/docs/layout-classes.js';
+
+// TYPES
+import type {
+  BlockTgt,
+  DocsBlock,
+  PortableTextBlockEditorProps,
+  PortableTextBlockRendererProps,
+} from '../../../lib/types.js';
+import type { JSX } from 'react';
+import type { Extension } from '@codemirror/state';
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
 
 /* Code blocks. */
 const LANGS = [
@@ -79,10 +93,12 @@ const LANGS = [
 ] as const;
 
 const light = [githubLight] satisfies Extension[];
-
 const dark = [oneDark] satisfies Extension[];
-
 const codeSrcCache = new Map<string, Promise<string>>();
+
+/*//////////////////////////////////////////////////
+HELPERS
+//////////////////////////////////////////////////*/
 
 /**
  * Expands CodeMirror to its measured content height after mount or visibility changes.
@@ -92,22 +108,8 @@ const codeSrcCache = new Map<string, Promise<string>>();
 const expand = (v: EditorView | null): void => {
   if (!v) return;
   // Keep the code block editor's measured viewport aligned with its rendered content.
-  if (
-    (
-      v as EditorView & {
-        viewState?: {
-          printing: boolean;
-        };
-      }
-    ).viewState
-  )
-    (
-      v as EditorView & {
-        viewState?: {
-          printing: boolean;
-        };
-      }
-    ).viewState!.printing = true;
+  if ((v as EditorView & { viewState?: { printing: boolean } }).viewState)
+    (v as EditorView & { viewState?: { printing: boolean } }).viewState!.printing = true;
   v.requestMeasure({
     read: (v) => Math.ceil(v.contentHeight),
     write: (h, v) => {
@@ -150,21 +152,21 @@ function langOf(v: string): string {
 /**
  * Renders a code block as a static preview or an editable CodeMirror surface and relays source changes to the host.
  *
- * @param blockOptions Source text, language, display mode, and optional endpoint or editor controls.
- * @param blockOptions.className Additional classes merged into the outer code surface.
- * @param blockOptions.code Code value shown in the preview or loaded into CodeMirror.
- * @param blockOptions.docsSource Marks code as Markdown-authored Docs source for preview normalization.
- * @param blockOptions.language Language identifier used for syntax highlighting and, when enabled, language selection.
- * @param blockOptions.source Optional endpoint whose response is displayed as received code.
- * @param blockOptions.tone Selects a static preview or the interactive editor layout.
- * @param blockOptions.placeholder Text shown in CodeMirror while the code value is empty.
- * @param blockOptions.expandAll Expands the editor to fit the full code value.
- * @param blockOptions.fullHeight Lets the edit-mode surface fill its available vertical space.
- * @param blockOptions.languageEditable Allows language selection for a local editable block.
- * @param blockOptions.readOnly Prevents typing and edit callbacks while retaining the edit-mode layout.
- * @param blockOptions.onCodeChange Receives each code edit from CodeMirror.
- * @param blockOptions.onCommit Receives the code and language when the editor commits them.
- * @param blockOptions.onLanguageChange Receives the selected language and current code after a language change.
+ * @param blockOpts Source text, language, display mode, and optional endpoint or editor controls.
+ * @param blockOpts.className Additional classes merged into the outer code surface.
+ * @param blockOpts.code Code value shown in the preview or loaded into CodeMirror.
+ * @param blockOpts.docsSource Marks code as Markdown-authored Docs source for preview normalization.
+ * @param blockOpts.language Language identifier used for syntax highlighting and, when enabled, language selection.
+ * @param blockOpts.source Optional endpoint whose response is displayed as received code.
+ * @param blockOpts.tone Selects a static preview or the interactive editor layout.
+ * @param blockOpts.placeholder Text shown in CodeMirror while the code value is empty.
+ * @param blockOpts.expandAll Expands the editor to fit the full code value.
+ * @param blockOpts.fullHeight Lets the edit-mode surface fill its available vertical space.
+ * @param blockOpts.languageEditable Allows language selection for a local editable block.
+ * @param blockOpts.readOnly Prevents typing and edit callbacks while retaining the edit-mode layout.
+ * @param blockOpts.onCodeChange Receives each code edit from CodeMirror.
+ * @param blockOpts.onCommit Receives the code and language when the editor commits them.
+ * @param blockOpts.onLanguageChange Receives the selected language and current code after a language change.
  *
  * @return A syntax-highlighted code preview or a CodeMirror editor with the requested controls.
  *
@@ -203,7 +205,7 @@ function langOf(v: string): string {
  * ```
  */
 export function CodeBlock(
-  blockOptions:
+  blockOpts:
     | {
         className?: string;
         code?: unknown;
@@ -232,21 +234,21 @@ export function CodeBlock(
 ): JSX.Element {
   // STATES
   const src =
-    blockOptions.source?.trim() ||
-    (typeof blockOptions.code === 'string' && isEndpointVal(blockOptions.code)
-      ? blockOptions.code.trim()
+    blockOpts.source?.trim() ||
+    (typeof blockOpts.code === 'string' && isEndpointVal(blockOpts.code)
+      ? blockOpts.code.trim()
       : '');
-  const locked = blockOptions.tone === 'view' || blockOptions.readOnly === true;
-  const docsSrc = blockOptions.docsSource === true;
+  const locked = blockOpts.tone === 'view' || blockOpts.readOnly === true;
+  const docsSrc = blockOpts.docsSource === true;
   // Keep intentional leading/trailing newlines. Stripping them here causes a
   // controlled Docs editor to undo a CodeMirror Enter transaction on rerender.
   // Portable Text `code.value` is already the authored source. Decoding escape
   // sequences here changes valid code such as `"Hello\\n"` into multiple
   // rendered lines. Only the Docs source serializer needs the legacy unwrapping.
   const code =
-    typeof blockOptions.code === 'string' && !blockOptions.docsSource
-      ? blockOptions.code
-      : stringifyCodeValue(blockOptions.code);
+    typeof blockOpts.code === 'string' && !blockOpts.docsSource
+      ? blockOpts.code
+      : stringifyCodeValue(blockOpts.code);
   const viewCode = docsSrc
     ? code.replace(
         /<Code\b([\s\S]*?)>(?:\s*\{`((?:\\.|[^`])*)`\}\s*|\s*([\s\S]*?)\s*)<\/Code>/g,
@@ -279,18 +281,21 @@ export function CodeBlock(
    */
   const codeVal = (): string => viewCode;
   const codeRef = useRef(resCode);
-  const langRef = useRef(langOf(blockOptions.language));
-  const chgRef = useRef(blockOptions.tone === 'edit' ? blockOptions.onCodeChange : undefined);
-  const cmtRef = useRef(blockOptions.tone === 'edit' ? blockOptions.onCommit : undefined);
+  const langRef = useRef(langOf(blockOpts.language));
+  const chgRef = useRef(blockOpts.tone === 'edit' ? blockOpts.onCodeChange : undefined);
+  const cmtRef = useRef(blockOpts.tone === 'edit' ? blockOpts.onCommit : undefined);
+
   // SYNC REFS
-  chgRef.current = blockOptions.tone === 'edit' ? blockOptions.onCodeChange : undefined;
-  cmtRef.current = blockOptions.tone === 'edit' ? blockOptions.onCommit : undefined;
+  chgRef.current = blockOpts.tone === 'edit' ? blockOpts.onCodeChange : undefined;
+  cmtRef.current = blockOpts.tone === 'edit' ? blockOpts.onCommit : undefined;
   codeRef.current = resCode;
-  langRef.current = langOf(blockOptions.language);
+  langRef.current = langOf(blockOpts.language);
+
   // DERIVED
-  const curLang = langOf(blockOptions.language);
-  const expAll = 'expandAll' in blockOptions && blockOptions.expandAll === true;
-  const fullHeight = blockOptions.tone === 'edit' && blockOptions.fullHeight === true;
+  const curLang = langOf(blockOpts.language);
+  const expAll = 'expandAll' in blockOpts && blockOpts.expandAll === true;
+  const fullHeight = blockOpts.tone === 'edit' && blockOpts.fullHeight === true;
+
   // RENDER HELPERS
   // EFFECTS
   useEffect(() => {
@@ -351,11 +356,11 @@ export function CodeBlock(
     return () => {
       a = false;
     };
-  }, [docsSrc, blockOptions.code, blockOptions.source, src]);
+  }, [docsSrc, blockOpts.code, blockOpts.source, src]);
   useEffect(() => {
     let a = true;
     let aEnterHandler: ((event: KeyboardEvent) => void) | undefined;
-    if (blockOptions.tone === 'edit') $hydrating.set($hydrating.get() + 1);
+    if (blockOpts.tone === 'edit') $hydrating.set($hydrating.get() + 1);
     const hydration = {
       finished: false,
       fallback: undefined as ReturnType<typeof setTimeout> | undefined,
@@ -364,7 +369,7 @@ export function CodeBlock(
         hydration.finished = true;
         if (hydration.fallback) clearTimeout(hydration.fallback);
         hydration.fallback = undefined;
-        if (blockOptions.tone === 'edit') $hydrating.set(Math.max(0, $hydrating.get() - 1));
+        if (blockOpts.tone === 'edit') $hydrating.set(Math.max(0, $hydrating.get() - 1));
       },
     };
     hydration.fallback = setTimeout(() => hydration.release(), 3000);
@@ -374,10 +379,9 @@ export function CodeBlock(
       let exts: Promise<Extension[]> | Extension[] = (async (): Promise<Extension[]> => {
         const lang = langOf(langRef.current);
         if (lang === 'md' || lang === 'markdown' || lang === 'mdx') return [markdown()];
-        const parser = languages.find(
+        const parser = langs.find(
           (e) =>
-            e.name.toLowerCase() === lang ||
-            e.extensions.some((extension) => extension.toLowerCase() === lang),
+            e.name.toLowerCase() === lang || e.extensions.some((ext) => ext.toLowerCase() === lang),
         );
         if (!parser) return [];
         try {
@@ -401,7 +405,7 @@ export function CodeBlock(
             lineNumbers(),
             indentUnit.of('\t'),
             EditorState.allowMultipleSelections.of(true),
-            ...(blockOptions.placeholder ? [placeholder(blockOptions.placeholder)] : []),
+            ...(blockOpts.placeholder ? [placeholder(blockOpts.placeholder)] : []),
             keymap.of([
               ...standardKeymap,
               ...historyKeymap,
@@ -477,18 +481,17 @@ export function CodeBlock(
                   }),
                 );
               } else u.view.dom.removeAttribute('data-docs-multicursor');
-              if (!u.docChanged || blockOptions.tone !== 'edit' || src || blockOptions.readOnly)
-                return;
+              if (!u.docChanged || blockOpts.tone !== 'edit' || src || blockOpts.readOnly) return;
               codeRef.current = u.state.doc.toString();
               chgRef.current?.(codeRef.current);
             }),
             EditorView.domEventHandlers({
               blur: () => {
-                if (blockOptions.tone !== 'edit' || blockOptions.readOnly) return;
+                if (blockOpts.tone !== 'edit' || blockOpts.readOnly) return;
                 cmtRef.current?.(codeRef.current, langRef.current);
               },
               paste: (evt, v) => {
-                if (blockOptions.tone !== 'edit' || blockOptions.readOnly) return false;
+                if (blockOpts.tone !== 'edit' || blockOpts.readOnly) return false;
                 if (!evt.clipboardData) return false;
                 const html = evt.clipboardData.getData('text/html'),
                   plain = evt.clipboardData.getData('text/plain'),
@@ -553,17 +556,16 @@ export function CodeBlock(
       /**
        * Inserts a newline directly into CodeMirror when Enter is pressed in editable code.
        *
-       * @param event Keyboard event from the active code editor.
+       * @param e Keyboard event from the active code editor.
        *
        * @returns No value; ignored keys pass through to CodeMirror's normal handlers.
        */
-      const onCodeEnter = (event: KeyboardEvent): void => {
-        if (event.key !== 'Enter' || blockOptions.tone !== 'edit' || blockOptions.readOnly || src)
-          return;
+      const onCodeEnter = (e: KeyboardEvent): void => {
+        if (e.key !== 'Enter' || blockOpts.tone !== 'edit' || blockOpts.readOnly || src) return;
         const aView = view.current;
         if (!aView) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
+        e.preventDefault();
+        e.stopImmediatePropagation();
         const { from, to } = aView.state.selection.main;
         aView.dispatch({
           changes: { from, to, insert: '\n' },
@@ -575,13 +577,7 @@ export function CodeBlock(
       aEnterHandler = onCodeEnter;
       editorView.contentDOM.addEventListener('keydown', onCodeEnter, true);
       view.current = editorView;
-      (
-        editorView.dom as HTMLDivElement & {
-          cmView?: {
-            view: EditorView;
-          };
-        }
-      ).cmView = {
+      (editorView.dom as HTMLDivElement & { cmView?: { view: EditorView } }).cmView = {
         view: editorView,
       };
       if (expAll) {
@@ -625,7 +621,7 @@ export function CodeBlock(
       view.current?.destroy();
       view.current = null;
     };
-  }, [expAll, locked, blockOptions.language, blockOptions.tone, src]);
+  }, [expAll, locked, blockOpts.language, blockOpts.tone, src]);
   useEffect(() => {
     return $transition.listen((i) => {
       if (!i && view.current)
@@ -666,7 +662,7 @@ export function CodeBlock(
     codeRef.current = n;
     if (expAll) expand(view.current);
     view.current.requestMeasure();
-  }, [expAll, blockOptions.code]);
+  }, [expAll, blockOpts.code]);
   useEffect(() => {
     if (!src || !view.current || view.current?.state.doc.toString() === resCode) return;
     view.current.dispatch({
@@ -705,19 +701,17 @@ export function CodeBlock(
           fullHeight &&
             'flex min-h-[50vh] flex-col [&_.cm-editor]:!min-h-[calc(50vh-1.75rem)] [&_.cm-scroller]:!min-h-[calc(50vh-1.75rem)]',
           'transition-all duration-200',
-          blockOptions.className,
+          blockOpts.className,
         )}
-        data-docs-code-block={blockOptions.tone}
+        data-docs-code-block={blockOpts.tone}
         data-docs-code-editor
         data-docs-code-source={src || 'local'}
-        contentEditable={blockOptions.tone === 'edit' ? false : undefined}
+        contentEditable={blockOpts.tone === 'edit' ? false : undefined}
         suppressContentEditableWarning
       >
         <div className="code-header flex items-center justify-between gap-2 border-b border-primary-6 bg-primary-2 px-2 py-px">
-          {blockOptions.tone === 'view' ||
-          !(blockOptions.tone === 'edit'
-            ? blockOptions.languageEditable !== false && !src
-            : false) ? (
+          {blockOpts.tone === 'view' ||
+          !(blockOpts.tone === 'edit' ? blockOpts.languageEditable !== false && !src : false) ? (
             <p className="!my-0 text-xs font-medium text-primary-11">{langOf(curLang)}</p>
           ) : (
             <Select
@@ -725,16 +719,16 @@ export function CodeBlock(
               value={curLang}
               onValueChange={(v) => {
                 langRef.current = langOf(v);
-                blockOptions.onLanguageChange?.(langRef.current, codeRef.current);
+                blockOpts.onLanguageChange?.(langRef.current, codeRef.current);
               }}
             >
               <SelectTrigger aria-label="Select code language">
                 <span aria-label={curLang}>{langOf(curLang)}</span>
               </SelectTrigger>
               <SelectContent align="start">
-                {(LANGS.includes(langOf(blockOptions.language) as (typeof LANGS)[number])
+                {(LANGS.includes(langOf(blockOpts.language) as (typeof LANGS)[number])
                   ? LANGS
-                  : [...LANGS, langOf(blockOptions.language)]
+                  : [...LANGS, langOf(blockOpts.language)]
                 ).map((v) => (
                   <SelectItem key={v} value={v}>
                     {langOf(v)}
@@ -789,14 +783,33 @@ export function CodeBlock(
             </div>
           ) : (
             <div className="min-w-0 max-w-full overflow-x-auto overflow-y-hidden">
-              {
-                /* prettier-ignore */ blockOptions.tone === 'view' ? (<div className='code-fallback m-0 flex max-w-full flex-col overflow-x-auto overflow-y-hidden bg-transparent p-0 text-sm leading-6' data-docs-code-fb='true'>
-			{(blockOptions.tone === 'view' ? resCode.replace(HygieneRegex.REGEX_R_N_G_REGEX(), '\n').split('\n') : []).map((l, i) => (<div key={i} className='code-line flex min-w-full text-sm leading-6'>
-					<div className='min-w-10 shrink-0 select-none border-r border-primary-6 px-2 text-right font-mono tabular-nums leading-6 text-primary-10'>{i + 1}</div>
-					<span className='block whitespace-pre px-1 leading-6 text-inherit'>{l || ' '}</span>
-				</div>))}
-		</div>) : <div className='code-fallback m-0 max-w-full overflow-x-auto overflow-y-hidden whitespace-pre bg-transparent p-0 text-inherit' data-docs-code-fb='true'>{resCode}</div>
-              }
+              {blockOpts.tone === 'view' ? (
+                <div
+                  className="code-fallback m-0 flex max-w-full flex-col overflow-x-auto overflow-y-hidden bg-transparent p-0 text-sm leading-6"
+                  data-docs-code-fb="true"
+                >
+                  {(blockOpts.tone === 'view'
+                    ? resCode.replace(HygieneRegex.REGEX_R_N_G_REGEX(), '\n').split('\n')
+                    : []
+                  ).map((l, i) => (
+                    <div key={i} className="code-line flex min-w-full text-sm leading-6">
+                      <div className="min-w-10 shrink-0 select-none border-r border-primary-6 px-2 text-right font-mono tabular-nums leading-6 text-primary-10">
+                        {i + 1}
+                      </div>
+                      <span className="block whitespace-pre px-1 leading-6 text-inherit">
+                        {l || ' '}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div
+                  className="code-fallback m-0 max-w-full overflow-x-auto overflow-y-hidden whitespace-pre bg-transparent p-0 text-inherit"
+                  data-docs-code-fb="true"
+                >
+                  {resCode}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -1030,7 +1043,5 @@ function CodeEditor({
 }
 
 Object.assign(Code, { displayName: 'DocsCodePreview' });
-
 Object.assign(renderCode, { displayName: 'DocsCodeRenderer' });
-
 Object.assign(CodeEditor, { displayName: 'DocsCodeEditor' });

@@ -6,16 +6,19 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-import SiteMarkdownPage from '../components/SiteMarkdownPage.astro';
+// API
 import { sitePages } from '../lib/catalog.js';
 
+// COMPONENTS
+import SiteMarkdownPage from '../components/SiteMarkdownPage.astro';
+
 export function getStaticPaths() {
-	return sitePages
-		.filter((page) => page.slug !== '' && page.slug !== '404')
-		.map((page) => ({
-			params: { slug: page.slug },
-			props: { slug: page.slug },
-		}));
+  return sitePages
+    .filter((page) => page.slug !== '' && page.slug !== '404')
+    .map((page) => ({
+      params: { slug: page.slug },
+      props: { slug: page.slug },
+    }));
 }
 
 const { slug = '' } = Astro.props;

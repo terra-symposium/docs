@@ -12,7 +12,6 @@ import { useStore } from '@nanostores/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { isRecord } from '../core/guards.js';
-import { MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS } from '../class-names.js';
 import {
   assignCacheRows,
   extract,
@@ -24,19 +23,20 @@ import {
   sortText,
 } from '../core/utils.js';
 
-// ICONS
+// COMPONENTS
 import {
   Add as AddIcon,
   List as ListIcon,
   Map as MapIcon,
   View as VisibleIcon,
 } from '@carbon/icons-react';
-
-// COMPONENTS
 import { Button } from '@terra-symposium/styling/ui';
 import { SchemaEditor as Schema } from './schema.js';
 import { SrcsEditor as Sources } from './sources.js';
 import { ViewEditor as View } from './view.js';
+
+// DATA
+import { MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS } from '../class-names.js';
 
 // TYPES
 import type { JSX } from 'react';

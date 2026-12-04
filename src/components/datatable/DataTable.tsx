@@ -9,13 +9,15 @@ IMPORTS
 
 // API
 import { useDataTableController } from './core/controller.js';
-import type { JSX } from 'react';
-import type { DataTableProps } from './core/types.js';
 
 // COMPONENTS
 import { DataTableGrid } from './components/table/Grid.js';
 import { Pager } from './components/table/Pager.js';
 import { DataTableToolbar } from './components/table/Toolbar.js';
+
+// TYPES
+import type { JSX } from 'react';
+import type { DataTableProps } from './core/types.js';
 
 /*//////////////////////////////////////////////////
 EXPORTS

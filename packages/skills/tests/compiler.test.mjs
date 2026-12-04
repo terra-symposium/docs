@@ -8,17 +8,19 @@ IMPORTS
 
 // API
 import assert from 'node:assert/strict';
-import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
-import { URL } from 'node:url';
-
-// SKILLS
 import { compileSkills, prepareSkills, checkSkills } from '../src/index.mjs';
+
+// COMPONENTS
+import { Buffer } from 'node:buffer';
+
+// DATA
+import { URL } from 'node:url';
 
 /*//////////////////////////////////////////////////
 CONFIG

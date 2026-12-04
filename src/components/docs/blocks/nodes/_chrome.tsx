@@ -174,12 +174,7 @@ export function SkeletonCard<T extends ElementType = 'div'>({
           'relative flex h-16 items-center justify-center overflow-visible rounded-md border-2 px-3 py-2 shadow-sm',
           className,
         )}
-        style={{
-          backgroundColor: '#eaf8f9',
-          borderColor: '#16899d',
-          width: 208,
-          ...style,
-        }}
+        style={{ backgroundColor: '#eaf8f9', borderColor: '#16899d', width: 208, ...style }}
       >
         <div
           className="absolute left-1/2 top-0 z-10 h-2 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border shadow-sm"

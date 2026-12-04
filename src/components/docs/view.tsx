@@ -492,21 +492,26 @@ export function MdAccordions({
   body: (item: Record<string, unknown>) => JSX.Element;
 }): JSX.Element {
   return (
-    <div className="flex flex-col gap-3">
-      {items.map((item, i) => (
-        <details key={i} className="group border-t border-primary-6 [&>*]:!my-0">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-1.5 font-semibold text-primary-12 hover:underline focus-visible:outline-2 focus-visible:outline-primary-9 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
-            {typeof item.title === 'string' && item.title ? item.title : `Item ${i + 1}`}
-            <span
-              className="flex-none transition-transform duration-200 group-open:rotate-180"
-              aria-hidden="true"
-            >
-              ⌄
-            </span>
-          </summary>
-          <div className="w-full min-w-0 pb-2">{body(item)}</div>
-        </details>
-      ))}
+    <div className="docs-markdown-accordions">
+      <div className="docs-markdown-accordion">
+        {items.map((item, i) => (
+          <details
+            key={i}
+            className="docs-accordion-item group border-t border-primary-6 [&>*]:!my-0"
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-1.5 font-semibold text-primary-12 hover:underline focus-visible:outline-2 focus-visible:outline-primary-9 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+              {typeof item.title === 'string' && item.title ? item.title : `Item ${i + 1}`}
+              <span
+                className="flex-none transition-transform duration-200 group-open:rotate-180"
+                aria-hidden="true"
+              >
+                ⌄
+              </span>
+            </summary>
+            <div className="w-full min-w-0 pb-2">{body(item)}</div>
+          </details>
+        ))}
+      </div>
     </div>
   );
 }

@@ -7,7 +7,10 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import { expect, test as base } from '@playwright/test';
+
+// TYPES
 import type { Page } from '@playwright/test';
 
 export { expect };

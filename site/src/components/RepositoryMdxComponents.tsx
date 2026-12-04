@@ -13,6 +13,8 @@ import {
   CodeBlock,
   NodesBlock,
 } from '../../../dist/lib/components/docs/blocks/index.js';
+
+// TYPES
 import type { ComponentType, ReactNode } from 'react';
 
 /*//////////////////////////////////////////////////

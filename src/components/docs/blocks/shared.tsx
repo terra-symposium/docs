@@ -7,7 +7,18 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-import { lazy, Suspense, type ComponentProps, type JSX } from 'react';
+// API
+import { lazy } from 'react';
+
+// COMPONENTS
+import { Suspense } from 'react';
+
+// TYPES
+import type { ComponentProps, JSX } from 'react';
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
 
 /**
  * Lazily loads the editor for nested Portable Text content.

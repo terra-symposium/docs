@@ -10,13 +10,17 @@ IMPORTS
 import assert from 'node:assert/strict';
 import console from 'node:console';
 import { readFile } from 'node:fs/promises';
-import { URL } from 'node:url';
 import { createElement } from 'react';
-import { DocsMd } from '../dist/lib/components/docs/view.js';
 import { docsValToMd, mdToDocsVal, renderMd } from '../dist/lib/lib/index.js';
 import { replaceCanonicalComponents } from '../dist/lib/lib/docs/markdown-model.js';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { test } from 'node:test';
+
+// COMPONENTS
+import { DocsMd } from '../dist/lib/components/docs/view.js';
+
+// DATA
+import { URL } from 'node:url';
 
 /*//////////////////////////////////////////////////
 TESTS

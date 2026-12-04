@@ -7,16 +7,25 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import { useEditor } from '@portabletext/editor';
+
+// COMPONENTS
 import { ErrorBoundary } from '@terra-symposium/boundaries/react';
-import { AlertError, Button, Empty, Input } from '@terra-symposium/styling/ui';
+import { AlertError, Button, Empty, Input, Label } from '@terra-symposium/styling/ui';
+import { Image, TrashCan } from '@carbon/icons-react';
+
+// TYPES
 import type {
   DocsBlock,
   PortableTextBlockEditorProps,
   PortableTextBlockRendererProps,
 } from '../../../lib/types.js';
 import type { JSX } from 'react';
-import { Image, TrashCan } from '@carbon/icons-react';
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
 
 /**
  * Renders a shared read-only image from Docs or Portable Text data.
@@ -28,7 +37,7 @@ import { Image, TrashCan } from '@carbon/icons-react';
  * @returns The image figure, or `null` when its source cannot be resolved.
  */
 export function DocsImage({
-  value,
+  value: val,
   resolveSrc,
   appearance = 'plain',
 }: {
@@ -36,25 +45,17 @@ export function DocsImage({
   resolveSrc?: (value: unknown) => string | undefined;
   appearance?: 'plain' | 'framed';
 }): JSX.Element | null {
-  const image = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+  const img = val && typeof val === 'object' ? (val as Record<string, unknown>) : {};
   const src =
-    resolveSrc?.(value) ||
-    (typeof image.url === 'string'
-      ? image.url
-      : typeof image.src === 'string'
-        ? image.src
-        : undefined);
+    resolveSrc?.(val) ||
+    (typeof img.url === 'string' ? img.url : typeof img.src === 'string' ? img.src : undefined);
   if (!src) return null;
   const alt =
-    typeof image.altText === 'string'
-      ? image.altText
-      : typeof image.alt === 'string'
-        ? image.alt
-        : 'Image';
+    typeof img.altText === 'string' ? img.altText : typeof img.alt === 'string' ? img.alt : 'Image';
   const width =
-    typeof image.width === 'number' || typeof image.width === 'string' ? image.width : undefined;
+    typeof img.width === 'number' || typeof img.width === 'string' ? img.width : undefined;
   const height =
-    typeof image.height === 'number' || typeof image.height === 'string' ? image.height : undefined;
+    typeof img.height === 'number' || typeof img.height === 'string' ? img.height : undefined;
   return (
     <figure className={appearance === 'framed' ? 'my-4' : undefined}>
       <img
@@ -68,13 +69,13 @@ export function DocsImage({
         {...(width === undefined ? {} : { width })}
         {...(height === undefined ? {} : { height })}
       />
-      {image.caption != null && (
+      {img.caption != null && (
         <figcaption
           className={
             appearance === 'framed' ? 'mt-2 text-center text-sm text-primary-10' : undefined
           }
         >
-          {String(image.caption)}
+          {String(img.caption)}
         </figcaption>
       )}
     </figure>
@@ -205,16 +206,15 @@ export function renderImage({
 function ImgEditor({
   attributes: attrs,
   children,
-  node,
+  node: n,
   path,
 }: PortableTextBlockEditorProps<DocsImgBlock>): JSX.Element {
   const editor = useEditor();
-  const url = typeof node.url === 'string' ? node.url : '';
-  const alt = typeof node.alt === 'string' ? node.alt : '';
-  const title = typeof node.title === 'string' ? node.title : '';
-  const width = typeof node.width === 'string' || typeof node.width === 'number' ? node.width : '';
-  const height =
-    typeof node.height === 'string' || typeof node.height === 'number' ? node.height : '';
+  const url = typeof n.url === 'string' ? n.url : '';
+  const alt = typeof n.alt === 'string' ? n.alt : '';
+  const title = typeof n.title === 'string' ? n.title : '';
+  const width = typeof n.width === 'string' || typeof n.width === 'number' ? n.width : '';
+  const height = typeof n.height === 'string' || typeof n.height === 'number' ? n.height : '';
   /**
    * Saves one image field to the Portable Text block at the current editor path.
    *
@@ -247,7 +247,7 @@ function ImgEditor({
             <p className="text-sm text-primary-11">Docs image block</p>
           </div>
         </div>
-        <label className={`mt-4 ${FIELD_LABEL}`}>
+        <Label className={`mt-4 ${FIELD_LABEL}`}>
           <span>Image URL</span>
           <Input
             className="mt-1.5"
@@ -256,7 +256,7 @@ function ImgEditor({
             onChange={(e) => update('url', e.currentTarget.value)}
             placeholder="https://example.com/image.png"
           />
-        </label>
+        </Label>
         {url ? (
           <figure className="mt-4 overflow-hidden rounded-lg border border-secondary-5 bg-primary-1">
             <img
@@ -277,7 +277,7 @@ function ImgEditor({
           <Empty variant="preview">Add an image URL to preview it here.</Empty>
         )}
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <label className={FIELD_LABEL}>
+          <Label className={FIELD_LABEL}>
             <span>Alternative text</span>
             <Input
               className="mt-1.5"
@@ -285,8 +285,8 @@ function ImgEditor({
               onChange={(e) => update('alt', e.currentTarget.value)}
               placeholder="Describe the image"
             />
-          </label>
-          <label className={FIELD_LABEL}>
+          </Label>
+          <Label className={FIELD_LABEL}>
             <span>Caption</span>
             <Input
               className="mt-1.5"
@@ -294,10 +294,10 @@ function ImgEditor({
               onChange={(e) => update('title', e.currentTarget.value)}
               placeholder="Optional caption"
             />
-          </label>
+          </Label>
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <label className={FIELD_LABEL}>
+          <Label className={FIELD_LABEL}>
             <span>Width</span>
             <Input
               className="mt-1.5"
@@ -305,8 +305,8 @@ function ImgEditor({
               onChange={(e) => update('width', e.currentTarget.value)}
               placeholder="e.g. 640px"
             />
-          </label>
-          <label className={FIELD_LABEL}>
+          </Label>
+          <Label className={FIELD_LABEL}>
             <span>Height</span>
             <Input
               className="mt-1.5"
@@ -314,7 +314,7 @@ function ImgEditor({
               onChange={(e) => update('height', e.currentTarget.value)}
               placeholder="e.g. auto"
             />
-          </label>
+          </Label>
         </div>
         <p className="mt-3 text-xs leading-5 text-primary-10">
           Use a stable, publicly accessible image URL. Uploading assets is part of real-content

@@ -7,6 +7,7 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import { spawn } from 'node:child_process';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -25,7 +26,7 @@ await writeFile(utilitiesInput, '@tailwind utilities;\n');
  * Runs one build command and rejects if it fails.
  *
  * @param cmd - Executable to run.
- * @param args - Command arguments.
+ * @param args - Cmd arguments.
  *
  * @returns A promise that resolves when the command exits successfully.
  */

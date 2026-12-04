@@ -20,24 +20,18 @@ import {
 import { docsValToMd, mdToDocsVal } from '../../lib/docs/markdown-model.js';
 import { document } from '../../lib/workspace/editor-dom.js';
 import { $surfaceReady, useTransitionState } from '../../lib/workspace/state.js';
-import * as HygieneRegex from '../../lib/regex.mjs';
-import {
-  useEffect,
-  useRef,
-  useState,
-  Fragment,
-  isValidElement,
-  type JSX,
-  type ReactNode,
-} from 'react';
+import { useEffect, useRef, useState, isValidElement } from 'react';
 
 // COMPONENTS
+import * as HygieneRegex from '../../lib/regex.mjs';
+import { Fragment } from 'react';
 import { DocsMd } from '../docs/view.js';
 import { ErrorBoundary } from '@terra-symposium/boundaries/react';
 import { Button } from '@terra-symposium/styling/ui';
 import { DocsWorkspace } from './hosted.js';
 
 // TYPES
+import type { JSX, ReactNode } from 'react';
 import type {
   DocsHostAdapter,
   DocsHostAttachment as DocsHostAttch,

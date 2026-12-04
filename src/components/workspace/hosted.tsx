@@ -28,9 +28,6 @@ import {
   $editorMounts,
   $mode,
   $toolbar,
-  EditStateCtx,
-  EditorSurfaceCtx,
-  TransitionCtx,
   $leafTitle,
   $cursor,
   $cursorGhost,
@@ -40,23 +37,12 @@ import {
   setEditorMount,
 } from '../../lib/workspace/state.js';
 import { keepDeepPath } from '../../lib/workspace/tree.js';
-import * as HygieneRegex from '../../lib/regex.mjs';
 import { actions } from '../../lib/runtime/action-proxy.js';
 import { mdTableToHtml } from '../../lib/runtime/content/markdown.js';
 import { toPortableBody } from '../../lib/runtime/leaf.js';
 import { cn, notify, isRec, setDocumentTitle } from '../../lib/runtime/runtime.js';
-import { dirname, docsRootPath, IMAGE_TYPES, MIME } from '../../lib/runtime/shared.js';
+import { dirname, docsRootPath } from '../../lib/runtime/shared.js';
 import { isDocBody } from '../../lib/runtime/schema.js';
-import {
-  type Mode,
-  type Tree,
-  type DocBody,
-  type DocsPermissionLevel,
-  type Draft,
-  type EditorRefs,
-  type DocVer,
-  type Content,
-} from '../../lib/types.js';
 import { applyHue } from '@terra-symposium/styling';
 import { docsHueStyle } from '../../lib/docs/hue-style.js';
 import {
@@ -67,16 +53,16 @@ import {
   useCallback,
   useContext,
   useLayoutEffect,
-  Suspense,
-  type JSX,
-  type ReactNode,
 } from 'react';
-import { toast, Toaster } from 'sonner';
+import { toast } from 'sonner';
+import { toImgAlt, toImgMd } from '../docs/blocks/index.js';
+import { toHeadingId } from '../docs/heading.js';
 
 // COMPONENTS
-import { toImgAlt, toImgMd } from '../docs/blocks/index.js';
-import type { DocsBlockOpts } from '../../lib/types.js';
-import { toHeadingId } from '../docs/heading.js';
+import { EditStateCtx, EditorSurfaceCtx, TransitionCtx } from '../../lib/workspace/state.js';
+import * as HygieneRegex from '../../lib/regex.mjs';
+import { Suspense } from 'react';
+import { Toaster } from 'sonner';
 import { QuizProvider } from '../docs/quiz.js';
 import { Fragment } from 'react';
 import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
@@ -98,7 +84,7 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
+  SelectVal,
   Textarea,
   AlertError,
   Separator,
@@ -114,9 +100,24 @@ import { Nav } from './sidebar.js';
 import { Attchs } from './attachments.js';
 import { ExportDialog } from './export.js';
 
+// DATA
+import { IMAGE_TYPES, MIME } from '../../lib/runtime/shared.js';
+
 // TYPES
+import type {
+  Mode,
+  Tree,
+  DocBody,
+  DocsPermissionLevel,
+  Draft,
+  EditorRefs,
+  DocVer,
+  Content,
+} from '../../lib/types.js';
+import type { JSX, ReactNode } from 'react';
+import type { DocsBlockOpts } from '../../lib/types.js';
 import type { DocsWorkspaceProps, DocsHostAttachment as DocsHostAttch } from '../../lib/types.js';
-import { type PortableTextBlock } from '@portabletext/editor';
+import type { PortableTextBlock } from '@portabletext/editor';
 
 /*//////////////////////////////////////////////////
 HOSTED WORKSPACE
@@ -2514,7 +2515,7 @@ const EditorSurfaces = {
               description={`${parseErr}\n\nThe source remains editable below.`}
               title="Visual editor fallback"
             />
-            <textarea
+            <Textarea
               className="mt-4 min-h-[32rem] w-full rounded-md border border-primary-6 bg-primary-1 p-4 font-mono text-sm leading-relaxed outline-none focus:ring-2 focus:ring-primary-8"
               value={editor.draft.source || ''}
               onChange={(e) => surface.onMdChange(e.currentTarget.value)}
@@ -2697,7 +2698,7 @@ const EditorSurfaces = {
                     return;
                 $leafTitle.set({ path: edit.draft.path, title });
                 setDocumentTitle(title);
-            }} placeholder='Leaf title' disabled={!editable} className={cn('mb-2 mt-0 h-fit border-none bg-transparent p-0 font-sans tracking-tight text-4xl text-primary-12 shadow-none focus-visible:ring-0 md:text-5xl disabled:cursor-default disabled:opacity-100 dark:bg-transparent', !editable && 'sr-only')} style={!editable ? { width: 1, height: 1 } : undefined} suppressHydrationWarning/>
+            }} placeholder='Leaf title' disabled={!editable} className={cn('mb-2 mt-0 h-fit border-none bg-transparent p-0 font-sans tracking-tight text-4xl shadow-none focus-visible:ring-0 md:text-5xl disabled:cursor-default disabled:opacity-100 dark:bg-transparent', !editable && 'sr-only')} style={!editable ? { width: 1, height: 1 } : undefined} suppressHydrationWarning/>
 						{!editable && <h1 className='mb-2 mt-0 break-words font-sans text-4xl tracking-tight text-primary-12 md:text-5xl' suppressHydrationWarning>{draft.title}</h1>}
 					</div>
 					<div>
@@ -3662,12 +3663,12 @@ function DocsWorkspaceScaffold({
 							<Input value={dest.title} onChange={e => { setDest(p => ({ ...p, title: e.currentTarget.value })); }}/>
 							<Label>Tree</Label>
 							<Select value={dest.section} onValueChange={v => { setDest(p => ({ ...p, section: v, group: sects.find(s => s.origName === v)?.children?.find(c => c.type === 'branch')?.origName || '' })); }}>
-								<SelectTrigger aria-label='Select tree'><SelectValue placeholder='Select tree'/></SelectTrigger>
+								<SelectTrigger aria-label='Select tree'><SelectVal placeholder='Select tree'/></SelectTrigger>
 								<SelectContent>{sects.map(s => (<SelectItem key={s.origName} value={s.origName}>{s.title || s.origName}</SelectItem>))}</SelectContent>
 							</Select>
 							<Label>Branch</Label>
 							<Select value={dest.group} onValueChange={g => { setDest(p => ({ ...p, group: g })); }}>
-								<SelectTrigger aria-label='Select branch'><SelectValue placeholder='Select branch'/></SelectTrigger>
+								<SelectTrigger aria-label='Select branch'><SelectVal placeholder='Select branch'/></SelectTrigger>
 								<SelectContent>{destActions.groups.map(s => (<SelectItem key={s.origName} value={s.origName}>{s.title || s.origName}</SelectItem>))}</SelectContent>
 							</Select>
 							<Button variant='outline' onClick={() => { setDest(p => ({ ...p, newSection: !p.newSection, section: '', group: '' })); }}>

@@ -7,6 +7,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
+import { Button } from '@terra-symposium/styling/ui';
 import { ErrorBoundary } from '@terra-symposium/boundaries/react';
 import { DocsStaticWorkspace } from '../../../dist/lib/components/workspace/index.js';
 import { DocsSiteSearch } from './DocsSiteSearch.js';
@@ -56,9 +57,9 @@ export function DocsSiteIsland({
             The Docs interface encountered a rendering error. The rest of this page remains
             available.
           </p>
-          <button onClick={() => window.location.reload()} type="button">
+          <Button variant="outline" onClick={() => window.location.reload()}>
             Reload Docs
-          </button>
+          </Button>
         </main>
       )}
     >

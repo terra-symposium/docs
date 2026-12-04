@@ -7,13 +7,12 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-import {
-  expect,
-  test,
-  XL_VIEWPORT_TEST,
-  waitForWorkspaceReady,
-} from '../../harnesses/workspace-support';
+// API
+import { expect, test, waitForWorkspaceReady } from '../../harnesses/workspace-support';
 import { readFile } from 'node:fs/promises';
+
+// DATA
+import { XL_VIEWPORT_TEST } from '../../harnesses/workspace-support';
 
 /*//////////////////////////////////////////////////
 TESTS

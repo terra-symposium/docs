@@ -21,12 +21,10 @@ import { AddSheet } from '../record/Record.js';
 import { DataInterface } from '../../editor/interface.js';
 import { Filter } from '../../features/filter.js';
 import { SaveControls } from '../../features/save.js';
-
-// ICONS
 import { Schematics as SchematicsIcon } from '@carbon/icons-react';
 
 // TYPES
-import { type JSX } from 'react';
+import type { JSX } from 'react';
 import type { DataTableToolbarProps } from '../../core/types.js';
 
 /*//////////////////////////////////////////////////

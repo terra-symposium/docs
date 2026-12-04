@@ -50,7 +50,7 @@
     "minimumCount": 3
   },
   "uiPatterns": {
-    "forbidden": ["<[^>]*\\brole\\s*=\\s*['\"]dialog['\"]", "\\baria-modal\\s*="]
+    "forbidden": ["<[^>]*\\brole\\s*=\\s*['\"]dialog['\"]", "\\baria-modal\\s*=", "<button\\b"]
   },
   "frameworkEntryExports": {
     "site/src/components/DocsSiteIsland.tsx": ["DocsSiteIsland"],
@@ -153,7 +153,7 @@
     "accessibility": true,
     "display-name": true,
     "performance-patterns": true,
-    "documented-commands": true,
+    "documented-cmds": true,
     "lint": true,
     "knip": true,
     "dead-code": true,

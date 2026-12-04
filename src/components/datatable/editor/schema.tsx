@@ -11,13 +11,11 @@ IMPORTS
 import { useStore } from '@nanostores/react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { ATTR_TYPES, collectUniqueValues, sortFieldsByName } from '../core/utils.js';
+import { collectUniqueValues, sortFieldsByName } from '../core/utils.js';
 import { validType } from '../core/guards.js';
 
-// ICONS
-import { Settings as SettingsIcon, TrashCan as DeleteIcon } from '@carbon/icons-react';
-
 // COMPONENTS
+import { Settings as SettingsIcon, TrashCan as DeleteIcon } from '@carbon/icons-react';
 import {
   Button,
   Card,
@@ -32,9 +30,12 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
+  SelectVal,
   Textarea,
 } from '@terra-symposium/styling/ui';
+
+// DATA
+import { ATTR_TYPES } from '../core/utils.js';
 
 // TYPES
 import type { JSX } from 'react';
@@ -98,7 +99,7 @@ function SchemaRow({
         }}
       >
         <SelectTrigger className="h-7 text-xs capitalize">
-          <SelectValue />
+          <SelectVal />
         </SelectTrigger>
         <SelectContent>
           {ATTR_TYPES.filter((t) => t !== 'image').map((t) => (

@@ -2,10 +2,10 @@
 
 Skill instructions are authored in Docs. Run `pnpm run skills:prepare` to generate executable skills.
 
-| Skill                      | Purpose                                                                                                                                                                                                                       | Source                                                                                                |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| custom-components          | Add reusable React/TSX examples to Docs Markdown pages while keeping the shared Docs layout, generated navigation, and existing Styling UI.                                                                                   | [docs/consumer/2-authoring/components/SKILL.md](../docs/consumer/2-authoring/components/SKILL.md)     |
-| docs-content-render-parity | Diagnose and fix mismatches between local Markdown or remote Docs records and what a Docs instance displays. Use for content conversion, host adapters, rich blocks, TOCs, attachments, or shared Docs rendering regressions. | [docs/consumer/2-authoring/parity/SKILL.md](../docs/consumer/2-authoring/parity/SKILL.md)             |
-| docs-sanitization          | Audit and safely repair Terra Docs Markdown migrations, including fenced blocks, diagram data, and legacy component tags.                                                                                                     | [docs/consumer/2-authoring/sanitization/SKILL.md](../docs/consumer/2-authoring/sanitization/SKILL.md) |
+| Skill                  | Purpose                                                                              | Source                                                                                                                  |
+| ---------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| css-compact            | Compact CSS and DOM styling hooks with utilities, pruning, and audited renames.      | [docs/1-developer/5-agent-tooling/0-css-compact/SKILL.md](../docs/1-developer/5-agent-tooling/0-css-compact/SKILL.md)   |
+| docs-tree-hygiene      | Audit and standardise Docs navigation and attachment names before renaming.          | [docs/1-developer/5-agent-tooling/2-tree-hygiene/SKILL.md](../docs/1-developer/5-agent-tooling/2-tree-hygiene/SKILL.md) |
+| readme-standardisation | Write reader-focused repository, package, and folder READMEs in the project's voice. | [docs/1-developer/5-agent-tooling/3-readme/SKILL.md](../docs/1-developer/5-agent-tooling/3-readme/SKILL.md)             |
 
 3 skills.

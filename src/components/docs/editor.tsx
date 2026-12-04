@@ -22,7 +22,6 @@ import {
   useEditorSelector,
 } from '@portabletext/editor';
 import { docsValToMd as docsValueToMarkdown } from '../../lib/docs/markdown-model.js';
-import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
 import { cn } from '../../lib/runtime/runtime.js';
 import { renderCallout } from './blocks/callout.js';
 import { renderCode } from './blocks/code.js';
@@ -44,12 +43,12 @@ import {
 import { BlockContext } from './context.js';
 import {
   Button,
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
+  Cmd,
+  CmdEmpty,
+  CmdGroup,
+  CmdInput,
+  CmdItem,
+  CmdList,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -64,7 +63,7 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
+  SelectVal,
 } from '@terra-symposium/styling/ui';
 import { Heading } from './heading.js';
 import { QuizBlock } from './quiz.js';
@@ -78,6 +77,7 @@ import { Raw } from './blocks/raw.js';
 import { TsDocs } from './blocks/ts-docs.js';
 
 // DATA
+import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
 import { DOCS_BLOCK_FIELDS } from './blocks/schema.js';
 import { DOCS_BLOCK_TYPES } from '../../lib/docs/block-types.js';
 
@@ -89,7 +89,7 @@ import type {
   TextBlockRenderProps,
 } from '@portabletext/editor';
 import type {
-  DocsBlockOptions,
+  DocsBlockOpts,
   DocsBlockType,
   DocsEditorBlockType,
   DocsProps,
@@ -151,7 +151,7 @@ type ContentChangeListenerProps = {
   toolbar: boolean;
   actions?: ReactNode;
   attachments: DocsHostAttachment[];
-  blocks: DocsBlockOptions;
+  blocks: DocsBlockOpts;
   nested: boolean;
 };
 
@@ -316,7 +316,7 @@ function ContentChangeListener({
               }}
             >
               <SelectTrigger className="w-32 sm:w-36" size="sm" aria-label="Block type">
-                <SelectValue placeholder="Text" />
+                <SelectVal placeholder="Text" />
               </SelectTrigger>
               <SelectContent align="start">
                 {[
@@ -385,7 +385,7 @@ function ContentChangeListener({
                   </div>
                   <Select value={attchPath} onValueChange={setAttchPath}>
                     <SelectTrigger aria-label="Document attachment">
-                      <SelectValue placeholder="Select an attachment" />
+                      <SelectVal placeholder="Select an attachment" />
                     </SelectTrigger>
                     <SelectContent>
                       {v.map((i) => (
@@ -406,7 +406,7 @@ function ContentChangeListener({
                         className="flex-1"
                         onClick={() => setAttchMode('embed')}
                         size="sm"
-                        type="button"
+
                         variant={selectedMode === 'embed' ? 'default' : 'outline'}
                       >
                         Visual embed
@@ -417,7 +417,7 @@ function ContentChangeListener({
                       className="flex-1"
                       onClick={() => setAttchMode('link')}
                       size="sm"
-                      type="button"
+
                       variant={selectedMode === 'link' ? 'default' : 'outline'}
                     >
                       Text link
@@ -493,7 +493,6 @@ function ContentChangeListener({
             <Popover open={insertMenuOpen} onOpenChange={setInsertMenuOpen}>
               <PopoverTrigger asChild>
                 <Button
-                  type="button"
                   variant="outline"
                   size="sm"
                   className="size-9 shrink-0 p-0"
@@ -505,20 +504,20 @@ function ContentChangeListener({
                 </Button>
               </PopoverTrigger>
               <PopoverContent align="end" sideOffset={8} className="w-80 overflow-hidden p-0">
-                <Command>
-                  <CommandInput
+                <Cmd>
+                  <CmdInput
                     autoFocus
                     className="border-b border-primary-5 py-3"
                     placeholder="Search content…"
                   />
-                  <CommandList className="max-h-80 p-1.5">
-                    <CommandEmpty>No content types found.</CommandEmpty>
+                  <CmdList className="max-h-80 p-1.5">
+                    <CmdEmpty>No content types found.</CmdEmpty>
                     {b.inlineMath !== false && (
-                      <CommandGroup
+                      <CmdGroup
                         heading="Inline"
                         className="px-1 py-2 [&_[cmdk-group-items]]:grid [&_[cmdk-group-items]]:grid-cols-2 [&_[cmdk-group-items]]:gap-1"
                       >
-                        <CommandItem
+                        <CmdItem
                           className="min-w-0 px-3 py-2"
                           value="inline:docs:math"
                           keywords={['Docs', 'Math']}
@@ -537,10 +536,10 @@ function ContentChangeListener({
                           }
                         >
                           Math
-                        </CommandItem>
-                      </CommandGroup>
+                        </CmdItem>
+                      </CmdGroup>
                     )}
-                    <CommandGroup
+                    <CmdGroup
                       heading="Block"
                       className="border-t border-primary-5 px-1 py-2 [&_[cmdk-group-items]]:grid [&_[cmdk-group-items]]:grid-cols-2 [&_[cmdk-group-items]]:gap-1"
                     >
@@ -550,7 +549,7 @@ function ContentChangeListener({
                         if (!enabled.has(c.type)) return false;
                         return !n || !['tabs', 'accordion', 'callout'].includes(c.type);
                       }).map((c) => (
-                        <CommandItem
+                        <CmdItem
                           className="min-w-0 px-3 py-2"
                           key={c.value}
                           value={`block:${c.value}`}
@@ -570,11 +569,11 @@ function ContentChangeListener({
                           }
                         >
                           {c.label}
-                        </CommandItem>
+                        </CmdItem>
                       ))}
-                    </CommandGroup>
-                  </CommandList>
-                </Command>
+                    </CmdGroup>
+                  </CmdList>
+                </Cmd>
               </PopoverContent>
             </Popover>
           </div>
@@ -664,7 +663,7 @@ const editorNodeComps: {
         node: n,
         readOnly: r,
         blocks: b,
-      }: BlockObjectRenderProps & { blocks: DocsBlockOptions }): JSX.Element => (
+      }: BlockObjectRenderProps & { blocks: DocsBlockOpts }): JSX.Element => (
         <div {...a} data-docs-editor-block="Raw Markdown">
           {r ? (
             <DocsMarkdown markdown={typeof n.markdown === 'string' ? n.markdown : ''} options={b} />
@@ -700,7 +699,7 @@ HELPERS
  *
  * @returns `true` when the document enables the matching visual renderer.
  */
-function canEmbedAttch(attch: DocsHostAttachment, blocks: DocsBlockOptions): boolean {
+function canEmbedAttch(attch: DocsHostAttachment, blocks: DocsBlockOpts): boolean {
   return imgFile.test(attch.name) ? blocks.docImage !== false : blocks.embed !== false;
 }
 
@@ -724,7 +723,6 @@ function ToolbarButton({
 }): JSX.Element {
   return (
     <Button
-      type="button"
       variant="ghost"
       size="icon-sm"
       aria-label={label}
@@ -771,7 +769,7 @@ function isPreservedMember(value: unknown): value is ContentMember {
  *
  * @returns Editor-ready content for arrays, or the original value otherwise.
  */
-function normNestedContent(value: unknown, options: DocsBlockOptions): unknown {
+function normNestedContent(value: unknown, options: DocsBlockOpts): unknown {
   return Array.isArray(value) ? toEditorValue(value, options) : value;
 }
 
@@ -784,7 +782,7 @@ function normNestedContent(value: unknown, options: DocsBlockOptions): unknown {
  *
  * @returns Child members with unsupported source preserved behind editor aliases.
  */
-function normTextChildren(value: unknown, options: DocsBlockOptions, blockKey?: string): unknown[] {
+function normTextChildren(value: unknown, options: DocsBlockOpts, blockKey?: string): unknown[] {
   if (typeof value === 'string') {
     value = value
       ? [
@@ -846,7 +844,7 @@ function restoreTextChildren(value: unknown): unknown {
  *
  * @returns Portable Text members ready for the Docs editor.
  */
-function toEditorValue(value: unknown[], options: DocsBlockOptions = {}): EditorValue {
+function toEditorValue(value: unknown[], options: DocsBlockOpts = {}): EditorValue {
   return value.filter(isMem).map((m) => {
     if (m._type === 'tabs' || m._type === 'accordion')
       return {
@@ -1193,7 +1191,7 @@ export function ContentEditor({
   toolbar?: boolean;
   docsAttachments?: DocsHostAttachment[];
   toolbarActions?: ReactNode;
-  blocks?: DocsBlockOptions;
+  blocks?: DocsBlockOpts;
   className?: string;
   contentClassName?: string;
 }): JSX.Element {
@@ -1368,19 +1366,19 @@ export { Editor } from './blocks/index.js';
 /**
  * Renders the public controlled Docs editor in edit or read-only mode.
  *
- * @param editorOptions Controlled value, rendering mode, and optional block capabilities.
+ * @param editorOpts Controlled value, rendering mode, and optional block capabilities.
  *
  * @returns The Docs editor surface with the public `.docs` root class.
  */
-export function Docs(editorOptions: DocsProps): JSX.Element {
+export function Docs(editorOpts: DocsProps): JSX.Element {
   return (
-    <div className={['docs', editorOptions.className].filter(Boolean).join(' ')}>
+    <div className={['docs', editorOpts.className].filter(Boolean).join(' ')}>
       <ContentEditor
-        content={editorOptions.value}
-        readOnly={editorOptions.mode === 'view'}
-        {...(editorOptions.blocks !== undefined ? { blocks: editorOptions.blocks } : {})}
-        {...(editorOptions.mode === 'edit'
-          ? { onChange: (value: unknown[]) => editorOptions.onChange(value as DocsValue) }
+        content={editorOpts.value}
+        readOnly={editorOpts.mode === 'view'}
+        {...(editorOpts.blocks !== undefined ? { blocks: editorOpts.blocks } : {})}
+        {...(editorOpts.mode === 'edit'
+          ? { onChange: (value: unknown[]) => editorOpts.onChange(value as DocsValue) }
           : {})}
       />
     </div>

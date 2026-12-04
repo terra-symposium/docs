@@ -7,17 +7,23 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import { useEditor } from '@portabletext/editor';
+
+// COMPONENTS
 import { ErrorBoundary } from '@terra-symposium/boundaries/react';
 import { Input } from '@terra-symposium/styling/ui';
+import React from 'react';
+import { Editor } from './shared.js';
+
+// TYPES
 import type {
   Content,
   DocsBlock,
   PortableTextBlockEditorProps,
   PortableTextBlockRendererProps,
 } from '../../../lib/types.js';
-import React, { type JSX } from 'react';
-import { Editor } from './shared.js';
+import type { JSX } from 'react';
 
 /**
  * Sanity Portable Text callout data consumed by the docs editor and renderer.
@@ -167,7 +173,5 @@ export function renderCallout({
 }
 
 Object.assign(Callout, { displayName: 'DocsCalloutPreview' });
-
 Object.assign(CalloutEditor, { displayName: 'DocsCalloutEditor' });
-
 Object.assign(renderCallout, { displayName: 'DocsCalloutRenderer' });

@@ -5,6 +5,7 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ErrorBoundary as sharedBoundary } from '@terra-symposium/boundaries/react';

@@ -21,41 +21,36 @@ import {
   $mode,
   $toolbar,
   transitionStore,
-  EditStateCtx,
-  EditorSurfaceCtx,
-  TransitionCtx,
 } from '../../lib/workspace/state.js';
 import { actions } from '../../lib/runtime/action-proxy.js';
 import { currLeafSrc } from '../../lib/runtime/leaf.js';
 import { cn } from '../../lib/runtime/runtime.js';
 import { isDocBody } from '../../lib/runtime/schema.js';
-import {
-  type Mode,
-  type DocBody,
-  type DocsPermissionLevel,
-  type Draft,
-  type EditorRefs,
-  type EditorSel,
-  type EditorSurface,
-  type ToolbarState,
-  type Sister,
-} from '../../lib/types.js';
-import React, {
-  useEffect,
-  useRef,
-  useState,
-  useMemo,
-  useCallback,
-  useContext,
-  lazy,
-  type ReactNode,
-} from 'react';
+import { useEffect, useRef, useState, useMemo, useCallback, useContext, lazy } from 'react';
 import { toast } from 'sonner';
 
 // COMPONENTS
+import { EditStateCtx, EditorSurfaceCtx, TransitionCtx } from '../../lib/workspace/state.js';
+import React from 'react';
 import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
 import { Progress } from '@terra-symposium/styling/ui';
-import loadingImg from '../../assets/loading-boulder/loading-boulder.gif?url';
+
+const loadingImg = new URL('../../assets/loading-boulder/loading-boulder.gif', import.meta.url)
+  .href;
+
+// TYPES
+import type {
+  Mode,
+  DocBody,
+  DocsPermissionLevel,
+  Draft,
+  EditorRefs,
+  EditorSel,
+  EditorSurface,
+  ToolbarState,
+  Sister,
+} from '../../lib/types.js';
+import type { ReactNode } from 'react';
 
 /*//////////////////////////////////////////////////
 EDITOR COMPONENTS

@@ -9,8 +9,7 @@ IMPORTS
 
 // API
 import { format } from 'date-fns';
-import { useEffect, useMemo, useRef, useState, type JSX } from 'react';
-import { FLEX_ITEMS_CENTER_GAP_2_CLASS } from '../../class-names.js';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { res, toBoolean, toDate, toStr, valid } from '../../core/utils.js';
 import { cn } from '@terra-symposium/styling/ui';
 
@@ -19,12 +18,12 @@ import {
   Badge,
   Button,
   Calendar,
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
+  Cmd,
+  CmdEmpty,
+  CmdGroup,
+  CmdInput,
+  CmdItem,
+  CmdList,
   Dialog,
   DialogContent,
   DialogTrigger,
@@ -36,18 +35,20 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
+  SelectVal,
   Switch,
 } from '@terra-symposium/styling/ui';
-
-// ICONS
 import {
   Checkmark as CheckIcon,
   ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
 } from '@carbon/icons-react';
 
+// DATA
+import { FLEX_ITEMS_CENTER_GAP_2_CLASS } from '../../class-names.js';
+
 // TYPES
+import type { JSX } from 'react';
 import type { CellContext, Table as ReactTable } from '@tanstack/react-table';
 import type {
   DataRecord,
@@ -560,7 +561,7 @@ export function DateSelect({
             onValueChange={(n) => setMonth(new Date(month.getFullYear(), Number(n), 1))}
           >
             <SelectTrigger className="h-7 flex-1">
-              <SelectValue />
+              <SelectVal />
             </SelectTrigger>
             <SelectContent>
               {DATE_MONTHS.map((l, i) => (
@@ -575,7 +576,7 @@ export function DateSelect({
             onValueChange={(n) => setMonth(new Date(Number(n), month.getMonth(), 1))}
           >
             <SelectTrigger className="h-7 w-24">
-              <SelectValue />
+              <SelectVal />
             </SelectTrigger>
             <SelectContent className="max-h-64">
               {DATE_YEARS.map((y) => (
@@ -609,7 +610,7 @@ export function DateSelect({
           }}
           className="p-0"
           classNames={{ month_caption: 'hidden', nav: 'hidden' }}
-          initialFocus
+          autoFocus
         />
         <div className="mt-1 flex w-full items-center border-t pt-2">
           <Button
@@ -828,7 +829,7 @@ export function Field({
       >
         <SelectTrigger
           autoFocus={table && editing}
-          className={cn('h-7 w-full text-xs', table && 'border-0 bg-transparent px-1 shadow-none')}
+          className={cn('h-7 text-xs', table && 'border-0 bg-transparent px-1 shadow-none')}
         >
           <span className="min-w-0 flex-1 truncate text-left">
             {(attr.aliases?.[s] ?? s) || EMPTY}
@@ -870,7 +871,7 @@ export function Field({
         <Input
           value={toStr(val)}
           onChange={(e) => update?.(e.target.value)}
-          className="h-8 w-full border-0 bg-transparent px-1 text-xs shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+          className="h-8 border-0 bg-transparent px-1 text-xs shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
         />
         {Boolean(val) && !stimulusPreview(toStr(val)) && (
           <img src={mediaSrc(toStr(val))} className="size-8 rounded border object-cover" />
@@ -917,7 +918,7 @@ export function Field({
   return (
     <Input
       className={cn(
-        'h-8 w-full text-xs',
+        'h-8 text-xs',
         table &&
           'h-7 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0',
         !valid(val, attr.type) && 'border-red-500 bg-red-50',
@@ -991,13 +992,13 @@ export function Tags({
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[200px] p-0" align="start">
-        <Command>
-          <CommandInput placeholder="Search..." />
-          <CommandList>
-            <CommandEmpty>No results.</CommandEmpty>
-            <CommandGroup>
+        <Cmd>
+          <CmdInput placeholder="Search..." />
+          <CmdList>
+            <CmdEmpty>No results.</CmdEmpty>
+            <CmdGroup>
               {opts.map((o) => (
-                <CommandItem
+                <CmdItem
                   key={o.value}
                   onSelect={() =>
                     onChange(
@@ -1012,11 +1013,11 @@ export function Tags({
                     )}
                   />
                   {o.label}
-                </CommandItem>
+                </CmdItem>
               ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
+            </CmdGroup>
+          </CmdList>
+        </Cmd>
       </PopoverContent>
     </Popover>
   );

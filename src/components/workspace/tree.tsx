@@ -26,7 +26,6 @@ import {
   isIndexFile,
   sanitizeName,
 } from '../../lib/workspace/tree.js';
-import * as HygieneRegex from '../../lib/regex.mjs';
 import { actions } from '../../lib/runtime/action-proxy.js';
 import { toPortableBody } from '../../lib/runtime/leaf.js';
 import { cn, notify, warn } from '../../lib/runtime/runtime.js';
@@ -38,19 +37,31 @@ import {
   docsRootPath,
   toNodeLabel,
   toPaths,
-  REORDER,
 } from '../../lib/runtime/shared.js';
-import React, {
-  useEffect,
-  useRef,
-  useState,
-  Fragment,
-  type ReactNode,
-  type MouseEvent,
-} from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-// ICONS
+// COMPONENTS
+import {
+  Button,
+  CtxMenu,
+  CtxMenuContent,
+  CtxMenuItem,
+  CtxMenuSeparator,
+  CtxMenuSub,
+  CtxMenuSubContent,
+  CtxMenuSubTrigger,
+  CtxMenuTrigger,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  Input,
+} from '@terra-symposium/styling/ui';
+import * as HygieneRegex from '../../lib/regex.mjs';
+import React, { Fragment } from 'react';
 import {
   Add,
   ArrowUpRight,
@@ -64,28 +75,13 @@ import {
   MagicWand,
   TrashCan,
 } from '@carbon/icons-react';
-
-// COMPONENTS
 import { ErrorBoundary } from '@terra-symposium/boundaries/react';
-import {
-  Button,
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
-  ContextMenuTrigger,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from '@terra-symposium/styling/ui';
+
+// DATA
+import { REORDER } from '../../lib/runtime/shared.js';
 
 // TYPES
+import type { ReactNode, MouseEvent } from 'react';
 import type {
   ActionRes,
   TreeMenuAction,
@@ -110,7 +106,7 @@ const UI = {
 } as const;
 
 /**
- * Renders a standard ContextMenu with support for nested sub-actions and separators.
+ * Renders a standard CtxMenu with support for nested sub-actions and separators.
  *
  * @param actions Ordered menu actions, including labels, optional icons, disabled state, separators, and nested sub-actions.
  *
@@ -121,28 +117,28 @@ export function Menu({ actions }: { actions: TreeMenuAction[] }): React.JSX.Elem
     <ErrorBoundary name="Menu">
       {actions.map((a, i) => (
         <Fragment key={a.label + i}>
-          {a.separator && <ContextMenuSeparator />}
+          {a.separator && <CtxMenuSeparator />}
           {a.subActions ? (
-            <ContextMenuSub>
-              <ContextMenuSubTrigger
+            <CtxMenuSub>
+              <CtxMenuSubTrigger
                 disabled={a.disabled}
                 className={a.destructive ? 'text-red-600 focus:text-red-600' : undefined}
               >
                 {a.icon} <span>{a.label}</span>
-              </ContextMenuSubTrigger>
-              <ContextMenuSubContent>
+              </CtxMenuSubTrigger>
+              <CtxMenuSubContent>
                 <Menu actions={a.subActions} />
-              </ContextMenuSubContent>
-            </ContextMenuSub>
+              </CtxMenuSubContent>
+            </CtxMenuSub>
           ) : (
-            <ContextMenuItem
+            <CtxMenuItem
               className="px-3"
               disabled={a.disabled}
               intent={a.destructive ? 'destructive' : 'default'}
               onSelect={a.onSelect}
             >
               {a.icon} {a.label}
-            </ContextMenuItem>
+            </CtxMenuItem>
           )}
         </Fragment>
       ))}
@@ -901,8 +897,8 @@ const TREE_COMPS = {
     return (
       <SidebarMenuItem ref={leafRef}>
         {!!node.path && !isSimulated ? (
-          <ContextMenu onOpenChange={setContexting}>
-            <input
+          <CtxMenu onOpenChange={setContexting}>
+            <Input
               ref={fileRef}
               type="file"
               className="hidden"
@@ -911,7 +907,7 @@ const TREE_COMPS = {
               onChange={(e) => void add(e.currentTarget.files)}
               disabled={disabled}
             />
-            <ContextMenuTrigger asChild>
+            <CtxMenuTrigger asChild>
               <div
                 data-docs-drop={drop}
                 data-docs-parent={bPath}
@@ -1043,8 +1039,8 @@ const TREE_COMPS = {
                   }
                 />
               </div>
-            </ContextMenuTrigger>
-            <ContextMenuContent>
+            </CtxMenuTrigger>
+            <CtxMenuContent>
               {permission !== 'write' ? (
                 <Menu
                   actions={[
@@ -1295,8 +1291,8 @@ const TREE_COMPS = {
                   ]}
                 />
               )}
-            </ContextMenuContent>
-          </ContextMenu>
+            </CtxMenuContent>
+          </CtxMenu>
         ) : (
           <Link active={a} node={node} mode={mode} />
         )}
@@ -1634,9 +1630,9 @@ const TREE_COMPS = {
         <SidebarGroup className={cn('p-0', !bPath.includes('/') && 'mt-4 first:mt-0')}>
           {/* SECTIONS */}
           {permission === 'write' && !n.simulated ? (
-            <ContextMenu onOpenChange={setContexting}>
-              <ContextMenuTrigger asChild>{label}</ContextMenuTrigger>
-              <ContextMenuContent>
+            <CtxMenu onOpenChange={setContexting}>
+              <CtxMenuTrigger asChild>{label}</CtxMenuTrigger>
+              <CtxMenuContent>
                 <Menu
                   actions={[
                     {
@@ -1708,8 +1704,8 @@ const TREE_COMPS = {
                     },
                   ]}
                 />
-              </ContextMenuContent>
-            </ContextMenu>
+              </CtxMenuContent>
+            </CtxMenu>
           ) : (
             label
           )}

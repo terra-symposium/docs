@@ -16,14 +16,15 @@ import {
 } from '../../lib/docs/local-markdown.js';
 import { docsValToMd, mdToDocsVal } from '../../lib/docs/markdown-model.js';
 import { document } from '../../lib/workspace/editor-dom.js';
-import * as HygieneRegex from '../../lib/regex.mjs';
-import { useEffect, useState, useMemo, type JSX } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 
 // COMPONENTS
+import * as HygieneRegex from '../../lib/regex.mjs';
 import { DocsMd } from '../docs/view.js';
 import { DocsWorkspace } from './hosted.js';
 
 // TYPES
+import type { JSX } from 'react';
 import type {
   DocsActionOperation,
   DocsActionResult,

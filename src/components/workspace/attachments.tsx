@@ -9,30 +9,13 @@ IMPORTS
 
 // API
 import { uploadAssetChunked } from '../../lib/workspace/assets.js';
-import { $attachmentFilter, ATTCH_TYPES } from '../../lib/workspace/attachments.js';
+import { $attachmentFilter } from '../../lib/workspace/attachments.js';
 import { document } from '../../lib/workspace/editor-dom.js';
 import { $surfaceReady, clearTransition, useAtom, $transition } from '../../lib/workspace/state.js';
 import { sanitizeName } from '../../lib/workspace/tree.js';
-import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
-import * as HygieneRegex from '../../lib/regex.mjs';
 import { actions } from '../../lib/runtime/action-proxy.js';
 import { cn, notify, warn, isRec, logErr } from '../../lib/runtime/runtime.js';
 import { dirname, docsPath, isDocsPath } from '../../lib/runtime/shared.js';
-import {
-  ArrowUpRight,
-  Box,
-  Copy,
-  Doc,
-  Download,
-  Edit,
-  Link as AttchsLinkIcon,
-  MagicWand,
-  TrashCan,
-  Catalog,
-  Image,
-  LogoYoutube,
-  Upload,
-} from '@carbon/icons-react';
 import {
   useEffect,
   useRef,
@@ -41,15 +24,13 @@ import {
   useCallback,
   createElement,
   useLayoutEffect,
-  type JSX,
 } from 'react';
 import { toast } from 'sonner';
+import { textAsset, attchPreviewSrc } from './editor.js';
 
 // COMPONENTS
-import { CodeBlock, TsDocsSelect } from '../docs/blocks/index.js';
-import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
-import { Empty } from '@terra-symposium/styling/ui';
 import {
+  Empty,
   Button,
   Dialog,
   DialogContent,
@@ -67,12 +48,34 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
+  SelectVal,
   Textarea,
 } from '@terra-symposium/styling/ui';
-import { textAsset, attchPreviewSrc } from './editor.js';
+import * as HygieneRegex from '../../lib/regex.mjs';
+import {
+  ArrowUpRight,
+  Box,
+  Copy,
+  Doc,
+  Download,
+  Edit,
+  Link as AttchsLinkIcon,
+  MagicWand,
+  TrashCan,
+  Catalog,
+  Image,
+  LogoYoutube,
+  Upload,
+} from '@carbon/icons-react';
+import { CodeBlock, TsDocsSelect } from '../docs/blocks/index.js';
+import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
+
+// DATA
+import { ATTCH_TYPES } from '../../lib/workspace/attachments.js';
+import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
 
 // TYPES
+import type { JSX } from 'react';
 import type { TreeMenuAction, Leaf, Md, Tree, AttchType, Sister } from '../../lib/types.js';
 
 /*//////////////////////////////////////////////////
@@ -840,7 +843,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
             ))
           )}
         </div>
-        <input
+        <Input
           data-testid="docs-attachment-upload"
           ref={fileRef}
           type="file"
@@ -1165,9 +1168,10 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                 className="mx-1.5 my-1 h-px bg-primary-6/50"
               />
             ) : (
-              <button
+              <Button
+                variant="ghost"
                 key={`${a.label}-${i}`}
-                type="button"
+
                 role="menuitem"
                 className="relative flex w-full cursor-default select-none items-center rounded-sm px-3 py-1 text-left text-sm hover:bg-primary-4"
                 disabled={a.disabled}
@@ -1177,7 +1181,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                 }}
               >
                 {a.label}
-              </button>
+              </Button>
             ),
           )}
         </div>
@@ -1463,7 +1467,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
             <div className="py-4">
               <Select value={transferTgt} onValueChange={setTransferTgt}>
                 <SelectTrigger aria-label="Select destination page">
-                  <SelectValue placeholder="Select destination page" />
+                  <SelectVal placeholder="Select destination page" />
                 </SelectTrigger>
                 <SelectContent className="max-h-60">
                   <SelectItem value="__new__" className="font-semibold text-primary-11">
@@ -1629,9 +1633,10 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                     { Icon: Catalog, text: 'TsDocs', type: 'tsdocs' },
                     { Icon: Box, text: 'Other', type: 'other' },
                   ].map(({ Icon: i, text: t, type: v }) => (
-                    <button
+                    <Button
+                      variant="ghost"
                       key={t}
-                      type="button"
+
                       aria-label={`Add ${t} attachment`}
                       className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-primary-6 bg-transparent p-6 text-center transition-colors hover:border-primary-8 hover:bg-primary-3/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-8"
                       onClick={() => {
@@ -1643,7 +1648,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                         'aria-hidden': 'true',
                       })}
                       <span className="mt-2 text-sm font-medium text-primary-11">{t}</span>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               ) : (

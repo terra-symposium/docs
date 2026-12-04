@@ -8,10 +8,13 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { useState, type JSX, type ReactNode } from 'react';
+import { useState } from 'react';
 
 // COMPONENTS
 import { Button, Dialog, DialogContent, Label, Switch } from '@terra-symposium/styling/ui';
+
+// TYPES
+import type { JSX, ReactNode } from 'react';
 
 /*//////////////////////////////////////////////////
 TYPES

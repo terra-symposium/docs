@@ -12,14 +12,14 @@ import { useRef, useState } from 'react';
 
 // COMPONENTS
 import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
-  ContextMenuTrigger,
+  CtxMenu,
+  CtxMenuContent,
+  CtxMenuItem,
+  CtxMenuSeparator,
+  CtxMenuSub,
+  CtxMenuSubContent,
+  CtxMenuSubTrigger,
+  CtxMenuTrigger,
 } from '@terra-symposium/styling/ui';
 import { ErrorBoundary } from '@terra-symposium/boundaries/react';
 
@@ -40,7 +40,7 @@ type BlockActionItem = {
   onSelect?: () => void;
 };
 /**
- * Command, separator, or submenu entry collected from the clicked block and its ancestors.
+ * Cmd, separator, or submenu entry collected from the clicked block and its ancestors.
  */
 type BlockAction =
   BlockActionItem | { sep: true } | { text: string; icon?: ReactNode; sub: BlockActionItem[] };
@@ -73,25 +73,25 @@ export function BlockContext({
   if (!enabled) return <>{children}</>;
   return (
     <ErrorBoundary name="BlockContext">
-      <ContextMenu onOpenChange={(o) => !o && setActions(null)}>
-        <ContextMenuTrigger asChild>
+      <CtxMenu onOpenChange={(o) => !o && setActions(null)}>
+        <CtxMenuTrigger asChild>
           <div className="context-menu">
             <div
               className="relative w-full"
               onContextMenuCapture={(e) => {
-                let current: BlockActionTgt | null =
+                let curr: BlockActionTgt | null =
                   e.target instanceof HTMLElement
                     ? (e.target as BlockActionTgt)
                     : e.target instanceof Node
                       ? (e.target.parentElement as BlockActionTgt | null)
                       : null;
                 const nActions: BlockAction[] = [];
-                while (current && current !== e.currentTarget) {
-                  if (current.__blockActions?.length) {
+                while (curr && curr !== e.currentTarget) {
+                  if (curr.__blockActions?.length) {
                     if (nActions.length) nActions.push({ sep: true });
-                    nActions.push(...current.__blockActions);
+                    nActions.push(...curr.__blockActions);
                   }
-                  current = current.parentElement as BlockActionTgt | null;
+                  curr = curr.parentElement as BlockActionTgt | null;
                 }
                 if (!nActions.length) {
                   const block = (e.target as HTMLElement).closest<HTMLElement>(
@@ -106,10 +106,7 @@ export function BlockContext({
                     onSelect: () =>
                       document.dispatchEvent(
                         new CustomEvent('docs:block-select', {
-                          detail: {
-                            block,
-                            decorator: block.closest('.context-wrapper') || block,
-                          },
+                          detail: { block, decorator: block.closest('.context-wrapper') || block },
                         }),
                       ),
                   });
@@ -120,8 +117,8 @@ export function BlockContext({
               {children}
             </div>
           </div>
-        </ContextMenuTrigger>
-        <ContextMenuContent
+        </CtxMenuTrigger>
+        <CtxMenuContent
           className="w-64"
           onCloseAutoFocus={(e) => {
             if (!selectedAction.current.length) return;
@@ -130,16 +127,16 @@ export function BlockContext({
           }}
         >
           {actions?.map((a, i) => {
-            if ('sep' in a) return <ContextMenuSeparator key={`separator-${i}`} />;
+            if ('sep' in a) return <CtxMenuSeparator key={`separator-${i}`} />;
             if ('sub' in a)
               return (
-                <ContextMenuSub key={a.text}>
-                  <ContextMenuSubTrigger>
+                <CtxMenuSub key={a.text}>
+                  <CtxMenuSubTrigger>
                     {a.icon} {a.text}
-                  </ContextMenuSubTrigger>
-                  <ContextMenuSubContent>
+                  </CtxMenuSubTrigger>
+                  <CtxMenuSubContent>
                     {a.sub.map((i) => (
-                      <ContextMenuItem
+                      <CtxMenuItem
                         key={i.text}
                         intent={i.intent as never}
                         onSelect={() => {
@@ -147,13 +144,13 @@ export function BlockContext({
                         }}
                       >
                         {i.icon} {i.text}
-                      </ContextMenuItem>
+                      </CtxMenuItem>
                     ))}
-                  </ContextMenuSubContent>
-                </ContextMenuSub>
+                  </CtxMenuSubContent>
+                </CtxMenuSub>
               );
             return (
-              <ContextMenuItem
+              <CtxMenuItem
                 key={a.text}
                 intent={a.intent as never}
                 onSelect={() => {
@@ -161,11 +158,11 @@ export function BlockContext({
                 }}
               >
                 {a.icon} {a.text}
-              </ContextMenuItem>
+              </CtxMenuItem>
             );
           })}
-        </ContextMenuContent>
-      </ContextMenu>
+        </CtxMenuContent>
+      </CtxMenu>
     </ErrorBoundary>
   );
 }

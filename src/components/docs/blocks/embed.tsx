@@ -7,7 +7,10 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// COMPONENTS
 import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+
+// TYPES
 import type { DocsBlock } from '../../../lib/types.js';
 import type { JSX } from 'react';
 
@@ -19,8 +22,11 @@ import type { JSX } from 'react';
  * @return The embedded frame, or `null` when the block has no source URL.
  */
 export function Embed({ block }: { block: DocsBlock<'embed'> }): JSX.Element | null {
+  // VALIDATION
   if (!block.src) return null;
   let embedSrc = block.src;
+
+  // INIT
   try {
     const url = new URL(block.src);
     const host = url.hostname.toLowerCase().replace(/^www\./, '');
@@ -57,6 +63,8 @@ export function Embed({ block }: { block: DocsBlock<'embed'> }): JSX.Element | n
   } catch {
     // Keep the source URL when it cannot be parsed.
   }
+
+  // RENDER
   return (
     <ErrorBoundary name="Embed">
       <iframe

@@ -57,7 +57,7 @@ import {
 import React from 'react';
 import { CodeBlock } from '../docs/blocks/index.js';
 import { Quiz, QuizGenerator } from '../docs/quiz.js';
-import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary as DocsErrBoundary } from '@terra-symposium/boundaries/react';
 import {
   Button,
   Dialog,
@@ -425,9 +425,9 @@ export const {
             disabled={!toolbar}
             onModeChange={(m) => {
               if (!toolbar) return;
-              void toolbar.setMode(m).catch((error) => {
-                console.error('[Toolbar:mode] change-failed', { mode: m, error });
-                toast.error(error instanceof Error ? error.message : 'Failed to change mode.');
+              void toolbar.setMode(m).catch((err) => {
+                console.error('[Toolbar:mode] change-failed', { mode: m, error: err });
+                toast.error(err instanceof Error ? err.message : 'Failed to change mode.');
                 clearTransition();
               });
             }}
@@ -553,7 +553,7 @@ export const {
     disabled?: boolean;
     adapter?: EditorToolbarAdapter | undefined;
   }): JSX.Element {
-    // STATES
+    // UNDO REDO STATE
     const [state, setState] = useState<{
       redo: boolean;
       undo: boolean;
@@ -562,7 +562,7 @@ export const {
       undo: false,
     });
 
-    // INIT
+    // UNDO REDO INIT
     useEffect(() => {
       let frame = 0;
       /**
@@ -594,7 +594,7 @@ export const {
       };
     }, []);
 
-    // RENDER
+    // UNDO REDO VIEW
     return (
       <ButtonGroup>
         {[
@@ -661,7 +661,7 @@ export const {
     disabled?: boolean;
     ctx?: string | undefined;
   }): JSX.Element {
-    // STATES
+    // ATTACHMENT PICKER STATE
     const [cfg, setCfg] = useState({ busy: false, open: false, attachment: '' });
     const [atts, setAtts] = useState<{ path: string; name: string }[]>([]);
     const [insertMode, setInsertMode] = useState<'embed' | 'link'>('embed');
@@ -709,7 +709,7 @@ export const {
       };
     }, [cfg.open, ctx]);
 
-    // HELPERS
+    // ATTACHMENT PICKER HELPERS
     /**
      * Formats the selected stored attachment as a link, image, or embed and inserts it.
      */
@@ -750,7 +750,7 @@ export const {
       },
     };
 
-    // RENDER
+    // ATTACHMENT PICKER VIEW
     return (
       <Popover
         open={cfg.open}
@@ -880,7 +880,7 @@ export const {
     disabled?: boolean;
     ctx?: string | undefined;
   }): JSX.Element {
-    // STATES
+    // INSERT MENU STATE
     const [sis, setSis] = useState<{ path: string; name: string }[]>([]);
     const [search, setSearch] = useState({
       open: false,
@@ -1112,7 +1112,7 @@ export const {
             });
           if (attRes && attRes.data) {
             // Prefer the reference ID returned by the host when assigning the leaf link target.
-            const attachment = {
+            const attch = {
               leafId:
                 typeof attRes.data === 'object' &&
                 'refId' in attRes.data &&
@@ -1124,9 +1124,9 @@ export const {
                 name: finalPath.split('/').pop() || finalPath,
               },
             };
-            leafId = attachment.leafId;
+            leafId = attch.leafId;
             setSis((p) => {
-              if (!p.some((s) => s.path === finalPath)) return [...p, attachment.sister];
+              if (!p.some((s) => s.path === finalPath)) return [...p, attch.sister];
               return p;
             });
           }
@@ -1383,12 +1383,12 @@ export const {
     options: BlockOpt[];
     json?: boolean;
   }): JSX.Element {
-    // STATES
+    // BLOCK SELECTOR STATE
     const [val, setVal] = useState('p');
     // refs to persist the last known location of the user's cursor
     const savedBlock = useRef<HTMLElement | null>(null);
 
-    // INIT
+    // BLOCK SELECTOR INIT
     useEffect(() => {
       let frame = 0;
       if (disabled || !toolbar) return;
@@ -1491,7 +1491,7 @@ export const {
       };
     }, [disabled, toolbar]);
 
-    // RENDER
+    // BLOCK SELECTOR VIEW
     return (
       <Select
         disabled={disabled || !toolbar}
@@ -1654,7 +1654,7 @@ export const {
     adapter?: EditorToolbarAdapter;
     docs?: boolean;
   }): JSX.Element | null {
-    // STATES
+    // TOOLBAR CONTEXT
     const toolbarCtx = {
       edit: useContext(EditStateCtx),
       attachmentFilter: useAtom($attachmentFilter),
@@ -1737,7 +1737,7 @@ export const {
     const findSearchable = useMemo(
       () =>
         findCfg.blind
-          ? BLIND_REGEX.reduce((val, expression) => val.replace(expression, ''), findContent)
+          ? BLIND_REGEX.reduce((val, expr) => val.replace(expr, ''), findContent)
           : findContent,
       [findCfg.blind, findContent],
     );
@@ -1789,7 +1789,7 @@ export const {
     const navigateFind = (backward = false): void => {
       const browser = window as Window & {
         find?: (
-          value: string,
+          val: string,
           caseSensitive?: boolean,
           backward?: boolean,
           wrapAround?: boolean,
@@ -1833,7 +1833,7 @@ export const {
         setFindIndex(0);
         return;
       }
-      setFindIndex((previous) => Math.min(previous, findMatches.length - 1));
+      setFindIndex((prev) => Math.min(prev, findMatches.length - 1));
     }, [findMatches.length]);
     useEffect(() => {
       if (!docs || mode === 'view') return;
@@ -1890,7 +1890,7 @@ export const {
       };
     }, [docs, editable, toolbar?.path, verDialogOpen]);
 
-    // HANDLERS
+    // SAVE HANDLERS
     const onSave = toolbar
       ? async (e: { preventDefault: () => void }) => {
           e.preventDefault();
@@ -2179,13 +2179,15 @@ export const {
       };
     }, [mode, onSave]);
 
-    // RENDER
+    // TOOLBAR VIEW
     return (
-      <DocsErrorBoundary name="Toolbar">
+      <DocsErrBoundary name="Toolbar">
         <div
           className={cn(
             'max-w-full w-full px-6 md:px-10 toolbar-scroll not-prose pointer-events-auto sm:sticky sm:top-10 isolate z-50 self-start overflow-visible text-primary-12 print:hidden',
-            mode === 'view' ? 'mb-2 !w-full' : 'mx-auto mb-5 !w-full',
+            mode === 'view'
+              ? 'mb-5 xl:mb-[4.25rem] !w-full'
+              : 'mx-auto mb-5 xl:mb-[4.25rem] !w-full',
           )}
           data-docs-toolbar-frame
           data-docs-toolbar-scroll
@@ -2462,7 +2464,7 @@ export const {
                           <Popover
                             open={findCfg.open}
                             onOpenChange={(o) => {
-                              setFindCfg((previous) => ({ ...previous, open: o }));
+                              setFindCfg((prev) => ({ ...prev, open: o }));
                             }}
                           >
                             <PopoverTrigger asChild>
@@ -2565,10 +2567,10 @@ export const {
                                     aria-label={t.title}
                                     title={t.title}
                                     pressed={findCfg[t.key as keyof typeof findCfg] as boolean}
-                                    onPressedChange={(value) => {
-                                      setFindCfg((previous) => ({
-                                        ...previous,
-                                        [t.key]: value,
+                                    onPressedChange={(val) => {
+                                      setFindCfg((prev) => ({
+                                        ...prev,
+                                        [t.key]: val,
                                       }));
                                     }}
                                   >
@@ -2820,7 +2822,7 @@ export const {
             </TooltipProvider>
           </div>
         </div>
-      </DocsErrorBoundary>
+      </DocsErrBoundary>
     );
   },
 };

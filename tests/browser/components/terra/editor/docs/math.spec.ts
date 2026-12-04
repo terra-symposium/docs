@@ -1,5 +1,6 @@
 /**
  * tests/browser/components/terra/editor/docs/math.spec.ts
+ * Verifies inline and display math rendering in Docs content.
  */
 
 /*//////////////////////////////////////////////////

@@ -109,20 +109,21 @@ Use underscore-prefixed, unnumbered attachment names. Never bypass access restri
 
 Use this sequence for the work and the final critique. Fix a failure and repeat the review; a build alone cannot show that a beginner learned the subject.
 
+<!-- prettier-ignore -->
 <Nodes
   direction="TB"
   nodes={[
-    { id: 'sources', type: 'origin', data: { title: 'Read sources' } },
-    { id: 'concepts', type: 'process', data: { title: 'Map concepts' } },
-    { id: 'lessons', type: 'process', data: { title: 'Teach and illustrate' } },
-    { id: 'blind', type: 'process', data: { title: 'Blind learner review' } },
-    { id: 'repair', type: 'terminator', data: { title: 'Repair and repeat' } },
+    {"id":"sources","type":"origin","data":{"title":"Read sources"}},
+    {"id":"concepts","type":"process","data":{"title":"Map concepts"}},
+    {"id":"lessons","type":"process","data":{"title":"Teach and illustrate"}},
+    {"id":"blind","type":"process","data":{"title":"Blind learner review"}},
+    {"id":"repair","type":"terminator","data":{"title":"Repair and repeat"}}
   ]}
   edges={[
-    { id: 'sources-concepts', source: 'sources', target: 'concepts' },
-    { id: 'concepts-lessons', source: 'concepts', target: 'lessons' },
-    { id: 'lessons-blind', source: 'lessons', target: 'blind' },
-    { id: 'blind-repair', source: 'blind', target: 'repair' },
+    {"id":"sources-concepts","source":"sources","target":"concepts"},
+    {"id":"concepts-lessons","source":"concepts","target":"lessons"},
+    {"id":"lessons-blind","source":"lessons","target":"blind"},
+    {"id":"blind-repair","source":"blind","target":"repair"}
   ]}
 />
 

@@ -1,5 +1,6 @@
 /**
  * tests/browser/components/terra/editor/docs/nesting.spec.ts
+ * Verifies nested block behavior across supported Docs content.
  */
 
 /*//////////////////////////////////////////////////

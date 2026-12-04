@@ -1,5 +1,6 @@
 /**
  * config/playwright.static.config.ts
+ * Configures browser tests for static Docs workspace fixtures.
  */
 
 /*//////////////////////////////////////////////////

@@ -1,5 +1,6 @@
 /**
  * tests/astro-config-runtime.test.mjs
+ * Checks Astro runtime settings and integration behavior for the Docs site.
  */
 
 /*//////////////////////////////////////////////////
@@ -24,7 +25,7 @@ CONFIG
 //////////////////////////////////////////////////*/
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const configUrl = new URL('../site/config/astro.config.mjs', import.meta.url).href;
+const cfgUrl = new URL('../site/config/astro.config.mjs', import.meta.url).href;
 
 /**
  * Finds the Vite alias that matches a requested module specifier.
@@ -47,7 +48,7 @@ test('injects the Docs 404 route and rejects host overrides', async () => {
   try {
     process.env.DOCS_ROOT = packageRoot;
     const integration = (
-      await import(`${configUrl}?not-found=${Date.now()}`)
+      await import(`${cfgUrl}?not-found=${Date.now()}`)
     ).default.integrations.find((item) => item.name === 'terra-docs-not-found');
     assert.ok(integration);
     const pagesDir = join(fixtureRoot, 'src/pages');
@@ -75,7 +76,7 @@ test('pins browser React to Docs while leaving it external in SSR bundles', asyn
   const origDocsRoot = process.env.DOCS_ROOT;
   try {
     process.env.DOCS_ROOT = packageRoot;
-    const vite = (await import(`${configUrl}?package-react=${Date.now()}`)).default.vite;
+    const vite = (await import(`${cfgUrl}?package-react=${Date.now()}`)).default.vite;
     const aliases = vite.resolve.alias;
     for (const specifier of ['react', 'react-dom']) {
       const alias = findAlias(aliases, specifier);
@@ -112,10 +113,10 @@ test('resolves Styling and Radix while keeping React on the Docs runtime', async
       }),
     );
     process.env.DOCS_ROOT = docsOwnedRoot;
-    const docsOwnedConfig = (await import(`${configUrl}?docs-owned=${Date.now()}`)).default;
-    const docsOwnedAliases = docsOwnedConfig.vite.resolve.alias;
+    const docsOwnedCfg = (await import(`${cfgUrl}?docs-owned=${Date.now()}`)).default;
+    const docsOwnedAliases = docsOwnedCfg.vite.resolve.alias;
     const injected = [];
-    docsOwnedConfig.integrations[0].hooks['astro:config:setup']({
+    docsOwnedCfg.integrations[0].hooks['astro:config:setup']({
       injectScript: (_stage, content) => injected.push(content),
     });
     assert.ok(injected.some((content) => content.includes('"delivery":"email"')));
@@ -132,7 +133,7 @@ test('resolves Styling and Radix while keeping React on the Docs runtime', async
     const reactDomRoot = join(consumerNodeModules, 'react-dom');
     const stylingRoot = join(consumerNodeModules, '@terra-symposium', 'styling');
     const tabsRoot = join(stylingRoot, 'node_modules', '@radix-ui', 'react-tabs');
-    const contextRoot = join(tabsRoot, 'node_modules', '@radix-ui', 'react-context');
+    const ctxRoot = join(tabsRoot, 'node_modules', '@radix-ui', 'react-context');
     await mkdir(consumerRoot, { recursive: true });
     await writeFile(
       join(consumerRoot, 'package.json'),
@@ -193,7 +194,7 @@ test('resolves Styling and Radix while keeping React on the Docs runtime', async
         },
       },
       {
-        root: contextRoot,
+        root: ctxRoot,
         manifest: {
           name: '@radix-ui/react-context',
           peerDependencies: { react: '^19.0.0' },
@@ -208,7 +209,7 @@ test('resolves Styling and Radix while keeping React on the Docs runtime', async
       }
     }
     process.env.DOCS_ROOT = consumerRoot;
-    const consumerAliases = (await import(`${configUrl}?consumer-owned=${Date.now()}`)).default.vite
+    const consumerAliases = (await import(`${cfgUrl}?consumer-owned=${Date.now()}`)).default.vite
       .resolve.alias;
     for (const specifier of ['react', 'react-dom']) {
       assert.equal(

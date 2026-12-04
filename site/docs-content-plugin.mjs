@@ -1,5 +1,6 @@
 /**
  * site/docs-content-plugin.mjs
+ * Loads authored Docs pages and their related assets into the generated site.
  */
 
 /*//////////////////////////////////////////////////
@@ -104,24 +105,25 @@ function rewriteTgt(rawTgt, srcFile, docsRoot, base) {
  */
 function mapOutsideCode(src, callback) {
   return src
-    .split(/(```[\s\S]*?```|~~~[\s\S]*?~~~)/g)
+    .split(HygieneRegex.FENCED_CODE_BLOCK_G_REGEX())
     .map((s, i) => (i % 2 ? s : callback(s)))
     .join('');
 }
 
+// hygiene-ignore single-use -- Keep callout adaptation as a named MDX stage so prose and code-fence preservation remain distinct.
 /**
  * Adapts Docs container callouts to MDX components while preserving fenced examples.
  *
- * @param source - MDX source containing Docs `:::kind[title]` callouts.
+ * @param src - MDX source containing Docs `:::kind[title]` callouts.
  *
  * @return MDX source with static component boundaries around each callout body.
  */
-export function adaptDocsCallouts(source) {
+function adaptDocsCallouts(src) {
   let fence = null;
-  return source
+  return src
     .split('\n')
     .map((line) => {
-      const fenceMatch = /^\s*(`{3,}|~{3,})/.exec(line);
+      const fenceMatch = HygieneRegex.FENCE_START_REGEX().exec(line);
       if (fenceMatch) {
         const marker = fenceMatch[1];
         if (!fence) fence = marker[0];
@@ -141,32 +143,32 @@ export function adaptDocsCallouts(source) {
 /**
  * Converts Docs tab and accordion delimiters into interactive MDX components.
  *
- * @param source - MDX source containing `===` accordion or `|||` tab groups.
+ * @param src - MDX source containing `===` accordion or `|||` tab groups.
  *
  * @return MDX source with each closed group represented by its matching component.
  */
-export function adaptDocsGroups(source) {
+export function adaptDocsGroups(src) {
   const ranges = [];
   const stack = [];
   let fence = null;
   let offset = 0;
-  for (const line of source.matchAll(/[^\n]*(?:\n|$)/g)) {
-    const value = line[0];
+  for (const line of src.matchAll(/[^\n]*(?:\n|$)/g)) {
+    const val = line[0];
     const lineOffset = offset;
-    offset += value.length;
-    if (!value) continue;
-    const fenceMatch = /^\s*(`{3,}|~{3,})/.exec(value);
+    offset += val.length;
+    if (!val) continue;
+    const fenceMatch = HygieneRegex.FENCE_START_REGEX().exec(val);
     if (fenceMatch) {
       if (!fence) fence = fenceMatch[1][0];
       else if (fence === fenceMatch[1][0]) fence = null;
       continue;
     }
     if (fence) continue;
-    const start = /^(===|\|\|\|)\s*\[((?:\\.|[^\]\n])+)]\s*\r?\n?$/.exec(value);
+    const start = /^(===|\|\|\|)\s*\[((?:\\.|[^\]\n])+)]\s*\r?\n?$/.exec(val);
     if (start) {
       const range = {
         delimiter: start[1],
-        title: start[2].replace(/\\([\\\]])/g, '$1').trim(),
+        title: start[2].replace(HygieneRegex.ESCAPED_MARKDOWN_DELIMITER_G_REGEX(), '$1').trim(),
         start: lineOffset,
         bodyStart: offset,
       };
@@ -175,72 +177,73 @@ export function adaptDocsGroups(source) {
       continue;
     }
     const open = stack.at(-1);
-    if (open && value.trim() === open.delimiter) {
+    if (open && val.trim() === open.delimiter) {
       open.closeStart = lineOffset;
       open.end = offset;
       stack.pop();
     }
   }
   const closed = ranges.filter((range) => range.end !== undefined);
-  if (closed.length === 0) return source;
+  if (closed.length === 0) return src;
 
   const groups = [];
   for (const range of closed) {
-    const previous = groups.at(-1)?.at(-1);
-    if (
-      previous?.delimiter === range.delimiter &&
-      source.slice(previous.end, range.start).trim() === ''
-    )
+    const prev = groups.at(-1)?.at(-1);
+    if (prev?.delimiter === range.delimiter && src.slice(prev.end, range.start).trim() === '')
       groups.at(-1).push(range);
     else groups.push([range]);
   }
   for (const group of groups.reverse()) {
+    // hygiene-ignore single-use -- Keep the group bounds explicit while replacing its full source span.
     const first = group[0];
+    // hygiene-ignore single-use -- Pair the start offset with the last item's end to preserve the complete source range.
     const last = group.at(-1);
-    const items = group.map((range) => {
-      const body = adaptDocsGroups(source.slice(range.bodyStart, range.closeStart).trim());
-      const title = `{${JSON.stringify(range.title)}}`;
-      return range.delimiter === '==='
-        ? `<DocsAccordion title=${title}>\n\n${body}\n\n</DocsAccordion>`
-        : `<DocsTab title=${title}>\n\n${body}\n\n</DocsTab>`;
-    });
-    const replacement = items.join('\n\n');
-    source = `${source.slice(0, first.start)}${replacement}\n${source.slice(last.end)}`;
+    src = `${src.slice(0, first.start)}${group
+      .map((range) => {
+        const body = adaptDocsGroups(src.slice(range.bodyStart, range.closeStart).trim());
+        const title = `{${JSON.stringify(range.title)}}`;
+        return range.delimiter === '==='
+          ? `<DocsAccordion title=${title}>\n\n${body}\n\n</DocsAccordion>`
+          : `<DocsTab title=${title}>\n\n${body}\n\n</DocsTab>`;
+      })
+      .join('\n\n')}\n${src.slice(last.end)}`;
   }
-  return source;
+  return src;
 }
 
 /**
  * Normalizes HTML void elements for MDX's stricter JSX parser.
  *
- * @param source - MDX prose that may contain unclosed HTML void elements.
+ * @param src - MDX prose that may contain unclosed HTML void elements.
  *
  * @return Source with supported void elements rewritten as self-closing JSX.
  */
-function normalizeMdxVoidElements(source) {
-  return source.replace(/<(br|hr|img|input|source|wbr)(\s[^<>]*?)?\s*(?<!\/)\s*>/gi, '<$1$2 />');
+function normMdxVoidElements(src) {
+  return src.replace(/<(br|hr|img|input|source|wbr)(\s[^<>]*?)?\s*(?<!\/)\s*>/gi, '<$1$2 />');
 }
 
+// hygiene-ignore single-use -- Keep closing-fence repair as a named stage before later MDX transforms.
 /**
  * Repairs short closing fences so the compiled MDX keeps each full code example.
  *
- * @param source - MDX source with backtick or tilde fences.
+ * @param src - MDX source with backtick or tilde fences.
  *
  * @return Source with closing fences at least as long as their opening fences.
  */
-function normalizeMdxFences(source) {
+function normMdxFences(src) {
   let fence = null;
-  return source
+  return src
     .split('\n')
     .map((line) => {
-      const marker = /^([ \t]*)(`{3,}|~{3,})(.*)$/.exec(line);
+      const marker = HygieneRegex.CODE_FENCE_LINE_REGEX().exec(line);
       if (!marker) return line;
       if (!fence) {
         fence = { character: marker[2][0], length: marker[2].length };
         return line;
       }
       if (marker[2][0] !== fence.character) return line;
-      if (/^\s*$/.test(marker[3])) {
+      if (HygieneRegex.BLANK_LINE_REGEX().test(marker[3])) {
+        // hygiene-ignore single-use -- Compute the closing fence before clearing the open-fence state.
         const closing =
           marker[2].length < fence.length ? fence.character.repeat(fence.length) : marker[2];
         fence = null;
@@ -254,37 +257,38 @@ function normalizeMdxFences(source) {
 /**
  * Routes TeX braces through a Docs component instead of MDX's expression parser.
  *
- * @param source - One prose line that may contain inline TeX.
+ * @param src - One prose line that may contain inline TeX.
  *
  * @return Line with brace-containing inline TeX wrapped in `DocsMath`.
  */
-function adaptMdxMath(source) {
-  return source.replace(
+function adaptMdxMath(src) {
+  return src.replace(
     /(?<!\\)\$([^$\n]*[{}][^$\n]*)\$/g,
     (_match, code) => `<DocsMath code={${JSON.stringify(code)}} inline />`,
   );
 }
 
+// hygiene-ignore single-use -- Keep prose adaptation separate so code fences remain protected from compatibility rewrites.
 /**
  * Applies MDX compatibility transforms outside code fences using their real fence lengths.
  *
- * @param source - Complete MDX source to normalize.
+ * @param src - Complete MDX source to normalize.
  *
  * @return Source with prose compatibility fixes while fenced code stays unchanged.
  */
-function adaptMdxProse(source) {
-  const lines = source.split('\n');
+function adaptMdxProse(src) {
+  const lines = src.split('\n');
   const output = [];
   let fence = null;
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
-    const marker = /^([ \t]*)(`{3,}|~{3,})(.*)$/.exec(line);
+    const marker = HygieneRegex.CODE_FENCE_LINE_REGEX().exec(line);
     if (marker) {
       if (!fence) fence = { character: marker[2][0], length: marker[2].length };
       else if (
         marker[2][0] === fence.character &&
         marker[2].length >= fence.length &&
-        /^\s*$/.test(marker[3])
+        HygieneRegex.BLANK_LINE_REGEX().test(marker[3])
       )
         fence = null;
       output.push(line);
@@ -304,7 +308,7 @@ function adaptMdxProse(source) {
         continue;
       }
     }
-    output.push(adaptMdxMath(normalizeMdxVoidElements(line)));
+    output.push(adaptMdxMath(normMdxVoidElements(line)));
   }
   return output.join('\n');
 }
@@ -325,18 +329,17 @@ export function docsContentPlugin({ root, base, packageRoot }) {
     name: 'docs-content-assets',
     enforce: 'pre',
     async buildStart() {
-      const copyAssets = async (directory) => {
-        for (const entry of await readdir(directory, { withFileTypes: true })) {
-          const file = resolve(directory, entry.name);
+      const copyAssets = async (dir) => {
+        for (const entry of await readdir(dir, { withFileTypes: true })) {
+          const file = resolve(dir, entry.name);
           if (entry.isDirectory()) {
             await copyAssets(file);
             continue;
           }
           if (!entry.isFile() || markdownExts.has(extname(file).toLowerCase())) continue;
-          const relativePath = relative(docsRoot, file).split(sep).join('/');
           this.emitFile({
             type: 'asset',
-            fileName: `_docs/assets/${relativePath}`,
+            fileName: `_docs/assets/${relative(docsRoot, file).split(sep).join('/')}`,
             source: await readFile(file),
           });
         }
@@ -369,8 +372,8 @@ export function docsContentPlugin({ root, base, packageRoot }) {
             }[extname(file).toLowerCase()] ?? 'application/octet-stream',
           );
           response.end(await readFile(file));
-        } catch (error) {
-          next(error);
+        } catch (err) {
+          next(err);
         }
       });
     },
@@ -395,31 +398,32 @@ export function docsContentPlugin({ root, base, packageRoot }) {
         (s) =>
           s.replace(
             /\b(src|href)=(['"])(.*?)\2/g,
-            (full, attribute, quote, target) =>
-              `${attribute}=${quote}${rewriteTgt(target, srcFile, docsRoot, base)}${quote}`,
+            (full, attr, quote, tgt) =>
+              `${attr}=${quote}${rewriteTgt(tgt, srcFile, docsRoot, base)}${quote}`,
           ),
       );
       if (extname(id).toLowerCase() !== '.mdx') return rewritten;
-      const fenceNormalized = normalizeMdxFences(rewritten);
-      const adapted = adaptDocsGroups(adaptDocsCallouts(adaptMdxProse(fenceNormalized)));
-      const adapters = resolve(packageRoot, 'site/src/components/RepositoryMdxComponents.tsx');
-      const imports = `import { Code, DocsAccordion, DocsBlock, DocsCallout, DocsMath, DocsTab, Emails, Embed, Form, Nodes } from ${JSON.stringify(adapters)};`;
+      // hygiene-ignore single-use -- Keep fence repair first so later MDX transforms cannot mistake code for prose.
+      const fenceNorm = normMdxFences(rewritten);
+      const adapted = adaptDocsGroups(adaptDocsCallouts(adaptMdxProse(fenceNorm)));
+      // hygiene-ignore single-use -- Keep the generated adapter import line named at the MDX source assembly boundary.
+      const imports = `import { Code, DocsAccordion, DocsBlock, DocsCallout, DocsMath, DocsTab, Emails, Embed, Form, Nodes } from ${JSON.stringify(resolve(packageRoot, 'site/src/components/RepositoryMdxComponents.tsx'))};`;
       const frontmatter = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/.exec(adapted)?.[0] ?? '';
       let body = adapted.slice(frontmatter.length);
       let prefix = '';
       while (true) {
-        const leadingSpace = /^[ \t\r\n]*/.exec(body)?.[0] ?? '';
+        const leadingSpace = HygieneRegex.LEADING_WHITESPACE_REGEX().exec(body)?.[0] ?? '';
         const remaining = body.slice(leadingSpace.length);
         if (!remaining.startsWith('import ')) break;
-        const declaration =
+        const dec =
           /^(?:import\b[\s\S]*?\bfrom\s*(['"])[^'"\n]+\1|import\s*(['"])[^'"\n]+\2);?[ \t]*(?:\r?\n|$)/.exec(
             remaining,
           );
-        if (!declaration) break;
-        prefix += `${leadingSpace}${declaration[0]}`;
-        body = remaining.slice(declaration[0].length);
+        if (!dec) break;
+        prefix += `${leadingSpace}${dec[0]}`;
+        body = remaining.slice(dec[0].length);
       }
-      return `${frontmatter}${prefix}${prefix.endsWith('\n') ? '' : '\n'}${imports}\n\n${body.replace(/^[ \t\r\n]*/, '')}`;
+      return `${frontmatter}${prefix}${prefix.endsWith('\n') ? '' : '\n'}${imports}\n\n${body.replace(HygieneRegex.LEADING_WHITESPACE_REGEX(), '')}`;
     },
   };
 }

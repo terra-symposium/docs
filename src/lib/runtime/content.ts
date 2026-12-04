@@ -389,9 +389,9 @@ export function toCodeJsx(src: string): string {
     );
   res = res.replace(
     /<Code\b([^>]*?)\s+code=\{("(?:\\.|[^"\\])*")\}\s*\/>/g,
-    (_match, attrs: string, value: string) => {
+    (_match, attrs: string, val: string) => {
       try {
-        return `<Code${attrs} source=${quote(JSON.parse(value) as string)} />`;
+        return `<Code${attrs} source=${quote(JSON.parse(val) as string)} />`;
       } catch {
         return _match;
       }

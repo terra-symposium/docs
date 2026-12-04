@@ -1,5 +1,6 @@
 /**
  * packages/skills/scripts/copy-docs.mjs
+ * Copies the package usage guide into the distributable skill documentation.
  */
 
 /*//////////////////////////////////////////////////

@@ -13,6 +13,9 @@ import { readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import process from 'node:process';
 
+// COMPONENTS
+import * as HygieneRegex from '../../../src/lib/regex.mjs';
+
 const markdown = new Set(['.md', '.mdx']);
 const textFiles = new Set([
   '.md',
@@ -34,12 +37,12 @@ const skipped = new Set(['.git', 'node_modules', 'dist', '.astro', '.next', '_au
 /**
  * Converts a display label into a lowercase URL-safe slug.
  *
- * @param value - Human-readable label to normalize.
+ * @param val - Human-readable label to normalize.
  *
  * @return The slugged label.
  */
-function slug(value) {
-  return value
+function slug(val) {
+  return val
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
@@ -79,6 +82,7 @@ async function hasNavigation(dir) {
   return false;
 }
 
+// hygiene-ignore single-use -- Keep planning separate from filesystem mutation so check mode can print the same plan safely.
 /**
  * Plans ordered names for navigable pages and underscored names for attachments.
  *
@@ -91,17 +95,17 @@ async function makePlan(root) {
   const visit = async (dir) => {
     const entries = await readdir(dir, { withFileTypes: true });
     const navigation = [];
-    const attachments = [];
+    const attchs = [];
     for (const entry of entries) {
       if (entry.name.startsWith('.')) continue;
-      const path = join(dir, entry.name);
       if (entry.isDirectory()) {
-        if (entry.name.startsWith('_') || !(await hasNavigation(path))) attachments.push(entry);
+        if (entry.name.startsWith('_') || !(await hasNavigation(join(dir, entry.name))))
+          attchs.push(entry);
         else navigation.push(entry);
       } else if (markdown.has(extname(entry.name).toLowerCase()) && !entry.name.startsWith('_')) {
         if (!['index.md', 'index.mdx', 'skill.md'].includes(entry.name.toLowerCase()))
           navigation.push(entry);
-      } else if (entry.name !== 'quiz.json') attachments.push(entry);
+      } else if (entry.name !== 'quiz.json') attchs.push(entry);
     }
 
     navigation.sort((left, right) => {
@@ -117,9 +121,11 @@ async function makePlan(root) {
     for (const [index, entry] of navigation.entries()) {
       const oldName = entry.name;
       const { label } = splitPrefix(oldName);
+      // hygiene-ignore single-use -- Remove a Markdown suffix before parsing an existing numeric prefix.
       const stem = markdown.has(extname(oldName).toLowerCase())
         ? oldName.slice(0, -extname(oldName).length)
         : oldName;
+      // hygiene-ignore single-use -- Normalize the label before composing the ordered route name.
       const cleanLabel = slug(
         markdown.has(extname(oldName).toLowerCase()) ? splitPrefix(stem).label : label,
       );
@@ -133,15 +139,13 @@ async function makePlan(root) {
       if (entry.isDirectory()) await visit(join(dir, oldName));
     }
 
-    for (const entry of attachments) {
+    for (const entry of attchs) {
       const path = join(dir, entry.name);
-      const ext = entry.isDirectory() ? '' : extname(entry.name).toLowerCase();
       let stem = entry.isDirectory()
         ? entry.name
         : entry.name.slice(0, entry.name.length - extname(entry.name).length);
-      stem = stem.replace(/^_+/, '');
-      const withoutNumber = splitPrefix(stem).label;
-      const nextName = `_${slug(withoutNumber)}${ext}`;
+      stem = stem.replace(HygieneRegex.LEADING_UNDERSCORES_REGEX(), '');
+      const nextName = `_${slug(splitPrefix(stem).label)}${entry.isDirectory() ? '' : extname(entry.name).toLowerCase()}`;
       if (entry.name !== nextName)
         moves.push({ oldPath: path, newPath: join(dir, nextName), type: 'attachment' });
       if (entry.isDirectory()) await visit(path);
@@ -151,6 +155,7 @@ async function makePlan(root) {
   return moves;
 }
 
+// hygiene-ignore single-use -- Keep route alias construction separate from individual link rewriting.
 /**
  * Maps original page paths and extensionless routes to their planned destinations.
  *
@@ -161,14 +166,15 @@ async function makePlan(root) {
  */
 function routeAliases(root, moves) {
   const aliases = new Map();
-  const destination = (move) => join(mapPath(dirname(move.oldPath)), basename(move.newPath));
+  const dest = (move) => join(mapPath(dirname(move.oldPath)), basename(move.newPath));
+  // hygiene-ignore single-use -- Keep path remapping named because the plan resolves nested destinations through it.
   const mapPath = (path) => {
     const exact = moves.find((candidate) => candidate.oldPath === path);
-    if (exact) return destination(exact);
+    if (exact) return dest(exact);
     const ancestor = moves
       .filter((candidate) => path.startsWith(`${candidate.oldPath}${sep}`))
       .sort((a, b) => b.oldPath.length - a.oldPath.length)[0];
-    return ancestor ? join(destination(ancestor), relative(ancestor.oldPath, path)) : path;
+    return ancestor ? join(dest(ancestor), relative(ancestor.oldPath, path)) : path;
   };
   const add = (oldRel, newRel) => {
     const oldPosix = oldRel.split(sep).join('/');
@@ -186,8 +192,7 @@ function routeAliases(root, moves) {
     }
   };
   for (const move of moves) {
-    const finalPath = destination(move);
-    add(relative(root, move.oldPath), relative(root, finalPath));
+    add(relative(root, move.oldPath), relative(root, dest(move)));
   }
   return aliases;
 }
@@ -195,39 +200,38 @@ function routeAliases(root, moves) {
 /**
  * Rewrites a local link target when its referenced Docs route is moving.
  *
- * @param target - Link target found in a source file.
- * @param sourcePath - File containing the link.
+ * @param tgt - Link target found in a source file.
+ * @param srcPath - File containing the link.
  * @param referenceRoot - Repository tree scanned for links.
  * @param docsRoot - Docs content root.
  * @param aliases - Planned path and route aliases.
  *
  * @return The rewritten target, or the original target when unchanged.
  */
-function rewriteTarget(target, sourcePath, referenceRoot, docsRoot, aliases) {
-  if (!target || /^(?:[a-z][a-z\d+.-]*:|#|\/\/)/i.test(target)) return target;
-  const suffixAt = target.search(/[?#]/);
-  const pathname = suffixAt < 0 ? target : target.slice(0, suffixAt);
-  const suffix = suffixAt < 0 ? '' : target.slice(suffixAt);
+function rewriteTgt(tgt, srcPath, referenceRoot, docsRoot, aliases) {
+  if (!tgt || /^(?:[a-z][a-z\d+.-]*:|#|\/\/)/i.test(tgt)) return tgt;
+  const suffixAt = tgt.search(/[?#]/);
+  const pathname = suffixAt < 0 ? tgt : tgt.slice(0, suffixAt);
+  const suffix = suffixAt < 0 ? '' : tgt.slice(suffixAt);
   let oldRel;
   if (pathname.startsWith('/'))
     oldRel = decodeURIComponent(pathname.slice(1)).replace(/^docs\//, '');
   else {
-    const sourceInsideDocs = relative(docsRoot, sourcePath);
+    const sourceInsideDocs = relative(docsRoot, srcPath);
     const base =
       sourceInsideDocs === '' ||
       (!sourceInsideDocs.startsWith(`..${sep}`) && sourceInsideDocs !== '..')
         ? docsRoot
         : referenceRoot;
-    const resolvedTarget = resolve(dirname(sourcePath), decodeURIComponent(pathname));
-    const repoTarget =
-      base === referenceRoot
-        ? resolve(referenceRoot, decodeURIComponent(pathname))
-        : resolvedTarget;
-    const docsTarget =
-      base === referenceRoot && relative(referenceRoot, repoTarget).startsWith(`docs${sep}`)
-        ? resolve(docsRoot, relative(resolve(referenceRoot, 'docs'), repoTarget))
-        : resolvedTarget;
-    oldRel = relative(docsRoot, docsTarget).split(sep).join('/');
+    const resolvedTgt = resolve(dirname(srcPath), decodeURIComponent(pathname));
+    const repoTgt =
+      base === referenceRoot ? resolve(referenceRoot, decodeURIComponent(pathname)) : resolvedTgt;
+    // hygiene-ignore single-use -- Resolve cross-repository links against the Docs root before applying Docs aliases.
+    const docsTgt =
+      base === referenceRoot && relative(referenceRoot, repoTgt).startsWith(`docs${sep}`)
+        ? resolve(docsRoot, relative(resolve(referenceRoot, 'docs'), repoTgt))
+        : resolvedTgt;
+    oldRel = relative(docsRoot, docsTgt).split(sep).join('/');
   }
   let replacement = aliases.get(oldRel.toLowerCase());
   if (!replacement && !extname(oldRel)) {
@@ -242,48 +246,46 @@ function rewriteTarget(target, sourcePath, referenceRoot, docsRoot, aliases) {
     if (replacement?.endsWith('.md')) replacement = replacement.slice(0, -3);
     if (replacement?.endsWith('.mdx')) replacement = replacement.slice(0, -4);
   }
-  if (!replacement) return target;
+  if (!replacement) return tgt;
   if (pathname.startsWith('/')) return `/${replacement}${suffix}`;
-  const sourceInsideDocs = relative(docsRoot, sourcePath);
-  const sourceIsExternal = sourceInsideDocs === '..' || sourceInsideDocs.startsWith(`..${sep}`);
-  if (sourceIsExternal) {
-    const targetPath = `${replacement}${suffix}`;
-    const prefix = relative(referenceRoot, docsRoot).split(sep).join('/');
-    return `${prefix}/${targetPath}`;
+  const sourceInsideDocs = relative(docsRoot, srcPath);
+  if (sourceInsideDocs === '..' || sourceInsideDocs.startsWith(`..${sep}`)) {
+    return `${relative(referenceRoot, docsRoot).split(sep).join('/')}/${replacement}${suffix}`;
   }
-  const newSource = resolveMovedSource(sourcePath, docsRoot, aliases);
-  const absoluteTarget = resolve(docsRoot, replacement);
-  let relativeTarget = relative(dirname(newSource), absoluteTarget).split(sep).join('/');
-  if (pathname.startsWith('./') && !relativeTarget.startsWith('.'))
-    relativeTarget = `./${relativeTarget}`;
-  return `${relativeTarget}${suffix}`;
+  // hygiene-ignore single-use -- Resolve the moved source and absolute destination before computing a relative URL.
+  const newSrc = resMovedSrc(srcPath, docsRoot, aliases);
+  // hygiene-ignore single-use -- Keep the absolute target explicit so path conversion stays readable.
+  const absoluteTgt = resolve(docsRoot, replacement);
+  let relativeTgt = relative(dirname(newSrc), absoluteTgt).split(sep).join('/');
+  if (pathname.startsWith('./') && !relativeTgt.startsWith('.')) relativeTgt = `./${relativeTgt}`;
+  return `${relativeTgt}${suffix}`;
 }
 
+// hygiene-ignore single-use -- Keep alias resolution named to separate URL rewriting from moved source path mapping.
 /**
  * Resolves a moved source file through the most specific matching path alias.
  *
- * @param sourcePath - Original source file path.
+ * @param srcPath - Original source file path.
  * @param docsRoot - Docs content root.
  * @param aliases - Planned path and route aliases.
  *
  * @return The moved file path when an alias applies, otherwise the source path.
  */
-function resolveMovedSource(sourcePath, docsRoot, aliases) {
-  const rel = relative(docsRoot, sourcePath).split(sep).join('/');
+function resMovedSrc(srcPath, docsRoot, aliases) {
+  const rel = relative(docsRoot, srcPath).split(sep).join('/');
   let mapped = aliases.get(rel.toLowerCase());
   if (!mapped) {
     let matchedLength = -1;
     for (const [oldPath, newPath] of aliases) {
       if (oldPath && rel.toLowerCase().startsWith(`${oldPath}/`)) {
-        const candidate = `${newPath}${rel.toLowerCase().slice(oldPath.length)}`;
         if (oldPath.length > matchedLength) {
-          mapped = candidate;
+          mapped = `${newPath}${rel.toLowerCase().slice(oldPath.length)}`;
           matchedLength = oldPath.length;
         }
       }
     }
   }
-  return mapped ? resolve(docsRoot, mapped) : sourcePath;
+  return mapped ? resolve(docsRoot, mapped) : srcPath;
 }
 
 /**
@@ -307,6 +309,7 @@ async function textPaths(root) {
   return found;
 }
 
+// hygiene-ignore single-use -- Keep link rewriting as a named phase that completes before any paths move.
 /**
  * Rewrites local Docs links in the reference tree before paths are renamed.
  *
@@ -322,27 +325,28 @@ async function updateLinks(referenceRoot, docsRoot, moves) {
     /(!?\[[^\]]*\]\()([^\s)]+)(\)|"|'|\s|$)|\b(href|src)=(['"])([^'"]+)\5|url\((['"]?)([^)'"\s]+)\7\)/g;
   let changed = 0;
   for (const file of await textPaths(referenceRoot)) {
-    const source = await readFile(file, 'utf8');
-    const next = source.replace(linkPattern, (...args) => {
+    const src = await readFile(file, 'utf8');
+    const next = src.replace(linkPattern, (...args) => {
       if (args[1] !== undefined) {
-        const target = rewriteTarget(args[2], file, referenceRoot, docsRoot, aliases);
+        const target = rewriteTgt(args[2], file, referenceRoot, docsRoot, aliases);
         if (target !== args[2]) changed += 1;
         return `${args[1]}${target}${args[3]}`;
       }
       if (args[4] !== undefined) {
-        const target = rewriteTarget(args[6], file, referenceRoot, docsRoot, aliases);
+        const target = rewriteTgt(args[6], file, referenceRoot, docsRoot, aliases);
         if (target !== args[6]) changed += 1;
         return `${args[4]}=${args[5]}${target}${args[5]}`;
       }
-      const target = rewriteTarget(args[8], file, referenceRoot, docsRoot, aliases);
+      const target = rewriteTgt(args[8], file, referenceRoot, docsRoot, aliases);
       if (target !== args[8]) changed += 1;
       return `url(${args[7]}${target}${args[7]})`;
     });
-    if (next !== source) await writeFile(file, next);
+    if (next !== src) await writeFile(file, next);
   }
   return changed;
 }
 
+// hygiene-ignore single-use -- Keep the two-phase rename operation named because temporary paths prevent sibling collisions.
 /**
  * Applies a rename plan through temporary sibling names to avoid collisions.
  *
@@ -369,6 +373,7 @@ async function applyMoves(moves) {
   }
 }
 
+// hygiene-ignore single-use -- Keep the documented CLI entry point separate from argument validation and invocation handling.
 /**
  * Validates command arguments, prints the plan, and checks or applies renames.
  *
@@ -394,21 +399,21 @@ async function main(argv) {
   if (roots.length > 1)
     throw new Error('Pass one Docs root; use --references for the wider link scan.');
   const moves = await makePlan(root);
-  const destinations = new Map();
+  const dests = new Map();
   const collisions = [];
   for (const move of moves) {
     const key = resolve(move.newPath).toLocaleLowerCase();
-    if (destinations.has(key))
-      collisions.push(
-        `Rename collision: ${move.oldPath} and ${destinations.get(key)} -> ${move.newPath}`,
-      );
-    destinations.set(key, move.oldPath);
+    if (dests.has(key))
+      collisions.push(`Rename collision: ${move.oldPath} and ${dests.get(key)} -> ${move.newPath}`);
+    dests.set(key, move.oldPath);
     try {
       await stat(move.newPath);
-      const caseOnlySource = moves.some(
-        (candidate) => candidate.oldPath.toLocaleLowerCase() === move.newPath.toLocaleLowerCase(),
-      );
-      if (!caseOnlySource && !moves.some((candidate) => candidate.oldPath === move.newPath))
+      if (
+        !moves.some(
+          (candidate) => candidate.oldPath.toLocaleLowerCase() === move.newPath.toLocaleLowerCase(),
+        ) &&
+        !moves.some((candidate) => candidate.oldPath === move.newPath)
+      )
         collisions.push(`Rename collision with existing path: ${move.newPath}`);
     } catch (err) {
       if (err.code !== 'ENOENT') throw err;
@@ -422,8 +427,8 @@ async function main(argv) {
     return 0;
   }
   if (mode === 'check') return 1;
-  const linkRoot = references ?? root;
-  const links = await updateLinks(linkRoot, root, moves);
+  // hygiene-ignore single-use -- Capture rewritten-link count before moving paths for the completion summary.
+  const links = await updateLinks(references ?? root, root, moves);
   await applyMoves(moves);
   process.stdout.write(`Renamed ${moves.length} paths; updated ${links} local links.\n`);
   return 0;

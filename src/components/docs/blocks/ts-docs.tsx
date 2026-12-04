@@ -29,8 +29,7 @@ import {
   PopoverTrigger,
   SearchEmpty,
 } from '@terra-symposium/styling/ui';
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
-
+import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import React from 'react';
 import {
   Checkmark,
@@ -42,6 +41,9 @@ import {
   Search,
 } from '@carbon/icons-react';
 import { Editor } from './shared.js';
+
+// DATA
+import { DOCS_LAYOUT_CLASSES } from '../../../lib/docs/layout-classes.js';
 
 // TYPES
 import type { Content, DocsBlock, TsDocsItem } from '../../../lib/types.js';
@@ -98,33 +100,33 @@ function TsDocsRenderer({
   if (!scope) return null;
   if (err)
     return (
-      <ErrorBoundary name="TsDocsRenderer">
+      <ErrBoundary name="TsDocsRenderer">
         <AlertError title="TsDocs Error" description={err} />
-      </ErrorBoundary>
+      </ErrBoundary>
     );
   if (!items)
     return (
-      <ErrorBoundary name="TsDocsRenderer">
+      <ErrBoundary name="TsDocsRenderer">
         <div
           className="h-24 w-full animate-pulse rounded-sm bg-primary-3"
           data-docs-block-skeleton
         />
-      </ErrorBoundary>
+      </ErrBoundary>
     );
   if (items.length === 0)
     return (
-      <ErrorBoundary name="TsDocsRenderer">
+      <ErrBoundary name="TsDocsRenderer">
         <Empty>
           No tsdocs found for <code>{scope}</code>.
         </Empty>
-      </ErrorBoundary>
+      </ErrBoundary>
     );
   return (
-    <ErrorBoundary name="TsDocsRenderer">
+    <ErrBoundary name="TsDocsRenderer">
       <div className={cn('tsdocs-wrapper max-w-none space-y-10', className)}>
         {items.length > 1 && (
           <nav aria-label="TSDocs contents">
-            <ul className="m-0 list-none p-0">
+            <ul className={DOCS_LAYOUT_CLASSES.resetList}>
               {items.map((d) => (
                 <li key={d.slug}>
                   <a
@@ -145,7 +147,7 @@ function TsDocsRenderer({
           </section>
         ))}
       </div>
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 
@@ -185,9 +187,9 @@ function TsDocsRenderer({
  */
 export function TsDocs({ block }: { block: DocsBlock<'tsDocs'> }): React.JSX.Element | null {
   return (
-    <ErrorBoundary name="TsDocs">
+    <ErrBoundary name="TsDocs">
       <TsDocsRenderer {...(block.scope === undefined ? {} : { scope: block.scope })} />
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 
@@ -227,6 +229,7 @@ export function TsDocsSelect({
   const [dialogOpen, setDialogOpen] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState('');
+
   // EFFECTS
   useEffect(() => {
     let a = true;
@@ -278,6 +281,7 @@ export function TsDocsSelect({
       });
     return scopes.filter((s) => s.path.toLowerCase().includes(search.toLowerCase()));
   }, [scopes, expanded, search]);
+
   // RENDER HELPERS
   /**
    * Renders the TypeDoc scope tree.
@@ -421,10 +425,11 @@ export function TsDocsSelect({
     ),
   );
   TriggerDiv.displayName = 'TriggerDiv';
+
   // RENDER
   if (variant === 'inline')
     return (
-      <ErrorBoundary name="TsDocsSelect">
+      <ErrBoundary name="TsDocsSelect">
         <Popover
           open={dialogOpen}
           onOpenChange={(o) => {
@@ -461,10 +466,10 @@ export function TsDocsSelect({
             <div className="max-h-60 flex-1 overflow-y-auto p-1">{renderTree()}</div>
           </PopoverContent>
         </Popover>
-      </ErrorBoundary>
+      </ErrBoundary>
     );
   return (
-    <ErrorBoundary name="TsDocsSelect">
+    <ErrBoundary name="TsDocsSelect">
       <div className={cn('w-full', className)}>
         <TriggerDiv
           onClick={() => {
@@ -515,6 +520,6 @@ export function TsDocsSelect({
           </DialogContent>
         </Dialog>
       </div>
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }

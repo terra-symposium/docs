@@ -51,15 +51,15 @@ function text(v: unknown): string {
 /**
  * Accepts HTTP, HTTPS, and mailto destinations while rejecting other protocols.
  *
- * @param value Candidate URL, including a permitted relative URL.
+ * @param val Candidate URL, including a permitted relative URL.
  *
  * @returns The original non-empty URL string when its resolved protocol is allowed, otherwise `undefined`.
  */
-function sUrl(value: unknown): string | undefined {
-  if (typeof value !== 'string' || !value.trim()) return undefined;
+function sUrl(val: unknown): string | undefined {
+  if (typeof val !== 'string' || !val.trim()) return undefined;
   try {
-    return ['https:', 'http:', 'mailto:'].includes(new URL(value, 'https://docs.invalid').protocol)
-      ? value
+    return ['https:', 'http:', 'mailto:'].includes(new URL(val, 'https://docs.invalid').protocol)
+      ? val
       : undefined;
   } catch {
     return undefined;
@@ -73,7 +73,7 @@ COMPONENTS
 /**
  * Renders a Portable Text block with its style, decorators, links, lists, and inline math.
  *
- * @param block Text block and its optional children, marks, and link definitions.
+ * @param b Text block and its optional children, marks, and link definitions.
  *
  * @returns A semantic heading, paragraph, list, blockquote, or inline-content element.
  */
@@ -136,8 +136,8 @@ function PortableTextBlockView({ block: b }: { block: RichBlock }): JSX.Element 
 /**
  * Recursively renders nested rich content, falling back to Markdown or readable text for unknown shapes.
  *
- * @param value Nested Docs value, block, Markdown string, or scalar content.
- * @param options Optional feature flags passed into nested Markdown and block rendering.
+ * @param val Nested Docs value, block, Markdown string, or scalar content.
+ * @param opts Optional feature flags passed into nested Markdown and block rendering.
  *
  * @returns Rendered child nodes for the nested value.
  */
@@ -183,8 +183,8 @@ function NestedContent({
 /**
  * Read-only rendering for every reusable Docs member. Unknown data stays in the value.
  *
- * @param block Rich block value to render, including its type-specific fields.
- * @param options Optional rich-block feature flags for nested content.
+ * @param b Rich block value to render, including its type-specific fields.
+ * @param opts Optional rich-block feature flags for nested content.
  *
  * @returns The read-only React representation of one structured Docs block.
  *

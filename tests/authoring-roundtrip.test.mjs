@@ -1,5 +1,6 @@
 /**
  * tests/authoring-roundtrip.test.mjs
+ * Checks supported Docs authoring values through Markdown round trips.
  */
 
 /*//////////////////////////////////////////////////
@@ -77,20 +78,20 @@ test('fenced authoring examples stay literal and do not leak parser placeholders
     '|||',
     '```',
   ].join('\n');
-  const value = mdToDocsVal(src);
-  assert.equal(value.length, 1);
-  assert.equal(value[0]?._type, 'code');
-  assert.match(value[0].value, /===\[Further detail\]/);
-  assert.match(value[0].value, /\|\|\|\[Linux\]/);
+  const val = mdToDocsVal(src);
+  assert.equal(val.length, 1);
+  assert.equal(val[0]?._type, 'code');
+  assert.match(val[0].value, /===\[Further detail\]/);
+  assert.match(val[0].value, /\|\|\|\[Linux\]/);
   assert.doesNotMatch(renderMd(src), /DOCSBLOCK|DOCSFENCE/);
 });
 test('accordion bodies can contain fenced delimiter examples', () => {
-  const value = mdToDocsVal(
+  const val = mdToDocsVal(
     ['===[Details]', '```md', '===', '```', 'More detail.', '==='].join('\n'),
   );
-  assert.equal(value[0]?._type, 'accordion');
-  assert.equal(value[0].items[0].content[0]?._type, 'code');
-  assert.match(value[0].items[0].content[0].value, /===/);
+  assert.equal(val[0]?._type, 'accordion');
+  assert.equal(val[0].items[0].content[0]?._type, 'code');
+  assert.match(val[0].items[0].content[0].value, /===/);
 });
 
 test('Get started preview tabs parse as one complete group', async () => {

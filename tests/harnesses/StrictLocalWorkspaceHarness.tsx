@@ -1,5 +1,6 @@
 /**
  * tests/harnesses/StrictLocalWorkspaceHarness.tsx
+ * Renders the local workspace with strict host capabilities for tests.
  */
 
 /*//////////////////////////////////////////////////

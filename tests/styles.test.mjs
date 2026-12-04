@@ -1,5 +1,6 @@
 /**
  * tests/styles.test.mjs
+ * Checks the generated Docs styles and required package imports.
  */
 
 /*//////////////////////////////////////////////////

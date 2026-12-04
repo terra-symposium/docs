@@ -37,7 +37,7 @@ import { oneDark } from '@codemirror/theme-one-dark';
 import { useEffect, useRef, useState } from 'react';
 
 // COMPONENTS
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import {
   Button,
   Dialog,
@@ -219,8 +219,8 @@ export function CodeBlock(
         languageEditable?: boolean;
         readOnly?: boolean;
         onCodeChange?: (code: string) => void;
-        onCommit?: (code: string, language: string) => void;
-        onLanguageChange?: (language: string, code: string) => void;
+        onCommit?: (code: string, lang: string) => void;
+        onLanguageChange?: (lang: string, code: string) => void;
       }
     | {
         className?: string;
@@ -263,6 +263,7 @@ export function CodeBlock(
     src ? 'loading' : 'received',
   );
   const [receivedErr, setReceivedErr] = useState('');
+
   // REFS
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
@@ -685,9 +686,10 @@ export function CodeBlock(
       obs.disconnect();
     };
   }, []);
+
   // RENDER
   return (
-    <ErrorBoundary name="CodeBlock">
+    <ErrBoundary name="CodeBlock">
       <div
         className={cn(
           'code-block relative m-0 flow-root w-full max-w-full overflow-hidden rounded-sm border border-primary-6 bg-primary-1',
@@ -814,7 +816,7 @@ export function CodeBlock(
           )}
         </div>
       </div>
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 
@@ -834,14 +836,14 @@ type CodeBlockData = DocsBlock<'code'>;
  */
 function Code({ block }: { block: CodeBlockData }): JSX.Element {
   return (
-    <ErrorBoundary name="Code">
+    <ErrBoundary name="Code">
       <CodeBlock
         code={typeof block.value === 'string' ? block.value : ''}
         language={block.language ?? 'text'}
         {...(block.source !== undefined ? { source: block.source } : {})}
         tone="view"
       />
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 
@@ -976,7 +978,7 @@ function CodeEditor({
       props: { language: lang, source: code.source, value: val },
     });
   return (
-    <ErrorBoundary name="CodeBlock">
+    <ErrBoundary name="CodeBlock">
       <>
         <div
           {...attrs}
@@ -1038,7 +1040,7 @@ function CodeEditor({
           </DialogContent>
         </Dialog>
       </>
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 

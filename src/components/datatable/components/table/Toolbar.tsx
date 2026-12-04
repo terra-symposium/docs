@@ -31,6 +31,7 @@ import type { DataTableToolbarProps } from '../../core/types.js';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// hygiene-ignore single-use -- Keep the toolbar exported for the DataTable page composition.
 /**
  * Renders the actions, filters, and config controls above the data table.
  *

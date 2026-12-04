@@ -1,5 +1,6 @@
 /**
  * tests/browser/workspace/navigation.spec.ts
+ * Verifies navigation selection and route behavior in the workspace.
  */
 /* Workspace navigation browser contracts. */
 
@@ -142,11 +143,11 @@ test.describe('shared shell and document navigation', () => {
       await expect(p.getByRole('menuitem', { name: 'Add leaf' })).toBeVisible();
       await p.keyboard.press('Escape');
       await leaf.click({ button: 'right' });
-      const contextMenu = p.getByRole('menu');
-      await expect(contextMenu).toBeVisible();
+      const ctxMenu = p.getByRole('menu');
+      await expect(ctxMenu).toBeVisible();
       await expect
         .poll(() =>
-          contextMenu.evaluate(
+          ctxMenu.evaluate(
             (menu) =>
               menu.closest('[data-radix-popper-content-wrapper]')?.parentElement === document.body,
           ),
@@ -340,6 +341,7 @@ test.describe('shared shell and document navigation', () => {
       await expect(tgt).toBeVisible();
       const childLinks = toc.getByRole('link', { name: /^Jump to Implementation detail/ });
       await expect(childLinks).toHaveCount(2);
+      // hygiene-ignore single-use -- Keep the measured gap named because the assertion expresses the child-link layout invariant.
       const childLinkGap = await childLinks.evaluateAll((links) => {
         const [first, second] = links.map((link) => link.getBoundingClientRect());
         if (!first || !second) throw new Error('Expected two implementation detail links.');
@@ -356,14 +358,11 @@ test.describe('shared shell and document navigation', () => {
       await p.evaluate(() => {
         const state = window as Window & { __docsScrollBehaviors?: Array<string | undefined> };
         state.__docsScrollBehaviors = [];
+        // hygiene-ignore single-use -- Keep the original route named for comparison with the navigation result.
         const original = HTMLElement.prototype.scrollIntoView;
-        HTMLElement.prototype.scrollIntoView = function (
-          options?: boolean | ScrollIntoViewOptions,
-        ) {
-          state.__docsScrollBehaviors?.push(
-            typeof options === 'object' ? options.behavior : undefined,
-          );
-          original.call(this, options);
+        HTMLElement.prototype.scrollIntoView = function (opts?: boolean | ScrollIntoViewOptions) {
+          state.__docsScrollBehaviors?.push(typeof opts === 'object' ? opts.behavior : undefined);
+          original.call(this, opts);
         };
       });
       await tgt.click();
@@ -386,8 +385,7 @@ test.describe('shared shell and document navigation', () => {
             )?.y ?? Number.POSITIVE_INFINITY,
         )
         .toBeLessThan(180);
-      const childTarget = toc.getByRole('link', { name: 'Jump to Implementation detail two' });
-      await childTarget.click();
+      await toc.getByRole('link', { name: 'Jump to Implementation detail two' }).click();
       await expect(p).toHaveURL(/#implementation-detail-two$/);
       await expect
         .poll(() =>

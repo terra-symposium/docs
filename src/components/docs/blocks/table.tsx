@@ -12,7 +12,7 @@ import { useEditor } from '@portabletext/editor';
 import { isRec } from '../../../lib/runtime/runtime.js';
 
 // COMPONENTS
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import { Button, DataTableContent, Input, Textarea } from '@terra-symposium/styling/ui';
 import React from 'react';
 import { Add, TrashCan } from '@carbon/icons-react';
@@ -129,7 +129,7 @@ function Table({ block }: { block: TableBlock }): React.JSX.Element {
       />
     ) : null;
   return (
-    <ErrorBoundary name="TableBlock">
+    <ErrBoundary name="TableBlock">
       <section className="my-6 overflow-x-auto" data-docs-editor-block="DocsTable">
         {block.header && block.header !== 'Table' && <h3 className="sr-only">{block.header}</h3>}
         <DataTableContent
@@ -150,7 +150,7 @@ function Table({ block }: { block: TableBlock }): React.JSX.Element {
           rowKey={(row, i) => key(row, `${i}`)}
         />
       </section>
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 
@@ -184,7 +184,7 @@ function TableEditor({
   const update = (nRows: NonNullable<TableBlock['rows']>): void =>
     editor.send({ type: 'block.set', at: path, props: { rows: nRows } });
   return (
-    <ErrorBoundary name="TableEditor">
+    <ErrBoundary name="TableEditor">
       <section
         {...attrs}
         contentEditable={false}
@@ -319,7 +319,7 @@ function TableEditor({
         )}
         {children}
       </section>
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 

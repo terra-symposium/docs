@@ -12,7 +12,7 @@ import { cn } from '../../../lib/runtime/runtime.js';
 import { decodeNodesPayload } from '../../../lib/runtime/nodes.js';
 
 // COMPONENTS
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import Canvas from '.././blocks/nodes/Nodes.js';
 
 // TYPES
@@ -22,22 +22,22 @@ import type { JSX } from 'react';
 /**
  * Decodes Docs graph data and renders a filtered React Flow preview.
  *
- * @param diagramOptions Graph data, layout options, and presentation props for the flow canvas.
- * @param diagramOptions.className Additional classes merged into the Docs and canvas containers.
- * @param diagramOptions.nodes Serialized or typed nodes to decode and validate before rendering.
- * @param diagramOptions.edges Serialized or typed edges to decode and validate before rendering.
- * @param diagramOptions.direction Optional top-to-bottom or left-to-right graph layout.
- * @param diagramOptions.height Graph viewport height in pixels; defaults to 384 when omitted or invalid.
- * @param diagramOptions.nodeSep Optional horizontal separation between sibling nodes in the layout.
- * @param diagramOptions.rankSep Optional separation between graph ranks in the layout.
- * @param diagramOptions.proximityConnect Whether the layout may connect eligible nearby nodes automatically.
- * @param diagramOptions.showBg Whether to display the graph background grid.
- * @param diagramOptions.showCtrls Whether to display graph controls.
+ * @param diagramOpts Graph data, layout options, and presentation props for the flow canvas.
+ * @param diagramOpts.className Additional classes merged into the Docs and canvas containers.
+ * @param diagramOpts.nodes Serialized or typed nodes to decode and validate before rendering.
+ * @param diagramOpts.edges Serialized or typed edges to decode and validate before rendering.
+ * @param diagramOpts.direction Optional top-to-bottom or left-to-right graph layout.
+ * @param diagramOpts.height Graph viewport height in pixels; defaults to 384 when omitted or invalid.
+ * @param diagramOpts.nodeSep Optional horizontal separation between sibling nodes in the layout.
+ * @param diagramOpts.rankSep Optional separation between graph ranks in the layout.
+ * @param diagramOpts.proximityConnect Whether the layout may connect eligible nearby nodes automatically.
+ * @param diagramOpts.showBg Whether to display the graph background grid.
+ * @param diagramOpts.showCtrls Whether to display graph controls.
  *
  * @return A Docs diagram container with the validated graph and requested layout options.
  */
 function NodesRenderer(
-  diagramOptions: NodesProps & {
+  diagramOpts: NodesProps & {
     className?: string;
   },
 ): JSX.Element {
@@ -51,10 +51,10 @@ function NodesRenderer(
     rankSep,
     proximityConnect,
     ...rest
-  } = diagramOptions;
+  } = diagramOpts;
   const resolvedHeight = Number.isFinite(Number(height)) ? Number(height) : 384;
   return (
-    <ErrorBoundary name="Nodes">
+    <ErrBoundary name="Nodes">
       <div
         className={cn(
           'block not-prose relative m-0 flow-root transition-all duration-200 [&>:first-child]:!mt-0 [&>:last-child]:!mb-0 [&_.flow-node-handle]:invisible',
@@ -89,14 +89,14 @@ function NodesRenderer(
           className={className}
         />
       </div>
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 
 /**
  * Renders a Portable Text nodes block through the Docs flow canvas.
  *
- * @param block Portable Text nodes block with graph data and optional layout settings.
+ * @param b Portable Text nodes block with graph data and optional layout settings.
  *
  * @return The nodes block inside its rendering error boundary.
  *
@@ -136,7 +136,7 @@ function NodesRenderer(
 export function NodesBlock({ block: b }: { block: DocsBlock<'nodes'> }): JSX.Element {
   const height = Number(b.height);
   return (
-    <ErrorBoundary name="NodesBlock">
+    <ErrBoundary name="NodesBlock">
       {/* prettier-ignore */}
       <NodesRenderer
         {...(b.nodes === undefined ? {} : { nodes: b.nodes as unknown as NonNullable<NodesProps['nodes']>, })}
@@ -150,7 +150,7 @@ export function NodesBlock({ block: b }: { block: DocsBlock<'nodes'> }): JSX.Ele
         {...(typeof b.showCtrls === 'boolean' ? { showCtrls: b.showCtrls } : {})}
         {...(typeof b.className === 'string' ? { className: b.className } : {})}
       />
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 

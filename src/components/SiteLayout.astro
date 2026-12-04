@@ -2,6 +2,7 @@
 /**
  * src/components/SiteLayout.astro
  */
+
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
@@ -38,7 +39,7 @@ type Props = {
    * @deprecated Use trees.
    */
   sections?: DocsSection[];
-  currentPath: string;
+  currPath: string;
   rootPath?: string;
   markdown?: string;
   sourceMarkdown?: string;
@@ -61,7 +62,7 @@ const {
   nodes = [],
   trees,
   sections,
-  currentPath,
+  currPath,
   rootPath = '/',
   markdown = '',
   sourceMarkdown: srcMarkdown,
@@ -85,7 +86,7 @@ const siteIslandProps = {
   nodes,
   trees,
   sections,
-  currentPath,
+  currentPath: currPath,
   rootPath,
   markdown,
   sourceMarkdown: srcMarkdown,

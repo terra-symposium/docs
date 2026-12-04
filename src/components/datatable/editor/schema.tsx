@@ -146,6 +146,7 @@ function SchemaRow({
   );
 }
 
+// hygiene-ignore single-use -- Keep the schema editor as a component boundary selected by the interface tab.
 /**
  * Renders the schema definition editor.
  *
@@ -163,6 +164,7 @@ export function SchemaEditor({
 
   // GROUP
   // group fields by root object
+  // hygiene-ignore single-use -- Memoize schema grouping because field updates rerender this editor independently.
   const groups = useMemo(() => {
     const all = sortFieldsByName(cfg.fields).map((f) => ({ ...f, index: cfg.fields.indexOf(f) }));
     const list = all

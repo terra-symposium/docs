@@ -21,7 +21,7 @@ import {
   CtxMenuSubTrigger,
   CtxMenuTrigger,
 } from '@terra-symposium/styling/ui';
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary } from '@terra-symposium/boundaries/react';
 
 // TYPES
 import type { JSX, ReactNode } from 'react';
@@ -72,7 +72,7 @@ export function BlockContext({
   const selectedAction = useRef<Array<(() => void) | null>>([]);
   if (!enabled) return <>{children}</>;
   return (
-    <ErrorBoundary name="BlockContext">
+    <ErrBoundary name="BlockContext">
       <CtxMenu onOpenChange={(o) => !o && setActions(null)}>
         <CtxMenuTrigger asChild>
           <div className="context-menu">
@@ -163,6 +163,6 @@ export function BlockContext({
           })}
         </CtxMenuContent>
       </CtxMenu>
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }

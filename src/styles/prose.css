@@ -11,6 +11,12 @@ PROSE AND EDITOR CONTENT
 
 .prose { text-wrap: pretty; }
 .copy { max-width: 100%; }
+.theme-scope { color-scheme: light; }
+.theme-scope:is(.dark, [data-theme='dark'], [data-mode='dark']),
+:is(html.dark, .dark, [data-theme='dark'], [data-mode='dark']) .theme-scope { color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  html:not(.light, [data-theme='light']) .theme-scope { color-scheme: dark; }
+}
 
 /* ARTICLE QUOTES */
 /* Use one article quote treatment in both Markdown prose and portable content. */
@@ -399,7 +405,7 @@ SHARED EDITOR BEHAVIOR
     :is(p, div.p, li) { @apply text-sm 2xl:text-base print:text-[15.5px]; }
     hr { @apply my-16 border-primary-6 print:hidden; }
     :is(h2, h3, h4, h5, h6) { @apply scroll-mt-40; }
-    h2 { @apply mt-16 mb-6 border-t border-primary-6 pt-10 print:my-4 print:mt-10 print:text-primary-12; }
+    h2 { @apply mt-8 mb-2 border-t border-primary-6 pt-10 xl:mt-[2.25rem] xl:pt-[2.375rem] print:my-4 print:mt-10 print:text-primary-12; }
     > h2:first-child,
     :is([data-docs-view-root], .copy) > h2:first-child,
     [data-docs-view-root] > .block:first-child > h2:first-child,

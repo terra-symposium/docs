@@ -1,5 +1,6 @@
 /**
  * tests/blocks.test.mjs
+ * Checks block registration and validation for supported Docs content.
  */
 
 /*//////////////////////////////////////////////////
@@ -73,6 +74,7 @@ function withoutPortableTextKeys(v) {
   if (norm._type === 'block') norm._type = 'textBlock';
   return norm;
 }
+
 /*//////////////////////////////////////////////////
 TESTS
 //////////////////////////////////////////////////*/
@@ -190,10 +192,10 @@ test.describe('Docs block conversion and rendering contracts', () => {
       assert.equal(blocks[1].children.find((child) => child.text === 'value')?.marks?.[0], 'code');
     });
     test('the quiz component round-trips as a shared renderable Docs block', () => {
-      const value = mdToDocsVal('<Quiz />\n');
-      assert.equal(value.length, 1);
-      assert.equal(value[0]._type, 'quiz');
-      assert.equal(mdToDocsVal(docsValToMd(value))[0]._type, 'quiz');
+      const val = mdToDocsVal('<Quiz />\n');
+      assert.equal(val.length, 1);
+      assert.equal(val[0]._type, 'quiz');
+      assert.equal(mdToDocsVal(docsValToMd(val))[0]._type, 'quiz');
     });
     test('complex rich blocks preserve their data and render instead of showing source payloads', () => {
       const diagram = {
@@ -479,9 +481,9 @@ test.describe('Docs block conversion and rendering contracts', () => {
         markDefs: [],
         children: String(text)
           .split(/(\n)/g)
-          .map((part, index) => ({
+          .map((part, i) => ({
             _type: 'span',
-            _key: `${key}-span-${index}`,
+            _key: `${key}-span-${i}`,
             text: part,
             marks,
           })),
@@ -605,7 +607,7 @@ test.describe('Docs block conversion and rendering contracts', () => {
       assert.deepEqual(mdToDocsVal(markdown), [paragraph]);
     });
     test('structured block JSON is opaque to component parsing', () => {
-      const value = {
+      const val = {
         _key: 'table-under-test',
         _type: 'table',
         header: 'Examples',
@@ -632,12 +634,12 @@ test.describe('Docs block conversion and rendering contracts', () => {
         ],
       };
       assert.deepEqual(
-        mdToDocsVal(`:::docs table\n${JSON.stringify(value, null, 2)}\n:::\n`)[0],
-        value,
+        mdToDocsVal(`:::docs table\n${JSON.stringify(val, null, 2)}\n:::\n`)[0],
+        val,
       );
     });
     test('canonical Portable Text components preserve marks and inline math exactly', () => {
-      const value = {
+      const val = {
         _key: 'paragraph-under-test',
         _type: 'block',
         style: 'normal',
@@ -648,12 +650,12 @@ test.describe('Docs block conversion and rendering contracts', () => {
           { _key: 'equation', _type: 'math', code: 'x^2', inline: true },
         ],
       };
-      assert.deepEqual(mdToDocsVal(`<DocsBlock type="block" data={${JSON.stringify(value)}} />`), [
-        value,
+      assert.deepEqual(mdToDocsVal(`<DocsBlock type="block" data={${JSON.stringify(val)}} />`), [
+        val,
       ]);
     });
     test('adjacent overlapping inline marks remain readable Markdown and round-trip without duplication', () => {
-      const value = {
+      const val = {
         _key: 'overlapping-marks',
         _type: 'block',
         style: 'normal',
@@ -676,7 +678,7 @@ test.describe('Docs block conversion and rendering contracts', () => {
           { _key: 'final-italic', _type: 'span', text: '.', marks: ['em'] },
         ],
       };
-      const markdown = docsValToMd([value]);
+      const markdown = docsValToMd([val]);
       assert.equal(
         markdown,
         '<em>Emphasises </em><strong><em>what the system does</em></strong><em>, not </em>' +
@@ -685,7 +687,7 @@ test.describe('Docs block conversion and rendering contracts', () => {
       assert.doesNotMatch(markdown, /\*{4}/);
       assert.deepEqual(
         mdToDocsVal(markdown)[0].children.map(({ text, marks }) => [text, [...marks].sort()]),
-        value.children.map(({ text, marks }) => [text, [...marks].sort()]),
+        val.children.map(({ text, marks }) => [text, [...marks].sort()]),
       );
     });
     test('grouped accordion and tab data keeps its block boundaries on Markdown round trips', () => {
@@ -761,19 +763,19 @@ test.describe('Docs block conversion and rendering contracts', () => {
        *
        * @returns A Portable Text paragraph containing the normalized spans.
        */
-      const paragraph = (key, value) => ({
+      const paragraph = (key, val) => ({
         _type: 'block',
         _key: `${key}-block`,
         style: 'normal',
         markDefs: [],
-        children: (Array.isArray(value) ? value : [{ text: value }]).map((run, index) => ({
+        children: (Array.isArray(val) ? val : [{ text: val }]).map((run, i) => ({
           _type: 'span',
-          _key: `${key}-span-${index}`,
+          _key: `${key}-span-${i}`,
           text: run.text,
           marks: run.marks ?? [],
         })),
       });
-      const value = {
+      const val = {
         _type: 'accordion',
         _key: 'course-guide',
         items: [
@@ -848,7 +850,7 @@ test.describe('Docs block conversion and rendering contracts', () => {
           },
         ],
       };
-      const markdown = docsValToMd([value]);
+      const markdown = docsValToMd([val]);
       assert.match(markdown, /^===\[Contacts and resources\]/m);
       assert.match(markdown, /\*\*subject team\*\*/);
       assert.match(markdown, /:::docs table\[Contacts\]/);
@@ -859,7 +861,7 @@ test.describe('Docs block conversion and rendering contracts', () => {
       assert.doesNotMatch(markdown, /_type: (?:item|block|block|span)/);
       assert.deepEqual(
         withoutPortableTextKeys(mdToDocsVal(markdown)),
-        withoutPortableTextKeys([value]),
+        withoutPortableTextKeys([val]),
       );
       const rendered = renderMd(markdown);
       assert.match(rendered, /class="docs-markdown-accordion"/);
@@ -876,10 +878,10 @@ Identify suitable companies and provide:
 - **Accomplishments**: Describe relevant achievements.
 :::
 ===`;
-      const value = mdToDocsVal(src);
-      assert.equal(value[0]._type, 'accordion');
-      assert.equal(value[0].items[0].title, 'Part B: SMEs');
-      const callout = value[0].items[0].content.find((block) => block._type === 'callout');
+      const val = mdToDocsVal(src);
+      assert.equal(val[0]._type, 'accordion');
+      assert.equal(val[0].items[0].title, 'Part B: SMEs');
+      const callout = val[0].items[0].content.find((block) => block._type === 'callout');
       assert.ok(callout);
       assert.deepEqual(
         callout.content
@@ -912,16 +914,16 @@ Identify suitable companies and provide:
         _key: 'math-accordion',
         items: [{ _type: 'item', _key: 'math-item', title: 'Formula', content: [math] }],
       };
-      for (const value of [callout, accordion]) {
-        const markdown = docsValToMd([value]);
+      for (const val of [callout, accordion]) {
+        const markdown = docsValToMd([val]);
         assert.match(
           markdown,
-          value._type === 'callout' ? /^:{3,}note\[Formula\]/m : /^===\[Formula\]/m,
+          val._type === 'callout' ? /^:{3,}note\[Formula\]/m : /^===\[Formula\]/m,
         );
         assert.match(markdown, /<DocsBlock type="math"/);
         assert.deepEqual(
           withoutPortableTextKeys(mdToDocsVal(markdown)),
-          withoutPortableTextKeys([value]),
+          withoutPortableTextKeys([val]),
         );
         assert.doesNotMatch(renderMd(markdown), /DOCSBLOCK|_type: math/);
         assert.match(renderMd(markdown), /class="math/);
@@ -929,7 +931,7 @@ Identify suitable companies and provide:
     });
     test('canonical Docs components import into their matching rich blocks', () => {
       const template = String.fromCharCode(96);
-      const value = mdToDocsVal(
+      const val = mdToDocsVal(
         [
           '<Nodes',
           '  direction="TB"',
@@ -957,10 +959,10 @@ Identify suitable companies and provide:
           '<TsDocs scope="@terra-symposium/docs" />',
         ].join('\n'),
       );
-      const nodes = value.find((block) => block._type === 'nodes');
-      const code = value.find((block) => block._type === 'code');
-      const embed = value.find((block) => block._type === 'embed');
-      const tsDocs = value.find((block) => block._type === 'tsDocs');
+      const nodes = val.find((block) => block._type === 'nodes');
+      const code = val.find((block) => block._type === 'code');
+      const embed = val.find((block) => block._type === 'embed');
+      const tsDocs = val.find((block) => block._type === 'tsDocs');
       assert.equal(nodes.direction, 'TB');
       assert.equal(nodes.nodes.length, 2);
       assert.equal(nodes.nodes[0].data.title, 'Start');
@@ -973,7 +975,7 @@ Identify suitable companies and provide:
       assert.equal(embed.src, 'https://example.test/video');
       assert.equal(embed.title, 'Demo');
       assert.equal(tsDocs.scope, '@terra-symposium/docs');
-      const roundTrip = mdToDocsVal(docsValToMd(value));
+      const roundTrip = mdToDocsVal(docsValToMd(val));
       assert.deepEqual(roundTrip.find((block) => block._type === 'nodes').nodes, nodes.nodes);
       assert.equal(roundTrip.find((block) => block._type === 'code').value, code.value);
       assert.equal(roundTrip.find((block) => block._type === 'embed').src, embed.src);
@@ -985,7 +987,7 @@ Identify suitable companies and provide:
           `<Code language="c">\nint first(void) { return 1; }\n\n<Code language="c">\n#include <stdio.h>\n\n<Code language="c">\nstruct player { int age; };\n</Code>`,
         )
           .filter((block) => block._type === 'code')
-          .map(({ language, value }) => [language, value.trim()]),
+          .map(({ language: lang, value: val }) => [lang, val.trim()]),
         [
           ['c', 'int first(void) { return 1; }'],
           ['c', '#include <stdio.h>'],
@@ -994,7 +996,7 @@ Identify suitable companies and provide:
       );
     });
     test('component examples inside fenced or inline code stay code content', () => {
-      const value = mdToDocsVal(
+      const val = mdToDocsVal(
         [
           '`<Embed src="https://example.test" />`',
           '',
@@ -1004,23 +1006,23 @@ Identify suitable companies and provide:
         ].join('\n'),
       );
       assert.equal(
-        value.some((block) => block._type === 'embed' || block._type === 'nodes'),
+        val.some((block) => block._type === 'embed' || block._type === 'nodes'),
         false,
       );
-      assert.equal(value[0].children[0].text, '<Embed src="https://example.test" />');
+      assert.equal(val[0].children[0].text, '<Embed src="https://example.test" />');
       assert.equal(
-        value.find((block) => block._type === 'code').value,
+        val.find((block) => block._type === 'code').value,
         '<Nodes nodes={[]} edges={[]} />',
       );
     });
     test('nested callout directives keep each original level as a block', () => {
-      const value = mdToDocsVal(
+      const val = mdToDocsVal(
         ':::warning[Outer]\nBefore.\n\n:::danger[Inner]\nStop.\n:::\n\nAfter.\n:::',
       );
-      assert.equal(value[0]._type, 'callout');
-      assert.equal(value[0].title, 'Outer');
-      assert.equal(value[0].content.filter((block) => block._type === 'callout').length, 1);
-      assert.equal(value[0].content.find((block) => block._type === 'callout').kind, 'danger');
+      assert.equal(val[0]._type, 'callout');
+      assert.equal(val[0].title, 'Outer');
+      assert.equal(val[0].content.filter((block) => block._type === 'callout').length, 1);
+      assert.equal(val[0].content.find((block) => block._type === 'callout').kind, 'danger');
     });
     test('nested callouts use deeper fences and keep Markdown tables and text readable', () => {
       /**
@@ -1123,13 +1125,13 @@ Identify suitable companies and provide:
     });
     test('invalid canonical component payloads are preserved as raw source', () => {
       const src = '<Nodes nodes={notAnArray} edges={[]} />';
-      const value = mdToDocsVal(src);
+      const val = mdToDocsVal(src);
       assert.equal(
-        value.some((block) => block._type === 'nodes'),
+        val.some((block) => block._type === 'nodes'),
         false,
       );
       assert.equal(
-        value.some((block) => block._type === 'raw' && block.markdown.includes(src)),
+        val.some((block) => block._type === 'raw' && block.markdown.includes(src)),
         true,
       );
     });
@@ -1149,12 +1151,12 @@ Identify suitable companies and provide:
     });
     test('inline math survives visual conversion and renders as math', () => {
       const src = 'An equation $x^2 + 1$ in text.\n';
-      const value = mdToDocsVal(src);
+      const val = mdToDocsVal(src);
       assert.equal(
-        value[0].children.some((child) => child._type === 'math'),
+        val[0].children.some((child) => child._type === 'math'),
         true,
       );
-      assert.match(docsValToMd(value), /\$x\^2 \+ 1\$/);
+      assert.match(docsValToMd(val), /\$x\^2 \+ 1\$/);
       assert.match(renderMd(src), /katex/);
       assert.doesNotMatch(renderMd(src, { inlineMath: false }), /katex/);
     });
@@ -1209,7 +1211,7 @@ Identify suitable companies and provide:
       assert.equal(plainText(restored[0]), plainText(first[0]));
     });
     test('multiline headings stay one readable heading across Markdown round trips', () => {
-      const value = [
+      const val = [
         {
           _type: 'block',
           style: 'h2',
@@ -1223,7 +1225,7 @@ Identify suitable companies and provide:
           ],
         },
       ];
-      const markdown = docsValToMd(value);
+      const markdown = docsValToMd(val);
       const restored = mdToDocsVal(markdown);
       assert.match(
         markdown,
@@ -1233,35 +1235,35 @@ Identify suitable companies and provide:
       assert.equal(restored[0].style, 'h2');
       assert.equal(
         restored[0].children.map((child) => child.text ?? '').join(''),
-        value[0].children[0].text,
+        val[0].children[0].text,
       );
     });
     test('Markdown links become visual link annotations and keep their targets', () => {
-      const value = mdToDocsVal(
+      const val = mdToDocsVal(
         'Read [the guide](/product/purpose/) and **[the map](/product/structure/)**.\n',
       );
-      assert.equal(value[0].markDefs.length, 2);
+      assert.equal(val[0].markDefs.length, 2);
       assert.equal(
-        value[0].children.some((child) => child.text?.includes('](')),
+        val[0].children.some((child) => child.text?.includes('](')),
         false,
       );
-      assert.match(docsValToMd(value), /\[the guide\]\(\/product\/purpose\/\)/);
-      assert.match(docsValToMd(value), /\*\*\[the map\]\(\/product\/structure\/\)\*\*/);
+      assert.match(docsValToMd(val), /\[the guide\]\(\/product\/purpose\/\)/);
+      assert.match(docsValToMd(val), /\*\*\[the map\]\(\/product\/structure\/\)\*\*/);
     });
   });
 
   test.describe('GFM and HTML table round trips', () => {
     test('GFM tables become editable table blocks and survive a Markdown round trip', () => {
-      const value = mdToDocsVal(
+      const val = mdToDocsVal(
         '| Name | Reference |\n| --- | --- |\n| **Terra** | [Docs](/guides/docs) |\n',
       );
-      const table = value.find((block) => block._type === 'table');
+      const table = val.find((block) => block._type === 'table');
       assert.ok(table);
       assert.equal(table.rows.length, 2);
       assert.equal(table.rows[0].cells[0].content[0].children[0].text, 'Name');
       assert.equal(table.rows[1].cells[0].content[0].children[0].marks.includes('strong'), true);
       assert.equal(table.rows[1].cells[1].content[0].markDefs[0].href, '/guides/docs');
-      const roundTrip = docsValToMd(value);
+      const roundTrip = docsValToMd(val);
       assert.match(roundTrip, /\| Name \| Reference \|/);
       assert.match(roundTrip, /\| \*\*Terra\*\* \| \[Docs\]\(\/guides\/docs\) \|/);
       const restored = mdToDocsVal(roundTrip).find((block) => block._type === 'table');
@@ -1283,7 +1285,7 @@ Identify suitable companies and provide:
         markDefs: [],
         children: [{ _type: 'span', text, marks }],
       });
-      const value = [
+      const val = [
         {
           _type: 'table',
           header: 'Lab locations',
@@ -1308,13 +1310,13 @@ Identify suitable companies and provide:
           ],
         },
       ];
-      const markdown = docsValToMd(value);
+      const markdown = docsValToMd(val);
       assert.match(markdown, /^\| Lab \| Location \|$/m);
       assert.match(markdown, /<code>&#10;\{CB11\.07\.406&#96;\}&#10;<\/code>/);
       assert.doesNotMatch(markdown, /^:::docs table$/m);
       assert.deepEqual(
         withoutPortableTextKeys(mdToDocsVal(markdown).find((block) => block._type === 'table')),
-        withoutPortableTextKeys(value[0]),
+        withoutPortableTextKeys(val[0]),
       );
     });
     test('tables with structured or list content keep the source readable and round-trip list metadata', () => {
@@ -1334,7 +1336,7 @@ Identify suitable companies and provide:
         markDefs: [],
         children: [{ _type: 'span', _key: `span-${text}`, text, marks: [] }],
       });
-      const value = {
+      const val = {
         _type: 'table',
         _key: 'table-with-list-cell',
         header: 'Assessment dates',
@@ -1364,7 +1366,7 @@ Identify suitable companies and provide:
           },
         ],
       };
-      const markdown = docsValToMd([value]);
+      const markdown = docsValToMd([val]);
       assert.match(markdown, /^:::docs table\n/m);
       assert.match(markdown, /_docsCellFormat: markdown-v1/);
       assert.match(markdown, /- Draft: Week 4\n\s+- Final: Week 8/);
@@ -1375,7 +1377,7 @@ Identify suitable companies and provide:
       assert.doesNotMatch(markdown, /^\| Assessment \| Due \|$/m);
       assert.deepEqual(
         withoutPortableTextKeys(mdToDocsVal(markdown)),
-        withoutPortableTextKeys([value]),
+        withoutPortableTextKeys([val]),
       );
     });
     test('simple tables preserve deliberately empty cells as readable GFM', () => {
@@ -1386,11 +1388,11 @@ Identify suitable companies and provide:
        *
        * @returns A normal Portable Text paragraph.
        */
-      const text = (value) => ({
+      const text = (val) => ({
         _type: 'block',
         style: 'normal',
         markDefs: [],
-        children: [{ _type: 'span', text: value, marks: [] }],
+        children: [{ _type: 'span', text: val, marks: [] }],
       });
       const markdown = docsValToMd([
         {
@@ -1534,16 +1536,16 @@ Identify suitable companies and provide:
       assert.equal(docsValToMd(restored), markdown);
     });
     test('native HTML tables become editable table blocks without losing cell formatting', () => {
-      const value = mdToDocsVal(
+      const val = mdToDocsVal(
         '<table><thead><tr><th>Name</th><th>Value</th></tr></thead><tbody><tr><td><strong>Terra</strong></td><td>One &amp; two</td></tr></tbody></table>',
       );
-      const table = value.find((block) => block._type === 'table');
+      const table = val.find((block) => block._type === 'table');
       assert.ok(table);
       assert.equal(table.rows.length, 2);
       assert.equal(table.rows[1].cells[0].content[0].children[0].text, 'Terra');
       assert.equal(table.rows[1].cells[0].content[0].children[0].marks.includes('strong'), true);
       assert.equal(table.rows[1].cells[1].content[0].children[0].text, 'One & two');
-      assert.match(docsValToMd(value), /\| \*\*Terra\*\* \| One & two \|/);
+      assert.match(docsValToMd(val), /\| \*\*Terra\*\* \| One & two \|/);
     });
     test('HTML table cells keep every paragraph, literal identifiers, inline code, and math', () => {
       const table = mdToDocsVal(
@@ -1641,7 +1643,7 @@ Identify suitable companies and provide:
     });
     test('Markdown table math with letter subscripts is parsed before emphasis', () => {
       const formula = String.raw`\vec{F}_{A \to B} = -\vec{F}_{B \to A}`;
-      const value = mdToDocsVal(
+      const val = mdToDocsVal(
         [
           '| Law | Statement |',
           '| --- | --- |',
@@ -1650,7 +1652,7 @@ Identify suitable companies and provide:
           'Literal code: `$x_A$` and escaped currency: \\$607 billion.',
         ].join('\n'),
       );
-      const table = value.find((block) => block._type === 'table');
+      const table = val.find((block) => block._type === 'table');
       assert.ok(table);
       assert.deepEqual(
         table.rows[1].cells[1].content[0].children
@@ -1658,10 +1660,10 @@ Identify suitable companies and provide:
           .map((child) => child.code),
         [formula],
       );
-      const roundTrip = docsValToMd(value);
+      const roundTrip = docsValToMd(val);
       assert.doesNotMatch(roundTrip, /DOCSMATH/);
       assert.match(roundTrip, new RegExp(formula.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-      const prose = value.find((block) => block._type === 'block');
+      const prose = val.find((block) => block._type === 'block');
       assert.ok(prose);
       assert.equal(
         prose.children.some((child) => child._type === 'math'),
@@ -1715,7 +1717,7 @@ Identify suitable companies and provide:
 
   test.describe('standard Markdown block types and opt-outs', () => {
     test('images, headings, quotes, lists, fenced code and display math retain their visual block types', () => {
-      const value = mdToDocsVal(
+      const val = mdToDocsVal(
         [
           '# Page title',
           '',
@@ -1739,13 +1741,13 @@ Identify suitable companies and provide:
           '$$',
         ].join('\n'),
       );
-      assert.equal(value[0].style, 'normal');
+      assert.equal(val[0].style, 'normal');
       assert.equal(
-        value.find((block) => block.style === 'blockquote').children[0].text,
+        val.find((block) => block.style === 'blockquote').children[0].text,
         'A quoted sentence.',
       );
       assert.deepEqual(
-        value.filter((block) => block.listItem).map((block) => [block.listItem, block.level]),
+        val.filter((block) => block.listItem).map((block) => [block.listItem, block.level]),
         [
           ['bullet', 1],
           ['bullet', 2],
@@ -1754,10 +1756,10 @@ Identify suitable companies and provide:
           ['number', 1],
         ],
       );
-      assert.equal(value.find((block) => block._type === 'docImage').url, './diagram.svg');
-      assert.equal(value.find((block) => block._type === 'code').value, 'const answer = 42;');
-      assert.equal(value.find((block) => block._type === 'math').code, 'x^2 + 1');
-      const roundTrip = mdToDocsVal(docsValToMd(value));
+      assert.equal(val.find((block) => block._type === 'docImage').url, './diagram.svg');
+      assert.equal(val.find((block) => block._type === 'code').value, 'const answer = 42;');
+      assert.equal(val.find((block) => block._type === 'math').code, 'x^2 + 1');
+      const roundTrip = mdToDocsVal(docsValToMd(val));
       assert.equal(roundTrip.find((block) => block._type === 'docImage').alt, 'Diagram');
       assert.equal(roundTrip.filter((block) => block.listItem).length, 5);
       assert.equal(roundTrip.find((block) => block._type === 'code').value, 'const answer = 42;');
@@ -1851,13 +1853,13 @@ Identify suitable companies and provide:
       assert.equal(restored[1].markDefs[0].href, 'https://example.test/guide');
     });
     test('callout directives map to rich blocks and block opt-outs preserve original Markdown', () => {
-      const value = mdToDocsVal(':::warning[Check this]\nReview **the source**.\n:::');
-      assert.equal(value[0]._type, 'callout');
-      assert.equal(value[0].kind, 'warning');
-      assert.equal(value[0].title, 'Check this');
-      assert.match(docsValToMd(value), /:::warning\[Check this\]/);
-      assert.match(docsValToMd(value), /Review \*\*the source\*\*/);
-      for (const [markdown, option] of [
+      const val = mdToDocsVal(':::warning[Check this]\nReview **the source**.\n:::');
+      assert.equal(val[0]._type, 'callout');
+      assert.equal(val[0].kind, 'warning');
+      assert.equal(val[0].title, 'Check this');
+      assert.match(docsValToMd(val), /:::warning\[Check this\]/);
+      assert.match(docsValToMd(val), /Review \*\*the source\*\*/);
+      for (const [markdown, opt] of [
         ['| a | b |\n| --- | --- |\n| c | d |', { table: false }],
         ['![asset](./asset.svg)', { docImage: false }],
         ['```ts\nconst x = 1;\n```', { code: false }],
@@ -1865,7 +1867,7 @@ Identify suitable companies and provide:
         [':::warning[Note]\nBody.\n:::', { callout: false }],
         ['===[Details]\nBody.\n===', { accordion: false }],
       ]) {
-        const restored = docsValToMd(mdToDocsVal(markdown, option));
+        const restored = docsValToMd(mdToDocsVal(markdown, opt));
         assert.match(restored, markdown.includes('|') ? /\| a \| b \|/ : /./);
         for (const line of markdown.split('\n').filter(Boolean)) assert.ok(restored.includes(line));
       }

@@ -68,7 +68,7 @@ import {
   Upload,
 } from '@carbon/icons-react';
 import { CodeBlock, TsDocsSelect } from '../docs/blocks/index.js';
-import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary as DocsErrBoundary } from '@terra-symposium/boundaries/react';
 
 // DATA
 import { ATTCH_TYPES } from '../../lib/workspace/attachments.js';
@@ -123,7 +123,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
     pdfs: File[];
     others: File[];
   } | null>(null);
-  const [ctxAttch, setCtxAttachment] = useState<{
+  const [ctxAttch, setCtxAttch] = useState<{
     item: Sister;
     x: number;
     y: number;
@@ -649,7 +649,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
      * @param e - Keyboard event checked for the Escape key.
      */
     const close = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setCtxAttachment(null);
+      if (e.key === 'Escape') setCtxAttch(null);
     };
     window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
@@ -697,7 +697,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
       )
         return;
       e.preventDefault();
-      if (item) setCtxAttachment({ item, x: e.clientX, y: e.clientY });
+      if (item) setCtxAttch({ item, x: e.clientX, y: e.clientY });
       else setAddDialogOpen(true);
     };
     document.addEventListener('contextmenu', open, true);
@@ -706,7 +706,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
 
   // RENDER
   return (
-    <DocsErrorBoundary name="Attachments">
+    <DocsErrBoundary name="Attachments">
       <div
         data-docs-attachments
         data-docs-path={dPath}
@@ -815,7 +815,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                         }}
                         onContextMenu={(e) => {
                           e.preventDefault();
-                          setCtxAttachment({
+                          setCtxAttch({
                             item: v,
                             x: e.clientX,
                             y: e.clientY,
@@ -1176,7 +1176,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                 className="relative flex w-full cursor-default select-none items-center rounded-sm px-3 py-1 text-left text-sm hover:bg-primary-4"
                 disabled={a.disabled}
                 onClick={() => {
-                  setCtxAttachment(null);
+                  setCtxAttch(null);
                   a.onSelect?.();
                 }}
               >
@@ -1736,7 +1736,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
           </DialogContent>
         )}
       </Dialog>
-    </DocsErrorBoundary>
+    </DocsErrBoundary>
   );
 }
 Attchs.displayName = 'DocsAttachments';

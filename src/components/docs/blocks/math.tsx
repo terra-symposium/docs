@@ -14,7 +14,7 @@ import { cn } from '../../../lib/runtime/runtime.js';
 import { createElement, useEffect, useMemo, useRef, useState } from 'react';
 
 // COMPONENTS
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import { Button, Popover, PopoverContent, Textarea } from '@terra-symposium/styling/ui';
 import React from 'react';
 import { Edit, FunctionMath } from '@carbon/icons-react';
@@ -137,7 +137,7 @@ export function renderMath({
   });
   if (!write) return math;
   return (
-    <ErrorBoundary name="MathBlock">
+    <ErrBoundary name="MathBlock">
       <Popover open={open} onOpenChange={setOpen}>
         <span
           ref={ref}
@@ -203,7 +203,7 @@ export function renderMath({
           </div>
         </PopoverContent>
       </Popover>
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 

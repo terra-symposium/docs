@@ -61,7 +61,7 @@ importers:
         version: 8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@terra-symposium/boundaries':
         specifier: latest
-        version: 0.2.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@terra-symposium/styling':
         specifier: latest
         version: 0.3.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2031,8 +2031,8 @@ packages:
     resolution: {integrity: sha512-ldZXEhOBb8Is7xLs01fR3YEc3DERiz5silj8tnGkFZytt1abEvl/GhUmCE0PMLaMPTa3Jk4HbKmRlHmu+gCftg==}
     engines: {node: '>=12'}
 
-  '@terra-symposium/boundaries@0.2.3':
-    resolution: {integrity: sha512-dNwAwW3OuAMCbDLYZj8xV8jw8pCKfa7OUjAY1BoD0O7VuUF9uMTsqIGU2V7jmQAvwoC4wxsjYLm5oP0/A9I2tw==}
+  '@terra-symposium/boundaries@0.3.1':
+    resolution: {integrity: sha512-79R+z/yd3cfnHlCs+DofqrpP4fWzH7B/uHLGy5PM+mdFLh+dG6NdItUk+K1BRwMagVvQ68RqrHvLEI8lxye2Pw==}
     peerDependencies:
       react: '>=18'
       react-dom: '>=18'
@@ -6925,14 +6925,14 @@ snapshots:
 
   '@tanstack/table-core@8.21.3': {}
 
-  '@terra-symposium/boundaries@0.2.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@terra-symposium/boundaries@0.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
   '@terra-symposium/hygiene@3.0.1(eslint@10.13.0(jiti@1.21.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@terra-symposium/boundaries': 0.2.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@terra-symposium/boundaries': 0.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       typescript: 5.9.3
     optionalDependencies:
       eslint: 10.13.0(jiti@1.21.7)

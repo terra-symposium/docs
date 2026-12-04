@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
  * bin/docs.mjs
+ * CLI entry point for running the Docs site build and development server.
  */
 
 /*//////////////////////////////////////////////////
@@ -41,7 +42,7 @@ if (requestedMode === 'init') {
 const mode = requestedMode === 'docs' ? 'dev' : requestedMode;
 const root = resolve(process.cwd());
 const consumerProject = createConsumerProject(root, process.env.DOCS_PACKAGE_ROOT ?? '.');
-const docsConfig = consumerProject.manifest.docs ?? {};
+const docsCfg = consumerProject.manifest.docs ?? {};
 const args = [
   resolve(dirname(createRequire(import.meta.url).resolve('astro/package.json')), 'bin/astro.mjs'),
   mode,
@@ -63,21 +64,21 @@ try {
   console.error(error.message);
   process.exit(2);
 }
-const { options, passthrough } = parsedArgs;
+const { options: opts, passthrough } = parsedArgs;
 const searchIndexPath = resolve(publicRoot, '_docs/search-index.json');
 
 /**
  * Strips static imports from searchable prose without changing fenced examples.
  *
- * @param source - Markdown source whose top-level imports should be omitted.
+ * @param src - Markdown source whose top-level imports should be omitted.
  *
  * @return Source with prose imports replaced by whitespace and examples preserved.
  */
-function stripMdxImports(source) {
-  return source
-    .split(/(```[\s\S]*?```|~~~[\s\S]*?~~~)/g)
-    .map((part, index) => {
-      if (index % 2) return part;
+function stripMdxImports(src) {
+  return src
+    .split(HygieneRegex.FENCED_CODE_BLOCK_G_REGEX())
+    .map((part, i) => {
+      if (i % 2) return part;
       return part.replace(
         /^[ \t]*import\b[^\n]*(?:\n[ \t]+[^\n]*)*?\bfrom\s*(['"])[^'"\n]+\1;?[ \t]*$/gm,
         ' ',
@@ -86,15 +87,14 @@ function stripMdxImports(source) {
     .join('');
 }
 const excludedDirs = new Set(['node_modules', '.astro', 'dist']);
-const configuredAgents = docsConfig.includeAgents ?? docsConfig.includeSkills ?? true;
-const agentsOption = options.get('--agents') ?? options.get('--skills');
-const requestedBase = (options.get('--base') ?? docsConfig.base ?? '/').trim();
+const configuredAgents = docsCfg.includeAgents ?? docsCfg.includeSkills ?? true;
+const agentsOpt = opts.get('--agents') ?? opts.get('--skills');
+const requestedBase = (opts.get('--base') ?? docsCfg.base ?? '/').trim();
 const base = requestedBase.endsWith('/') ? requestedBase : `${requestedBase}/`;
 const port =
-  options.get('--port') ??
-  (mode === 'dev' ? process.env.DOCS_DEV_PORT : undefined) ??
-  docsConfig.port;
-const host = options.get('--host') ?? docsConfig.host;
+  opts.get('--port') ?? (mode === 'dev' ? process.env.DOCS_DEV_PORT : undefined) ?? docsCfg.port;
+const host = opts.get('--host') ?? docsCfg.host;
+
 /*//////////////////////////////////////////////////
 HELPERS
 //////////////////////////////////////////////////*/
@@ -125,10 +125,12 @@ async function buildSearchIndex() {
     }
   }
   const visibleFiles = files.filter((f) => includeAgents || !isAgentsContent(f.relativePath));
-  const hasDocsIndex = visibleFiles.some((file) =>
-    ['index.md', 'index.mdx'].includes(file.relativePath.toLowerCase()),
-  );
-  if (!hasDocsIndex && docsConfig.readmeAsIndex !== false) {
+  if (
+    !visibleFiles.some((file) =>
+      ['index.md', 'index.mdx'].includes(file.relativePath.toLowerCase()),
+    ) &&
+    docsCfg.readmeAsIndex !== false
+  ) {
     const readmePath = resolve(root, 'README.md');
     if (existsSync(readmePath)) visibleFiles.push({ path: readmePath, relativePath: 'index.md' });
   }
@@ -177,9 +179,9 @@ async function buildSearchIndex() {
       ['title', 48],
       ['description', 85],
     ]) {
-      const value = frontmatter[field];
-      if (value === undefined) continue;
-      if (typeof value !== 'string' || Array.from(value).length > limit)
+      const val = frontmatter[field];
+      if (val === undefined) continue;
+      if (typeof val !== 'string' || Array.from(val).length > limit)
         throw new Error(
           `Docs ${field} must be a string of at most ${limit} characters: docs/${file.relativePath}`,
         );
@@ -249,14 +251,14 @@ function isAgentsContent(relativePath) {
 }
 if (typeof configuredAgents !== 'boolean')
   throw new Error('package.json docs.includeAgents must be true or false');
-if (docsConfig.readmeAsIndex !== undefined && typeof docsConfig.readmeAsIndex !== 'boolean')
+if (docsCfg.readmeAsIndex !== undefined && typeof docsCfg.readmeAsIndex !== 'boolean')
   throw new Error('package.json docs.readmeAsIndex must be true or false');
-if (options.has('--agents') && options.has('--skills'))
+if (opts.has('--agents') && opts.has('--skills'))
   throw new Error('Use only one of --agents or --skills');
 let includeAgents = configuredAgents;
-if (agentsOption === 'true') includeAgents = true;
-else if (agentsOption === 'false') includeAgents = false;
-else if (agentsOption !== undefined) throw new Error('--skills must be true or false');
+if (agentsOpt === 'true') includeAgents = true;
+else if (agentsOpt === 'false') includeAgents = false;
+else if (agentsOpt !== undefined) throw new Error('--skills must be true or false');
 if (!requestedBase.startsWith('/')) throw new Error('--base must begin with /');
 if (!['dev', 'build', 'preview'].includes(mode)) {
   console.error(
@@ -273,11 +275,11 @@ const child = spawn(process.execPath, args, {
   env: {
     ...process.env,
     DOCS_ROOT: root,
-    DOCS_SITE: options.get('--site') ?? docsConfig.site ?? '',
+    DOCS_SITE: opts.get('--site') ?? docsCfg.site ?? '',
     DOCS_BASE: base,
-    DOCS_OUT: options.get('--out') ?? docsConfig.out ?? 'dist/docs',
-    PUBLIC_DOCS_TITLE: options.get('--title') ?? docsConfig.title ?? 'Documentation',
-    PUBLIC_DOCS_DESCRIPTION: options.get('--description') ?? docsConfig.description ?? '',
+    DOCS_OUT: opts.get('--out') ?? docsCfg.out ?? 'dist/docs',
+    PUBLIC_DOCS_TITLE: opts.get('--title') ?? docsCfg.title ?? 'Documentation',
+    PUBLIC_DOCS_DESCRIPTION: opts.get('--description') ?? docsCfg.description ?? '',
     PUBLIC_DOCS_INCLUDE_AGENTS: String(includeAgents),
   },
   stdio: 'inherit',
@@ -297,28 +299,25 @@ if (mode === 'dev') {
   try {
     const watcher = watch(docsRoot, { recursive: true }, () => {
       clearTimeout(timer);
-      timer = setTimeout(
-        () => buildSearchIndex().catch((error) => console.error(error.message)),
-        100,
-      );
+      timer = setTimeout(() => buildSearchIndex().catch((err) => console.error(err.message)), 100);
     });
     process.on('SIGINT', () => watcher.close());
     process.on('SIGTERM', () => watcher.close());
   } catch (err) {
     console.warn(`Search index updates are disabled: ${err.message}`);
   }
-  const hasDocsIndex = ['index.md', 'index.mdx'].some((file) =>
-    existsSync(resolve(docsRoot, file)),
-  );
-  const readmePath = resolve(root, 'README.md');
-  if (!hasDocsIndex && docsConfig.readmeAsIndex !== false && existsSync(readmePath)) {
+  if (
+    !['index.md', 'index.mdx'].some((file) => existsSync(resolve(docsRoot, file))) &&
+    docsCfg.readmeAsIndex !== false &&
+    existsSync(resolve(root, 'README.md'))
+  ) {
     let readmeTimer;
     try {
       const readmeWatcher = watch(root, (eventType, filename) => {
         if (filename?.toString() !== 'README.md') return;
         clearTimeout(readmeTimer);
         readmeTimer = setTimeout(
-          () => buildSearchIndex().catch((error) => console.error(error.message)),
+          () => buildSearchIndex().catch((err) => console.error(err.message)),
           100,
         );
       });

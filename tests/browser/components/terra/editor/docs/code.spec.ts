@@ -1,5 +1,6 @@
 /**
  * tests/browser/components/terra/editor/docs/code.spec.ts
+ * Verifies code block rendering, editing, and copy controls.
  */
 
 /*//////////////////////////////////////////////////

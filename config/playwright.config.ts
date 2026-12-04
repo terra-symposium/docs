@@ -1,5 +1,6 @@
 /**
  * config/playwright.config.ts
+ * Configures browser tests against the local Docs site and test fixtures.
  */
 
 /*//////////////////////////////////////////////////

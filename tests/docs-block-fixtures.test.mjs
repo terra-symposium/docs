@@ -1,5 +1,6 @@
 /**
  * tests/docs-block-fixtures.test.mjs
+ * Checks the fixtures used by the Docs block rendering tests.
  */
 
 /*//////////////////////////////////////////////////
@@ -21,13 +22,13 @@ TESTS
 
 test('data-driven block examples parse and render through the Docs package', () => {
   for (const { name, source: src, types } of DOCS_BLOCK_TEST_CASES) {
-    const value = mdToDocsVal(src);
+    const val = mdToDocsVal(src);
     assert.deepEqual(
-      value.map((block) => block._type),
+      val.map((block) => block._type),
       types,
       name,
     );
-    const markdown = docsValToMd(value);
+    const markdown = docsValToMd(val);
     assert.ok(markdown.trim(), `${name} should serialize to Docs Markdown`);
     assert.doesNotThrow(() => renderMd(markdown), name);
   }

@@ -2,6 +2,7 @@
 /**
  * src/components/NotFound.astro
  */
+
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
@@ -24,6 +25,9 @@ import {
   CardHeading,
 } from '@terra-symposium/styling/ui';
 
+// DATA
+import { DOCS_LAYOUT_CLASSES } from '../lib/docs/layout-classes.js';
+
 type Props = {
   appName?: string;
   homeHref?: string;
@@ -37,7 +41,7 @@ const {
 } = Astro.props;
 ---
 
-<div class="theme-scope min-h-screen bg-primary-1 text-primary-12">
+<div class={DOCS_LAYOUT_CLASSES.pageTheme}>
   <main class="workspace flex min-h-screen items-center justify-center bg-background px-5 py-12 text-primary-12">
     <Card variant="primary-outline" size="sm" className="w-full text-center sm:max-w-lg">
       <CardHeader className="items-center text-center">

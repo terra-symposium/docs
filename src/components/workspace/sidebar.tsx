@@ -105,8 +105,7 @@ import {
 } from '@carbon/icons-react';
 import React from 'react';
 import { TsDocsSelect } from '../docs/blocks/index.js';
-import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
-
+import { ErrBoundary as DocsErrBoundary } from '@terra-symposium/boundaries/react';
 import { ExportDialog } from './export.js';
 import { Menu, TreeComponent } from './tree.js';
 
@@ -474,9 +473,9 @@ export function Nav({
   // parsing the cached cPathname can temporarily resolve the previous section.
   // Resolve the incoming pathname itself before updating both pieces of state.
   useEffect(() => {
-    const currentRoute = parseDocsRoute(pathname || '');
-    setCPathname(currentRoute.pathname);
-    if (currentRoute.sectionId) setViewedSecId(currentRoute.sectionId);
+    const currRoute = parseDocsRoute(pathname || '');
+    setCPathname(currRoute.pathname);
+    if (currRoute.sectionId) setViewedSecId(currRoute.sectionId);
   }, [pathname]);
   const sects = useMemo(() => {
     let s = Array.isArray(tree) ? tree.filter((d): d is Branch => d.type === 'branch') : [];
@@ -575,8 +574,8 @@ export function Nav({
          *
          * @return A slash-delimited path without draft markers, extensions, or query fragments.
          */
-        const cPath = (value: string): string =>
-          value
+        const cPath = (val: string): string =>
+          val
             .replace(/\\/g, '/')
             .split(HygieneRegex.REGEX_PATTERN_REGEX_4(), 1)[0]!
             .replace(HygieneRegex.REGEX_DRAFTS_REGEX(), '')
@@ -662,13 +661,13 @@ export function Nav({
               }
             })(),
           )('rename.start', { next: d.nfilepath, previous: d.path });
-          setTree((current) => {
+          setTree((curr) => {
             const renamed: Tree[] = [];
             const pending: {
               source: Tree[];
               target: Tree[];
               index: number;
-            }[] = [{ source: current, target: renamed, index: 0 }];
+            }[] = [{ source: curr, target: renamed, index: 0 }];
             while (pending.length > 0) {
               const frame = pending[pending.length - 1]!;
               if (frame.index >= frame.source.length) {
@@ -1867,7 +1866,7 @@ export function Nav({
   );
   const disabled = loading || transitioning;
   const [atts, setAtts] = useState<Record<string, Sister[]>>({});
-  const [attachmentDialogLoading, setAttchDialogLoading] = useState(false);
+  const [attchDialogLoading, setAttchDialogLoading] = useState(false);
   const [a, setActive] = useState<{
     title: string;
     fullTitle: string;
@@ -1886,12 +1885,12 @@ export function Nav({
     }[]
   >([]);
   const fileRef = useRef<HTMLInputElement | null>(null);
-  const attachmentTripwireTrackedVars = {
+  const attchTripwireTrackedVars = {
     tgt: manageAttTgt,
     disabled,
     tree,
     atts,
-    loading: attachmentDialogLoading,
+    loading: attchDialogLoading,
     active: a,
     addMode,
     url,
@@ -1899,17 +1898,17 @@ export function Nav({
     isCreating,
     selectedAtts: selAtts,
   };
-  const attachmentTripwireNow = performance.now();
-  const attachmentTripwireRenders = useRef(0);
-  const attachmentTripwirePrevVars = useRef(attachmentTripwireTrackedVars);
-  const attachmentTripwireWindowStart = useRef(attachmentTripwireNow);
-  if (attachmentTripwireNow - attachmentTripwireWindowStart.current > 500) {
-    attachmentTripwireWindowStart.current = attachmentTripwireNow;
-    attachmentTripwireRenders.current = 0;
+  const attchTripwireNow = performance.now();
+  const attchTripwireRenders = useRef(0);
+  const attchTripwirePrevVars = useRef(attchTripwireTrackedVars);
+  const attchTripwireWindowStart = useRef(attchTripwireNow);
+  if (attchTripwireNow - attchTripwireWindowStart.current > 500) {
+    attchTripwireWindowStart.current = attchTripwireNow;
+    attchTripwireRenders.current = 0;
   }
-  attachmentTripwireRenders.current++;
-  if (attachmentTripwireRenders.current > 50) {
-    const attachmentTripwireDiff: Record<
+  attchTripwireRenders.current++;
+  if (attchTripwireRenders.current > 50) {
+    const attchTripwireDiff: Record<
       string,
       {
         old: unknown;
@@ -1917,27 +1916,27 @@ export function Nav({
       }
     > = {};
     for (const key of Object.keys(
-      attachmentTripwireTrackedVars,
-    ) as (keyof typeof attachmentTripwireTrackedVars)[])
-      if (attachmentTripwireTrackedVars[key] !== attachmentTripwirePrevVars.current[key])
-        attachmentTripwireDiff[key] = {
-          old: attachmentTripwirePrevVars.current[key],
-          new: attachmentTripwireTrackedVars[key],
+      attchTripwireTrackedVars,
+    ) as (keyof typeof attchTripwireTrackedVars)[])
+      if (attchTripwireTrackedVars[key] !== attchTripwirePrevVars.current[key])
+        attchTripwireDiff[key] = {
+          old: attchTripwirePrevVars.current[key],
+          new: attchTripwireTrackedVars[key],
         };
     console.error(`🚨 [TRIPWIRE TRIGGERED] Infinite Loop in ManageAttachmentsDialog 🚨`);
     console.error(
-      `Detected 50 renders in rapid succession. Average delta: ${(attachmentTripwireNow - attachmentTripwireWindowStart.current).toFixed(2)}ms`,
+      `Detected 50 renders in rapid succession. Average delta: ${(attchTripwireNow - attchTripwireWindowStart.current).toFixed(2)}ms`,
     );
     console.error(
       'State Differences (What is causing the thrash):',
-      JSON.stringify(attachmentTripwireDiff),
+      JSON.stringify(attchTripwireDiff),
     );
     console.trace(`Trace for ManageAttachmentsDialog infinite loop`);
     throw new Error(
       `Render Tripwire killed infinite loop in ManageAttachmentsDialog. Check console for state diffs.`,
     );
   }
-  attachmentTripwirePrevVars.current = attachmentTripwireTrackedVars;
+  attchTripwirePrevVars.current = attchTripwireTrackedVars;
   const nodeGroups = useMemo(() => {
     if (!manageAttTgt) return [];
     const n = manageAttTgt.node;
@@ -2104,19 +2103,19 @@ export function Nav({
               path,
             });
             // hygiene-ignore single-use -- Normalize attachment metadata before applying the read-error fallback for this path.
-            const attachments = Array.isArray(data)
-              ? data.map((attachment): Sister => {
-                  const sister = attachment as Sister;
+            const attchs = Array.isArray(data)
+              ? data.map((attch): Sister => {
+                  const sister = attch as Sister;
                   return {
-                    ...attachment,
+                    ...attch,
                     isMd:
                       typeof sister.isMd === 'boolean'
                         ? sister.isMd
-                        : HygieneRegex.REGEX_MD_MDX_I_REGEX().test(attachment.path),
+                        : HygieneRegex.REGEX_MD_MDX_I_REGEX().test(attch.path),
                   };
                 })
               : [];
-            return [path, err ? [] : attachments] as const;
+            return [path, err ? [] : attchs] as const;
           }),
         ),
       ),
@@ -2198,7 +2197,7 @@ export function Nav({
      * @param e - Keyboard event received by the attachment manager.
      */
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (attachmentDialogLoading || disabled || selAtts.length === 0) return;
+      if (attchDialogLoading || disabled || selAtts.length === 0) return;
       const tgt = e.target as HTMLElement;
       if (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.isContentEditable) return;
       if (e.key === 'Backspace' || e.key === 'Delete') {
@@ -2210,7 +2209,7 @@ export function Nav({
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [manageAttTgt, attachmentDialogLoading, disabled, selAtts, handleKeyboardDelete]);
+  }, [manageAttTgt, attchDialogLoading, disabled, selAtts, handleKeyboardDelete]);
   /**
    * Adds remote URLs, package references, or an internal Docs page as attachments.
    *
@@ -2383,7 +2382,7 @@ export function Nav({
 
   // RENDERS
   return (
-    <DocsErrorBoundary
+    <DocsErrBoundary
       name="Sidebar"
       fallback={() => (
         <Sidebar className="not-prose z-50 overflow-y-auto p-4">
@@ -2621,7 +2620,7 @@ export function Nav({
              *
              * @returns A normalized relative filename, falling back to `untitled-file` when needed.
              */
-            const resolvePath = (p: string, forceExt?: string) => {
+            const resPath = (p: string, forceExt?: string) => {
               let rel = p;
               if (assetNameMap.has(p.split('?')[0] || p))
                 rel = assetNameMap.get(p.split('?')[0] || p)!;
@@ -2723,13 +2722,13 @@ export function Nav({
                     if (o.merges.pages)
                       textJson.push({
                         path: p,
-                        filename: resolvePath(p),
+                        filename: resPath(p),
                         value: new TextDecoder().decode(res.buffer),
                       });
-                    else zip.file(resolvePath(p), res.buffer);
+                    else zip.file(resPath(p), res.buffer);
                     console.info('[archive] text attachment processed', {
                       path: p,
-                      filename: resolvePath(p),
+                      filename: resPath(p),
                       bytes: res.buffer.byteLength,
                       merged: o.merges.pages,
                     });
@@ -2737,7 +2736,7 @@ export function Nav({
                 } catch (e) {
                   console.error(`[archive] Error fetching text attachment for ${p}:`, e);
                   failures.push({
-                    filename: assetNameMap.get(p.split('?')[0] || p) || resolvePath(p),
+                    filename: assetNameMap.get(p.split('?')[0] || p) || resPath(p),
                     path: p,
                     reason: e instanceof Error ? e.message : String(e),
                   });
@@ -2764,7 +2763,7 @@ export function Nav({
                             (p) => mergedPdf.addPage(p),
                           );
                         } else {
-                          zip.file(resolvePath(p, '.pdf'), byteArray);
+                          zip.file(resPath(p, '.pdf'), byteArray);
                         }
                       } else if (error)
                         console.error(`[archive] PDF Conversion Error for ${url}:`, error);
@@ -2821,7 +2820,7 @@ export function Nav({
                         source: src,
                       });
                     } else {
-                      zip.file(resolvePath(p, '.mdx'), `${fm.join('\n')}\n\n${localSrc}`);
+                      zip.file(resPath(p, '.mdx'), `${fm.join('\n')}\n\n${localSrc}`);
                     }
                   } else if (error)
                     console.error(`[archive] Error fetching doc content for ${p}:`, error);
@@ -2848,10 +2847,10 @@ export function Nav({
                           path: p,
                           err,
                         });
-                        zip.file(resolvePath(p, '.pdf'), res.buffer);
+                        zip.file(resPath(p, '.pdf'), res.buffer);
                       }
                     } else {
-                      zip.file(resolvePath(p, '.pdf'), res.buffer);
+                      zip.file(resPath(p, '.pdf'), res.buffer);
                     }
                   }
                 } catch (e) {
@@ -2860,7 +2859,7 @@ export function Nav({
                     merge: o.merges.pdfs,
                   });
                   failures.push({
-                    filename: assetNameMap.get(p.split('?')[0] || p) || resolvePath(p),
+                    filename: assetNameMap.get(p.split('?')[0] || p) || resPath(p),
                     path: p,
                     reason: e instanceof Error ? e.message : String(e),
                   });
@@ -2882,23 +2881,23 @@ export function Nav({
                           console.warn(
                             `[archive] Unsupported image type for PDF merge, zipping standalone: ${p}`,
                           );
-                          zip.file(resolvePath(p), res.buffer);
+                          zip.file(resPath(p), res.buffer);
                         }
                       } catch (e) {
                         console.error(
                           `[archive] Failed to embed image ${p} into PDF, zipping instead:`,
                           e,
                         );
-                        zip.file(resolvePath(p), res.buffer);
+                        zip.file(resPath(p), res.buffer);
                       }
                     } else {
-                      zip.file(resolvePath(p), res.buffer);
+                      zip.file(resPath(p), res.buffer);
                     }
                   }
                 } catch (e) {
                   console.error(`[archive] Exception processing Image ${p}:`, e);
                   failures.push({
-                    filename: assetNameMap.get(p.split('?')[0] || p) || resolvePath(p),
+                    filename: assetNameMap.get(p.split('?')[0] || p) || resPath(p),
                     path: p,
                     reason: e instanceof Error ? e.message : String(e),
                   });
@@ -2919,7 +2918,7 @@ export function Nav({
                         });
                       } else {
                         zip.file(
-                          resolvePath(`${sanitizeName(cTitle as string)}.txt`),
+                          resPath(`${sanitizeName(cTitle as string)}.txt`),
                           (ytData.transcript as string) || '',
                         );
                       }
@@ -2949,7 +2948,7 @@ export function Nav({
                                 });
                               } else {
                                 zip.file(
-                                  resolvePath(`${sanitizeName(cTitle as string)}.txt`),
+                                  resPath(`${sanitizeName(cTitle as string)}.txt`),
                                   (ytData.transcript as string) || '',
                                 );
                               }
@@ -2981,7 +2980,7 @@ export function Nav({
                       ];
                     } else {
                       // prettier-ignore
-                      zip.file(resolvePath(`${sanitizeName(scope.replace(HygieneRegex.REGEX_G_REGEX_10(), '-'))}.json`), JSON.stringify(items.map(d => ({ title: d.title, slug: d.slug, source: d.body })), null, 2));
+                      zip.file(resPath(`${sanitizeName(scope.replace(HygieneRegex.REGEX_G_REGEX_10(), '-'))}.json`), JSON.stringify(items.map(d => ({ title: d.title, slug: d.slug, source: d.body })), null, 2));
                     }
                   } else if (tsErr)
                     console.error(`[archive] Error fetching TSDocs for scope ${scope}:`, tsErr);
@@ -2992,7 +2991,7 @@ export function Nav({
                 try {
                   const res = await fetchAssetData(p);
                   if (res && res.buffer) {
-                    let tgtPath = resolvePath(p);
+                    let tgtPath = resPath(p);
                     if (!HygieneRegex.REGEX_A_Z0_9_I_REGEX_2().test(tgtPath)) {
                       let forcedExt = '';
                       if (res.contentType.includes('application/pdf')) forcedExt = '.pdf';
@@ -3010,7 +3009,7 @@ export function Nav({
                         )
                           forcedExt = '.pdf';
                       }
-                      if (forcedExt) tgtPath = resolvePath(p, forcedExt);
+                      if (forcedExt) tgtPath = resPath(p, forcedExt);
                       if (forcedExt === '.pdf' && o.merges.pdfs && mergedPdf) {
                         const { PDFDocument } = await import('pdf-lib');
                         const pdfDoc = await PDFDocument.load(res.buffer);
@@ -3026,7 +3025,7 @@ export function Nav({
                 } catch (e) {
                   console.error(`[archive] Exception processing Other attachment ${p}:`, e);
                   failures.push({
-                    filename: assetNameMap.get(p.split('?')[0] || p) || resolvePath(p),
+                    filename: assetNameMap.get(p.split('?')[0] || p) || resPath(p),
                     path: p,
                     reason: e instanceof Error ? e.message : String(e),
                   });
@@ -3145,7 +3144,7 @@ export function Nav({
                   setSelAtts([]);
                 }}
               >
-                {attachmentDialogLoading || disabled ? (
+                {attchDialogLoading || disabled ? (
                   <div className="flex h-64 items-center justify-center">
                     <Spinner className="size-8 text-primary-10" />
                   </div>
@@ -3366,7 +3365,7 @@ export function Nav({
                                     onClick={() => void attachPage('', true)}
                                     disabled={isCreating}
                                   >
-                                    <div className="flex flex-col">
+                                    <div className={DOCS_LAYOUT_CLASSES.column}>
                                       <span className={DOCS_LAYOUT_CLASSES.controlTitle}>
                                         {isCreating ? 'Creating...' : `Create "${query}"`}
                                       </span>
@@ -3383,7 +3382,7 @@ export function Nav({
                                         className="h-auto w-full justify-start py-2 text-left"
                                         onClick={() => void attachPage(r.path, false, r.title)}
                                       >
-                                        <div className="flex flex-col">
+                                        <div className={DOCS_LAYOUT_CLASSES.column}>
                                           <span className={DOCS_LAYOUT_CLASSES.controlTitle}>
                                             {r.title}
                                           </span>
@@ -3886,6 +3885,6 @@ export function Nav({
         {/* RAIL */}
         <SidebarRail />
       </Sidebar>
-    </DocsErrorBoundary>
+    </DocsErrBoundary>
   );
 }

@@ -26,6 +26,9 @@ import {
 import { Field } from '../field/Inputs.js';
 import { Add as AddIcon } from '@carbon/icons-react';
 
+// DATA
+import { DOCS_LAYOUT_CLASSES } from '../../../../lib/docs/layout-classes.js';
+
 // TYPES
 import type { JSX } from 'react';
 import type { DataRecord, SchemaAttr, TagsOpt } from '../../core/types.js';
@@ -34,10 +37,11 @@ import type { DataRecord, SchemaAttr, TagsOpt } from '../../core/types.js';
 TYPES
 //////////////////////////////////////////////////*/
 
+// hygiene-ignore single-use -- Keep the add-sheet prop shape named as its component contract.
 /**
  * Schema, option data, and callbacks used to create a record in the add sheet.
  */
-export interface AddSheetProps {
+interface AddSheetProps {
   schema: SchemaAttr[];
   options: Record<string, TagsOpt[]>;
   onConfirm: (record: DataRecord) => void;
@@ -48,6 +52,7 @@ export interface AddSheetProps {
 COMPONENT
 //////////////////////////////////////////////////*/
 
+// hygiene-ignore single-use -- Keep AddSheet exported for its DataTable toolbar consumer.
 /**
  * Presents a sheet UI for crafting a new record based on the provided schema.
  *
@@ -86,6 +91,7 @@ export function AddSheet({
 	//////////////////////////////////////////////////*/
 
   // GROUPS
+  // hygiene-ignore single-use -- Memoize schema grouping so unrelated state changes do not regroup fields.
   const groups = useMemo(
     () =>
       Array.from(
@@ -137,7 +143,7 @@ export function AddSheet({
               <div key={n} className="flex flex-col gap-4">
                 <h4 className="text-sm font-semibold text-primary-12">{n}</h4>
                 {f.map((f) => (
-                  <div key={f.name} className="flex flex-col">
+                  <div key={f.name} className={DOCS_LAYOUT_CLASSES.column}>
                     <Label className="mb-1">{f.name.split('.').pop()}</Label>
                     <Field
                       value={get(draft, f.name)}

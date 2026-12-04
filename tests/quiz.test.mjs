@@ -1,5 +1,6 @@
 /**
  * tests/quiz.test.mjs
+ * Checks quiz validation, generation, and value conversion.
  */
 
 /*//////////////////////////////////////////////////

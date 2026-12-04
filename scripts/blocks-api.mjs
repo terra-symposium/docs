@@ -139,9 +139,9 @@ function renderParts(parts) {
  * @returns Rendered values for the required tag.
  */
 function requiredTag(reflection, name, id) {
-  const values = tags(reflection, name);
-  if (values.length === 0) throw new Error(`Block "${id}" is missing required @${name} content.`);
-  return values;
+  const vals = tags(reflection, name);
+  if (vals.length === 0) throw new Error(`Block "${id}" is missing required @${name} content.`);
+  return vals;
 }
 
 const reflections = walk(project);
@@ -169,8 +169,8 @@ const blocks = orderedIds.map((id) => {
   const [renderedExample] = requiredTag(reflection, 'docsRenderedExample', id);
   const [renderKind = 'markdown'] = tags(reflection, 'docsRenderKind');
   // hygiene-ignore single-use -- Validate and normalize every editor image before adding it to the public block record.
-  const editorImgs = tags(reflection, 'docsEditorImage').map((value) => {
-    const [src, ...alt] = value.split('|');
+  const editorImgs = tags(reflection, 'docsEditorImage').map((val) => {
+    const [src, ...alt] = val.split('|');
     if (!src?.trim() || !alt.join('|').trim())
       throw new Error(`Block "${id}" has an invalid @docsEditorImage; use "path | alt text".`);
     return { src: src.trim(), alt: alt.join('|').trim() };
@@ -209,7 +209,7 @@ const blocks = orderedIds.map((id) => {
   const fenceLangs = [...code.matchAll(/(?:^|\n)```([A-Za-z][A-Za-z0-9_-]*)/g)].map(
     (match) => match[1],
   );
-  if (fenceLangs.some((language) => language !== 'mdx'))
+  if (fenceLangs.some((lang) => lang !== 'mdx'))
     throw new Error(`Block "${id}" source examples must use the mdx fence language.`);
   return {
     id,

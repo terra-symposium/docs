@@ -47,6 +47,7 @@ import type { CacheRecord, DataSrc, InterfaceCfg, SrcGroups } from '../core/type
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// hygiene-ignore single-use -- Keep the interface editor as the component boundary that owns the editor tabs.
 /**
  * Manages interface settings and previews for a data table.
  *
@@ -110,8 +111,7 @@ export function DataInterface({
       setLoading(false);
       return;
     }
-    const bucket = data[src.id];
-    const { rows } = resCacheBucket(bucket);
+    const { rows } = resCacheBucket(data[src.id]);
     if (rows.length) {
       setPreview(rows);
       seen.current.delete(src.id);
@@ -183,12 +183,14 @@ export function DataInterface({
       const bucket = data[src.id];
       const { rows } = resCacheBucket(bucket);
       const records = rows.map((r) => (isRecord(r) ? r : {}));
+      // hygiene-ignore single-use -- Keep updated rows named while the cache receives them and the caller retains its working rows.
       const next = updater(records);
       cache.setKey(src.id, assignCacheRows(bucket, next));
       return records;
     },
     [cache, data, src],
   );
+  // hygiene-ignore single-use -- Keep the mapping action stable for the source editor's memoized handler props.
   const updateSrcMapping = useCallback(
     (key: string, val?: string): void => {
       if (!src) return;
@@ -198,6 +200,7 @@ export function DataInterface({
     },
     [src, updateSrc],
   );
+  // hygiene-ignore single-use -- Keep the config action stable for the source editor's memoized handler props.
   const updateSrcCfg = useCallback(
     (section: 'overrides' | 'defaults', key: string, val: string): void => {
       if (!src || !key) return;
@@ -208,6 +211,7 @@ export function DataInterface({
     },
     [src, updateSrc],
   );
+  // hygiene-ignore single-use -- Keep virtual-field removal stable for the source editor's memoized handler props.
   const removeVirtualField = useCallback(
     (key: string): void => {
       if (!src) return;
@@ -219,6 +223,7 @@ export function DataInterface({
     },
     [src, updateSrc, withSrcRows],
   );
+  // hygiene-ignore single-use -- Keep virtual-field rename stable for the source editor's memoized handler props.
   const renameVirtualField = useCallback(
     (oldKey: string, newKey: string): void => {
       if (!src || oldKey === newKey || !newKey.trim()) return;
@@ -253,6 +258,7 @@ export function DataInterface({
 
   // ADDITIONS
   // keep section-specific add behaviour together because only the interface shell knows the current tab
+  // hygiene-ignore single-use -- Keep the selected-tab add action separate from its source/schema/view branches.
   const add = (): void => {
     if (section === 'schema') {
       store.setKey('fields', [

@@ -1,5 +1,6 @@
 /**
  * src/lib/runtime/action-proxy.ts
+ * Creates the runtime bridge that dispatches Docs actions to the host.
  */
 
 /*//////////////////////////////////////////////////
@@ -49,7 +50,7 @@ type DocListInput =
 /**
  * Result of creating a reference from another document.
  */
-type AttachmentResult = Partial<DocsHostAttachment> & {
+type AttchResult = Partial<DocsHostAttachment> & {
   id?: string;
   title?: string;
   sourceUrl?: string;
@@ -187,25 +188,22 @@ export const actions = new Proxy(
     };
     attachment: {
       add: ActionCall<{ files: Array<{ name: string }>; path: string }, unknown>;
-      docRef: ActionCall<{ path: string; refId: string; title?: string }, AttachmentResult>;
-      link: ActionCall<
-        { path: string; url: string; type: string; title?: string },
-        AttachmentResult
-      >;
+      docRef: ActionCall<{ path: string; refId: string; title?: string }, AttchResult>;
+      link: ActionCall<{ path: string; url: string; type: string; title?: string }, AttchResult>;
       move: ActionCall<
         { sourceDocPath: string; targetDocPath: string; attachmentKey: string },
-        boolean | AttachmentResult
+        boolean | AttchResult
       >;
       remoteFile: ActionCall<
         { path: string; url: string; type: string; title?: string },
-        AttachmentResult
+        AttchResult
       >;
       rename: ActionCall<
         { docPath: string; attachmentKey: string; newName: string },
-        boolean | AttachmentResult
+        boolean | AttchResult
       >;
       rm: ActionCall<{ docPath: string; attachmentKey: string }, boolean>;
-      youtube: ActionCall<{ path: string; url: string }, AttachmentResult>;
+      youtube: ActionCall<{ path: string; url: string }, AttchResult>;
     };
     doc: {
       asset: ActionCall<

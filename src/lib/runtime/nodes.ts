@@ -148,15 +148,15 @@ const NODES = {
           if (c[i] === '{') {
             i++;
             let depth = 1;
-            let value = '';
+            let val = '';
             let quote: '"' | "'" | '`' | null = null;
             for (; i < c.length; i++) {
               const char = c[i];
               if (!char) break;
               if (quote) {
-                value += char;
+                val += char;
                 if (char === '\\') {
-                  value += c[i + 1] ?? '';
+                  val += c[i + 1] ?? '';
                   i++;
                   continue;
                 }
@@ -165,23 +165,23 @@ const NODES = {
               }
               if (char === '"' || char === "'" || char === '`') {
                 quote = char;
-                value += char;
+                val += char;
                 continue;
               }
               if (char === '{') {
                 depth++;
-                value += char;
+                val += char;
                 continue;
               }
               if (char === '}') {
                 depth--;
                 if (!depth) break;
-                value += char;
+                val += char;
                 continue;
               }
-              value += char;
+              val += char;
             }
-            vals[field.key] = value.trim();
+            vals[field.key] = val.trim();
             i++;
             continue;
           }

@@ -137,12 +137,12 @@ function encodeInlineMathPlaceholder(code: string): string {
 /**
  * Decodes an inline-math placeholder, rejecting invalid or surrogate code points.
  *
- * @param value Candidate placeholder emitted by the Markdown shielding pass.
+ * @param val Candidate placeholder emitted by the Markdown shielding pass.
  *
  * @return The original math source, or undefined when the placeholder is malformed.
  */
-function decodeInlineMathPlaceholder(value: string): string | undefined {
-  const match = value.match(/^DOCSMATH([0-9a-f]+)END$/i);
+function decodeInlineMathPlaceholder(val: string): string | undefined {
+  const match = val.match(/^DOCSMATH([0-9a-f]+)END$/i);
   if (!match || match[1]!.length % 6 !== 0) return undefined;
   const codepoints: number[] = [];
   for (let offset = 0; offset < match[1]!.length; offset += 6) {
@@ -156,12 +156,12 @@ function decodeInlineMathPlaceholder(value: string): string | undefined {
 /**
  * Replaces valid math placeholders with their original dollar-delimited source.
  *
- * @param value Markdown that passed through the marked lexer.
+ * @param val Markdown that passed through the marked lexer.
  *
  * @return The text with decodable placeholders restored and invalid ones preserved.
  */
-function restoreInlineMathPlaceholders(value: string): string {
-  return value.replace(DOCSMATH_0_9A_F_END_GI_REGEX(), (p) => {
+function restoreInlineMathPlaceholders(val: string): string {
+  return val.replace(DOCSMATH_0_9A_F_END_GI_REGEX(), (p) => {
     const code = decodeInlineMathPlaceholder(p);
     return code === undefined ? p : `$${code}$`;
   });
@@ -436,20 +436,20 @@ function textBlock(
 /**
  * Checks whether the caller allows a rich Markdown construct to be parsed.
  *
- * @param options Per-block feature switches supplied by the host.
+ * @param opts Per-block feature switches supplied by the host.
  * @param type Docs block discriminator or Portable Text paragraph type.
  *
  * @return Whether parsing should produce a structured block for this type.
  */
-function enabled(options: DocsBlockOpts, type: string): boolean {
+function enabled(opts: DocsBlockOpts, type: string): boolean {
   // Imported Portable Text paragraphs are part of the document model itself,
   // not optional rich blocks. Canonical JSON directives let local hosts retain
   // their marks and inline objects without a lossy Markdown round trip.
   if (type === 'block' || type === 'terraBlock') return true;
-  if (type === 'blockGuidance') return Object.keys(options.blockGuidanceEntries ?? {}).length > 0;
+  if (type === 'blockGuidance') return Object.keys(opts.blockGuidanceEntries ?? {}).length > 0;
   // Tabs and accordions are Markdown syntax, not structured editor blocks.
-  if (type === 'accordion' || type === 'tabs') return options[type] !== false;
-  return enabledDocsBlocks(options).includes(type as never);
+  if (type === 'accordion' || type === 'tabs') return opts[type] !== false;
+  return enabledDocsBlocks(opts).includes(type as never);
 }
 
 /**
@@ -626,23 +626,23 @@ function readBracedExpr(src: string, start: number): { value: string; end: numbe
  * @return A decoded string, number, boolean, null, JSON value, or undefined if invalid.
  */
 function parseJsxLiteral(src: string): unknown {
-  const value = src.trim();
-  if (!value) return '';
-  if (value.startsWith('`') && value.endsWith('`'))
-    return value.slice(1, -1).replace(/\\([\\`$])/g, '$1');
-  if (value.startsWith('"') && value.endsWith('"')) {
+  const val = src.trim();
+  if (!val) return '';
+  if (val.startsWith('`') && val.endsWith('`'))
+    return val.slice(1, -1).replace(/\\([\\`$])/g, '$1');
+  if (val.startsWith('"') && val.endsWith('"')) {
     try {
-      return decodeHtml(JSON.parse(value) as string);
+      return decodeHtml(JSON.parse(val) as string);
     } catch {
-      return decodeHtml(value.slice(1, -1));
+      return decodeHtml(val.slice(1, -1));
     }
   }
-  if (value.startsWith("'") && value.endsWith("'"))
-    return decodeHtml(value.slice(1, -1).replace(/\\([\\'"`])/g, '$1'));
-  if (/^(?:true|false|null)$/.test(value)) return JSON.parse(value) as unknown;
-  if (/^-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value)) return Number(value);
+  if (val.startsWith("'") && val.endsWith("'"))
+    return decodeHtml(val.slice(1, -1).replace(/\\([\\'"`])/g, '$1'));
+  if (/^(?:true|false|null)$/.test(val)) return JSON.parse(val) as unknown;
+  if (/^-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(val)) return Number(val);
   try {
-    return JSON.parse(value) as unknown;
+    return JSON.parse(val) as unknown;
   } catch {
     return undefined;
   }
@@ -788,15 +788,15 @@ function jsxCompRange(
 /**
  * Decodes an array attribute supplied directly or as JSON text.
  *
- * @param value Attribute value decoded from the JSX source.
+ * @param val Attribute value decoded from the JSX source.
  *
  * @return The array value, or undefined when the input is not an array.
  */
-function parseArrayAttr(value: unknown): unknown[] | undefined {
-  if (Array.isArray(value)) return value;
-  if (typeof value !== 'string') return undefined;
+function parseArrayAttr(val: unknown): unknown[] | undefined {
+  if (Array.isArray(val)) return val;
+  if (typeof val !== 'string') return undefined;
   try {
-    const parsed: unknown = JSON.parse(value);
+    const parsed: unknown = JSON.parse(val);
     return Array.isArray(parsed) ? parsed : undefined;
   } catch {
     return undefined;
@@ -875,7 +875,7 @@ export function replaceCanonicalComponents(
           const attrs = opening.attributes;
           const body = opening.selfClosing ? '' : src.slice(opening.end, bodyEnd);
           const expr = codeBodyExpr(body, 0);
-          const bodyValue = expr ? parseJsxLiteral(expr.value) : decodeHtml(body.trim());
+          const bodyVal = expr ? parseJsxLiteral(expr.value) : decodeHtml(body.trim());
           if (opening.name === 'DocsBlock') {
             try {
               const data = (
@@ -918,8 +918,8 @@ export function replaceCanonicalComponents(
               language: typeof attrs.language === 'string' ? attrs.language : '',
               ...(codeSrc ? { source: codeSrc } : {}),
               value:
-                (typeof bodyValue === 'string'
-                  ? bodyValue.replace(/^\r?\n/, '').replace(R_N_REGEX, '')
+                (typeof bodyVal === 'string'
+                  ? bodyVal.replace(/^\r?\n/, '').replace(R_N_REGEX, '')
                   : (codeAttr ?? '')) ||
                 codeAttr ||
                 '',
@@ -961,12 +961,12 @@ export function replaceCanonicalComponents(
 /**
  * Decodes numeric references and the named HTML entities Docs preserves.
  *
- * @param value Text that may contain encoded characters.
+ * @param val Text that may contain encoded characters.
  *
  * @return Text with supported entities decoded and invalid numeric references unchanged.
  */
-function decodeHtml(value: string): string {
-  return value
+function decodeHtml(val: string): string {
+  return val
     .replace(/&#(\d+);?/g, (m, c: string) => {
       const point = Number(c);
       return Number.isInteger(point) && point >= 0 && point <= 0x10ffff
@@ -1003,18 +1003,18 @@ function decodeHtml(value: string): string {
 /**
  * Decodes repeated entity layers without looping on malformed recursive input.
  *
- * @param value Text to decode.
+ * @param val Text to decode.
  *
  * @return Text after at most eight decoding passes or until it stops changing.
  */
-function decodeHtmlRepeated(value: string): string {
-  let current = value;
+function decodeHtmlRepeated(val: string): string {
+  let curr = val;
   for (let pass = 0; pass < 8; pass += 1) {
-    const decoded = decodeHtml(current);
-    if (decoded === current) break;
-    current = decoded;
+    const decoded = decodeHtml(curr);
+    if (decoded === curr) break;
+    curr = decoded;
   }
-  return current;
+  return curr;
 }
 
 /**
@@ -1029,19 +1029,19 @@ function htmlAttr(attrs: string, name: string): string | undefined {
   const match = attrs.match(
     new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'),
   );
-  const value = match?.[1] ?? match?.[2] ?? match?.[3];
-  return value === undefined ? undefined : decodeHtml(value);
+  const val = match?.[1] ?? match?.[2] ?? match?.[3];
+  return val === undefined ? undefined : decodeHtml(val);
 }
 
 /**
  * Escapes Markdown punctuation while preserving dollar-delimited math source.
  *
- * @param value Text to emit outside code spans.
+ * @param val Text to emit outside code spans.
  *
  * @return Markdown text that parses back to the same visible characters.
  */
-function escapeMarkdownText(value: string): string {
-  return decodeHtmlRepeated(value).replace(
+function escapeMarkdownText(val: string): string {
+  return decodeHtmlRepeated(val).replace(
     /(\$[^$\n]+\$)|([\\`*_{}\x5B\x5D#<>!$])/g,
     (_match, m: string | undefined, c: string | undefined) => m ?? `\\${c}`,
   );
@@ -1050,38 +1050,38 @@ function escapeMarkdownText(value: string): string {
 /**
  * Wraps inline code with a delimiter longer than any run inside the value.
  *
- * @param value Literal code text.
+ * @param val Literal code text.
  *
  * @return A Markdown code span that preserves embedded backticks and edge spaces.
  */
-function markdownCodeSpan(value: string): string {
-  const fence = '`'.repeat(1 + Math.max(0, ...[...value.matchAll(/`+/g)].map(([t]) => t.length)));
-  const padding = value.startsWith('`') || value.endsWith('`') ? ' ' : '';
-  return `${fence}${padding}${value}${padding}${fence}`;
+function markdownCodeSpan(val: string): string {
+  const fence = '`'.repeat(1 + Math.max(0, ...[...val.matchAll(/`+/g)].map(([t]) => t.length)));
+  const padding = val.startsWith('`') || val.endsWith('`') ? ' ' : '';
+  return `${fence}${padding}${val}${padding}${fence}`;
 }
 
 /**
  * Encodes unsafe destination characters and brackets complex Markdown URLs.
  *
- * @param value HTML-encoded URL or link destination.
+ * @param val HTML-encoded URL or link destination.
  *
  * @return A Markdown destination safe to place after a link's closing parenthesis.
  */
-function markdownDest(value: string): string {
-  const dest = decodeHtmlRepeated(value).replace(/[>\s]/g, (c) => (c === '>' ? '%3E' : '%20'));
+function markdownDest(val: string): string {
+  const dest = decodeHtmlRepeated(val).replace(/[>\s]/g, (c) => (c === '>' ? '%3E' : '%20'));
   return /[()[\]<>]/.test(dest) ? '<' + dest + '>' : dest;
 }
 
 /**
  * Converts HTML cell text while protecting math and ordinary underscores from emphasis.
  *
- * @param value Decoded table-cell source text.
+ * @param val Decoded table-cell source text.
  * @param inlineMath Whether dollar spans should be shielded as inline math.
  *
  * @return Escaped Markdown suitable for one table cell.
  */
-function escapeHtmlTableText(value: string, inlineMath: boolean): string {
-  const decoded = decodeHtmlRepeated(value);
+function escapeHtmlTableText(val: string, inlineMath: boolean): string {
+  const decoded = decodeHtmlRepeated(val);
   if (!inlineMath) return escapeMarkdownText(decoded);
   const matches = [...decoded.matchAll(N_G_REGEX())];
   if (!matches.length) return escapeMarkdownText(decoded);
@@ -1102,7 +1102,7 @@ function escapeHtmlTableText(value: string, inlineMath: boolean): string {
  *
  * @param rows Header and body token rows produced by marked.
  * @param markdown Original table source used for faithful serialization.
- * @param options Feature switches applied to images and inline math inside cells.
+ * @param opts Feature switches applied to images and inline math inside cells.
  * @param header Optional table caption.
  *
  * @return A keyed table block, or undefined when no rows were parsed.
@@ -1110,7 +1110,7 @@ function escapeHtmlTableText(value: string, inlineMath: boolean): string {
 function tableBlock(
   rows: Token[][],
   markdown: string,
-  options: DocsBlockOpts,
+  opts: DocsBlockOpts,
   header = 'Table',
 ): RichBlock | undefined {
   if (!rows.length) return undefined;
@@ -1129,7 +1129,7 @@ function tableBlock(
             contentTokens.push([]);
           else contentTokens.at(-1)!.push(token);
         }
-        const inlineMath = options.inlineMath !== false && options.math !== false;
+        const inlineMath = opts.inlineMath !== false && opts.math !== false;
         const cellBlock: RichBlock = { _type: 'cell', _key: '' };
         cellBlock.content = contentTokens.flatMap((part) => {
           const result: RichBlock[] = [];
@@ -1150,7 +1150,7 @@ function tableBlock(
             pending = [];
           };
           for (const token of part) {
-            if (token.type === 'image' && enabled(options, 'docImage')) {
+            if (token.type === 'image' && enabled(opts, 'docImage')) {
               flush();
               result.push({
                 _type: 'docImage',
@@ -1188,7 +1188,7 @@ function tableBlock(
  * Decodes Markdown without dropping unsupported syntax; opaque tokens become raw blocks.
  *
  * @param markdown Source text to decode.
- * @param options Optional rich-block feature switches for this conversion.
+ * @param opts Optional rich-block feature switches for this conversion.
  *
  * @return Portable Text and rich Docs blocks representing the source.
  *
@@ -1237,29 +1237,29 @@ function tableBlock(
  *
  * > The host owns storage.
  */
-export function mdToDocsVal(markdown: string, options: DocsBlockOpts = {}): DocsValue {
-  return parseMarkdown(markdown, options, []);
+export function mdToDocsVal(markdown: string, opts: DocsBlockOpts = {}): DocsValue {
+  return parseMarkdown(markdown, opts, []);
 }
 
 /**
  * Parses Markdown after shielding JSX, groups, tables, and unsupported syntax.
  *
  * @param markdown Source being parsed, including nested container bodies.
- * @param options Feature switches inherited by recursively parsed content.
+ * @param opts Feature switches inherited by recursively parsed content.
  * @param blocks Registry for rich blocks replaced with temporary placeholders.
  *
  * @return Ordered Docs blocks represented by the parsed source.
  */
-function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlock[]): DocsValue {
-  const inlineMath = options.inlineMath !== false && options.math !== false;
+function parseMarkdown(markdown: string, opts: DocsBlockOpts, blocks: RichBlock[]): DocsValue {
+  const inlineMath = opts.inlineMath !== false && opts.math !== false;
   // Keep the existing typed and captioned table forms lossless; other rich
   // components use the shared JSX scanner above.
   const fencedAccordions = shieldCodeFences(
     replaceCanonicalComponents(markdown, (b, r, i) => {
-      if (!b || !enabled(options, b._type)) return rawPlaceholder(blocks, r);
+      if (!b || !enabled(opts, b._type)) return rawPlaceholder(blocks, r);
       if (
         b._type === 'blockGuidance' &&
-        (typeof b.id !== 'string' || !options.blockGuidanceEntries?.[b.id])
+        (typeof b.id !== 'string' || !opts.blockGuidanceEntries?.[b.id])
       )
         return rawPlaceholder(blocks, r);
       if (i)
@@ -1297,7 +1297,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
                             _type: typeof cellFields._type === 'string' ? cellFields._type : 'cell',
                             content:
                               typeof markdown === 'string'
-                                ? parseMarkdown(markdown, options, blocks)
+                                ? parseMarkdown(markdown, opts, blocks)
                                 : Array.isArray(cellFields.content)
                                   ? cellFields.content
                                   : [],
@@ -1308,7 +1308,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
                 }),
               } as RichBlock;
             }
-            return enabled(options, 'table')
+            return enabled(opts, 'table')
               ? richPlaceholder(blocks, tableData)
               : rawPlaceholder(blocks, s);
           } catch {
@@ -1319,7 +1319,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
       .replace(
         HygieneRegex.REGEX_DOCS_TABLE_R_N_T_R_N_S_S_T_GM_REGEX(),
         (s, c: string, b: string) => {
-          if (!enabled(options, 'table')) return rawPlaceholder(blocks, s);
+          if (!enabled(opts, 'table')) return rawPlaceholder(blocks, s);
           let header = c;
           try {
             header = decodeURIComponent(c);
@@ -1330,7 +1330,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
             (part) => part.type === 'table',
           );
           if (!token) return rawPlaceholder(blocks, s);
-          const table = tableBlock([token.header ?? [], ...(token.rows ?? [])], b, options, header);
+          const table = tableBlock([token.header ?? [], ...(token.rows ?? [])], b, opts, header);
           return table ? richPlaceholder(blocks, table) : rawPlaceholder(blocks, s);
         },
       ),
@@ -1374,7 +1374,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
     if (open)
       groupStack.push({
         delimiter: open[1] as MdGroup['delimiter'],
-        title: open[2]!.replace(/\\([\\\]])/g, '$1').trim(),
+        title: open[2]!.replace(HygieneRegex.ESCAPED_MARKDOWN_DELIMITER_G_REGEX(), '$1').trim(),
         start: groupOffset,
         bodyStart: lineEnd,
       });
@@ -1420,12 +1420,12 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
         _type: 'item' as const,
         title: r.title,
         markdown,
-        content: parseMarkdown(markdown, options, blocks),
+        content: parseMarkdown(markdown, opts, blocks),
       };
     });
     calloutSrc =
       calloutSrc.slice(0, first.start) +
-      (enabled(options, type)
+      (enabled(opts, type)
         ? richPlaceholder(blocks, { _type: type, items })
         : rawPlaceholder(blocks, calloutSrc.slice(first.start, last.end))) +
       calloutSrc.slice(last.end);
@@ -1485,7 +1485,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
     calloutSrc =
       calloutSrc.slice(0, range.start) +
       ((content) =>
-        enabled(options, 'callout')
+        enabled(opts, 'callout')
           ? richPlaceholder(blocks, {
               _type: 'callout',
               kind: range.kind,
@@ -1494,14 +1494,14 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
               ...(DOCSBLOCK_D_PLACEHOLDER_REGEX.test(body) ? {} : { markdown: body }),
             })
           : rawPlaceholder(blocks, calloutSrc.slice(range.start, range.end)))(
-        parseMarkdown(body, options, blocks),
+        parseMarkdown(body, opts, blocks),
       ) +
       calloutSrc.slice(range.end);
   }
   const fencedMath = shieldCodeFences(calloutSrc);
   let src = fencedMath.restore(
     fencedMath.source.replace(HygieneRegex.REGEX_S_N_S_S_S_GM_REGEX(), (r, c: string) =>
-      enabled(options, 'math')
+      enabled(opts, 'math')
         ? richPlaceholder(blocks, { _type: 'math', code: c.trim(), inline: false, markdown: r })
         : rawPlaceholder(blocks, r),
     ),
@@ -1581,7 +1581,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
         token.tokens?.length === 1 && token.tokens[0]?.type === 'image'
           ? token.tokens[0]
           : undefined;
-      if (img && enabled(options, 'docImage')) {
+      if (img && enabled(opts, 'docImage')) {
         result.push({
           _type: 'docImage',
           _key: key(),
@@ -1614,7 +1614,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
         continue;
       }
       const displayMath = token.raw.trim().match(/^\$\$\s*([\s\S]*?)\s*\$\$$/);
-      if (displayMath && enabled(options, 'math')) {
+      if (displayMath && enabled(opts, 'math')) {
         result.push({
           _type: 'math',
           _key: key(),
@@ -1672,7 +1672,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
         let children = inline(
           bodyTokens,
           markDefs,
-          options.inlineMath !== false && options.math !== false,
+          opts.inlineMath !== false && opts.math !== false,
         );
         if (item.task)
           children = [span(item.checked ? '[x] ' : '[ ] '), ...children] as typeof children;
@@ -1696,8 +1696,8 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
       continue;
     }
     if (token.type === 'table') {
-      if (enabled(options, 'table')) {
-        const table = tableBlock([token.header ?? [], ...(token.rows ?? [])], token.raw, options);
+      if (enabled(opts, 'table')) {
+        const table = tableBlock([token.header ?? [], ...(token.rows ?? [])], token.raw, opts);
         if (table) {
           result.push(table);
           continue;
@@ -1707,7 +1707,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
       continue;
     }
     if (token.type === 'html') {
-      const tableSrc = enabled(options, 'table')
+      const tableSrc = enabled(opts, 'table')
         ? token.raw.match(/<table\b[^>]*>[\s\S]*?<\/table\s*>/i)?.[0]
         : undefined;
       if (tableSrc) {
@@ -1731,10 +1731,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
                   const cellText = (text: string) =>
                     stack.some((tag) => tag.name === 'pre')
                       ? decodeHtmlRepeated(text)
-                      : escapeHtmlTableText(
-                          text,
-                          options.inlineMath !== false && options.math !== false,
-                        );
+                      : escapeHtmlTableText(text, opts.inlineMath !== false && opts.math !== false);
                   while ((match = tagPattern.exec(html))) {
                     const index = match.index ?? 0;
                     const raw = match[0];
@@ -1821,7 +1818,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
                       return orig ? richPlaceholder(cellBlocks, orig) : placeholder;
                     },
                   );
-                  if (enabled(options, 'docImage')) {
+                  if (enabled(opts, 'docImage')) {
                     const imgs: Token[] = [];
                     const pending: { token: Token; insideLink: boolean }[] = [];
                     for (const imageToken of [
@@ -1861,7 +1858,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
                   return {
                     _type: 'cell',
                     _key: key(),
-                    content: parseMarkdown(cellMarkdown, options, cellBlocks),
+                    content: parseMarkdown(cellMarkdown, opts, cellBlocks),
                   };
                 },
               ),
@@ -1873,7 +1870,7 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
       continue;
     }
     if (token.type === 'code') {
-      if (enabled(options, 'code'))
+      if (enabled(opts, 'code'))
         result.push({
           _type: 'code',
           _key: key(),
@@ -1905,13 +1902,13 @@ function parseMarkdown(markdown: string, options: DocsBlockOpts, blocks: RichBlo
 /**
  * Verifies that serialization would not discard fields outside the known schema.
  *
- * @param value Object to validate.
+ * @param val Object to validate.
  * @param fields Field names supported by the Markdown representation.
  *
  * @return Whether every own key is explicitly represented by the serializer.
  */
-function onlyOwnFields(value: Record<string, unknown>, fields: string[]): boolean {
-  return Object.keys(value).every((n) => fields.includes(n));
+function onlyOwnFields(val: Record<string, unknown>, fields: string[]): boolean {
+  return Object.keys(val).every((n) => fields.includes(n));
 }
 
 /**
@@ -1953,13 +1950,13 @@ function markdownInlineBlock(block: RichBlock): boolean {
   if (!Array.isArray(block.children)) return false;
   return block.children.every((c) => {
     if (!c || typeof c !== 'object') return false;
-    const value = c as Record<string, unknown>;
-    if (value._type === 'span')
+    const val = c as Record<string, unknown>;
+    if (val._type === 'span')
       return (
-        onlyOwnFields(value, ['_type', '_key', 'text', 'marks']) &&
-        typeof value.text === 'string' &&
-        Array.isArray(value.marks) &&
-        (value.marks as unknown[]).every(
+        onlyOwnFields(val, ['_type', '_key', 'text', 'marks']) &&
+        typeof val.text === 'string' &&
+        Array.isArray(val.marks) &&
+        (val.marks as unknown[]).every(
           (mark) =>
             typeof mark === 'string' &&
             (['strong', 'em', 'strike-through', 'underline', 'code'].includes(mark) ||
@@ -1967,11 +1964,11 @@ function markdownInlineBlock(block: RichBlock): boolean {
         )
       );
     return (
-      value._type === 'math' &&
-      onlyOwnFields(value, ['_type', '_key', 'code', 'inline']) &&
-      typeof value.code === 'string' &&
-      !R_N_CLASS_2.test(value.code) &&
-      value.inline === true
+      val._type === 'math' &&
+      onlyOwnFields(val, ['_type', '_key', 'code', 'inline']) &&
+      typeof val.code === 'string' &&
+      !R_N_CLASS_2.test(val.code) &&
+      val.inline === true
     );
   });
 }
@@ -2124,23 +2121,23 @@ function inlineMarkdownRoundTrips(
    * @return A normalized text/math sequence, or undefined for unsupported child types.
    */
   const signature = (
-    values: { _type?: string; text?: string; marks?: string[]; code?: string }[],
+    vals: { _type?: string; text?: string; marks?: string[]; code?: string }[],
     definitions: Map<string, string>,
   ) => {
     const result: ({ text: string; marks: string[] } | { math: string; inline: boolean })[] = [];
-    for (const value of values) {
-      if (value._type === 'math') {
-        result.push({ math: String(value.code ?? ''), inline: true });
+    for (const val of vals) {
+      if (val._type === 'math') {
+        result.push({ math: String(val.code ?? ''), inline: true });
         continue;
       }
-      if (value._type !== 'span') return undefined;
-      const marks = (value.marks ?? [])
+      if (val._type !== 'span') return undefined;
+      const marks = (val.marks ?? [])
         .map((m) => (definitions.has(m) ? 'link:' + definitions.get(m) : m))
         .sort();
-      const valueText = String(value.text ?? '');
+      const valText = String(val.text ?? '');
       for (const piece of marks.includes('code')
-        ? [valueText]
-        : valueText.split(N_G_CLASS_2()).filter(Boolean)) {
+        ? [valText]
+        : valText.split(N_G_CLASS_2()).filter(Boolean)) {
         if (N_REGEX.test(piece)) {
           result.push({ math: piece.slice(1, -1), inline: true });
           continue;
@@ -2228,13 +2225,13 @@ function nestedMarkdown(block: Record<string, unknown>): string {
 /**
  * Detects visually empty paragraphs whose metadata has no Markdown representation.
  *
- * @param value Unknown nested content to inspect.
+ * @param val Unknown nested content to inspect.
  *
  * @return Whether the value is a blank, unmarked paragraph that can be ignored semantically.
  */
-function emptyPortableTextParagraph(value: unknown): boolean {
-  if (!value || typeof value !== 'object') return false;
-  const block = value as Record<string, unknown>;
+function emptyPortableTextParagraph(val: unknown): boolean {
+  if (!val || typeof val !== 'object') return false;
+  const block = val as Record<string, unknown>;
   if (block._type !== 'block' && block._type !== 'terraBlock') return false;
   if (
     Object.keys(block).some((n) => !['_type', '_key', 'style', 'markDefs', 'children'].includes(n))
@@ -2262,9 +2259,9 @@ function emptyPortableTextParagraph(value: unknown): boolean {
  *
  * @return A semantic representation with transient keys and invisible empty paragraphs removed.
  */
-function semanticMarkdownValue(v: unknown): unknown {
+function semanticMarkdownVal(v: unknown): unknown {
   if (Array.isArray(v))
-    return v.filter((i) => !emptyPortableTextParagraph(i)).map(semanticMarkdownValue);
+    return v.filter((i) => !emptyPortableTextParagraph(i)).map(semanticMarkdownVal);
   if (!v || typeof v !== 'object') return v;
   const block = v as Record<string, unknown>;
   const type = block._type;
@@ -2272,17 +2269,17 @@ function semanticMarkdownValue(v: unknown): unknown {
     const definitions = new Map(
       (Array.isArray(block.markDefs) ? block.markDefs : [])
         .filter((i): i is Record<string, unknown> => Boolean(i) && typeof i === 'object')
-        .map((i) => [String(i._key ?? ''), semanticMarkdownValue(i)]),
+        .map((i) => [String(i._key ?? ''), semanticMarkdownVal(i)]),
     );
     const children: unknown[] = [];
     for (const child of Array.isArray(block.children) ? block.children : []) {
       if (!child || typeof child !== 'object') {
-        children.push(semanticMarkdownValue(child));
+        children.push(semanticMarkdownVal(child));
         continue;
       }
       const item = child as Record<string, unknown>;
       if (item._type !== 'span') {
-        children.push(semanticMarkdownValue(item));
+        children.push(semanticMarkdownVal(item));
         continue;
       }
       const marks = (Array.isArray(item.marks) ? item.marks : [])
@@ -2323,7 +2320,7 @@ function semanticMarkdownValue(v: unknown): unknown {
               ].includes(n),
           )
           .sort(([l], [r]) => l.localeCompare(r))
-          .map(([n, i]) => [n, semanticMarkdownValue(i)]),
+          .map(([n, i]) => [n, semanticMarkdownVal(i)]),
       ),
       _type: 'textBlock',
       style: block.style ?? 'normal',
@@ -2356,23 +2353,23 @@ function semanticMarkdownValue(v: unknown): unknown {
             !(n === 'markdown' && type === 'code' && ('value' in block || 'source' in block)),
         )
         .sort(([l], [r]) => l.localeCompare(r))
-        .map(([n, i]) => [n, semanticMarkdownValue(i)]),
+        .map(([n, i]) => [n, semanticMarkdownVal(i)]),
     ))(Array.isArray(block.content) ? block.content : undefined);
 }
 
 /**
  * Checks whether converting a rich block to candidate Markdown preserves its meaning.
  *
- * @param value Original block or value.
+ * @param val Original block or value.
  * @param markdown Candidate Markdown serialization.
  *
  * @return Whether normalized original and reparsed values are structurally equivalent.
  */
-function markdownPreservesValue(value: unknown, markdown: string): boolean {
+function markdownPreservesVal(val: unknown, markdown: string): boolean {
   try {
     return (
-      JSON.stringify(semanticMarkdownValue([value])) ===
-      JSON.stringify(semanticMarkdownValue(mdToDocsVal(markdown)))
+      JSON.stringify(semanticMarkdownVal([val])) ===
+      JSON.stringify(semanticMarkdownVal(mdToDocsVal(markdown)))
     );
   } catch {
     return false;
@@ -2417,12 +2414,12 @@ function codeFence(code: string, lang: string): string {
 /**
  * Serializes readable Markdown where it is faithful and typed source where it is not.
  *
- * @param value Docs block content to encode.
+ * @param val Docs block content to encode.
  *
  * @return Markdown containing readable syntax or canonical DocsBlock directives as needed.
  */
-export function docsValToMd(value: DocsValue): string {
-  const blocks = value as unknown as RichBlock[];
+export function docsValToMd(val: DocsValue): string {
+  const blocks = val as unknown as RichBlock[];
   const result: string[] = [];
   for (let index = 0; index < blocks.length;) {
     const item = blocks[index]!;
@@ -2491,7 +2488,7 @@ export function docsValToMd(value: DocsValue): string {
     );
     if (item._type === 'raw' && !extra && typeof item.markdown === 'string') {
       result.push(
-        markdownPreservesValue(item, item.markdown) ? item.markdown : richBlockDirective(item),
+        markdownPreservesVal(item, item.markdown) ? item.markdown : richBlockDirective(item),
       );
       continue;
     }
@@ -2506,11 +2503,11 @@ export function docsValToMd(value: DocsValue): string {
         item.source === undefined
       ) {
         result.push(
-          markdownPreservesValue(item, item.markdown) ? item.markdown : richBlockDirective(item),
+          markdownPreservesVal(item, item.markdown) ? item.markdown : richBlockDirective(item),
         );
       } else {
         const markdown = codeFence(String(item.value ?? item.source ?? ''), lang);
-        result.push(markdownPreservesValue(item, markdown) ? markdown : richBlockDirective(item));
+        result.push(markdownPreservesVal(item, markdown) ? markdown : richBlockDirective(item));
       }
       continue;
     }
@@ -2522,7 +2519,7 @@ export function docsValToMd(value: DocsValue): string {
       result.push(
         ((url, title, alt) => {
           const markdown = '![' + alt + '](' + url + title + ')';
-          return markdownPreservesValue(item, markdown) ? markdown : richBlockDirective(item);
+          return markdownPreservesVal(item, markdown) ? markdown : richBlockDirective(item);
         })(
           markdownDest(String(item.url ?? '')),
           item.title
@@ -2543,10 +2540,10 @@ export function docsValToMd(value: DocsValue): string {
         result.push(richBlockDirective(item));
       } else if (item.inline === true) {
         const markdown = '$' + item.code + '$';
-        result.push(markdownPreservesValue(item, markdown) ? markdown : richBlockDirective(item));
+        result.push(markdownPreservesVal(item, markdown) ? markdown : richBlockDirective(item));
       } else {
         const markdown = '$$\n' + item.code + '\n$$';
-        result.push(markdownPreservesValue(item, markdown) ? markdown : richBlockDirective(item));
+        result.push(markdownPreservesVal(item, markdown) ? markdown : richBlockDirective(item));
       }
       continue;
     }
@@ -2567,16 +2564,16 @@ export function docsValToMd(value: DocsValue): string {
                     Array.isArray(r.cells) &&
                     r.cells.every((cell) => {
                       if (!cell || typeof cell !== 'object') return false;
-                      const value = cell as Record<string, unknown>;
+                      const val = cell as Record<string, unknown>;
                       if (
-                        !onlyOwnFields(value, ['_type', '_key', 'content', 'markdown']) ||
-                        value._type !== 'cell'
+                        !onlyOwnFields(val, ['_type', '_key', 'content', 'markdown']) ||
+                        val._type !== 'cell'
                       )
                         return false;
-                      if (typeof value.markdown === 'string' && value.markdown)
-                        return !value.markdown.includes('\n');
-                      if (!Array.isArray(value.content)) return false;
-                      return value.content.every((content) => {
+                      if (typeof val.markdown === 'string' && val.markdown)
+                        return !val.markdown.includes('\n');
+                      if (!Array.isArray(val.content)) return false;
+                      return val.content.every((content) => {
                         if (!content || typeof content !== 'object') return false;
                         const paragraph = content as RichBlock;
                         if (!(
@@ -2622,17 +2619,17 @@ export function docsValToMd(value: DocsValue): string {
                 ),
                 cells: (Array.isArray(r.cells) ? r.cells : []).map((cell) => {
                   if (!cell || typeof cell !== 'object') return cell;
-                  const value = cell as Record<string, unknown>;
+                  const val = cell as Record<string, unknown>;
                   return {
                     ...Object.fromEntries(
-                      Object.entries(value).filter(
+                      Object.entries(val).filter(
                         ([name]) => !['_type', '_key', 'content', 'markdown'].includes(name),
                       ),
                     ),
-                    markdown: Array.isArray(value.content)
-                      ? docsValToMd(value.content as DocsValue).trimEnd()
-                      : typeof value.markdown === 'string'
-                        ? value.markdown.trimEnd()
+                    markdown: Array.isArray(val.content)
+                      ? docsValToMd(val.content as DocsValue).trimEnd()
+                      : typeof val.markdown === 'string'
+                        ? val.markdown.trimEnd()
                         : '',
                   };
                 }),
@@ -2640,8 +2637,7 @@ export function docsValToMd(value: DocsValue): string {
             });
           const cells = rows.map((r) =>
             (Array.isArray(r.cells) ? r.cells : []).map((cell) => {
-              const value =
-                cell && typeof cell === 'object' ? (cell as Record<string, unknown>) : {};
+              const val = cell && typeof cell === 'object' ? (cell as Record<string, unknown>) : {};
               const protectedParts: string[] = [];
               /**
                * Saves Markdown syntax that must remain literal inside a table cell.
@@ -2655,10 +2651,10 @@ export function docsValToMd(value: DocsValue): string {
                 return `DOCSTABLEPROTECTED${protectedParts.length - 1}TOKEN`;
               };
               return (
-                typeof value.markdown === 'string' && value.markdown
-                  ? value.markdown
-                  : Array.isArray(value.content)
-                    ? value.content
+                typeof val.markdown === 'string' && val.markdown
+                  ? val.markdown
+                  : Array.isArray(val.content)
+                    ? val.content
                         .map((block) => {
                           if (emptyPortableTextParagraph(block)) return '';
                           return docsValToMd([block] as DocsValue)
@@ -2696,7 +2692,7 @@ export function docsValToMd(value: DocsValue): string {
         item,
         Array.isArray(item.rows) ? (item.rows as Record<string, unknown>[]) : [],
       );
-      result.push(markdownPreservesValue(item, markdown) ? markdown : tableDirective(item));
+      result.push(markdownPreservesVal(item, markdown) ? markdown : tableDirective(item));
       continue;
     }
     if (item._type === 'callout' && !extra) {

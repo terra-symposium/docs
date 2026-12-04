@@ -1,5 +1,6 @@
 /**
  * config/tailwind.docs.config.d.mts
+ * Declares the type shape of the generated Docs Tailwind configuration.
  */
 
 /*//////////////////////////////////////////////////
@@ -13,5 +14,5 @@ import type { Config } from 'tailwindcss';
 CONFIG
 //////////////////////////////////////////////////*/
 
-declare const config: Config;
-export default config;
+declare const cfg: Config;
+export default cfg;

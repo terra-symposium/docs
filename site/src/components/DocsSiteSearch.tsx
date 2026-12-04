@@ -1,5 +1,6 @@
 /**
  * site/src/components/DocsSiteSearch.tsx
+ * Provides client-side search over the generated Docs navigation and page index.
  */
 
 /*//////////////////////////////////////////////////

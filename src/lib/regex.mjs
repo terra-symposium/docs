@@ -183,6 +183,62 @@ export const REGEX_PDF_I_REGEX = () => /\.pdf$/i;
  */
 export const REGEX_S_S_G_REGEX = () => /\*\*([\s\S]+?)\*\*/g;
 
+// @terra-hygiene-regex-key "(```[\\s\\S]*?```|~~~[\\s\\S]*?~~~)/g"
+/**
+ * Matches complete backtick or tilde fenced code blocks.
+ * @returns A fresh global expression matching either supported fence pair.
+ */
+export const FENCED_CODE_BLOCK_G_REGEX = () => /(```[\s\S]*?```|~~~[\s\S]*?~~~)/g;
+
+// @terra-hygiene-regex-key "^_+"
+/**
+ * Matches leading underscores in a private Docs path segment.
+ * @returns An expression matching one or more leading underscores.
+ */
+export const LEADING_UNDERSCORES_REGEX = () => /^_+/;
+
+// @terra-hygiene-regex-key "^\\s*(`{3,}|~{3,})"
+/**
+ * Captures an opening backtick or tilde fence after optional indentation.
+ * @returns An expression whose first capture is the fence marker.
+ */
+export const FENCE_START_REGEX = () => /^\s*(`{3,}|~{3,})/;
+
+// @terra-hygiene-regex-key "\\\\([\\\\\\]])/g"
+/**
+ * Matches escapes for a backslash or closing bracket in a Markdown title.
+ * @returns A fresh global expression capturing the escaped character.
+ */
+export const ESCAPED_MARKDOWN_DELIMITER_G_REGEX = () => /\\([\\\]])/g;
+
+// @terra-hygiene-regex-key "^([ \\t]*)(`{3,}|~{3,})(.*)$"
+/**
+ * Captures indentation, a Markdown fence marker, and its trailing info string.
+ * @returns An expression with those three fence-line parts as captures.
+ */
+export const CODE_FENCE_LINE_REGEX = () => /^([ \t]*)(`{3,}|~{3,})(.*)$/;
+
+// @terra-hygiene-regex-key "^\\s*$"
+/**
+ * Matches a line containing only whitespace.
+ * @returns An expression matching a blank or whitespace-only line.
+ */
+export const BLANK_LINE_REGEX = () => /^\s*$/;
+
+// @terra-hygiene-regex-key "^[ \\t\\r\\n]*"
+/**
+ * Matches leading horizontal or line-break whitespace.
+ * @returns An expression matching any whitespace prefix.
+ */
+export const LEADING_WHITESPACE_REGEX = () => /^[ \t\r\n]*/;
+
+// @terra-hygiene-regex-key "^\\d+$"
+/**
+ * Matches strings containing only decimal digits.
+ * @returns An expression matching one or more digits from start to end.
+ */
+export const DIGITS_ONLY_REGEX = () => /^\d+$/;
+
 // @terra-hygiene-regex-key "\\//g"
 /**
  * Finds every forward slash when a serialized path must be escaped.

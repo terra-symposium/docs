@@ -1,5 +1,6 @@
 /**
  * tests/harnesses/EditorHarness.tsx
+ * Renders the configurable editor used by browser integration tests.
  */
 
 /*//////////////////////////////////////////////////
@@ -86,11 +87,11 @@ export default function EditorHarness(): JSX.Element {
   const [readOnly] = useState(() =>
     typeof window === 'undefined' ? false : (window.__contentOptions?.readOnly ?? false),
   );
-  const [options] = useState(() =>
+  const [opts] = useState(() =>
     typeof window === 'undefined' ? {} : (window.__contentOptions ?? {}),
   );
   const [content, setContent] = useState(() => {
-    const saved = options.persistKey ? sessionStorage.getItem(options.persistKey) : null;
+    const saved = opts.persistKey ? sessionStorage.getItem(opts.persistKey) : null;
     if (saved) return JSON.parse(saved) as unknown[];
     return (
       (mapContent(
@@ -104,14 +105,14 @@ export default function EditorHarness(): JSX.Element {
         <main className="workspace mx-auto min-h-svh max-w-5xl p-6">
           <ContentEditor
             content={content}
-            {...(options.attachments ? { docsAttachments: options.attachments } : {})}
-            {...(options.blocks ? { blocks: options.blocks } : {})}
-            nested={options.nested ?? false}
-            toolbar={options.toolbar ?? true}
+            {...(opts.attachments ? { docsAttachments: opts.attachments } : {})}
+            {...(opts.blocks ? { blocks: opts.blocks } : {})}
+            nested={opts.nested ?? false}
+            toolbar={opts.toolbar ?? true}
             readOnly={readOnly}
             onChange={(v) => {
               setContent(v);
-              if (options.persistKey) sessionStorage.setItem(options.persistKey, JSON.stringify(v));
+              if (opts.persistKey) sessionStorage.setItem(opts.persistKey, JSON.stringify(v));
             }}
           />
           <pre data-testid="editor-output" className="sr-only">

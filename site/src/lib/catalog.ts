@@ -1,5 +1,6 @@
 /**
  * site/src/lib/catalog.ts
+ * Builds the page catalog and navigation used by the generated Docs site.
  */
 
 /// <reference types="vite/client" />
@@ -84,8 +85,9 @@ const mdxContentInputs = import.meta.glob<MDXContent>('/docs/**/*.mdx', {
   import: 'Content',
 });
 declare const __DOCS_README_SOURCE__: string | null;
-const hasDocsIndex = Object.keys(pageInputs).some((file) => /\/docs\/index\.mdx?$/i.test(file));
-const hasReadmeIndex = !hasDocsIndex && __DOCS_README_SOURCE__ !== null;
+const hasReadmeIndex =
+  !Object.keys(pageInputs).some((file) => /\/docs\/index\.mdx?$/i.test(file)) &&
+  __DOCS_README_SOURCE__ !== null;
 if (hasReadmeIndex) pageInputs['/docs/index.md'] = __DOCS_README_SOURCE__;
 const quizInputs = import.meta.glob<string>('/docs/**/quiz.json', {
   query: '?raw',
@@ -99,15 +101,15 @@ const quizInputs = import.meta.glob<string>('/docs/**/quiz.json', {
  *
  * @return Path with the leaf filename removed.
  */
-const leafDirectory = (file: string): string => file.replace(/(?:index\.mdx|quiz\.json)$/, '');
+const leafDir = (file: string): string => file.replace(/(?:index\.mdx|quiz\.json)$/, '');
 const authoredQuizzes = new Map<string, QuizDocument>();
-for (const [file, source] of Object.entries(quizInputs)) {
+for (const [file, src] of Object.entries(quizInputs)) {
   try {
-    authoredQuizzes.set(leafDirectory(file), parseQuiz(JSON.parse(source)));
-  } catch (error) {
+    authoredQuizzes.set(leafDir(file), parseQuiz(JSON.parse(src)));
+  } catch (err) {
     throw new Error(
-      `Invalid authored quiz in ${file}: ${error instanceof Error ? error.message : String(error)}`,
-      { cause: error },
+      `Invalid authored quiz in ${file}: ${err instanceof Error ? err.message : String(err)}`,
+      { cause: err },
     );
   }
 }
@@ -152,9 +154,9 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
     ([f]) =>
       import.meta.env.PUBLIC_DOCS_INCLUDE_AGENTS !== 'false' || !f.startsWith('/docs/agents/'),
   )
-  .map(([f, source]) => {
+  .map(([f, src]) => {
     const relativeFile = f.replace(/^\/docs\//, '');
-    const authoredQuiz = authoredQuizzes.get(leafDirectory(f));
+    const authoredQuiz = authoredQuizzes.get(leafDir(f));
     if (
       !['index.md', 'index.mdx'].includes(relativeFile.toLowerCase()) &&
       !relativeFile.includes('/')
@@ -169,8 +171,9 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
     if (routes.has(slug))
       throw new Error(`Duplicate Docs route "${slug || '/'}": ${routes.get(slug)} and ${f}`);
     routes.set(slug, f);
-    const markdown = source ?? '';
-    const frontmatterSource = S_N_S_S_N_S_N_REGEX.exec(markdown)?.[1] ?? '';
+    const markdown = src ?? '';
+    // hygiene-ignore single-use -- Keep YAML source extraction separate so parse failures retain page context.
+    const frontmatterSrc = S_N_S_S_N_S_N_REGEX.exec(markdown)?.[1] ?? '';
     let frontmatter: {
       title?: string;
       description?: string;
@@ -182,20 +185,20 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
       order?: number;
     };
     try {
-      frontmatter = (parseYaml(frontmatterSource) ?? {}) as typeof frontmatter;
-    } catch (error) {
+      frontmatter = (parseYaml(frontmatterSrc) ?? {}) as typeof frontmatter;
+    } catch (err) {
       throw new Error(
-        `Invalid Docs frontmatter in ${f}: ${error instanceof Error ? error.message : String(error)}`,
-        { cause: error },
+        `Invalid Docs frontmatter in ${f}: ${err instanceof Error ? err.message : String(err)}`,
+        { cause: err },
       );
     }
     for (const [field, limit] of [
       ['title', 48],
       ['description', 85],
     ] as const) {
-      const value = frontmatter[field];
-      if (value === undefined) continue;
-      if (typeof value !== 'string' || Array.from(value).length > limit)
+      const val = frontmatter[field];
+      if (val === undefined) continue;
+      if (typeof val !== 'string' || Array.from(val).length > limit)
         throw new Error(`Docs ${field} must be a string of at most ${limit} characters: ${f}`);
     }
     if ('order' in frontmatter || (frontmatter.sidebar && 'order' in frontmatter.sidebar))
@@ -247,12 +250,12 @@ HELPERS
 /**
  * Creates a display label from a route segment by replacing separators and capitalizing words.
  *
- * @param value Route segment to display in navigation.
+ * @param val Route segment to display in navigation.
  *
  * @return Human-readable navigation text.
  */
-function label(value: string): string {
-  return value
+function label(val: string): string {
+  return val
     .replace(ORDER_PREFIX_REGEX(), '')
     .replace(G_REGEX(), ' ')
     .replace(B_P_L_GU_REGEX(), (l) => l.toUpperCase());
@@ -320,12 +323,12 @@ export function firstAvailableLeafHref(): string | undefined {
 if (sitePages.length === 0 && !hasReadmeIndex)
   throw new Error('No Markdown files found in docs/. Add docs/index.md to start a Docs site.');
 for (const page of sitePages.filter((i) => !i.hidden && i.slug !== '' && i.slug !== '404')) {
-  let currentNodes = rootNodes;
-  let current: MutableNode | undefined;
+  let currNodes = rootNodes;
+  let curr: MutableNode | undefined;
   let prefix = '';
   for (const segment of page.slug.split('/').filter(Boolean)) {
     prefix = prefix ? `${prefix}/${segment}` : segment;
-    let node = currentNodes.get(segment);
+    let node = currNodes.get(segment);
     if (!node) {
       node = {
         id: prefix,
@@ -333,13 +336,13 @@ for (const page of sitePages.filter((i) => !i.hidden && i.slug !== '' && i.slug 
         ...(prefix === segment ? { hue: getHue(label(segment)) } : {}),
         children: new Map(),
       };
-      currentNodes.set(segment, node);
+      currNodes.set(segment, node);
     }
-    current = node;
-    currentNodes = node.children;
+    curr = node;
+    currNodes = node.children;
   }
-  if (current)
-    Object.assign(current, {
+  if (curr)
+    Object.assign(curr, {
       id: page.slug || 'index',
       title: pageNavigationTitle(
         page.sidebarLabel ?? page.title,

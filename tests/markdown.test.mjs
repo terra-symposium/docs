@@ -1,5 +1,6 @@
 /**
  * tests/markdown.test.mjs
+ * Checks parsing and serialization of supported Docs Markdown.
  */
 
 /*//////////////////////////////////////////////////
@@ -128,8 +129,7 @@ test('renders Nodes as a default Markdown block without a page import', () => {
     '',
     ':::',
   ].join('\n');
-  const value = mdToDocsVal(markdown);
-  const callout = value.find((block) => block._type === 'callout');
+  const callout = mdToDocsVal(markdown).find((block) => block._type === 'callout');
   assert.ok(callout);
   const nodes = callout.content.find((block) => block._type === 'nodes');
   assert.ok(nodes);

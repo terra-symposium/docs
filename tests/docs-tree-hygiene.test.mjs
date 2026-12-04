@@ -19,7 +19,9 @@ import { test } from 'node:test';
 // DATA
 import { URL } from 'node:url';
 
+// hygiene-ignore single-use -- Keep the temporary repository path named across setup and cleanup.
 const repo = resolve(fileURLToPath(new URL('..', import.meta.url)));
+// hygiene-ignore single-use -- Keep the CLI path named for repeated subprocess invocations.
 const cli = join(repo, 'scripts/hygiene/tree/cli.mjs');
 /**
  * Runs the Docs tree hygiene CLI against a fixture tree.
@@ -39,14 +41,14 @@ const run = (mode, root, ...args) =>
  * @return Temporary parent directory and its Docs subdirectory.
  */
 function fixture() {
-  const directory = mkdtempSync(join(tmpdir(), 'docs-tree-'));
-  const docs = join(directory, 'docs');
+  const dir = mkdtempSync(join(tmpdir(), 'docs-tree-'));
+  const docs = join(dir, 'docs');
   mkdirSync(docs);
-  return { directory, docs };
+  return { directory: dir, docs };
 }
 
 test('normalises navigation and attachment names, rewrites links, and is idempotent', () => {
-  const { directory, docs } = fixture();
+  const { directory: dir, docs } = fixture();
   try {
     mkdirSync(join(docs, '01-My_Folder'), { recursive: true });
     writeFileSync(join(docs, '01-My_Folder/index.mdx'), '[page](02-Old_Page)\n');
@@ -58,13 +60,13 @@ test('normalises navigation and attachment names, rewrites links, and is idempot
     );
     mkdirSync(join(docs, '01-My_Folder/Images'));
     writeFileSync(join(docs, '01-My_Folder/Images/Hero Image.PNG'), 'image');
-    const inbound = join(directory, 'README.md');
+    const inbound = join(dir, 'README.md');
     writeFileSync(
       inbound,
       '[folder](docs/01-My_Folder/) [asset](docs/01-My_Folder/Images/Hero%20Image.PNG)\n',
     );
 
-    const result = run('fix', docs, '--references', directory);
+    const result = run('fix', docs, '--references', dir);
     assert.equal(result.status, 0, result.stderr);
     assert.equal(readFileSync(join(docs, '0-my-folder/index.mdx'), 'utf8'), '[page](0-old-page)\n');
     assert.equal(readFileSync(join(docs, '0-my-folder/quiz.json'), 'utf8'), '{"ok":true}\n');
@@ -77,12 +79,12 @@ test('normalises navigation and attachment names, rewrites links, and is idempot
     );
     assert.equal(run('check', docs).status, 0);
   } finally {
-    rmSync(directory, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test('uses minimum prefix width for ten siblings and fills gaps contiguously', () => {
-  const { directory, docs } = fixture();
+  const { directory: dir, docs } = fixture();
   try {
     for (const number of [0, 2, 4, 6, 8, 10, 12, 14, 16, 18])
       writeFileSync(join(docs, `${number}-Page_${number}.md`), '# Page\n');
@@ -92,17 +94,16 @@ test('uses minimum prefix width for ten siblings and fills gaps contiguously', (
       readdirSync(docs).sort(),
       Array.from(
         { length: 10 },
-        (_, index) =>
-          `${String(index).padStart(2, '0')}-page-${[0, 2, 4, 6, 8, 10, 12, 14, 16, 18][index]}.md`,
+        (_, i) => `${String(i).padStart(2, '0')}-page-${[0, 2, 4, 6, 8, 10, 12, 14, 16, 18][i]}.md`,
       ).sort(),
     );
   } finally {
-    rmSync(directory, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test('rewrites relative links across renamed top-level sections', () => {
-  const { directory, docs } = fixture();
+  const { directory: dir, docs } = fixture();
   try {
     mkdirSync(join(docs, 'Content/1-Workshops'), { recursive: true });
     mkdirSync(join(docs, 'Staff/0-Workshops'), { recursive: true });
@@ -118,12 +119,12 @@ test('rewrites relative links across renamed top-level sections', () => {
       '[delivery](../../0-content/0-workshops/0-delivery)\n',
     );
   } finally {
-    rmSync(directory, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test('supports case-only renames and aborts the whole map on attachment collisions', () => {
-  const { directory, docs } = fixture();
+  const { directory: dir, docs } = fixture();
   try {
     writeFileSync(join(docs, '0-FOO.mdx'), '# Foo\n');
     assert.equal(run('fix', docs).status, 0);
@@ -140,6 +141,6 @@ test('supports case-only renames and aborts the whole map on attachment collisio
     assert.match(result.stderr, /Rename collision/);
     assert.equal(readFileSync(join(docs, 'A.PNG'), 'utf8'), 'a');
   } finally {
-    rmSync(directory, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true });
   }
 });

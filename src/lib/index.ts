@@ -1,5 +1,6 @@
 /**
  * src/lib/index.ts
+ * Exports the public Docs types, utilities, and workspace entry points.
  */
 
 export { Docs, ContentEditor } from '../components/docs/editor.js';

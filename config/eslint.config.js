@@ -1,5 +1,6 @@
 /**
  * config/eslint.config.js
+ * Combines the repository ESLint rules for application and test source.
  */
 
 /*//////////////////////////////////////////////////

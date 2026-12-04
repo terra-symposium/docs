@@ -1,5 +1,6 @@
 /**
  * tests/harnesses/WorkspaceDemo.tsx
+ * Renders a representative workspace for browser tests and examples.
  */
 
 /*//////////////////////////////////////////////////
@@ -88,7 +89,7 @@ HELPERS
  *
  * @returns The pathname, query, and fragment used to select the active demo document.
  */
-function currentLocation(): string {
+function currLocation(): string {
   if (typeof window === 'undefined') return WORKSPACE_DEMO_PATH;
   return `${window.location.pathname}${window.location.search}${window.location.hash}`;
 }
@@ -150,7 +151,7 @@ export default function WorkspaceDemo({
      */
     const syncFixture = (): void => {
       setState(readWorkspaceDemoState());
-      setLocation(currentLocation());
+      setLocation(currLocation());
     };
     /**
      * Applies a navigation event from the surrounding Docs shell and reloads its fixture data.
@@ -164,7 +165,7 @@ export default function WorkspaceDemo({
           ? detail.pathname
           : typeof detail?.url === 'string'
             ? detail.url
-            : currentLocation(),
+            : currLocation(),
       );
       setState(readWorkspaceDemoState());
     };

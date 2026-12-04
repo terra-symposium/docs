@@ -1,5 +1,6 @@
 /**
  * src/lib/runtime/runtime.ts
+ * Provides runtime guards and value conversion helpers for Docs content.
  */
 
 /*//////////////////////////////////////////////////
@@ -18,39 +19,39 @@ export const cn = stylingCn;
 /**
  * Narrows a non-array object to the record shape used for host payload inspection.
  *
- * @param value Unknown input to inspect.
+ * @param val Unknown input to inspect.
  *
  * @returns Whether it is a non-null, non-array object.
  */
-export const isRec = (value: unknown): value is Record<string, unknown> =>
-  Boolean(value && typeof value === 'object' && !Array.isArray(value));
+export const isRec = (val: unknown): val is Record<string, unknown> =>
+  Boolean(val && typeof val === 'object' && !Array.isArray(val));
 /**
  * Narrows unknown input to a string without coercing other values.
  *
- * @param value Unknown input to inspect.
+ * @param val Unknown input to inspect.
  *
  * @returns Whether the input is a string.
  */
-export const isString = (value: unknown): value is string => typeof value === 'string';
+export const isString = (val: unknown): val is string => typeof val === 'string';
 /**
  * Narrows unknown input to a finite number accepted by Docs metadata.
  *
- * @param value Unknown input to inspect.
+ * @param val Unknown input to inspect.
  *
  * @returns Whether it is a finite number.
  */
-export const isNumber = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isFinite(value);
+export const isNumber = (val: unknown): val is number =>
+  typeof val === 'number' && Number.isFinite(val);
 /**
  * Checks an input's JavaScript type against an allowed list.
  *
  * @param types Allowed JavaScript type names.
- * @param value Value whose type is checked.
+ * @param val Value whose type is checked.
  *
  * @returns Whether its type appears in `types`.
  */
-export const validateType = (types: readonly string[], value: unknown): boolean =>
-  types.includes(typeof value);
+export const validateType = (types: readonly string[], val: unknown): boolean =>
+  types.includes(typeof val);
 /**
  * Writes a tagged diagnostic to the browser console without changing control flow.
  *
@@ -119,12 +120,12 @@ export const notify = ({ error: reason, fallback }: { error: unknown; fallback: 
 /**
  * Produces a lowercase route-safe ID while preserving letters, digits, underscores, and hyphens.
  *
- * @param value Source label or identifier.
+ * @param val Source label or identifier.
  *
  * @returns Trimmed lowercase ID with unsupported characters replaced by hyphens.
  */
-export const canonicalId = (value: string): string =>
-  value
+export const canonicalId = (val: string): string =>
+  val
     .trim()
     .replace(/[^a-z0-9_-]/gi, '-')
     .toLowerCase();

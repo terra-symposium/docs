@@ -215,7 +215,7 @@ export type EditorSurface = {
  * State and callbacks consumed by the shared edit toolbar.
  */
 export type ToolbarState = {
-  applySearchText: (value: string) => void;
+  applySearchText: (val: string) => void;
   busy: string | null;
   dirty: boolean;
   discard?: (() => void | Promise<void>) | undefined;
@@ -963,7 +963,7 @@ export type DocsProps = {
   value: DocsValue;
   className?: string;
   blocks?: DocsBlockOpts;
-} & ({ mode: 'edit'; onChange: (value: DocsValue) => void } | { mode: 'view'; onChange?: never });
+} & ({ mode: 'edit'; onChange: (val: DocsValue) => void } | { mode: 'view'; onChange?: never });
 
 /** Markdown source and optional block capabilities accepted by the shared React renderer. */
 export type DocsMdProps = { markdown: string; options?: DocsBlockOpts | undefined };

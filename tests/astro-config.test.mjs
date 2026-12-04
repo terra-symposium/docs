@@ -148,7 +148,7 @@ test('Docs CLI validates its mode before starting Astro with the resolved option
   assert.doesNotMatch(output, /includeAgents|ReferenceError/);
 });
 test('Docs CLI parses server and content options before resolving their defaults', () => {
-  const { options, passthrough } = parseDocsArguments([
+  const { options: opts, passthrough } = parseDocsArguments([
     '--port',
     '2050',
     '--host',
@@ -159,10 +159,10 @@ test('Docs CLI parses server and content options before resolving their defaults
     'false',
     '--strictPort',
   ]);
-  assert.equal(options.get('--port'), '2050');
-  assert.equal(options.get('--host'), '127.0.0.1');
-  assert.equal(options.get('--base'), '/standards/');
-  assert.equal(options.get('--agents'), 'false');
+  assert.equal(opts.get('--port'), '2050');
+  assert.equal(opts.get('--host'), '127.0.0.1');
+  assert.equal(opts.get('--base'), '/standards/');
+  assert.equal(opts.get('--agents'), 'false');
   assert.deepEqual(passthrough, ['--strictPort']);
 });
 test('Docs CLI reports missing option values without producing a stack trace', () => {

@@ -1,5 +1,6 @@
 /**
  * tests/browser/components/terra/editor/docs/tsdocs.spec.ts
+ * Verifies generated TypeScript API documentation rendering.
  */
 
 /*//////////////////////////////////////////////////

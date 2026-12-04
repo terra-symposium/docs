@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
  * packages/skills/bin/terra-skills.mjs
+ * CLI entry point for preparing and validating installed agent skills.
  */
 
 /*//////////////////////////////////////////////////

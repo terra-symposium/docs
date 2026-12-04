@@ -39,6 +39,7 @@ import type { DataRecord, DataTableProps, SchemaAttr, TableCol } from '../core/t
 COLUMN TYPES
 //////////////////////////////////////////////////*/
 
+// hygiene-ignore single-use -- Keep this named type because it documents the column builder's multi-source input contract.
 /**
  * Inputs used to resolve explicit, grouped, and schema-derived columns.
  */
@@ -76,6 +77,7 @@ export const getColId = (col: TableCol): string | null => {
 FUNCTIONS
 //////////////////////////////////////////////////*/
 
+// hygiene-ignore single-use -- Keep the exported column builder as a stable module API for table composition.
 /**
  * Builds the visible table columns from explicit columns, view config, and schema fields.
  *

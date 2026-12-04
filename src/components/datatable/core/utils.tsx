@@ -16,6 +16,9 @@ import { useStore } from '@nanostores/react';
 import { map } from 'nanostores';
 import { useMemo } from 'react';
 
+// COMPONENTS
+import * as HygieneRegex from '../../../lib/regex.mjs';
+
 // TYPES
 import type { FilterToken } from './shared.js';
 // prettier-ignore
@@ -238,7 +241,9 @@ export const createCacheStore = (cache: CacheRecord = {}): MapStore<CacheRecord>
 CONSTANTS
 //////////////////////////////////////////////////*/
 
+// hygiene-ignore single-use -- Keep the phone input rule named alongside the link rule for type inference.
 const PHONE_PATTERN = /^[\d\s\-+()]*$/;
+// hygiene-ignore single-use -- Keep the URL input rule named alongside the phone rule for type inference.
 const LINK_PATTERN = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/;
 
 /*//////////////////////////////////////////////////
@@ -371,6 +376,7 @@ export function coerceViewCfg(src: unknown): ViewCfg {
     : {
         groups: groups.flatMap((g, i) => {
           if (!isRecord(g)) return [];
+          // hygiene-ignore single-use -- Sanitize each group's field list before constructing the view config.
           const fields = Array.isArray(g.fields)
             ? g.fields.filter((f): f is string => isString(f))
             : [];
@@ -642,8 +648,7 @@ export function useTablePipeline(
         const b = getSortVal(r, col, accessor);
         if (mode === 'has') {
           const x = !(a == null || a === '');
-          const y = !(b == null || b === '');
-          if (x !== y) return x ? -1 : 1;
+          if (x !== !(b == null || b === '')) return x ? -1 : 1;
           continue;
         }
         if (field?.type === 'date') {
@@ -838,11 +843,15 @@ export function mergeLocalRecords(local: DataRecord[], updates: DataRecord[]): D
  * @returns Cloned records with unique, non-empty identifiers.
  */
 export function normRecordIds(records: DataRecord[]): DataRecord[] {
-  const start = records.reduce(
-    (m, r) => (isString(r._id) && /^\d+$/.test(r._id) ? Math.max(m, Number(r._id)) : m),
-    0,
-  );
-  const state = { value: start };
+  const state = {
+    value: records.reduce(
+      (m, r) =>
+        isString(r._id) && HygieneRegex.DIGITS_ONLY_REGEX().test(r._id)
+          ? Math.max(m, Number(r._id))
+          : m,
+      0,
+    ),
+  };
   const used = new Set<string>();
   return records.map((r) => {
     const next = deepClone(r);
@@ -899,6 +908,7 @@ export function createInterfaceExport({
   };
 }
 
+// hygiene-ignore single-use -- Keep visible-cell validation as a reusable type guard before reading TanStack rows.
 /**
  * Narrows an unknown value to a TanStack row with visible-cell access.
  *

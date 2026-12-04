@@ -49,12 +49,13 @@ Tabs body.
 
 <Embed src="https://example.com" title="Example" />
 
+<!-- prettier-ignore -->
 <Nodes
   nodes={[
-    { id: 'start', type: 'process', data: { title: 'Start' } },
-    { id: 'finish', type: 'process', data: { title: 'Finish' } },
+    {"id":"start","type":"process","data":{"title":"Start"}},
+    {"id":"finish","type":"process","data":{"title":"Finish"}}
   ]}
-  edges={[{ id: 'start-to-finish', source: 'start', target: 'finish' }]}
+  edges={[{"id":"start-to-finish","source":"start","target":"finish"}]}
 />
 
 <UnknownWidget />

@@ -1,5 +1,6 @@
 /**
  * tests/browser/components/terra/editor/docs/raw.spec.ts
+ * Verifies raw content rendering and edit behavior.
  */
 
 /*//////////////////////////////////////////////////

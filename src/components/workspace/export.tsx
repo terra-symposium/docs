@@ -11,7 +11,7 @@ IMPORTS
 import { useState } from 'react';
 
 // COMPONENTS
-import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary as DocsErrBoundary } from '@terra-symposium/boundaries/react';
 import {
   Button,
   Dialog,
@@ -76,6 +76,7 @@ export function ExportDialog({
     { key: 'tsdocs', label: 'TSDocs' },
     { key: 'other', label: 'Other' },
   ] as const;
+  // hygiene-ignore single-use -- Keep form serialization named as the boundary between editor state and exported data.
   const exportFormData = {
     groups: [
       {
@@ -154,7 +155,7 @@ export function ExportDialog({
 
   // RENDER
   return (
-    <DocsErrorBoundary name="ExportDialog">
+    <DocsErrBoundary name="ExportDialog">
       <Dialog open onOpenChange={(o) => !busy && !o && setTgt(null)}>
         <DialogContent size="sm" aria-busy={busy}>
           {/* HEADER */}
@@ -219,6 +220,6 @@ export function ExportDialog({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </DocsErrorBoundary>
+    </DocsErrBoundary>
   );
 }

@@ -70,6 +70,7 @@ export interface InlineSortDirective {
 CONSTANTS
 //////////////////////////////////////////////////*/
 
+// hygiene-ignore single-use -- Keep the inline sort grammar readable before compiling the reusable global matcher.
 /**
  * Regular expression source for inline sort directives in a query.
  */
@@ -100,8 +101,7 @@ export function isFilterToken(val: unknown): val is FilterToken {
   if (typeof candidate.negated !== 'boolean') return false;
   if (typeof opVal !== 'string') return false;
 
-  const normOp = opVal as FilterOp;
-  return FILTER_OPS.includes(normOp);
+  return FILTER_OPS.includes(opVal as FilterOp);
 }
 
 /*//////////////////////////////////////////////////
@@ -243,6 +243,7 @@ export function parseFilterQuery(input: string): ParsedFilterQuery {
         return;
       }
       const [, negation, rawKey, rawOp, dQuoted, sQuoted, fallback] = match;
+      // hygiene-ignore single-use -- Normalize the optional field token before assembling its filter record.
       const key = (rawKey ?? 'name').trim();
       const opToken = rawOp?.toLowerCase();
       let op: FilterOp = '=';
@@ -295,9 +296,8 @@ export function evalFilterToken(
   if (comparisonTgt === 'null' || comparisonTgt === 'undefined')
     return token.negated ? val != null : val == null;
   if (token.operator === '~') {
-    const haystack = fmtVal(val).toLowerCase();
     // empty contains values show the full set while the user is still authoring a quoted phrase
-    const result = comparisonTgt ? haystack.includes(comparisonTgt) : true;
+    const result = comparisonTgt ? fmtVal(val).toLowerCase().includes(comparisonTgt) : true;
     return token.negated ? !result : result;
   }
   if (typeof val === 'boolean' || ['true', 'false'].includes(comparisonTgt)) {
@@ -316,8 +316,7 @@ export function evalFilterToken(
     const outcome = compPrimitive(asDate, tgtDate, token.operator);
     return token.negated ? !outcome : outcome;
   }
-  const left = fmtVal(val).toLowerCase();
-  const outcome = compPrimitive(left, comparisonTgt, token.operator);
+  const outcome = compPrimitive(fmtVal(val).toLowerCase(), comparisonTgt, token.operator);
   return token.negated ? !outcome : outcome;
 }
 

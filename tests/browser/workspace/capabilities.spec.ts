@@ -1,5 +1,6 @@
 /**
  * tests/browser/workspace/capabilities.spec.ts
+ * Verifies workspace controls reflect the host capabilities and mode.
  */
 /* Workspace capabilities browser contracts. */
 
@@ -50,23 +51,20 @@ test.describe('tree management and host capability modes', () => {
         .toBe(true);
       await p.keyboard.press('Escape');
       await p.getByRole('link', { name: 'Salesphere', exact: true }).click({ button: 'right' });
-      const contextMenu = p.getByRole('menu');
-      await expect(contextMenu).toBeVisible();
+      const ctxMenu = p.getByRole('menu');
+      await expect(ctxMenu).toBeVisible();
       await expect(
-        contextMenu.getByRole('menuitem', { name: 'Rename leaf', exact: true }),
+        ctxMenu.getByRole('menuitem', { name: 'Rename leaf', exact: true }),
       ).toBeVisible();
       await expect
         .poll(() =>
-          contextMenu.evaluate(
+          ctxMenu.evaluate(
             (menu) =>
               menu.closest('[data-radix-popper-content-wrapper]')?.parentElement === document.body,
           ),
         )
         .toBe(true);
-      const renamePageAction = contextMenu.getByRole('menuitem', {
-        name: 'Rename leaf',
-        exact: true,
-      });
+      const renamePageAction = ctxMenu.getByRole('menuitem', { name: 'Rename leaf', exact: true });
       await renamePageAction.focus();
       await expect(renamePageAction).toBeFocused();
       await p.keyboard.press('Enter');
@@ -122,8 +120,8 @@ test.describe('tree management and host capability modes', () => {
       const prevHue = Number(await hue.getAttribute('aria-valuenow'));
       await hue.focus();
       await p.keyboard.press(prevHue < 360 ? 'End' : 'Home');
-      const hueValue = Number(await hue.getAttribute('aria-valuenow'));
-      expect(hueValue).not.toBe(prevHue);
+      const hueVal = Number(await hue.getAttribute('aria-valuenow'));
+      expect(hueVal).not.toBe(prevHue);
       await p.clock.install();
       await colorDialog.getByRole('button', { name: 'Save', exact: true }).click();
       await p.clock.fastForward(2500);
@@ -137,7 +135,7 @@ test.describe('tree management and host capability modes', () => {
             }),
           { intervals: [25, 75, 150], timeout: 1500 },
         )
-        .toBe(hueValue);
+        .toBe(hueVal);
       await sectionControl.click({ button: 'right' });
       await p.getByRole('menuitem', { name: 'Delete tree', exact: true }).click();
       await p
@@ -195,11 +193,11 @@ test.describe('tree management and host capability modes', () => {
       await p.getByRole('option', { name: 'Attachments' }).click();
       await expect(p.locator('[data-docs-shell]')).toHaveAttribute('data-docs-mode', 'attachments');
       await expect(p.getByText('Product brief.pdf')).toBeVisible();
-      const attachmentModeWidth = await p
+      const attchModeWidth = await p
         .getByRole('combobox', { name: 'Mode' })
         .evaluate((element) => element.getBoundingClientRect().width);
-      expect(attachmentModeWidth).toBeGreaterThan(90);
-      expect(attachmentModeWidth).toBeLessThan(220);
+      expect(attchModeWidth).toBeGreaterThan(90);
+      expect(attchModeWidth).toBeLessThan(220);
       expect(
         await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       ).toBe(true);

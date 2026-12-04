@@ -1,6 +1,8 @@
 /**
  * tests/local-markdown.test.mjs
+ * Checks Markdown editing and conversion for local workspace documents.
  */
+
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/

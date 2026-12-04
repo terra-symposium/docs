@@ -8,7 +8,6 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { docsHueTheme } from '../../lib/docs/docs-theme.js';
 import { configureDocsHost, getDocsHostAdapter } from '../../lib/workspace/host-runtime.js';
 import { components } from '../../lib/docs/custom-components.js';
 import {
@@ -41,7 +40,7 @@ import {
   setEditorMount,
 } from '../../lib/workspace/state.js';
 import { keepDeepPath } from '../../lib/workspace/tree.js';
-import * as TerraQualityRegex from '../../lib/regex.mjs';
+import * as HygieneRegex from '../../lib/regex.mjs';
 import { actions } from '../../lib/runtime/action-proxy.js';
 import { mdTableToHtml } from '../../lib/runtime/content/markdown.js';
 import { toPortableBody } from '../../lib/runtime/leaf.js';
@@ -59,6 +58,7 @@ import {
   type Content,
 } from '../../lib/types.js';
 import { applyHue } from '@terra-symposium/styling';
+import { docsHueStyle } from '../../lib/docs/hue-style.js';
 import {
   useEffect,
   useRef,
@@ -74,10 +74,10 @@ import {
 import { toast, Toaster } from 'sonner';
 
 // COMPONENTS
-import { toImgAlt, toImgMd } from '../docs/blocks.js';
+import { toImgAlt, toImgMd } from '../docs/blocks/index.js';
 import type { DocsBlockOpts } from '../../lib/types.js';
 import { toHeadingId } from '../docs/heading.js';
-import { DocsQuizProvider } from '../docs/quiz.js';
+import { QuizProvider } from '../docs/quiz.js';
 import { Fragment } from 'react';
 import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
 import {
@@ -213,7 +213,6 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
     }
     if (foundTgt) break;
   }
-  const theme = hue === undefined ? undefined : docsHueTheme(hue);
   // Terra originally applied Styling's hue palette to the page root. Keep the
   // same behavior for every host so long documents never expose a white canvas
   // below the workspace and route changes recolor the page without a reload.
@@ -237,6 +236,7 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
      */
     const applyPageHue = () => {
       applyHue(hue);
+      if (portalThemeRoot.current) applyHue(hue, portalThemeRoot.current);
       root.style.setProperty('background-color', appliedBackground);
       body.style.setProperty('background-color', appliedBackground);
     };
@@ -390,8 +390,13 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
     };
   }, []);
   return (
-    <div ref={portalThemeRoot} className="theme-scope" {...(theme ? { style: theme } : {})}>
-      <DocsQuizProvider
+    <div
+      ref={portalThemeRoot}
+      className="theme-scope min-h-screen bg-primary-1 text-primary-12"
+      style={docsHueStyle(hue ?? null)}
+      suppressHydrationWarning
+    >
+      <QuizProvider
         config={workspaceOpts.quiz ?? {}}
         title={workspaceOpts.title}
         markdown={workspaceOpts.source ?? ''}
@@ -404,7 +409,7 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
           content={workspaceOpts.content as string | DocVer[] | DocBody | undefined}
           viewContent={workspaceOpts.renderContent}
         />
-      </DocsQuizProvider>
+      </QuizProvider>
     </div>
   );
 }
@@ -413,7 +418,7 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
 /**
  * Matches trailing separators when comparing route roots.
  */
-const DOCS_ROOT_PATH_REGEX = TerraQualityRegex.REGEX_PATTERN_REGEX_3();
+const DOCS_ROOT_PATH_REGEX = HygieneRegex.REGEX_PATTERN_REGEX_3();
 /**
  * Finds the visible Docs shell whose mode matches the current route query.
  *
@@ -531,9 +536,7 @@ const EditorSurfaces = {
     useEffect(() => {
       if (!surface) return;
       const markNativeInput = (e: Event): void => {
-        if (
-          (e.target as Element).closest('[data-docs-body-editor] [data-docs-article-editor="true"]')
-        )
+        if ((e.target as Element).closest('[data-docs-body-editor] [contenteditable="true"]'))
           surface.markBodyInteraction();
       };
       document.addEventListener('beforeinput', markNativeInput, true);
@@ -1224,7 +1227,7 @@ const EditorSurfaces = {
         if (!sel) return false;
         const walker = document.createTreeWalker(tgt, NodeFilter.SHOW_TEXT, {
           acceptNode: (n) =>
-            n.textContent?.replace(TerraQualityRegex.REGEX_U200B_G_REGEX(), '').trim()
+            n.textContent?.replace(HygieneRegex.REGEX_U200B_G_REGEX(), '').trim()
               ? NodeFilter.FILTER_ACCEPT
               : NodeFilter.FILTER_SKIP,
         });
@@ -1579,7 +1582,7 @@ const EditorSurfaces = {
                   if (!body) return false;
                   const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, {
                     acceptNode: (n) =>
-                      n.textContent?.replace(TerraQualityRegex.REGEX_U200B_G_REGEX(), '').trim()
+                      n.textContent?.replace(HygieneRegex.REGEX_U200B_G_REGEX(), '').trim()
                         ? NodeFilter.FILTER_ACCEPT
                         : NodeFilter.FILTER_SKIP,
                   });
@@ -1609,7 +1612,7 @@ const EditorSurfaces = {
               if (body && selection) {
                 const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, {
                   acceptNode: (n) =>
-                    n.textContent?.replace(TerraQualityRegex.REGEX_U200B_G_REGEX(), '').trim()
+                    n.textContent?.replace(HygieneRegex.REGEX_U200B_G_REGEX(), '').trim()
                       ? NodeFilter.FILTER_ACCEPT
                       : NodeFilter.FILTER_SKIP,
                 });
@@ -1689,7 +1692,7 @@ const EditorSurfaces = {
               if (!block || !isLocalText(block)) return null;
               const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, {
                 acceptNode: (n) =>
-                  n.textContent?.replace(TerraQualityRegex.REGEX_U200B_G_REGEX(), '').trim()
+                  n.textContent?.replace(HygieneRegex.REGEX_U200B_G_REGEX(), '').trim()
                     ? NodeFilter.FILTER_ACCEPT
                     : NodeFilter.FILTER_SKIP,
               });
@@ -2104,7 +2107,7 @@ const EditorSurfaces = {
           e.preventDefault();
           e.stopPropagation();
           const files = dropped.filter((f) => {
-            const ext = f.name.match(TerraQualityRegex.REGEX_PATTERN_REGEX())?.[0].toLowerCase();
+            const ext = f.name.match(HygieneRegex.REGEX_PATTERN_REGEX())?.[0].toLowerCase();
             return Boolean(
               (f.type && f.type in MIME) ||
               (ext && Object.values(MIME).includes(ext as (typeof MIME)[keyof typeof MIME])),
@@ -2289,7 +2292,7 @@ const EditorSurfaces = {
                   (v, name) =>
                     v.replace(
                       new RegExp(
-                        `(<\\/?\\s*)${name.replace(TerraQualityRegex.REGEX_G_REGEX_9(), '\\$&')}(?=\\b)`,
+                        `(<\\/?\\s*)${name.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&')}(?=\\b)`,
                         'gi',
                       ),
                       (_, prefix: string) => `${prefix}${name}`,
@@ -2380,7 +2383,7 @@ const EditorSurfaces = {
             const trimmed = val.trim();
             if (!trimmed) return false;
             if (trimmed.startsWith('/api/media?')) return true;
-            if (TerraQualityRegex.REGEX_HTTPS_I_REGEX().test(trimmed)) {
+            if (HygieneRegex.REGEX_HTTPS_I_REGEX().test(trimmed)) {
               try {
                 const imgUrl = new URL(trimmed);
                 if (
@@ -2521,7 +2524,8 @@ const EditorSurfaces = {
         ) : (
           <Suspense fallback={<div aria-hidden="true" data-docs-editor-loading />}>
             <ContentEditor
-              articleLayout
+              className="!my-0"
+              contentClassName="!mx-0 w-full max-w-none !text-[inherit] !leading-[inherit]"
               content={
                 (isDocBody(editor.draft.content)
                   ? editor.draft.content
@@ -2833,10 +2837,10 @@ function DocsWorkspaceScaffold({
     finish: useCallback(async () => {
       if (!dest.section || !dest.group) return;
       const section = dest.newSection
-        ? dest.section.trim().toLowerCase().replace(TerraQualityRegex.REGEX_A_Z0_9_G_REGEX(), '-')
+        ? dest.section.trim().toLowerCase().replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-')
         : dest.section;
       const group = dest.newSection
-        ? dest.group.trim().toLowerCase().replace(TerraQualityRegex.REGEX_A_Z0_9_G_REGEX(), '-')
+        ? dest.group.trim().toLowerCase().replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-')
         : dest.group;
       const sel = sects
         .find((i) => i.origName === section)
@@ -2853,8 +2857,8 @@ function DocsWorkspaceScaffold({
           dest.title
             .trim()
             .toLowerCase()
-            .replace(TerraQualityRegex.REGEX_A_Z0_9_G_REGEX(), '-')
-            .replace(TerraQualityRegex.REGEX_G_REGEX_20(), '') || 'untitled',
+            .replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-')
+            .replace(HygieneRegex.REGEX_G_REGEX_20(), '') || 'untitled',
       };
       destRes.current?.({
         path: `${destPath.base}/${destPath.slug}.mdx`,
@@ -3393,7 +3397,7 @@ function DocsWorkspaceScaffold({
           <div className={cn('mx-auto w-full px-6 md:px-10', full ? 'max-w-none' : 'max-w-5xl')}>
             <div data-docs-body className="relative h-full min-h-[50vh] text-primary-12">
               <div
-                className="prose !max-w-none pb-40 pt-0 transition-opacity duration-200"
+                className="prose !max-w-none overflow-x-auto pb-40 pt-0 transition-opacity duration-200"
                 data-docs-body-content
                 data-docs-view-root="true"
               >
@@ -3526,7 +3530,7 @@ function DocsWorkspaceScaffold({
                             <div className="order-2 min-w-0 xl:order-1">
                               {/* content */}
                               <div
-                                className="prose !max-w-none pb-40 pt-0"
+                                className="prose !max-w-none overflow-x-auto pb-40 pt-0"
                                 data-docs-body-content
                                 data-docs-view-root={a === 'view' ? 'true' : undefined}
                               >
@@ -3575,10 +3579,10 @@ function DocsWorkspaceScaffold({
                                 variant="primary-ghost"
                                 className="order-1 max-h-[35vh] overflow-y-auto overscroll-contain p-3 xl:sticky xl:top-32 xl:order-2 xl:max-h-[calc(100svh-11rem)] xl:self-start"
                               >
-                                <CardHeader>
+                                <CardHeader className="max-xl:!px-3 max-xl:!pt-3 max-xl:!pb-1">
                                   <CardTitle>On this page</CardTitle>
                                 </CardHeader>
-                                <CardContent>
+                                <CardContent className="max-xl:!p-3">
                                   {/* h2s */}
                                   {tocHeadings
                                     .filter((h) => h.level === 2)
@@ -3592,7 +3596,7 @@ function DocsWorkspaceScaffold({
                                           size="xs"
                                           aria-label={`Jump to ${h.text}`}
                                           className={cn(
-                                            'relative !mb-0 mt-1 !h-fit w-full justify-start truncate !py-0 !leading-5 pl-4 text-xs',
+                                            'relative flex !my-0 !h-fit w-full justify-start truncate !py-0 !leading-5 pl-4 text-xs',
                                             'before:absolute before:left-1.5 before:top-1/2 before:size-1 before:-translate-y-1/2 before:rounded-full before:content-[""] hover:!bg-transparent',
                                             tocState.path === currDoc.pathname &&
                                               tocState.active === h.id
@@ -3616,7 +3620,7 @@ function DocsWorkspaceScaffold({
                                               size="xs"
                                               aria-label={`Jump to ${c.text}`}
                                               className={cn(
-                                                '!my-0 !-mt-2 !h-fit w-full justify-start truncate !py-0 !leading-5 pl-7 text-[0.7rem] hover:!bg-transparent',
+                                                'flex !my-0 !-mt-2 !h-fit w-full justify-start truncate !py-0 !leading-5 pl-7 text-[0.7rem] hover:!bg-transparent',
                                                 // prettier-ignore
                                                 tocState.path === currDoc.pathname && tocState.active === c.id ? 'text-primary-12' : 'text-primary-11',
                                               )}

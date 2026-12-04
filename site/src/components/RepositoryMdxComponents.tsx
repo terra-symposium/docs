@@ -8,19 +8,40 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import { DocsRichBlock, CodeBlock, NodesBlock } from '../../../dist/lib/components/docs/blocks.js';
+import {
+  DocsRichBlock,
+  CodeBlock,
+  NodesBlock,
+} from '../../../dist/lib/components/docs/blocks/index.js';
 import type { ComponentType, ReactNode } from 'react';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+/**
+ * Shared input shape for repository-authored MDX components.
+ */
 type MdxProps = Record<string, unknown> & { children?: ReactNode };
 
+/**
+ * Returns authored MDX values only when they are strings.
+ *
+ * @param value - Untrusted value from an MDX attribute.
+ *
+ * @return The string value, or an empty string for other inputs.
+ */
 function asText(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
+/**
+ * Parses JSON-authored MDX props while preserving non-JSON values.
+ *
+ * @param value - Untrusted MDX attribute value.
+ *
+ * @return Parsed JSON for string inputs, or the original value otherwise.
+ */
 function asJson(value: unknown): unknown {
   if (typeof value !== 'string') return value;
   try {
@@ -30,6 +51,15 @@ function asJson(value: unknown): unknown {
   }
 }
 
+/**
+ * Renders an accessible callout from repository-authored MDX.
+ *
+ * @param kind - Callout kind used to select its visual treatment.
+ * @param title - Optional heading shown before the callout body.
+ * @param children - Callout body content.
+ *
+ * @return Accessible aside containing the title and body.
+ */
 export function DocsCallout({ kind, title, children }: MdxProps) {
   const safeKind = asText(kind).replace(/[^a-z0-9-]/gi, '') || 'note';
   return (
@@ -40,24 +70,52 @@ export function DocsCallout({ kind, title, children }: MdxProps) {
   );
 }
 
+/**
+ * Renders expandable MDX content using native disclosure semantics.
+ *
+ * @param title - Summary text for the disclosure.
+ * @param children - Content shown when expanded.
+ *
+ * @return Native details element containing the expandable content.
+ */
 export function DocsAccordion({ title, children }: MdxProps) {
   return (
-    <details className="docs-markdown-accordion">
-      <summary className="docs-markdown-accordion-trigger">
+    <details className="group border-t border-primary-6 [&>*]:!my-0">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-1.5 font-semibold text-primary-12 hover:underline focus-visible:outline-2 focus-visible:outline-primary-9 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
         {asText(title) || 'Details'}
-        <span className="docs-markdown-accordion-icon" aria-hidden="true">
+        <span
+          className="flex-none transition-transform duration-200 group-open:rotate-180"
+          aria-hidden="true"
+        >
           ⌄
         </span>
       </summary>
-      <div className="docs-markdown-accordion-content docs-block-stack">{children}</div>
+      <div className="w-full min-w-0 pb-2">{children}</div>
     </details>
   );
 }
 
+/**
+ * Renders one MDX tab as a disclosure section in the static site.
+ *
+ * @param title - Tab title displayed as the disclosure summary.
+ * @param children - Content of the tab.
+ *
+ * @return Disclosure section representing the tab.
+ */
 export function DocsTab({ title, children }: MdxProps) {
   return <DocsAccordion title={title}>{children}</DocsAccordion>;
 }
 
+/**
+ * Renders a diagram from JSON-encoded node and edge props.
+ *
+ * @param nodes - JSON-encoded nodes for the diagram.
+ * @param edges - JSON-encoded edges for the diagram.
+ * @param props - Additional serialized block properties.
+ *
+ * @return Docs node block renderer.
+ */
 export function Nodes({ nodes, edges, ...props }: MdxProps) {
   return (
     <NodesBlock
@@ -73,12 +131,29 @@ export function Nodes({ nodes, edges, ...props }: MdxProps) {
   );
 }
 
+/**
+ * Renders a fenced MDX code block through the Docs code renderer.
+ *
+ * @param children - Code text emitted by the MDX compiler.
+ * @param language - Optional source language label.
+ * @param props - Additional code block presentation props.
+ *
+ * @return Docs code block renderer.
+ */
 export function Code({ children, language, ...props }: MdxProps) {
   const code =
     typeof children === 'string' ? children : Array.isArray(children) ? children.join('') : '';
   return <CodeBlock code={code} language={asText(language) || 'text'} tone="view" {...props} />;
 }
 
+/**
+ * Embeds an external MDX URL in a sandboxed lazy-loading frame.
+ *
+ * @param src - URL to embed.
+ * @param title - Accessible frame title.
+ *
+ * @return Sandboxed iframe or a message when the URL is missing.
+ */
 export function Embed({ src, title }: MdxProps) {
   const href = asText(src);
   return href ? (
@@ -93,6 +168,13 @@ export function Embed({ src, title }: MdxProps) {
   );
 }
 
+/**
+ * Renders a serialized Docs block, with a readable fallback for invalid data.
+ *
+ * @param data - JSON-serialized Docs block.
+ *
+ * @return Rendered block or an alert when the payload is invalid.
+ */
 export function DocsBlock({ data }: MdxProps) {
   try {
     const block = JSON.parse(asText(data)) as Record<string, unknown>;
@@ -102,6 +184,14 @@ export function DocsBlock({ data }: MdxProps) {
   }
 }
 
+/**
+ * Renders a Docs math block from MDX source and its inline flag.
+ *
+ * @param code - TeX source.
+ * @param inline - Whether to render the expression inline.
+ *
+ * @return Docs math block renderer.
+ */
 export function DocsMath({ code, inline }: MdxProps) {
   return (
     <DocsRichBlock
@@ -110,14 +200,31 @@ export function DocsMath({ code, inline }: MdxProps) {
   );
 }
 
+/**
+ * Displays unsupported repository MDX components as source code.
+ *
+ * @param name - Component name that could not be rendered.
+ *
+ * @return Code block showing the original component tag.
+ */
 function UnsupportedDocsComponent({ name }: { name: string }) {
   return <CodeBlock code={`<${name} />`} language="mdx" tone="view" />;
 }
 
+/**
+ * Provides source-visible output for unsupported form embeds.
+ *
+ * @return Code block showing the unsupported Form component.
+ */
 export function Form() {
   return <UnsupportedDocsComponent name="Form" />;
 }
 
+/**
+ * Provides source-visible output for unsupported email embeds.
+ *
+ * @return Code block showing the unsupported Emails component.
+ */
 export function Emails() {
   return <UnsupportedDocsComponent name="Emails" />;
 }

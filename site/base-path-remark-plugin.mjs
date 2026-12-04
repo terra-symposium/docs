@@ -7,7 +7,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import * as TerraQualityRegex from '../src/lib/regex.mjs';
+import * as HygieneRegex from '../src/lib/regex.mjs';
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -24,7 +24,7 @@ HELPERS
 function addBasePath(value, base) {
   if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || base === '/')
     return value;
-  const basePath = `/${base.replace(TerraQualityRegex.REGEX_G_REGEX_35(), '')}`;
+  const basePath = `/${base.replace(HygieneRegex.REGEX_G_REGEX_35(), '')}`;
   if (value === basePath) return `${basePath}/`;
   if (value.startsWith(`${basePath}/`)) return value;
   return `${basePath}${value}`;

@@ -12,7 +12,7 @@ import { isValidElement, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../../lib/regex.mjs';
+import * as HygieneRegex from '../../lib/regex.mjs';
 import { Children } from 'react';
 import { Link as LinkIcon } from '@carbon/icons-react';
 
@@ -33,8 +33,8 @@ HELPERS
 export const toHeadingId = (text: string): string =>
   text
     .toLowerCase()
-    .replace(TerraQualityRegex.REGEX_A_Z0_9_G_REGEX(), '-')
-    .replace(TerraQualityRegex.REGEX_G_REGEX_6(), '');
+    .replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-')
+    .replace(HygieneRegex.REGEX_G_REGEX_6(), '');
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -48,7 +48,7 @@ COMPONENTS
  *
  * @return A heading with a copy-link button.
  */
-export function DocsHeading({
+export function Heading({
   children,
   level,
 }: {

@@ -6,7 +6,11 @@
 PROSE AND EDITOR CONTENT
 //////////////////////////////////////////////////*/
 
+@import 'katex/dist/katex.min.css';
+@import '@xyflow/react/dist/style.css';
+
 .prose { text-wrap: pretty; }
+.copy { max-width: 100%; }
 
 /* ARTICLE QUOTES */
 /* Use one article quote treatment in both Markdown prose and portable content. */
@@ -34,6 +38,7 @@ PROSE AND EDITOR CONTENT
 /* Keep graph controls above diagram nodes. */
 .flow { @apply isolate; }
 .flow .react-flow__controls { z-index: 40 !important; }
+.react-flow__attribution { display: none !important; }
 /* STICKY TOOLBAR BACKDROP */
 /* Name the scroll container so its stuck state can reveal the fade. */
 .toolbar-scroll { container-name: docs-toolbar; container-type: scroll-state; }
@@ -46,20 +51,6 @@ PROSE AND EDITOR CONTENT
     rgb(var(--primary-1) / 0) 100%
   );
 }
-/* ARTICLE EDITOR RHYTHM */
-/* Portable Text wraps blocks individually; restore the direct-child spacing used in View mode. */
-.copy[data-docs-article-editor] > [data-pt-block] > :is(h2, h3, h4, h5, h6, p, blockquote) {
-  margin-block: 0 !important;
-  border-block-start: 0 !important;
-  padding-block-start: 0 !important;
-}
-.copy[data-docs-article-editor] > :is([data-style='h2'], [data-style='h3'], [data-style='h4'], [data-style='h5'], [data-style='h6']) { margin-block-end: -0.75rem !important; }
-.copy[data-docs-article-editor] > [data-style='h2']:not(:first-child) { margin-block-start: 5rem !important; }
-.copy[data-docs-article-editor] > [data-style='h3']:not(:first-child) { margin-block-start: 2rem !important; }
-.copy[data-docs-article-editor] > [data-style='h4']:not(:first-child) { margin-block-start: 2.5rem !important; }
-.copy[data-docs-article-editor] > [data-style='h5']:not(:first-child) { margin-block-start: 2rem !important; }
-.copy[data-docs-article-editor] > [data-style='h6']:not(:first-child) { margin-block-start: 1.5rem !important; }
-.copy[data-docs-article-editor] > [data-style='blockquote']:not(:first-child) { margin-block-start: 1.5rem !important; }
 /* Reveal the fade backing only while the toolbar is stuck at the top edge. */
 @container docs-toolbar scroll-state(stuck: top) { .toolbar-backdrop { display: block; } }
 /* EDITOR BLOCK HOVER */
@@ -76,37 +67,29 @@ PROSE AND EDITOR CONTENT
 /* Blink the multi-cursor caret at a steady half-duty cycle. */
 @keyframes docs-caret-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 /* SHARED CONTENT RHYTHM */
-/* Apply one block rhythm to view, editor, and static MDX content. Astro puts
-   static MDX inside .copy beneath the view root. */
-:is(.prose[data-docs-body-content], .copy, .flow, .docs-block-stack) { --docs-block-gap: 0.75rem; }
-:is(.prose[data-docs-body-content], .copy, .flow, .docs-block-stack) > * { margin-block: 0 !important; }
-:is(.prose[data-docs-body-content], .copy, .flow, .docs-block-stack) > * + * { margin-block-start: var(--docs-block-gap) !important; }
-.copy > :first-child { margin-block-start: 0 !important; padding-block-start: 0 !important; border-block-start-width: 0 !important; }
-/* Center spacing on wrappers emitted for Portable Text paragraph blocks. */
-.prose div.p { margin-top: 1.25em; margin-bottom: 1.25em; }
+/* Text uses prose typography margins. Interactive and visual blocks get a
+   separate top margin, whether Astro emits them in an island or inline. */
+[data-docs-body-content] { --docs-block-mt: 1.5rem; }
+[data-docs-body-content] > :is(astro-slot, astro-island) { display: contents; }
+[data-docs-body-content] > astro-slot > :not(h1, h2, h3, h4, h5, h6, p, ul, ol, li, blockquote, hr),
+[data-docs-body-content] > :not(astro-slot, astro-island, h1, h2, h3, h4, h5, h6, p, ul, ol, li, blockquote, hr) { margin-block-start: var(--docs-block-mt) !important; }
+/* An island host is display:contents, so put its margin on the hydrated root. */
+[data-docs-body-content] > astro-slot > astro-island > *,
+[data-docs-body-content] > astro-island > * { margin-block-start: var(--docs-block-mt) !important; }
+[data-docs-body-content] .copy { --docs-block-mt: 1.5rem; }
+[data-docs-body-content] .copy > [data-pt-block] { display: block !important; }
+[data-docs-body-content] .copy > :not([data-pt-block], h1, h2, h3, h4, h5, h6, p, ul, ol, li, blockquote, hr) { margin-block-start: var(--docs-block-mt) !important; }
+:is(.flow, .docs-block-stack) > :not(h1, h2, h3, h4, h5, h6, p, ul, ol, li, blockquote, hr) { margin-block-start: var(--docs-block-mt, 1.5rem) !important; }
+:is(.prose[data-docs-body-content], .copy, .flow, .docs-block-stack) > :first-child {
+  margin-block-start: 0 !important;
+  padding-block-start: 0 !important;
+  border-block-start: 0 !important;
+}
+/* Paragraph wrappers keep their typography rhythm rather than component spacing. */
 /* STATIC CODE BLOCKS */
 /* Static MDX code is part of the article, not an aside. */
 .code-block { overflow: hidden; border: 1px solid rgb(var(--primary-6)); border-radius: 0.125rem; background: rgb(var(--primary-1)); color: rgb(var(--primary-12)); }
 .code-block .cm-content { color: rgb(var(--primary-12)); }
-.docs-markdown-accordion > * { margin-block: 0 !important; }
-.docs-markdown-accordion { border-block-start: 1px solid rgb(var(--primary-6)); }
-.docs-markdown-accordion-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding-block: 0.375rem;
-  color: rgb(var(--primary-12));
-  font-weight: 600;
-  cursor: pointer;
-  list-style: none;
-}
-.docs-markdown-accordion-trigger::-webkit-details-marker { display: none; }
-.docs-markdown-accordion-trigger:hover { text-decoration: underline; }
-.docs-markdown-accordion-trigger:focus-visible { outline: 2px solid rgb(var(--primary-9)); outline-offset: 2px; }
-.docs-markdown-accordion-icon { flex: none; transition: transform 180ms ease; }
-.docs-markdown-accordion[open] .docs-markdown-accordion-icon { transform: rotate(180deg); }
-.docs-markdown-accordion-content { width: 100%; min-width: 0; padding-block-end: 0.5rem; }
 .code-block .code-header {
   display: flex;
   align-items: center;
@@ -119,24 +102,21 @@ PROSE AND EDITOR CONTENT
 }
 .code-block .code-header button { padding: 0.125rem 0.5rem; border: 1px solid rgb(var(--primary-6)); border-radius: 0.125rem; color: inherit; }
 .code-block > pre.astro-code { max-width: 100%; overflow-x: auto; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: rgb(var(--primary-1)) !important; }
-:is(.prose[data-docs-body-content], .copy, .flow) > :is(h2, h3, h4, h5, h6) {
-  border-block-start: 0 !important;
-  padding-block-start: 0 !important;
-  margin-block-end: -0.5rem !important;
-}
 :is(.prose[data-docs-body-content], .copy) > :is(.code-block, aside[data-docs-aside]) { margin-block-end: 0 !important; }
 aside[data-docs-aside] > .title { margin-block: 0 !important; }
 aside[data-docs-aside] > * + * { margin-block: 0 !important; margin-block-start: 0.75rem !important; }
-:is(.prose[data-docs-body-content], .copy, .flow) > h2:not(:first-child) { margin-block-start: 5rem !important; }
-:is(.prose[data-docs-body-content], .copy, .flow) > h3:not(:first-child) { margin-block-start: 2rem !important; }
-:is(.prose[data-docs-body-content], .copy, .flow) > h4:not(:first-child) { margin-block-start: 2.5rem !important; }
-:is(.prose[data-docs-body-content], .copy, .flow) > h5:not(:first-child) { margin-block-start: 2rem !important; }
-:is(.prose[data-docs-body-content], .copy, .flow) > h6:not(:first-child) { margin-block-start: 1.5rem !important; }
+/* Astro wraps static MDX output in <astro-slot>. Reset the first actual
+   content block after heading rhythm rules so it doesn't inherit a later-H2 gap. */
+:is(.prose[data-docs-body-content], .copy, .flow, .docs-block-stack) > :first-child > :first-child {
+  margin-block-start: 0 !important;
+  padding-block-start: 0 !important;
+  border-block-start: 0 !important;
+}
 
 /* CALLOUT BODY RHYTHM */
 /* Use a tighter rhythm inside callouts, whether their body is Markdown or Portable Text. */
-aside[data-docs-aside] .copy { --docs-block-gap: 0.75rem; }
-aside[data-docs-aside] .copy > :is(h2, h3, h4, h5, h6):not(:first-child) { margin-block-start: var(--docs-block-gap) !important; }
+aside[data-docs-aside] .copy { --docs-block-mt: 0.75rem; }
+aside[data-docs-aside] .copy > :is(h2, h3, h4, h5, h6):not(:first-child) { margin-block-start: var(--docs-block-mt) !important; }
 aside[data-docs-aside] .copy > :last-child { margin-block-end: 0 !important; }
 
 /* PORTABLE TEXT LISTS */
@@ -386,6 +366,51 @@ SHARED EDITOR BEHAVIOR
   :is(h2, h3, h4, h5, h6):is(:hover, :focus-within) .heading-anchor-icon { @apply visible opacity-100; }
 }
 
+.prose {
+  > :first-child { @apply !mt-0; }
+  > :first-child > :first-child { @apply !mt-0; }
+  a:not(:where(.not-prose, .not-prose *)) { @apply underline underline-offset-2; color: inherit; }
+  code:not(pre code) { @apply rounded bg-primary-4 px-1 py-0.5 text-xs leading-[1.8] text-primary-12; }
+  img { @apply m-0 rounded-md border border-primary-6 shadow-md; }
+  :is(ul, ol) { @apply my-1; }
+  li { @apply my-0; }
+  li > p { @apply my-0; }
+  .not-prose :is(table, th, td) {
+    border: revert;
+    border-collapse: revert;
+    border-spacing: revert;
+    padding: revert;
+    overflow: revert;
+    border-radius: revert;
+    table-layout: revert;
+    width: revert;
+    background-color: revert;
+    color: revert;
+  }
+  pre:not([data-docs-code-enhanced='true'], [data-docs-code-fallback='true']) {
+    @apply rounded-lg border border-primary-6 bg-primary-2 text-[0.8125rem] text-primary-12;
+    > code { @apply bg-transparent text-inherit; }
+  }
+  /* Keep the article type scale outside the shared editor-copy surface. */
+  &:not(.copy) {
+    h1 { @apply font-sans text-5xl leading-[65px] text-primary-12; }
+    :is(p, div.p, li) { @apply text-sm 2xl:text-base print:text-[15.5px]; }
+    hr { @apply my-16 border-primary-6 print:hidden; }
+    :is(h2, h3, h4, h5, h6) { @apply scroll-mt-40; }
+    h2 { @apply mt-16 mb-6 border-t border-primary-6 pt-10 print:my-4 print:mt-10 print:text-primary-12; }
+    > h2:first-child,
+    :is([data-docs-view-root], .copy) > h2:first-child,
+    [data-docs-view-root] > .block:first-child > h2:first-child,
+    [data-docs-view-root] > :first-child > .block:first-child > h2:first-child,
+    [data-docs-json-editor] > h2:first-child { @apply !mt-0 !border-t-0 !pt-0 print:!mt-0; }
+    h3 { @apply mt-4 mb-2 print:mt-6 print:border-t print:border-primary-8/60 print:pt-1 print:font-normal print:tracking-tight print:text-primary-9/70; }
+  }
+}
+
+/*//////////////////////////////////////////////////
+CALLOUTS
+//////////////////////////////////////////////////*/
+
 /* CALLOUT APPEARANCE */
 :is(.prose aside, aside.copy) {
   /* Let the dynamic variables handle dark mode natively without dark: modifiers */
@@ -439,51 +464,6 @@ aside .title { @apply mb-3 flex items-center gap-2 text-lg font-semibold; }
 aside .title::before { @apply inline-block shrink-0; }
 /* Force View mode to match Edit mode's content spacing by stripping the margin from whatever follows the title */
 aside .title + * { @apply !mt-0 !important; }
-
-.prose {
-  > :first-child { @apply !mt-0; }
-  > :first-child > :first-child { @apply !mt-0; }
-  a:not(:where(.not-prose, .not-prose *)) { @apply underline underline-offset-2; color: inherit; }
-  code:not(pre code) { @apply rounded bg-primary-4 px-1 py-0.5 text-xs leading-[1.8] text-primary-12; }
-  img { @apply m-0 rounded-md border border-primary-6 shadow-md; }
-  :is(ul, ol) { @apply my-1; }
-  li { @apply my-0; }
-  li > p { @apply my-0; }
-  .not-prose :is(table, th, td) {
-    border: revert;
-    border-collapse: revert;
-    border-spacing: revert;
-    padding: revert;
-    overflow: revert;
-    border-radius: revert;
-    table-layout: revert;
-    width: revert;
-    background-color: revert;
-    color: revert;
-  }
-  pre:not([data-docs-code-enhanced='true'], [data-docs-code-fallback='true']) {
-    @apply rounded-lg border border-primary-6 bg-primary-2 text-[0.8125rem] text-primary-12;
-    > code { @apply bg-transparent text-inherit; }
-  }
-  /* Keep the article type scale outside the shared editor-copy surface. */
-  &:not(.copy) {
-    h1 { @apply font-sans text-5xl leading-[65px] text-primary-12; }
-    :is(p, div.p, li) { @apply text-sm 2xl:text-base print:text-[15.5px]; }
-    hr { @apply my-16 border-primary-6 print:hidden; }
-    :is(h2, h3, h4, h5, h6) { @apply scroll-mt-40; }
-    h2 { @apply mt-16 mb-6 border-t border-primary-6 pt-10 print:my-4 print:mt-10 print:text-primary-12; }
-    > h2:first-child,
-    :is([data-docs-view-root], .copy) > h2:first-child,
-    [data-docs-view-root] > .block:first-child > h2:first-child,
-    [data-docs-view-root] > :first-child > .block:first-child > h2:first-child,
-    [data-docs-json-editor] > h2:first-child { @apply !mt-0 !border-t-0 !pt-0 print:!mt-0; }
-    h3 { @apply mt-4 mb-2 print:mt-6 print:border-t print:border-primary-8/60 print:pt-1 print:font-normal print:tracking-tight print:text-primary-9/70; }
-  }
-}
-
-/*//////////////////////////////////////////////////
-CALLOUT COLOR TOKENS
-//////////////////////////////////////////////////*/
 
 /* LIGHT-MODE PALETTES */
 /* Four declaration columns: primary/secondary pairs for adjacent scale indexes. */

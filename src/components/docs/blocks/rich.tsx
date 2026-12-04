@@ -1,0 +1,364 @@
+/**
+ * src/components/docs/blocks/rich.tsx
+ * Recursive rich Portable Text rendering for Docs content.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+import { docsValToMd, mdToDocsVal } from '../../../lib/docs/markdown-model.js';
+import * as HygieneRegex from '../../../lib/regex.mjs';
+import { QuizBlock } from '../quiz.js';
+import { BlockGuidance } from '../guidance.js';
+import { DocsBlocks, DocsMd } from '../view.js';
+import { DOCS_BLOCK_TYPES } from '../../../lib/docs/block-types.js';
+import { DataTableContent } from '@terra-symposium/styling/ui';
+import katex from 'katex';
+import type { DocsBlockOpts, DocsBlockType, RichBlock } from '../../../lib/types.js';
+import { type JSX, type ReactNode } from 'react';
+import { CodeBlock } from './code.js';
+import { NodesBlock } from './nodes.js';
+
+/**
+ * Extracts display text recursively from strings, arrays, and rich-content fields.
+ *
+ * @param v String, array, or nested rich-content value to convert to display text.
+ *
+ * @returns Plain text with array entries joined by spaces.
+ */
+function text(v: unknown): string {
+  if (typeof v === 'string') return v;
+  if (Array.isArray(v)) return v.map(text).join(' ');
+  if (v && typeof v === 'object') {
+    const item = v as Record<string, unknown>;
+    return text(item.markdown ?? item.text ?? item.children ?? item.content ?? '');
+  }
+  return '';
+}
+
+/**
+ * Accepts HTTP, HTTPS, and mailto destinations while rejecting other protocols.
+ *
+ * @param value Candidate URL, including a permitted relative URL.
+ *
+ * @returns The original non-empty URL string when its resolved protocol is allowed, otherwise `undefined`.
+ */
+function sUrl(value: unknown): string | undefined {
+  if (typeof value !== 'string' || !value.trim()) return undefined;
+  try {
+    return ['https:', 'http:', 'mailto:'].includes(new URL(value, 'https://docs.invalid').protocol)
+      ? value
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Renders a Portable Text block with its style, decorators, links, lists, and inline math.
+ *
+ * @param block Text block and its optional children, marks, and link definitions.
+ *
+ * @returns A semantic heading, paragraph, list, blockquote, or inline-content element.
+ */
+function PortableTextBlockView({ block }: { block: RichBlock }): JSX.Element {
+  const style = typeof block.style === 'string' ? block.style : 'normal';
+  const Tag = HygieneRegex.REGEX_H_2_6_REGEX().test(style)
+    ? (style as 'h2' | 'h3' | 'h4' | 'h5' | 'h6')
+    : style === 'blockquote'
+      ? 'blockquote'
+      : 'p';
+  /**
+   * Renders one Portable Text span or inline math child with its marks and link definitions.
+   *
+   * @param child Portable Text child value supplied by the host document.
+   * @param key Stable React key derived from the parent block position.
+   *
+   * @returns The supported inline element, plain text, or `null` for unsupported child types.
+   */
+  const renderPortableTextChild = (child: unknown, key: string): JSX.Element | string | null => {
+    if (!child || typeof child !== 'object') return null;
+    const member = child as Record<string, unknown>;
+    if (member._type === 'math') return <DocsRichBlock key={key} block={member as RichBlock} />;
+    if (member._type !== 'span') return null;
+    let node: ReactNode = (typeof member.text === 'string' ? member.text : '')
+      .split('\n')
+      .flatMap((l, i) => (i ? [<br key={`${key}-br-${i}`} />, l] : [l]));
+    for (const mark of Array.isArray(member.marks) ? member.marks : []) {
+      if (typeof mark !== 'string') continue;
+      if (mark === 'strong') node = <strong key={`${key}-strong`}>{node}</strong>;
+      else if (mark === 'em') node = <em key={`${key}-em`}>{node}</em>;
+      else if (mark === 'underline') node = <u key={`${key}-underline`}>{node}</u>;
+      else if (mark === 'strike-through') node = <del key={`${key}-strike`}>{node}</del>;
+      else if (mark === 'code') node = <code key={`${key}-code`}>{node}</code>;
+      else {
+        const href = sUrl(
+          (Array.isArray(block.markDefs) ? block.markDefs : []).find(
+            (d) => d && typeof d === 'object' && typeof d._key === 'string' && d._key === mark,
+          )?.href,
+        );
+        if (href)
+          node = (
+            <a key={`${key}-link`} href={href}>
+              {node}
+            </a>
+          );
+      }
+    }
+    return <span key={key}>{node}</span>;
+  };
+  const rendered = (
+    typeof block.children === 'string'
+      ? [{ _type: 'span', text: block.children, marks: [] }]
+      : Array.isArray(block.children)
+        ? block.children
+        : []
+  ).map((c, i) => renderPortableTextChild(c, `portable-${i}`));
+  if (block.listItem === 'bullet')
+    return (
+      <ul>
+        <li>{rendered}</li>
+      </ul>
+    );
+  if (block.listItem === 'number')
+    return (
+      <ol>
+        <li>{rendered}</li>
+      </ol>
+    );
+  return <Tag {...(typeof block.id === 'string' ? { id: block.id } : {})}>{rendered}</Tag>;
+}
+
+/**
+ * Recursively renders nested rich content, falling back to Markdown or readable text for unknown shapes.
+ *
+ * @param value Nested Docs value, block, Markdown string, or scalar content.
+ * @param options Optional feature flags passed into nested Markdown and block rendering.
+ *
+ * @returns Rendered child nodes for the nested value.
+ */
+function NestedContent({
+  value,
+  options,
+}: {
+  value: unknown;
+  options?: DocsBlockOpts | undefined;
+}): JSX.Element {
+  if (Array.isArray(value))
+    return value.every(
+      (item) => item && typeof item === 'object' && typeof item._type === 'string',
+    ) ? (
+      <DocsBlocks blocks={value as RichBlock[]} options={options} />
+    ) : (
+      <>
+        {value.map((m, i) => (
+          <NestedContent key={i} value={m} options={options} />
+        ))}
+      </>
+    );
+  if (!value || typeof value !== 'object')
+    return typeof value === 'string' ? (
+      <DocsMd markdown={value} options={options} />
+    ) : (
+      <>{text(value)}</>
+    );
+  const member = value as RichBlock;
+  if (member._type === 'block') return <PortableTextBlockView block={member} />;
+  if (member._type === 'tabs' || member._type === 'accordion') {
+    // Existing Portable Text records live in consumer-owned stores. Convert those records at the
+    // ingestion boundary; all newly authored groups and all visible output use Markdown + DocsMarkdown.
+    return (
+      <DocsMd
+        markdown={docsValToMd([member] as unknown as Parameters<typeof docsValToMd>[0])}
+        options={options}
+      />
+    );
+  }
+  if (typeof member._type === 'string' && DOCS_BLOCK_TYPES.includes(member._type as DocsBlockType))
+    return <DocsRichBlock block={member} options={options} />;
+  if (Array.isArray(member.content) && member.content.length)
+    return <NestedContent value={member.content} options={options} />;
+  if (typeof member.markdown === 'string')
+    return <DocsMd markdown={member.markdown} options={options} />;
+  return <>{text(member)}</>;
+}
+
+/**
+ * Read-only rendering for every reusable Docs member. Unknown data stays in the value.
+ *
+ * @param block Rich block value to render, including its type-specific fields.
+ * @param options Optional rich-block feature flags for nested content.
+ *
+ * @returns The read-only React representation of one structured Docs block.
+ *
+ * @docsId embeds-and-custom-blocks
+ * @docsUseWhen An external resource or host-registered component adds needed context at this point in the reading path.
+ * @docsConstraint Embed only when readers need the resource in this page.
+ * @docsConstraint Reusable leaf embeds need host registration.
+ * @docsConstraint Verify access before presenting an embed as working.
+ * @docsDo Keep attachment embeds beside their explanation.
+ * @docsDo Preserve unknown source in a recoverable form.
+ * @docsDont Do not present an unregistered component as working.
+ * @docsDont Do not discard unknown source or show raw JSON as prose.
+ * @docsTip Link when the destination alone is enough.
+ * @docsRenderKind embed
+ * @docsDo Embed a reusable leaf only when its host registers it.
+ * @docsDo Use Visual embed beside an attachment's explanation.
+ * @docsEditorImage /_docs/assets/0-consumer/1-authoring/2-blocks/_insert-attachment.png | Docs Insert content menu with Add attachment highlighted
+ * @docsInsertionStep Choose Add attachment and select an authorized file.
+ * @docsInsertionStep Choose Visual embed or link to the file.
+ * @docsInsertionStep Verify Markdown embed access in the target host.
+ * @docsSyntax
+ * ```mdx
+ * The reader needs the related guide in place:
+ *
+ * <Embed src="/0-consumer/1-authoring/0-tree/" title="Tree" />
+ * ```
+ * @docsRenderedExample
+ * The reader needs the Tree reference in place:
+ */
+export function DocsRichBlock({
+  block,
+  options,
+}: {
+  block: RichBlock;
+  options?: DocsBlockOpts | undefined;
+}): JSX.Element {
+  switch (block._type) {
+    case 'blockGuidance': {
+      const entry = options?.blockGuidanceEntries?.[text(block.id)];
+      return entry && typeof entry === 'object' ? (
+        <BlockGuidance entry={entry as Parameters<typeof BlockGuidance>[0]['entry']} />
+      ) : (
+        <p role="alert">No generated block guidance is available for “{text(block.id)}”.</p>
+      );
+    }
+    case 'block':
+      return <PortableTextBlockView block={block} />;
+    case 'table': {
+      const rows = (Array.isArray(block.rows) ? block.rows : []).map((row) =>
+        row && typeof row === 'object' && Array.isArray((row as Record<string, unknown>).cells)
+          ? ((row as Record<string, unknown>).cells as unknown[])
+          : [],
+      );
+      return (
+        <section data-docs-editor-block="DocsTable">
+          {text(block.header) && text(block.header) !== 'Table' && (
+            <h3 className="sr-only">{text(block.header)}</h3>
+          )}
+          <DataTableContent
+            columns={Array.from(
+              { length: rows.reduce((width, row) => Math.max(width, row.length), 0) },
+              (_, i) => ({
+                key: String(i),
+                label: <NestedContent value={rows[0]?.[i]} options={options} />,
+                render: (row: unknown[]) => <NestedContent value={row[i]} options={options} />,
+              }),
+            )}
+            rows={rows.slice(1)}
+            variant="default"
+          />
+        </section>
+      );
+    }
+    case 'callout': {
+      const content = Array.isArray(block.content) ? (block.content as RichBlock[]) : [];
+      const kind =
+        text(block.kind).toLowerCase().replace(HygieneRegex.REGEX_A_Z0_9_GI_REGEX(), '') || 'note';
+      return (
+        <aside className={`callout ${kind}`} data-docs-aside={kind}>
+          <strong className="title">{text(block.title)}</strong>
+          <div className="flow copy">
+            <NestedContent
+              value={
+                content.length ? content : typeof block.markdown === 'string' ? block.markdown : ''
+              }
+              options={options}
+            />
+          </div>
+        </aside>
+      );
+    }
+    case 'code':
+      return (
+        <CodeBlock code={text(block.value)} language={text(block.language) || 'text'} tone="view" />
+      );
+    case 'docImage':
+      return sUrl(block.url) ? (
+        <figure>
+          <img src={sUrl(block.url)} alt={text(block.alt)} />
+        </figure>
+      ) : (
+        <p>Image URL unavailable</p>
+      );
+    case 'embed':
+      return sUrl(block.src) ? (
+        <iframe
+          title={text(block.title) || 'Embedded content'}
+          src={sUrl(block.src)}
+          loading="lazy"
+          sandbox="allow-scripts allow-same-origin allow-popups"
+        />
+      ) : (
+        <p>Embed URL unavailable</p>
+      );
+    case 'math': {
+      const code = text(block.code);
+      const html = katex.renderToString(code, {
+        displayMode: !block.inline,
+        throwOnError: false,
+        strict: 'ignore',
+        trust: false,
+      });
+      return block.inline ? (
+        <span
+          className="overflow-x-auto"
+          aria-label={code}
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      ) : (
+        <div
+          className="overflow-x-auto"
+          aria-label={code}
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      );
+    }
+    case 'nodes': {
+      return <NodesBlock block={block as Parameters<typeof NodesBlock>[0]['block']} />;
+    }
+    case 'raw': {
+      const markdown = text(block.markdown);
+      if (/^(?:-{3,}|\*{3,}|_{3,})$/.test(markdown.trim())) return <hr data-docs-raw-divider />;
+      return <CodeBlock code={markdown} language="text" tone="view" />;
+    }
+    case 'tsDocs':
+      return (
+        <section className="tsdocs">
+          <strong>TypeScript: {text(block.scope)}</strong>
+          {block.markdown && <p>{text(block.markdown)}</p>}
+        </section>
+      );
+    case 'quiz':
+      return block.data !== undefined ? (
+        <QuizBlock
+          data={block.data}
+          renderMd={(markdown) => (
+            <DocsBlocks
+              blocks={mdToDocsVal(markdown, options) as RichBlock[]}
+              {...(options ? { options } : {})}
+            />
+          )}
+        />
+      ) : (
+        <QuizBlock />
+      );
+    default:
+      return (
+        <div data-unsupported-block={block._type}>
+          <CodeBlock code={block.markdown ?? JSON.stringify(block)} language="text" tone="view" />
+        </div>
+      );
+  }
+}

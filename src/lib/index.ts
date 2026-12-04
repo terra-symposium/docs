@@ -2,7 +2,7 @@
  * src/lib/index.ts
  */
 
-export { Docs } from '../components/docs/Docs.js';
+export { Docs, ContentEditor } from '../components/docs/editor.js';
 export { DocsSiteLayout } from '../components/SiteLayout.js';
 export { DocsStaticWorkspace } from '../components/workspace/index.js';
 export type { DocsMode, DocsProps, DocsValue } from './types.js';
@@ -12,13 +12,17 @@ export {
   docsTextBlocks,
   DocsImage,
   docsImageRenderer,
-} from '../components/docs/blocks.js';
+} from '../components/docs/blocks/index.js';
 export type { DocsNavNode } from './types.js';
 export { renderMd } from './docs/markdown.js';
-export { DocsMd, MarkdownAccordions, MarkdownTabs } from '../components/MarkdownContent.js';
+export { DocsMd, MarkdownAccordions, MarkdownTabs } from '../components/docs/view.js';
 export type { DocsMdProps } from './types.js';
 export { mdToDocsVal, docsValToMd } from './docs/markdown-model.js';
-export { DOCS_BLOCK_FIELDS, defaultDocsBlock, DocsRichBlock } from '../components/docs/blocks.js';
+export {
+  DOCS_BLOCK_FIELDS,
+  defaultDocsBlock,
+  DocsRichBlock,
+} from '../components/docs/blocks/index.js';
 export {
   DOCS_BLOCK_TYPES,
   enabledDocsBlocks,
@@ -31,17 +35,15 @@ export type {
   RichBlock,
   DocsBlockOptions,
 } from './types.js';
-export { DocsQuizBlock, DocsQuizGenerator } from '../components/docs/quiz.js';
-export { parseDocsAuthoredQuiz, parseDocsQuiz } from '../components/docs/quiz.js';
+export { QuizBlock, QuizGenerator } from '../components/docs/quiz.js';
+export { parseQuiz, parseGeneratedQuiz } from '../components/docs/quiz.js';
 export type {
-  DocsAuthoredQuizDocument,
-  DocsAuthoredQuizQuestion,
-  DocsQuizConfig,
-  DocsQuizBlockProps,
-  DocsQuizDocument,
-  DocsQuizGenerationInput,
-  DocsQuizQuestion,
-  DocsQuizQuestionType,
+  QuizDocument,
+  QuizQuestion,
+  QuizConfig,
+  QuizBlockProps,
+  QuizGenerationInput,
+  QuizQuestionType,
 } from './types.js';
 export {
   DocsWorkspace,
@@ -49,7 +51,6 @@ export {
 } from '../components/workspace/index.js';
 export { DocsLocalWorkspace } from '../components/workspace/index.js';
 export type { DocsLocalPage, DocsLocalWorkspaceProps } from './types.js';
-export { ContentEditor as DocsContentEditor } from '../components/docs/ContentEditor.js';
 export {
   renderCallout,
   CodeBlock,
@@ -65,9 +66,9 @@ export {
   TsDocsSelect,
   toImgMd,
   toImgAlt,
-} from '../components/docs/blocks.js';
-export { default as DocsInlineMath } from '../components/docs/_math_inline.js';
-export { DocsHeading } from '../components/docs/heading.js';
+} from '../components/docs/blocks/index.js';
+export { MathInline as DocsInlineMath } from '../components/docs/blocks/math.js';
+export { Heading } from '../components/docs/heading.js';
 export { ATTCH_TYPES } from './workspace/attachments.js';
 export { ExportDialog } from '../components/workspace/index.js';
 export type { DocsExportOpts, ExportTgt } from './types.js';

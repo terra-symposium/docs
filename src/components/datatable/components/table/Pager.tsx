@@ -97,5 +97,3 @@ export function Pager({ pager }: { pager: DataTablePagerProps }): JSX.Element | 
     </Pagination>
   );
 }
-
-export default Pager;

@@ -1,5 +1,5 @@
 /**
- * tests/harnesses/quiz-demo-fixture.ts
+ * site/src/components/quiz-demo-fixture.ts
  * Shared quiz leaf data used by the public demo and its Playwright fixture.
  */
 

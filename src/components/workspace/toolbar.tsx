@@ -20,7 +20,7 @@ import {
 } from '../../lib/workspace/state.js';
 import { toolbarFocusValue } from '../../lib/workspace/toolbar.js';
 import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
-import * as TerraQualityRegex from '../../lib/regex.mjs';
+import * as HygieneRegex from '../../lib/regex.mjs';
 import { actions } from '../../lib/runtime/action-proxy.js';
 import { stringifyDocBody } from '../../lib/runtime/content.js';
 import { EMPTY_NODES } from '../../lib/runtime/nodes.js';
@@ -42,7 +42,7 @@ import {
 } from '../../lib/types.js';
 import {
   ArrowUpRight,
-  Link as AttachmentsLinkIcon,
+  Link as AttchsLinkIcon,
   Image,
   ArrowLeft,
   ArrowRight,
@@ -89,8 +89,8 @@ import React, {
 import { toast } from 'sonner';
 
 // COMPONENTS
-import { CodeBlock, DOCS_BLOCK_ICONS } from '../docs/blocks.js';
-import { DocsAuthoredQuiz, useDocsQuizContext, DocsQuizGenerator } from '../docs/quiz.js';
+import { CodeBlock, DOCS_BLOCK_ICONS } from '../docs/blocks/index.js';
+import { Quiz, useQuizContext, QuizGenerator } from '../docs/quiz.js';
 import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
 import {
   Button,
@@ -137,11 +137,11 @@ WORKSPACE TOOLBAR
 
 const FIND_WORD = String.raw`[\p{L}\p{N}_]`;
 const BLIND_REGEX = [
-  TerraQualityRegex.REGEX_GU_REGEX_2(),
-  TerraQualityRegex.REGEX_T_1_6_D_T_GMU_REGEX(),
-  TerraQualityRegex.REGEX_N_GU_REGEX(),
-  TerraQualityRegex.REGEX_GU_REGEX(),
-  TerraQualityRegex.REGEX_S_GU_REGEX(),
+  HygieneRegex.REGEX_GU_REGEX_2(),
+  HygieneRegex.REGEX_T_1_6_D_T_GMU_REGEX(),
+  HygieneRegex.REGEX_N_GU_REGEX(),
+  HygieneRegex.REGEX_GU_REGEX(),
+  HygieneRegex.REGEX_S_GU_REGEX(),
 ] as const;
 const ICON_CLASS = 'size-4 text-primary-11';
 const SECONDARY_TEXT_CLASS = 'text-xs text-primary-11';
@@ -276,7 +276,7 @@ const ToolbarButton = React.forwardRef<
     );
   },
 );
-ToolbarButton.displayName = 'Button';
+ToolbarButton.displayName = 'ToolbarButton';
 /**
  * Mode control for the document viewer, visual editor, and attachment browser.
  *
@@ -368,7 +368,7 @@ export const {
         return;
       }
       const path = toolbar.path;
-      const id = path.split('/').pop()?.replace(TerraQualityRegex.REGEX_MDX_I_REGEX(), '') || path;
+      const id = path.split('/').pop()?.replace(HygieneRegex.REGEX_MDX_I_REGEX(), '') || path;
       void (async () => {
         try {
           const result = await actions.write.doc.versions.get({ path });
@@ -740,17 +740,16 @@ export const {
               .split('/')
               .pop()
               ?.split('.')[0]
-              ?.replace(TerraQualityRegex.REGEX_G_REGEX_7(), ' ')
-              .replace(TerraQualityRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase()) ||
-            'attachment';
+              ?.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ')
+              .replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase()) || 'attachment';
           const c = (att.path.startsWith('http') ? att.path : att.name).replace(
-            TerraQualityRegex.REGEX_G_REGEX(),
+            HygieneRegex.REGEX_G_REGEX(),
             '%20',
           );
           let fmt = '';
           if (insertMode === 'link') fmt = `[${lbl}](<${c}>)`;
           else {
-            if (TerraQualityRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(att.name))
+            if (HygieneRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(att.name))
               fmt = `\n![${lbl}](<${c}>)\n`;
             else fmt = `\n<Embed src="${c}" title="${lbl}" />\n`;
           }
@@ -841,7 +840,7 @@ export const {
     return (
       <DropdownMenuSub>
         <DropdownMenuSubTrigger className="capitalize">
-          {name.replace(TerraQualityRegex.REGEX_G_REGEX_7(), ' ')}
+          {name.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ')}
         </DropdownMenuSubTrigger>
         <DropdownMenuSubContent>
           {tree.components.map((c) => (
@@ -854,8 +853,8 @@ export const {
               }}
             >
               {(c.displayLabel ?? c.label ?? c.name)
-                .replace(TerraQualityRegex.REGEX_G_REGEX_7(), ' ')
-                .replace(TerraQualityRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase())}
+                .replace(HygieneRegex.REGEX_G_REGEX_7(), ' ')
+                .replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase())}
             </DropdownMenuItem>
           ))}
           {Object.entries(tree.folders).map(([f, s]) => (
@@ -906,7 +905,7 @@ export const {
     useEffect(() => {
       if (!ctx) return;
       const dir = dirname(
-        TerraQualityRegex.REGEX_INDEX_MD_MDX_I_REGEX_2().test(ctx.split('/').pop() || '')
+        HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX_2().test(ctx.split('/').pop() || '')
           ? dirname(ctx)
           : ctx,
       );
@@ -943,7 +942,7 @@ export const {
           return;
         }
         const segs = parts[1]!.split('/');
-        const file = segs.pop()!.replace(TerraQualityRegex.REGEX_PATTERN_REGEX(), '');
+        const file = segs.pop()!.replace(HygieneRegex.REGEX_PATTERN_REGEX(), '');
         if (file !== 'index' && (counts.get(c.path) ?? 0) > 1) segs.push(file);
         let cur = root;
         segs.forEach((s) => {
@@ -1088,9 +1087,9 @@ export const {
       try {
         if (isNew) {
           // Keep the new page under the current path so its prefix-based `verifyWrite` authorization matches.
-          const basePath = ctx ? ctx.replace(TerraQualityRegex.REGEX_PATTERN_REGEX_2(), '') : '';
+          const basePath = ctx ? ctx.replace(HygieneRegex.REGEX_PATTERN_REGEX_2(), '') : '';
           const sName = search.query.trim()
-            ? search.query.replace(TerraQualityRegex.REGEX_A_Z0_9_GI_REGEX_2(), '-').toLowerCase()
+            ? search.query.replace(HygieneRegex.REGEX_A_Z0_9_GI_REGEX_2(), '-').toLowerCase()
             : 'untitled';
           const nId = basePath
             ? `${basePath}/${sName}-${Date.now()}.mdx`
@@ -1215,16 +1214,16 @@ export const {
         {
           label: 'Share attachment',
           icon: <DataShare className={ICON_CLASS} />,
-          items: sis.filter((s) => TerraQualityRegex.REGEX_MD_MDX_I_REGEX().test(s.name)),
+          items: sis.filter((s) => HygieneRegex.REGEX_MD_MDX_I_REGEX().test(s.name)),
           onSelect: (s: { name: string }) => {
             const importName = s.name
-              .replace(TerraQualityRegex.REGEX_PATTERN_REGEX(), '')
+              .replace(HygieneRegex.REGEX_PATTERN_REGEX(), '')
               .replace(/(^|[-_\s])([a-z])/g, (_match, _prefix, letter: string) =>
                 letter.toUpperCase(),
               )
               .replace(/[-_\s]/g, '');
             onInsert?.(
-              `import ${importName} from '${TerraQualityRegex.REGEX_INDEX_MD_MDX_I_REGEX_2().test(ctx?.split('/').pop() || '') ? '../' : './'}${s.name}';`,
+              `import ${importName} from '${HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX_2().test(ctx?.split('/').pop() || '') ? '../' : './'}${s.name}';`,
               `<${importName} />\n`,
             );
           },
@@ -1270,8 +1269,8 @@ export const {
                     }}
                   >
                     {(c.displayLabel ?? c.label ?? c.name)
-                      .replace(TerraQualityRegex.REGEX_G_REGEX_7(), ' ')
-                      .replace(TerraQualityRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase())}
+                      .replace(HygieneRegex.REGEX_G_REGEX_7(), ' ')
+                      .replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase())}
                   </DropdownMenuItem>
                 ))}
                 {Object.entries(menuGroups.globalFolders).map(([f, s]) => (
@@ -1453,9 +1452,9 @@ export const {
         const { head } = view.state.selection.main;
         const text = view.state.doc.lineAt(head).text;
         let n = 'p';
-        if (TerraQualityRegex.REGEX_S_REGEX_5().test(text)) n = 'h3';
-        else if (TerraQualityRegex.REGEX_S_REGEX_6().test(text)) n = 'h4';
-        else if (TerraQualityRegex.REGEX_S_REGEX_4().test(text)) n = 'h2';
+        if (HygieneRegex.REGEX_S_REGEX_5().test(text)) n = 'h3';
+        else if (HygieneRegex.REGEX_S_REGEX_6().test(text)) n = 'h4';
+        else if (HygieneRegex.REGEX_S_REGEX_4().test(text)) n = 'h2';
         setVal((c) => (c === n ? c : n));
       };
       sync();
@@ -1535,13 +1534,13 @@ export const {
               let prefix = '';
               if (v === 'h2') {
                 prefix = '## ';
-                n = text.replace(TerraQualityRegex.REGEX_S_REGEX_4(), '').trimStart() || 'Heading';
+                n = text.replace(HygieneRegex.REGEX_S_REGEX_4(), '').trimStart() || 'Heading';
               } else if (v === 'h3') {
                 prefix = '### ';
-                n = text.replace(TerraQualityRegex.REGEX_S_REGEX_5(), '').trimStart() || 'Heading';
+                n = text.replace(HygieneRegex.REGEX_S_REGEX_5(), '').trimStart() || 'Heading';
               } else if (v === 'h4') {
                 prefix = '#### ';
-                n = text.replace(TerraQualityRegex.REGEX_S_REGEX_6(), '').trimStart() || 'Heading';
+                n = text.replace(HygieneRegex.REGEX_S_REGEX_6(), '').trimStart() || 'Heading';
               } else n = text.replace(/^#{1,6}\s+/, '').trimStart() || 'Text';
               const replacementStr = `${prefix}${n}`;
               view.dispatch({
@@ -1671,7 +1670,7 @@ export const {
       edit: useContext(EditStateCtx),
       attachmentFilter: useAtom($attachmentFilter),
     };
-    const quizCtx = useDocsQuizContext();
+    const quizCtx = useQuizContext();
     const [quizOpen, setQuizOpen] = useState(false);
     const [authoredQuizOpen, setAuthoredQuizOpen] = useState(false);
     const mode = aMode ?? 'view';
@@ -1759,7 +1758,7 @@ export const {
         ? BLIND_REGEX.reduce((text, expr) => text.replace(expr, ''), findCfg.find)
         : findCfg.find;
       if (!val) return null;
-      const body = val.replace(TerraQualityRegex.REGEX_G_REGEX_9(), '\\$&');
+      const body = val.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&');
       return new RegExp(
         findCfg.full ? `(?<!${FIND_WORD})${body}(?!${FIND_WORD})` : body,
         `${findCfg.case ? 'g' : 'gi'}u`,
@@ -1878,7 +1877,7 @@ export const {
       }
       const tgtPath = toolbar.path;
       // prettier-ignore
-      const tgtId = tgtPath.split('/').pop()?.replace(TerraQualityRegex.REGEX_MDX_I_REGEX(), '') || tgtPath;
+      const tgtId = tgtPath.split('/').pop()?.replace(HygieneRegex.REGEX_MDX_I_REGEX(), '') || tgtPath;
       (async (): Promise<void> => {
         try {
           const res = await actions.write.doc.versions.get({ path: tgtPath });
@@ -2081,7 +2080,7 @@ export const {
                 { key: 'italic', lbl: 'Italic', icon: TextItalic, shortcut: '⌘I', format: (v: string): string => `_${v}_` },
                 { key: 'underline', lbl: 'Underline', icon: TextUnderline, shortcut: '⌘U', format: (v: string): string => `<u>${v}</u>` },
                 { key: 'strikethrough', lbl: 'Strikethrough', icon: TextStrikethrough, shortcut: '⌘X', format: (v: string): string => `~~${v}~~` },
-                { key: 'link', lbl: 'Link', icon: AttachmentsLinkIcon, shortcut: '⌘K', format: (v: string): string => `[${v}](url)` },
+                { key: 'link', lbl: 'Link', icon: AttchsLinkIcon, shortcut: '⌘K', format: (v: string): string => `[${v}](url)` },
             ],
         };
 
@@ -2252,7 +2251,7 @@ export const {
                                 Work through the questions and reveal each answer when ready.
                               </DialogDescription>
                             </DialogHeader>
-                            <DocsAuthoredQuiz
+                            <Quiz
                               key={quizCtx.markdown}
                               quiz={quizCtx.authoredQuiz.quiz}
                               {...(quizCtx.authoredQuiz.renderMd
@@ -2281,7 +2280,7 @@ export const {
                                 Build a quiz from the current Docs leaf.
                               </DialogDescription>
                             </DialogHeader>
-                            <DocsQuizGenerator
+                            <QuizGenerator
                               title={quizCtx.title}
                               markdown={quizCtx.markdown}
                               generate={quizCtx.config.generate}

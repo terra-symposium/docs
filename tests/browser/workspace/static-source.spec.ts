@@ -27,12 +27,13 @@ test.describe('local source downloads', () => {
       await p.goto('/consumer/0-configuration/0-install/');
       await waitForWorkspaceReady(p);
       await expect(p.getByRole('heading', { name: '1. Prepare' })).toBeVisible();
+      await expect(p).toHaveURL(/\/0-consumer\/0-installation\/0-getting-started\/$/);
       await p.getByRole('combobox', { name: 'Mode' }).click();
       await p.getByRole('option', { name: 'Edit', exact: true }).click();
       await p
         .getByRole('textbox', { name: 'Title', exact: true })
         .fill('Getting started with Docs');
-      const editor = p.locator('[data-docs-body-editor] [data-docs-article-editor="true"]');
+      const editor = p.getByRole('textbox', { name: 'Document editor' });
       await editor.locator('p').first().click();
       await p.keyboard.press('End');
       await p.keyboard.insertText(' The downloaded file includes this edit.');
@@ -41,7 +42,7 @@ test.describe('local source downloads', () => {
         p.waitForEvent('download'),
         p.getByRole('button', { name: 'Save', exact: true }).click(),
       ]);
-      expect(download.suggestedFilename()).toBe('0-install.md');
+      expect(download.suggestedFilename()).toBe('0-getting-started.md');
       const src = await readFile(await download.path(), 'utf8');
       expect(src).toContain('title: Getting started with Docs');
       expect(src).toContain('The downloaded file includes this edit.');
@@ -52,10 +53,10 @@ test.describe('local source downloads', () => {
     'Tree reference editor opens and preserves rich Markdown on Save',
     XL_VIEWPORT_TEST,
     async ({ page: p }) => {
-      await p.goto('/consumer/1-usage/0-tree/?mode=edit');
+      await p.goto('/0-consumer/1-authoring/0-tree/?mode=edit');
       await waitForWorkspaceReady(p);
       await expect(p.locator('[data-docs-shell]')).toHaveAttribute('data-docs-mode', 'edit');
-      await expect(p.locator('[data-docs-article-editor="true"]')).toBeVisible();
+      await expect(p.getByRole('textbox', { name: 'Document editor' })).toBeVisible();
       await expect(p.getByRole('heading', { name: 'Editor Surface Crashed' })).toHaveCount(0);
       await p.getByRole('textbox', { name: 'Title', exact: true }).fill('Tree operations');
       const [download] = await Promise.all([

@@ -1,5 +1,6 @@
 /**
- * src/lib/workspace/local-markdown.ts
+ * src/lib/docs/local-markdown.ts
+ * Serializes local workspace edits as a downloadable Markdown leaf.
  */
 /* Build a downloadable Markdown leaf from edits made in a local Docs workspace. */
 
@@ -8,7 +9,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 import { parseDocument } from 'yaml';
-import * as TerraQualityRegex from '../regex.mjs';
+import * as HygieneRegex from '../regex.mjs';
 
 /**
  * Separate repository metadata from the body shown in the editor.
@@ -83,7 +84,7 @@ export function mdDownloadName(srcPath: string): string {
 export function siteImageUrls(markdown: string, srcPath: string, base = '/'): string {
   let fence: { character: string; length: number } | null = null;
   const srcUrl = new URL(
-    srcPath.replace(TerraQualityRegex.REGEX_DOCS_REGEX_2(), ''),
+    srcPath.replace(HygieneRegex.REGEX_DOCS_REGEX_2(), ''),
     'https://docs.local/',
   );
   return markdown

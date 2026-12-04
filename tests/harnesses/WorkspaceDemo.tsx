@@ -18,7 +18,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../../src/lib/regex.mjs';
+import * as HygieneRegex from '../../src/lib/regex.mjs';
 import { DocsLocalWorkspace, DocsWorkspace } from '../../src/components/workspace/index.js';
 
 // DATA
@@ -27,7 +27,7 @@ import { WORKSPACE_DEMO_PATH } from './workspace-demo-fixture.js';
 // TYPES
 import type { CSSProperties, JSX } from 'react';
 import type { DocsHostTreeNode } from '../../src/lib/types.js';
-import type { DocsQuizConfig, DocsQuizGenerationInput } from '../../src/lib/types.js';
+import type { QuizConfig, QuizGenerationInput } from '../../src/lib/types.js';
 import type { WorkspaceDemoState } from './workspace-demo-fixture.js';
 
 /*//////////////////////////////////////////////////
@@ -42,7 +42,7 @@ CONFIG
  *
  * @returns Quiz questions whose prompts and answer text come from the selected document.
  */
-function genDemoQuiz(v: DocsQuizGenerationInput): Promise<unknown> {
+function genDemoQuiz(v: QuizGenerationInput): Promise<unknown> {
   const excerpt =
     v.markdown
       .replace(/^\s*#+\s*/gm, '')
@@ -53,8 +53,7 @@ function genDemoQuiz(v: DocsQuizGenerationInput): Promise<unknown> {
       ?.slice(0, 150) ?? v.title;
   const quizText = {
     excerpt,
-    keyword:
-      excerpt.split(TerraQualityRegex.REGEX_S_REGEX_2()).find((w) => w.length >= 5) ?? v.title,
+    keyword: excerpt.split(HygieneRegex.REGEX_S_REGEX_2()).find((w) => w.length >= 5) ?? v.title,
   };
   return Promise.resolve({
     title: `${v.title} quiz · sample`,
@@ -78,7 +77,7 @@ function genDemoQuiz(v: DocsQuizGenerationInput): Promise<unknown> {
   });
 }
 
-const demoQuiz: DocsQuizConfig = { toolbar: true, generate: genDemoQuiz };
+const demoQuiz: QuizConfig = { toolbar: true, generate: genDemoQuiz };
 
 /*//////////////////////////////////////////////////
 HELPERS

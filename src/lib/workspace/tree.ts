@@ -11,7 +11,7 @@ IMPORTS
 import { docsRootPath, parseRoute } from '../runtime/shared.js';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../regex.mjs';
+import * as HygieneRegex from '../regex.mjs';
 
 // TYPES
 import type { Branch, Tree as TreeType } from '../types.js';
@@ -37,7 +37,7 @@ export const parseDocsRoute = (pathname: string): ReturnType<typeof parseRoute> 
  * @return Lowercase route text with each non-alphanumeric run replaced by a hyphen.
  */
 export const sanitizeName = (name: string): string =>
-  name.replace(TerraQualityRegex.REGEX_A_Z0_9_GI_REGEX(), '-').toLowerCase();
+  name.replace(HygieneRegex.REGEX_A_Z0_9_GI_REGEX(), '-').toLowerCase();
 /**
  * Checks whether a path points to an `index.md` or `index.mdx` page.
  *
@@ -46,7 +46,7 @@ export const sanitizeName = (name: string): string =>
  * @return `true` when the path ends with a supported index-file name.
  */
 export const isIndexFile = (path: string): boolean =>
-  TerraQualityRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(path || '');
+  HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(path || '');
 /**
  * Returns a node's stored source identity, using a generated fallback for unnamed nodes.
  *
@@ -69,9 +69,9 @@ export const getStableKey = (node: TreeType): string => {
  */
 export const keepDeepPath = (curr: string, n: string): string => {
   // prettier-ignore
-  const cur = curr.replace(TerraQualityRegex.REGEX_DOCS_REGEX(), '').replace(TerraQualityRegex.REGEX_PATTERN_REGEX_3(), '').split('/').filter(Boolean);
+  const cur = curr.replace(HygieneRegex.REGEX_DOCS_REGEX(), '').replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '').split('/').filter(Boolean);
   // prettier-ignore
-  const nxt = n.replace(TerraQualityRegex.REGEX_DOCS_REGEX(), '').replace(TerraQualityRegex.REGEX_PATTERN_REGEX_3(), '').split('/').filter(Boolean);
+  const nxt = n.replace(HygieneRegex.REGEX_DOCS_REGEX(), '').replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '').split('/').filter(Boolean);
   if (!nxt.length) return n;
   if (cur.length > nxt.length && cur.slice(cur.length - nxt.length).join('/') === nxt.join('/'))
     return curr;

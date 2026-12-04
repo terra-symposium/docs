@@ -16,11 +16,11 @@ import {
 } from '../../lib/docs/local-markdown.js';
 import { docsValToMd, mdToDocsVal } from '../../lib/docs/markdown-model.js';
 import { document } from '../../lib/workspace/editor-dom.js';
-import * as TerraQualityRegex from '../../lib/regex.mjs';
+import * as HygieneRegex from '../../lib/regex.mjs';
 import { useEffect, useState, useMemo, type JSX } from 'react';
 
 // COMPONENTS
-import { DocsMd } from '../MarkdownContent.js';
+import { DocsMd } from '../docs/view.js';
 import { DocsWorkspace } from './hosted.js';
 
 // TYPES
@@ -262,7 +262,7 @@ export function DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.
           );
           if (typeof req !== 'string') return aPage();
           const basename = req
-            .split(TerraQualityRegex.REGEX_PATTERN_REGEX_4(), 1)[0]
+            .split(HygieneRegex.REGEX_PATTERN_REGEX_4(), 1)[0]
             ?.split('/')
             .filter(Boolean)
             .at(-1);

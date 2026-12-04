@@ -1,3 +1,12 @@
+/**
+ * site/ssr/react-compiler-runtime.mjs
+ * Provides the React entry point used by the Docs site runtime.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
 import { createRequire } from 'node:module';
 
 const runtime = createRequire(import.meta.url)('react/compiler-runtime');

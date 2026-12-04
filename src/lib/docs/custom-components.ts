@@ -1,5 +1,6 @@
 /**
- * src/lib/workspace/custom-components.ts
+ * src/lib/docs/custom-components.ts
+ * Maps supported Portable Text blocks to Docs editor and renderer components.
  */
 
 /*//////////////////////////////////////////////////

@@ -14,7 +14,7 @@ import { getHue } from '@terra-symposium/styling';
 import { errorMessage, warn } from '../runtime/runtime.js';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../regex.mjs';
+import * as HygieneRegex from '../regex.mjs';
 
 // TYPES
 import type { EditorSel, Tree as TreeType } from '../types.js';
@@ -38,7 +38,7 @@ export const document: Document =
  * @return Lowercase node name with unsupported characters replaced by hyphens.
  */
 export const sanitizeName = (name: string): string =>
-  name.replace(TerraQualityRegex.REGEX_A_Z0_9_GI_REGEX(), '-').toLowerCase();
+  name.replace(HygieneRegex.REGEX_A_Z0_9_GI_REGEX(), '-').toLowerCase();
 /**
  * Checks whether a Docs path names an index page.
  *
@@ -47,7 +47,7 @@ export const sanitizeName = (name: string): string =>
  * @return Whether the path ends in `index.md` or `index.mdx`.
  */
 export const isIndexFile = (path: string): boolean =>
-  TerraQualityRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(path || '');
+  HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(path || '');
 
 /**
  * Subscribes React to a Docs store and returns its latest snapshot.
@@ -357,8 +357,7 @@ export function htmlToMd(html: string): string {
     if (curr.node.nodeType === Node.TEXT_NODE) {
       let text = curr.node.textContent || '';
       // Preserve embedded leaf structure tokens as separate Markdown blocks.
-      if (text.includes('|||'))
-        text = text.replace(TerraQualityRegex.REGEX_G_REGEX_33(), '\n\n|||\n\n');
+      if (text.includes('|||')) text = text.replace(HygieneRegex.REGEX_G_REGEX_33(), '\n\n|||\n\n');
       rendered.set(curr.node, text);
       continue;
     }
@@ -434,7 +433,7 @@ export function htmlToMd(html: string): string {
       case 'pre': {
         const match = el
           .querySelector('code')
-          ?.className.match(TerraQualityRegex.REGEX_LANGUAGE_A_Z0_9_I_REGEX());
+          ?.className.match(HygieneRegex.REGEX_LANGUAGE_A_Z0_9_I_REGEX());
         text = `\n\`\`\`${match ? match[1] : 'text'}\n${children.trim()}\n\`\`\`\n`;
         break;
       }
@@ -457,7 +456,7 @@ export function htmlToMd(html: string): string {
     }
     rendered.set(curr.node, text);
   }
-  return (rendered.get(root) || '').replace(TerraQualityRegex.REGEX_N_3_G_REGEX(), '\n\n').trim();
+  return (rendered.get(root) || '').replace(HygieneRegex.REGEX_N_3_G_REGEX(), '\n\n').trim();
 }
 
 /*//////////////////////////////////////////////////
@@ -616,9 +615,9 @@ NAVIGATION
  */
 export const keepDeepPath = (curr: string, n: string): string => {
   // prettier-ignore
-  const cur = curr.replace(TerraQualityRegex.REGEX_DOCS_REGEX(), '').replace(TerraQualityRegex.REGEX_PATTERN_REGEX_3(), '').split('/').filter(Boolean);
+  const cur = curr.replace(HygieneRegex.REGEX_DOCS_REGEX(), '').replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '').split('/').filter(Boolean);
   // prettier-ignore
-  const nxt = n.replace(TerraQualityRegex.REGEX_DOCS_REGEX(), '').replace(TerraQualityRegex.REGEX_PATTERN_REGEX_3(), '').split('/').filter(Boolean);
+  const nxt = n.replace(HygieneRegex.REGEX_DOCS_REGEX(), '').replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '').split('/').filter(Boolean);
   if (!nxt.length) return n;
   if (cur.length > nxt.length && cur.slice(cur.length - nxt.length).join('/') === nxt.join('/'))
     return curr;

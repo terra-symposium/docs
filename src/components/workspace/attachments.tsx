@@ -14,7 +14,7 @@ import { document } from '../../lib/workspace/editor-dom.js';
 import { $surfaceReady, clearTransition, useAtom, $transition } from '../../lib/workspace/state.js';
 import { sanitizeName } from '../../lib/workspace/tree.js';
 import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
-import * as TerraQualityRegex from '../../lib/regex.mjs';
+import * as HygieneRegex from '../../lib/regex.mjs';
 import { actions } from '../../lib/runtime/action-proxy.js';
 import { cn, notify, warn, isRec, logErr } from '../../lib/runtime/runtime.js';
 import { dirname, docsPath, isDocsPath } from '../../lib/runtime/shared.js';
@@ -25,7 +25,7 @@ import {
   Doc,
   Download,
   Edit,
-  Link as AttachmentsLinkIcon,
+  Link as AttchsLinkIcon,
   MagicWand,
   TrashCan,
   Catalog,
@@ -46,7 +46,7 @@ import {
 import { toast } from 'sonner';
 
 // COMPONENTS
-import { CodeBlock, TsDocsSelect } from '../docs/blocks.js';
+import { CodeBlock, TsDocsSelect } from '../docs/blocks/index.js';
 import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
 import { Empty } from '@terra-symposium/styling/ui';
 import {
@@ -73,7 +73,7 @@ import {
 import { textAsset, attchPreviewSrc } from './editor.js';
 
 // TYPES
-import type { DocsTreeMenuAction, Leaf, Md, Tree, AttchType, Sister } from '../../lib/types.js';
+import type { TreeMenuAction, Leaf, Md, Tree, AttchType, Sister } from '../../lib/types.js';
 
 /*//////////////////////////////////////////////////
 ATTACHMENT CONTROLS
@@ -173,7 +173,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
         cat = 'document';
       else if (s.type === 'website') cat = 'website';
       else if (s.type === 'tsdocs') cat = 'tsdocs';
-      else if (TerraQualityRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(s.name))
+      else if (HygieneRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(s.name))
         cat = 'image';
       else if (
         s.type &&
@@ -325,7 +325,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
         return;
       }
       validFiles.forEach((f, i) => {
-        const isMdFile = TerraQualityRegex.REGEX_MD_MDX_I_REGEX().test(f.name);
+        const isMdFile = HygieneRegex.REGEX_MD_MDX_I_REGEX().test(f.name);
         const tmpId = `temp-${Date.now()}-${i}`;
         setSisters((p) => [...p, { id: tmpId, path: tmpId, name: f.name, isMd: isMdFile }]);
         void processUpload(f, tmpId, isMdFile);
@@ -339,7 +339,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
       setAddDialogOpen(false);
       if ($transition.get() || !dPath || !v.trim()) return;
       const urls = v
-        .split(TerraQualityRegex.REGEX_N_S_REGEX())
+        .split(HygieneRegex.REGEX_N_S_REGEX())
         .filter((u) =>
           t === 'tsdocs'
             ? u.trim().length > 0
@@ -353,7 +353,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
           if (t === 'other') {
             if ((u.toLowerCase().split('?')[0] ?? '').endsWith('.pdf')) aType = 'document';
             else if (
-              TerraQualityRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(
+              HygieneRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(
                 u.toLowerCase().split('?')[0] ?? '',
               )
             )
@@ -423,8 +423,8 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                     .split('/')
                     .filter(Boolean)
                     .pop()
-                    ?.replace(TerraQualityRegex.REGEX_G_REGEX_7(), ' ') || 'TsDocs Reference'
-                ).replace(TerraQualityRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase()),
+                    ?.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ') || 'TsDocs Reference'
+                ).replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase()),
               });
               if (linkErr || !linkData) throw linkErr;
               const { title } = linkData as {
@@ -493,14 +493,14 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
       const text = e.clipboardData?.getData('text');
       if (text) {
         const urls = text
-          .split(TerraQualityRegex.REGEX_N_S_REGEX())
+          .split(HygieneRegex.REGEX_N_S_REGEX())
           .filter((u) => u.startsWith('http') || isDocsPath(u) || u.startsWith('/tsdocs'));
         if (urls.length > 0) {
           e.preventDefault();
           const ytUrls = urls.filter((u) => u.includes('youtube.com') || u.includes('youtu.be'));
           const refUrls = urls.filter((u) => u.includes('/tsdocs/'));
           const imgUrls = urls.filter((u) =>
-            TerraQualityRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(
+            HygieneRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(
               u.toLowerCase().split('?')[0] ?? '',
             ),
           );
@@ -541,7 +541,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
     if (!renameDlg) return;
     try {
       const { path, name, isMd, id } = renameDlg;
-      const nFilename = `${sanitizeName(nName)}${name.match(TerraQualityRegex.REGEX_I_REGEX())?.[0] ?? ''}`;
+      const nFilename = `${sanitizeName(nName)}${name.match(HygieneRegex.REGEX_I_REGEX())?.[0] ?? ''}`;
       const nPath = `${dirname(path) === '.' ? '' : `${dirname(path)}/`}${nFilename}`;
       setSisters((p) =>
         p.map((s) => (s.path === path ? { ...s, path: nPath, name: nFilename } : s)),
@@ -821,7 +821,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                       >
                         <CardHeader>
                           {createElement(
-                            /* prettier-ignore */ v.type === 'youtube' ? LogoYoutube : v.type === 'website' ? AttachmentsLinkIcon : v.type === 'image' ? Image : v.type === 'tsdocs' ? Catalog : v.type === 'other' ? Box : Doc,
+                            /* prettier-ignore */ v.type === 'youtube' ? LogoYoutube : v.type === 'website' ? AttchsLinkIcon : v.type === 'image' ? Image : v.type === 'tsdocs' ? Catalog : v.type === 'other' ? Box : Doc,
                             {
                               className: 'size-6 text-primary-10',
                               'aria-hidden': 'true',
@@ -1041,7 +1041,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                         {
                           onSelect: () => {
                             setRenameInput(
-                              ctxAttch.item.name.replace(TerraQualityRegex.REGEX_I_REGEX(), ''),
+                              ctxAttch.item.name.replace(HygieneRegex.REGEX_I_REGEX(), ''),
                             );
                             setRenameDlg({
                               open: true,
@@ -1102,7 +1102,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                                     if (!path) return;
                                     const name = window.prompt(
                                       'Duplicate file name',
-                                      `${path.split('/').at(-1)?.replace(TerraQualityRegex.REGEX_MD_MDX_I_REGEX(), '') ?? ''}-copy`,
+                                      `${path.split('/').at(-1)?.replace(HygieneRegex.REGEX_MD_MDX_I_REGEX(), '') ?? ''}-copy`,
                                     );
                                     if (!name) return;
                                     try {
@@ -1156,7 +1156,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                     icon: <TrashCan />,
                     label: 'Delete',
                   },
-                ]) as DocsTreeMenuAction[]
+                ]) as TreeMenuAction[]
           ).map((a, i) =>
             a.separator ? (
               <div
@@ -1216,7 +1216,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                 variant="ghost"
                 onClick={() => {
                   [...mergePdfState.pdfs, ...mergePdfState.others].forEach((f, i) => {
-                    const isMdFile = TerraQualityRegex.REGEX_MD_MDX_I_REGEX().test(f.name);
+                    const isMdFile = HygieneRegex.REGEX_MD_MDX_I_REGEX().test(f.name);
                     const tmpId = `temp-${Date.now()}-${i}`;
                     setSisters((p) => [
                       ...p,
@@ -1258,7 +1258,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                       ),
                       ...mergePdfState.others,
                     ].forEach((f, i) => {
-                      const isMdFile = TerraQualityRegex.REGEX_MD_MDX_I_REGEX().test(f.name);
+                      const isMdFile = HygieneRegex.REGEX_MD_MDX_I_REGEX().test(f.name);
                       const tmpId = `temp-${Date.now()}-${i}`;
                       setSisters((p) => [
                         ...p,
@@ -1331,9 +1331,8 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                           try {
                             if (viewDlg.type === 'tsdocs') {
                               const scope =
-                                viewDlg.path.match(
-                                  TerraQualityRegex.REGEX_DOCS_TSDOCS_REGEX(),
-                                )?.[1] ?? viewDlg.path;
+                                viewDlg.path.match(HygieneRegex.REGEX_DOCS_TSDOCS_REGEX())?.[1] ??
+                                viewDlg.path;
                               const { data, error } = await actions.read.tsdocs({ scope });
                               if (!error && data?.docs) {
                                 const url = URL.createObjectURL(
@@ -1356,7 +1355,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                                 );
                                 const a = document.createElement('a');
                                 a.href = url;
-                                a.download = `${sanitizeName((scope ?? 'docs').replace(TerraQualityRegex.REGEX_G_REGEX_10(), '-'))}.json`;
+                                a.download = `${sanitizeName((scope ?? 'docs').replace(HygieneRegex.REGEX_G_REGEX_10(), '-'))}.json`;
                                 document.body.appendChild(a);
                                 a.click();
                                 document.body.removeChild(a);
@@ -1371,7 +1370,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                             let dlName = viewDlg.title || viewDlg.name;
                             const extMatch = viewDlg.path
                               .split('?')[0]
-                              ?.match(TerraQualityRegex.REGEX_A_Z0_9_I_REGEX());
+                              ?.match(HygieneRegex.REGEX_A_Z0_9_I_REGEX());
                             if (
                               extMatch &&
                               !dlName.toLowerCase().endsWith(extMatch[0].toLowerCase())
@@ -1533,7 +1532,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                                 path: i.path,
                               });
                               await actions.write.doc.save({
-                                path: `${dirname(destPath)}/${`${i.name.replace(TerraQualityRegex.REGEX_I_REGEX(), '')}-copy-${Math.floor(Math.random() * 10000)}${i.name.match(TerraQualityRegex.REGEX_I_REGEX())?.[0] ?? ''}`}`,
+                                path: `${dirname(destPath)}/${`${i.name.replace(HygieneRegex.REGEX_I_REGEX(), '')}-copy-${Math.floor(Math.random() * 10000)}${i.name.match(HygieneRegex.REGEX_I_REGEX())?.[0] ?? ''}`}`,
                                 source: (docData as Md).source as string,
                               });
                             } else if (i.id) {
@@ -1626,7 +1625,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                     { Icon: Doc, text: 'Document', type: 'document' },
                     { Icon: Image, text: 'Image', type: 'image' },
                     { Icon: LogoYoutube, text: 'YouTube', type: 'youtube' },
-                    { Icon: AttachmentsLinkIcon, text: 'Website', type: 'website' },
+                    { Icon: AttchsLinkIcon, text: 'Website', type: 'website' },
                     { Icon: Catalog, text: 'TsDocs', type: 'tsdocs' },
                     { Icon: Box, text: 'Other', type: 'other' },
                   ].map(({ Icon: i, text: t, type: v }) => (

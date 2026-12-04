@@ -21,13 +21,13 @@ import { isPageHidden } from '../site/src/lib/visibility.mjs';
 import { spawn } from 'node:child_process';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../src/lib/regex.mjs';
+import * as HygieneRegex from '../src/lib/regex.mjs';
 
 /*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
 
-const MD_MDX_I_REGEX = TerraQualityRegex.REGEX_MD_MDX_I_REGEX_2();
+const MD_MDX_I_REGEX = HygieneRegex.REGEX_MD_MDX_I_REGEX_2();
 const requestedMode = process.argv[2];
 if (requestedMode === 'init') {
   try {
@@ -66,7 +66,13 @@ try {
 const { options, passthrough } = parsedArgs;
 const searchIndexPath = resolve(publicRoot, '_docs/search-index.json');
 
-/** Strip static imports from searchable prose without changing fenced examples. */
+/**
+ * Strips static imports from searchable prose without changing fenced examples.
+ *
+ * @param source - Markdown source whose top-level imports should be omitted.
+ *
+ * @return Source with prose imports replaced by whitespace and examples preserved.
+ */
 function stripMdxImports(source) {
   return source
     .split(/(```[\s\S]*?```|~~~[\s\S]*?~~~)/g)
@@ -144,9 +150,9 @@ async function buildSearchIndex() {
   for (const file of visibleFiles) {
     const route = file.relativePath
       .replace(MD_MDX_I_REGEX, '')
-      .replace(TerraQualityRegex.REGEX_SKILL_I_REGEX(), '')
-      .replace(TerraQualityRegex.REGEX_INDEX_I_REGEX_2(), '')
-      .replace(TerraQualityRegex.REGEX_G_REGEX_35(), '');
+      .replace(HygieneRegex.REGEX_SKILL_I_REGEX(), '')
+      .replace(HygieneRegex.REGEX_INDEX_I_REGEX_2(), '')
+      .replace(HygieneRegex.REGEX_G_REGEX_35(), '');
     const prev = routeFiles.get(route);
     if (prev)
       throw new Error(
@@ -180,11 +186,11 @@ async function buildSearchIndex() {
     }
     const title =
       frontmatter.title ??
-      TerraQualityRegex.REGEX_S_S_S_M_REGEX().exec(body)?.[1]?.trim() ??
+      HygieneRegex.REGEX_S_S_S_M_REGEX().exec(body)?.[1]?.trim() ??
       (file.relativePath.replace(MD_MDX_I_REGEX, '').split('/').at(-1) ?? '')
         .replace(/^\d+[-_]+/, '')
-        .replace(TerraQualityRegex.REGEX_G_REGEX_8(), ' ')
-        .replace(TerraQualityRegex.REGEX_B_P_L_GU_REGEX(), (l) => l.toUpperCase());
+        .replace(HygieneRegex.REGEX_G_REGEX_8(), ' ')
+        .replace(HygieneRegex.REGEX_B_P_L_GU_REGEX(), (l) => l.toUpperCase());
     if (Array.from(title).length > 48)
       throw new Error(`Docs title must be at most 48 characters: docs/${file.relativePath}`);
     if (!isPageHidden(file.relativePath, frontmatter))
@@ -198,9 +204,9 @@ async function buildSearchIndex() {
           .replace(/```[^\n]*\n?/g, ' ')
           .replace(/<[^>]*>/g, ' ')
           .replace(/!??\[([^\]]*)\]\([^)]*\)/g, '$1')
-          .replace(TerraQualityRegex.REGEX_G_REGEX_34(), '$1')
+          .replace(HygieneRegex.REGEX_G_REGEX_34(), '$1')
           .replace(/[*_~>#]/g, ' ')
-          .replace(TerraQualityRegex.REGEX_S_G_REGEX(), ' ')
+          .replace(HygieneRegex.REGEX_S_G_REGEX(), ' ')
           .trim(),
       });
   }

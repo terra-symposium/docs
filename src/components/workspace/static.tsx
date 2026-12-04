@@ -8,7 +8,8 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { docsHueTheme } from '../../lib/docs/docs-theme.js';
+import { applyHue } from '@terra-symposium/styling';
+import { docsHueStyle } from '../../lib/docs/hue-style.js';
 import {
   downloadMdFile,
   editedMdSrc,
@@ -19,19 +20,19 @@ import {
 import { docsValToMd, mdToDocsVal } from '../../lib/docs/markdown-model.js';
 import { document } from '../../lib/workspace/editor-dom.js';
 import { $surfaceReady, useTransitionState } from '../../lib/workspace/state.js';
-import * as TerraQualityRegex from '../../lib/regex.mjs';
+import * as HygieneRegex from '../../lib/regex.mjs';
 import {
   useEffect,
+  useRef,
   useState,
   Fragment,
   isValidElement,
-  type CSSProperties,
   type JSX,
   type ReactNode,
 } from 'react';
 
 // COMPONENTS
-import { DocsMd } from '../MarkdownContent.js';
+import { DocsMd } from '../docs/view.js';
 import { ErrorBoundary } from '@terra-symposium/boundaries/react';
 import { Button } from '@terra-symposium/styling/ui';
 import { DocsWorkspace } from './hosted.js';
@@ -43,7 +44,7 @@ import type {
   DocsHostTreeNode,
 } from '../../lib/types.js';
 import type { DocsAttachment, DocsLeaf, DocsSection, DocsTree } from '../../lib/types.js';
-import type { DocsNavNode, DocsAuthoredQuizDocument, DocsQuizConfig } from '../../lib/types.js';
+import type { DocsNavNode, QuizDocument, QuizConfig } from '../../lib/types.js';
 
 /*//////////////////////////////////////////////////
 STATIC WORKSPACE HELPERS
@@ -54,8 +55,8 @@ STATIC WORKSPACE HELPERS
  *
  * @return A regular expression used to remove leading and trailing slashes.
  */
-const G_REGEX = () => TerraQualityRegex.REGEX_G_REGEX_35();
-const SHARED_REGEX = TerraQualityRegex.REGEX_PATTERN_REGEX_3();
+const G_REGEX = () => HygieneRegex.REGEX_G_REGEX_35();
+const SHARED_REGEX = HygieneRegex.REGEX_PATTERN_REGEX_3();
 
 /**
  * Converts a title or identifier into the stable path segment used by the workspace.
@@ -68,8 +69,8 @@ const slug = (value: string): string =>
   value
     .trim()
     .toLowerCase()
-    .replace(TerraQualityRegex.REGEX_A_Z0_9_G_REGEX(), '-')
-    .replace(TerraQualityRegex.REGEX_G_REGEX_20(), '') || 'index';
+    .replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-')
+    .replace(HygieneRegex.REGEX_G_REGEX_20(), '') || 'index';
 /**
  * Normalizes a route for comparison while preserving its fragment identifier.
  *
@@ -247,7 +248,6 @@ export function DocsStaticWorkspace({
   pageTitle,
   pageDescription: pageDesc,
   hue,
-  themeStyle,
   nodes = [],
   trees,
   sections: sects,
@@ -272,7 +272,6 @@ export function DocsStaticWorkspace({
   pageTitle?: string;
   pageDescription?: string;
   hue?: number | null;
-  themeStyle?: CSSProperties;
   nodes?: DocsNavNode[];
   trees?: DocsTree[];
   /**
@@ -292,7 +291,7 @@ export function DocsStaticWorkspace({
   sourcePath?: string;
   content?: unknown;
   /** Authored question bank loaded from the current leaf's sibling `quiz.json`. */
-  authoredQuiz?: DocsAuthoredQuizDocument;
+  authoredQuiz?: QuizDocument;
   blockGuidanceEntries?: Record<string, unknown>;
   attachments?: DocsAttachment[];
   updatedAt?: string;
@@ -302,20 +301,31 @@ export function DocsStaticWorkspace({
   /**
    * Optional ephemeral quiz flow backed by the static host's server endpoint.
    */
-  quiz?: DocsQuizConfig;
+  quiz?: QuizConfig;
 }): JSX.Element {
   const [edited, setEdited] = useState<{
     markdown: string;
     title: string;
     description?: string;
   } | null>(null);
+  const themeScope = useRef<HTMLDivElement>(null);
   useEffect(() => setEdited(null), [currPath, srcMd, md]);
   const origSrc = srcMd ?? md;
   const srcBody = splitMdSrc(edited?.markdown ?? origSrc).body;
   const workspaceSects: DocsSection[] = trees
     ? trees.map(({ branches, ...tree }) => ({ ...tree, groups: branches }))
     : (sects ?? sectsFromNav(nodes));
-  const theme = themeStyle ?? (hue === undefined ? undefined : docsHueTheme(hue));
+  useEffect(() => {
+    const scope = themeScope.current;
+    if (hue === undefined || !scope) return;
+    const updateTheme = () => applyHue(hue, scope);
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    media.addEventListener('change', updateTheme);
+    updateTheme();
+    return () => {
+      media.removeEventListener('change', updateTheme);
+    };
+  }, [hue]);
   const currentKey = routeKey(currPath);
   const allLeaves = workspaceSects.flatMap((s, v) =>
     s.groups.flatMap((group, groupIndex) =>
@@ -604,7 +614,12 @@ export function DocsStaticWorkspace({
     },
   };
   return (
-    <div className="theme-scope" {...(theme ? { style: theme } : {})}>
+    <div
+      ref={themeScope}
+      className="theme-scope min-h-screen bg-primary-1 text-primary-12"
+      style={docsHueStyle(hue ?? null)}
+      suppressHydrationWarning
+    >
       <ErrorBoundary
         name="Docs workspace"
         resetKey={currPath}

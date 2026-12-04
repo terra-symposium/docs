@@ -26,7 +26,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run docs:sanitize
       - run: pnpm run build
-      - run: pnpm run quality:all
+      - run: pnpm run hygiene:all
 
   docs-build:
     runs-on: ubuntu-latest

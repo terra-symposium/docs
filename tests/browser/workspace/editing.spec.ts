@@ -84,7 +84,9 @@ test.describe('attachments and document editing', () => {
         expect.objectContaining({ name: filename }),
       );
       expect(
-        Object.values(stateWithoutAttachment.assets).map((asset: { name: string }) => asset.name),
+        Object.values(stateWithoutAttachment.assets as Record<string, { name: string }>).map(
+          (asset) => asset.name,
+        ),
       ).not.toContain(filename);
       await p.goto('/workspace-demo/?section=overview&group=start-here&leaf=salesphere');
       await p.getByRole('combobox', { name: 'Mode' }).click();

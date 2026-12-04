@@ -12,7 +12,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { extname, relative, resolve, sep } from 'node:path';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../src/lib/regex.mjs';
+import * as HygieneRegex from '../src/lib/regex.mjs';
 
 /*//////////////////////////////////////////////////
 CONFIG
@@ -38,10 +38,10 @@ function publicRoute(file, docsRoot, base) {
   const route = relative(docsRoot, file)
     .split(sep)
     .join('/')
-    .replace(TerraQualityRegex.REGEX_MD_MDX_I_REGEX(), '')
-    .replace(TerraQualityRegex.REGEX_SKILL_I_REGEX(), '')
-    .replace(TerraQualityRegex.REGEX_INDEX_I_REGEX_2(), '')
-    .replace(TerraQualityRegex.REGEX_G_REGEX_6(), '');
+    .replace(HygieneRegex.REGEX_MD_MDX_I_REGEX(), '')
+    .replace(HygieneRegex.REGEX_SKILL_I_REGEX(), '')
+    .replace(HygieneRegex.REGEX_INDEX_I_REGEX_2(), '')
+    .replace(HygieneRegex.REGEX_G_REGEX_6(), '');
   return `${base}${route ? `${route}/` : ''}`;
 }
 
@@ -67,8 +67,7 @@ function rewriteTgt(rawTgt, srcFile, docsRoot, base) {
   const fragment = hashParts.length ? `#${hashParts.join('#')}` : '';
   const query = queryParts.length ? `?${queryParts.join('?')}` : '';
   if (cPath.startsWith('/')) {
-    const basePath =
-      base === '/' ? '' : `/${base.replace(TerraQualityRegex.REGEX_G_REGEX_35(), '')}`;
+    const basePath = base === '/' ? '' : `/${base.replace(HygieneRegex.REGEX_G_REGEX_35(), '')}`;
     const rootBase = `${basePath}/`;
     const rewritten = `${
       base === '/' || cPath.startsWith(rootBase)
@@ -139,7 +138,13 @@ export function adaptDocsCallouts(source) {
     .join('\n');
 }
 
-/** Convert Docs tab and accordion delimiters into interactive MDX components. */
+/**
+ * Converts Docs tab and accordion delimiters into interactive MDX components.
+ *
+ * @param source - MDX source containing `===` accordion or `|||` tab groups.
+ *
+ * @return MDX source with each closed group represented by its matching component.
+ */
 export function adaptDocsGroups(source) {
   const ranges = [];
   const stack = [];
@@ -205,12 +210,24 @@ export function adaptDocsGroups(source) {
   return source;
 }
 
-/** Normalize HTML void elements for MDX's stricter JSX parser. */
+/**
+ * Normalizes HTML void elements for MDX's stricter JSX parser.
+ *
+ * @param source - MDX prose that may contain unclosed HTML void elements.
+ *
+ * @return Source with supported void elements rewritten as self-closing JSX.
+ */
 function normalizeMdxVoidElements(source) {
   return source.replace(/<(br|hr|img|input|source|wbr)(\s[^<>]*?)?\s*(?<!\/)\s*>/gi, '<$1$2 />');
 }
 
-/** Repair short closing fences so the compiled MDX keeps their full code example. */
+/**
+ * Repairs short closing fences so the compiled MDX keeps each full code example.
+ *
+ * @param source - MDX source with backtick or tilde fences.
+ *
+ * @return Source with closing fences at least as long as their opening fences.
+ */
 function normalizeMdxFences(source) {
   let fence = null;
   return source
@@ -234,7 +251,13 @@ function normalizeMdxFences(source) {
     .join('\n');
 }
 
-/** Route TeX braces through a Docs component instead of MDX's expression parser. */
+/**
+ * Routes TeX braces through a Docs component instead of MDX's expression parser.
+ *
+ * @param source - One prose line that may contain inline TeX.
+ *
+ * @return Line with brace-containing inline TeX wrapped in `DocsMath`.
+ */
 function adaptMdxMath(source) {
   return source.replace(
     /(?<!\\)\$([^$\n]*[{}][^$\n]*)\$/g,
@@ -242,7 +265,13 @@ function adaptMdxMath(source) {
   );
 }
 
-/** Apply MDX compatibility transforms outside code fences using their real fence lengths. */
+/**
+ * Applies MDX compatibility transforms outside code fences using their real fence lengths.
+ *
+ * @param source - Complete MDX source to normalize.
+ *
+ * @return Source with prose compatibility fixes while fenced code stays unchanged.
+ */
 function adaptMdxProse(source) {
   const lines = source.split('\n');
   const output = [];
@@ -284,8 +313,9 @@ function adaptMdxProse(source) {
 /**
  * Configures Vite to rewrite local Docs links and asset references during Markdown transforms.
  *
- * @param root Vite project root used to locate the documentation tree.
- * @param base Site deployment prefix used for links in the generated site.
+ * @param root - Vite project root used to locate the documentation tree.
+ * @param base - Site deployment prefix used for links in the generated site.
+ * @param packageRoot - Package root used to resolve the MDX adapter module.
  *
  * @return A pre-transform plugin that leaves files outside `docs/` untouched.
  */

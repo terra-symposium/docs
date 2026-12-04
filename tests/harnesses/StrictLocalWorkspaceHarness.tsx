@@ -30,7 +30,7 @@ export default function StrictLocalWorkspaceHarness(): JSX.Element {
   const [fixture] = useState(() =>
     typeof window === 'undefined' ? undefined : window.__docsLocalWorkspaceFixture,
   );
-  const quizHarness = typeof window === 'undefined' ? undefined : window.__docsQuizHarness;
+  const quizHarness = typeof window === 'undefined' ? undefined : window.__QuizHarness;
   const quiz =
     fixture?.quiz ??
     (quizHarness
@@ -59,7 +59,7 @@ declare global {
    */
   interface Window {
     __docsLocalWorkspaceFixture?: DocsLocalWorkspaceProps;
-    __docsQuizHarness?: {
+    __QuizHarness?: {
       failure?: string;
       response?: unknown;
       toolbar?: boolean;

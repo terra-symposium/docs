@@ -1,3 +1,12 @@
+/**
+ * site/ssr/react-dom-client.mjs
+ * Provides the React entry point used by the Docs site runtime.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
 import { createRequire } from 'node:module';
 
 const runtime = createRequire(import.meta.url)('react-dom/client');

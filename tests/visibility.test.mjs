@@ -1,3 +1,12 @@
+/**
+ * tests/visibility.test.mjs
+ * Checks consistent private-page filtering in navigation and search.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isPageHidden } from '../site/src/lib/visibility.mjs';

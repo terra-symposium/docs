@@ -8,7 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import * as TerraQualityRegex from '../../regex.mjs';
+import * as HygieneRegex from '../../regex.mjs';
 
 // hygiene-ignore single-use -- This exported JSON quoting helper is a module API used when Markdown output embeds attributes.
 /**
@@ -29,11 +29,11 @@ export const quote = (value: string): string => JSON.stringify(value);
  */
 const escHtml = (value: string): string =>
   value
-    .replace(TerraQualityRegex.REGEX_G_REGEX_17(), '&amp;')
-    .replace(TerraQualityRegex.REGEX_G_REGEX_23(), '&lt;')
-    .replace(TerraQualityRegex.REGEX_G_REGEX_24(), '&gt;')
-    .replace(TerraQualityRegex.REGEX_G_REGEX_5(), '&quot;')
-    .replace(TerraQualityRegex.REGEX_G_REGEX_4(), '&#39;');
+    .replace(HygieneRegex.REGEX_G_REGEX_17(), '&amp;')
+    .replace(HygieneRegex.REGEX_G_REGEX_23(), '&lt;')
+    .replace(HygieneRegex.REGEX_G_REGEX_24(), '&gt;')
+    .replace(HygieneRegex.REGEX_G_REGEX_5(), '&quot;')
+    .replace(HygieneRegex.REGEX_G_REGEX_4(), '&#39;');
 
 /*//////////////////////////////////////////////////
 CODE SYNTAX
@@ -63,15 +63,15 @@ export function stringifyCodeValue(val: unknown): string {
   if (typeof val === 'string') {
     let n = val;
     for (let i = 0; i < 16; i++) {
-      const match = n.match(TerraQualityRegex.REGEX_S_S_S_S_REGEX());
+      const match = n.match(HygieneRegex.REGEX_S_S_S_S_REGEX());
       if (!match) break;
       const unwrapped = (match[1] ?? '')
-        .replace(TerraQualityRegex.REGEX_G_REGEX_11(), '$1')
-        .replace(TerraQualityRegex.REGEX_N_G_REGEX_2(), '\n');
+        .replace(HygieneRegex.REGEX_G_REGEX_11(), '$1')
+        .replace(HygieneRegex.REGEX_N_G_REGEX_2(), '\n');
       if (unwrapped === n) break;
       n = unwrapped;
     }
-    return n.replace(TerraQualityRegex.REGEX_R_N_N_R_G_REGEX(), (m) => (m === '\\r' ? '\r' : '\n'));
+    return n.replace(HygieneRegex.REGEX_R_N_N_R_G_REGEX(), (m) => (m === '\\r' ? '\r' : '\n'));
   }
   if (typeof val === 'number' || typeof val === 'boolean' || typeof val === 'bigint')
     return String(val);
@@ -96,7 +96,7 @@ export function stringifyCodeValue(val: unknown): string {
  */
 export function codeJsx(lang: string | undefined, val: string): string {
   return `\n<Code${codeAttrs(lang)}>\n{\`
-${val.replace(TerraQualityRegex.REGEX_G_REGEX_12(), '\\\\').replace(TerraQualityRegex.REGEX_G_REGEX_18(), '\\`').replace(TerraQualityRegex.REGEX_G_REGEX_16(), '\\$')}
+${val.replace(HygieneRegex.REGEX_G_REGEX_12(), '\\\\').replace(HygieneRegex.REGEX_G_REGEX_18(), '\\`').replace(HygieneRegex.REGEX_G_REGEX_16(), '\\$')}
 \`}\n</Code>\n`;
 }
 
@@ -148,7 +148,7 @@ export const mdTableToHtml = (
   md: string,
   renderCell: (val: string) => string = escHtml,
 ): string | null => {
-  const lines = md.replace(TerraQualityRegex.REGEX_R_N_G_REGEX(), '\n').trim().split('\n');
+  const lines = md.replace(HygieneRegex.REGEX_R_N_G_REGEX(), '\n').trim().split('\n');
   if (lines.length < 2 || lines.some((l) => !l.trim())) return null;
   const rows = lines.map((l) => {
     const cells: string[] = [];
@@ -178,7 +178,7 @@ export const mdTableToHtml = (
   if (
     !width ||
     rows.some((r) => r.length !== width) ||
-    !rows[1]?.every((v) => TerraQualityRegex.REGEX_3_U_REGEX().test(v.trim()))
+    !rows[1]?.every((v) => HygieneRegex.REGEX_3_U_REGEX().test(v.trim()))
   )
     return null;
 
@@ -201,30 +201,30 @@ CONTENT SERIALIZATION
 export const renderMd = (val: string): string => {
   const text = val.trim();
   if (!text) return '';
-  const code = text.match(TerraQualityRegex.REGEX_N_N_S_S_N_REGEX());
+  const code = text.match(HygieneRegex.REGEX_N_N_S_S_N_REGEX());
   if (code)
     return `<pre><code${code[1]?.trim() ? ` class="language-${escHtml(code[1].trim())}"` : ''}>${escHtml(code[2] || '')}</code></pre>`;
   const codes: string[] = [];
-  const lines = text.split(TerraQualityRegex.REGEX_N_2_REGEX());
+  const lines = text.split(HygieneRegex.REGEX_N_2_REGEX());
   // Protect inline code before escaping prose. Escaping first turns an
   // apostrophe into `&#39;`, then escaping the code span again turns it into
   // visible `&amp;#39;` text in table cells.
   let html = escHtml(
-    text.replace(TerraQualityRegex.REGEX_G_REGEX_34(), (_, c: string) => {
+    text.replace(HygieneRegex.REGEX_G_REGEX_34(), (_, c: string) => {
       codes.push(`<code>${escHtml(c)}</code>`);
       return `__CODE_${codes.length - 1}__`;
     }),
   )
     .replace(
-      TerraQualityRegex.REGEX_G_REGEX_25(),
+      HygieneRegex.REGEX_G_REGEX_25(),
       (_, l: string, h: string) => `<a href="${escHtml(h)}">${l}</a>`,
     )
-    .replace(TerraQualityRegex.REGEX_S_S_G_REGEX(), '<strong>$1</strong>')
+    .replace(HygieneRegex.REGEX_S_S_G_REGEX(), '<strong>$1</strong>')
     .replace(
-      TerraQualityRegex.REGEX_N_G_REGEX(),
+      HygieneRegex.REGEX_N_G_REGEX(),
       (_, a: string, b: string, v: string) => `${a}<em>${b}</em>${v}`,
     )
-    .replace(TerraQualityRegex.REGEX_N_G_REGEX_3(), '<br />');
+    .replace(HygieneRegex.REGEX_N_G_REGEX_3(), '<br />');
   codes.forEach((c, i) => {
     html = html.replace(`__CODE_${i}__`, c);
   });
@@ -240,23 +240,22 @@ export const renderMd = (val: string): string => {
  * @return Line-normalized and indented table markup, or the original input when it contains no table.
  */
 export const fmtRawTable = (val: string): string => {
-  if (!TerraQualityRegex.REGEX_TABLE_B_I_REGEX().test(val)) return val;
+  if (!HygieneRegex.REGEX_TABLE_B_I_REGEX().test(val)) return val;
   let depth = 0;
   return val
-    .replace(TerraQualityRegex.REGEX_S_N_S_G_REGEX(), ' ')
-    .replace(TerraQualityRegex.REGEX_TD_TH_B_S_P_UL_OL_TABLE_PRE_DIV_B_GI_REGEX(), '$1')
-    .replace(TerraQualityRegex.REGEX_TH_TD_S_TH_TD_B_GI_REGEX(), '$1\n')
-    .replace(TerraQualityRegex.REGEX_P_UL_OL_PRE_DIV_S_TD_GI_REGEX(), '$1')
-    .replace(TerraQualityRegex.REGEX_LI_S_LI_B_GI_REGEX(), '$1\n')
-    .replace(TerraQualityRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_UL_OL_B_GI_REGEX(), '\n$1\n')
+    .replace(HygieneRegex.REGEX_S_N_S_G_REGEX(), ' ')
+    .replace(HygieneRegex.REGEX_TD_TH_B_S_P_UL_OL_TABLE_PRE_DIV_B_GI_REGEX(), '$1')
+    .replace(HygieneRegex.REGEX_TH_TD_S_TH_TD_B_GI_REGEX(), '$1\n')
+    .replace(HygieneRegex.REGEX_P_UL_OL_PRE_DIV_S_TD_GI_REGEX(), '$1')
+    .replace(HygieneRegex.REGEX_LI_S_LI_B_GI_REGEX(), '$1\n')
+    .replace(HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_UL_OL_B_GI_REGEX(), '\n$1\n')
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean)
     .map((l) => {
-      if (TerraQualityRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX_2().test(l))
+      if (HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX_2().test(l))
         depth = Math.max(0, depth - 1);
-      if (TerraQualityRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX().test(l))
-        depth++;
+      if (HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX().test(l)) depth++;
       return `${'\t'.repeat(depth)}${l}`;
     })
     .join('\n');
@@ -265,7 +264,7 @@ export const fmtRawTable = (val: string): string => {
 /**
  * Identifies complete canonical HTML table markup.
  */
-export const TABLE_TAG = TerraQualityRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_B_I_REGEX();
+export const TABLE_TAG = HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_B_I_REGEX();
 
 /**
  * Removes style markup from a table source block and trims surrounding whitespace.
@@ -276,7 +275,7 @@ export const TABLE_TAG = TerraQualityRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_T
  */
 export const atomicTableHtml = (val: string): string => {
   return val
-    .replace(TerraQualityRegex.REGEX_STYLE_B_S_S_STYLE_S_GI_REGEX(), '')
-    .replace(TerraQualityRegex.REGEX_SSTYLE_S_S_S_GI_REGEX(), '')
+    .replace(HygieneRegex.REGEX_STYLE_B_S_S_STYLE_S_GI_REGEX(), '')
+    .replace(HygieneRegex.REGEX_SSTYLE_S_S_S_GI_REGEX(), '')
     .trim();
 };

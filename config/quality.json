@@ -2,6 +2,9 @@
   "$schema": "../node_modules/@terra-symposium/hygiene/quality.schema.json",
   "tsconfig": "config/tsconfig.json",
   "sourceRoots": ["."],
+  "aliases": {
+    "@terra-symposium/styling/brand-kit": "../styling/dist/components/brand-kit.js"
+  },
   "languageProfiles": ["c", "java", "python"],
   "extensions": [
     ".astro",
@@ -41,7 +44,7 @@
     "sharedModule": "src/lib/regex.mjs"
   },
   "tailwindCanonical": {
-    "stylesheet": "src/styles/style.css"
+    "stylesheet": "src/styles/prose.css"
   },
   "repeatedClasses": {
     "minimumCount": 3
@@ -77,18 +80,18 @@
       "DocsBlockOpts",
       "DocsBlockType",
       "RichBlock",
-      "DocsQuizGenerator",
-      "parseDocsQuiz",
-      "DocsQuizConfig",
-      "DocsQuizDocument",
-      "DocsQuizGenerationInput",
-      "DocsQuizQuestion",
-      "DocsQuizQuestionType",
+      "QuizGenerator",
+      "parseQuiz",
+      "QuizConfig",
+      "QuizDocument",
+      "QuizGenerationInput",
+      "QuizQuestion",
+      "QuizQuestionType",
       "DocsWorkspace",
       "DocsLocalWorkspace",
       "DocsLocalPage",
       "DocsLocalWorkspaceProps",
-      "DocsContentEditor",
+      "ContentEditor",
       "renderCallout",
       "renderCode",
       "Embed",
@@ -99,7 +102,7 @@
       "Raw",
       "renderTable",
       "TsDocs",
-      "DocsHeading",
+      "Heading",
       "DOCS_BLOCK_ICONS",
       "ATTCH_TYPES",
       "ExportDialog",
@@ -177,8 +180,8 @@
       "config/playwright.config.ts",
       "config/playwright.published.config.ts",
       "config/playwright.static.config.ts",
-      "scripts/acquire-playwright-port.mjs",
-      "scripts/audit-uni-render.mjs",
+      "scripts/playwright-port.mjs",
+      "scripts/uni-audit.mjs",
       "site/config/astro.config.mjs",
       "tests/astro-config-runtime.test.mjs"
     ],

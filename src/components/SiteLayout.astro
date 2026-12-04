@@ -8,89 +8,114 @@ IMPORTS
 
 // COMPONENTS
 import { DocsSiteIsland } from '../../site/src/components/DocsSiteIsland.js';
-import { docsHueTheme } from '../lib/docs/docs-theme.js';
 
 // INTEGRATIONS
 import AstroErrorBoundary from '@terra-symposium/boundaries/astro-boundary';
 
 // STYLES
-import '../../dist/lib/style.css';
-import '../../site/src/styles/search.css';
+import '@terra-symposium/styling/global.css';
+import '@terra-symposium/styling/effects.css';
+import '../../dist/lib/utilities.css';
+import '../../dist/lib/prose.css';
 
 // TYPES
-import type { DocsAttachment, DocsSection, DocsTree, DocsNavNode } from '../../dist/lib/lib/index.js';
-import type { DocsAuthoredQuizDocument } from '../../dist/lib/lib/index.js';
+import type {
+  DocsAttachment,
+  DocsSection,
+  DocsTree,
+  DocsNavNode,
+} from '../../dist/lib/lib/index.js';
+import type { QuizDocument } from '../../dist/lib/lib/index.js';
 
 type Props = {
-	title: string;
-	homeHref?: string;
-	description?: string;
-	pageTitle?: string;
-	pageDescription?: string;
-	hue?: number | null;
-	nodes?: DocsNavNode[];
-	trees?: DocsTree[];
-	/**
-	 * @deprecated Use trees.
-	 */
-	sections?: DocsSection[];
-	currentPath: string;
-	rootPath?: string;
-	markdown?: string;
-	sourceMarkdown?: string;
-	sourcePath?: string;
-	content?: unknown;
-	blockGuidanceEntries?: Record<string, unknown>;
-	attachments?: DocsAttachment[];
-	updatedAt?: string;
-	authoredQuiz?: DocsAuthoredQuizDocument;
-	searchBase?: string;
+  title: string;
+  homeHref?: string;
+  description?: string;
+  pageTitle?: string;
+  pageDescription?: string;
+  hue?: number | null;
+  nodes?: DocsNavNode[];
+  trees?: DocsTree[];
+  /**
+   * @deprecated Use trees.
+   */
+  sections?: DocsSection[];
+  currentPath: string;
+  rootPath?: string;
+  markdown?: string;
+  sourceMarkdown?: string;
+  sourcePath?: string;
+  content?: unknown;
+  blockGuidanceEntries?: Record<string, unknown>;
+  attachments?: DocsAttachment[];
+  updatedAt?: string;
+  authoredQuiz?: QuizDocument;
+  searchBase?: string;
 };
 
-const { title, homeHref = '/', description: desc, pageTitle, pageDescription: pageDesc, hue = 145, nodes = [], trees, sections, currentPath, rootPath = '/', markdown = '', sourceMarkdown: srcMarkdown, sourcePath: srcPath, content, blockGuidanceEntries, attachments = [], updatedAt, authoredQuiz, searchBase = '/' } = Astro.props;
+const {
+  title,
+  homeHref = '/',
+  description: desc,
+  pageTitle,
+  pageDescription: pageDesc,
+  hue = 145,
+  nodes = [],
+  trees,
+  sections,
+  currentPath,
+  rootPath = '/',
+  markdown = '',
+  sourceMarkdown: srcMarkdown,
+  sourcePath: srcPath,
+  content,
+  blockGuidanceEntries,
+  attachments = [],
+  updatedAt,
+  authoredQuiz,
+  searchBase = '/',
+} = Astro.props;
 const hasStaticSlot = Astro.slots.has('default');
 const staticContent = hasStaticSlot || markdown.trim().length > 0;
-const themeStyle = docsHueTheme(hue);
 const siteIslandProps = {
-	title,
-	homeHref,
-	description: desc,
-	pageTitle,
-	pageDescription: pageDesc,
-	hue,
-	themeStyle,
-	nodes,
-	trees,
-	sections,
-	currentPath,
-	rootPath,
-	markdown,
-	sourceMarkdown: srcMarkdown,
-	sourcePath: srcPath,
-	content,
-	blockGuidanceEntries,
-	attachments,
-	updatedAt,
-	authoredQuiz,
-	staticContent,
-	searchBase,
+  title,
+  homeHref,
+  description: desc,
+  pageTitle,
+  pageDescription: pageDesc,
+  hue,
+  nodes,
+  trees,
+  sections,
+  currentPath,
+  rootPath,
+  markdown,
+  sourceMarkdown: srcMarkdown,
+  sourcePath: srcPath,
+  content,
+  blockGuidanceEntries,
+  attachments,
+  updatedAt,
+  authoredQuiz,
+  staticContent,
+  searchBase,
 };
 ---
 
-<AstroErrorBoundary title="Documentation interface could not load" description="The interactive Docs controls failed to start. The page content and navigation remain available above. Reload to try again." reloadLabel="Reload Docs">
-	{hasStaticSlot ? (
-		<DocsSiteIsland client:load {...siteIslandProps}>
-			<slot />
-		</DocsSiteIsland>
-	) : (
-		<DocsSiteIsland client:load {...siteIslandProps} />
-	)}
+<AstroErrorBoundary
+  title="Documentation interface could not load"
+  description="The interactive Docs controls failed to start. The page content and navigation remain available above. Reload to try again."
+  reloadLabel="Reload Docs"
+>
+  {hasStaticSlot ? (
+    <DocsSiteIsland client:load {...siteIslandProps}>
+      <slot />
+    </DocsSiteIsland>
+  ) : (
+    <DocsSiteIsland client:load {...siteIslandProps} />
+  )}
 </AstroErrorBoundary>
 
 <script>
-	import '../../site/src/scripts/static-code-blocks';
+  import '../../site/src/scripts/static-code-blocks';
 </script>
-
-<style is:global>
-	.copy { max-width: 100%; }
-</style>

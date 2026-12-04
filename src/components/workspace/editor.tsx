@@ -714,5 +714,5 @@ export const textAsset = (sis: Sister): boolean => {
  * @returns The lazily loaded content editor component.
  */
 export const ContentEditor = lazy(() =>
-  import('../docs/ContentEditor.js').then((module) => ({ default: module.ContentEditor })),
+  import('../docs/editor.js').then((module) => ({ default: module.ContentEditor })),
 );

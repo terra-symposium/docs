@@ -1,0 +1,10 @@
+{
+  "title": "Docs blocks",
+  "questions": [
+    {
+      "title": "Unknown source",
+      "prompt": "What should a Docs page do with unsupported source?",
+      "answer": "Preserve it as raw source so the original content remains recoverable."
+    }
+  ]
+}

@@ -357,5 +357,3 @@ export function SaveControls({
     </div>
   );
 }
-
-export default SaveControls;

@@ -17,10 +17,12 @@ import {
   CardHeader,
   CardHeading,
 } from '@terra-symposium/styling/ui';
-import { docsHueTheme } from '../../dist/lib/lib/docs/docs-theme.js';
 
 // STYLES
-import '../../dist/lib/style.css';
+import '@terra-symposium/styling/global.css';
+import '@terra-symposium/styling/effects.css';
+import '../../dist/lib/utilities.css';
+import '../../dist/lib/prose.css';
 
 type Props = {
   appName?: string;
@@ -35,7 +37,7 @@ const {
 } = Astro.props;
 ---
 
-<div class="theme-scope" style={docsHueTheme(145)}>
+<div class="theme-scope min-h-screen bg-primary-1 text-primary-12">
   <main class="workspace flex min-h-screen items-center justify-center bg-background px-5 py-12 text-primary-12">
     <Card variant="primary-outline" size="sm" className="w-full text-center sm:max-w-lg">
       <CardHeader className="items-center text-center">
@@ -57,3 +59,15 @@ const {
     </Card>
   </main>
 </div>
+
+<script>
+  import { applyHue } from '@terra-symposium/styling';
+
+  const scope = document.querySelector<HTMLElement>('.theme-scope');
+  if (scope) {
+    const updateTheme = () => applyHue(145, scope);
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    media.addEventListener('change', updateTheme);
+    updateTheme();
+  }
+</script>

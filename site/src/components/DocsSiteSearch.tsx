@@ -10,7 +10,7 @@ IMPORTS
 import { useEffect, useMemo, useState } from 'react';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../../../src/lib/regex.mjs';
+import * as HygieneRegex from '../../../src/lib/regex.mjs';
 import {
   CommandDialog,
   CommandEmpty,
@@ -24,7 +24,7 @@ import {
 CONFIG
 //////////////////////////////////////////////////*/
 
-const S_REGEX = TerraQualityRegex.REGEX_S_REGEX_2();
+const S_REGEX = HygieneRegex.REGEX_S_REGEX_2();
 /**
  * Search-index fields consumed by the Docs search ranking and result link renderer.
  */
@@ -133,7 +133,7 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
       )
       .slice(0, 10)
       .map(({ document, score }) => {
-        const normText = document.text.replace(TerraQualityRegex.REGEX_S_G_REGEX(), ' ').trim();
+        const normText = document.text.replace(HygieneRegex.REGEX_S_G_REGEX(), ' ').trim();
         const start = Math.max(
           0,
           normText.toLowerCase().indexOf((query.trim().split(S_REGEX)[0] ?? query).toLowerCase()) -

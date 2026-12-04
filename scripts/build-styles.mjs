@@ -1,6 +1,6 @@
 /**
  * scripts/build-styles.mjs
- * Builds the package stylesheet through the configured PostCSS pipeline.
+ * Builds the generated utility and authored prose stylesheets.
  */
 
 /*//////////////////////////////////////////////////
@@ -8,7 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 import { spawn } from 'node:child_process';
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -16,9 +16,10 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const cache = join(root, 'dist', 'cache');
 await mkdir(cache, { recursive: true });
-// Keep Astro's imported dist/lib/style.css available until the replacement is complete.
 const buildDir = await mkdtemp(join(cache, 'docs-styles-'));
 const tailwindCli = join(root, 'node_modules', 'tailwindcss', 'lib', 'cli.js');
+const utilitiesInput = join(buildDir, 'utilities.input.css');
+await writeFile(utilitiesInput, '@tailwind utilities;\n');
 
 /**
  * Runs one build command and rejects if it fails.
@@ -48,9 +49,9 @@ try {
     '-c',
     'config/tailwind.docs.config.mjs',
     '-i',
-    'src/styles/style.css',
+    utilitiesInput,
     '-o',
-    join(buildDir, 'style.css'),
+    join(buildDir, 'utilities.css'),
     '--minify',
   ]);
   await run(process.execPath, [
@@ -60,9 +61,9 @@ try {
     '-c',
     'config/tailwind.docs.config.mjs',
     '-i',
-    'src/styles/workspace.css',
+    'src/styles/prose.css',
     '-o',
-    join(buildDir, 'workspace.css'),
+    join(buildDir, 'prose.css'),
     '--minify',
   ]);
   await run(process.execPath, [join(root, 'scripts', 'copy-runtime.mjs'), buildDir]);

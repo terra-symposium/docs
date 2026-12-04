@@ -31,6 +31,7 @@ async function openParityFixture(page: import('@playwright/test').Page): Promise
   await page.goto('/parity-demo/');
   await expect(page.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
   await expect(page.locator('.document-header')).toBeVisible();
+  await page.addStyleTag({ content: refStyle });
   await page.evaluate(() => document.fonts.ready);
 }
 
@@ -47,7 +48,6 @@ async function expectCurrentScreenshot(
   await expect(page).toHaveScreenshot(`current-${name}.png`, {
     animations: 'disabled',
     caret: 'hide',
-    style: refStyle,
     ...screenshotTolerance,
   });
 }
@@ -103,12 +103,17 @@ test.describe(
         await expect(p.getByRole('textbox', { name: 'Search pages' })).toHaveCount(0);
         await expect(p.locator('.document-header')).toBeVisible();
         await expect(p.locator('[data-docs-toolbar-frame]')).toBeVisible();
+        await p.addStyleTag({ content: refStyle });
         await expect(p.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue(
           'Salesphere',
         );
         await expect
           .poll(() =>
-            p.locator('body').evaluate((body) => getComputedStyle(body).webkitFontSmoothing),
+            p
+              .locator('body')
+              .evaluate((body) =>
+                getComputedStyle(body).getPropertyValue('-webkit-font-smoothing'),
+              ),
           )
           .toBe('antialiased');
         await expect(p).toHaveScreenshot(`current-${viewport.name}.png`, {
@@ -116,7 +121,6 @@ test.describe(
           caret: 'hide',
           // The pinned source is an Astro dev server and injects its dev toolbar.
           // That browser tooling is not part of the Docs UI captured by the golden.
-          style: refStyle,
           ...screenshotTolerance,
         });
         expect(errs, `Browser errors at ${viewport.width}x${viewport.height}`).toEqual([]);
@@ -170,7 +174,6 @@ test.describe(
         await p.screenshot({
           path: `tests/results/description-${viewport.name}.png`,
           fullPage: true,
-          style: refStyle,
         });
       }
     });
@@ -228,7 +231,6 @@ test.describe(
       await expect(p).toHaveScreenshot('compact-attachments-mode.png', {
         animations: 'disabled',
         caret: 'hide',
-        style: refStyle,
         ...screenshotTolerance,
       });
     });

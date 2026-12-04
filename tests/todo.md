@@ -178,7 +178,7 @@ The task bullets below are preserved verbatim from the Website inventory. Their 
 
 ## Current owner: `src/components/terra/editor/ContentEditor.tsx`
 
-### Migrated task text from Website `astro/src/components/editor/TerraContentEditor.tsx`
+### Migrated task text from Website `astro/src/components/editor/Editor.tsx`
 
 - [ ] `invoke` (line 58): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@74` (line 74): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
@@ -256,7 +256,7 @@ The task bullets below are preserved verbatim from the Website inventory. Their 
 - [ ] `ContentChangeListener` (line 662): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@663` (line 663): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@665` (line 665): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `TerraContentEditor` (line 699): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- [ ] `Editor` (line 699): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `updateContent` (line 716): Test successful mutation, duplicate/conflict, validation, and failed-write behavior. No direct test file is linked yet.
 - [ ] `validContentNesting` (line 717): Test valid, malformed, empty, and boundary input; assert exact output or error. No direct test file is linked yet.
 - [ ] `callback@739` (line 739): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
@@ -291,7 +291,7 @@ The task bullets below are preserved verbatim from the Website inventory. Their 
 - [ ] `callback@95` (line 95): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@109` (line 109): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 
-## Current owner: `src/components/docs/blocks.tsx and src/components/MarkdownContent.tsx`
+## Current owner: `src/components/docs/blocks.tsx and src/components/docs/view.tsx`
 
 ### Migrated task text from Website `astro/src/components/editor/_blocks.tsx`
 
@@ -385,7 +385,7 @@ The task bullets below are preserved verbatim from the Website inventory. Their 
 
 - [ ] File behavior: execute or compile this source, including expected output and failure handling. No direct test file is linked yet.
 
-## Current owner: `src/styles/style.css`
+## Current owner: `src/styles/prose.css`
 
 ### Migrated task text from Website `astro/src/components/editor/terra-content.styles.ts`
 
@@ -1881,7 +1881,7 @@ The task bullets below are preserved verbatim from the Website inventory. Their 
 - [ ] `callback@73` (line 73): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `Quiz` (line 90): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `pathnameOf` (line 114): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `DocsQuiz` (line 129): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- [ ] `Quiz` (line 129): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@131` (line 131): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@134` (line 134): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@142` (line 142): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.

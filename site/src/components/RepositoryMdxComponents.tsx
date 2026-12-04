@@ -80,7 +80,7 @@ export function DocsCallout({ kind, title, children }: MdxProps) {
  */
 export function DocsAccordion({ title, children }: MdxProps) {
   return (
-    <details className="group border-t border-primary-6 [&>*]:!my-0">
+    <details className="docs-accordion-item group border-t border-primary-6 [&>*]:!my-0">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-1.5 font-semibold text-primary-12 hover:underline focus-visible:outline-2 focus-visible:outline-primary-9 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
         {asText(title) || 'Details'}
         <span

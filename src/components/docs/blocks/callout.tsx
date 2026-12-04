@@ -11,7 +11,7 @@ IMPORTS
 import { useEditor } from '@portabletext/editor';
 
 // COMPONENTS
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import { Input } from '@terra-symposium/styling/ui';
 import React from 'react';
 import { Editor } from './shared.js';
@@ -40,7 +40,7 @@ type CalloutBlock = DocsBlock<'callout'>;
 function Callout({ block }: { block: CalloutBlock }): JSX.Element {
   const kind = typeof block.kind === 'string' ? block.kind : 'note';
   return (
-    <ErrorBoundary name="CalloutBlock">
+    <ErrBoundary name="CalloutBlock">
       <aside className="block [&>:first-child]:!mt-0 [&>:last-child]:!mb-0" data-docs-aside={kind}>
         <h4 className="title">
           {typeof block.title === 'string' ? block.title : kind === 'note' ? 'Note' : kind}
@@ -52,7 +52,7 @@ function Callout({ block }: { block: CalloutBlock }): JSX.Element {
           readOnly
         />
       </aside>
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 
@@ -76,7 +76,7 @@ function CalloutEditor({
   const block = node;
   const kind = typeof block.kind === 'string' ? block.kind : 'note';
   return (
-    <ErrorBoundary name="CalloutEditor">
+    <ErrBoundary name="CalloutEditor">
       <aside
         {...attrs}
         contentEditable={false}
@@ -110,7 +110,7 @@ function CalloutEditor({
         />
         {children}
       </aside>
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 

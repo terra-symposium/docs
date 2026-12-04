@@ -37,7 +37,7 @@ export function createConsumerProject(siteRoot, packageRoot = '.') {
     }
   })();
   // hygiene-ignore single-use -- Read the config manifest before selecting the consumer root; this preserves both fallback reads.
-  const configManifest = (() => {
+  const cfgManifest = (() => {
     try {
       return JSON.parse(readFileSync(resolve(siteRoot, 'config/package.json'), 'utf8'));
     } catch {
@@ -51,9 +51,7 @@ export function createConsumerProject(siteRoot, packageRoot = '.') {
     );
   const consumerRoot = resolve(
     siteRoot,
-    packageRoot === '.' && !hasDocs(rootManifest) && hasDocs(configManifest)
-      ? 'config'
-      : packageRoot,
+    packageRoot === '.' && !hasDocs(rootManifest) && hasDocs(cfgManifest) ? 'config' : packageRoot,
   );
   const manifestPath = resolve(consumerRoot, 'package.json');
   return {
@@ -86,7 +84,7 @@ export function createProjectExportAliases(manifest, packageRoot) {
    *
    * @returns The prefix with every regular-expression metacharacter escaped.
    */
-  const escapeRegex = (value) => value.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&');
+  const escapeRegex = (val) => val.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&');
   return Object.entries(manifest.exports).flatMap(([k, e]) => {
     const tgt = typeof e === 'string' ? e : (e?.import ?? e?.default);
     if (!tgt?.startsWith('./')) return [];

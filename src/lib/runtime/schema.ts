@@ -63,10 +63,10 @@ GUARDS
 /**
  * Checks that a value is an array of block-shaped objects before rendering stored content.
  *
- * @param value - Untrusted value to check.
+ * @param val - Untrusted value to check.
  *
  * @return Whether the value is an array of Docs blocks.
  */
-export const isDocBody = (value: unknown): value is DocBody =>
-  Array.isArray(value) &&
-  value.every((block) => block && typeof block === 'object' && '_type' in block);
+export const isDocBody = (val: unknown): val is DocBody =>
+  Array.isArray(val) &&
+  val.every((block) => block && typeof block === 'object' && '_type' in block);

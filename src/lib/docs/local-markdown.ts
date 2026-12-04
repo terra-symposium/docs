@@ -93,7 +93,7 @@ export function siteImageUrls(markdown: string, srcPath: string, base = '/'): st
   return markdown
     .split('\n')
     .map((line) => {
-      const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+      const marker = HygieneRegex.FENCE_START_REGEX().exec(line)?.[1];
       if (marker) {
         if (!fence) fence = { character: marker[0]!, length: marker.length };
         else if (marker[0] === fence.character && marker.length >= fence.length) fence = null;

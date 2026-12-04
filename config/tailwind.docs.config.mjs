@@ -1,5 +1,6 @@
 /**
  * config/tailwind.docs.config.mjs
+ * Builds the Tailwind configuration used by the Docs site.
  */
 
 /*//////////////////////////////////////////////////

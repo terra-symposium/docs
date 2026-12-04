@@ -18,14 +18,14 @@ COMPONENTS
  * Renders Portable Text paragraphs and headings with Docs prose styles.
  *
  * @param children Rendered Portable Text children.
- * @param value Portable Text block metadata, including its style and child data.
+ * @param val Portable Text block metadata, including its style and child data.
  * @param id Optional stable heading identifier.
  *
  * @returns A paragraph, heading, or fragment for the requested block style.
  */
 export function DocsTextBlock({
   children,
-  value,
+  value: val,
   id,
 }: {
   children: React.ReactNode;
@@ -35,11 +35,12 @@ export function DocsTextBlock({
   };
   id?: string;
 }): React.JSX.Element {
-  const style = value?.style ?? 'normal';
+  const style = val?.style ?? 'normal';
   if (style === 'normal') {
+    // hygiene-ignore single-use -- Keep the child check named because it selects the text block rendering path.
     const hasEmbeddedChild =
-      Array.isArray(value?.children) &&
-      value.children.some(
+      Array.isArray(val?.children) &&
+      val.children.some(
         (child) =>
           child !== null &&
           typeof child === 'object' &&

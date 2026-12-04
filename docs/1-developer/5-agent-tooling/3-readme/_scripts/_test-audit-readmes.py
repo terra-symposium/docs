@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import importlib.util
 import io
 import sys
 import tempfile
@@ -10,7 +11,13 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import audit_readmes
+AUDIT_SPEC = importlib.util.spec_from_file_location(
+    "audit_readmes", Path(__file__).with_name("_audit-readmes.py")
+)
+if AUDIT_SPEC is None or AUDIT_SPEC.loader is None:
+    raise ImportError("Could not load the README audit module")
+audit_readmes = importlib.util.module_from_spec(AUDIT_SPEC)
+AUDIT_SPEC.loader.exec_module(audit_readmes)
 
 
 class ReadmeDiscoveryTests(unittest.TestCase):

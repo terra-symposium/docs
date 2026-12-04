@@ -100,9 +100,9 @@ const navigationAudit = { expectedPages: expectedTocRoutes.length, actualPages: 
 const actualTocRoutes = [];
 const expectedTocById = new Map(expectedTocRoutes.map((e) => [e.id, e]));
 const observedCounts = new Map();
-const attachmentRouteAudit = {
+const attchRouteAudit = {
   expectedItems: tocLeaves.reduce(
-    (s, e) => s + (e.leaf.attachments ?? []).filter((attachment) => attachment.path).length,
+    (s, e) => s + (e.leaf.attachments ?? []).filter((attch) => attch.path).length,
     0,
   ),
   renderedItems: 0,
@@ -114,7 +114,7 @@ const attachmentRouteAudit = {
 };
 const localFileRoutes = new Map();
 const fileRouteEntries = [...localFileRoutes.values()];
-const attachmentModeAudit = {
+const attchModeAudit = {
   expectedPages: tocLeaves.length,
   renderedPages: 0,
   expectedItems: 0,
@@ -126,7 +126,7 @@ const attachmentModeAudit = {
   references: { localDocumentRefs: 0, externalDocumentRefs: 0, externalLinks: 0, failures: [] },
 };
 const aTocIds = new Set(tocLeaves.map(({ leaf: l }) => l.id));
-const textAttachmentEntry = tocLeaves
+const textAttchEntry = tocLeaves
   .map(({ leaf: l }) => ({
     leaf: l,
     attachment: (l.attachments ?? []).find(
@@ -216,8 +216,8 @@ const report = {
     markdownHashFailures: srcAudit.markdownHashFailures,
   },
   navigationAudit,
-  attachmentRouteAudit,
-  attachmentModeAudit,
+  attachmentRouteAudit: attchRouteAudit,
+  attachmentModeAudit: attchModeAudit,
   sourceAnomalies: srcAnomalies,
   sourceAnomalyCount: srcAnomalies.length,
   renderedAudit: {
@@ -412,13 +412,13 @@ async function discoverToc(root, knownLeaves) {
         try {
           // hygiene-ignore single-use -- Read the leaf before enumerating its attachments; moving this await changes audit sequencing.
           const src = await readFile(join(root, leafPath), 'utf8');
-          const attachments = [];
+          const attchs = [];
           for (const entry of await readdir(join(root, dirname(leafPath)), {
             withFileTypes: true,
           })) {
             if (!entry.isFile() || entry.name === 'index.md') continue;
             const bytes = await readFile(join(root, dirname(leafPath), entry.name));
-            attachments.push({
+            attchs.push({
               id: entry.name,
               name: entry.name,
               path: `./${entry.name}`,
@@ -433,7 +433,7 @@ async function discoverToc(root, knownLeaves) {
               [...knownLeaves.values()].find((l) => l.path === leafPath)?.title ??
               markdownTitle(src, dirTitle(leafDir)),
             path: leafPath,
-            attachments,
+            attachments: attchs,
           });
         } catch (err) {
           if (err.code !== 'ENOENT') throw err;
@@ -451,17 +451,17 @@ async function discoverToc(root, knownLeaves) {
 /**
  * Visits each nested Portable Text object once while skipping its type and key metadata.
  *
- * @param value Portable Text node or array to traverse.
+ * @param val Portable Text node or array to traverse.
  * @param visit Callback run for each non-array object node.
  */
-function walk(value, visit) {
-  if (Array.isArray(value)) {
-    for (const child of value) walk(child, visit);
+function walk(val, visit) {
+  if (Array.isArray(val)) {
+    for (const child of val) walk(child, visit);
     return;
   }
-  if (!value || typeof value !== 'object') return;
-  visit(value);
-  for (const [key, child] of Object.entries(value)) {
+  if (!val || typeof val !== 'object') return;
+  visit(val);
+  for (const [key, child] of Object.entries(val)) {
     if (key !== '_key' && key !== '_type') walk(child, visit);
   }
 }
@@ -469,14 +469,14 @@ function walk(value, visit) {
 /**
  * Collects all nested Portable Text objects whose `_type` matches the requested type.
  *
- * @param value Root node or array to inspect recursively.
+ * @param val Root node or array to inspect recursively.
  * @param type Portable Text `_type` value to select.
  *
  * @returns Matching nodes in traversal order.
  */
-function ofType(value, type) {
+function ofType(val, type) {
   const items = [];
-  walk(value, (i) => {
+  walk(val, (i) => {
     if (i._type === type) items.push(i);
   });
   return items;
@@ -523,12 +523,12 @@ function tableCellPlainText(v) {
 /**
  * Normalizes visible text for parity comparisons by applying NFKC and removing invisible spacing.
  *
- * @param value Text-like value from the source model or rendered page.
+ * @param val Text-like value from the source model or rendered page.
  *
  * @returns A trimmed string with whitespace runs collapsed to one space.
  */
-function normText(value) {
-  return String(value ?? '')
+function normText(val) {
+  return String(val ?? '')
     .normalize('NFKC')
     .replace(/[\u200b-\u200f\ufeff]/g, '')
     .replace(HygieneRegex.REGEX_S_G_REGEX(), ' ')
@@ -538,13 +538,13 @@ function normText(value) {
 /**
  * Checks whether normalized Markdown contains only a thematic-break marker.
  *
- * @param value Raw Markdown text from a block.
+ * @param val Raw Markdown text from a block.
  *
  * @returns `true` when the trimmed value is a valid horizontal rule.
  */
-function isMarkdownThematicBreak(value) {
+function isMarkdownThematicBreak(val) {
   return HygieneRegex.REGEX_T_2_T_2_T_2_T_REGEX().test(
-    String(value ?? '')
+    String(val ?? '')
       .replace(HygieneRegex.REGEX_R_N_G_REGEX(), '\n')
       .trim(),
   );
@@ -553,20 +553,20 @@ function isMarkdownThematicBreak(value) {
 /**
  * Converts attachment URLs rooted under the current page's files directory to portable content paths.
  *
- * @param value URL or content string that may reference a local attachment.
+ * @param val URL or content string that may reference a local attachment.
  * @param pagePath Content-relative path used to derive the page directory.
  *
  * @returns The rewritten URL string, or the input string when no page directory applies.
  */
-function normPageAssetUrls(value, pagePath) {
+function normPageAssetUrls(val, pagePath) {
   const routeDir = dirname(String(pagePath ?? ''))
     .replace(/^content\//, '')
     .split('/')
     .filter(Boolean)
     .map((s) => encodeURIComponent(s))
     .join('/');
-  if (!routeDir) return String(value ?? '');
-  return String(value ?? '')
+  if (!routeDir) return String(val ?? '');
+  return String(val ?? '')
     .split(`/files/${routeDir}/`)
     .join('./')
     .replaceAll('/files/', '/content/');
@@ -596,8 +596,8 @@ function expectedEmbedUrl(src) {
       `https://${host === 'youtube-nocookie.com' ? 'www.youtube-nocookie.com' : 'www.youtube.com'}/embed/${videoId}`,
     );
     for (const key of ['list', 'index', 'playsinline', 'rel']) {
-      const value = url.searchParams.get(key);
-      if (value) player.searchParams.set(key, value);
+      const val = url.searchParams.get(key);
+      if (val) player.searchParams.set(key, val);
     }
     const time = url.searchParams.get('start') ?? url.searchParams.get('t');
     if (time) {
@@ -620,20 +620,20 @@ function expectedEmbedUrl(src) {
 /**
  * Resolves a link against its page route and maps legacy local file URLs into content URLs.
  *
- * @param value Link value from a source mark or rendered span.
+ * @param val Link value from a source mark or rendered span.
  * @param pagePath Content-relative page route used as the relative URL base.
  *
  * @returns The resolved absolute URL, `null` for a missing or non-string link, or the raw value if parsing fails.
  */
-function canonicalHref(value, pagePath) {
-  if (typeof value !== 'string' || !value) return null;
+function canonicalHref(val, pagePath) {
+  if (typeof val !== 'string' || !val) return null;
   try {
-    const resolved = new URL(value, pagePath ? new URL(`/${pagePath}`, baseUrl) : new URL(baseUrl));
+    const resolved = new URL(val, pagePath ? new URL(`/${pagePath}`, baseUrl) : new URL(baseUrl));
     if (resolved.pathname.startsWith('/files/'))
       resolved.pathname = `/content/${resolved.pathname.slice('/files/'.length)}`;
     return resolved.href;
   } catch {
-    return value;
+    return val;
   }
 }
 
@@ -817,7 +817,7 @@ async function capturePageScreenshot(leaf, dir, label) {
   try {
     await page.evaluate(async () => {
       await document.fonts.ready;
-      await Promise.all([...document.images].map((image) => image.decode().catch(() => undefined)));
+      await Promise.all([...document.images].map((img) => img.decode().catch(() => undefined)));
     });
     await page.waitForFunction(
       () => {
@@ -1089,7 +1089,7 @@ for (const { leaf } of tocLeaves) {
     const route = url.href;
     const existing = localFileRoutes.get(route);
     if (existing && (existing.sha256 !== attachment.sha256 || existing.size !== attachment.size))
-      attachmentRouteAudit.routeFailures.push({
+      attchRouteAudit.routeFailures.push({
         id: leaf.id,
         name: attachment.name,
         issue: 'conflicting-checksums-for-route',
@@ -1109,7 +1109,7 @@ for (const { leaf } of tocLeaves) {
 for (let start = 0; start < fileRouteEntries.length; start += 4) {
   await Promise.all(
     fileRouteEntries.slice(start, start + 4).map(async (a) => {
-      attachmentRouteAudit.routeChecks++;
+      attchRouteAudit.routeChecks++;
       try {
         const response = await page.request.get(a.url, { timeout: 30000 });
         const bytes = await response.body();
@@ -1119,7 +1119,7 @@ for (let start = 0; start < fileRouteEntries.length; start += 4) {
           (a.size !== undefined && bytes.length !== a.size) ||
           actualSha256 !== a.sha256
         )
-          attachmentRouteAudit.routeFailures.push({
+          attchRouteAudit.routeFailures.push({
             id: a.id,
             name: a.name,
             url: a.url,
@@ -1130,7 +1130,7 @@ for (let start = 0; start < fileRouteEntries.length; start += 4) {
             actualSha256,
           });
       } catch (err) {
-        attachmentRouteAudit.routeFailures.push({
+        attchRouteAudit.routeFailures.push({
           id: a.id,
           name: a.name,
           url: a.url,
@@ -1140,11 +1140,11 @@ for (let start = 0; start < fileRouteEntries.length; start += 4) {
     }),
   );
 }
-if (attachmentRouteAudit.routeFailures.length)
+if (attchRouteAudit.routeFailures.length)
   failures.push({
     category: 'attachment-http-roundtrip',
-    count: attachmentRouteAudit.routeFailures.length,
-    sample: attachmentRouteAudit.routeFailures.slice(0, 20),
+    count: attchRouteAudit.routeFailures.length,
+    sample: attchRouteAudit.routeFailures.slice(0, 20),
   });
 for (let index = 0; index < leaves.length; index++) {
   const leaf = leaves[index];
@@ -1355,14 +1355,14 @@ for (let index = 0; index < leaves.length; index++) {
               text: node.innerText?.trim() ?? '',
               attributes: [...node.querySelectorAll('li')].map((item) => {
                 const spans = [...item.children].filter((child) => child.tagName === 'SPAN');
-                const value = spans[1];
+                const val = spans[1];
                 return {
                   name: spans[0]?.textContent?.trim() ?? '',
                   value:
-                    value
+                    val
                       ?.querySelector('annotation[encoding="application/x-tex"]')
                       ?.textContent?.trim() ??
-                    value?.textContent?.trim() ??
+                    val?.textContent?.trim() ??
                     '',
                 };
               }),
@@ -1401,8 +1401,8 @@ for (let index = 0; index < leaves.length; index++) {
       // hygiene-ignore single-use -- Compute normalized block text once before returning this audit record.
       const text = inline
         .map((span) => {
-          const value = span.querySelector('[data-pt-text="true"]');
-          if (value) return value.textContent ?? '';
+          const val = span.querySelector('[data-pt-text="true"]');
+          if (val) return val.textContent ?? '';
           return span.querySelector('[data-pt-line-break="true"]') ? '\n' : '';
         })
         .join('');
@@ -1983,12 +1983,11 @@ for (let index = 0; index < leaves.length; index++) {
           actual: actualHref,
         });
       const expectedAttrs = (node.data?.attributes ?? []).map((a) => {
-        const rawValue = String(a.type ?? '').trim();
+        const rawVal = String(a.type ?? '').trim();
         return {
           name: normText(a.name),
           value: normText(
-            (rawValue.match(/^\$\$([\s\S]*)\$\$$/) ?? rawValue.match(/^\$([\s\S]*)\$$/))?.[1] ??
-              rawValue,
+            (rawVal.match(/^\$\$([\s\S]*)\$\$$/) ?? rawVal.match(/^\$([\s\S]*)\$$/))?.[1] ?? rawVal,
           ),
         };
       });
@@ -2081,9 +2080,9 @@ for (let index = 0; index < leaves.length; index++) {
     const srcGraphMath = (srcGraph.nodes ?? [])
       .flatMap((n) =>
         (n.data?.attributes ?? [])
-          .map((attribute) => String(attribute.type ?? '').trim())
-          .filter((value) => /^\$[\s\S]*\$$/.test(value))
-          .map((value) => ({ node: String(n.id ?? ''), formula: value.slice(1, -1) })),
+          .map((attr) => String(attr.type ?? '').trim())
+          .filter((val) => /^\$[\s\S]*\$$/.test(val))
+          .map((val) => ({ node: String(n.id ?? ''), formula: val.slice(1, -1) })),
       )
       .sort((l, r) => `${l.node}:${l.formula}`.localeCompare(`${r.node}:${r.formula}`));
     const renderedGraphMath = (rendered.nodes ?? [])
@@ -2276,16 +2275,16 @@ for (let index = 0; index < leaves.length; index++) {
     });
 }
 for (const { leaf } of tocLeaves) {
-  const expectedAttachments = (leaf.attachments ?? []).filter((a) => a.path);
-  attachmentModeAudit.expectedItems += expectedAttachments.length;
+  const expectedAttchs = (leaf.attachments ?? []).filter((a) => a.path);
+  attchModeAudit.expectedItems += expectedAttchs.length;
   for (const attachment of leaf.attachments ?? []) {
     if (attachment.type === 'documentRef') {
       const refId = String(attachment.documentRef ?? '');
       const local = aTocIds.has(refId);
-      if (local) attachmentModeAudit.references.localDocumentRefs++;
-      else attachmentModeAudit.references.externalDocumentRefs++;
+      if (local) attchModeAudit.references.localDocumentRefs++;
+      else attchModeAudit.references.externalDocumentRefs++;
       if (local && !String(attachment.path ?? '').includes(`#${refId}`))
-        attachmentModeAudit.references.failures.push({
+        attchModeAudit.references.failures.push({
           leafId: leaf.id,
           attachment: attachment.name,
           issue: 'active-document-reference-not-local',
@@ -2293,7 +2292,7 @@ for (const { leaf } of tocLeaves) {
           path: attachment.path,
         });
       if (!local && !HygieneRegex.REGEX_HTTPS_I_REGEX().test(String(attachment.path ?? '')))
-        attachmentModeAudit.references.failures.push({
+        attchModeAudit.references.failures.push({
           leafId: leaf.id,
           attachment: attachment.name,
           issue: 'unavailable-document-reference-not-external',
@@ -2301,9 +2300,9 @@ for (const { leaf } of tocLeaves) {
           path: attachment.path,
         });
     } else if (attachment.type === 'externalLink') {
-      attachmentModeAudit.references.externalLinks++;
+      attchModeAudit.references.externalLinks++;
       if (!HygieneRegex.REGEX_HTTPS_I_REGEX().test(String(attachment.path ?? '')))
-        attachmentModeAudit.references.failures.push({
+        attchModeAudit.references.failures.push({
           leafId: leaf.id,
           attachment: attachment.name,
           issue: 'external-link-url-missing',
@@ -2358,16 +2357,16 @@ for (const { leaf } of tocLeaves) {
       issue: 'attachments-mode-not-ready',
       error: String(error).slice(0, 200),
     };
-    attachmentModeAudit.itemMismatches.push(mismatch);
+    attchModeAudit.itemMismatches.push(mismatch);
     failures.push({ category: 'attachments-mode-ready', ...mismatch });
     continue;
   }
-  attachmentModeAudit.renderedPages++;
-  if (expectedAttachments.length) attachmentModeAudit.pagesWithAttachments++;
+  attchModeAudit.renderedPages++;
+  if (expectedAttchs.length) attchModeAudit.pagesWithAttachments++;
   const actualLabels = await page
     .locator('[role="button"][aria-label^="Attachment "]')
     .evaluateAll((c) => c.map((card) => card.getAttribute('aria-label') ?? ''));
-  attachmentModeAudit.renderedItems += actualLabels.length;
+  attchModeAudit.renderedItems += actualLabels.length;
   /**
    * Builds a frequency map so attachment labels can be compared with duplicate entries preserved.
    *
@@ -2376,11 +2375,11 @@ for (const { leaf } of tocLeaves) {
    * @returns A map from each label to its occurrence count.
    */
   const counts = (items) => {
-    const values = new Map();
-    for (const item of items) values.set(item, (values.get(item) ?? 0) + 1);
-    return values;
+    const vals = new Map();
+    for (const item of items) vals.set(item, (vals.get(item) ?? 0) + 1);
+    return vals;
   };
-  const expectedCounts = counts(expectedAttachments.map((a) => `Attachment ${a.name}`));
+  const expectedCounts = counts(expectedAttchs.map((a) => `Attachment ${a.name}`));
   const actualCounts = counts(actualLabels);
   const diffs = [...new Set([...expectedCounts.keys(), ...actualCounts.keys()])]
     .map((l) => ({
@@ -2396,23 +2395,23 @@ for (const { leaf } of tocLeaves) {
       issue: 'attachment-list-mismatch',
       differences: diffs,
     };
-    attachmentModeAudit.itemMismatches.push(mismatch);
+    attchModeAudit.itemMismatches.push(mismatch);
     failures.push({ category: 'attachment-mode-ownership', ...mismatch });
   }
-  if (expectedAttachments.length) {
+  if (expectedAttchs.length) {
     await page.emulateMedia({ colorScheme: 'dark' });
     if (await capturePageScreenshot(leaf, allPageScreenshotDirs.attachments, 'attachments-dark'))
-      attachmentModeAudit.screenshotPages++;
+      attchModeAudit.screenshotPages++;
   }
 }
-if (attachmentModeAudit.references.failures.length)
+if (attchModeAudit.references.failures.length)
   failures.push({
     category: 'attachment-reference-routing',
-    count: attachmentModeAudit.references.failures.length,
-    sample: attachmentModeAudit.references.failures.slice(0, 20),
+    count: attchModeAudit.references.failures.length,
+    sample: attchModeAudit.references.failures.slice(0, 20),
   });
-if (textAttachmentEntry?.attachment) {
-  const { leaf, attachment } = textAttachmentEntry;
+if (textAttchEntry?.attachment) {
+  const { leaf, attachment } = textAttchEntry;
   const expectedText = await readFile(
     resolve(dirname(join(uniRoot, leaf.path)), attachment.path ?? attachment.name),
     'utf8',
@@ -2434,12 +2433,12 @@ if (textAttachmentEntry?.attachment) {
         /**
          * Normalizes whitespace before comparing rendered attachment previews with their source.
          *
-         * @param value DOM text or source text to compare.
+         * @param val DOM text or source text to compare.
          *
          * @returns The text with runs of whitespace collapsed to one space.
          */
-        const norm = (value) =>
-          String(value ?? '')
+        const norm = (val) =>
+          String(val ?? '')
             .replace(HygieneRegex.REGEX_S_G_REGEX(), ' ')
             .trim();
         return norm(document.querySelector(s)?.textContent).includes(norm(e).slice(0, 120));
@@ -2456,7 +2455,7 @@ if (textAttachmentEntry?.attachment) {
       renderedChars: renderedText.length,
       matchesSource: normText(renderedText).includes(normText(expectedText).slice(0, 120)),
     };
-    attachmentModeAudit.fileOpenings.push(opening);
+    attchModeAudit.fileOpenings.push(opening);
     if (!opening.matchesSource) failures.push({ category: 'attachment-text-preview', ...opening });
   } catch (error) {
     const opening = {
@@ -2467,7 +2466,7 @@ if (textAttachmentEntry?.attachment) {
       issue: 'text-attachment-preview-failed',
       error: String(error).slice(0, 200),
     };
-    attachmentModeAudit.fileOpenings.push(opening);
+    attchModeAudit.fileOpenings.push(opening);
     failures.push({ category: 'attachment-text-preview', ...opening });
   }
 } else {
@@ -2644,11 +2643,11 @@ for (const sample of screenshotSamples) {
     /**
      * Checks whether a Portable Text subtree contains a math block.
      *
-     * @param value Node or array of nodes from a tab or accordion body.
+     * @param val Node or array of nodes from a tab or accordion body.
      *
      * @returns `true` when at least one descendant has type `math`.
      */
-    const containsMath = (value) => ofType(value, 'math').length > 0;
+    const containsMath = (val) => ofType(val, 'math').length > 0;
     for (const group of ofType(parsed, 'accordion')) {
       for (const item of group.items ?? []) {
         if (!containsMath(item.content)) continue;

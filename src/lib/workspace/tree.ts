@@ -116,11 +116,11 @@ export function extractAllNodeIds(nodes: TreeType[]): string[] {
  */
 export function getSiblings(nodes: TreeType[], tgtPath: string): TreeType[] {
   if (!tgtPath || tgtPath === '.') return nodes;
-  let current = nodes;
+  let curr = nodes;
   for (const segment of tgtPath.split('/')) {
-    const branch = current.find((n): n is Branch => n.type === 'branch' && n.origName === segment);
+    const branch = curr.find((n): n is Branch => n.type === 'branch' && n.origName === segment);
     if (!branch?.children) return [];
-    current = branch.children;
+    curr = branch.children;
   }
-  return current;
+  return curr;
 }

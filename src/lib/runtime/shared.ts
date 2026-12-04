@@ -1,5 +1,6 @@
 /**
  * src/lib/runtime/shared.ts
+ * Defines shared runtime constants and helpers used across Docs blocks.
  */
 
 /*//////////////////////////////////////////////////
@@ -108,12 +109,12 @@ export function toPaths(nodes: Tree[]): string[] {
 /**
  * Recognizes API paths and absolute HTTP(S) URLs used by node content.
  *
- * @param value Candidate endpoint value.
+ * @param val Candidate endpoint value.
  *
  * @return Whether the trimmed value begins with `/api/`, `http://`, or `https://`.
  */
-export function isEndpointVal(value: string): boolean {
-  return /^(?:\/api\/|https?:\/\/)/i.test(value.trim());
+export function isEndpointVal(val: string): boolean {
+  return /^(?:\/api\/|https?:\/\/)/i.test(val.trim());
 }
 /**
  * Removes leading underscores from a navigation title for display.
@@ -123,7 +124,7 @@ export function isEndpointVal(value: string): boolean {
  * @return Display label with leading underscores omitted.
  */
 export function toNodeLabel(title: string): string {
-  return title?.replace(/^_+/, '') ?? '';
+  return title?.replace(HygieneRegex.LEADING_UNDERSCORES_REGEX(), '') ?? '';
 }
 /**
  * Returns the parent path while preserving the root for top-level paths.
@@ -133,9 +134,9 @@ export function toNodeLabel(title: string): string {
  * @return Parent pathname or `.` when the input has no directory separator.
  */
 export function dirname(path: string): string {
-  const value = trimTrailingSlashes(path);
-  const index = value.lastIndexOf('/');
-  return index < 0 ? '.' : value.slice(0, index) || '/';
+  const val = trimTrailingSlashes(path);
+  const index = val.lastIndexOf('/');
+  return index < 0 ? '.' : val.slice(0, index) || '/';
 }
 /**
  * Extracts the final path segment and optionally removes its known extension.
@@ -177,11 +178,11 @@ export function buildRoute(sectionId: string, groupId?: string, leafId?: string)
 /**
  * Resolves a URL or pathname to Docs navigation identifiers.
  *
- * @param value Route or URL entered by the caller.
+ * @param val Route or URL entered by the caller.
  *
  * @return Tree, optional branch and leaf, target id, and canonical pathname.
  */
-export function parseRoute(value: string): {
+export function parseRoute(val: string): {
   sectionId: string;
   groupId?: string;
   leafId?: string;
@@ -190,7 +191,7 @@ export function parseRoute(value: string): {
 } {
   const hostResolver = getDocsHostAdapter()?.resolveRoute;
   if (hostResolver) {
-    const resolved = hostResolver(value);
+    const resolved = hostResolver(val);
     return 'treeId' in resolved
       ? {
           sectionId: resolved.treeId,
@@ -203,7 +204,7 @@ export function parseRoute(value: string): {
   }
   try {
     const root = trimTrailingSlashes(docsRootPath()) || '/';
-    const pathname = new URL(value, 'http://localhost').pathname;
+    const pathname = new URL(val, 'http://localhost').pathname;
     const parts = (
       root === '/'
         ? pathname.replace(/^\//, '')

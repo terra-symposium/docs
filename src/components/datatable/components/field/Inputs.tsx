@@ -62,10 +62,11 @@ import type {
 TYPES
 //////////////////////////////////////////////////*/
 
+// hygiene-ignore single-use -- Keep the Field props contract named independently of its implementation.
 /**
  * Values and callbacks used to render and edit a schema field.
  */
-export interface FieldProps {
+interface FieldProps {
   value: unknown;
   attribute: SchemaAttr;
   record?: DataRecord | undefined;
@@ -76,20 +77,22 @@ export interface FieldProps {
   editingChange?: ((editing: boolean) => void) | undefined;
 }
 
+// hygiene-ignore single-use -- Keep the tag picker props contract named for its component boundary.
 /**
  * Values and callbacks for a multi-value tag selector.
  */
-export interface TagsProps {
+interface TagsProps {
   value: string[];
   options: TagsOpt[];
   onChange: (val: string[]) => void;
   table?: boolean | undefined;
 }
 
+// hygiene-ignore single-use -- Keep the date picker props contract named for its component boundary.
 /**
  * Values and callbacks for an editable date field.
  */
-export interface DateSelectProps {
+interface DateSelectProps {
   value: unknown;
   onChange: (val: string) => void;
   table?: boolean | undefined;
@@ -98,10 +101,11 @@ export interface DateSelectProps {
   editingChange?: ((editing: boolean) => void) | undefined;
 }
 
+// hygiene-ignore single-use -- Keep the image preview props contract named for its component boundary.
 /**
  * Source and rendering context for an image preview.
  */
-export interface ImgPreviewProps {
+interface ImgPreviewProps {
   source: string;
   record?: DataRecord | undefined;
   table?: boolean | undefined;
@@ -113,10 +117,12 @@ HELPERS
 
 const EMPTY = '—';
 
+// hygiene-ignore single-use -- Cache locale-derived labels once instead of rebuilding them per picker.
 const DATE_MONTHS = Array.from({ length: 12 }, (_, m) =>
   new Date(2026, m, 1).toLocaleString('default', { month: 'short' }),
 );
 
+// hygiene-ignore single-use -- Cache the shared year range instead of rebuilding it per picker.
 const DATE_YEARS = Array.from({ length: 201 }, (_, i) => 1900 + i);
 
 /**
@@ -139,15 +145,6 @@ const mediaSrc = (src: string): string => {
  * @returns An empty array for multi-value fields or an empty string otherwise.
  */
 const clearedVal = (attr: SchemaAttr): unknown => (attr.multiple || attr.dynamic ? [] : '');
-
-/**
- * Checks whether a media path refers to a testimonial image.
- *
- * @param src - Stored media path or URL.
- *
- * @returns `true` for testimonial image routes.
- */
-const testimonialPreview = (src: string): boolean => src.includes('/api/media/testimonial');
 
 /**
  * Checks whether a media path refers to a stimulus video.
@@ -218,6 +215,7 @@ function Empty({ table = false }: { table?: boolean | undefined }): JSX.Element 
   );
 }
 
+// hygiene-ignore single-use -- Keep value serialization separate from the clipboard event adapter.
 /**
  * Serializes a cell value for clipboard writes.
  *
@@ -337,13 +335,16 @@ export function Cell(ctx: CellContext<DataRecord, unknown>): JSX.Element {
   const region = multi ? (cells?.list ?? []).filter((e) => e.columnId === colId) : [];
   const ids = table.getRowModel().rows.map((e) => toStr(e.original._id));
   const index = ids.indexOf(rowId);
+  // hygiene-ignore single-use -- Name the selected-range edges before mapping them to border styles.
   const top = multi && !region.some((e) => e.rowId === ids[index - 1]);
+  // hygiene-ignore single-use -- Keep the lower edge paired with the upper edge for selection styling.
   const bottom = multi && !region.some((e) => e.rowId === ids[index + 1]);
   const write = meta?.update ? (val: unknown) => meta.update?.(rowId, colId, val) : undefined;
   const focusCell = (): void => {
     const element = cellRef.current;
     if (!element) return;
     const rect = element.getBoundingClientRect();
+    // hygiene-ignore single-use -- Group the viewport bounds check under the behavior it controls.
     const visible =
       rect.top >= 0 &&
       rect.left >= 0 &&
@@ -470,6 +471,7 @@ export function Cell(ctx: CellContext<DataRecord, unknown>): JSX.Element {
   );
 }
 
+// hygiene-ignore single-use -- Keep the stateful date picker as a component boundary inside Field.
 /**
  * Displays the date picker used by date fields in table and form contexts.
  *
@@ -482,7 +484,7 @@ export function Cell(ctx: CellContext<DataRecord, unknown>): JSX.Element {
  *
  * @returns Popover-backed date picker.
  */
-export function DateSelect({
+function DateSelect({
   value: val,
   onChange,
   table,
@@ -643,6 +645,7 @@ export function DateSelect({
   );
 }
 
+// hygiene-ignore single-use -- Keep media loading and preview dialogs isolated from field selection logic.
 /**
  * Displays an image preview for table and form contexts.
  *
@@ -652,11 +655,9 @@ export function DateSelect({
  *
  * @returns Preview element or the shared empty state.
  */
-export function ImgPreview({ source: src, record, table }: ImgPreviewProps): JSX.Element {
+function ImgPreview({ source: src, record, table }: ImgPreviewProps): JSX.Element {
   const [ratio, setRatio] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const square = testimonialPreview(src);
-  const stimulus = stimulusPreview(src);
   const previewSrc = mediaSrc(src);
 
   useEffect(() => {
@@ -665,7 +666,7 @@ export function ImgPreview({ source: src, record, table }: ImgPreviewProps): JSX
   }, [src]);
 
   if (!src) return <Empty table={table} />;
-  if (stimulus)
+  if (stimulusPreview(src))
     return table ? (
       <Dialog>
         <DialogTrigger asChild>
@@ -719,7 +720,7 @@ export function ImgPreview({ source: src, record, table }: ImgPreviewProps): JSX
         <div className="flex items-center justify-center bg-primary-1/40 p-2">
           <div
             className="relative w-full max-w-[calc(70vh*2)] overflow-hidden rounded-md bg-primary-2/60"
-            style={{ aspectRatio: square ? 1 : (ratio ?? 16 / 9) }}
+            style={{ aspectRatio: src.includes('/api/media/testimonial') ? 1 : (ratio ?? 16 / 9) }}
           >
             {!loaded && <div className="absolute inset-0 animate-pulse bg-primary-3/60" />}
             <img
@@ -934,6 +935,7 @@ export function Field({
   );
 }
 
+// hygiene-ignore single-use -- Keep the stateful tag picker as a component boundary inside Field.
 /**
  * Displays a multi-select tag control with search support.
  *
@@ -946,7 +948,7 @@ export function Field({
  *
  * @returns Popover-based tag selector.
  */
-export function Tags({
+function Tags({
   value: val,
   options: opts,
   onChange,

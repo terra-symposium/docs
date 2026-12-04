@@ -1,5 +1,6 @@
 /**
  * site/local-source-rebuild-plugin.mjs
+ * Watches linked local packages and rebuilds Docs when their source changes.
  */
 /* Rebuild this checkout's package when its Docs site is used as a development host. */
 

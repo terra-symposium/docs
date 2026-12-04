@@ -25,10 +25,10 @@ HELPERS
  * Server-renders Markdown through the same React renderer used by live Docs pages.
  *
  * @param markdown - Markdown source whose blocks should use the shared Docs renderer.
- * @param options - Optional block renderers and display options for those components.
+ * @param opts - Optional block renderers and display options for those components.
  *
  * @return Static HTML produced by the same React tree used by live Docs pages.
  */
-export function renderMd(markdown: string, options: DocsBlockOpts = {}): string {
-  return renderToStaticMarkup(createElement(DocsMd, { markdown, options }));
+export function renderMd(markdown: string, opts: DocsBlockOpts = {}): string {
+  return renderToStaticMarkup(createElement(DocsMd, { markdown, options: opts }));
 }

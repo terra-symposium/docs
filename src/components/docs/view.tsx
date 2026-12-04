@@ -1,5 +1,6 @@
 /**
  * src/components/docs/view.tsx
+ * Renders read-only Docs values through the configured block registry.
  */
 
 /*//////////////////////////////////////////////////
@@ -14,7 +15,17 @@ import { useCallback, useEffect, useMemo } from 'react';
 
 // COMPONENTS
 import { DocsRichBlock } from './blocks/index.js';
-import { Checkbox, Tabs, TabsContent, TabsList, TabsTrigger } from '@terra-symposium/styling/ui';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Checkbox,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@terra-symposium/styling/ui';
 
 // TYPES
 import type { DocsBlockOpts, DocsMdProps } from '../../lib/types.js';
@@ -42,7 +53,7 @@ HELPERS
  * Renders Docs Markdown through the shared view and editor block components.
  *
  * @param markdown - Source Markdown whose block syntax is converted to Docs values.
- * @param options - Host-specific block renderers available to the conversion.
+ * @param opts - Host-specific block renderers available to the conversion.
  *
  * @returns React elements for converted rich blocks, including shared tabs and accordions.
  *
@@ -86,7 +97,7 @@ HELPERS
  *
  * [Read Docs setup](/0-consumer/0-installation/0-getting-started/)
  */
-export function DocsMd({ markdown, options }: DocsMdProps): JSX.Element {
+export function DocsMd({ markdown, options: opts }: DocsMdProps): JSX.Element {
   const quizCtx = useQuizContext();
   const parsed = useMemo(() => {
     if (mdHeadingDepthIssues(markdown).length)
@@ -109,7 +120,7 @@ export function DocsMd({ markdown, options }: DocsMdProps): JSX.Element {
         ] as RichBlock[],
         pageQuiz: null,
       };
-    const blocks = mdToDocsVal(markdown, options) as RichBlock[];
+    const blocks = mdToDocsVal(markdown, opts) as RichBlock[];
     if (!quizCtx) return { blocks, pageQuiz: null };
     const quizBlock = blocks.at(-1);
     const heading = blocks.at(-2);
@@ -129,7 +140,7 @@ export function DocsMd({ markdown, options }: DocsMdProps): JSX.Element {
     } catch {
       return { blocks, pageQuiz: null };
     }
-  }, [markdown, options, Boolean(quizCtx)]);
+  }, [markdown, opts, Boolean(quizCtx)]);
   const renderMd = useCallback((src: string) => <DocsMd markdown={src} />, []);
   const registerAuthoredQuiz = quizCtx?.registerAuthoredQuiz;
   useEffect(() => {
@@ -141,9 +152,10 @@ export function DocsMd({ markdown, options }: DocsMdProps): JSX.Element {
     if (!registerAuthoredQuiz || !authoredQuiz || authoredQuiz.renderMd) return;
     registerAuthoredQuiz({ quiz: authoredQuiz.quiz, renderMd });
   }, [quizCtx?.authoredQuiz, registerAuthoredQuiz, renderMd]);
-  return <DocsBlocks blocks={parsed.blocks} options={options} />;
+  return <DocsBlocks blocks={parsed.blocks} options={opts} />;
 }
 
+// hygiene-ignore single-use -- Keep block text extraction named because multiple render branches use the same normalization rule.
 /**
  * Extracts visible text from a Portable Text heading to detect the final Quiz section.
  *
@@ -165,14 +177,14 @@ function blockText(block: RichBlock): string {
  * Render structured Docs blocks with the same list grouping used for Markdown.
  *
  * @param blocks - Rich blocks in document order.
- * @param options - Optional renderer and block configuration.
+ * @param opts - Optional renderer and block configuration.
  *
  * @returns React elements for the grouped document blocks.
  *
  */
 export function DocsBlocks({
   blocks,
-  options,
+  options: opts,
 }: {
   blocks: RichBlock[];
   options?: DocsBlockOpts | undefined;
@@ -187,8 +199,8 @@ export function DocsBlocks({
       continue;
     }
     if (block._type === 'tabs' || block._type === 'accordion')
-      output.push(<MdGroup key={block._key ?? i} block={block} options={options} />);
-    else output.push(<DocsRichBlock key={block._key ?? i} block={block} options={options} />);
+      output.push(<MdGroup key={block._key ?? i} block={block} options={opts} />);
+    else output.push(<DocsRichBlock key={block._key ?? i} block={block} options={opts} />);
     i += 1;
   }
   return <>{output}</>;
@@ -297,13 +309,13 @@ function isMdListItem(block: RichBlock): boolean {
  * Renders a parsed Markdown tab or accordion group with the shared Styling controls.
  *
  * @param block Group type and ordered items emitted by the Markdown parser.
- * @param options Rich-block capabilities passed to nested Markdown bodies.
+ * @param opts Rich-block capabilities passed to nested Markdown bodies.
  *
  * @returns An interactive Styling tab group or accordion with Markdown-rendered item bodies.
  */
 function MdGroup({
   block,
-  options,
+  options: opts,
 }: {
   block: Record<string, unknown>;
   options?: DocsBlockOpts | undefined;
@@ -319,16 +331,15 @@ function MdGroup({
   const body = (item: Record<string, unknown>): JSX.Element => {
     const content = Array.isArray(item.content) ? item.content : [];
     return content.length ? (
-      <DocsBlocks blocks={content as RichBlock[]} options={options} />
+      <DocsBlocks blocks={content as RichBlock[]} options={opts} />
     ) : (
-      <DocsMd markdown={typeof item.markdown === 'string' ? item.markdown : ''} options={options} />
+      <DocsMd markdown={typeof item.markdown === 'string' ? item.markdown : ''} options={opts} />
     );
   };
   if (block._type === 'tabs') return <MdTabs items={items} body={body} />;
   return <MdAccordions items={items} body={body} />;
 }
 
-// hygiene-ignore single-use -- Astro MDX maps this named renderer as a custom Markdown component.
 /**
  * Renders related, parallel methods, versions, or modes for one shared reader question.
  *
@@ -427,7 +438,6 @@ export function MdTabs({
   );
 }
 
-// hygiene-ignore single-use -- Astro MDX maps this named renderer as a custom Markdown component.
 /**
  * Renders independent cases that readers may inspect in any order.
  *
@@ -492,26 +502,17 @@ export function MdAccordions({
   body: (item: Record<string, unknown>) => JSX.Element;
 }): JSX.Element {
   return (
-    <div className="docs-markdown-accordions">
-      <div className="docs-markdown-accordion">
-        {items.map((item, i) => (
-          <details
-            key={i}
-            className="docs-accordion-item group border-t border-primary-6 [&>*]:!my-0"
-          >
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-1.5 font-semibold text-primary-12 hover:underline focus-visible:outline-2 focus-visible:outline-primary-9 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
-              {typeof item.title === 'string' && item.title ? item.title : `Item ${i + 1}`}
-              <span
-                className="flex-none transition-transform duration-200 group-open:rotate-180"
-                aria-hidden="true"
-              >
-                ⌄
-              </span>
-            </summary>
-            <div className="w-full min-w-0 pb-2">{body(item)}</div>
-          </details>
-        ))}
-      </div>
-    </div>
+    <Accordion type="multiple" variant="sm" className="docs-markdown-accordions">
+      {items.map((item, i) => {
+        // hygiene-ignore single-use -- Keep the fallback title named to distinguish authored and generated headings.
+        const title = typeof item.title === 'string' && item.title ? item.title : `Item ${i + 1}`;
+        return (
+          <AccordionItem key={i} value={String(i)} className="docs-accordion-item">
+            <AccordionTrigger>{title}</AccordionTrigger>
+            <AccordionContent className="docs-block-stack">{body(item)}</AccordionContent>
+          </AccordionItem>
+        );
+      })}
+    </Accordion>
   );
 }

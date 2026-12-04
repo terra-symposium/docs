@@ -14,21 +14,21 @@ import * as HygieneRegex from '../../regex.mjs';
 /**
  * JSON-quotes a string for use in an MDX or JSX attribute.
  *
- * @param value - String value to encode.
+ * @param val - String value to encode.
  *
  * @return JSON-quoted string literal suitable for embedding in an attribute.
  */
-export const quote = (value: string): string => JSON.stringify(value);
+export const quote = (val: string): string => JSON.stringify(val);
 
 /**
  * Escapes HTML metacharacters before text is emitted as Docs markup.
  *
- * @param value - Text to escape.
+ * @param val - Text to escape.
  *
  * @return Text with ampersands, angle brackets, quotes, and apostrophes replaced by HTML entities.
  */
-const escHtml = (value: string): string =>
-  value
+const escHtml = (val: string): string =>
+  val
     .replace(HygieneRegex.REGEX_G_REGEX_17(), '&amp;')
     .replace(HygieneRegex.REGEX_G_REGEX_23(), '&lt;')
     .replace(HygieneRegex.REGEX_G_REGEX_24(), '&gt;')

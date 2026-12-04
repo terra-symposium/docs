@@ -11,10 +11,10 @@ IMPORTS
 import { extractVisibleCells, hasAccessor, resPreviewField } from '../../core/utils.js';
 import { flexRender } from '@tanstack/react-table';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { cn } from '@terra-symposium/styling/ui';
 
 // COMPONENTS
 import {
-  cn,
   CtxMenu,
   CtxMenuContent,
   CtxMenuItem,
@@ -41,6 +41,7 @@ import type { DataTableGridProps, TableMeta, TableRow as DataTableRow } from '..
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// hygiene-ignore single-use -- Keep the grid exported for the DataTable page composition.
 /**
  * Renders the scrollable table header and body.
  *

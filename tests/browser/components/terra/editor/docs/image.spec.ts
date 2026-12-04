@@ -1,5 +1,6 @@
 /**
  * tests/browser/components/terra/editor/docs/image.spec.ts
+ * Verifies image block rendering and attachment handling.
  */
 
 /*//////////////////////////////////////////////////

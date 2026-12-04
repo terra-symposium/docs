@@ -1,5 +1,6 @@
 /**
  * src/lib/workspace/host-runtime.ts
+ * Creates the adapters that connect workspace actions to a host application.
  */
 
 /*//////////////////////////////////////////////////

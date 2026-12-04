@@ -26,6 +26,7 @@ const HARNESS_ROUTES = [
   ['/static-leaf-swap/[page]/', 'static-leaf-swap.astro'],
 ];
 
+// hygiene-ignore single-use -- Keep the exported route list available to integration harness consumers.
 /**
  * Registers test-only Astro pages without adding them to the application route tree.
  *

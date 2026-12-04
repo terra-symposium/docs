@@ -8,7 +8,8 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary } from '@terra-symposium/boundaries/react';
+import * as HygieneRegex from '../../../lib/regex.mjs';
 
 // TYPES
 import type { DocsBlock } from '../../../lib/types.js';
@@ -43,12 +44,12 @@ export function Embed({ block }: { block: DocsBlock<'embed'> }): JSX.Element | n
         `https://${host === 'youtube-nocookie.com' ? 'www.youtube-nocookie.com' : 'www.youtube.com'}/embed/${videoId}`,
       );
       for (const param of ['list', 'index', 'playsinline', 'rel']) {
-        const value = url.searchParams.get(param);
-        if (value) embed.searchParams.set(param, value);
+        const val = url.searchParams.get(param);
+        if (val) embed.searchParams.set(param, val);
       }
       const time = url.searchParams.get('start') ?? url.searchParams.get('t');
       let seconds: number | undefined;
-      if (time && /^\d+$/.test(time)) seconds = Number(time);
+      if (time && HygieneRegex.DIGITS_ONLY_REGEX().test(time)) seconds = Number(time);
       else if (time) {
         const match = time.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i);
         if (match?.[0]) {
@@ -66,7 +67,7 @@ export function Embed({ block }: { block: DocsBlock<'embed'> }): JSX.Element | n
 
   // RENDER
   return (
-    <ErrorBoundary name="Embed">
+    <ErrBoundary name="Embed">
       <iframe
         className="my-6 w-full border-0"
         src={embedSrc}
@@ -76,7 +77,7 @@ export function Embed({ block }: { block: DocsBlock<'embed'> }): JSX.Element | n
           width: block.width ?? '100%',
         }}
       />
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 

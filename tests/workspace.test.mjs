@@ -1,5 +1,6 @@
 /**
  * tests/workspace.test.mjs
+ * Checks workspace data and host adapter behavior.
  */
 
 /*//////////////////////////////////////////////////

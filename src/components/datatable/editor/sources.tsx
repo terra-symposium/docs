@@ -48,6 +48,7 @@ import type { MergeMode, SrcEditorProps } from '../core/types.js';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// hygiene-ignore single-use -- Keep source editing as a named tab component within the interface editor.
 /**
  * Renders controls for source mappings, merge settings, and field values.
  *
@@ -158,6 +159,7 @@ export function SrcsEditor({ editor }: { editor: SrcEditorProps }): JSX.Element 
           ...groups.inputs.map((k) => ({ k, v: true })),
         ].map(({ k, v }) => {
           const field = fields.find((i) => src?.mapping[i.name] === k);
+          // hygiene-ignore single-use -- Keep the bounded sample distinct from the full preview used for source suggestions.
           const sample = Array.from(new Set(preview.map((i) => get(i, k))))
             .filter(Boolean)
             .slice(0, 5);

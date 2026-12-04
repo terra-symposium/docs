@@ -1,5 +1,6 @@
 /**
  * tests/browser/components/terra/editor/docs/callout.spec.ts
+ * Verifies callout rendering and editing in the browser.
  */
 
 /*//////////////////////////////////////////////////

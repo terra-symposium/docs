@@ -1,5 +1,6 @@
 /**
  * tests/browser/components/terra/editor/docs/accordion.spec.ts
+ * Verifies accordion rendering, grouping, and interaction in the editor.
  */
 
 /*//////////////////////////////////////////////////

@@ -64,14 +64,9 @@ import * as HygieneRegex from '../../lib/regex.mjs';
 import { Suspense } from 'react';
 import { Toaster } from 'sonner';
 import { QuizProvider } from '../docs/quiz.js';
-import { Fragment } from 'react';
-import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary as DocsErrBoundary } from '@terra-symposium/boundaries/react';
 import {
   Button,
-  Card,
-  CardHeader,
-  CardContent,
-  CardTitle,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -101,6 +96,7 @@ import { Attchs } from './attachments.js';
 import { ExportDialog } from './export.js';
 
 // DATA
+import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
 import { IMAGE_TYPES, MIME } from '../../lib/runtime/shared.js';
 
 // TYPES
@@ -296,8 +292,8 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
     // the same hue as the inline workspace, as they did when the site applied
     // the hue palette to the document root before extraction.
     const tgt = document.body;
-    const origValues = new Map<string, { value: string; priority: string }>();
-    const appliedValues = new Map<string, string>();
+    const origVals = new Map<string, { value: string; priority: string }>();
+    const appliedVals = new Map<string, string>();
     const origThemeClasses = {
       dark: tgt.classList.contains('dark'),
       light: tgt.classList.contains('light'),
@@ -339,13 +335,13 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
       ]) {
         const val = computed.getPropertyValue(token).trim();
         if (!val) continue;
-        if (!origValues.has(token))
-          origValues.set(token, {
+        if (!origVals.has(token))
+          origVals.set(token, {
             value: tgt.style.getPropertyValue(token),
             priority: tgt.style.getPropertyPriority(token),
           });
         if (tgt.style.getPropertyValue(token) !== val) tgt.style.setProperty(token, val);
-        appliedValues.set(token, val);
+        appliedVals.set(token, val);
       }
       const explicitTheme = workspace.closest<HTMLElement>('.dark, .light');
       if (explicitTheme) {
@@ -371,8 +367,8 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
     return () => {
       obs.disconnect();
       darkPreference.removeEventListener('change', syncPortalTheme);
-      for (const [token, orig] of origValues) {
-        if (tgt.style.getPropertyValue(token) !== appliedValues.get(token)) continue;
+      for (const [token, orig] of origVals) {
+        if (tgt.style.getPropertyValue(token) !== appliedVals.get(token)) continue;
         if (orig.value) tgt.style.setProperty(token, orig.value, orig.priority);
         else tgt.style.removeProperty(token);
       }
@@ -393,7 +389,7 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
   return (
     <div
       ref={portalThemeRoot}
-      className="theme-scope min-h-screen bg-primary-1 text-primary-12"
+      className={DOCS_LAYOUT_CLASSES.pageTheme}
       style={docsHueStyle(hue ?? null)}
       suppressHydrationWarning
     >
@@ -532,7 +528,7 @@ const EditorSurfaces = {
       empty: useRef<EditorRefs>({} as EditorRefs),
     };
     const [init, setInit] = useState(false);
-    const [docsAttachments, setDocsAttchs] = useState<DocsHostAttch[]>([]);
+    const [docsAttchs, setDocsAttchs] = useState<DocsHostAttch[]>([]);
     const transition = useContext(TransitionCtx);
     useEffect(() => {
       if (!surface) return;
@@ -601,10 +597,10 @@ const EditorSurfaces = {
         setDocsAttchs([]);
         return;
       }
-      void actions.read.doc.attachments({ path }).then(({ data, error }) => {
+      void actions.read.doc.attachments({ path }).then(({ data, error: err }) => {
         if (!a) return;
-        if (error) {
-          console.error('[Docs:attachments] load-failed', { path, error });
+        if (err) {
+          console.error('[Docs:attachments] load-failed', { path, error: err });
           setDocsAttchs([]);
           return;
         }
@@ -2403,7 +2399,7 @@ const EditorSurfaces = {
                 /^https?:$/i.test(new URL(trimmed).protocol) &&
                 new RegExp(
                   `\\.(${Object.values(IMAGE_TYPES)
-                    .map((extension) => extension.substring(1))
+                    .map((ext) => ext.substring(1))
                     .join('|')})(?:$|[?#])`,
                   'i',
                 ).test(trimmed)
@@ -2485,7 +2481,7 @@ const EditorSurfaces = {
       );
     const { editor, parseError: parseErr, refs } = surface;
 
-    // RENDER
+    // HOSTED DOCUMENT VIEW
     return (
       <div
         ref={(e) => {
@@ -2532,7 +2528,7 @@ const EditorSurfaces = {
                   ? editor.draft.content
                   : undefined) as unknown as Content
               }
-              docsAttachments={docsAttachments}
+              docsAttachments={docsAttchs}
               {...(blocks === undefined ? {} : { blocks })}
               readOnly={!editable}
               toolbarActions={
@@ -2586,7 +2582,7 @@ const EditorSurfaces = {
     contributors?: string[] | null | undefined;
     updatedAt?: string | undefined;
   }): JSX.Element {
-    // STATES
+    // EDITOR VIEW STATE
     const edit = useContext(EditStateCtx);
     const draft: Pick<Draft, 'description' | 'title'> = edit?.draft ?? {
       description: desc,
@@ -2597,8 +2593,8 @@ const EditorSurfaces = {
     const descRef = useRef<HTMLTextAreaElement>(null);
     useLayoutEffect(() => {
       const input = titleRef.current;
-      const context = window.document.createElement('canvas').getContext('2d');
-      if (!input || !context) return;
+      const ctx = window.document.createElement('canvas').getContext('2d');
+      if (!input || !ctx) return;
       let a = true;
       /**
        * Fit the title within its input after fonts and layout settle.
@@ -2617,9 +2613,9 @@ const EditorSurfaces = {
           Number.parseFloat(styles.paddingRight || '0');
         const text = input.value || input.placeholder;
         if (!text || !Number.isFinite(baseSize) || available <= 0) return;
-        context.font = `${styles.fontStyle} ${styles.fontWeight} ${baseSize}px ${styles.fontFamily}`;
+        ctx.font = `${styles.fontStyle} ${styles.fontWeight} ${baseSize}px ${styles.fontFamily}`;
         const textWidth =
-          context.measureText(text).width +
+          ctx.measureText(text).width +
           Math.max(text.length - 1, 0) * (Number.parseFloat(styles.letterSpacing) || 0);
         if (textWidth > available)
           input.style.fontSize = `${Math.max(12, (baseSize * (available - 1)) / textWidth)}px`;
@@ -2685,10 +2681,10 @@ const EditorSurfaces = {
       };
     }, [draft.description]);
 
-    // RENDER
+    // PAGE HEADER VIEW
     // prettier-ignore
     return (<header className='document-header relative z-10 w-full print:!mb-8 print:border-none'>
-				<div className={cn('mx-auto w-full px-6 pb-10 pt-7 transition-opacity duration-200 md:px-10 print:!pb-3', full ? 'max-w-none' : 'max-w-7xl')}>
+				<div className={cn('mx-auto w-full px-6 pb-[2.125rem] pt-7 transition-opacity duration-200 md:px-10 print:!pb-3', full ? 'max-w-none' : 'max-w-7xl')}>
 					<div>
 						<Label htmlFor='docs-title' className='sr-only'>Title</Label>
 						<Input ref={titleRef} id='docs-title' value={draft.title} onChange={e => {
@@ -2792,7 +2788,7 @@ function DocsWorkspaceScaffold({
 }): JSX.Element {
   const host = getDocsHostAdapter();
 
-  // STATES
+  // HOSTED WORKSPACE STATE
   // Match the original Docs shell: only render the Portable Text editor after hydration.
   // Its external store is not SSR-safe, and rendering it in the initial HTML causes React #419.
   const [hydrated, setHydrated] = useState<boolean>(standalone || staticContent);
@@ -3017,7 +3013,7 @@ function DocsWorkspaceScaffold({
           ...prev,
           ...detail,
           contributors: Array.isArray(detail.contributors)
-            ? detail.contributors.filter((value): value is string => typeof value === 'string')
+            ? detail.contributors.filter((val): val is string => typeof val === 'string')
             : pathname === prev.pathname && Array.isArray(prev.contributors)
               ? prev.contributors
               : [],
@@ -3222,9 +3218,9 @@ function DocsWorkspaceScaffold({
     const syncLifecycle = {
       syncActive: (): void => {
         if (!syncState.els.length) {
-          setTocStateIfChanged((previous) => ({
+          setTocStateIfChanged((prev) => ({
             active: null,
-            headings: previous.path === currDoc.pathname ? previous.headings : [],
+            headings: prev.path === currDoc.pathname ? prev.headings : [],
             path: currDoc.pathname,
           }));
           return;
@@ -3233,17 +3229,17 @@ function DocsWorkspaceScaffold({
         for (let index = syncState.els.length - 1; index >= 0; index--) {
           const el = syncState.els[index];
           if (el && el.getBoundingClientRect().top <= syncState.threshold) {
-            setTocStateIfChanged((previous) => ({
+            setTocStateIfChanged((prev) => ({
               active: el.id,
-              headings: previous.path === currDoc.pathname ? previous.headings : [],
+              headings: prev.path === currDoc.pathname ? prev.headings : [],
               path: currDoc.pathname,
             }));
             return;
           }
         }
-        setTocStateIfChanged((previous) => ({
+        setTocStateIfChanged((prev) => ({
           active: syncState.els[0]?.id ?? null,
-          headings: previous.path === currDoc.pathname ? previous.headings : [],
+          headings: prev.path === currDoc.pathname ? prev.headings : [],
           path: currDoc.pathname,
         }));
       },
@@ -3317,8 +3313,8 @@ function DocsWorkspaceScaffold({
             setTocStateIfChanged({ active: null, headings: [], path: currDoc.pathname });
             return;
           }
-          setTocStateIfChanged((previous) => ({
-            active: previous.path === currDoc.pathname ? previous.active : null,
+          setTocStateIfChanged((prev) => ({
+            active: prev.path === currDoc.pathname ? prev.active : null,
             headings,
             path: currDoc.pathname,
           }));
@@ -3387,7 +3383,7 @@ function DocsWorkspaceScaffold({
     window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
   }, []);
 
-  // RENDER
+  // HOSTED CONTENT VIEW
   if (standalone)
     return (
       <TransitionShell
@@ -3402,7 +3398,7 @@ function DocsWorkspaceScaffold({
                 data-docs-body-content
                 data-docs-view-root="true"
               >
-                <DocsErrorBoundary
+                <DocsErrBoundary
                   name="StandaloneBody"
                   fallback={() => (
                     <AlertError
@@ -3415,7 +3411,7 @@ function DocsWorkspaceScaffold({
                     body={isDocBody(currDoc.content) ? currDoc.content : []}
                     resetKey={currDoc.path ?? currDoc.pathname}
                   />
-                </DocsErrorBoundary>
+                </DocsErrBoundary>
               </div>
             </div>
           </div>
@@ -3451,13 +3447,13 @@ function DocsWorkspaceScaffold({
       {/* NAV SIDEBAR; larger than sm */}
       <SidebarInset className="relative flex min-h-svh min-w-0 flex-col print:min-h-0">
         {/* NAV HEADER; sm or smaller */}
-        <DocsErrorBoundary name="NavHeader">
+        <DocsErrBoundary name="NavHeader">
           <header className="flex h-14 shrink-0 items-center border-b border-primary-6 bg-primary-2 px-5 md:hidden print:hidden">
             <SidebarTrigger />
             <Separator orientation="vertical" className="mx-2 h-4" />
             <span className="font-serif text-lg">{host?.siteTitle ?? 'Terra Symposium'}</span>
           </header>
-        </DocsErrorBoundary>
+        </DocsErrBoundary>
         <div
           className={cn('relative flex min-h-0 flex-1 flex-col', isLoading && 'overflow-hidden')}
         >
@@ -3508,7 +3504,7 @@ function DocsWorkspaceScaffold({
                         {/* All modes keep their controls in the same full-width toolbar position. */}
                         {a === 'edit' ? (
                           <div
-                            className="toolbar-scroll not-prose pointer-events-auto sticky top-10 isolate z-50 mx-auto mb-5 w-full self-start overflow-visible px-6 text-primary-12 print:hidden md:px-10"
+                            className="toolbar-scroll not-prose pointer-events-auto sticky top-10 isolate z-50 mx-auto mb-5 w-full self-start overflow-visible px-6 text-primary-12 print:hidden md:px-10 xl:mb-[4.25rem]"
                             data-docs-edit-toolbar-slot
                             data-docs-toolbar-frame
                             data-docs-toolbar-scroll
@@ -3527,7 +3523,7 @@ function DocsWorkspaceScaffold({
                             full ? 'max-w-none' : 'max-w-7xl',
                           )}
                         >
-                          <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_16rem]">
+                          <div className="grid grid-cols-1 gap-y-[5.125rem] xl:grid-cols-[minmax(0,1fr)_16rem] xl:gap-8">
                             <div className="order-2 min-w-0 xl:order-1">
                               {/* content */}
                               <div
@@ -3535,7 +3531,7 @@ function DocsWorkspaceScaffold({
                                 data-docs-body-content
                                 data-docs-view-root={a === 'view' ? 'true' : undefined}
                               >
-                                <DocsErrorBoundary
+                                <DocsErrBoundary
                                   name="EditorBody"
                                   resetKey={`${a}:${currDoc.path ?? ''}`}
                                   fallback={() => (
@@ -3572,67 +3568,70 @@ function DocsWorkspaceScaffold({
                                     ) : a === 'attachments' ? (
                                       <Attchs dPath={currDoc.path ?? ''} tree={tree} />
                                     ) : null)}
-                                </DocsErrorBoundary>
+                                </DocsErrBoundary>
                               </div>
                             </div>
                             {tocHeadings.length > 0 && (
-                              <Card
-                                variant="primary-ghost"
-                                className="order-1 max-h-[35vh] overflow-y-auto overscroll-contain p-3 xl:sticky xl:top-32 xl:order-2 xl:max-h-[calc(100svh-11rem)] xl:self-start"
+                              <nav
+                                aria-label="On this page"
+                                className="order-1 max-h-[35vh] overflow-y-auto overscroll-contain xl:sticky xl:top-32 xl:order-2 xl:max-h-[calc(100svh-11rem)] xl:self-start xl:pt-16"
                               >
-                                <CardHeader className="max-xl:!px-3 max-xl:!pt-3 max-xl:!pb-1">
-                                  <CardTitle>On this page</CardTitle>
-                                </CardHeader>
-                                <CardContent className="max-xl:!p-3">
-                                  {/* h2s */}
-                                  {tocHeadings
-                                    .filter((h) => h.level === 2)
-                                    .map((h) => (
-                                      <Fragment key={h.id}>
-                                        <ButtonLink
-                                          data-docs-toc-id={h.id}
-                                          data-docs-toc-heading={h.text}
-                                          href={`#${h.id}`}
-                                          variant="ghost"
-                                          size="xs"
-                                          aria-label={`Jump to ${h.text}`}
-                                          className={cn(
-                                            'relative flex !my-0 !h-fit w-full justify-start truncate !py-0 !leading-5 pl-4 text-xs',
-                                            'before:absolute before:left-1.5 before:top-1/2 before:size-1 before:-translate-y-1/2 before:rounded-full before:content-[""] hover:!bg-transparent',
-                                            tocState.path === currDoc.pathname &&
-                                              tocState.active === h.id
-                                              ? 'text-primary-12 before:bg-current'
-                                              : 'text-primary-11 before:bg-primary-11 before:opacity-0 hover:before:opacity-100',
-                                          )}
-                                        >
-                                          {h.text}
-                                        </ButtonLink>
+                                <div className="max-xl:rounded-md max-xl:border max-xl:border-primary-6 max-xl:p-3 xl:contents">
+                                  <h3 className="my-0 mb-3 max-xl:mb-2 text-[0.625rem] font-semibold uppercase tracking-wide text-primary-11">
+                                    On this page
+                                  </h3>
+                                  <ol className={DOCS_LAYOUT_CLASSES.resetList}>
+                                    {tocHeadings
+                                      .filter((h) => h.level === 2)
+                                      .map((h) => (
+                                        <li key={h.id} className="m-0 list-none">
+                                          <ButtonLink
+                                            data-docs-toc-id={h.id}
+                                            data-docs-toc-heading={h.text}
+                                            href={`#${h.id}`}
+                                            variant="ghost"
+                                            size="xs"
+                                            aria-label={`Jump to ${h.text}`}
+                                            className={cn(
+                                              'relative flex !my-0 !h-fit !min-h-6 w-full justify-start truncate !py-0 !leading-5 pl-4 text-xs',
+                                              'before:absolute before:left-1.5 before:top-1/2 before:size-1 before:-translate-y-1/2 before:rounded-full before:content-[""] hover:!bg-transparent',
+                                              tocState.path === currDoc.pathname &&
+                                                tocState.active === h.id
+                                                ? 'text-primary-12 before:bg-current'
+                                                : 'text-primary-11 before:bg-primary-11 before:opacity-0 hover:before:opacity-100',
+                                            )}
+                                          >
+                                            {h.text}
+                                          </ButtonLink>
 
-                                        {/* h3s */}
-                                        {tocHeadings
-                                          .filter((c) => c.parentId === h.id)
-                                          .map((c) => (
-                                            <ButtonLink
-                                              key={c.id}
-                                              data-docs-toc-id={c.id}
-                                              data-docs-toc-heading={c.text}
-                                              href={`#${c.id}`}
-                                              variant="ghost"
-                                              size="xs"
-                                              aria-label={`Jump to ${c.text}`}
-                                              className={cn(
-                                                'flex !my-0 !-mt-2 !h-fit w-full justify-start truncate !py-0 !leading-5 pl-7 text-[0.7rem] hover:!bg-transparent',
-                                                // prettier-ignore
-                                                tocState.path === currDoc.pathname && tocState.active === c.id ? 'text-primary-12' : 'text-primary-11',
-                                              )}
-                                            >
-                                              {c.text}
-                                            </ButtonLink>
-                                          ))}
-                                      </Fragment>
-                                    ))}
-                                </CardContent>
-                              </Card>
+                                          <ol className={DOCS_LAYOUT_CLASSES.resetList}>
+                                            {tocHeadings
+                                              .filter((c) => c.parentId === h.id)
+                                              .map((c) => (
+                                                <li key={c.id} className="m-0 list-none">
+                                                  <ButtonLink
+                                                    data-docs-toc-id={c.id}
+                                                    data-docs-toc-heading={c.text}
+                                                    href={`#${c.id}`}
+                                                    variant="ghost"
+                                                    size="xs"
+                                                    aria-label={`Jump to ${c.text}`}
+                                                    className={cn(
+                                                      'flex !my-0 !-mt-2 !h-fit !min-h-6 w-full justify-start truncate !py-0 !leading-5 pl-7 text-[0.7rem] hover:!bg-transparent',
+                                                      // prettier-ignore
+                                                      tocState.path === currDoc.pathname && tocState.active === c.id ? 'text-primary-12' : 'text-primary-11',
+                                                    )}
+                                                  >
+                                                    {c.text}
+                                                  </ButtonLink>
+                                                </li>
+                                              ))}
+                                          </ol>
+                                        </li>
+                                      ))}
+                                  </ol>
+                                </div>
+                              </nav>
                             )}
                           </div>
                         </div>

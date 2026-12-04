@@ -48,6 +48,7 @@ CONSTANTS
 // MARKER GEOMETRY
 // Offset the icon anchor to align the visible marker with its coordinate.
 
+// hygiene-ignore single-use -- Keep the marker offset named because it aligns the custom map icon with its anchor.
 const VERTICAL_OFFSET = -15;
 const MARKER_SIZE = 12;
 
@@ -55,6 +56,7 @@ const MARKER_SIZE = 12;
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// hygiene-ignore single-use -- Keep the memoized marker layer as a stable component boundary for map updates.
 /**
  * Memoized layer that renders map markers with popups.
  *
@@ -103,6 +105,7 @@ const MarkerLayer = memo(
   },
 );
 
+// hygiene-ignore single-use -- Keep the map implementation named as the lazy loaded map component.
 /**
  * Renders the interactive Leaflet map with derived markers and popups.
  *
@@ -130,6 +133,7 @@ function MapImplementation({
 
   const { MapContainer, TileLayer, Marker, Popup, useMap } = RL;
 
+  // hygiene-ignore single-use -- Keep map synchronization in a component so the map hook runs within React.
   /**
    * Synchronises the map viewport with the provided bounds.
    *
@@ -145,6 +149,7 @@ function MapImplementation({
     return null;
   };
 
+  // hygiene-ignore single-use -- Keep resize observation in a component so the map hook and cleanup retain their lifecycle.
   /**
    * Observes container resizes to keep Leaflet tiles aligned.
    *
@@ -188,11 +193,13 @@ function MapImplementation({
   }, [data, latField, lonField]);
 
   // VIEWPORT BOUNDS
+  // hygiene-ignore single-use -- Memoize bounds so Leaflet does not refit on unrelated table renders.
   const bounds = useMemo(() => points.map((p) => p.pos as [number, number]), [points]);
 
   // MARKER ICON
   // Keep the marker within the Docs palette and disable Leaflet's default spacing.
 
+  // hygiene-ignore single-use -- Memoize the Leaflet icon to preserve its identity between renders.
   const icon = useMemo(() => {
     return L.divIcon({
       className:

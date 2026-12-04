@@ -75,7 +75,7 @@ import {
   MagicWand,
   TrashCan,
 } from '@carbon/icons-react';
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary } from '@terra-symposium/boundaries/react';
 
 // DATA
 import { REORDER } from '../../lib/runtime/shared.js';
@@ -114,7 +114,7 @@ const UI = {
  */
 export function Menu({ actions }: { actions: TreeMenuAction[] }): React.JSX.Element {
   return (
-    <ErrorBoundary name="Menu">
+    <ErrBoundary name="Menu">
       {actions.map((a, i) => (
         <Fragment key={a.label + i}>
           {a.separator && <CtxMenuSeparator />}
@@ -142,7 +142,7 @@ export function Menu({ actions }: { actions: TreeMenuAction[] }): React.JSX.Elem
           )}
         </Fragment>
       ))}
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 
@@ -179,7 +179,7 @@ function Link({
   mode: Mode;
   transitioning?: boolean;
 }): React.JSX.Element {
-  // STATES
+  // NAVIGATION LINK STATE
   const unsaved = useAtom($unsavedDrafts);
   const asset = n.type === 'leaf' && n.asset === true;
   const isDirty =
@@ -187,7 +187,7 @@ function Link({
     (unsaved[(n.type === 'leaf' ? n.path : '') ?? ''] ||
       unsaved[(n.type === 'leaf' ? n.url : '') ?? '']);
 
-  // RENDER
+  // NAVIGATION LINK VIEW
   return (
     <SidebarMenuButton
       asChild
@@ -239,10 +239,10 @@ function Link({
               return;
             }
             resetEditorMounts(n.path, ['root']);
-            await new Promise<void>((resolve) =>
+            await new Promise<void>((res) =>
               requestAnimationFrame(() =>
                 requestAnimationFrame(() => {
-                  resolve();
+                  res();
                 }),
               ),
             );
@@ -427,7 +427,7 @@ const TREE_COMPS = {
       refreshTree: () => Promise<void>;
     };
   }): React.JSX.Element {
-    // STATES
+    // LEAF ITEM STATE
     const { creating, drag, dState, mode, shellPermission, hovered } = ctx;
     const [contexting, setContexting] = useState(false);
     const [renaming, setRenaming] = useState(false);
@@ -523,7 +523,7 @@ const TREE_COMPS = {
       };
     }, [contexting, editable, path, siblings, isIdx]);
 
-    // HANDLERS
+    // LEAF ITEM HANDLERS
     const pageActions = {
       renamePage: (): void => {
         if (renaming || !node.path) return;
@@ -893,7 +893,7 @@ const TREE_COMPS = {
       },
     };
 
-    // RENDER
+    // LEAF ITEM VIEW
     return (
       <SidebarMenuItem ref={leafRef}>
         {!!node.path && !isSimulated ? (
@@ -1408,7 +1408,7 @@ const TREE_COMPS = {
       >;
     };
   }): React.JSX.Element {
-    // STATES
+    // TREE NODE STATE
     const { creating, drag, dState, pathname, shellPermission, setDState, setHovered, hovered } =
       ctx;
     const nodeUrl = 'url' in n ? n.url : '';
@@ -1420,7 +1420,7 @@ const TREE_COMPS = {
     const drop = n.type === 'branch' ? `branch:${fPath}` : `leaf:${n.path ?? ''}`;
     const disabled = creating || renaming;
 
-    // HANDLERS
+    // TREE NODE HANDLERS
     const treeActions = {
       renameNode: (): void => {
         if (renaming || n.type !== 'branch') return;
@@ -1523,11 +1523,11 @@ const TREE_COMPS = {
       },
     };
 
-    // RENDER
+    // TREE NODE VIEW
     // leaf
     if (n.type === 'leaf')
       return (
-        <ErrorBoundary name="Tree">
+        <ErrBoundary name="Tree">
           <TREE_COMPS.Leaf
             active={pathname !== '' && pathname === nodeUrl}
             bPath={bPath}
@@ -1535,7 +1535,7 @@ const TREE_COMPS = {
             ctx={ctx}
             {...(sibs === undefined ? {} : { siblings: sibs })}
           />
-        </ErrorBoundary>
+        </ErrBoundary>
       );
     // branch
     const label = (
@@ -1626,7 +1626,7 @@ const TREE_COMPS = {
       </SidebarGroupLabel>
     );
     return (
-      <ErrorBoundary name="Tree">
+      <ErrBoundary name="Tree">
         <SidebarGroup className={cn('p-0', !bPath.includes('/') && 'mt-4 first:mt-0')}>
           {/* SECTIONS */}
           {permission === 'write' && !n.simulated ? (
@@ -1726,7 +1726,7 @@ const TREE_COMPS = {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-      </ErrorBoundary>
+      </ErrBoundary>
     );
   },
 };

@@ -26,9 +26,12 @@ import { useEffect, useRef, useState, isValidElement } from 'react';
 import * as HygieneRegex from '../../lib/regex.mjs';
 import { Fragment } from 'react';
 import { DocsMd } from '../docs/view.js';
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import { Button } from '@terra-symposium/styling/ui';
 import { DocsWorkspace } from './hosted.js';
+
+// DATA
+import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
 
 // TYPES
 import type { JSX, ReactNode } from 'react';
@@ -55,12 +58,12 @@ const SHARED_REGEX = HygieneRegex.REGEX_PATTERN_REGEX_3();
 /**
  * Converts a title or identifier into the stable path segment used by the workspace.
  *
- * @param value Title or identifier to normalize.
+ * @param val Title or identifier to normalize.
  *
  * @return A lowercase hyphenated slug, or `index` when no characters remain.
  */
-const slug = (value: string): string =>
-  value
+const slug = (val: string): string =>
+  val
     .trim()
     .toLowerCase()
     .replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-')
@@ -68,16 +71,16 @@ const slug = (value: string): string =>
 /**
  * Normalizes a route for comparison while preserving its fragment identifier.
  *
- * @param value Route or URL returned by the host.
+ * @param val Route or URL returned by the host.
  *
  * @return Path and fragment without a trailing path slash, or the original value if parsing fails.
  */
-const routeKey = (value: string): string => {
+const routeKey = (val: string): string => {
   try {
-    const url = new URL(value, 'http://docs.local');
+    const url = new URL(val, 'http://docs.local');
     return `${url.pathname.replace(SHARED_REGEX, '') || '/'}${url.hash}`;
   } catch {
-    return value;
+    return val;
   }
 };
 /**
@@ -96,16 +99,16 @@ const routeOwnsPath = (leafRoute: string, requestedRoute: string): boolean => {
 /**
  * Converts a route or URL into the key used by the local Docs content store.
  *
- * @param value Route or URL for a Docs leaf.
+ * @param val Route or URL for a Docs leaf.
  *
  * @return Storage key without surrounding slashes, defaulting to `index.mdx` on an empty path.
  */
-const storageKey = (value: string): string => {
+const storageKey = (val: string): string => {
   try {
-    const url = new URL(value, 'http://docs.local');
+    const url = new URL(val, 'http://docs.local');
     return (url.pathname.replace(G_REGEX(), '') || 'index.mdx') + url.hash;
   } catch {
-    return value.replace(G_REGEX(), '') || 'index.mdx';
+    return val.replace(G_REGEX(), '') || 'index.mdx';
   }
 };
 // hygiene-ignore single-use -- This documented adapter separates host navigation shape conversion from workspace rendering.
@@ -252,7 +255,7 @@ export function DocsStaticWorkspace({
   sourcePath: srcPath,
   content,
   blockGuidanceEntries,
-  attachments = [],
+  attachments: attchs = [],
   updatedAt,
   renderContent,
   children,
@@ -312,15 +315,15 @@ export function DocsStaticWorkspace({
   useEffect(() => {
     const scope = themeScope.current;
     if (hue === undefined || !scope) return;
-    const updateTheme = () => applyHue(hue, scope);
     const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const updateTheme = () => applyHue(hue, scope);
     media.addEventListener('change', updateTheme);
     updateTheme();
     return () => {
       media.removeEventListener('change', updateTheme);
     };
   }, [hue]);
-  const currentKey = routeKey(currPath);
+  const currKey = routeKey(currPath);
   const allLeaves = workspaceSects.flatMap((s, v) =>
     s.groups.flatMap((group, groupIndex) =>
       group.leaves.map((leaf, leafIndex) => ({
@@ -334,7 +337,7 @@ export function DocsStaticWorkspace({
     ),
   );
   const a =
-    allLeaves.find((i) => routeKey(i.leaf.href) === currentKey) ??
+    allLeaves.find((i) => routeKey(i.leaf.href) === currKey) ??
     allLeaves
       .filter((i) => routeOwnsPath(i.leaf.href, currPath))
       .sort((l, r) => routeKey(r.leaf.href).length - routeKey(l.leaf.href).length)[0] ??
@@ -356,14 +359,14 @@ export function DocsStaticWorkspace({
     : '';
   // hygiene-ignore single-use -- Resolve asset URLs before choosing the render fallback; moving this call into the edited branch would defer source validation.
   const editedPreview = srcPath ? siteImageUrls(srcBody, srcPath, rootPath) : srcBody;
-  const markdownOptions = {
+  const markdownOpts = {
     ...(blockGuidanceEntries ? { blockGuidanceEntries } : {}),
   };
   const contentSlot =
-    (edited ? <DocsMd markdown={editedPreview} options={markdownOptions} /> : undefined) ??
+    (edited ? <DocsMd markdown={editedPreview} options={markdownOpts} /> : undefined) ??
     renderContent ??
     (hasRenderableChildren(children) ? children : undefined) ??
-    (mdSrc ? <DocsMd markdown={mdSrc} options={markdownOptions} /> : undefined);
+    (mdSrc ? <DocsMd markdown={mdSrc} options={markdownOpts} /> : undefined);
   const readyContent =
     contentSlot !== undefined || staticContent ? (
       <StaticContentSlot key={currPath}>{contentSlot ?? null}</StaticContentSlot>
@@ -422,7 +425,7 @@ export function DocsStaticWorkspace({
     );
   };
   // hygiene-ignore single-use -- Materialize attachment records before the host adapter and render branch consume them.
-  const hostAttchs: DocsHostAttch[] = (a?.leaf.attachments ?? attachments).map((i, v) => ({
+  const hostAttchs: DocsHostAttch[] = (a?.leaf.attachments ?? attchs).map((i, v) => ({
     id: String(v),
     name: i.title,
     path: i.href,
@@ -468,15 +471,15 @@ export function DocsStaticWorkspace({
     /**
      * Resolves a page URL into the route identifiers used by the workspace.
      *
-     * @param value Page URL selected by the host or Docs navigation.
+     * @param val Page URL selected by the host or Docs navigation.
      *
      * @return Matching tree, branch, and leaf identifiers with the canonical pathname.
      */
-    resolveRoute(value) {
+    resolveRoute(val) {
       const match =
-        allLeaves.find((i) => routeKey(i.leaf.href) === routeKey(value)) ??
+        allLeaves.find((i) => routeKey(i.leaf.href) === routeKey(val)) ??
         allLeaves
-          .filter((i) => routeOwnsPath(i.leaf.href, value))
+          .filter((i) => routeOwnsPath(i.leaf.href, val))
           .sort((l, r) => routeKey(r.leaf.href).length - routeKey(l.leaf.href).length)[0] ??
         a;
       return {
@@ -610,11 +613,11 @@ export function DocsStaticWorkspace({
   return (
     <div
       ref={themeScope}
-      className="theme-scope min-h-screen bg-primary-1 text-primary-12"
+      className={DOCS_LAYOUT_CLASSES.pageTheme}
       style={docsHueStyle(hue ?? null)}
       suppressHydrationWarning
     >
-      <ErrorBoundary
+      <ErrBoundary
         name="Docs workspace"
         resetKey={currPath}
         onError={(e, c) => console.error(`[${c.name}]`, e, c.componentStack)}
@@ -655,7 +658,7 @@ export function DocsStaticWorkspace({
           {...(authoredQuiz ? { authoredQuiz } : {})}
           {...(readyContent !== undefined ? { renderContent: readyContent } : {})}
         />
-      </ErrorBoundary>
+      </ErrBoundary>
     </div>
   );
 }

@@ -1,6 +1,8 @@
 /**
  * tests/nested-error-boundary.test.mjs
+ * Checks recovery behavior for nested Docs error boundaries.
  */
+
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
@@ -8,8 +10,8 @@ IMPORTS
 // API
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ErrorBoundary as sharedBoundary } from '@terra-symposium/boundaries/react';
-import { ErrorBoundary as nestedDocsBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary as sharedBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary as nestedDocsBoundary } from '@terra-symposium/boundaries/react';
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -31,15 +33,15 @@ test('nested Docs render failures use the configured shared reporter', async () 
       },
       location: { pathname: '/fixture/nested/' },
     };
-    globalThis.fetch = async (url, options) => {
-      requests.push({ url, options });
+    globalThis.fetch = async (url, opts) => {
+      requests.push({ url, options: opts });
       return { ok: true };
     };
 
     new nestedDocsBoundary({ name: 'NestedDocs' }).componentDidCatch(new Error('nested failure'), {
       componentStack: '\n at Fixture',
     });
-    await new Promise((resolve) => globalThis.setImmediate(resolve));
+    await new Promise((res) => globalThis.setImmediate(res));
 
     assert.equal(requests.length, 1);
     assert.equal(requests[0].url, 'https://example.test/api/error-report');

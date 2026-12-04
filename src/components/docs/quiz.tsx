@@ -1,5 +1,6 @@
 /**
  * src/components/docs/quiz.tsx
+ * Validates and renders authored quizzes in the Docs editor and reader.
  */
 
 /*//////////////////////////////////////////////////
@@ -8,6 +9,8 @@ IMPORTS
 
 // API
 import { createContext, useCallback, useContext, useState } from 'react';
+
+// COMPONENTS
 import {
   Button,
   Checkbox,
@@ -39,6 +42,7 @@ import type {
 /*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
+
 const TEXT_SM_TEXT_PRIMARY_10_CLASS = 'text-sm text-primary-10';
 const FLEX_COL_GAP_1_CLASS = 'flex-col gap-1';
 const QUIZ_CLASS = 'quiz my-6 rounded-xl border border-primary-6 bg-primary-2 p-5';
@@ -46,14 +50,14 @@ const QUIZ_CLASS = 'quiz my-6 rounded-xl border border-primary-6 bg-primary-2 p-
 /**
  * Current document, authored bank, and generation settings shared with quiz controls.
  */
-type QuizContextValue = {
+type QuizCtxVal = {
   config: QuizConfig;
   title: string;
   markdown: string;
   authoredQuiz: DocsPageQuiz | null;
   registerAuthoredQuiz: (quiz: DocsPageQuiz) => void;
 };
-const QuizContext = createContext<QuizContextValue | null>(null);
+const QuizCtx = createContext<QuizCtxVal | null>(null);
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -63,7 +67,7 @@ HELPERS
  * Provides the current page and its host-supplied quiz generator to nested blocks.
  *
  * @param children - Descendant content that can request the page's quiz context.
- * @param config - Host controls for toolbar visibility and server-backed generation.
+ * @param cfg - Host controls for toolbar visibility and server-backed generation.
  * @param title - Page title used in quiz labels and as a generation fallback.
  * @param md - Page source from which a host may generate questions.
  * @param authoredQuiz - Optional source-controlled bank loaded from the leaf's sibling JSON file.
@@ -72,7 +76,7 @@ HELPERS
  */
 export function QuizProvider({
   children,
-  config,
+  config: cfg,
   title,
   markdown: md,
   authoredQuiz,
@@ -86,14 +90,15 @@ export function QuizProvider({
   const [registered, setRegistered] = useState<{ markdown: string; quiz: DocsPageQuiz } | null>(
     null,
   );
+  // hygiene-ignore single-use -- Keep quiz registration named as the boundary between authored data and the live registry.
   const registerAuthoredQuiz = useCallback(
     (quiz: DocsPageQuiz) => setRegistered({ markdown: md, quiz }),
     [md],
   );
   return (
-    <QuizContext.Provider
+    <QuizCtx.Provider
       value={{
-        config,
+        config: cfg,
         title,
         markdown: md,
         // prettier-ignore
@@ -102,7 +107,7 @@ export function QuizProvider({
       }}
     >
       {children}
-    </QuizContext.Provider>
+    </QuizCtx.Provider>
   );
 }
 
@@ -111,8 +116,8 @@ export function QuizProvider({
  *
  * @returns The current page title, Markdown, and generation settings.
  */
-export function useQuizContext(): QuizContextValue | null {
-  return useContext(QuizContext);
+export function useQuizContext(): QuizCtxVal | null {
+  return useContext(QuizCtx);
 }
 
 /**
@@ -343,8 +348,8 @@ export function QuizGenerator({
                 <Checkbox
                   checked={types.includes(t)}
                   onCheckedChange={() =>
-                    setTypes((current) =>
-                      current.includes(t) ? current.filter((i) => i !== t) : [...current, t],
+                    setTypes((curr) =>
+                      curr.includes(t) ? curr.filter((i) => i !== t) : [...curr, t],
                     )
                   }
                 />
@@ -532,13 +537,13 @@ export function QuizGenerator({
                 name={`quiz-${index}`}
                 value={answers[index] ?? ''}
                 onValueChange={(o) => {
-                  setAnswers((current) => {
-                    const n = [...current];
+                  setAnswers((curr) => {
+                    const n = [...curr];
                     n[index] = o;
                     return n;
                   });
-                  setCheckedAnswers((current) => {
-                    const n = [...current];
+                  setCheckedAnswers((curr) => {
+                    const n = [...curr];
                     n[index] = false;
                     return n;
                   });
@@ -566,15 +571,15 @@ export function QuizGenerator({
                 aria-label="Your answer"
                 value={answers[index] ?? ''}
                 onChange={(e) =>
-                  setAnswers((current) => {
-                    const n = [...current];
+                  setAnswers((curr) => {
+                    const n = [...curr];
                     n[index] = e.target.value;
                     return n;
                   })
                 }
                 onChangeCapture={() =>
-                  setCheckedAnswers((current) => {
-                    const n = [...current];
+                  setCheckedAnswers((curr) => {
+                    const n = [...curr];
                     n[index] = false;
                     return n;
                   })
@@ -612,8 +617,8 @@ export function QuizGenerator({
             {!checkedAnswers[index] ? (
               <Button
                 onClick={() =>
-                  setCheckedAnswers((current) => {
-                    const n = [...current];
+                  setCheckedAnswers((curr) => {
+                    const n = [...curr];
                     n[index] = true;
                     return n;
                   })
@@ -716,15 +721,9 @@ export function QuizBlock({ data, renderMd }: QuizBlockProps = {}): JSX.Element 
       );
     }
   }
-  const context = useQuizContext();
-  if (!context) return <p>Quiz generation is available when configured by this Docs host.</p>;
-  return (
-    <QuizGenerator
-      title={context.title}
-      markdown={context.markdown}
-      generate={context.config.generate}
-    />
-  );
+  const ctx = useQuizContext();
+  if (!ctx) return <p>Quiz generation is available when configured by this Docs host.</p>;
+  return <QuizGenerator title={ctx.title} markdown={ctx.markdown} generate={ctx.config.generate} />;
 }
 
 /**
@@ -749,7 +748,7 @@ export function Quiz({
   const question = questions[index];
   const render = (src: string): ReactNode => (renderMd ? renderMd(src) : <pre>{src}</pre>);
 
-  // HELPERS
+  // QUIZ HELPERS
   const moveTo = (next: number): void => {
     setIndex(next);
     setShowAnswer(false);

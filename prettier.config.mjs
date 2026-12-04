@@ -1,5 +1,6 @@
 /**
  * prettier.config.mjs
+ * Configures formatting conventions shared by the repository source.
  */
 
 /*//////////////////////////////////////////////////

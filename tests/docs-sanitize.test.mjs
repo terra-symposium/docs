@@ -1,6 +1,8 @@
 /**
  * tests/docs-sanitize.test.mjs
+ * Checks migration and sanitization of legacy Docs Markdown syntax.
  */
+
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
@@ -156,6 +158,7 @@ test('Docs sanitizer removes unused frontmatter diagrams and preserves inline re
     assert.equal(check.status, 1);
     assert.match(check.stdout, /unused frontmatter diagram data \(nodes, edges\)/);
 
+    // hygiene-ignore single-use -- Keep the repair result named so the test separately checks the applied transformation.
     const fix = run('fix', path);
     assert.equal(fix.status, 0);
     assert.doesNotMatch(readFileSync(path, 'utf8'), /^(nodes|edges):/m);

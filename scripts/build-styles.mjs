@@ -31,13 +31,13 @@ await writeFile(utilitiesInput, '@tailwind utilities;\n');
  * @returns A promise that resolves when the command exits successfully.
  */
 function run(cmd, args) {
-  return new Promise((resolveRun, reject) => {
+  return new Promise((resRun, reject) => {
     const child = spawn(cmd, args, { cwd: root, stdio: 'inherit' });
     child.once('error', reject);
     child.once('exit', (code, signal) => {
       if (signal) reject(new Error(`${cmd} exited from ${signal}`));
       else if (code !== 0) reject(new Error(`${cmd} exited with code ${code}`));
-      else resolveRun();
+      else resRun();
     });
   });
 }

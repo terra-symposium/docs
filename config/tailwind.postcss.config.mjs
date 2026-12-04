@@ -1,5 +1,6 @@
 /**
  * config/tailwind.postcss.config.mjs
+ * Configures PostCSS processing for the Docs styles.
  */
 
 /*//////////////////////////////////////////////////

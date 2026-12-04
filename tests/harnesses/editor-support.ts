@@ -1,5 +1,6 @@
 /**
  * tests/harnesses/editor-support.ts
+ * Provides shared setup and helpers for editor browser test harnesses.
  */
 
 /*//////////////////////////////////////////////////
@@ -29,14 +30,14 @@ HELPERS
  *
  * @param page Playwright page used to install the fixture and open the editor harness.
  * @param content Portable Text blocks passed into the editor for this browser test.
- * @param options Optional attachments, blocks, persistence, mock actions, and display settings.
+ * @param opts Optional attachments, blocks, persistence, mock actions, and display settings.
  *
  * @return Resolves after the harness mounts its content editor.
  */
 export async function openEditor(
   page: Page,
   content: Content,
-  options: {
+  opts: {
     attachments?: DocsHostAttachment[];
     blocks?: DocsBlockOpts;
     nested?: boolean;
@@ -57,7 +58,7 @@ export async function openEditor(
         __docsMockResponses: s.mockResponses,
       });
     },
-    { fixture: content, settings: options },
+    { fixture: content, settings: opts },
   );
   await page.goto('/editor-harness/');
   await page.locator('[data-content-editor]').first().waitFor();

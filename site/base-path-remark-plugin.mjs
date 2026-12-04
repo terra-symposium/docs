@@ -1,5 +1,6 @@
 /**
  * site/base-path-remark-plugin.mjs
+ * Rewrites root-relative Markdown URLs to include the deployed site base path.
  */
 
 /*//////////////////////////////////////////////////
@@ -16,18 +17,18 @@ HELPERS
 /**
  * Prefixes a root-relative URL with the deployed site base while preserving external and fragment URLs.
  *
- * @param value - URL from a Markdown link, image, or HTML attribute.
+ * @param val - URL from a Markdown link, image, or HTML attribute.
  * @param base - Astro base path used by the current deployment.
  *
  * @return The base-prefixed URL, or the original value when no rewrite applies.
  */
-function addBasePath(value, base) {
-  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || base === '/')
-    return value;
+function addBasePath(val, base) {
+  if (typeof val !== 'string' || !val.startsWith('/') || val.startsWith('//') || base === '/')
+    return val;
   const basePath = `/${base.replace(HygieneRegex.REGEX_G_REGEX_35(), '')}`;
-  if (value === basePath) return `${basePath}/`;
-  if (value.startsWith(`${basePath}/`)) return value;
-  return `${basePath}${value}`;
+  if (val === basePath) return `${basePath}/`;
+  if (val.startsWith(`${basePath}/`)) return val;
+  return `${basePath}${val}`;
 }
 
 /**

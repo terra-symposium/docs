@@ -1,5 +1,6 @@
 /**
  * config/playwright.published.config.ts
+ * Configures browser tests for the built Docs site.
  */
 
 /*//////////////////////////////////////////////////

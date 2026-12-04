@@ -1,5 +1,6 @@
 /**
  * src/components/SiteLayout.tsx
+ * Adapts static host page properties to the shared Docs workspace.
  */
 
 /*//////////////////////////////////////////////////
@@ -34,12 +35,12 @@ HELPERS
  * @param desc - Optional product description for the shared page chrome.
  * @param pageTitle - Optional title for the selected document page.
  * @param nodes - Host-provided navigation tree.
- * @param currentPath - Current route used to select the active navigation entry.
+ * @param currPath - Current route used to select the active navigation entry.
  * @param hue - Palette hue applied to the workspace.
  * @param children - Optional already-rendered page body.
  * @param trees - Ordered tree, branch, and leaf navigation.
  * @param sections - Legacy navigation shape accepted for existing hosts.
- * @param attachments - Attachments available to the rendered page.
+ * @param attchs - Attachments available to the rendered page.
  * @param rootPath - Base route used to build local document links.
  * @param markdown - Markdown source rendered when supplied.
  * @param srcMarkdown - Original Markdown source retained for downloads.
@@ -55,12 +56,12 @@ export function DocsSiteLayout({
   description: desc,
   pageTitle,
   nodes,
-  currentPath,
+  currentPath: currPath,
   hue = 145,
   children,
   trees,
   sections,
-  attachments = [],
+  attachments: attchs = [],
   rootPath,
   markdown,
   sourceMarkdown: srcMarkdown,
@@ -99,14 +100,14 @@ export function DocsSiteLayout({
       nodes={nodes}
       {...(trees ? { trees } : {})}
       {...(sections ? { sections } : {})}
-      currentPath={currentPath}
+      currentPath={currPath}
       {...(rootPath ? { rootPath } : {})}
       {...(markdown !== undefined ? { markdown } : {})}
       {...(srcMarkdown !== undefined ? { sourceMarkdown: srcMarkdown } : {})}
       {...(srcPath !== undefined ? { sourcePath: srcPath } : {})}
       {...(content !== undefined ? { content } : {})}
       {...(quiz ? { quiz } : {})}
-      attachments={attachments}
+      attachments={attchs}
       {...(children !== undefined ? { renderContent: children } : {})}
     />
   );

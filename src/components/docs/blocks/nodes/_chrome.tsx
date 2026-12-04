@@ -11,7 +11,7 @@ IMPORTS
 import { cn, isRec } from '../../../../lib/runtime/runtime.js';
 
 // COMPONENTS
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import { Handle, Position as HandlePos } from '@xyflow/react';
 
 // TYPES
@@ -109,7 +109,7 @@ export function Handles({
   tgts?: Pos[];
 }): JSX.Element {
   return (
-    <ErrorBoundary name="Handles">
+    <ErrBoundary name="Handles">
       {(['target', 'source'] as const).map((t) =>
         (
           [
@@ -142,7 +142,7 @@ export function Handles({
           />
         )),
       )}
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 
@@ -167,7 +167,7 @@ export function SkeletonCard<T extends ElementType = 'div'>({
 >): JSX.Element {
   const El = as as ElementType;
   return (
-    <ErrorBoundary name="SkeletonCard">
+    <ErrBoundary name="SkeletonCard">
       <El
         {...htmlAttrs}
         className={cn(
@@ -185,6 +185,6 @@ export function SkeletonCard<T extends ElementType = 'div'>({
           <div className="mr-2 h-2.5 w-20 rounded-md" style={{ backgroundColor: '#91d3db' }} />
         </div>
       </El>
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }

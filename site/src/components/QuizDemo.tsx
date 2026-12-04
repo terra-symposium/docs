@@ -1,5 +1,6 @@
 /**
  * site/src/components/QuizDemo.tsx
+ * Demonstrates quiz generation and interaction using the public Docs workspace.
  */
 
 /*//////////////////////////////////////////////////

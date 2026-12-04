@@ -8,7 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import { CodeBlock } from './code.js';
 
 // TYPES
@@ -29,7 +29,7 @@ COMPONENTS
 export function Raw({ block }: { block: DocsBlock<'raw'> }): JSX.Element {
   const md = block.markdown ?? '';
   return (
-    <ErrorBoundary name="Raw">
+    <ErrBoundary name="Raw">
       {/^(?:\*(?:[\t ]*\*){2,}|-(?:[\t ]*-){2,}|_(?:[\t ]*_){2,})[\t ]*$/.test(
         md.replace(/\r\n?/g, '\n').trim(),
       ) ? (
@@ -40,7 +40,7 @@ export function Raw({ block }: { block: DocsBlock<'raw'> }): JSX.Element {
       ) : (
         <CodeBlock docsSource code={md} language="mdx" tone="view" />
       )}
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 

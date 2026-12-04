@@ -38,31 +38,31 @@ import type {
 /**
  * Normalizes a page identifier or URL to the pathname and fragment used by local routing.
  *
- * @param value Page route or browser URL to normalize.
+ * @param val Page route or browser URL to normalize.
  * @param base Fallback origin used to resolve relative URLs.
  *
  * @return Pathname and fragment without host-specific query parameters, or the original value if it is not a URL.
  */
-function norm(value: string, base = 'http://docs.local'): string {
+function norm(val: string, base = 'http://docs.local'): string {
   try {
-    const url = new URL(value, base);
+    const url = new URL(val, base);
     // Mode and other host query parameters describe the surface, not the page.
     return `${url.pathname}${url.hash}`;
   } catch {
-    return value;
+    return val;
   }
 }
 // hygiene-ignore single-use -- Route fragment decoding is a named URL boundary shared by navigation and fallback handling.
 /**
  * Decodes a fragment identifier from a page route or browser URL.
  *
- * @param value URL, pathname, or fragment string whose hash should be decoded.
+ * @param val URL, pathname, or fragment string whose hash should be decoded.
  *
  * @returns The decoded fragment, or an empty string when the input has no valid fragment.
  */
-function routeId(value: string): string {
+function routeId(val: string): string {
   try {
-    const hash = new URL(value, 'http://docs.local').hash.slice(1);
+    const hash = new URL(val, 'http://docs.local').hash.slice(1);
     return hash ? decodeURIComponent(hash) : '';
   } catch {
     return '';
@@ -72,18 +72,15 @@ function routeId(value: string): string {
  * Resolves a local page by fragment ID, pathname, source path, or page ID.
  *
  * @param pages Available local pages in their navigation order.
- * @param value Page ID, path, pathname, or browser URL to resolve.
+ * @param val Page ID, path, pathname, or browser URL to resolve.
  *
  * @return The best matching page, with fragment IDs taking precedence over shared pathnames.
  */
-export function findDocsLocalPage(
-  pages: DocsLocalPage[],
-  value: unknown,
-): DocsLocalPage | undefined {
-  if (typeof value !== 'string' || !value) return undefined;
-  const parseDocsRoute = norm(value);
+export function findDocsLocalPage(pages: DocsLocalPage[], val: unknown): DocsLocalPage | undefined {
+  if (typeof val !== 'string' || !val) return undefined;
+  const parseDocsRoute = norm(val);
   const pathOnly = parseDocsRoute.split('#', 1)[0];
-  const id = routeId(value);
+  const id = routeId(val);
   // Hash-addressed pages must win before a shared pathname such as `/`.
   if (id) {
     const byId = pages.find((p) => p.id === id);
@@ -91,7 +88,7 @@ export function findDocsLocalPage(
   }
   const exactRoute = pages.find((p) => norm(p.pathname) === parseDocsRoute);
   if (exactRoute) return exactRoute;
-  const direct = pages.find((p) => p.id === value || p.path === value);
+  const direct = pages.find((p) => p.id === val || p.path === val);
   if (direct) return direct;
   // A root page is the fallback for `/` only. It must not shadow `/` + #leaf.
   if (pathOnly === '/' && !id) return pages.find((p) => norm(p.pathname) === '/');
@@ -294,12 +291,12 @@ export function DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.
           /**
            * Resolves the active local leaf and its tree/branch IDs for workspace navigation.
            *
-           * @param value URL, route, or page ID reported by the local host.
+           * @param val URL, route, or page ID reported by the local host.
            *
            * @returns Route identifiers and canonical pathname for the best matching page.
            */
-          resolveRoute(value) {
-            const res = findDocsLocalPage(availablePages, value) ?? availablePages[0];
+          resolveRoute(val) {
+            const res = findDocsLocalPage(availablePages, val) ?? availablePages[0];
             // Leaf IDs may intentionally match their section IDs (for example a
             // Standards `skills` section containing the `skills` landing leaf).
             // Resolve the leaf explicitly so a branch collision cannot redirect
@@ -313,7 +310,7 @@ export function DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.
               ...(branches[1] ? { branchId: branches[1].origName } : {}),
               ...(res ? { leafId: res.id } : {}),
               targetId: res?.id ?? tree[0]?.origName ?? 'index',
-              pathname: res?.pathname ?? norm(value),
+              pathname: res?.pathname ?? norm(val),
             };
           },
           /**
@@ -441,7 +438,7 @@ export function DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.
                 ...(doc.description !== undefined ? { initialDescription: doc.description } : {}),
               });
               downloadMdFile(mdDownloadName(doc.path), md);
-              setEditedPages((current) => ({ ...current, [doc.id]: { ...next, markdown: md } }));
+              setEditedPages((curr) => ({ ...curr, [doc.id]: { ...next, markdown: md } }));
               return { data: { ...next, source: body, content: mdToDocsVal(body) } as T };
             }
             return { data: null as T };

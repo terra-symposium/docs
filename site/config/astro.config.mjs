@@ -1,5 +1,6 @@
 /**
  * site/config/astro.config.mjs
+ * Configures the generated Docs site, routes, integrations, and development behavior.
  */
 
 /*//////////////////////////////////////////////////
@@ -22,7 +23,7 @@ import { docsContentPlugin } from '../docs-content-plugin.mjs';
 import { localSourceRebuildPlugin } from '../local-source-rebuild-plugin.mjs';
 import { fileURLToPath } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
-import { terraErrorBoundaryIntegration as __terraErrorBoundaryIntegration } from '@terra-symposium/boundaries/astro-integration';
+import { terraErrBoundaryIntegration as __terraErrBoundaryIntegration } from '@terra-symposium/boundaries/astro-integration';
 import { unified } from '@astrojs/markdown-remark';
 
 // COMPONENTS
@@ -56,14 +57,12 @@ if (
   typeof projectManifest.docs.readmeAsIndex !== 'boolean'
 )
   throw new Error('package.json docs.readmeAsIndex must be true or false');
-const docsIndexExists = ['index.md', 'index.mdx'].some((file) =>
-  existsSync(resolve(projectRoot, 'docs', file)),
-);
 const readmeAsIndex =
   projectManifest.docs?.readmeAsIndex !== false &&
-  !docsIndexExists &&
+  !['index.md', 'index.mdx'].some((file) => existsSync(resolve(projectRoot, 'docs', file))) &&
   existsSync(resolve(projectRoot, 'README.md'));
-const readmeSource = readmeAsIndex ? readFileSync(resolve(projectRoot, 'README.md'), 'utf8') : null;
+// hygiene-ignore single-use -- Capture README contents once while loading the site config.
+const readmeSrc = readmeAsIndex ? readFileSync(resolve(projectRoot, 'README.md'), 'utf8') : null;
 const reporting = projectManifest.docs?.errorReporting;
 const reportEndpoint = process.env.DOCS_ERROR_REPORT_ENDPOINT || reporting?.endpoint;
 const reportSite = reporting?.site || projectManifest.name;
@@ -85,6 +84,7 @@ const blockSectionIds = [
   'quiz',
   'typescript-docs',
 ];
+// hygiene-ignore single-use -- Keep legacy consumer routes grouped as one redirect policy list.
 const movedConsumerPagePaths = [
   '0-installation/0-getting-started',
   '1-authoring/0-tree',
@@ -96,6 +96,7 @@ const movedConsumerPagePaths = [
   '2-audience-profiles/2-developer',
   '2-audience-profiles/3-university',
 ];
+// hygiene-ignore single-use -- Keep legacy developer routes grouped as one redirect policy list.
 const movedDeveloperPagePaths = [
   '',
   '0-repository/0-overview',
@@ -170,6 +171,7 @@ function stylingAlias() {
   }
 }
 
+// hygiene-ignore single-use -- Keep React runtime alias construction separate from Astro's alias setup.
 /**
  * Resolves browser React imports to the same package installation used by the Docs SSR renderer.
  *
@@ -186,8 +188,8 @@ function reactAliases() {
   ].map((specifier) => ({
     find: new RegExp(`^${specifier.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
     replacement: requireFromPackage.resolve(specifier),
-    customResolver(source, importer, options) {
-      if (options?.ssr) return null;
+    customResolver(src, importer, opts) {
+      if (opts?.ssr) return null;
       return requireFromPackage.resolve(specifier);
     },
   }));
@@ -386,9 +388,9 @@ function docsNotFoundRoute() {
   return {
     name: 'terra-docs-not-found',
     hooks: {
-      'astro:config:setup': ({ config, injectRoute }) => {
+      'astro:config:setup': ({ config: cfg, injectRoute }) => {
         for (const ext of ['astro', 'md', 'mdx']) {
-          const override = fileURLToPath(new URL(`pages/404.${ext}`, config.srcDir));
+          const override = fileURLToPath(new URL(`pages/404.${ext}`, cfg.srcDir));
           if (existsSync(override))
             throw new Error(`Docs owns the 404 route; remove the host override: ${override}`);
         }
@@ -544,7 +546,7 @@ export default defineConfig({
     ),
   ]),
   integrations: [
-    __terraErrorBoundaryIntegration({
+    __terraErrBoundaryIntegration({
       endpoint: reportEndpoint,
       site: reportSite,
       delivery: reporting?.delivery ?? 'http',
@@ -556,7 +558,7 @@ export default defineConfig({
   markdown: { processor: unified({ remarkPlugins: [[basePathRemarkPlugin, { base }]] }) },
   vite: {
     define: {
-      __DOCS_README_SOURCE__: JSON.stringify(readmeSource),
+      __DOCS_README_SOURCE__: JSON.stringify(readmeSrc),
     },
     plugins: [
       {
@@ -574,7 +576,7 @@ export default defineConfig({
             if (resolve(projectRoot, file) !== readmePath) return;
             clearTimeout(timer);
             timer = setTimeout(() => {
-              server.restart().catch((error) => server.config.logger.error(error));
+              server.restart().catch((err) => server.config.logger.error(err));
             }, 150);
           };
           server.watcher.add(readmePath);
@@ -590,21 +592,21 @@ export default defineConfig({
         /**
          * Resolves React runtime imports to the matching browser or SSR adapters.
          *
-         * @param source - Imported module specifier.
+         * @param src - Imported module specifier.
          * @param importer - Module requesting the import, when known.
-         * @param options - Vite resolver options, including the SSR flag.
+         * @param opts - Vite resolver options, including the SSR flag.
          *
          * @return Adapter path when this plugin handles the import, otherwise `null`.
          */
-        resolveId(source, importer, options) {
-          const specifier = source
+        resolveId(src, importer, opts) {
+          const specifier = src
             .split('?')[0]
             .replace(/^.*\/node_modules\//, '')
             .replace(/\.js$/, '')
             .replace(/\/index$/, '');
-          if (specifier === 'react-dom/client' && options?.ssr)
+          if (specifier === 'react-dom/client' && opts?.ssr)
             return fileURLToPath(new URL('../ssr/react-dom-client.mjs', import.meta.url));
-          if (!options?.ssr) {
+          if (!opts?.ssr) {
             if (specifier === 'react/compiler-runtime') {
               // React Compiler imports `c` as a named export, while Vite's CJS
               // interop exposes the runtime object as default. Adapt that shape

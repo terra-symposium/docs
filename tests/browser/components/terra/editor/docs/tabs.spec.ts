@@ -1,5 +1,6 @@
 /**
  * tests/browser/components/terra/editor/docs/tabs.spec.ts
+ * Verifies grouped tabs rendering and selection in the browser.
  */
 
 /*//////////////////////////////////////////////////
@@ -59,6 +60,7 @@ const tabsFixture = [
     ],
   },
 ] satisfies Content;
+
 /*//////////////////////////////////////////////////
 TESTS
 //////////////////////////////////////////////////*/

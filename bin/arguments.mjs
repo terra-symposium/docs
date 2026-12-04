@@ -16,7 +16,7 @@
  * @throws {Error} When a Docs option that requires a value is missing one.
  */
 export function parseDocsArguments(args) {
-  const options = new Map();
+  const opts = new Map();
   const passthrough = [];
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
@@ -33,13 +33,13 @@ export function parseDocsArguments(args) {
         '--agents',
       ].includes(arg)
     ) {
-      const value = args[index + 1];
-      if (!value || value.startsWith('--')) throw new Error(`Missing value for ${arg}`);
-      options.set(arg, value);
+      const val = args[index + 1];
+      if (!val || val.startsWith('--')) throw new Error(`Missing value for ${arg}`);
+      opts.set(arg, val);
       index += 1;
     } else {
       passthrough.push(arg);
     }
   }
-  return { options, passthrough };
+  return { options: opts, passthrough };
 }

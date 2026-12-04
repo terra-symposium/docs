@@ -34,10 +34,11 @@ export type DataTableDialogCellProps<T> = {
   children: (val: DataTableDialogCellRenderProps<T>) => ReactNode;
 };
 
+// hygiene-ignore single-use -- Keep the toggle-list props contract named for its generic renderer.
 /**
  * Item accessors and update callback for a dialog toggle list.
  */
-export type DataTableToggleListProps<T> = {
+type DataTableToggleListProps<T> = {
   items: T[];
   getKey: (item: T) => string;
   getLabel: (item: T) => ReactNode;

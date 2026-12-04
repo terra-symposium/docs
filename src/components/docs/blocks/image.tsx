@@ -11,7 +11,7 @@ IMPORTS
 import { useEditor } from '@portabletext/editor';
 
 // COMPONENTS
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import { AlertError, Button, Empty, Input, Label } from '@terra-symposium/styling/ui';
 import { Image, TrashCan } from '@carbon/icons-react';
 
@@ -30,26 +30,27 @@ COMPONENTS
 /**
  * Renders a shared read-only image from Docs or Portable Text data.
  *
- * @param value Image data with URL, alternate text, dimensions, and an optional caption.
- * @param resolveSrc Optional host resolver for attachment-backed image URLs.
+ * @param val Image data with URL, alternate text, dimensions, and an optional caption.
+ * @param resSrc Optional host resolver for attachment-backed image URLs.
  * @param appearance Selects plain inline presentation or a framed gallery style.
  *
  * @returns The image figure, or `null` when its source cannot be resolved.
  */
 export function DocsImage({
   value: val,
-  resolveSrc,
+  resolveSrc: resSrc,
   appearance = 'plain',
 }: {
   value: unknown;
-  resolveSrc?: (value: unknown) => string | undefined;
+  resolveSrc?: (val: unknown) => string | undefined;
   appearance?: 'plain' | 'framed';
 }): JSX.Element | null {
   const img = val && typeof val === 'object' ? (val as Record<string, unknown>) : {};
   const src =
-    resolveSrc?.(val) ||
+    resSrc?.(val) ||
     (typeof img.url === 'string' ? img.url : typeof img.src === 'string' ? img.src : undefined);
   if (!src) return null;
+  // hygiene-ignore single-use -- Keep the normalized alt text named to distinguish fallback text from authored metadata.
   const alt =
     typeof img.altText === 'string' ? img.altText : typeof img.alt === 'string' ? img.alt : 'Image';
   const width =
@@ -85,17 +86,17 @@ export function DocsImage({
 /**
  * Adapts the shared image component to Portable Text's image renderer contract.
  *
- * @param resolveSrc Optional host resolver for attachment-backed image URLs.
+ * @param resSrc Optional host resolver for attachment-backed image URLs.
  * @param appearance Selects plain inline presentation or a framed gallery style.
  *
  * @returns A Portable Text image component with the supplied image options.
  */
 export function docsImageRenderer(
-  resolveSrc?: (value: unknown) => string | undefined,
+  resSrc?: (val: unknown) => string | undefined,
   appearance: 'plain' | 'framed' = 'plain',
 ) {
-  return ({ value }: { value: unknown }) => (
-    <DocsImage value={value} {...(resolveSrc ? { resolveSrc } : {})} appearance={appearance} />
+  return ({ value: val }: { value: unknown }) => (
+    <DocsImage value={val} {...(resSrc ? { resolveSrc: resSrc } : {})} appearance={appearance} />
   );
 }
 
@@ -121,12 +122,12 @@ function Img({ block }: { block: DocsImgBlock }): JSX.Element {
     typeof block.height === 'string' || typeof block.height === 'number' ? block.height : undefined;
   if (!url)
     return (
-      <ErrorBoundary name="Image">
+      <ErrBoundary name="Image">
         <AlertError title="Image unavailable" description="This image block has no URL." />
-      </ErrorBoundary>
+      </ErrBoundary>
     );
   return (
-    <ErrorBoundary name="Image">
+    <ErrBoundary name="Image">
       <img
         src={url}
         alt={typeof block.alt === 'string' ? block.alt : ''}
@@ -134,7 +135,7 @@ function Img({ block }: { block: DocsImgBlock }): JSX.Element {
         {...(width === undefined ? {} : { width })}
         {...(height === undefined ? {} : { height })}
       />
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 
@@ -198,7 +199,7 @@ export function renderImage({
  *
  * @param attrs Attributes applied to the editor wrapper.
  * @param children Nested Portable Text content retained below the image form.
- * @param node Current image block data.
+ * @param n Current image block data.
  * @param path Path of the image block in the document.
  *
  * @return The editable image block controls.
@@ -231,7 +232,7 @@ function ImgEditor({
     val: string,
   ): void => editor.send({ type: 'block.set', at: path, props: { [field]: val } });
   return (
-    <ErrorBoundary name="ImageBlock">
+    <ErrBoundary name="ImageBlock">
       <section
         {...attrs}
         contentEditable={false}
@@ -330,7 +331,7 @@ function ImgEditor({
         </Button>
         {children}
       </section>
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 

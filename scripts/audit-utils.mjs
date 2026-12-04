@@ -6,12 +6,12 @@
 /**
  * Normalizes rendered code before comparing it with its Markdown or Portable Text source.
  *
- * @param value - Code text from the source model or rendered viewer.
+ * @param val - Code text from the source model or rendered viewer.
  *
  * @return Text with CR/CRLF converted to LF, trailing horizontal space removed, and final line breaks dropped.
  */
-export function normCodeForAudit(value) {
-  const lines = String(value ?? '')
+export function normCodeForAudit(val) {
+  const lines = String(val ?? '')
     .replaceAll('\r\n', '\n')
     .replaceAll('\r', '\n')
     .split('\n')

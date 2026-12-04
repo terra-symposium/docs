@@ -1,5 +1,6 @@
 /**
  * tests/browser/workspace/static-source.spec.ts
+ * Verifies static workspace rendering from authored source values.
  */
 /* Workspace static source browser contracts. */
 

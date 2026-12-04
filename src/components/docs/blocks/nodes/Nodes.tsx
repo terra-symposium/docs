@@ -1,5 +1,6 @@
 /**
  * src/components/docs/blocks/nodes/Nodes.tsx
+ * Renders and edits node diagrams with the shared diagram controls.
  */
 
 /*//////////////////////////////////////////////////
@@ -84,7 +85,7 @@ import {
   CtxMenuSubTrigger,
   CtxMenuTrigger,
 } from '@terra-symposium/styling/ui';
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import { Handles, SkeletonCard } from './_chrome.js';
 
 // TYPES
@@ -327,7 +328,7 @@ export const NODE_TYPES = {
       selected: s,
     }: NodeProps<XyNode<GroupNodeData>>): React.JSX.Element {
       return (
-        <ErrorBoundary name="NoteNode">
+        <ErrBoundary name="NoteNode">
           <NodeResizer
             color="#ef4444"
             isVisible={s && v.editable === true}
@@ -362,7 +363,7 @@ export const NODE_TYPES = {
               {v.title}
             </div>
           </div>
-        </ErrorBoundary>
+        </ErrBoundary>
       );
     },
   group:
@@ -379,7 +380,7 @@ export const NODE_TYPES = {
       selected: s,
     }: NodeProps<XyNode<GroupNodeData>>): React.JSX.Element {
       return (
-        <ErrorBoundary name="GroupNode">
+        <ErrBoundary name="GroupNode">
           <NodeResizer
             color="#ef4444"
             isVisible={s && d.editable === true}
@@ -401,7 +402,7 @@ export const NODE_TYPES = {
             </div>
             <Handles editable={d.editable === true} {...d.requiredHandles} />
           </div>
-        </ErrorBoundary>
+        </ErrBoundary>
       );
     },
 };
@@ -660,7 +661,7 @@ const FLOW_COMPS = {
     arcControls: boolean;
     readyWhenEmpty: boolean;
   }): React.JSX.Element {
-    // STATES
+    // CANVAS STATE
     const {
       fitView,
       getViewport,
@@ -689,7 +690,7 @@ const FLOW_COMPS = {
       id: null,
     });
 
-    // INIT
+    // CANVAS INITIALIZATION
     useEffect(() => {
       if (!flow.nodes.length) {
         if (readyWhenEmpty) setReady(true);
@@ -720,7 +721,7 @@ const FLOW_COMPS = {
       onReady?.();
     }, [onReady, ready]);
 
-    // HELPERS
+    // CANVAS HELPERS
     const selNodes = flow.nodes.filter((n) => n.selected);
     const nodesMap = React.useMemo(() => new Map(flow.nodes.map((n) => [n.id, n])), [flow.nodes]);
     const tgtNode = React.useMemo(
@@ -770,7 +771,7 @@ const FLOW_COMPS = {
         setIsExporting(true);
         try {
           await fitView({ padding: 0.15, duration: 0 });
-          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+          await new Promise<void>((res) => requestAnimationFrame(() => res()));
           handles.forEach((handle) => {
             handle.style.visibility = 'hidden';
           });
@@ -800,15 +801,15 @@ const FLOW_COMPS = {
           handles.forEach((handle, i) => {
             handle.style.visibility = restore.handleVisibility[i] ?? '';
           });
-          await setViewport(restore.viewport, { duration: 0 }).catch((error) => {
-            logErr('Nodes', 'export.viewport-restore.failed', error);
+          await setViewport(restore.viewport, { duration: 0 }).catch((err) => {
+            logErr('Nodes', 'export.viewport-restore.failed', err);
           });
           setIsExporting(false);
         }
       }, [fitView, getViewport, isExporting, ready, setViewport]),
     };
 
-    // RENDER
+    // CANVAS RENDERER
     return (
       <CtxMenu
         onOpenChange={(o) => {
@@ -964,7 +965,7 @@ const FLOW_COMPS = {
                       </Button>
                     </ButtonGroup>
                   </Controls>
-                  <ErrorBoundary name="ZoomControls">
+                  <ErrBoundary name="ZoomControls">
                     <Controls
                       position="bottom-right"
                       showZoom={false}
@@ -1004,7 +1005,7 @@ const FLOW_COMPS = {
                         ))}
                       </ButtonGroup>
                     </Controls>
-                  </ErrorBoundary>
+                  </ErrBoundary>
                 </>
               ) : (
                 showCtrls && (
@@ -1342,7 +1343,7 @@ export default function Nodes({
   style,
   ...rest
 }: NodesProps): React.JSX.Element {
-  // STATES
+  // GRAPH STATE
   const [graph, setGraph] = useState<{ nodes: FlowNode[]; edges: Edge[] }>({
     nodes: initialNodes,
     edges: initialEdges,
@@ -1358,7 +1359,7 @@ export default function Nodes({
   const fns = useRef({ onCommit, onAddContent });
   fns.current = { onCommit, onAddContent };
 
-  // INIT
+  // GRAPH INITIALIZATION
   useEffect(() => {
     graphRef.current = graph;
   }, [graph]);
@@ -1366,7 +1367,7 @@ export default function Nodes({
     flowRef.current = flow;
   }, [flow]);
 
-  // HELPERS
+  // GRAPH HELPERS
   const writeGraph = useCallback(
     (
       v:
@@ -1474,9 +1475,9 @@ export default function Nodes({
     };
   }, [editorEditable]);
   const editorCopy = useCallback((): void => {
-    const value = editorSelection();
-    if (!value || !editorAdapter.clipboardKey || typeof window === 'undefined') return;
-    window.localStorage.setItem(editorAdapter.clipboardKey, JSON.stringify(value));
+    const val = editorSelection();
+    if (!val || !editorAdapter.clipboardKey || typeof window === 'undefined') return;
+    window.localStorage.setItem(editorAdapter.clipboardKey, JSON.stringify(val));
   }, [editorAdapter.clipboardKey, editorSelection]);
   const editorDeleteSelection = useCallback((): void => {
     if (disabled) return;
@@ -1507,12 +1508,12 @@ export default function Nodes({
         !Array.isArray(raw.edges)
       )
         return;
-      const value = raw as { version: 1; nodes: FlowNode[]; edges: Edge[] };
-      const ids = new Map(value.nodes.map((node) => [node.id, `n-${crypto.randomUUID()}`]));
+      const val = raw as { version: 1; nodes: FlowNode[]; edges: Edge[] };
+      const ids = new Map(val.nodes.map((node) => [node.id, `n-${crypto.randomUUID()}`]));
       editorWrite({
         nodes: [
           ...editorRef.current.nodes.map((node) => ({ ...node, selected: false })),
-          ...value.nodes.map((node) => ({
+          ...val.nodes.map((node) => ({
             ...(editorAdapter.cloneNode?.(node, ids.get(node.id)!) ?? {
               ...node,
               id: ids.get(node.id)!,
@@ -1523,7 +1524,7 @@ export default function Nodes({
         ],
         edges: [
           ...editorRef.current.edges,
-          ...value.edges.map((edge) => ({
+          ...val.edges.map((edge) => ({
             ...edge,
             id: `e-${crypto.randomUUID()}`,
             source: ids.get(edge.source)!,
@@ -1537,13 +1538,13 @@ export default function Nodes({
   }, [editorAdapter.clipboardKey, disabled, editorWrite]);
   const editorDuplicate = useCallback((): void => {
     if (disabled) return;
-    const value = editorSelection();
-    if (!value) return;
-    const ids = new Map(value.nodes.map((node) => [node.id, `n-${crypto.randomUUID()}`]));
+    const val = editorSelection();
+    if (!val) return;
+    const ids = new Map(val.nodes.map((node) => [node.id, `n-${crypto.randomUUID()}`]));
     editorWrite({
       nodes: [
         ...editorRef.current.nodes.map((node) => ({ ...node, selected: false })),
-        ...value.nodes.map((node) => ({
+        ...val.nodes.map((node) => ({
           ...(editorAdapter.cloneNode?.(node, ids.get(node.id)!) ?? {
             ...node,
             id: ids.get(node.id)!,
@@ -1554,7 +1555,7 @@ export default function Nodes({
       ],
       edges: [
         ...editorRef.current.edges,
-        ...value.edges.map((edge) => ({
+        ...val.edges.map((edge) => ({
           ...edge,
           id: `e-${crypto.randomUUID()}`,
           source: ids.get(edge.source)!,
@@ -1756,11 +1757,10 @@ export default function Nodes({
     writeGraph({ nodes: initialNodes, edges: initialEdges }, false);
   }, [initialNodes, initialEdges, writeGraph]);
 
-  // HELPERS
-
-  // RENDER
+  // GRAPH EVENT HELPERS
+  // GRAPH RENDERER
   return (
-    <ErrorBoundary name="Nodes">
+    <ErrBoundary name="Nodes">
       <div
         ref={flowContainerRef}
         style={{ height: height ?? internalHeight, ...style }}
@@ -2238,6 +2238,6 @@ export default function Nodes({
           />
         </ReactFlowProvider>
       </div>
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }

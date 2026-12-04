@@ -28,15 +28,13 @@ import { cn } from '../../lib/runtime/runtime.js';
 import { isDocBody } from '../../lib/runtime/schema.js';
 import { useEffect, useRef, useState, useMemo, useCallback, useContext, lazy } from 'react';
 import { toast } from 'sonner';
+import loadingImg from '../../assets/loading-boulder/loading-boulder.gif?url';
 
 // COMPONENTS
 import { EditStateCtx, EditorSurfaceCtx, TransitionCtx } from '../../lib/workspace/state.js';
 import React from 'react';
-import { ErrorBoundary as DocsErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary as DocsErrBoundary } from '@terra-symposium/boundaries/react';
 import { Progress } from '@terra-symposium/styling/ui';
-
-const loadingImg = new URL('../../assets/loading-boulder/loading-boulder.gif', import.meta.url)
-  .href;
 
 // TYPES
 import type {
@@ -66,7 +64,7 @@ EDITOR COMPONENTS
 export function Loader({ className }: { className?: string }): React.JSX.Element {
   const mounts = useAtom($editorMounts);
   return (
-    <DocsErrorBoundary name="Loader">
+    <DocsErrBoundary name="Loader">
       <div
         aria-live="polite"
         aria-label="Loading document blocks"
@@ -95,7 +93,7 @@ export function Loader({ className }: { className?: string }): React.JSX.Element
           Loading document blocks: {mounts.mounted.length}/{mounts.expected.length}
         </span>
       </div>
-    </DocsErrorBoundary>
+    </DocsErrBoundary>
   );
 }
 /**
@@ -241,9 +239,9 @@ export function TransitionShell({
   }, []);
   const loading = !staticContent && (transition !== 'idle' || state.loading);
 
-  // RENDER
+  // TRANSITION SHELL VIEW
   return (
-    <DocsErrorBoundary name="TransitionShell">
+    <DocsErrBoundary name="TransitionShell">
       <TransitionCtx.Provider
         value={useMemo(
           () => ({ setLoading, setSourceReady: setSrcReady }),
@@ -273,7 +271,7 @@ export function TransitionShell({
           {loading && <Loader className="absolute inset-0 z-10" />}
         </div>
       </TransitionCtx.Provider>
-    </DocsErrorBoundary>
+    </DocsErrBoundary>
   );
 }
 /**
@@ -594,9 +592,9 @@ export function EditProvider({
     [path],
   );
 
-  // RENDER
+  // EDITOR PROVIDER VIEW
   return (
-    <DocsErrorBoundary name="Editable">
+    <DocsErrBoundary name="Editable">
       <EditStateCtx.Provider
         value={useMemo(
           () => ({
@@ -628,8 +626,8 @@ export function EditProvider({
               markBodyInteraction,
               onBodyChange,
               onMdChange: setCode,
-              onVisualError: (error) => {
-                setErr(error instanceof Error ? error.message : String(error));
+              onVisualError: (err) => {
+                setErr(err instanceof Error ? err.message : String(err));
               },
               parseError: err,
               path,
@@ -661,7 +659,7 @@ export function EditProvider({
           {children}
         </EditorSurfaceCtx.Provider>
       </EditStateCtx.Provider>
-    </DocsErrorBoundary>
+    </DocsErrBoundary>
   );
 }
 

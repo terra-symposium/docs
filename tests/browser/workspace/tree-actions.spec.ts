@@ -1,5 +1,6 @@
 /**
  * tests/browser/workspace/tree-actions.spec.ts
+ * Verifies tree editing and navigation actions in the workspace.
  */
 /* Workspace tree actions browser contracts. */
 
@@ -47,6 +48,7 @@ test.describe('sidebar and page organization actions', () => {
       await expect(
         p.getByRole('link', { name: 'Regression page renamed', exact: true }),
       ).toBeVisible();
+      // hygiene-ignore single-use -- Keep the loaded documents named across the asynchronous tree action assertions.
       const documents = (
         await p.evaluate(() => JSON.parse(localStorage.getItem('docs-workspace-demo-v1') ?? '{}'))
       ).documents as Record<string, { title: string }>;
@@ -92,6 +94,7 @@ test.describe('sidebar and page organization actions', () => {
         .getByRole('button', { name: 'Delete', exact: true })
         .click();
       await expect(duplicate).toHaveCount(0);
+      // hygiene-ignore single-use -- Keep the post-action storage snapshot named after awaiting browser evaluation.
       const documents = (
         await p.evaluate(() => JSON.parse(localStorage.getItem('docs-workspace-demo-v1') ?? '{}'))
       ).documents as Record<string, { title: string }>;
@@ -274,16 +277,16 @@ test.describe('sidebar and page organization actions', () => {
       await p.evaluate(() => {
         const key = 'docs-workspace-demo-v1';
         const state = JSON.parse(localStorage.getItem(key) ?? '{}');
-        const attachment = {
+        const attch = {
           id: 'runtime-map-attachment',
           name: 'Runtime trace.zip',
           path: '/assets/runtime-trace.zip',
           type: 'application/zip',
           size: 18,
         };
-        state.documents['runtime-map'].attachments.push(attachment);
-        state.assets[attachment.path] = {
-          ...attachment,
+        state.documents['runtime-map'].attachments.push(attch);
+        state.assets[attch.path] = {
+          ...attch,
           docId: 'runtime-map',
           bytes: [80, 75, 3, 4, 68, 79, 67, 83],
         };

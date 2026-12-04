@@ -29,6 +29,7 @@ import type { DataTablePagerProps } from '../../core/types.js';
 COMPONENT
 //////////////////////////////////////////////////*/
 
+// hygiene-ignore single-use -- Keep the pager exported for the DataTable page composition.
 /**
  * Renders pagination controls for the DataTable.
  *
@@ -40,6 +41,7 @@ export function Pager({ pager }: { pager: DataTablePagerProps }): JSX.Element | 
   const { state, change, total } = pager;
 
   // COUNT PAGES
+  // hygiene-ignore single-use -- Keep the compact page sequence named between pagination logic and rendering.
   const pages = useMemo(
     () =>
       [1, total, ...Array.from({ length: 3 }, (_, i) => state.pageIndex + i + 1)]

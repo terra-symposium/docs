@@ -69,7 +69,7 @@ import { Heading } from './heading.js';
 import { QuizBlock } from './quiz.js';
 import { EditorProvider, PortableTextEditable } from '@portabletext/editor';
 import { Embed } from './blocks/embed.js';
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import { DocsMd as DocsMarkdown } from './view.js';
 import { NodePlugin } from '@portabletext/editor/plugins';
 import { NodesBlock } from './blocks/nodes.js';
@@ -109,7 +109,7 @@ type ContentMember = Record<string, unknown> & { _key?: string; _type: string };
 /**
  * Portable Text block array after Docs-specific blocks have been adapted for the editor.
  */
-type EditorValue = PortableTextBlock[];
+type EditorVal = PortableTextBlock[];
 const INLINE_CODE_MARK = 'terra-inline-code';
 const imgFile = /\.(?:png|jpe?g|gif|webp|svg|avif)$/iu;
 const DOCS_INSERTIONS: readonly {
@@ -177,10 +177,10 @@ function ContentChangeListener({
   nested: n,
 }: ContentChangeListenerProps): JSX.Element | null {
   const editor = useEditor();
-  const value = useEditorSelector(editor, (s) => s.context.value);
-  const prev = useRef(value);
+  const val = useEditorSelector(editor, (s) => s.context.value);
+  const prev = useRef(val);
   const [attchPickerOpen, setAttchPickerOpen] = useState(false);
-  const [receivedValueOpen, setReceivedValueOpen] = useState(false);
+  const [receivedValOpen, setReceivedValOpen] = useState(false);
   const [endpoint, setEndpoint] = useState('');
   const [insertMenuOpen, setInsertMenuOpen] = useState(false);
   const [attchMode, setAttchMode] = useState<'embed' | 'link'>('embed');
@@ -197,14 +197,14 @@ function ContentChangeListener({
       ? 'embed'
       : 'link';
   useEffect(() => {
-    if (prev.current === value) return;
-    prev.current = value;
-    o(toContentVal(value as EditorValue));
-  }, [o, value]);
+    if (prev.current === val) return;
+    prev.current = val;
+    o(toContentVal(val as EditorVal));
+  }, [o, val]);
   useEffect(() => {
     if (t) return;
     setAttchPickerOpen(false);
-    setReceivedValueOpen(false);
+    setReceivedValOpen(false);
     setEndpoint('');
     setInsertMenuOpen(false);
     setAttchMode('embed');
@@ -215,7 +215,7 @@ function ContentChangeListener({
    *
    * @returns No value; emits the converted content through the editor change callback.
    */
-  const sync = (): void => o(toContentVal(editor.getSnapshot().context.value as EditorValue));
+  const sync = (): void => o(toContentVal(editor.getSnapshot().context.value as EditorVal));
   /**
    * Runs a toolbar action and restores editor focus after its control closes.
    *
@@ -238,7 +238,7 @@ function ContentChangeListener({
    * @returns No value; sends the new block to the editor and synchronizes the host value.
    */
   const insertBlock = (type: DocsEditorBlockType, override?: Record<string, unknown>): void => {
-    const blockValue: Record<string, unknown> = {
+    const blockVal: Record<string, unknown> = {
       ...defaultDocsBlock(type),
       _key: crypto.randomUUID(),
       ...(override ?? {}),
@@ -270,15 +270,15 @@ function ContentChangeListener({
           },
         ],
       });
-      blockValue.header = 'Table';
-      blockValue.rows = [
+      blockVal.header = 'Table';
+      blockVal.rows = [
         { _key: key(), _type: 'row', cells: [cell('Header'), cell('Header')] },
         { _key: key(), _type: 'row', cells: [cell('Cell'), cell('Cell')] },
       ];
     }
     editor.send({
       type: 'insert.block object',
-      blockObject: { name: type, value: blockValue },
+      blockObject: { name: type, value: blockVal },
       placement: 'after',
     } as never);
     sync();
@@ -295,7 +295,7 @@ function ContentChangeListener({
   };
   const controls = t ? (
     <div className={toolbarSlot ? 'not-prose' : 'not-prose sticky top-3 z-20 mb-3'}>
-      <ErrorBoundary name="ContentToolbar">
+      <ErrBoundary name="ContentToolbar">
         <div
           className="mdxeditor-toolbar not-prose relative z-10 box-border flex w-full min-w-0 flex-wrap items-center justify-between gap-0.5 rounded-lg border border-primary-6 bg-primary-3 px-2 py-1 text-primary-12 shadow-lg shadow-primary-12/20 print:hidden"
           data-docs-main-toolbar
@@ -368,7 +368,7 @@ function ContentChangeListener({
             </ToolbarButton>
           </div>
           <div className="ml-auto flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1.5 sm:flex-none">
-            <ErrorBoundary name="DocsAttachmentPicker">
+            <ErrBoundary name="DocsAttachmentPicker">
               <Dialog
                 open={attchPickerOpen}
                 onOpenChange={(n) => {
@@ -489,7 +489,7 @@ function ContentChangeListener({
                   </Button>
                 </DialogContent>
               </Dialog>
-            </ErrorBoundary>
+            </ErrBoundary>
             <Popover open={insertMenuOpen} onOpenChange={setInsertMenuOpen}>
               <PopoverTrigger asChild>
                 <Button
@@ -557,7 +557,7 @@ function ContentChangeListener({
                           onSelect={() =>
                             choose(() => {
                               if (c.type === 'attachment') setAttchPickerOpen(true);
-                              else if (c.value === 'docs:code-received') setReceivedValueOpen(true);
+                              else if (c.value === 'docs:code-received') setReceivedValOpen(true);
                               else {
                                 const insertion = DOCS_INSERTIONS.find(
                                   (candidate) => candidate.value === c.value,
@@ -578,9 +578,9 @@ function ContentChangeListener({
             </Popover>
           </div>
           <Dialog
-            open={receivedValueOpen}
+            open={receivedValOpen}
             onOpenChange={(o) => {
-              setReceivedValueOpen(o);
+              setReceivedValOpen(o);
               if (!o) setEndpoint('');
             }}
           >
@@ -596,7 +596,7 @@ function ContentChangeListener({
                 placeholder="/api/docs?action=testimonials"
               />
               <div className={DOCS_LAYOUT_CLASSES.dialogActions}>
-                <Button variant="outline" onClick={() => setReceivedValueOpen(false)}>
+                <Button variant="outline" onClick={() => setReceivedValOpen(false)}>
                   Cancel
                 </Button>
                 <Button
@@ -606,7 +606,7 @@ function ContentChangeListener({
                     if (!src) return;
                     insertBlock('code', { language: 'json', source: src, value: '' });
                     setEndpoint('');
-                    setReceivedValueOpen(false);
+                    setReceivedValOpen(false);
                   }}
                 >
                   Receive value
@@ -615,7 +615,7 @@ function ContentChangeListener({
             </DialogContent>
           </Dialog>
         </div>
-      </ErrorBoundary>
+      </ErrBoundary>
     </div>
   ) : null;
   return toolbarSlot && controls ? createPortal(controls, toolbarSlot) : controls;
@@ -753,50 +753,50 @@ function isMem(v: unknown): v is ContentMember {
 /**
  * Narrows a wrapped Portable Text member that can be restored to its original source.
  *
- * @param value - Candidate member produced by the Portable Text editor.
+ * @param val - Candidate member produced by the Portable Text editor.
  *
  * @returns `true` when the member has a string `_key`.
  */
-function isPreservedMember(value: unknown): value is ContentMember {
-  return isMem(value) && typeof value._key === 'string';
+function isPreservedMember(val: unknown): val is ContentMember {
+  return isMem(val) && typeof val._key === 'string';
 }
 
 /**
  * Converts nested Docs content arrays to Portable Text while passing scalar values through.
  *
- * @param value - Nested content stored in a Docs component, or another preserved value.
- * @param options - Block options applied while normalizing nested content.
+ * @param val - Nested content stored in a Docs component, or another preserved value.
+ * @param opts - Block options applied while normalizing nested content.
  *
  * @returns Editor-ready content for arrays, or the original value otherwise.
  */
-function normNestedContent(value: unknown, options: DocsBlockOpts): unknown {
-  return Array.isArray(value) ? toEditorValue(value, options) : value;
+function normNestedContent(val: unknown, opts: DocsBlockOpts): unknown {
+  return Array.isArray(val) ? toEditorVal(val, opts) : val;
 }
 
 /**
  * Converts legacy strings and inline objects to editor-safe children while preserving unsupported source.
  *
- * @param value Stored child value, including legacy strings or Portable Text members.
- * @param options Enabled block capabilities used to retain supported inline math.
+ * @param val Stored child value, including legacy strings or Portable Text members.
+ * @param opts Enabled block capabilities used to retain supported inline math.
  * @param blockKey Optional parent key used to create a stable child key for legacy text.
  *
  * @returns Child members with unsupported source preserved behind editor aliases.
  */
-function normTextChildren(value: unknown, options: DocsBlockOpts, blockKey?: string): unknown[] {
-  if (typeof value === 'string') {
-    value = value
+function normTextChildren(val: unknown, opts: DocsBlockOpts, blockKey?: string): unknown[] {
+  if (typeof val === 'string') {
+    val = val
       ? [
           {
             _key: `${blockKey ?? 'docs-block'}-text`,
             _type: 'span',
             marks: [],
-            text: value,
+            text: val,
           },
         ]
       : [];
   }
-  if (!Array.isArray(value)) return [];
-  return value.map((c) => {
+  if (!Array.isArray(val)) return [];
+  return val.map((c) => {
     if (!isMem(c)) return c;
     if (c._type === 'span')
       return {
@@ -806,7 +806,7 @@ function normTextChildren(value: unknown, options: DocsBlockOpts, blockKey?: str
         ),
       };
     if (c._type === 'todoInline') return c;
-    if (c._type === 'math' && options.inlineMath !== false) return c;
+    if (c._type === 'math' && opts.inlineMath !== false) return c;
     return {
       ...(c._key ? { _key: c._key } : {}),
       _type: 'todoInline',
@@ -818,13 +818,13 @@ function normTextChildren(value: unknown, options: DocsBlockOpts, blockKey?: str
 /**
  * Restores source wrappers and the stored spelling of Docs marks for edited text children.
  *
- * @param value Editor child value after user edits.
+ * @param val Editor child value after user edits.
  *
  * @returns Original preserved children, with temporary aliases removed.
  */
-function restoreTextChildren(value: unknown): unknown {
-  if (!Array.isArray(value)) return value;
-  return value.map((c) => {
+function restoreTextChildren(val: unknown): unknown {
+  if (!Array.isArray(val)) return val;
+  return val.map((c) => {
     if (!isMem(c)) return c;
     if (c._type === 'todoInline' && isPreservedMember(c.source)) return c.source;
     if (c._type === 'span' && Array.isArray(c.marks))
@@ -839,13 +839,13 @@ function restoreTextChildren(value: unknown): unknown {
 /**
  * Translates stored Docs text blocks and nested aliases into Portable Text editor members.
  *
- * @param value - Stored Docs content to convert into editor blocks.
- * @param options - Per-document block options that control nested content conversion.
+ * @param val - Stored Docs content to convert into editor blocks.
+ * @param opts - Per-document block options that control nested content conversion.
  *
  * @returns Portable Text members ready for the Docs editor.
  */
-function toEditorValue(value: unknown[], options: DocsBlockOpts = {}): EditorValue {
-  return value.filter(isMem).map((m) => {
+function toEditorVal(val: unknown[], opts: DocsBlockOpts = {}): EditorVal {
+  return val.filter(isMem).map((m) => {
     if (m._type === 'tabs' || m._type === 'accordion')
       return {
         _key: m._key,
@@ -863,14 +863,14 @@ function toEditorValue(value: unknown[], options: DocsBlockOpts = {}): EditorVal
             : Array.isArray(children) && children.length > 0
               ? children
               : c,
-          options,
+          opts,
           typeof m._key === 'string' ? m._key : undefined,
         ),
       } as unknown as PortableTextBlock;
     }
     if (m._type === 'todoBlock') return m as unknown as PortableTextBlock;
     if (DOCS_BLOCK_TYPES.includes(m._type as DocsBlockType)) {
-      if (options[m._type as DocsBlockType] === false)
+      if (opts[m._type as DocsBlockType] === false)
         return {
           _key: m._key,
           _type: 'todoBlock',
@@ -879,7 +879,7 @@ function toEditorValue(value: unknown[], options: DocsBlockOpts = {}): EditorVal
       if (m._type === 'callout')
         return {
           ...m,
-          content: normNestedContent(m.content, options),
+          content: normNestedContent(m.content, opts),
         } as unknown as PortableTextBlock;
       if (m._type === 'table')
         return {
@@ -894,7 +894,7 @@ function toEditorValue(value: unknown[], options: DocsBlockOpts = {}): EditorVal
                             isMem(cell)
                               ? {
                                   ...cell,
-                                  content: normNestedContent(cell.content, options),
+                                  content: normNestedContent(cell.content, opts),
                                 }
                               : cell,
                           )
@@ -917,18 +917,18 @@ function toEditorValue(value: unknown[], options: DocsBlockOpts = {}): EditorVal
 /**
  * Restores editor aliases and nested source wrappers to the Docs content model.
  *
- * @param value Editor block array after user edits.
+ * @param val Editor block array after user edits.
  *
  * @returns Docs content with temporary aliases removed and nested callout/table content restored.
  */
-function toContentVal(value: EditorValue): unknown[] {
-  return value.map((block) => {
+function toContentVal(val: EditorVal): unknown[] {
+  return val.map((block) => {
     const b = block as unknown as ContentMember;
     // prettier-ignore
     if (b._type === 'block') return { ...b, _type: 'block', children: restoreTextChildren(b.children) };
     if (b._type === 'todoBlock' && isPreservedMember(b.source)) return b.source;
     // prettier-ignore
-    if (b._type === 'callout') return { ...b, content: Array.isArray(b.content) ? toContentVal(b.content as EditorValue) : b.content, };
+    if (b._type === 'callout') return { ...b, content: Array.isArray(b.content) ? toContentVal(b.content as EditorVal) : b.content, };
     if (b._type === 'table')
       return {
         ...b,
@@ -943,7 +943,7 @@ function toContentVal(value: EditorValue): unknown[] {
                             ? {
                                 ...c,
                                 content: Array.isArray(c.content)
-                                  ? toContentVal(c.content as EditorValue)
+                                  ? toContentVal(c.content as EditorVal)
                                   : c.content,
                               }
                             : c,
@@ -1125,12 +1125,12 @@ function OrderedListItem({
   children: ReactNode;
   level: number;
 }): JSX.Element {
-  const value = useEditorSelector(useEditor(), selectors.getValue);
-  const index = value.findIndex((c) => c._key === block._key);
+  const val = useEditorSelector(useEditor(), selectors.getValue);
+  const index = val.findIndex((c) => c._key === block._key);
   let start = 1;
   if (index >= 0) {
     for (let cursor = index - 1; cursor >= 0; cursor--) {
-      const prev = value[cursor];
+      const prev = val[cursor];
       if (!prev?.listItem) break;
       const prevLevel = Number(prev.level ?? 1);
       if (prevLevel < level) break;
@@ -1198,11 +1198,11 @@ export function ContentEditor({
   const [nestingErr, setNestingErr] = useState<string | undefined>(undefined);
   const [rejectedChanges, setRejectedChanges] = useState(0);
   return (
-    <ErrorBoundary name="Content">
+    <ErrBoundary name="Content">
       <EditorProvider
         key={`${resetKey ?? ''}:${rejectedChanges}`}
         initialConfig={{
-          initialValue: toEditorValue(content, blocks),
+          initialValue: toEditorVal(content, blocks),
           readOnly,
           schemaDefinition: defineSchema({
             styles: [
@@ -1357,7 +1357,7 @@ export function ContentEditor({
           </section>
         </BlockContext>
       </EditorProvider>
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }
 
@@ -1378,7 +1378,7 @@ export function Docs(editorOpts: DocsProps): JSX.Element {
         readOnly={editorOpts.mode === 'view'}
         {...(editorOpts.blocks !== undefined ? { blocks: editorOpts.blocks } : {})}
         {...(editorOpts.mode === 'edit'
-          ? { onChange: (value: unknown[]) => editorOpts.onChange(value as DocsValue) }
+          ? { onChange: (val: unknown[]) => editorOpts.onChange(val as DocsValue) }
           : {})}
       />
     </div>

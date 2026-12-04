@@ -1,5 +1,6 @@
 /**
  * tests/local-workspace-routing.test.mjs
+ * Checks route resolution for local workspace documents and attachments.
  */
 
 /*//////////////////////////////////////////////////

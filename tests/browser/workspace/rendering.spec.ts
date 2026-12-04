@@ -1,5 +1,6 @@
 /**
  * tests/browser/workspace/rendering.spec.ts
+ * Verifies workspace rendering across page and display modes.
  */
 /* Workspace rendering browser contracts. */
 
@@ -393,10 +394,7 @@ test.describe('read-only routes, Markdown, and responsive rendering', () => {
                 '',
                 '<Nodes direction="TB" nodes={[{"id":"orange-node","type":"terminator","data":{"title":"Orange section node","href":"/#green-page"}},{"id":"primary-node","type":"process","data":{"title":"Primary section node","href":"/#green-page"}}]} edges={[]} height={240} />',
                 '',
-                ...Array.from(
-                  { length: 36 },
-                  (_, index) => `Long page background check ${index + 1}.`,
-                ),
+                ...Array.from({ length: 36 }, (_, i) => `Long page background check ${i + 1}.`),
               ].join('\n\n'),
             },
             {

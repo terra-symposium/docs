@@ -1,5 +1,6 @@
 /**
  * tests/browser/components/terra/editor/docs/registry.spec.ts
+ * Verifies the block registry exposes the configured Docs components.
  */
 
 /*//////////////////////////////////////////////////

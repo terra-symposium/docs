@@ -1,5 +1,6 @@
 /**
  * packages/skills/src/index.mjs
+ * Exports the skill compiler and its supported package operations.
  */
 
 /*//////////////////////////////////////////////////

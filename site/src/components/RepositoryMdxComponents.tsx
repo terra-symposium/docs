@@ -29,30 +29,31 @@ type MdxProps = Record<string, unknown> & { children?: ReactNode };
 /**
  * Returns authored MDX values only when they are strings.
  *
- * @param value - Untrusted value from an MDX attribute.
+ * @param val - Untrusted value from an MDX attribute.
  *
  * @return The string value, or an empty string for other inputs.
  */
-function asText(value: unknown): string {
-  return typeof value === 'string' ? value : '';
+function asText(val: unknown): string {
+  return typeof val === 'string' ? val : '';
 }
 
 /**
  * Parses JSON-authored MDX props while preserving non-JSON values.
  *
- * @param value - Untrusted MDX attribute value.
+ * @param val - Untrusted MDX attribute value.
  *
  * @return Parsed JSON for string inputs, or the original value otherwise.
  */
-function asJson(value: unknown): unknown {
-  if (typeof value !== 'string') return value;
+function asJson(val: unknown): unknown {
+  if (typeof val !== 'string') return val;
   try {
-    return JSON.parse(value) as unknown;
+    return JSON.parse(val) as unknown;
   } catch {
-    return value;
+    return val;
   }
 }
 
+// hygiene-ignore single-use -- Register the callout renderer under the MDX tag name in the exported component map.
 /**
  * Renders an accessible callout from repository-authored MDX.
  *
@@ -62,7 +63,7 @@ function asJson(value: unknown): unknown {
  *
  * @return Accessible aside containing the title and body.
  */
-export function DocsCallout({ kind, title, children }: MdxProps) {
+function DocsCallout({ kind, title, children }: MdxProps) {
   const safeKind = asText(kind).replace(/[^a-z0-9-]/gi, '') || 'note';
   return (
     <aside className={`callout ${safeKind}`} data-docs-aside={safeKind}>
@@ -80,7 +81,7 @@ export function DocsCallout({ kind, title, children }: MdxProps) {
  *
  * @return Native details element containing the expandable content.
  */
-export function DocsAccordion({ title, children }: MdxProps) {
+function DocsAccordion({ title, children }: MdxProps) {
   return (
     <details className="docs-accordion-item group border-t border-primary-6 [&>*]:!my-0">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-1.5 font-semibold text-primary-12 hover:underline focus-visible:outline-2 focus-visible:outline-primary-9 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
@@ -97,6 +98,7 @@ export function DocsAccordion({ title, children }: MdxProps) {
   );
 }
 
+// hygiene-ignore single-use -- Register the tab renderer under the MDX tag name in the exported component map.
 /**
  * Renders one MDX tab as a disclosure section in the static site.
  *
@@ -105,10 +107,11 @@ export function DocsAccordion({ title, children }: MdxProps) {
  *
  * @return Disclosure section representing the tab.
  */
-export function DocsTab({ title, children }: MdxProps) {
+function DocsTab({ title, children }: MdxProps) {
   return <DocsAccordion title={title}>{children}</DocsAccordion>;
 }
 
+// hygiene-ignore single-use -- Register the node renderer under the MDX tag name in the exported component map.
 /**
  * Renders a diagram from JSON-encoded node and edge props.
  *
@@ -118,7 +121,7 @@ export function DocsTab({ title, children }: MdxProps) {
  *
  * @return Docs node block renderer.
  */
-export function Nodes({ nodes, edges, ...props }: MdxProps) {
+function Nodes({ nodes, edges, ...props }: MdxProps) {
   return (
     <NodesBlock
       block={
@@ -133,21 +136,24 @@ export function Nodes({ nodes, edges, ...props }: MdxProps) {
   );
 }
 
+// hygiene-ignore single-use -- Register the code renderer under the MDX tag name in the exported component map.
 /**
  * Renders a fenced MDX code block through the Docs code renderer.
  *
  * @param children - Code text emitted by the MDX compiler.
- * @param language - Optional source language label.
+ * @param lang - Optional source language label.
  * @param props - Additional code block presentation props.
  *
  * @return Docs code block renderer.
  */
-export function Code({ children, language, ...props }: MdxProps) {
+function Code({ children, language: lang, ...props }: MdxProps) {
+  // hygiene-ignore single-use -- Normalize MDX children before passing them to the code block renderer.
   const code =
     typeof children === 'string' ? children : Array.isArray(children) ? children.join('') : '';
-  return <CodeBlock code={code} language={asText(language) || 'text'} tone="view" {...props} />;
+  return <CodeBlock code={code} language={asText(lang) || 'text'} tone="view" {...props} />;
 }
 
+// hygiene-ignore single-use -- Register the embed renderer under the MDX tag name in the exported component map.
 /**
  * Embeds an external MDX URL in a sandboxed lazy-loading frame.
  *
@@ -156,7 +162,7 @@ export function Code({ children, language, ...props }: MdxProps) {
  *
  * @return Sandboxed iframe or a message when the URL is missing.
  */
-export function Embed({ src, title }: MdxProps) {
+function Embed({ src, title }: MdxProps) {
   const href = asText(src);
   return href ? (
     <iframe
@@ -170,6 +176,7 @@ export function Embed({ src, title }: MdxProps) {
   );
 }
 
+// hygiene-ignore single-use -- Register the serialized-block renderer under the MDX tag name in the exported component map.
 /**
  * Renders a serialized Docs block, with a readable fallback for invalid data.
  *
@@ -177,15 +184,15 @@ export function Embed({ src, title }: MdxProps) {
  *
  * @return Rendered block or an alert when the payload is invalid.
  */
-export function DocsBlock({ data }: MdxProps) {
+function DocsBlock({ data }: MdxProps) {
   try {
-    const block = JSON.parse(asText(data)) as Record<string, unknown>;
-    return <DocsRichBlock block={block as never} />;
+    return <DocsRichBlock block={JSON.parse(asText(data)) as never} />;
   } catch {
     return <p role="alert">Invalid Docs block data.</p>;
   }
 }
 
+// hygiene-ignore single-use -- Register the math renderer under the MDX tag name in the exported component map.
 /**
  * Renders a Docs math block from MDX source and its inline flag.
  *
@@ -194,7 +201,7 @@ export function DocsBlock({ data }: MdxProps) {
  *
  * @return Docs math block renderer.
  */
-export function DocsMath({ code, inline }: MdxProps) {
+function DocsMath({ code, inline }: MdxProps) {
   return (
     <DocsRichBlock
       block={{ _type: 'math', code: asText(code), inline: inline === true } as never}
@@ -213,21 +220,23 @@ function UnsupportedDocsComponent({ name }: { name: string }) {
   return <CodeBlock code={`<${name} />`} language="mdx" tone="view" />;
 }
 
+// hygiene-ignore single-use -- Register the unsupported form renderer under the MDX tag name in the exported component map.
 /**
  * Provides source-visible output for unsupported form embeds.
  *
  * @return Code block showing the unsupported Form component.
  */
-export function Form() {
+function Form() {
   return <UnsupportedDocsComponent name="Form" />;
 }
 
+// hygiene-ignore single-use -- Register the unsupported email renderer under the MDX tag name in the exported component map.
 /**
  * Provides source-visible output for unsupported email embeds.
  *
  * @return Code block showing the unsupported Emails component.
  */
-export function Emails() {
+function Emails() {
   return <UnsupportedDocsComponent name="Emails" />;
 }
 

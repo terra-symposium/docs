@@ -1,5 +1,6 @@
 /**
  * tests/browser/components/terra/editor/docs/embed.spec.ts
+ * Verifies embedded Docs content in the editor and reader.
  */
 
 /*//////////////////////////////////////////////////

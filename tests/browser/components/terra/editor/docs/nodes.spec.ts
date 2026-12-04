@@ -1,5 +1,6 @@
 /**
  * tests/browser/components/terra/editor/docs/nodes.spec.ts
+ * Verifies node diagram rendering and editing in the browser.
  */
 
 /*//////////////////////////////////////////////////
@@ -124,7 +125,7 @@ test.describe(
     });
     test('nodes.spec: Auto-layout graphs with self-loop edges', async ({ page: p }) => {
       const pageErrs: string[] = [];
-      p.on('pageerror', (error) => pageErrs.push(error.message));
+      p.on('pageerror', (err) => pageErrs.push(err.message));
       await openEditor(p, [
         {
           _key: 'nodes-with-self-loop',
@@ -160,7 +161,7 @@ test.describe(
       page: p,
     }) => {
       const pageErrs: string[] = [];
-      p.on('pageerror', (error) => pageErrs.push(error.message));
+      p.on('pageerror', (err) => pageErrs.push(err.message));
       await openEditor(p, [
         {
           _key: 'nodes-with-compound-groups',

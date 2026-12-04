@@ -33,6 +33,7 @@ import type {
 SAVE TYPES
 //////////////////////////////////////////////////*/
 
+// hygiene-ignore single-use -- Keep the comparison shape named to document which volatile fields are excluded.
 /**
  * Interface snapshot that excludes volatile source record counts.
  */
@@ -45,6 +46,7 @@ FUNCTIONS
 //////////////////////////////////////////////////*/
 
 // MUTATION NORMALISATION
+// hygiene-ignore single-use -- Keep field-mask construction named because save and discard compare mutation scopes.
 /**
  * Builds a mask of record identifiers to the set of fields they mutated.
  *
@@ -173,6 +175,7 @@ function normUi(ui: DataTablePersistedUi): DataTablePersistedUi {
 }
 
 // BASELINE SNAPSHOT
+// hygiene-ignore single-use -- Keep baseline serialization as a named change-detection boundary.
 /**
  * Creates the serialised baseline payload used to detect changes.
  *
@@ -199,6 +202,7 @@ function createBaselineSnapshot(
 }
 
 // SAVE AND DISCARD ACTIONS
+// hygiene-ignore single-use -- Keep discard closure construction separate from its later toolbar invocation.
 /**
  * Creates a discard execution closure that resets the table state.
  *
@@ -208,6 +212,7 @@ function createBaselineSnapshot(
  */
 function createDiscard(ctx: DiscardActionCtx): () => void {
   return (): void => {
+    // hygiene-ignore single-use -- Keep the logged pre-discard state grouped as one diagnostic snapshot.
     const snapshot = {
       currentStore: ctx.store.get(),
       initialStore: ctx.initialInterface,
@@ -224,6 +229,7 @@ function createDiscard(ctx: DiscardActionCtx): () => void {
   };
 }
 
+// hygiene-ignore single-use -- Keep save closure construction separate from its later toolbar invocation.
 /**
  * Creates a save execution closure routing export requests.
  *
@@ -247,6 +253,7 @@ function createSave(ctx: SaveActionCtx): () => void {
   };
 }
 
+// hygiene-ignore single-use -- Keep handler arity dispatch named to preserve the save callback contract.
 /**
  * Invokes a save handler that may accept either zero or one payload argument.
  *
@@ -279,6 +286,7 @@ export function hasChanges({
   const baseline = changeCtx.compareInterface ?? changeCtx.view;
   const mergeKey = baseline.mergeKey ?? '';
   const base = createBaselineSnapshot(changeCtx, mergeKey);
+  // hygiene-ignore single-use -- Keep the next-state snapshot named beside the baseline comparison.
   const next = JSON.stringify({
     interface: toComparableInterface(baseline),
     mutations: normMutations(changeCtx.compareMutations ?? [], mergeKey, base.mask),
@@ -291,6 +299,7 @@ export function hasChanges({
 SAVE COMPONENT
 //////////////////////////////////////////////////*/
 
+// hygiene-ignore single-use -- Keep save controls as a named component boundary shared by toolbars.
 /**
  * Renders the save/discard controls used in the data table toolbar.
  *
@@ -323,6 +332,7 @@ export function SaveControls({
   className,
   ...rest
 }: SaveControlsProps): JSX.Element | null {
+  // hygiene-ignore single-use -- Keep the change result named because it gates the entire controls render.
   const modified = useMemo(
     (): boolean => hasChanges({ changed, changeContext: changeCtx }),
     [changed, changeCtx],

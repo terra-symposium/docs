@@ -1,5 +1,6 @@
 /**
  * tests/harnesses/workspace-demo-fixture.ts
+ * Builds realistic navigation and content fixtures for workspace tests.
  */
 
 /*//////////////////////////////////////////////////
@@ -277,11 +278,11 @@ export function createWorkspaceDemoSeed(): WorkspaceDemoState {
 /**
  * Deep-clones JSON-compatible fixture data so host operations can return independent values.
  *
- * @param value Serializable data to copy before a fixture mutation.
+ * @param val Serializable data to copy before a fixture mutation.
  *
  * @return A structurally independent copy with the same JSON representation.
  */
-const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+const clone = <T>(val: T): T => JSON.parse(JSON.stringify(val)) as T;
 /**
  * Loads browser-persisted demo state or restores the sample when storage is absent or invalid.
  *
@@ -299,19 +300,19 @@ export function readWorkspaceDemoState(): WorkspaceDemoState {
       writeWorkspaceDemoState(seed);
       return seed;
     }
-    const value = JSON.parse(raw) as Partial<WorkspaceDemoState>;
+    const val = JSON.parse(raw) as Partial<WorkspaceDemoState>;
     if (
-      value.schema !== 1 ||
-      !Array.isArray(value.tree) ||
-      !value.documents ||
-      typeof value.documents !== 'object' ||
-      !value.assets ||
-      typeof value.assets !== 'object'
+      val.schema !== 1 ||
+      !Array.isArray(val.tree) ||
+      !val.documents ||
+      typeof val.documents !== 'object' ||
+      !val.assets ||
+      typeof val.assets !== 'object'
     ) {
       writeWorkspaceDemoState(seed);
       return seed;
     }
-    return value as WorkspaceDemoState;
+    return val as WorkspaceDemoState;
   } catch {
     writeWorkspaceDemoState(seed);
     return seed;
@@ -375,20 +376,19 @@ function findNode(
  * workspace navigation values to share this lookup.
  *
  * @param state Demo store containing documents to search.
- * @param value Candidate document id, path, pathname, or route value.
+ * @param val Candidate document id, path, pathname, or route value.
  *
  * @return The first matching document, or `undefined` for a non-string or unknown value.
  */
-function findDoc(state: WorkspaceDemoState, value: unknown): WorkspaceDemoDoc | undefined {
-  if (typeof value !== 'string' || !value) return undefined;
-  const c =
-    value.split(HygieneRegex.REGEX_PATTERN_REGEX_4(), 1)[0]?.replace(G_REGEX(), '') ?? value;
+function findDoc(state: WorkspaceDemoState, val: unknown): WorkspaceDemoDoc | undefined {
+  if (typeof val !== 'string' || !val) return undefined;
+  const c = val.split(HygieneRegex.REGEX_PATTERN_REGEX_4(), 1)[0]?.replace(G_REGEX(), '') ?? val;
   const leafName = c.split('/').at(-1)?.replace(MD_MDX_I_REGEX, '') ?? c;
   return Object.values(state.documents).find(
     (d) =>
-      d.id === value ||
-      d.path === value ||
-      d.pathname === value ||
+      d.id === val ||
+      d.path === val ||
+      d.pathname === val ||
       d.path.replace(MD_MDX_I_REGEX, '') === c ||
       d.id === leafName ||
       d.path.endsWith(`/${leafName}.mdx`),
@@ -397,13 +397,13 @@ function findDoc(state: WorkspaceDemoState, value: unknown): WorkspaceDemoDoc | 
 /**
  * Converts a title or path segment to the lowercase hyphenated form used for fixture ids.
  *
- * @param value Text to normalize into a segment.
+ * @param val Text to normalize into a segment.
  *
  * @return A slug with punctuation collapsed to hyphens, or `untitled` when it is empty.
  */
-function slug(value: string): string {
+function slug(val: string): string {
   return (
-    value
+    val
       .trim()
       .toLowerCase()
       .replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-')
@@ -530,6 +530,7 @@ function updateNodeById(
   }
   return false;
 }
+// hygiene-ignore single-use -- Keep the exported fixture factory available to browser test consumers.
 /**
  * Creates the browser-local host adapter used by the editable Salesphere workspace demo.
  *
@@ -559,12 +560,12 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
     /**
      * Resolves demo query parameters to a document or the first page in the selected branch.
      *
-     * @param value Browser path, query, and fragment supplied by the Docs workspace.
+     * @param val Browser path, query, and fragment supplied by the Docs workspace.
      *
      * @return The selected tree, optional branch and leaf, target id, and original pathname.
      */
-    resolveRoute(value) {
-      const url = new URL(value, 'http://localhost');
+    resolveRoute(val) {
+      const url = new URL(val, 'http://localhost');
       const state = readWorkspaceDemoState();
       const requestedLeaf = url.searchParams.get('leaf');
       const requestedSection = url.searchParams.get('section');
@@ -622,13 +623,13 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
     /**
      * Resolves a document path or branch id to its demo URL, falling back to the demo root.
      *
-     * @param value Repository path, route, or navigation node id to resolve.
+     * @param val Repository path, route, or navigation node id to resolve.
      *
      * @return The selected document or branch route, or the workspace demo root when unmatched.
      */
-    routePath(value) {
+    routePath(val) {
       const state = readWorkspaceDemoState();
-      const requested = value.replace(G_REGEX(), '');
+      const requested = val.replace(G_REGEX(), '');
       const doc = findDoc(state, requested) ?? findDoc(state, requested.split('/').at(-1));
       if (doc) return routeForWorkspaceDocument(state, doc);
       const branch = findNode(state.tree, requested)?.node;
@@ -897,16 +898,16 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
          *
          * @return Its host id when available, otherwise a path/name composite key.
          */
-        const attachmentKey = (attachment: DocsHostAttachment): string =>
-          attachment.id || `${attachment.path}\u0000${attachment.name}`;
-        const seenAttachments = new Set(tgt.attachments.map(attachmentKey));
+        const attchKey = (attch: DocsHostAttachment): string =>
+          attch.id || `${attch.path}\u0000${attch.name}`;
+        const seenAttchs = new Set(tgt.attachments.map(attchKey));
         for (const srcId of srcIds) {
           const source = findDoc(state, srcId);
           if (!source || source.id === tgt.id) continue;
           for (const attachment of source.attachments) {
-            const key = attachmentKey(attachment);
-            if (!seenAttachments.has(key)) {
-              seenAttachments.add(key);
+            const key = attchKey(attachment);
+            if (!seenAttchs.has(key)) {
+              seenAttchs.add(key);
               tgt.attachments.push(clone(attachment));
             }
             const asset = state.assets[attachment.path];
@@ -954,9 +955,9 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
         data = null;
         changed = true;
       } else if (op === 'write.doc.commit') {
-        const currentPath = String(request.cur ?? '');
-        const nPath = String(request.next ?? currentPath);
-        const document = findDoc(state, currentPath);
+        const currPath = String(request.cur ?? '');
+        const nPath = String(request.next ?? currPath);
+        const document = findDoc(state, currPath);
         if (document) {
           const priorId = document.id;
           const nId = nPath.split('/').at(-1)?.replace(MD_MDX_I_REGEX, '') ?? priorId;
@@ -1017,10 +1018,9 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
         }
       } else if (op === 'write.attachment.rm') {
         const document = findDoc(state, request.docPath);
-        const attachmentId = String(request.attachmentKey ?? '');
-        const attachment = document?.attachments.find((i) => i.id === attachmentId);
-        if (document)
-          document.attachments = document.attachments.filter((i) => i.id !== attachmentId);
+        const attchId = String(request.attachmentKey ?? '');
+        const attachment = document?.attachments.find((i) => i.id === attchId);
+        if (document) document.attachments = document.attachments.filter((i) => i.id !== attchId);
         if (attachment) delete state.assets[attachment.path];
         changed = true;
       } else if (op === 'write.attachment.rename') {
@@ -1051,17 +1051,17 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
  * Builds the demo URL for a document after finding its tree and branch.
  *
  * @param state Current demo state containing navigation and document records.
- * @param value Document id, path, or document record to route to.
+ * @param val Document id, path, or document record to route to.
  * @param routeBuilder Host route builder, defaulting to the demo query format.
  *
  * @return A document URL, or the workspace demo root when the document cannot be resolved.
  */
 export function routeForWorkspaceDocument(
   state: WorkspaceDemoState,
-  value: string | WorkspaceDemoDoc,
+  val: string | WorkspaceDemoDoc,
   routeBuilder: DocsHostAdapter['buildRoute'] = buildWorkspaceRoute,
 ): string {
-  const doc = typeof value === 'string' ? findDoc(state, value) : value;
+  const doc = typeof val === 'string' ? findDoc(state, val) : val;
   if (!doc) return WORKSPACE_DEMO_PATH;
   const position = sectionForLeaf(state, doc.id);
   return (routeBuilder ?? buildWorkspaceRoute)(position.sectionId, position.groupId, doc.id);

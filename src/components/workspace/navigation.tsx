@@ -1,5 +1,6 @@
 /**
  * src/components/workspace/navigation.tsx
+ * Builds and manages the workspace navigation tree and active page state.
  */
 
 /*//////////////////////////////////////////////////
@@ -8,10 +9,13 @@ IMPORTS
 
 // API
 import { colors } from '@terra-symposium/styling';
-import { ButtonLink } from '@terra-symposium/styling/ui';
 
 // COMPONENTS
+import { ButtonLink } from '@terra-symposium/styling/ui';
 import * as HygieneRegex from '../../lib/regex.mjs';
+
+// DATA
+import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
 
 // TYPES
 import type { CSSProperties, JSX } from 'react';
@@ -25,20 +29,20 @@ HELPERS
  * Reduces a URL or route string to the pathname used by active-link matching.
  * Query strings and fragments do not affect which navigation entry is selected.
  *
- * @param value - Relative or absolute link being compared.
+ * @param val - Relative or absolute link being compared.
  *
  * @returns The normalized pathname, or `/` when the input contains no path.
  */
-const pathKey = (value: string): string => {
+const pathKey = (val: string): string => {
   try {
     return (
-      new URL(value, 'http://docs.local').pathname.replace(
+      new URL(val, 'http://docs.local').pathname.replace(
         HygieneRegex.REGEX_PATTERN_REGEX_7(),
         '',
       ) || '/'
     );
   } catch {
-    return (value.split('#', 1)[0] ?? '').replace(HygieneRegex.REGEX_PATTERN_REGEX_7(), '') || '/';
+    return (val.split('#', 1)[0] ?? '').replace(HygieneRegex.REGEX_PATTERN_REGEX_7(), '') || '/';
   }
 };
 
@@ -47,14 +51,14 @@ const pathKey = (value: string): string => {
  * A parent remains active for routes nested below its path.
  *
  * @param href - Navigation destination to compare with the current route.
- * @param currentPath - Current browser or public-site path.
+ * @param currPath - Current browser or public-site path.
  *
  * @returns Whether the current route is the link target or a descendant route.
  */
-const isActivePath = (href: string, currentPath: string): boolean => {
+const isActivePath = (href: string, currPath: string): boolean => {
   const tgt = pathKey(href);
-  const current = pathKey(currentPath);
-  return current === tgt || current.startsWith(`${tgt}/`);
+  const curr = pathKey(currPath);
+  return curr === tgt || curr.startsWith(`${tgt}/`);
 };
 
 /**
@@ -62,14 +66,14 @@ const isActivePath = (href: string, currentPath: string): boolean => {
  * Parent links without destinations remain labels and cannot claim the current-page state.
  *
  * @param nodes - Ordered navigation tree supplied by the host.
- * @param currentPath - Current URL or route used to compute active links.
+ * @param currPath - Current URL or route used to compute active links.
  * @param hue - Styling palette hue used for the navigation accent.
  *
  * @returns An accessible navigation landmark with a nested list of links and labels.
  */
 export function DocsNavigation({
   nodes,
-  currentPath,
+  currentPath: currPath,
   hue = 210,
 }: {
   nodes: DocsNavNode[];
@@ -103,7 +107,7 @@ export function DocsNavigation({
                   className="block rounded px-2 py-1 text-inherit no-underline hover:bg-[color-mix(in_srgb,var(--docs-accent)_10%,rgb(var(--primary-1)))] hover:text-[var(--docs-accent)] aria-[current=page]:bg-[color-mix(in_srgb,var(--docs-accent)_10%,rgb(var(--primary-1)))] aria-[current=page]:text-[var(--docs-accent)]"
                   href={list.parent.node.href}
                   aria-current={
-                    pathKey(list.parent.node.href) === pathKey(currentPath) ? 'page' : undefined
+                    pathKey(list.parent.node.href) === pathKey(currPath) ? 'page' : undefined
                   }
                 >
                   {list.parent.node.title}
@@ -137,7 +141,7 @@ export function DocsNavigation({
               variant="plain"
               className="block rounded px-2 py-1 text-inherit no-underline hover:bg-[color-mix(in_srgb,var(--docs-accent)_10%,rgb(var(--primary-1)))] hover:text-[var(--docs-accent)] aria-[current=page]:bg-[color-mix(in_srgb,var(--docs-accent)_10%,rgb(var(--primary-1)))] aria-[current=page]:text-[var(--docs-accent)]"
               href={node.href}
-              aria-current={isActivePath(node.href, currentPath) ? 'page' : undefined}
+              aria-current={isActivePath(node.href, currPath) ? 'page' : undefined}
             >
               {node.title}
             </ButtonLink>
@@ -156,7 +160,7 @@ export function DocsNavigation({
       aria-label="Documentation"
       style={{ '--docs-accent': `rgb(${accent.light[8]})` } as CSSProperties}
     >
-      <ul className="m-0 list-none p-0">{rootItems}</ul>
+      <ul className={DOCS_LAYOUT_CLASSES.resetList}>{rootItems}</ul>
     </nav>
   );
 }

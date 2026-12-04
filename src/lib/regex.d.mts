@@ -114,6 +114,54 @@ export declare const REGEX_B_P_L_GU_REGEX: () => RegExp;
  * @returns A fresh global expression matching one word character at each boundary.
  */
 export declare const REGEX_B_W_G_REGEX: () => RegExp;
+
+/**
+ * Matches complete backtick or tilde fenced code blocks.
+ * @returns A fresh global expression matching either supported fence pair.
+ */
+export declare const FENCED_CODE_BLOCK_G_REGEX: () => RegExp;
+
+/**
+ * Matches leading underscores in a private Docs path segment.
+ * @returns An expression matching one or more leading underscores.
+ */
+export declare const LEADING_UNDERSCORES_REGEX: () => RegExp;
+
+/**
+ * Captures an opening backtick or tilde fence after optional indentation.
+ * @returns An expression whose first capture is the fence marker.
+ */
+export declare const FENCE_START_REGEX: () => RegExp;
+
+/**
+ * Matches escapes for a backslash or closing bracket in a Markdown title.
+ * @returns A fresh global expression capturing the escaped character.
+ */
+export declare const ESCAPED_MARKDOWN_DELIMITER_G_REGEX: () => RegExp;
+
+/**
+ * Captures indentation, a Markdown fence marker, and its trailing info string.
+ * @returns An expression with those three fence-line parts as captures.
+ */
+export declare const CODE_FENCE_LINE_REGEX: () => RegExp;
+
+/**
+ * Matches a line containing only whitespace.
+ * @returns An expression matching a blank or whitespace-only line.
+ */
+export declare const BLANK_LINE_REGEX: () => RegExp;
+
+/**
+ * Matches leading horizontal or line-break whitespace.
+ * @returns An expression matching any whitespace prefix.
+ */
+export declare const LEADING_WHITESPACE_REGEX: () => RegExp;
+
+/**
+ * Matches strings containing only decimal digits.
+ * @returns An expression matching one or more digits from start to end.
+ */
+export declare const DIGITS_ONLY_REGEX: () => RegExp;
 /**
  * Finds a Code component with a template-literal body that lacks its closing tag.
  * @returns A fresh global expression capturing the component and its embedded source string.

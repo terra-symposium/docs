@@ -49,6 +49,7 @@ type DataTableBaseline = {
   data: DataRecord[];
 };
 
+// hygiene-ignore single-use -- This exported type defines the shared contract between controller and table render modules.
 /**
  * State and handlers shared by the DataTable toolbar, grid, and pager.
  */
@@ -76,6 +77,7 @@ export type DataTableController = {
 HOOKS
 //////////////////////////////////////////////////*/
 
+// hygiene-ignore single-use -- This exported hook is the controller API consumed by the table shell.
 /**
  * Builds the controller state consumed by the data table shell and render components.
  *
@@ -135,15 +137,12 @@ export function useDataTableController(props: DataTableProps): DataTableControll
   // read the working interface and shared query so renderers stay in sync with external tooling
   const view: InterfaceCfg = useStore(store);
   const query = useStore($filters).query ?? '';
-  const initialPrimarySort: SortingState = [
-    { id: baselineVal.interface.mergeKey || '_id', desc: false },
-  ];
   const primarySort = useMemo<SortingState>(
     () => [{ id: view.mergeKey || baselineVal.interface.mergeKey || '_id', desc: false }],
     [baselineVal.interface.mergeKey, view.mergeKey],
   );
   const [ui, setUi] = useState<DataTableUiState>({
-    sort: initialPrimarySort,
+    sort: [{ id: baselineVal.interface.mergeKey || '_id', desc: false }],
     page: { pageIndex: 0, pageSize: 50 },
     collapsed: {},
     columns: deepClone(baselineVal.ui.columns),
@@ -211,6 +210,7 @@ export function useDataTableController(props: DataTableProps): DataTableControll
     },
     [commitChange, data, draftData, hasLocalEdits],
   );
+  // hygiene-ignore single-use -- Keep undo stable for memoized table controls and event handlers.
   const undo = useCallback((): void => {
     setUndoStack((prev) => {
       const entry = prev.at(-1);
@@ -228,6 +228,7 @@ export function useDataTableController(props: DataTableProps): DataTableControll
       return prev.slice(0, -1);
     });
   }, [commitChange]);
+  // hygiene-ignore single-use -- Keep redo stable for memoized table controls and event handlers.
   const redo = useCallback((): void => {
     setRedoStack((prev) => {
       const entry = prev.at(-1);
@@ -245,6 +246,7 @@ export function useDataTableController(props: DataTableProps): DataTableControll
       return prev.slice(0, -1);
     });
   }, [commitChange]);
+  // hygiene-ignore single-use -- Keep the duplicate action stable for the toolbar consumer.
   const duplicateRecord = useCallback(
     (record: DataRecord): void => {
       if (!onAdd) return;
@@ -269,10 +271,9 @@ export function useDataTableController(props: DataTableProps): DataTableControll
         l.splice(index, 1);
         return [...l, val];
       }, []);
-      const base = stripInlineSort(query);
       setUi((prev) => ({ ...prev, sort: resolved.length ? resolved : primarySort }));
       const text = [
-        base,
+        stripInlineSort(query),
         resolved
           .map((i) => `sort:${String(i.id).toLowerCase()}:${i.desc ? 'desc' : 'asc'}`)
           .join(' '),
@@ -322,6 +323,7 @@ export function useDataTableController(props: DataTableProps): DataTableControll
       }),
     [view, activeData, cfg?.local, cfg?.original, cfg?.persist, fields, query, ui.columns],
   );
+  // hygiene-ignore single-use -- Preserve a stable context object so save controls only update when save inputs change.
   const saveCtx = useMemo<SaveActionCtx>(
     () => ({
       payload,
@@ -341,6 +343,7 @@ export function useDataTableController(props: DataTableProps): DataTableControll
     }),
     [payload, view, cfg?.mutations, baseline.interface, baseline.ui],
   );
+  // hygiene-ignore single-use -- Preserve a stable context object so discard controls only update when discard inputs change.
   const discardCtx = useMemo<DiscardActionCtx>(
     () => ({
       store,
@@ -426,8 +429,6 @@ export function useDataTableController(props: DataTableProps): DataTableControll
           String(f).localeCompare(String(s), undefined, { sensitivity: 'base', numeric: true }),
         );
   }, [fields, rows]);
-  const colCount = cols.length || 1;
-
   /*//////////////////////////////////////////////////
 	EFFECTS
 	//////////////////////////////////////////////////*/
@@ -435,6 +436,7 @@ export function useDataTableController(props: DataTableProps): DataTableControll
   // only rehydrate from external props while the user is clean so local edits never get silently replaced
   useEffect(() => {
     if (hasLocalEdits || baseline === baselineVal) return;
+    // hygiene-ignore single-use -- Capture the previous comparison before resetting baseline state in this effect.
     const uiChanged = JSON.stringify(baseline.ui) !== JSON.stringify(baselineVal.ui);
     setBaseline(baselineVal);
     setDraftData(deepClone(baselineVal.data));
@@ -464,15 +466,19 @@ export function useDataTableController(props: DataTableProps): DataTableControll
 
   // copied cell references cannot survive row deletion because paste targets would point at missing data
   useEffect(() => {
-    const src = hasLocalEdits ? draftData : data;
-    if (!cells.copied || src.some((r) => r._id === cells.copied?.rowId)) return;
+    if (
+      !cells.copied ||
+      (hasLocalEdits ? draftData : data).some((r) => r._id === cells.copied?.rowId)
+    )
+      return;
     setCells((curr) => ({ ...curr, copied: null }));
   }, [cells.copied, data, draftData, hasLocalEdits]);
 
   // derive visible sort from inline filter tokens first so query text remains the source of truth for sorting
   useEffect(() => {
-    const activeFilter = [query, filter].filter(Boolean).join(' ').trim();
-    const next = extractInlineSorts(activeFilter).reduce<SortingState>((l, n) => {
+    const next = extractInlineSorts(
+      [query, filter].filter(Boolean).join(' ').trim(),
+    ).reduce<SortingState>((l, n) => {
       const id = fields.find((f) => f.name.toLowerCase() === n.id.toLowerCase())?.name || n.id;
       const index = l.findIndex((i) => String(i.id).toLowerCase() === id.toLowerCase());
       const val = { id, desc: n.desc };
@@ -527,6 +533,7 @@ export function useDataTableController(props: DataTableProps): DataTableControll
     if (!cfg?.autosave || !modified) return;
     const signature = JSON.stringify(payload);
     if (autosaved.current === signature) return;
+    // hygiene-ignore single-use -- Retain the timer handle so this effect cleanup cancels the exact pending autosave.
     const timer = window.setTimeout(() => {
       if (onSave) {
         if (onSave.length > 0) (onSave as (bundle: InterfaceExportBundle) => void)(payload);
@@ -549,7 +556,7 @@ export function useDataTableController(props: DataTableProps): DataTableControll
   return {
     cache,
     changeContext: changeCtx,
-    columnCount: colCount,
+    columnCount: cols.length || 1,
     discardContext: discardCtx,
     ...(onAdd ? { duplicateRecord } : {}),
     fields,

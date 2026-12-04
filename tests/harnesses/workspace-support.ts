@@ -1,5 +1,6 @@
 /**
  * tests/harnesses/workspace-support.ts
+ * Provides shared host adapters and page data for workspace harnesses.
  */
 /* Shared isolated workspace fixture and viewport contracts. */
 

@@ -1,5 +1,6 @@
 /**
  * packages/skills/tests/compiler.test.mjs
+ * Checks skill discovery, compilation, and output validation.
  */
 
 /*//////////////////////////////////////////////////

@@ -1,5 +1,6 @@
 /**
  * tests/browser/markdown-rendering.spec.ts
+ * Checks Markdown rendering for prose and supported Docs block syntax.
  */
 
 /*//////////////////////////////////////////////////
@@ -94,9 +95,9 @@ async function verifyPublishedMarkdownControls({
       .getByText('Save through the host adapter and confirm the reader route.', { exact: false }),
   ).toBeVisible();
 
-  const hostedAccordion = page.locator('details').filter({
-    has: page.locator('summary').filter({ hasText: 'Hosted' }),
-  });
+  const hostedAccordion = page
+    .locator('details')
+    .filter({ has: page.locator('summary').filter({ hasText: 'Hosted' }) });
   await hostedAccordion.locator('summary').click();
   await expect(
     hostedAccordion.getByText('Save through the host adapter and confirm the reader route.', {

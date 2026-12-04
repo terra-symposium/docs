@@ -1,5 +1,6 @@
 /**
  * site/src/components/DocsSiteIsland.tsx
+ * Connects the static site shell to interactive Docs workspace controls.
  */
 
 /*//////////////////////////////////////////////////
@@ -8,7 +9,7 @@ IMPORTS
 
 // COMPONENTS
 import { Button } from '@terra-symposium/styling/ui';
-import { ErrorBoundary } from '@terra-symposium/boundaries/react';
+import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import { DocsStaticWorkspace } from '../../../dist/lib/components/workspace/index.js';
 import { DocsSiteSearch } from './DocsSiteSearch.js';
 
@@ -43,7 +44,7 @@ export function DocsSiteIsland({
   searchBase?: string;
 }) {
   return (
-    <ErrorBoundary
+    <ErrBoundary
       name="Docs site"
       onError={(e, r) => console.error(`[${r.name}]`, e, r.componentStack)}
       fallback={() => (
@@ -65,6 +66,6 @@ export function DocsSiteIsland({
     >
       <DOCS_SITE_COMPS.Workspace {...workspaceProps} />
       <DOCS_SITE_COMPS.Search base={searchBase} />
-    </ErrorBoundary>
+    </ErrBoundary>
   );
 }

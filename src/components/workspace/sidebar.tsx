@@ -540,6 +540,7 @@ export function Nav({
     }
     return sects[0];
   }, [sects, sectsMap, viewedSecId, urlIds.sectionId]);
+  const sidebarTreeMatchesPage = aViewed?.origName === urlIds.sectionId;
   const children = useMemo(() => {
     return aViewed?.type === 'branch' ? aViewed.children : [];
   }, [aViewed]);
@@ -1833,6 +1834,7 @@ export function Nav({
       mvBranch,
       mvLeaf,
       pathname: cPathname,
+      dimText: !sidebarTreeMatchesPage,
       refreshTree,
       shellPermission: permission,
       openCreate,
@@ -1862,7 +1864,7 @@ export function Nav({
       setAssetTarget: setAssetTgt,
     }),
     // prettier-ignore
-    [creating, transitioning, drag, dState, curMode, mvBranch, mvLeaf, cPathname, refreshTree, permission, openCreate, addGroup, uploadAsLeaf, rmBranch, rmLeaf, hovered, selLeaves, handleSelect, clearSelection, mergeLeaves, getTree],
+    [creating, transitioning, drag, dState, curMode, mvBranch, mvLeaf, cPathname, sidebarTreeMatchesPage, refreshTree, permission, openCreate, addGroup, uploadAsLeaf, rmBranch, rmLeaf, hovered, selLeaves, handleSelect, clearSelection, mergeLeaves, getTree],
   );
   const disabled = loading || transitioning;
   const [atts, setAtts] = useState<Record<string, Sister[]>>({});
@@ -3702,9 +3704,7 @@ export function Nav({
             {siteTitle}
           </a>
           {siteDesc && <p className="m-0 mt-1 line-clamp-1 text-sm text-primary-11">{siteDesc}</p>}
-          {/* Keep section management available in editable workspaces. Read-only docs
-          need no selector when their navigation has only one section. */}
-          {(sects.length > 1 || permission === 'write') && (
+          {(sects.length > 0 || permission === 'write') && (
             <div className="mt-2 flex items-center">
               <div className={cn('block min-w-0 flex-1 rounded-md transition-opacity')}>
                 <Select
@@ -3733,7 +3733,13 @@ export function Nav({
                           if (e.button === 0) setSectionOpen(true);
                         }}
                       >
-                        <SelectVal placeholder="Tree" />
+                        <SelectVal placeholder="Tree">
+                          {aViewed && (
+                            <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>
+                              {cTitle(toNodeLabel(aViewed.title || aViewed.origName))}
+                            </span>
+                          )}
+                        </SelectVal>
                       </SelectTrigger>
                     </CtxMenuTrigger>
                     {aViewed && (
@@ -3760,7 +3766,9 @@ export function Nav({
                             }
                             className="data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
                           >
-                            {s.title || 'New Tree'}
+                            <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>
+                              {s.title || 'New Tree'}
+                            </span>
                           </SelectItem>
                         );
                       return (
@@ -3778,7 +3786,9 @@ export function Nav({
                           }
                           className="data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
                         >
-                          {cTitle(toNodeLabel(s.title || s.origName))}
+                          <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>
+                            {cTitle(toNodeLabel(s.title || s.origName))}
+                          </span>
                         </SelectItem>
                       );
                     })}

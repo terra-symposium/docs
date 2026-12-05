@@ -164,6 +164,7 @@ function Link({
   active: a,
   contexting = false,
   dragging = false,
+  dimmed = false,
   renaming = false,
   node: n,
   trailing,
@@ -173,6 +174,7 @@ function Link({
   active: boolean;
   contexting?: boolean;
   dragging?: boolean;
+  dimmed?: boolean;
   renaming?: boolean;
   node: Tree;
   trailing?: ReactNode;
@@ -208,7 +210,7 @@ function Link({
           target={asset || (n.type === 'leaf' && n.fileType === 'pdf') ? '_blank' : '_self'}
           rel={asset || (n.type === 'leaf' && n.fileType === 'pdf') ? 'noreferrer' : undefined}
           className={cn(
-            'flex min-w-0 flex-1 items-center gap-1.5',
+            'group/tree-leaf flex min-w-0 flex-1 items-center gap-1.5',
             dragging && 'pointer-events-none',
           )}
           draggable={false}
@@ -265,7 +267,14 @@ function Link({
               title="Unsaved changes"
             />
           )}
-          <span className="line-clamp-1">{cTitle(toNodeLabel(n.title || n.origName))}</span>
+          <span
+            className={cn(
+              'line-clamp-1',
+              dimmed && 'opacity-50 transition-opacity group-hover/tree-leaf:opacity-100',
+            )}
+          >
+            {cTitle(toNodeLabel(n.title || n.origName))}
+          </span>
           {asset && (
             <ArrowUpRight
               className="ml-auto size-3.5 shrink-0 text-primary-10"
@@ -358,6 +367,7 @@ const TREE_COMPS = {
     ctx: {
       creating: boolean;
       transitioning: boolean;
+      dimText: boolean;
       drag: DragState | null;
       dState: ReorderDropState | null;
       mode: Mode;
@@ -1012,6 +1022,7 @@ const TREE_COMPS = {
                   active={a}
                   contexting={contexting || dState?.key === drop}
                   dragging={drag?.kind === 'leaf'}
+                  dimmed={ctx.dimText}
                   renaming={renaming}
                   node={node}
                   mode={mode}
@@ -1345,6 +1356,7 @@ const TREE_COMPS = {
         tPosition?: 'after' | 'before';
       }) => Promise<void>;
       pathname: string;
+      dimText: boolean;
       refreshTree: () => Promise<void>;
       shellPermission: 'read' | 'write';
       openCreate: (fPath: string, parentId: string) => void;
@@ -1603,7 +1615,9 @@ const TREE_COMPS = {
           }}
         >
           <span className="min-w-0 flex-1 truncate">
-            {cTitle(toNodeLabel(n.title || n.origName))}
+            <span className={cn(ctx.dimText && 'opacity-50')}>
+              {cTitle(toNodeLabel(n.title || n.origName))}
+            </span>
           </span>
           {permission === 'write' && !n.simulated && (
             <DragHandle

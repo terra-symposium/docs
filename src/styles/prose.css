@@ -11,12 +11,6 @@ PROSE AND EDITOR CONTENT
 
 .prose { text-wrap: pretty; }
 .copy { max-width: 100%; }
-.theme-scope { color-scheme: light; }
-.theme-scope:is(.dark, [data-theme='dark'], [data-mode='dark']),
-:is(html.dark, .dark, [data-theme='dark'], [data-mode='dark']) .theme-scope { color-scheme: dark; }
-@media (prefers-color-scheme: dark) {
-  html:not(.light, [data-theme='light']) .theme-scope { color-scheme: dark; }
-}
 
 /* ARTICLE QUOTES */
 /* Use one article quote treatment in both Markdown prose and portable content. */

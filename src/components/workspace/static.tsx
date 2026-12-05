@@ -491,14 +491,19 @@ export function DocsStaticWorkspace({
         allLeaves.find((i) => routeKey(i.leaf.href) === routeKey(val)) ??
         allLeaves
           .filter((i) => routeOwnsPath(i.leaf.href, val))
-          .sort((l, r) => routeKey(r.leaf.href).length - routeKey(l.leaf.href).length)[0] ??
-        a;
+          .sort((l, r) => routeKey(r.leaf.href).length - routeKey(l.leaf.href).length)[0];
+      if (!match)
+        return {
+          treeId: '',
+          targetId: '',
+          pathname: routeKey(val),
+        };
       return {
-        treeId: match?.section.id ?? slug(match?.section.title ?? 'index'),
-        branchId: match?.group.id ?? slug(match?.group.title ?? 'index'),
-        leafId: match?.leaf.id ?? slug(match?.leaf.title ?? 'index'),
-        targetId: match?.leaf.id ?? slug(match?.leaf.title ?? 'index'),
-        pathname: match?.leaf.href ?? rootPath,
+        treeId: match.section.id ?? slug(match.section.title),
+        branchId: match.group.id ?? slug(match.group.title),
+        leafId: match.leaf.id ?? slug(match.leaf.title),
+        targetId: match.leaf.id ?? slug(match.leaf.title),
+        pathname: match.leaf.href,
       };
     },
     /**

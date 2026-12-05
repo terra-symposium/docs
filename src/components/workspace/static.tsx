@@ -459,6 +459,7 @@ export function DocsStaticWorkspace({
     rootPath,
     homePath: homeHref,
     siteTitle: title,
+    hue: pageHue ?? null,
     ...(desc ? { siteDescription: desc } : {}),
     /**
      * Builds a leaf URL from the tree, branch, and leaf identifiers supplied by the workspace.

@@ -1,11 +1,15 @@
-# Terra Docs
+# Docs
 
 ## Overview
 
 Terra Docs is a reusable React document editor and viewer, Markdown site generator, and documentation workspace.
 
-- **Features:** Build Docs sites or embed the React editor.
-- **Limitations:** Hosts manage access, storage, and API keys.
+- **Features:**
+  - Generate static documentation websites from Markdown.
+  - Embed a React editor, viewer, and host-integrated workspace.
+  - Render reusable content blocks, search, and navigation.
+  - Export browser edits as Markdown for source-controlled publishing.
+- **Limitations:** Hosts must supply authorization and persistence for remote workspaces.
 
 The package renders user-authored document content and includes HTML sanitization. Integrators must preserve sanitization and workspace boundaries; rendering does not authorize access to private content.
 
@@ -53,9 +57,9 @@ pnpm run docs:dev
 
 Run `pnpm run test:unit`, `pnpm run test:browser`, or `pnpm test` for both. The [Testing guide](docs/1-developer/2-lifecycle/1-tests.md) explains the checks, browser coverage, and CI.
 
-### Structure
+### Usage examples
 
-#### Create a repository Docs site
+### Create a repository Docs site
 
 The [getting started guide](docs/0-consumer/0-installation/0-getting-started.md) begins with an empty project and lets you choose local Markdown or hosted browser editing. If you have already chosen a local Markdown site, the initializer copies a starter with `docs/index.md` and installs its dependencies:
 
@@ -85,7 +89,7 @@ Move the full agent tree into `docs/agents/`. `SKILL.md` files there route as th
 
 Set each site's `title` and `description` explicitly in its `docs` configuration in `package.json` (or pass `--title` and `--description`). The launcher does not infer site metadata from the npm package name or description. Configure `docs.base`, `docs.site`, and `docs.out` alongside those values. Each repository builds its own site; the starter CI checks builds and leaves deployment to the repository owner.
 
-#### Create an instance
+### Create an instance
 
 For a site, start with the [getting started guide](docs/0-consumer/0-installation/0-getting-started.md). Developers embedding the editor in an existing React 19 app can install the component separately:
 
@@ -104,7 +108,7 @@ import '@terra-symposium/docs/prose.css';
 
 Markdown hosts can use `renderMd`, `mdToDocsVal`, and `docsValToMd`; remote hosts implement the [host integration contract](docs/1-developer/3-component/0-host-integration.md).
 
-#### Embed a Docs workspace
+### Embed a Docs workspace
 
 The shared workspace accepts trees containing branches and leaves. Each leaf owns its attachment links; files are never navigation entries. The host provides URLs, storage, access decisions, and mutations.
 
@@ -147,18 +151,25 @@ The reusable block registry includes accordions, tabs, tables, callouts, code, i
 
 Hosts can enable the ephemeral leaf quiz flow with `quiz={{ toolbar: true, generate }}` on `DocsLocalWorkspace`, `DocsStaticWorkspace`, or `DocsWorkspace`. The `generate` callback receives the current leaf title and Markdown plus the requested question count and types, and must return JSON shaped as `{ title, questions }`. Multiple-choice questions use `{ type: 'multipleChoice', prompt, opts, answer, explanation?, section? }`; keyword questions use `{ type: 'keyword', prompt, answers, keywords?, explanation?, section? }`. Individual leaves can expose that generated flow with the `<Quiz />` Markdown component. Source-controlled quiz banks live in a sibling `quiz.json` beside the leaf’s `index.md`; each question contains `title`, `prompt`, and `answer` strings, rendered as Markdown. The static Docs site loads and validates the file automatically. Other workspace hosts pass the parsed bank as `authoredQuiz`.
 
-### References
-
-- [API reference](docs/1-developer/3-component/1-api-reference.md)
-- [Host integration](docs/1-developer/3-component/0-host-integration.md)
-- [Migrations](docs/1-developer/2-lifecycle/3-content-migration.md)
-- [Release](docs/1-developer/2-lifecycle/2-release-and-upgrades.md)
-- [Package exports](package.json)
-- [Apache-2.0 license](LICENSE)
-
 ### Contributing
 
 Document interface changes and keep consumer examples aligned with package exports. To work on the package itself, clone this repository and use `pnpm dev`; the Docs site is the development host for both Markdown and package UI changes.
+
+## Repo
+
+### Structure
+
+- `src/`: reusable editor, workspace, block, and rendering components.
+- `site/`: Astro application for the Docs website.
+- `docs/`: project documentation.
+- `template/`: starter static documentation site.
+- `bin/`: published Docs command-line entry point.
+- `scripts/`: build, generation, and maintenance tools.
+- `tests/`: unit, integration, and browser coverage.
+
+### Documentation
+
+Keep usage examples aligned with current package behavior. Record consequential architectural decisions as concise, source-controlled project memory, with context, rationale, trade-offs, and expected consequences; link the record from affected implementation or guidance.
 
 ## License
 

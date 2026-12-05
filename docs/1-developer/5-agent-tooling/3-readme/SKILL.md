@@ -30,7 +30,7 @@ Check project instructions, manifests, scripts, workflows, environment examples,
 
 ## Write for the reader
 
-Lead the Overview with a short prose opener that says what the project or package does and who it helps. Follow it with concise `Features` and `Limitations` bullets when those facts help readers choose or use the project. Keep a distinctive project voice where it fits, while making behavior and safety claims precise.
+For a repository-root README, use the checked-out repository's name as the title, matching its directory label and established capitalization (for example, `systems` becomes `# Systems`). For a package or folder README, use that package or folder's name. Do not substitute a product description or organization brand for the root repository name. Lead the Overview with a short prose opener that says what the project or package does and who it helps. Follow it with concise `Features` bullets when useful. Give every feature its own bullet and describe a distinct, user-visible capability; do not leave ellipses, combine unrelated capabilities, or use generic claims such as “easy to use.” Verify each feature against routes, components, package interfaces, configuration, or current documentation. `Limitations` is optional: add it only for a material constraint that changes what readers can safely or successfully do, such as a prototype that is demonstration-only. Keep setup requirements under Configuration, licensing under License, and implementation or deployment details in their relevant sections rather than presenting them as limitations. Keep a distinctive project voice where it fits, while making behavior and safety claims precise.
 
 | README type       | Help the reader answer                                    |
 | ----------------- | --------------------------------------------------------- |
@@ -51,19 +51,21 @@ Include only sections that help the reader act or understand an important bounda
 - Repository contents and documentation
 - Security, limitations, and license
 
-Group information by the reader's workflow. Put setup under Configuration when that reads naturally. Put lifecycle, repository contents, or hygiene under Contributing when they support contributor tasks. Give Releases or Deployment a separate section when it has enough detail.
+Group information by the reader's workflow. Put setup under Configuration, local validation and contribution steps under Development, and repository contents under Repo. Give Releases or Deployment a separate subsection when it has enough detail.
 
 ## Standard heading structure
 
 Use this structure for repository and package READMEs. Include applicable sections and omit empty sections. Keep specialized folder readmes focused on local instructions while using this structure where it fits.
 
 ```md
-# Project name
+# Repository name
 
 ## Overview
 
-- **Features:** Summarise the main capabilities when useful.
-- **Limitations:** State important boundaries when they affect use.
+One sentence describing the project and its audience.
+
+- **Features:**
+  - One representative capability per bullet.
 
 ## Configuration
 
@@ -83,8 +85,42 @@ Use this structure for repository and package READMEs. Include applicable sectio
 
 ### Contributing
 
+## Repo
+
+### Structure
+
+### Documentation
+
 ## License
 ```
+
+For repository-root READMEs, use `Repo` > `Structure` to map the main top-level
+directories to the responsibilities they actually own. Use a single `docs/`
+entry for documentation; do not enumerate its child folders, page topics, or
+page counts. Prefer a short entry per other directory and omit generated,
+vendor, or incidental folders. Do not use fragments that depend on a previous
+list item. Use the repository's real section label (for example, `Repo`).
+
+Use `Documentation` to describe maintenance practice, not as a content index.
+State where authored guides live and how contributors keep them current. For a
+significant architectural choice, agents should add or update a concise,
+source-controlled decision record with context, rationale, trade-offs, and
+consequences, then link it from the relevant implementation or guide. This
+record is shared memory for future contributors and agents. Follow the repo's
+existing decision-record location; do not create competing logs or list
+individual documentation topics in the README.
+
+### Section order and repetition
+
+Keep the reader's path linear: `Overview`, `Configuration`, `Development`,
+`Repo`, then `License` when applicable. Put prerequisites, installation, and
+ordinary use under Configuration; local servers, checks, and contribution steps
+under Development; directory ownership and documentation practices under Repo.
+Avoid repeating facts across sections: summarize capabilities in Features and
+reserve Usage for instructions; put requirements in Prerequisites; describe
+each directory once in Structure; keep release and deployment facts in one
+lifecycle section; state licensing only under License; and keep README
+Documentation sections about practices rather than document inventories.
 
 ## Structure and voice
 

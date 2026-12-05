@@ -33,7 +33,7 @@ export function docsHueStyle(hue: number | null): CSSProperties {
     '--hue': String(hue ?? 0),
     '--background': 'rgb(var(--primary-1))',
     '--foreground': 'rgb(var(--primary-12))',
-    '--ring': 'rgb(var(--primary-7))',
+    '--ring': 'rgb(var(--primary-8))',
   };
   for (let i = 0; i < 12; i += 1) {
     const step = i + 1;

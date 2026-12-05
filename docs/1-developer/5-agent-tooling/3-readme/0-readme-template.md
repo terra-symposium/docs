@@ -1,13 +1,14 @@
-# Project name
+# Repository name
 
-<!-- Open with what it does and who it helps. Add concise feature and limitation bullets. -->
+<!-- Match the checkout's repository name. Describe what it does and who it helps. -->
 
 <!-- Use this order where sections apply. Remove unused headings and comments. -->
 
 ## Overview
 
-- **Features:** <!-- Summarise what readers can do. -->
-- **Limitations:** <!-- State important boundaries; remove if none apply. -->
+- **Features:**
+  - <!-- One concrete, user-visible capability per bullet. -->
+  <!-- Add a Limitations bullet only for a material usage boundary, such as a demo-only implementation. Omit it otherwise. -->
 
 ## Configuration
 
@@ -34,6 +35,16 @@
 ### Contributing
 
 <!-- Add useful lifecycle, repository contents, or hygiene guidance. -->
+
+## Repo
+
+### Structure
+
+<!-- Map the main directories to their actual responsibilities. Use one `docs/` entry only; do not list its child folders or content topics. -->
+
+### Documentation
+
+<!-- Describe how documentation is maintained. Explain how agents record significant architectural decisions as source-controlled shared context; do not inventory documents or topics. -->
 
 ## License
 

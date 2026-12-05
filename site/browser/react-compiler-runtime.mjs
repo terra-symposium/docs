@@ -8,6 +8,4 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import runtime from 'react/compiler-runtime';
-
-export const c = runtime.c;
+export { c } from 'react/compiler-runtime';

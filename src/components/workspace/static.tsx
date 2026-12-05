@@ -312,17 +312,6 @@ export function DocsStaticWorkspace({
   const workspaceSects: DocsSection[] = trees
     ? trees.map(({ branches, ...tree }) => ({ ...tree, groups: branches }))
     : (sects ?? sectsFromNav(nodes));
-  useEffect(() => {
-    const scope = themeScope.current;
-    if (hue === undefined || !scope) return;
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const updateTheme = () => applyHue(hue, scope);
-    media.addEventListener('change', updateTheme);
-    updateTheme();
-    return () => {
-      media.removeEventListener('change', updateTheme);
-    };
-  }, [hue]);
   const currKey = routeKey(currPath);
   const allLeaves = workspaceSects.flatMap((s, v) =>
     s.groups.flatMap((group, groupIndex) =>
@@ -344,6 +333,28 @@ export function DocsStaticWorkspace({
     allLeaves.find((i) => routeKey(i.leaf.href) === routeKey(rootPath)) ??
     allLeaves[0];
   const docPath = a?.leaf.href ?? currPath;
+  let pageHue = hue;
+  for (const node of [a?.section, a?.group, a?.leaf])
+    if (typeof node?.hue === 'number' || node?.hue === null) pageHue = node.hue;
+  const siteRoot =
+    typeof document === 'undefined'
+      ? null
+      : document.querySelector<HTMLElement>('[data-docs-site-root]');
+  useEffect(() => {
+    const scope = themeScope.current;
+    if (pageHue === undefined || !scope) return;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const updateTheme = () => {
+      applyHue(pageHue);
+      if (siteRoot) applyHue(pageHue, siteRoot);
+      applyHue(pageHue, scope);
+    };
+    media.addEventListener('change', updateTheme);
+    updateTheme();
+    return () => {
+      media.removeEventListener('change', updateTheme);
+    };
+  }, [pageHue, siteRoot]);
   const initialTitle = pageTitle ?? a?.leaf.title ?? title;
   const effectivePageDesc = edited?.description ?? pageDesc ?? a?.leaf.description;
   const docContent = edited
@@ -614,7 +625,7 @@ export function DocsStaticWorkspace({
     <div
       ref={themeScope}
       className={DOCS_LAYOUT_CLASSES.pageTheme}
-      style={docsHueStyle(hue ?? null)}
+      style={docsHueStyle(pageHue ?? null)}
       suppressHydrationWarning
     >
       <ErrBoundary

@@ -1,5 +1,11 @@
 # @terra-symposium/docs
 
+## 0.6.5
+
+### Patch Changes
+
+- Fix the published 404 component import so generated Docs sites can load the route.
+
 ## 0.6.4
 
 - Restore the current Docs renderer and workspace from the newer main history.

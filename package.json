@@ -1,6 +1,6 @@
 {
   "name": "@terra-symposium/docs",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "description": "Docs workspace and Markdown site generator.",
   "repository": {
     "type": "git",
@@ -81,7 +81,7 @@
     "out": "dist/docs"
   },
   "scripts": {
-    "dev": "mkdir -p dist/cache/vite && pnpm run build:dev && node bin/docs.mjs dev --host 127.0.0.1",
+    "dev": "mkdir -p dist/cache/vite && pnpm run build:dev && node bin/docs.mjs dev --host 127.0.0.1 --open",
     "docs:dev": "pnpm run dev",
     "hygiene": "node scripts/hygiene.mjs quality",
     "hygiene:all": "node scripts/hygiene.mjs quality --all",
@@ -93,8 +93,8 @@
     "docs:tree:fix": "node scripts/hygiene/tree/cli.mjs fix",
     "docs": "pnpm run build && node bin/docs.mjs build",
     "blocks:api": "node scripts/blocks-api.mjs",
-    "build": "pnpm run blocks:api && mkdir -p dist/lib && tsc -p config/tsconfig.json && node scripts/build-styles.mjs",
-    "build:dev": "pnpm run blocks:api && mkdir -p dist/lib && tsc --noEmitOnError -p config/tsconfig.json && node scripts/build-styles.mjs",
+    "build": "rm -rf dist/lib && pnpm run blocks:api && mkdir -p dist/lib && tsc -p config/tsconfig.json && node scripts/build-styles.mjs",
+    "build:dev": "rm -rf dist/lib && pnpm run blocks:api && mkdir -p dist/lib && tsc --noEmitOnError -p config/tsconfig.json && node scripts/build-styles.mjs",
     "test:browser": "pnpm run build && pnpm exec astro build --config config/astro.config.mjs && node bin/docs.mjs build && playwright test --config config/playwright.config.ts && playwright test --config config/playwright.published.config.ts",
     "check": "prettier --config config/.prettierrc.json --ignore-path config/.prettierignore --check . && eslint --config config/eslint.config.js . && tsc --noEmit -p config/tsconfig.json",
     "test:unit": "pnpm run build && pnpm --filter @terra-symposium/skills build && node --test tests/*.test.mjs && pnpm --filter @terra-symposium/skills test",

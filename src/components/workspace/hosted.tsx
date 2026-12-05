@@ -185,6 +185,10 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
     aRoute = undefined;
   }
   let hue = workspaceOpts.host.hue;
+  const workspaceRoot =
+    workspaceOpts.standalone || typeof document === 'undefined'
+      ? null
+      : (document.querySelector<HTMLElement>('[data-docs-site-root]') ?? document.documentElement);
   for (const tgt of [
     aRoute?.leafId,
     aRoute && ('treeId' in aRoute ? aRoute.branchId : aRoute.groupId),
@@ -233,6 +237,7 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
      */
     const applyPageHue = () => {
       applyHue(hue);
+      if (workspaceRoot) applyHue(hue, workspaceRoot);
       if (portalThemeRoot.current) applyHue(hue, portalThemeRoot.current);
       root.style.setProperty('background-color', appliedBackground);
       body.style.setProperty('background-color', appliedBackground);
@@ -256,7 +261,7 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
       restore(root, origBgs.root);
       restore(body, origBgs.body);
     };
-  }, [hue]);
+  }, [hue, workspaceRoot]);
   useEffect(() => {
     if (typeof document === 'undefined') return;
     let favicon = document.getElementById('favicon') as HTMLLinkElement | null;

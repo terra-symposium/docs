@@ -43,9 +43,7 @@ const astroManifest = JSON.parse(readFileSync(astroManifestPath, 'utf8'));
 const requireFromAstro = createRequire(astroManifestPath);
 const docsManifest = JSON.parse(readFileSync(resolve(packageRoot, 'package.json'), 'utf8'));
 const projectRoot = process.env.DOCS_ROOT ?? process.cwd();
-const browserReactCompilerRuntimePath = fileURLToPath(
-  new URL('../browser/react-compiler-runtime.mjs', import.meta.url),
-);
+const stylingRoot = resolve(packageRoot, '../styling');
 const site = process.env.DOCS_SITE;
 const base = process.env.DOCS_BASE ?? '/';
 const consumerProject = createConsumerProject(projectRoot, process.env.DOCS_PACKAGE_ROOT ?? '.');
@@ -185,6 +183,7 @@ function reactAliases() {
     'react-dom',
     'react-dom/client',
     'react-dom/server',
+    'react/compiler-runtime',
   ].map((specifier) => ({
     find: new RegExp(`^${specifier.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
     replacement: requireFromPackage.resolve(specifier),
@@ -593,12 +592,12 @@ export default defineConfig({
          * Resolves React runtime imports to the matching browser or SSR adapters.
          *
          * @param src - Imported module specifier.
-         * @param importer - Module requesting the import, when known.
+         * @param _importer - Module requesting the import, when known.
          * @param opts - Vite resolver options, including the SSR flag.
          *
          * @return Adapter path when this plugin handles the import, otherwise `null`.
          */
-        resolveId(src, importer, opts) {
+        resolveId(src, _importer, opts) {
           const specifier = src
             .split('?')[0]
             .replace(/^.*\/node_modules\//, '')
@@ -607,15 +606,9 @@ export default defineConfig({
           if (specifier === 'react-dom/client' && opts?.ssr)
             return fileURLToPath(new URL('../ssr/react-dom-client.mjs', import.meta.url));
           if (!opts?.ssr) {
-            if (specifier === 'react/compiler-runtime') {
-              // React Compiler imports `c` as a named export, while Vite's CJS
-              // interop exposes the runtime object as default. Adapt that shape
-              // after Vite prebundles the dependency.
-              const cleanImporter = importer?.split('?')[0];
-              if (cleanImporter && resolve(cleanImporter) === browserReactCompilerRuntimePath)
-                return null;
-              return browserReactCompilerRuntimePath;
-            }
+            // Let Vite's explicit optimizer entry convert React's CommonJS
+            // compiler runtime into the named `c` export used by compiled components.
+            if (specifier === 'react/compiler-runtime') return null;
             if (
               [
                 'react',
@@ -680,6 +673,6 @@ export default defineConfig({
         /^@radix-ui\//,
       ],
     },
-    server: { fs: { allow: [projectRoot, consumerRoot, packageRoot] } },
+    server: { fs: { allow: [projectRoot, consumerRoot, packageRoot, stylingRoot] } },
   },
 });

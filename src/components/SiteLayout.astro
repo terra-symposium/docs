@@ -10,6 +10,7 @@ IMPORTS
 // API
 import '@terra-symposium/styling/global.css';
 import '@terra-symposium/styling/effects.css';
+import { docsHueStyle } from '../lib/docs/hue-style.js';
 import '../../dist/lib/utilities.css';
 import '../../dist/lib/prose.css';
 
@@ -76,6 +77,7 @@ const {
 } = Astro.props;
 const hasStaticSlot = Astro.slots.has('default');
 const staticContent = hasStaticSlot || markdown.trim().length > 0;
+const siteTheme = docsHueStyle(hue ?? null);
 const siteIslandProps = {
   title,
   homeHref,
@@ -101,19 +103,21 @@ const siteIslandProps = {
 };
 ---
 
-<AstroErrorBoundary
-  title="Documentation interface could not load"
-  description="The interactive Docs controls failed to start. The page content and navigation remain available above. Reload to try again."
-  reloadLabel="Reload Docs"
->
-  {hasStaticSlot ? (
-    <DocsSiteIsland client:load {...siteIslandProps}>
-      <slot />
-    </DocsSiteIsland>
-  ) : (
-    <DocsSiteIsland client:load {...siteIslandProps} />
-  )}
-</AstroErrorBoundary>
+<div data-docs-site-root style={siteTheme}>
+  <AstroErrorBoundary
+    title="Documentation interface could not load"
+    description="The interactive Docs controls failed to start. The page content and navigation remain available above. Reload to try again."
+    reloadLabel="Reload Docs"
+  >
+    {hasStaticSlot ? (
+      <DocsSiteIsland client:load {...siteIslandProps}>
+        <slot />
+      </DocsSiteIsland>
+    ) : (
+      <DocsSiteIsland client:load {...siteIslandProps} />
+    )}
+  </AstroErrorBoundary>
+</div>
 
 <script>
   import '../../site/src/scripts/static-code-blocks';

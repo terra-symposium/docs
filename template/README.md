@@ -4,7 +4,10 @@
 
 This site turns Markdown files in `docs/` into a static documentation website. No application code is required.
 
-- **Features:** Publish a static site directly from Markdown files.
+- **Features:**
+  - Publish static documentation from Markdown files.
+  - Organize pages into folder-based navigation.
+  - Set site title and description through package configuration.
 - **Limitations:** Browser editing needs integration; CI builds but doesn't deploy.
 
 ## Configuration
@@ -24,6 +27,13 @@ Then:
 - Set the title and description in `package.json` under `docs`.
 
 ## Development
+
+### Structure
+
+- `docs/index.md`: site home page.
+- `docs/`: Markdown pages and navigation hierarchy.
+- `package.json`: site metadata and Docs configuration.
+- `.github/workflows/`: build validation; deployment is configured by the owner.
 
 ### Deployment
 

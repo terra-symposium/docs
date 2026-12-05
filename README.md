@@ -1,8 +1,19 @@
 # Terra Docs
 
-Terra Docs is a reusable React document editor and viewer, Markdown site generator, and documentation workspace. Repositories can use the package for a complete Docs site or embed its React components in another application. This repository uses its Astro Docs site as the development host and includes interface documentation and unit and browser coverage.
+## Overview
 
-## Getting started
+Terra Docs is a reusable React document editor and viewer, Markdown site generator, and documentation workspace.
+
+- **Features:** Build Docs sites or embed the React editor.
+- **Limitations:** Hosts manage access, storage, and API keys.
+
+The package renders user-authored document content and includes HTML sanitization. Integrators must preserve sanitization and workspace boundaries; rendering does not authorize access to private content.
+
+The package never accepts or stores API keys. Hosts that enable quiz generation should implement the `generate` callback through a server endpoint and keep `OPENAI_API_KEY` in server-side secret storage. The quiz toolbar is off by default.
+
+## Configuration
+
+### Installation
 
 Requires Node.js 24.12+ and pnpm 10.30.3. From the repository root:
 
@@ -21,19 +32,15 @@ pnpm run docs
 
 Build the library with `pnpm run build` and run package checks with `pnpm run check`.
 
-### Commands
+## Development
+
+### Checks
 
 Run `pnpm run test:unit`, `pnpm run test:browser`, or `pnpm test` for both. The [Testing guide](docs/1-developer/2-lifecycle/1-tests.md) explains the checks, browser coverage, and CI.
 
-## Security and Limitations
+### Structure
 
-The package renders user-authored document content and includes HTML sanitization. Integrators must preserve sanitization and workspace boundaries; rendering does not authorize access to private content.
-
-The package never accepts or stores API keys. Hosts that enable quiz generation should implement the `generate` callback through a server endpoint and keep `OPENAI_API_KEY` in server-side secret storage. The quiz toolbar is off by default.
-
-## Structure
-
-### Create a repository Docs site
+#### Create a repository Docs site
 
 The [getting started guide](docs/0-consumer/0-installation/0-getting-started.md) begins with an empty project and lets you choose local Markdown or hosted browser editing. If you have already chosen a local Markdown site, the initializer copies a starter with `docs/index.md` and installs its dependencies:
 
@@ -59,7 +66,7 @@ Move the full agent tree into `docs/agents/`. `SKILL.md` files there route as th
 
 Set each site's `title` and `description` explicitly in its `docs` configuration in `package.json` (or pass `--title` and `--description`). The launcher does not infer site metadata from the npm package name or description. Configure `docs.base`, `docs.site`, and `docs.out` alongside those values. Each repository builds its own site; the starter CI checks builds and leaves deployment to the repository owner.
 
-### Create an instance
+#### Create an instance
 
 For a site, start with the [getting started guide](docs/0-consumer/0-installation/0-getting-started.md). Developers embedding the editor in an existing React 19 app can install the component separately:
 
@@ -78,7 +85,7 @@ import '@terra-symposium/docs/prose.css';
 
 Markdown hosts can use `renderMd`, `mdToDocsVal`, and `docsValToMd`; remote hosts implement the [host integration contract](docs/1-developer/3-component/0-host-integration.md).
 
-### Embed a Docs workspace
+#### Embed a Docs workspace
 
 The shared workspace accepts trees containing branches and leaves. Each leaf owns its attachment links; files are never navigation entries. The host provides URLs, storage, access decisions, and mutations.
 
@@ -121,7 +128,7 @@ The reusable block registry includes accordions, tabs, tables, callouts, code, i
 
 Hosts can enable the ephemeral leaf quiz flow with `quiz={{ toolbar: true, generate }}` on `DocsLocalWorkspace`, `DocsStaticWorkspace`, or `DocsWorkspace`. The `generate` callback receives the current leaf title and Markdown plus the requested question count and types, and must return JSON shaped as `{ title, questions }`. Multiple-choice questions use `{ type: 'multipleChoice', prompt, opts, answer, explanation?, section? }`; keyword questions use `{ type: 'keyword', prompt, answers, keywords?, explanation?, section? }`. Individual leaves can expose that generated flow with the `<Quiz />` Markdown component. Source-controlled quiz banks live in a sibling `quiz.json` beside the leaf’s `index.md`; each question contains `title`, `prompt`, and `answer` strings, rendered as Markdown. The static Docs site loads and validates the file automatically. Other workspace hosts pass the parsed bank as `authoredQuiz`.
 
-## References
+### References
 
 - [API reference](docs/1-developer/3-component/1-api-reference.md)
 - [Host integration](docs/1-developer/3-component/0-host-integration.md)
@@ -130,10 +137,10 @@ Hosts can enable the ephemeral leaf quiz flow with `quiz={{ toolbar: true, gener
 - [Package exports](package.json)
 - [Apache-2.0 license](LICENSE)
 
-## Contributing
+### Contributing
 
 Document interface changes and keep consumer examples aligned with package exports. To work on the package itself, clone this repository and use `pnpm dev`; the Docs site is the development host for both Markdown and package UI changes.
 
-## Credits and license
+## License
 
 The package declares [Apache-2.0](LICENSE). Review third-party dependency and asset terms separately.

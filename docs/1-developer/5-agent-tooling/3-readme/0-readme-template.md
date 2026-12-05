@@ -1,37 +1,39 @@
 # Project name
 
-<!-- Describe what it does and who it helps. Keep the lead short and factual. -->
+<!-- Open with what it does and who it helps. Add concise feature and limitation bullets. -->
 
-<!--
-Choose, rename, and reorder sections to fit the reader's workflow. Remove every
-unused heading and comment. The examples below are options, not a required order.
-Common groupings include Configuration > Installation, Contributing > Lifecycle,
-Contributing > Repo contents, and Contributing > Hygiene.
--->
+<!-- Use this order where sections apply. Remove unused headings and comments. -->
 
-## Installation
+## Overview
 
-<!-- State prerequisites, working directory, commands, and expected result. -->
-
-## Usage
-
-<!-- Show one ordinary task or public API example when useful. -->
+- **Features:** <!-- Summarise what readers can do. -->
+- **Limitations:** <!-- State important boundaries; remove if none apply. -->
 
 ## Configuration
 
-<!-- Document first-use settings and link to detailed security guidance. -->
+### Prerequisites
 
-## Contributing
+### Installation
 
-<!-- Add useful lifecycle, repo contents, hygiene, or release subsections. -->
+<!-- State the working directory, command, and expected result. -->
 
-## Security and limitations
+### Usage
 
-<!-- Keep essential warnings and boundaries clear. -->
+<!-- Show one ordinary task or public API example when useful. -->
 
-## Documentation
+## Development
 
-<!-- Link to canonical guides not already linked near their instructions. -->
+### Local servers
+
+### Deployment
+
+<!-- Record host, URL, publish directory, build command, and secrets once. -->
+
+### Checks
+
+### Contributing
+
+<!-- Add useful lifecycle, repository contents, or hygiene guidance. -->
 
 ## License
 

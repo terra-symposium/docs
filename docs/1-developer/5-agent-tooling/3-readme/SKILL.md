@@ -10,7 +10,7 @@ metadata:
 
 # README standardisation
 
-Use the [README template](https://github.com/Terra-Symposium/docs/blob/main/docs/1-developer/5-agent-tooling/3-readme/README.template.md) as a starting point. Its headings are suggestions, not a required outline. This skill covers repository, package, and folder READMEs.
+Use the [README template](https://github.com/Terra-Symposium/docs/blob/main/docs/1-developer/5-agent-tooling/3-readme/0-readme-template.md) as a starting point. Follow its standard section order where content applies; omit empty sections and keep folder-specific readmes concise. This skill covers repository, package, and folder READMEs.
 
 ## Workflow
 
@@ -30,7 +30,7 @@ Check project instructions, manifests, scripts, workflows, environment examples,
 
 ## Write for the reader
 
-Lead with the project or package name and a short, factual description. Say what it does and who it helps. Keep a distinctive project voice where it fits, while making behavior and safety claims precise.
+Lead the Overview with a short prose opener that says what the project or package does and who it helps. Follow it with concise `Features` and `Limitations` bullets when those facts help readers choose or use the project. Keep a distinctive project voice where it fits, while making behavior and safety claims precise.
 
 | README type       | Help the reader answer                                    |
 | ----------------- | --------------------------------------------------------- |
@@ -53,34 +53,35 @@ Include only sections that help the reader act or understand an important bounda
 
 Group information by the reader's workflow. Put setup under Configuration when that reads naturally. Put lifecycle, repository contents, or hygiene under Contributing when they support contributor tasks. Give Releases or Deployment a separate section when it has enough detail.
 
-## Example heading structure
+## Standard heading structure
 
-This outline is one possible shape for a small application README. Rename, reorder, or remove sections to fit the project.
+Use this structure for repository and package READMEs. Include applicable sections and omit empty sections. Keep specialized folder readmes focused on local instructions while using this structure where it fits.
 
 ```md
 # Project name
 
 ## Overview
 
-## Getting started
-
-### Prerequisites
-
-### Install and run
-
-## Usage
+- **Features:** Summarise the main capabilities when useful.
+- **Limitations:** State important boundaries when they affect use.
 
 ## Configuration
 
+### Prerequisites
+
+### Installation
+
+### Usage
+
 ## Development
+
+### Local servers
+
+### Deployment
 
 ### Checks
 
-## Deployment
-
-## Limitations
-
-## Contributing
+### Contributing
 
 ## License
 ```
@@ -103,6 +104,6 @@ Keep shared setup in the root README and package-specific setup beside the packa
 
 ## Review
 
-Check spelling, commands, paths, URLs, versions, environment variables, license claims, and local links against current sources. Remove placeholders, empty or duplicate sections, and stale content. Run the repository's relevant Markdown or documentation check when available.
+Check spelling, commands, paths, URLs, versions, environment variables, license claims, and local links against current sources. For every README in scope, verify relative links resolve from that README's directory, including filenames with spaces and fragments where supported. For external links, check the exact target URL; distinguish a failed request, authentication wall, or robots block from a missing page, and correct only confirmed stale targets. For each public demo or deployment link, inspect the owning host configuration and verify the exact live route resolves to the intended app; a working domain root or HTTP success alone does not prove a nested route works. Check moved applications against the destination site's current route manifest and homepage/project links. When a project is featured on another site but its demo is not mounted there, link to the featured project and label any separate live demo with its actual host. Remove placeholders, empty or duplicate sections, and stale content. Run the repository's relevant Markdown or documentation check when available.
 
 The optional [README audit](https://github.com/Terra-Symposium/docs/blob/main/docs/1-developer/5-agent-tooling/3-readme/scripts/audit_readmes.py) checks mechanical errors only. It checks local target paths, placeholders, headings, and fenced code blocks. It does not validate link fragments or external URLs, or judge completeness, accuracy, tone, or section order.

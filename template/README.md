@@ -1,8 +1,15 @@
 # Docs site
 
+## Overview
+
 This site turns Markdown files in `docs/` into a static documentation website. No application code is required.
 
-## Write and preview
+- **Features:** Publish a static site directly from Markdown files.
+- **Limitations:** Browser editing needs integration; CI builds but doesn't deploy.
+
+## Configuration
+
+### Usage
 
 Run `pnpm run docs` and open the local address it prints. Then:
 
@@ -10,7 +17,9 @@ Run `pnpm run docs` and open the local address it prints. Then:
 - Add pages in folders under `docs/`; filenames become URLs.
 - Set the title and description in `package.json` under `docs`.
 
-## Publish
+## Development
+
+### Deployment
 
 Run `pnpm run build` and publish `dist/docs/` with a static web host. The included GitHub Actions workflow checks that the site builds; it does not deploy it.
 

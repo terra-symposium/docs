@@ -98,6 +98,18 @@ Use prose for explanations, bullets for independent facts, and numbered steps fo
 
 Keep deployment details together. Record the host, public URL, publish directory, build command, runtime, or secret requirements once where contributors need them. Separate public client settings from secrets.
 
+For repositories with local web servers, give the root README a `Development` >
+`Local servers` section that lists every supported local app, docs, preview, and
+interactive test-harness server. Put each start command in its own one-command
+`sh` block so an editor's Run action starts only that server. For Zed projects,
+add a workspace `.zed/tasks.json` task tagged `bash-script` that runs the selected
+fenced block. Add the task in each repository too when it may be opened as its
+own Zed project. Zed's default Bash runnable can otherwise try to execute the
+README file instead of the block. Keep installation and build commands in
+separate blocks. Configure browser-based servers to open their actual local
+page on startup; name the local URL or port and any setup prerequisite. Do not
+invent a web server for command-line-only projects; state when none exists.
+
 The root README is the repository entry point. Do not add a `docs/README.md` that only links back to the root or repeats its navigation. Before removing an existing index, check whether the Docs site, links, or tooling rely on it; move useful content and update references first.
 
 Keep shared setup in the root README and package-specific setup beside the package. Link to canonical guides for long procedures, API references, assessment material, and detailed data or licensing policies. Preserve essential warnings when readers could otherwise misuse the project.

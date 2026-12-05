@@ -14,7 +14,7 @@
     "out": "dist/docs"
   },
   "scripts": {
-    "docs": "docs dev",
+    "docs": "docs dev --open",
     "build": "docs build"
   },
   "devDependencies": {

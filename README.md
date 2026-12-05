@@ -19,10 +19,11 @@ Requires Node.js 24.12+ and pnpm 10.30.3. From the repository root:
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm run dev
 ```
 
-`pnpm dev` (or `pnpm run docs:dev`) builds the package and starts its Astro Docs site from this repository's `docs/` folder. The site renders checked-out Markdown and lets editors download an updated Markdown file with Save; replace the source file and commit it to publish the edit. It refreshes its search index when Markdown changes, and rebuilds the package and reloads the page when Docs UI source changes. Live rebuilds keep the current `dist/lib` output in place while compiling, so an in-progress build cannot remove a stylesheet that Astro is serving. The development command uses port `2020`; set `DOCS_DEV_PORT` to use another port.
+### Usage
+
+The local Docs site renders checked-out Markdown and lets editors download an updated Markdown file with Save; replace the source file and commit it to publish the edit. It refreshes its search index when Markdown changes, and rebuilds the package and reloads the page when Docs UI source changes. Live rebuilds keep the current `dist/lib` output in place while compiling, so an in-progress build cannot remove a stylesheet that Astro is serving.
 
 To build the package and a static copy of its Docs site, run this separately:
 
@@ -33,6 +34,20 @@ pnpm run docs
 Build the library with `pnpm run build` and run package checks with `pnpm run check`.
 
 ## Development
+
+### Local servers
+
+Start the Docs site and open it in your browser. It uses port `2020`; set `DOCS_DEV_PORT` to choose another port.
+
+```sh
+pnpm run dev
+```
+
+`pnpm run docs:dev` is an alias for the same server.
+
+```sh
+pnpm run docs:dev
+```
 
 ### Checks
 
@@ -46,14 +61,18 @@ The [getting started guide](docs/0-consumer/0-installation/0-getting-started.md)
 
 ```sh
 pnpm dlx @terra-symposium/docs init my-docs
-cd my-docs
-pnpm run docs
 ```
 
-Add Markdown files under `docs/`, then build the site:
+Start the new site's local server and open it in your browser:
 
 ```sh
-pnpm run build
+pnpm --dir my-docs run docs
+```
+
+Add Markdown files under `my-docs/docs/`, then build the site:
+
+```sh
+pnpm --dir my-docs run build
 ```
 
 The package creates routes, navigation, the Terra workspace, search index, and 404 page. `docs/index.md` is the home leaf; folders under `docs/` form trees and branches, and Markdown files form leaves. Numeric filename prefixes set their order. MDX files can import interactive examples. Optional leaf frontmatter supports `title`, `description`, `hue`, and `sidebar` fields (`label` and `hidden`). Build output defaults to `dist/docs/`.

@@ -11,7 +11,13 @@ This site turns Markdown files in `docs/` into a static documentation website. N
 
 ### Usage
 
-Run `pnpm run docs` and open the local address it prints. Then:
+Start the Docs site and open it in your browser:
+
+```sh
+pnpm run docs
+```
+
+Then:
 
 - Replace `docs/index.md` with your home page.
 - Add pages in folders under `docs/`; filenames become URLs.

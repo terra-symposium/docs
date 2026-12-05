@@ -59,7 +59,7 @@ const {
   description: desc,
   pageTitle,
   pageDescription: pageDesc,
-  hue = 145,
+  hue,
   nodes = [],
   trees,
   sections,
@@ -77,14 +77,15 @@ const {
 } = Astro.props;
 const hasStaticSlot = Astro.slots.has('default');
 const staticContent = hasStaticSlot || markdown.trim().length > 0;
-const siteTheme = docsHueStyle(hue ?? null);
+const siteHue = hue === undefined ? 145 : hue;
+const siteTheme = docsHueStyle(siteHue);
 const siteIslandProps = {
   title,
   homeHref,
   description: desc,
   pageTitle,
   pageDescription: pageDesc,
-  hue,
+  hue: siteHue,
   nodes,
   trees,
   sections,
@@ -103,7 +104,7 @@ const siteIslandProps = {
 };
 ---
 
-<div data-docs-site-root style={siteTheme}>
+<div class="theme-scope min-h-screen bg-primary-1 text-primary-12" data-docs-site-root style={siteTheme}>
   <AstroErrorBoundary
     title="Documentation interface could not load"
     description="The interactive Docs controls failed to start. The page content and navigation remain available above. Reload to try again."

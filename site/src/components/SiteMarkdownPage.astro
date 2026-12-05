@@ -8,7 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { pageForSlug, pageHref, siteNavigation } from '../lib/catalog.js';
+import { hueForPage, pageForSlug, pageHref, siteNavigation } from '../lib/catalog.js';
 import blockApi from '../../../dist/cache/blocks-api.json';
 
 // COMPONENTS
@@ -23,6 +23,7 @@ const desc = import.meta.env.PUBLIC_DOCS_DESCRIPTION ?? '';
 const base = import.meta.env.BASE_URL;
 const currPage = pageForSlug(slug);
 const MdxContent = currPage?.mdxContent;
+const hue = hueForPage(currPage);
 const blockGuidanceEntries = currPage?.file.endsWith('/0-consumer/1-authoring/2-blocks/index.md')
   ? blockApi
   : undefined;
@@ -33,7 +34,7 @@ const layoutProps = {
   pageTitle: currPage?.title,
   pageDescription: currPage?.description,
   ...(blockGuidanceEntries ? { blockGuidanceEntries } : {}),
-  hue: currPage?.hue,
+  hue,
   nodes: siteNavigation,
   currPath: pageHref(slug, base),
   rootPath: pageHref('', base),

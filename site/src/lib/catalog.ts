@@ -300,6 +300,28 @@ export function pageForSlug(slug: string): SitePage | undefined {
 }
 
 /**
+ * Resolves a page's initial hue from its explicit metadata or owning tree.
+ *
+ * @param page - Current page, if the route is backed by a Markdown document.
+ *
+ * @return The page or tree hue, or the established default when no tree exists.
+ */
+export function hueForPage(page: SitePage | undefined): number | null {
+  if (page?.hue !== undefined) return page.hue;
+  const segments = page?.slug.split('/').filter(Boolean) ?? [];
+  let nodes = siteNavigation;
+  let hue: number | null | undefined;
+  for (const segment of segments) {
+    const node = nodes.find((item) => item.id?.split('/').at(-1) === segment);
+    if (!node) break;
+    if (node.hue !== undefined) hue = node.hue;
+    nodes = node.children ?? [];
+  }
+  if (hue !== undefined) return hue;
+  return siteNavigation.find((node) => node.hue !== undefined)?.hue ?? 145;
+}
+
+/**
  * Finds the first visible leaf in the first available navigation tree.
  *
  * @return The public URL for that leaf, or the site root when no tree has a leaf.

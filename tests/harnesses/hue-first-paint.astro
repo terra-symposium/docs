@@ -1,0 +1,26 @@
+---
+/**
+ * tests/harnesses/hue-first-paint.astro
+ * Renders the shared Docs site layout with a hue and no forced color scheme.
+ */
+
+// COMPONENTS
+import SiteLayout from '../../src/components/SiteLayout.astro';
+
+// DATA
+const hue = 285;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Docs hue first paint fixture</title>
+  </head>
+  <body>
+    <SiteLayout title="Fixture" pageTitle="Hue" hue={hue} currPath="/" markdown="## Hue fixture">
+      <p data-hue-content>Calibrated hue fixture</p>
+    </SiteLayout>
+  </body>
+</html>

@@ -48,6 +48,7 @@ COMPONENTS
  *
  * @return Search controls, loading and error states, and links to matching pages.
  */
+// @terra-test-source docs.site.search.component
 export function DocsSiteSearch({ base = '/' }: { base?: string }) {
   const [query, setQuery] = useState('');
   const [docs, setDocs] = useState<SearchDoc[]>([]);
@@ -69,6 +70,8 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
      *
      * @return Nothing; the callback delegates to the dialog opener.
      */
+    // @terra-test-source docs.site.search.listener-effect
+    // @terra-test-source docs.site.search.event-handler
     const onOpenSearch = () => open();
     /**
      * Opens search for the supported keyboard shortcuts outside form controls.
@@ -77,6 +80,7 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
      *
      * @return Nothing; a matching shortcut is prevented and opens the dialog.
      */
+    // @terra-test-source docs.site.search.keyboard-handler
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
@@ -109,6 +113,7 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
       })
       .catch(() => setFailed(true));
   }, [loaded, normBase, opened]);
+  // @terra-test-source docs.site.search.fetch-error
   const results = useMemo(() => {
     const terms = query.toLowerCase().trim().split(S_REGEX).filter(Boolean);
     if (!terms.length) return [];
@@ -119,6 +124,7 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
           document,
           score:
             terms.filter(
+              // @terra-test-source docs.site.search.rank-match
               (term) =>
                 title.includes(term) ||
                 `${document.description} ${document.text}`.toLowerCase().includes(term),

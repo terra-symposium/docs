@@ -68,6 +68,7 @@ HELPERS
  *
  * @returns Stable identifier or `null` when unavailable.
  */
+// @terra-test-source docs.datatable.columns.get-col-id
 export const getColId = (col: TableCol): string | null => {
   if (typeof col.id === 'string') return col.id;
   return getAccessorKey(col);
@@ -92,6 +93,7 @@ FUNCTIONS
  *
  * @returns Ordered React Table columns.
  */
+// @terra-test-source docs.datatable.columns.create-cols
 export function createCols({
   custom,
   data,
@@ -103,6 +105,7 @@ export function createCols({
   view,
 }: CreateColsProps): TableCol[] {
   if (loading && !data.length) return [];
+  // @terra-test-source docs.datatable.columns.position-end
   const atEnd = (col: TableCol): boolean =>
     typeof col.meta === 'object' &&
     col.meta !== null &&
@@ -120,6 +123,7 @@ export function createCols({
     ),
   );
   const active: boolean = visible.length > 0;
+  // @terra-test-source docs.datatable.columns.trim-view-fields
   const index = active
     ? new Map<string, number>(visible.map((f, p): [string, number] => [f, p]))
     : new Map<string, number>();
@@ -152,9 +156,12 @@ export function createCols({
           .sort((f, s): number =>
             active ? (index.get(f.name) ?? 1000) - (index.get(s.name) ?? 1000) : 0,
           );
+        // @terra-test-source docs.datatable.columns.nested-members
+        // @terra-test-source docs.datatable.columns.nested-member-order
         const groupField = fields.find(
           (f): f is SchemaAttr & { name: string } => isNamed(f) && f.name === group,
         );
+        // @terra-test-source docs.datatable.columns.parent-field
         const preview = resPreviewField(members, group);
 
         return members.length
@@ -163,7 +170,9 @@ export function createCols({
               {
                 id: group,
                 header: groupField ? fieldLabel(groupField) : group,
+                // @terra-test-source docs.datatable.columns.nested-accessor
                 accessorFn: (row: DataRecord): unknown => get(row, preview?.name ?? group),
+                // @terra-test-source docs.datatable.columns.nested-cell
                 cell: ({
                   row,
                   column: col,
@@ -201,6 +210,7 @@ export function createCols({
                                       options={opts}
                                       {...(handleUpdate
                                         ? {
+                                            // @terra-test-source docs.datatable.columns.nested-field-update
                                             update: (val: unknown): void =>
                                               handleUpdate(toStr(row.original._id), f.name, val),
                                           }

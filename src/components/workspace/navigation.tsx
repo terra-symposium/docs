@@ -55,6 +55,7 @@ const pathKey = (val: string): string => {
  *
  * @returns Whether the current route is the link target or a descendant route.
  */
+// @terra-test-source docs.workspace.navigation-component.active-path
 const isActivePath = (href: string, currPath: string): boolean => {
   const tgt = pathKey(href);
   const curr = pathKey(currPath);
@@ -71,6 +72,7 @@ const isActivePath = (href: string, currPath: string): boolean => {
  *
  * @returns An accessible navigation landmark with a nested list of links and labels.
  */
+// @terra-test-source docs.workspace.navigation-component.render
 export function DocsNavigation({
   nodes,
   currentPath: currPath,

@@ -1,6 +1,5 @@
 /**
  * tests/harnesses/EditorHarness.tsx
- * Renders the configurable editor used by browser integration tests.
  */
 
 /*//////////////////////////////////////////////////
@@ -12,12 +11,13 @@ import { configureDocsHost } from '../../src/lib/workspace/host-runtime.js';
 import { useState } from 'react';
 
 // COMPONENTS
-import { ContentEditor } from '../../src/components/docs/editor.js';
+import { ContentEditor } from '../../src/components/docs/ContentEditor.js';
+import { Docs } from '../../src/components/docs/Docs.js';
 import { StrictMode } from 'react';
 
 // TYPES
 import type { DocsActionOperation, DocsHostAttachment } from '../../src/lib/types.js';
-import type { DocsBlockOpts } from '../../src/lib/types.js';
+import type { DocsBlockOpts, DocsValue } from '../../src/lib/types.js';
 import type { JSX } from 'react';
 
 /*//////////////////////////////////////////////////
@@ -87,11 +87,11 @@ export default function EditorHarness(): JSX.Element {
   const [readOnly] = useState(() =>
     typeof window === 'undefined' ? false : (window.__contentOptions?.readOnly ?? false),
   );
-  const [opts] = useState(() =>
+  const [options] = useState(() =>
     typeof window === 'undefined' ? {} : (window.__contentOptions ?? {}),
   );
   const [content, setContent] = useState(() => {
-    const saved = opts.persistKey ? sessionStorage.getItem(opts.persistKey) : null;
+    const saved = options.persistKey ? sessionStorage.getItem(options.persistKey) : null;
     if (saved) return JSON.parse(saved) as unknown[];
     return (
       (mapContent(
@@ -99,22 +99,36 @@ export default function EditorHarness(): JSX.Element {
       ) as unknown[]) ?? []
     );
   });
+  const editorSurface = options.publicWrapper ? (
+    readOnly ? (
+      <Docs className="public-docs" value={content as DocsValue} mode="view" />
+    ) : (
+      <Docs
+        className="public-docs"
+        value={content as DocsValue}
+        mode="edit"
+        onChange={(value) => setContent(value)}
+      />
+    )
+  ) : (
+    <ContentEditor
+      content={content}
+      {...(options.attachments ? { docsAttachments: options.attachments } : {})}
+      {...(options.blocks ? { blocks: options.blocks } : {})}
+      nested={options.nested ?? false}
+      toolbar={options.toolbar ?? true}
+      readOnly={readOnly}
+      onChange={(v) => {
+        setContent(v);
+        if (options.persistKey) sessionStorage.setItem(options.persistKey, JSON.stringify(v));
+      }}
+    />
+  );
   return (
     <StrictMode>
       <div className="theme-scope">
         <main className="workspace mx-auto min-h-svh max-w-5xl p-6">
-          <ContentEditor
-            content={content}
-            {...(opts.attachments ? { docsAttachments: opts.attachments } : {})}
-            {...(opts.blocks ? { blocks: opts.blocks } : {})}
-            nested={opts.nested ?? false}
-            toolbar={opts.toolbar ?? true}
-            readOnly={readOnly}
-            onChange={(v) => {
-              setContent(v);
-              if (opts.persistKey) sessionStorage.setItem(opts.persistKey, JSON.stringify(v));
-            }}
-          />
+          {editorSurface}
           <pre data-testid="editor-output" className="sr-only">
             {JSON.stringify(content)}
           </pre>
@@ -134,6 +148,7 @@ declare global {
       blocks?: DocsBlockOpts;
       nested?: boolean;
       persistKey?: string;
+      publicWrapper?: boolean;
       readOnly?: boolean;
       toolbar?: boolean;
     };

@@ -28,6 +28,7 @@ HELPERS
  *
  * @return The published Docs workspace showing the deterministic, host-configured interactive quiz demo.
  */
+// @terra-test-source docs.site.quiz-demo.component
 export function QuizDemo() {
   return (
     <DocsSiteIsland
@@ -61,11 +62,13 @@ export function QuizDemo() {
       renderContent={<p className="leading-7">{markdown.split('\n\n', 1)[0] ?? markdown}</p>}
       quiz={{
         toolbar: true,
+        // @terra-test-source docs.site.quiz-demo.generate
         generate: (v) =>
           Promise.resolve({
             title: `${quizDemoResponse.title} · sample`,
             questions: Array.from({ length: v.count }, (_, i) => ({
               ...(quizDemoResponse.questions.find(
+                // @terra-test-source docs.site.quiz-demo.question-type
                 (candidate) => candidate.type === v.types[i % v.types.length],
               ) ?? quizDemoResponse.questions[0]),
             })),

@@ -37,6 +37,7 @@ COMPONENTS
  *
  * @return The lazy Docs workspace and search dialog inside a recoverable error boundary.
  */
+// @terra-test-source docs.site.island.compose
 export function DocsSiteIsland({
   searchBase = '/',
   ...workspaceProps

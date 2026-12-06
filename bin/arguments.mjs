@@ -15,6 +15,7 @@
  *
  * @throws {Error} When a Docs option that requires a value is missing one.
  */
+// @terra-test-source docs.tooling.arguments.parse
 export function parseDocsArguments(args) {
   const opts = new Map();
   const passthrough = [];

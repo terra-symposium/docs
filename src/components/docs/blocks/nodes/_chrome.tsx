@@ -29,6 +29,7 @@ LAYOUT
  *
  * @return The resolved group id when present, otherwise `undefined`.
  */
+// @terra-test-source docs.flow.chrome.group-id
 export function getGroupId(n: { parentId?: string | null; data?: unknown }): string | undefined {
   return (
     n.parentId || (isRec(n.data) && typeof n.data.groupId === 'string' ? n.data.groupId : undefined)
@@ -44,6 +45,7 @@ export function getGroupId(n: { parentId?: string | null; data?: unknown }): str
  *
  * @return The computed width and height used by layout.
  */
+// @terra-test-source docs.flow.chrome.node-size
 export function getNodeSize(
   n: FlowNodeLike,
   defaults: {
@@ -99,6 +101,7 @@ NODE CHROME
  *
  * @return The full handle set for a node.
  */
+// @terra-test-source docs.flow.chrome.handles
 export function Handles({
   editable = false,
   sources: srcs = [],
@@ -156,6 +159,7 @@ export function Handles({
  *
  * @return The loading skeleton card.
  */
+// @terra-test-source docs.flow.chrome.skeleton-card
 export function SkeletonCard<T extends ElementType = 'div'>({
   as = 'div' as T,
   className,

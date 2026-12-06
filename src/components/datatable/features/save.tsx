@@ -54,6 +54,7 @@ FUNCTIONS
  *
  * @returns Map keyed by record identifier with the mutated field names.
  */
+// @terra-test-source docs.datatable.save.create-field-mask
 function createFieldMask(mutations: DataRecord[]): Map<string, Set<string>> {
   return mutations.reduce<Map<string, Set<string>>>((m, u) => {
     const id = toTrimmedString(u._id);
@@ -77,6 +78,7 @@ function createFieldMask(mutations: DataRecord[]): Map<string, Set<string>> {
  *
  * @returns Stable JSON signature excluding identifier metadata.
  */
+// @terra-test-source docs.datatable.save.create-signature
 function createSignature(record: DataRecord): string {
   return JSON.stringify(
     Object.entries(record)
@@ -116,6 +118,7 @@ function normMutations(
       rest.push(Object.fromEntries(entries) as DataRecord);
       return;
     }
+    // @terra-test-source docs.datatable.save.normalize-mutations.sort-entries
     const merged = named.get(id) ?? ({ _id: m._id } as DataRecord);
     entries.forEach(([p, v]) => {
       merged[p] = v;
@@ -124,6 +127,7 @@ function normMutations(
   });
 
   return [...named.values(), ...rest].sort((f, s) => {
+    // @terra-test-source docs.datatable.save.normalize-mutations.sort-records
     const idDiff = toTrimmedString(f._id).localeCompare(toTrimmedString(s._id), undefined, {
       numeric: true,
       sensitivity: 'base',
@@ -139,6 +143,7 @@ function normMutations(
  *
  * @returns Interface snapshot stripped of transient source data.
  */
+// @terra-test-source docs.datatable.save.comparable-interface
 function toComparableInterface(cfg: InterfaceCfg): ComparableInterfaceCfg {
   return {
     ...cfg,
@@ -159,6 +164,7 @@ function toComparableInterface(cfg: InterfaceCfg): ComparableInterfaceCfg {
  *
  * @returns Stable UI payload with sorted object keys.
  */
+// @terra-test-source docs.datatable.save.normalize-ui
 function normUi(ui: DataTablePersistedUi): DataTablePersistedUi {
   return {
     filter: ui.filter,
@@ -184,6 +190,7 @@ function normUi(ui: DataTablePersistedUi): DataTablePersistedUi {
  *
  * @returns The baseline serialisation and mutation field mask.
  */
+// @terra-test-source docs.datatable.save.baseline-snapshot
 function createBaselineSnapshot(
   ctx: ChangeDetectionCtx,
   key: string,
@@ -210,9 +217,11 @@ function createBaselineSnapshot(
  *
  * @returns Discard closure bound to the provided context.
  */
+// @terra-test-source docs.datatable.save.create-discard
 function createDiscard(ctx: DiscardActionCtx): () => void {
   return (): void => {
     // hygiene-ignore single-use -- Keep the logged pre-discard state grouped as one diagnostic snapshot.
+    // @terra-test-source docs.datatable.save.create-discard.execute
     const snapshot = {
       currentStore: ctx.store.get(),
       initialStore: ctx.initialInterface,
@@ -237,6 +246,7 @@ function createDiscard(ctx: DiscardActionCtx): () => void {
  *
  * @returns Save closure bound to the provided context.
  */
+// @terra-test-source docs.datatable.save.create-save
 function createSave(ctx: SaveActionCtx): () => void {
   return (): void => {
     if (ctx.onExport) {
@@ -261,6 +271,7 @@ function createSave(ctx: SaveActionCtx): () => void {
  * @param payload - Export bundle passed to handlers that accept an argument.
  *
  */
+// @terra-test-source docs.datatable.save.run-save
 function runSave(save: NonNullable<SaveActionCtx['onSave']>, payload: InterfaceExportBundle): void {
   if (save.length > 0) (save as (bundle: InterfaceExportBundle) => void)(payload);
   else (save as () => void)();
@@ -274,6 +285,7 @@ function runSave(save: NonNullable<SaveActionCtx['onSave']>, payload: InterfaceE
  *
  * @returns True when exportable changes are present.
  */
+// @terra-test-source docs.datatable.save.has-changes
 export function hasChanges({
   changed,
   changeContext: changeCtx,
@@ -318,6 +330,7 @@ SAVE COMPONENT
  *
  * @returns Button group when changes exist, otherwise null.
  */
+// @terra-test-source docs.datatable.save.controls
 export function SaveControls({
   changed,
   changeContext: changeCtx,
@@ -340,6 +353,7 @@ export function SaveControls({
 
   // ACTION RESOLUTION
   if (!modified) return null;
+  // @terra-test-source docs.datatable.save.controls.use-memo
   const discardActionCtx = discard.context ?? discardCtx;
   const executeDiscard =
     discard.onClick ??

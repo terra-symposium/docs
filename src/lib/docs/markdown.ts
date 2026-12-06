@@ -29,6 +29,7 @@ HELPERS
  *
  * @return Static HTML produced by the same React tree used by live Docs pages.
  */
+// @terra-test-source docs.authoring.markdown.render
 export function renderMd(markdown: string, opts: DocsBlockOpts = {}): string {
   return renderToStaticMarkup(createElement(DocsMd, { markdown, options: opts }));
 }

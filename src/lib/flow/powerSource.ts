@@ -22,6 +22,7 @@ HELPERS
  *
  * @return Graph with deterministic row positions for its content and terminal nodes.
  */
+// @terra-test-source docs.flow.power-source.positions
 export function withPowerSrcPositions(
   graph: PowerSrcGraph,
   questions: { _id?: string; question?: string }[],
@@ -32,6 +33,7 @@ export function withPowerSrcPositions(
   }
   const positioned = graph.nodes.map((n) => {
     if (n.type !== 'content') return n;
+    // @terra-test-source docs.flow.power-source.positions.content-callback
     const match = titleById.get(n.question?._ref ?? '')?.match(/^\s*0*(\d+)\.(\d+)\b/);
     const parsed = match ? { row: Number(match[1]) } : undefined;
     return {

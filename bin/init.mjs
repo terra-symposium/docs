@@ -28,11 +28,13 @@ const starterFiles = [
  *
  * @param {string[]} args - CLI arguments containing the destination and optional install flag.
  */
+// @terra-test-source docs.tooling.init.project
 export async function initDocsProject(args) {
   const names = args.filter((arg) => arg !== '--no-install');
   if (names.length !== 1 || names[0].startsWith('-'))
     throw new Error('Usage: docs init <directory> [--no-install]');
 
+  // @terra-test-source docs.tooling.init.filter-no-install
   const dest = resolve(names[0]);
   const template = resolve(dirname(fileURLToPath(import.meta.url)), '../template');
   await mkdir(dest);

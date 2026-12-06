@@ -32,8 +32,10 @@ const ESCAPED_OPS = [...FILTER_OPS, 'contains'].map((o) =>
   o.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
 );
 // hygiene-ignore single-use -- Keep the compiled pattern named as the filter parser's operator boundary.
+// @terra-test-source docs.datatable.filter.escaped-operators
 const OP_PATTERN = new RegExp(`^(${ESCAPED_OPS.join('|')})`, 'i');
 const COMP_OPS = FILTER_OPS.filter((o) => o.includes('>') || o.includes('<'));
+// @terra-test-source docs.datatable.filter.comparison-operators
 const WHITESPACE = /\s/;
 
 /*//////////////////////////////////////////////////
@@ -50,6 +52,7 @@ FILTER COMPONENT
  *
  * @returns JSX fragment containing the filter input and suggestion list.
  */
+// @terra-test-source docs.datatable.filter.component
 export function Filter({
   data,
   schema,
@@ -71,6 +74,7 @@ export function Filter({
   // Track field keys already present so suggestions do not duplicate them.
 
   const usedKeys = useMemo(() => {
+    // @terra-test-source docs.datatable.filter.used-keys
     const tokens = parse(query);
     return new Set([...tokens.and, ...tokens.or].map((t) => t.key.toLowerCase()));
   }, [query]);
@@ -102,6 +106,7 @@ export function Filter({
   // Preserve quoted phrases when extracting or replacing the active token.
 
   // hygiene-ignore single-use -- Keep token extraction paired with replacement to preserve quoted query handling.
+  // @terra-test-source docs.datatable.filter.trailing-token
   const getWord = (text: string): string => {
     const trimmed = text.trim();
     let quoted = false;
@@ -113,6 +118,7 @@ export function Filter({
     }
     return trimmed;
   };
+  // @terra-test-source docs.datatable.filter.replace-token
   const replaceWord = (text: string, val: string): string => {
     const trimmed = text.trimEnd();
     let quoted = false;
@@ -128,6 +134,7 @@ export function Filter({
   // SUGGESTIONS
   // Interpret the trailing token to offer matching directives, operators, and values.
 
+  // @terra-test-source docs.datatable.filter.suggest
   const suggest = (text: string): void => {
     const word = getWord(text);
     const lower = word.toLowerCase();
@@ -172,6 +179,7 @@ export function Filter({
         setSuggestions([]);
         return;
       }
+      // @terra-test-source docs.datatable.filter.resolve-field
       const remainder = rest.join(':');
       const op = remainder.match(OP_PATTERN)?.[0] ?? '';
       const search = (op ? remainder.slice(op.length) : remainder).replace(/^:/, '');
@@ -207,6 +215,7 @@ export function Filter({
             ? [...def.options, ...(def.aliases?.['null'] ? [null] : [])]
             : collectUniqueValues(data, def.name);
       const base = `${def.name}:${op ? `${op}:` : ''}`;
+      // @terra-test-source docs.datatable.filter.quote-value
       const wrap = (opt: string) => (opt.includes(' ') ? `"${opt}"` : opt);
       if (!remainder.trim()) {
         // Show valid operator shapes before narrowing to concrete values.
@@ -221,6 +230,7 @@ export function Filter({
               }))
             : []),
           ...vals.slice(0, limit).map((r) => {
+            // @terra-test-source docs.datatable.filter.label-initial-value
             const opt = res(r, def);
             return { label: opt, value: `${base}${wrap(opt)}` };
           }),
@@ -286,6 +296,8 @@ export function Filter({
                   key={i}
                   value={s.value}
                   onSelect={() => {
+                    // @terra-test-source docs.datatable.filter.render-suggestion
+                    // @terra-test-source docs.datatable.filter.select-suggestion
                     const next = replaceWord(query, s.value);
                     setQuery(next);
                     $filters.setKey('query', next.trim());

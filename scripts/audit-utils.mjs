@@ -10,6 +10,7 @@
  *
  * @return Text with CR/CRLF converted to LF, trailing horizontal space removed, and final line breaks dropped.
  */
+// @terra-test-source docs.tooling.render-audit.normalize
 export function normCodeForAudit(val) {
   const lines = String(val ?? '')
     .replaceAll('\r\n', '\n')

@@ -31,6 +31,7 @@ HELPERS
  *
  * @return The heading's URL fragment.
  */
+// @terra-test-source docs.heading.slug
 export const toHeadingId = (text: string): string =>
   text
     .toLowerCase()
@@ -69,6 +70,7 @@ export function Heading({
     return result.trim();
   });
   useEffect(() => {
+    // @terra-test-source docs.heading.component.refresh-text
     const renderedText = headingRef.current?.textContent?.trim();
     if (renderedText) setText(renderedText);
   }, [children]);

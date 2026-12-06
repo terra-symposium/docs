@@ -29,5 +29,10 @@ export default tseslint.config(
   tseslint.configs.recommended,
   { files: ['**/*.cjs'], languageOptions: { globals: globals.node } },
   { files: ['bin/**/*.mjs', 'site/**/*.mjs'], languageOptions: { globals: globals.node } },
+  { files: ['scripts/test-support/**/*.mjs'], languageOptions: { globals: globals.node } },
+  {
+    files: ['tests/**/*.mjs', 'tests/**/*.ts', 'tests/**/*.tsx'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
   { files: ['site/**/*.tsx'], languageOptions: { globals: globals.browser } },
 );

@@ -39,6 +39,7 @@ COMPONENTS
  *
  * @returns Toolbar element.
  */
+// @terra-test-source docs.datatable.toolbar.component
 export function DataTableToolbar({ toolbar }: { toolbar: DataTableToolbarProps }): JSX.Element {
   const {
     autosave,

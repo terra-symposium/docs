@@ -8,7 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { hueStyle } from '@terra-symposium/styling';
+import { colors, invert } from '@terra-symposium/styling';
 
 // TYPES
 import type { CSSProperties } from 'react';
@@ -26,5 +26,17 @@ HELPERS
  * @returns Inline CSS variables for the initial Docs theme.
  */
 export function docsHueStyle(hue: number | null): CSSProperties {
-  return hueStyle(hue) as CSSProperties;
+  const [primary, baseGray] = colors(hue);
+  const [secondary, gray] = hue === null ? [baseGray, baseGray] : colors(invert(hue));
+  const style: Record<string, string> = { '--hue': String(hue ?? 0) };
+  for (let index = 0; index < 12; index++) {
+    const step = index + 1;
+    style[`--primaryLight${step}`] = primary.light[index]!;
+    style[`--primaryDark${step}`] = primary.dark[index]!;
+    style[`--secondaryLight${step}`] = secondary.light[index]!;
+    style[`--secondaryDark${step}`] = secondary.dark[index]!;
+    style[`--grayLight${step}`] = gray.light[index]!;
+    style[`--grayDark${step}`] = gray.dark[index]!;
+  }
+  return style as CSSProperties;
 }

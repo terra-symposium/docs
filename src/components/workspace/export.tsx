@@ -44,6 +44,7 @@ const TEXT_SM_FONT_MEDIUM_TEXT_PRIMARY_12_CLASS = 'text-sm font-medium text-prim
  *
  * @returns The export dialog when an export target is selected, otherwise `null`.
  */
+// @terra-test-source docs.workspace.export-dialog
 export function ExportDialog({
   target: tgt,
   setTarget: setTgt,
@@ -103,6 +104,7 @@ export function ExportDialog({
         grid: 'grid-cols-2 gap-3',
         fields: contentTypes
           .filter(
+            // @terra-test-source docs.workspace.export-dialog.merge-filter
             (
               contentType,
             ): contentType is Exclude<(typeof contentTypes)[number], { key: 'other' }> =>

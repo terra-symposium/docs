@@ -29,6 +29,7 @@ HELPERS
  *
  * @return Metadata returned for the final uploaded attachment.
  */
+// @terra-test-source docs.workspace.assets.upload-chunked
 export async function uploadAssetChunked(
   file: File,
   dPath: string,

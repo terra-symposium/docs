@@ -122,6 +122,7 @@ const NODES = {
   },
   inline: (r: string, m: Md = {}): string => {
     trace('inline.start', { length: r.length });
+    // @terra-test-source docs.runtime.nodes.parse-markup.inline
     const n = r
       ?.replace(NODES.rx.import, '')
       ?.replace(NODES.rx.tag, (c) => {
@@ -340,6 +341,7 @@ const NODES = {
  * A template literal keeps the payload readable while preventing mdxeditor from compacting the
  * payload back into a raw array expression during code/edit round-trips.
  */
+// @terra-test-source docs.runtime.nodes.encode-payload
 export const encodeNodesPayload = (val: unknown): string =>
   `\`${(Array.isArray(val) ? `[\n${val.map((i) => `    ${literal(i)}`).join(',\n')}\n  ]` : '[]')
     .replace(HygieneRegex.REGEX_G_REGEX_12(), '\\\\')
@@ -356,6 +358,7 @@ export const encodeNodesPayload = (val: unknown): string =>
  * @remarks
  * Accepts raw arrays, JSON strings, backtick-wrapped literals, and the newer quoted payload.
  */
+// @terra-test-source docs.runtime.nodes.decode-payload
 export const decodeNodesPayload = (val: unknown): unknown[] => {
   if (Array.isArray(val)) return val;
   if (typeof val !== 'string' || !val.trim()) return [];
@@ -395,6 +398,7 @@ FUNCTIONS
  *
  * @remarks Keeps serialized node metadata compact enough to embed inside MDX attributes.
  */
+// @terra-test-source docs.runtime.nodes.literal
 const literal = (v: unknown): string => {
   if (Array.isArray(v)) return `[${v.map(literal).join(', ')}]`;
   if (v && typeof v === 'object')
@@ -417,6 +421,7 @@ const literal = (v: unknown): string => {
  *
  * @remarks Bracketed and braced values use the loose-literal parser; quoted and reserved literals are parsed directly.
  */
+// @terra-test-source docs.runtime.nodes.scalar
 const scalar = (val: string): unknown => {
   const trimmed = val.trim();
   if (!trimmed) return '';
@@ -507,6 +512,7 @@ const quote = (x: string): string => {
  *
  * @remarks This pass quotes bare values that would otherwise be misread as JS expressions.
  */
+// @terra-test-source docs.runtime.nodes.loose-literal
 const loose = (body: string): string => {
   let name = '';
   let i = 0;

@@ -18,4 +18,5 @@ CONFIG
 //////////////////////////////////////////////////*/
 
 export const ATTCH_TYPES = ['document', 'image', 'youtube', 'website', 'tsdocs', 'other'] as const;
+// @terra-test-source docs.workspace.attachments.filter-defaults
 export const $attachmentFilter = atom<AttchType[]>([...ATTCH_TYPES]);

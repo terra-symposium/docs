@@ -63,6 +63,7 @@ COMPONENT
  *
  * @returns Sheet element.
  */
+// @terra-test-source docs.datatable.record.add-sheet
 export function AddSheet({
   schema,
   options: opts,
@@ -78,6 +79,7 @@ export function AddSheet({
   const buildDraft = useCallback((): DataRecord => {
     const draft = normDraft({ _id: createId() }, createDraft?.());
     schema.forEach((f) => {
+      // @terra-test-source docs.datatable.record.schema-defaults
       if (!isNamed(f) || f.hidden || f.name.includes('.')) return;
       if (Object.prototype.hasOwnProperty.call(draft, f.name)) return;
       draft[f.name] = f.type === 'boolean' ? false : '';
@@ -92,12 +94,15 @@ export function AddSheet({
 
   // GROUPS
   // hygiene-ignore single-use -- Memoize schema grouping so unrelated state changes do not regroup fields.
+  // @terra-test-source docs.datatable.record.initial-draft
   const groups = useMemo(
     () =>
       Array.from(
         schema
           .reduce((m, f) => {
             if (!isNamed(f) || f.hidden) return m;
+            // @terra-test-source docs.datatable.record.group-schema
+            // @terra-test-source docs.datatable.record.visible-fields
             const name = f.name.includes('.') ? String(f.name.split('.')[0]) : 'General';
             (m.get(name) ?? (m.set(name, []), m.get(name)!)).push(f);
             return m;
@@ -113,6 +118,7 @@ export function AddSheet({
 
   // CREATE DRAFT
   useEffect(() => {
+    // @terra-test-source docs.datatable.record.reset-on-open
     if (!open) return;
     setDraft(buildDraft());
   }, [open, buildDraft]);
@@ -140,6 +146,7 @@ export function AddSheet({
         <ScrollArea className="flex-1">
           <div className="flex flex-col gap-8 py-6">
             {groups.map(([n, f]) => (
+              // @terra-test-source docs.datatable.record.render-groups
               <div key={n} className="flex flex-col gap-4">
                 <h4 className="text-sm font-semibold text-primary-12">{n}</h4>
                 {f.map((f) => (

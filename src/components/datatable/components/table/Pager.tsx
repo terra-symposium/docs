@@ -37,17 +37,24 @@ COMPONENT
  *
  * @returns Pagination element when multiple pages exist, otherwise `null`.
  */
+// @terra-test-source docs.datatable.pager
 export function Pager({ pager }: { pager: DataTablePagerProps }): JSX.Element | null {
   const { state, change, total } = pager;
 
   // COUNT PAGES
   // hygiene-ignore single-use -- Keep the compact page sequence named between pagination logic and rendering.
   const pages = useMemo(
+    // @terra-test-source docs.datatable.pager.page-list
+    // @terra-test-source docs.datatable.pager.previous
+    // @terra-test-source docs.datatable.pager.select-page
+    // @terra-test-source docs.datatable.pager.next
     () =>
       [1, total, ...Array.from({ length: 3 }, (_, i) => state.pageIndex + i + 1)]
         .filter((p, i, l) => p > 0 && p <= total && l.indexOf(p) === i)
         .sort((a, b) => a - b)
         .reduce<(number | string)[]>((l, p) => {
+          // @terra-test-source docs.datatable.pager.sort-pages
+          // @terra-test-source docs.datatable.pager.add-ellipsis
           const last = l.at(-1);
           if (typeof last === 'number' && p - last > 1) l.push('...');
           l.push(p);

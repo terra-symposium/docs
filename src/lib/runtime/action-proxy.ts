@@ -25,6 +25,7 @@ CONFIG
  * Placeholder action handler replaced when a host configures the Docs surface.
  */
 export const actionProxy = {
+  // @terra-test-source docs.runtime.action-proxy.default-invoke
   invoke: async <T = unknown>(
     o: DocsActionOperation,
     i?: unknown,

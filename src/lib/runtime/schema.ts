@@ -67,6 +67,7 @@ GUARDS
  *
  * @return Whether the value is an array of Docs blocks.
  */
+// @terra-test-source docs.runtime.schema.is-doc-body
 export const isDocBody = (val: unknown): val is DocBody =>
   Array.isArray(val) &&
   val.every((block) => block && typeof block === 'object' && '_type' in block);

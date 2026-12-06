@@ -18,6 +18,7 @@ import * as HygieneRegex from '../../regex.mjs';
  *
  * @return JSON-quoted string literal suitable for embedding in an attribute.
  */
+// @terra-test-source docs.content.markdown.quote
 export const quote = (val: string): string => JSON.stringify(val);
 
 /**
@@ -27,6 +28,7 @@ export const quote = (val: string): string => JSON.stringify(val);
  *
  * @return Text with ampersands, angle brackets, quotes, and apostrophes replaced by HTML entities.
  */
+// @terra-test-source docs.content.markdown.escape-html
 const escHtml = (val: string): string =>
   val
     .replace(HygieneRegex.REGEX_G_REGEX_17(), '&amp;')
@@ -46,6 +48,7 @@ CODE SYNTAX
  *
  * @return A quoted `language` attribute for a non-empty label, or an empty string.
  */
+// @terra-test-source docs.content.markdown.code-attrs
 const codeAttrs = (lang?: string): string =>
   lang?.trim() ? ` language=${JSON.stringify(lang.trim())}` : '';
 
@@ -59,6 +62,7 @@ const codeAttrs = (lang?: string): string =>
  * @remarks
  * Prefers compact primitives and pretty-prints structured values.
  */
+// @terra-test-source docs.content.markdown.stringify-code
 export function stringifyCodeValue(val: unknown): string {
   if (typeof val === 'string') {
     let n = val;
@@ -94,6 +98,7 @@ export function stringifyCodeValue(val: unknown): string {
  * @remarks
  * The code payload is HTML-escaped so it can round-trip through MDX safely.
  */
+// @terra-test-source docs.content.markdown.code-jsx
 export function codeJsx(lang: string | undefined, val: string): string {
   return `\n<Code${codeAttrs(lang)}>\n{\`
 ${val.replace(HygieneRegex.REGEX_G_REGEX_12(), '\\\\').replace(HygieneRegex.REGEX_G_REGEX_18(), '\\`').replace(HygieneRegex.REGEX_G_REGEX_16(), '\\$')}
@@ -108,6 +113,7 @@ ${val.replace(HygieneRegex.REGEX_G_REGEX_12(), '\\\\').replace(HygieneRegex.REGE
  *
  * @return Canonical self-closing `Code` JSX with `language` and `source` attributes.
  */
+// @terra-test-source docs.content.markdown.code-source-jsx
 export const codeSrcJsx = (lang: string | undefined, src: string): string =>
   `\n<Code${codeAttrs(lang)} source=${quote(src)} />\n`;
 
@@ -123,6 +129,7 @@ TABLE HTML
  *
  * @return Row with the requested outer pipe removed when present; an escaped trailing pipe is retained.
  */
+// @terra-test-source docs.content.markdown.trim-pipe
 const trimPipe = (val: string, side: 'start' | 'end'): string => {
   if (side === 'start' && val.startsWith('|')) return val.slice(1);
   if (side === 'end' && val.endsWith('|')) {
@@ -144,6 +151,7 @@ const trimPipe = (val: string, side: 'start' | 'end'): string => {
  * @remarks
  * Callers can supply a custom cell renderer to preserve nested markdown or JSX.
  */
+// @terra-test-source docs.content.markdown.table-to-html
 export const mdTableToHtml = (
   md: string,
   renderCell: (val: string) => string = escHtml,
@@ -183,6 +191,7 @@ export const mdTableToHtml = (
     return null;
 
   // prettier-ignore
+  // @terra-test-source docs.content.markdown.table-separator-callback
   const body = rows.slice(2).map(r => `<tr>${r.map(c => `<td>${renderCell(c)}</td>`).join('')}</tr>`).join('');
   return `<table><thead><tr>${/* prettier-ignore */ (rows[0] ?? []).map(renderCell).map(c => `<th>${c}</th>`).join('')}</tr></thead>${body ? `<tbody>${body}</tbody>` : ''}</table>`;
 };
@@ -198,6 +207,7 @@ CONTENT SERIALIZATION
  *
  * @return HTML for supported code fences, inline code, links, emphasis, and line breaks; an empty string for blank input.
  */
+// @terra-test-source docs.content.markdown.render-markdown
 export const renderMd = (val: string): string => {
   const text = val.trim();
   if (!text) return '';
@@ -222,6 +232,7 @@ export const renderMd = (val: string): string => {
     .replace(HygieneRegex.REGEX_S_S_G_REGEX(), '<strong>$1</strong>')
     .replace(
       HygieneRegex.REGEX_N_G_REGEX(),
+      // @terra-test-source docs.content.markdown.emphasis-callback
       (_, a: string, b: string, v: string) => `${a}<em>${b}</em>${v}`,
     )
     .replace(HygieneRegex.REGEX_N_G_REGEX_3(), '<br />');
@@ -239,6 +250,7 @@ export const renderMd = (val: string): string => {
  *
  * @return Line-normalized and indented table markup, or the original input when it contains no table.
  */
+// @terra-test-source docs.content.markdown.format-table
 export const fmtRawTable = (val: string): string => {
   if (!HygieneRegex.REGEX_TABLE_B_I_REGEX().test(val)) return val;
   let depth = 0;
@@ -264,6 +276,7 @@ export const fmtRawTable = (val: string): string => {
 /**
  * Identifies complete canonical HTML table markup.
  */
+// @terra-test-source docs.content.markdown.table-tag
 export const TABLE_TAG = HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_B_I_REGEX();
 
 /**
@@ -273,6 +286,7 @@ export const TABLE_TAG = HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_B_I
  *
  * @return Trimmed table markup without style elements or style attributes.
  */
+// @terra-test-source docs.content.markdown.atomic-table-html
 export const atomicTableHtml = (val: string): string => {
   return val
     .replace(HygieneRegex.REGEX_STYLE_B_S_S_STYLE_S_GI_REGEX(), '')

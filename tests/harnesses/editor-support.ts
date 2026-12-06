@@ -42,6 +42,7 @@ export async function openEditor(
     blocks?: DocsBlockOpts;
     nested?: boolean;
     persistKey?: string;
+    publicWrapper?: boolean;
     readOnly?: boolean;
     mockResponses?: Record<
       string,

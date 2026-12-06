@@ -1370,6 +1370,7 @@ export { Editor } from './blocks/index.js';
  *
  * @returns The Docs editor surface with the public `.docs` root class.
  */
+// @terra-test-source docs.public-docs.render
 export function Docs(editorOpts: DocsProps): JSX.Element {
   return (
     <div className={['docs', editorOpts.className].filter(Boolean).join(' ')}>

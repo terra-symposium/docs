@@ -23,6 +23,7 @@ HELPERS
  * @param href - Local Docs route to push into browser history.
  * @param mode - Surface mode to preserve in the route; `view` removes the mode parameter.
  */
+// @terra-test-source docs.workspace.navigation.navigate
 export function navigateDocs({ href, mode }: { href: string; mode: Mode }): void {
   setTransition('local');
   const url = new URL(href, window.location.origin);

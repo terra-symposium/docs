@@ -309,6 +309,7 @@ Object.assign(MathEditorContent, { displayName: 'DocsMathEditorContent' });
  *
  * @returns The inline formula with its editor attributes and nested content.
  */
+// @terra-test-source docs.authoring.math.inline
 export function MathInline({
   attributes: attrs,
   children,

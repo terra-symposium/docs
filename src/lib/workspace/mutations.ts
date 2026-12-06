@@ -33,6 +33,7 @@ class CircuitBreaker {
    * Enforces the request-rate limit and waits for the cooldown after the breaker opens.
    */
   public check(): void {
+    // @terra-test-source docs.workspace.mutations.check
     const now = Date.now();
     // reset the volume counter every second
     if (now - this.lastReqTime > 1000) {
@@ -56,6 +57,7 @@ class CircuitBreaker {
    *
    * @param now Current timestamp used to calculate the cooldown deadline.
    */
+  // @terra-test-source docs.workspace.mutations.trip
   private trip(now: number): void {
     this.state = 'OPEN';
     this.nextAttempt = now + this.RESET_TIMEOUT_MS;
@@ -64,6 +66,7 @@ class CircuitBreaker {
   /**
    * Closes a half-open breaker after a successful request and clears its failure count.
    */
+  // @terra-test-source docs.workspace.mutations.record-success
   public recordSuccess(): void {
     if (this.state === 'HALF_OPEN') {
       this.state = 'CLOSED';
@@ -73,6 +76,7 @@ class CircuitBreaker {
   /**
    * Opens the breaker after the configured number of consecutive mutation failures.
    */
+  // @terra-test-source docs.workspace.mutations.record-failure
   public recordFailure(): void {
     this.failures++;
     if (this.failures >= this.MAX_FAILURES) this.trip(Date.now());
@@ -92,6 +96,7 @@ const breaker = new CircuitBreaker();
  * @param onStart - Optional callback run after acquiring the transition lock.
  * @param onEnd - Optional callback run before releasing the transition lock.
  */
+// @terra-test-source docs.workspace.mutations.run
 export const runMutation = async (
   action: () => Promise<void>,
   fallbackErr: string,

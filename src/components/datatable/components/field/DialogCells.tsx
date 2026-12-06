@@ -60,6 +60,7 @@ COMPONENTS
  *
  * @returns A ghost button and its dialog.
  */
+// @terra-test-source docs.datatable.dialog-cell
 export function DataTableDialogCell<T>({
   data,
   label,
@@ -95,6 +96,7 @@ export function DataTableDialogCell<T>({
  *
  * @returns A vertical list of switch rows.
  */
+// @terra-test-source docs.datatable.toggle-list
 export function DataTableToggleList<T>({
   items,
   getKey,

@@ -97,6 +97,7 @@ COMPONENTS
  *
  * @returns The reader purpose, example tabs, and Do, Do not, and insertion accordions.
  */
+// @terra-test-source docs.block-guidance.render
 export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Element {
   // hygiene-ignore single-use -- Keep the three guidance groups named and ordered before rendering their accordion items.
   const guidance = [
@@ -127,6 +128,7 @@ export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Ele
             </TabsTrigger>
           </TabsList>
           <TabsContent value="rendered" className={examplePanelClassName}>
+            // @terra-test-source docs.block-guidance.render-custom
             {entry.renderKind === 'custom' ? (
               <Card variant="primary-outline" size="sm" className="max-w-lg">
                 <CardHeader>

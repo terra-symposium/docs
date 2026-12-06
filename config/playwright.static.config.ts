@@ -16,8 +16,9 @@ CONFIG
 //////////////////////////////////////////////////*/
 
 export default defineConfig({
-  testDir: resolve(process.cwd(), 'tests/browser'),
-  outputDir: resolve(process.cwd(), 'tests/results/playwright-output'),
+  testDir: resolve(process.cwd(), 'tests'),
+  testMatch: '**/*.spec.ts',
+  outputDir: resolve(process.cwd(), 'tests/results/.staging/static-playwright-output'),
   use: {
     baseURL: `http://127.0.0.1:${Number(process.env.DOCS_PLAYWRIGHT_PORT ?? 4335)}`,
     browserName: 'chromium',

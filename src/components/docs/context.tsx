@@ -61,6 +61,7 @@ HELPERS
  *
  * @returns The content with block context-menu actions when enabled.
  */
+// @terra-test-source docs.authoring.block-context.wrapper
 export function BlockContext({
   children,
   enabled = true,
@@ -103,6 +104,7 @@ export function BlockContext({
                   }
                   nActions.push({
                     text: 'Select block',
+                    // @terra-test-source docs.authoring.block-context.fallback-select
                     onSelect: () =>
                       document.dispatchEvent(
                         new CustomEvent('docs:block-select', {

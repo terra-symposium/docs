@@ -40,6 +40,8 @@ export function mdHeadingDepthIssues(markdown: string): number[] {
   const src = markdown.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ''));
   let fence: { character: string; length: number } | undefined;
   src.split(/\r?\n/).forEach((line, i) => {
+    // @terra-test-source docs.authoring.block-types.heading-depth.comment-callback
+    // @terra-test-source docs.authoring.block-types.heading-depth.line-callback
     const fenceMatch = line.match(HygieneRegex.FENCE_START_REGEX());
     if (fenceMatch) {
       const marker = fenceMatch[1]!;
@@ -62,6 +64,7 @@ export function mdHeadingDepthIssues(markdown: string): number[] {
  *
  * @returns Enabled structured block types in their canonical registration order.
  */
+// @terra-test-source docs.authoring.block-types.enabled-editor-blocks
 export function enabledDocsBlocks(opts: DocsBlockOpts = {}): DocsEditorBlockType[] {
   // Groups are parsed Markdown syntax, not structured editor blocks.
   return DOCS_BLOCK_TYPES.filter(

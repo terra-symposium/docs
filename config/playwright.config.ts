@@ -58,7 +58,7 @@ export default withResponsivePlaywright(
       xl: { width: 1280, height: 720 },
     },
     outputRoot: reporterOutputRoot,
-    screenshotsDirectory: resolve(repositoryRoot, 'tests/results/images'),
+    screenshotsDirectory: resolve(repositoryRoot, 'tests/results/.staging/local-screenshots'),
     screenshotOnlySlideshow: true,
   },
 );

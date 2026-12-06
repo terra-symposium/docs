@@ -11,7 +11,6 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { createRequire } from 'node:module';
-import { createHash } from 'node:crypto';
 import { writeSlideshow } from '@terra-symposium/reporting/slideshow';
 import { writeSpreadsheet } from '@terra-symposium/reporting/spreadsheet';
 
@@ -241,62 +240,24 @@ const norm = (source) => {
 };
 
 /**
- * Copies a result screenshot into the canonical evidence directory.
+ * Stores a result screenshot inside the canonical workbook ledger.
  *
  * @param result Result whose screenshot should be copied.
- * @return Result with its canonical screenshot path.
+ * @return Result with embedded screenshot bytes and no persistent file path.
  */
-const copyScreenshot = async (result, root) => {
-  if (!result.screenshot) return result;
+const embedScreenshot = async (result, root) => {
+  if (!result.screenshot) return { ...result, screenshot: '', screenshotData: '' };
   const source = path.resolve(root, result.screenshot);
   try {
-    await fs.access(source);
+    const screenshotData = await fs.readFile(source, 'base64');
+    return { ...result, screenshot: '', screenshotData };
   } catch {
     return {
       ...result,
       screenshot: '',
+      screenshotData: '',
       error: [result.error, `Screenshot missing: ${source}`].filter(Boolean).join('\n'),
     };
-  }
-  const dir = path.join(root, 'tests/results/images');
-  await fs.mkdir(dir, { recursive: true });
-  const target = path.join(
-    dir,
-    `${createHash('sha256').update(identity(result)).digest('hex')}${path.extname(source) || '.png'}`,
-  );
-  const temp = `${target}.${process.pid}.tmp`;
-  await fs.copyFile(source, temp);
-  await fs.rename(temp, target);
-  return { ...result, screenshot: target };
-};
-
-/**
- * Removes reporter-owned screenshot files that no current result references.
- *
- * @param root Repository root.
- * @param results Current canonical result rows.
- */
-export const pruneUnreferencedScreenshots = async (root, results) => {
-  const directory = path.join(root, 'tests/results/images');
-  let entries;
-  try {
-    entries = await fs.readdir(directory, { withFileTypes: true });
-  } catch (error) {
-    if (error.code === 'ENOENT') return;
-    throw error;
-  }
-  const referenced = new Set(
-    results
-      .map((result) => result.screenshot)
-      .filter(Boolean)
-      .map((screenshot) => path.resolve(root, screenshot)),
-  );
-  for (const entry of entries) {
-    if (!entry.isFile() || !/^[a-f0-9]{64}\.(?:png|jpe?g|webp)$/iu.test(entry.name)) continue;
-    const screenshot = path.join(directory, entry.name);
-    if (referenced.has(screenshot)) continue;
-    await fs.rm(screenshot, { force: true });
-    await fs.rm(path.join(directory, `${path.parse(entry.name).name}.json`), { force: true });
   }
 };
 
@@ -325,6 +286,13 @@ const writeCanonical = async (root, next, diagnostics = [], remove = () => false
       return file === item.file ? item : { ...item, file, domain: domainFor(file, item.project) };
     }),
   };
+  previous.results = await Promise.all(
+    previous.results.map((item) =>
+      item.screenshot && !item.screenshotData
+        ? embedScreenshot(item, root)
+        : { ...item, screenshot: '' },
+    ),
+  );
   const merged = new Map(
     (previous.results || []).filter((item) => !remove(item)).map((item) => [identity(item), item]),
   );
@@ -339,7 +307,7 @@ const writeCanonical = async (root, next, diagnostics = [], remove = () => false
       )
         merged.delete(key);
     }
-    merged.set(identity(normalized), await copyScreenshot(normalized, root));
+    merged.set(identity(normalized), await embedScreenshot(normalized, root));
   }
   const results = [...merged.values()].sort((a, b) => identity(a).localeCompare(identity(b)));
   const projectFiles = new Map();
@@ -380,6 +348,9 @@ const writeCanonical = async (root, next, diagnostics = [], remove = () => false
   const slideshow = path.join(out, 'report.pptx');
   const tempSpreadsheet = `${spreadsheet}.${process.pid}.tmp.xlsx`;
   const tempSlideshow = `${slideshow}.${process.pid}.tmp.pptx`;
+  const staging = path.join(out, '.staging');
+  await fs.mkdir(staging, { recursive: true });
+  const stagingImages = await fs.mkdtemp(path.join(staging, 'report-images-'));
   try {
     // The shared reporter creates one sheet for every `file`. Keep source files
     // in the row's Groups cell while collapsing the workbook's sheet key to the
@@ -388,22 +359,37 @@ const writeCanonical = async (root, next, diagnostics = [], remove = () => false
     const workbookReport = {
       ...report,
       featureFiles: domains,
-      results: report.results.map((result) => ({
-        ...result,
-        file: result.domain,
-        groups: [result.file, result.groups].filter(Boolean).join(' › '),
-      })),
+      results: report.results.map((result) => {
+        const workbookResult = {
+          ...result,
+          file: result.domain,
+          groups: [result.file, result.groups].filter(Boolean).join(' › '),
+        };
+        delete workbookResult.screenshotData;
+        return workbookResult;
+      }),
     };
     await writeSpreadsheet(tempSpreadsheet, workbookReport);
-    const visualResults = results.filter((result) => result.screenshot);
+    const visualResults = [];
+    for (const [index, result] of results.entries()) {
+      if (!result.screenshotData) continue;
+      const screenshot = path.join(stagingImages, `${index}.png`);
+      await fs.writeFile(screenshot, Buffer.from(result.screenshotData, 'base64'));
+      visualResults.push({ ...result, screenshot });
+    }
     await embedReportState(tempSpreadsheet, report);
     await writeSlideshow(tempSlideshow, visualResults);
     await fs.rename(tempSpreadsheet, spreadsheet);
     await fs.rename(tempSlideshow, slideshow);
   } finally {
-    await Promise.all([tempSpreadsheet, tempSlideshow].map((file) => fs.rm(file, { force: true })));
+    await Promise.all(
+      [tempSpreadsheet, tempSlideshow, stagingImages].map((file) =>
+        fs.rm(file, { recursive: true, force: true }),
+      ),
+    );
+    await fs.rmdir(staging).catch(() => {});
   }
-  await pruneUnreferencedScreenshots(root, results);
+  await fs.rm(path.join(out, 'images'), { recursive: true, force: true });
 };
 
 /**

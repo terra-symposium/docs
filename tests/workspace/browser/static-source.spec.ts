@@ -57,7 +57,9 @@ test.describe('local source downloads', () => {
       await p.goto('/0-consumer/1-authoring/0-tree/?mode=edit');
       await waitForWorkspaceReady(p);
       await expect(p.locator('[data-docs-shell]')).toHaveAttribute('data-docs-mode', 'edit');
-      await expect(p.getByRole('textbox', { name: 'Document editor' })).toBeVisible();
+      await expect(
+        p.getByRole('main').getByRole('textbox', { name: 'Document editor' }).first(),
+      ).toBeVisible();
       await expect(p.getByRole('heading', { name: 'Editor Surface Crashed' })).toHaveCount(0);
       await p.getByRole('textbox', { name: 'Title', exact: true }).fill('Tree operations');
       const [download] = await Promise.all([

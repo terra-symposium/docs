@@ -5985,6 +5985,39 @@
       ]
     },
     {
+      "id": "docs.site.static-tabs.activate",
+      "source": "site/src/scripts/static-code-blocks.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.static-tabs.respond",
+          "file": "tests/authoring/browser/markdown-rendering.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.static-tabs.click",
+      "source": "site/src/scripts/static-code-blocks.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.static-tabs.respond",
+          "file": "tests/authoring/browser/markdown-rendering.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.static-tabs.keydown",
+      "source": "site/src/scripts/static-code-blocks.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.static-tabs.respond",
+          "file": "tests/authoring/browser/markdown-rendering.spec.ts"
+        }
+      ]
+    },
+    {
       "id": "docs.tooling.arguments.parse",
       "source": "bin/arguments.mjs",
       "kind": "behavior",

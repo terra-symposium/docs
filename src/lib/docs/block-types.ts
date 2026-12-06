@@ -29,7 +29,7 @@ export function markdownHeadingDepthIssues(markdown: string): number[] {
   const issues: number[] = [];
   const source = markdown.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ''));
   let fence: { character: string; length: number } | undefined;
-  source.split(/\r?\n/).forEach((line, index) => {
+  source.split(/\r?\n/).forEach((line, i) => {
     const fenceMatch = line.match(/^\s*(`{3,}|~{3,})/);
     if (fenceMatch) {
       const marker = fenceMatch[1]!;
@@ -41,7 +41,7 @@ export function markdownHeadingDepthIssues(markdown: string): number[] {
     }
     if (fence) return;
     const prose = line.replace(/(`+)(.*?)\1/g, '');
-    if (/^\s*#{4,6}\s+/.test(prose) || /<\/?h[4-6]\b[^>]*>/i.test(prose)) issues.push(index + 1);
+    if (/^\s*#{4,6}\s+/.test(prose) || /<\/?h[4-6]\b[^>]*>/i.test(prose)) issues.push(i + 1);
   });
   return issues;
 }

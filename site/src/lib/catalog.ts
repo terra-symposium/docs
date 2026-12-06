@@ -79,15 +79,15 @@ const quizInputs = import.meta.glob<string>('/docs/**/quiz.json', {
   import: 'default',
   eager: true,
 });
-const leafDirectory = (file: string): string => file.replace(/(?:index\.mdx?|quiz\.json)$/, '');
+const leafDir = (file: string): string => file.replace(/(?:index\.mdx?|quiz\.json)$/, '');
 const authoredQuizzes = new Map<string, DocsAuthoredQuizDocument>();
 for (const [file, source] of Object.entries(quizInputs)) {
   try {
-    authoredQuizzes.set(leafDirectory(file), parseDocsAuthoredQuiz(JSON.parse(source)));
-  } catch (error) {
+    authoredQuizzes.set(leafDir(file), parseDocsAuthoredQuiz(JSON.parse(source)));
+  } catch (err) {
     throw new Error(
-      `Invalid authored quiz in ${file}: ${error instanceof Error ? error.message : String(error)}`,
-      { cause: error },
+      `Invalid authored quiz in ${file}: ${err instanceof Error ? err.message : String(err)}`,
+      { cause: err },
     );
   }
 }
@@ -134,7 +134,7 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
   )
   .map(([f, source]) => {
     const relativeFile = f.replace(/^\/docs\//, '');
-    const authoredQuiz = authoredQuizzes.get(leafDirectory(f));
+    const authoredQuiz = authoredQuizzes.get(leafDir(f));
     if (
       !['index.md', 'index.mdx'].includes(relativeFile.toLowerCase()) &&
       !relativeFile.includes('/')
@@ -163,10 +163,10 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
     };
     try {
       frontmatter = (parseYaml(frontmatterSource) ?? {}) as typeof frontmatter;
-    } catch (error) {
+    } catch (err) {
       throw new Error(
-        `Invalid Docs frontmatter in ${f}: ${error instanceof Error ? error.message : String(error)}`,
-        { cause: error },
+        `Invalid Docs frontmatter in ${f}: ${err instanceof Error ? err.message : String(err)}`,
+        { cause: err },
       );
     }
     for (const [field, limit] of [

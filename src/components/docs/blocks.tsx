@@ -220,25 +220,17 @@ export function DocsImage({
   resolveSrc?: (value: unknown) => string | undefined;
   appearance?: 'plain' | 'framed';
 }): JSX.Element | null {
-  const image = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+  const img = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
   const src =
     resolveSrc?.(value) ||
-    (typeof image.url === 'string'
-      ? image.url
-      : typeof image.src === 'string'
-        ? image.src
-        : undefined);
+    (typeof img.url === 'string' ? img.url : typeof img.src === 'string' ? img.src : undefined);
   if (!src) return null;
   const alt =
-    typeof image.altText === 'string'
-      ? image.altText
-      : typeof image.alt === 'string'
-        ? image.alt
-        : 'Image';
+    typeof img.altText === 'string' ? img.altText : typeof img.alt === 'string' ? img.alt : 'Image';
   const width =
-    typeof image.width === 'number' || typeof image.width === 'string' ? image.width : undefined;
+    typeof img.width === 'number' || typeof img.width === 'string' ? img.width : undefined;
   const height =
-    typeof image.height === 'number' || typeof image.height === 'string' ? image.height : undefined;
+    typeof img.height === 'number' || typeof img.height === 'string' ? img.height : undefined;
   return (
     <figure className={appearance === 'framed' ? 'my-4' : undefined}>
       <img
@@ -252,13 +244,13 @@ export function DocsImage({
         {...(width === undefined ? {} : { width })}
         {...(height === undefined ? {} : { height })}
       />
-      {image.caption != null && (
+      {img.caption != null && (
         <figcaption
           className={
             appearance === 'framed' ? 'mt-2 text-center text-sm text-primary-10' : undefined
           }
         >
-          {String(image.caption)}
+          {String(img.caption)}
         </figcaption>
       )}
     </figure>

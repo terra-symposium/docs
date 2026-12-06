@@ -26,6 +26,9 @@ import type {
 /*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
+const QUIZ_MY_6_ROUNDED_XL_BORDER_BORDER_PRIMARY_6_BG_PRIMARY_2_P_5_CLASS =
+  'quiz my-6 rounded-xl border border-primary-6 bg-primary-2 p-5';
+
 const TEXT_SM_TEXT_PRIMARY_10_CLASS = 'text-sm text-primary-10';
 const ROUNDED_MD_BORDER_BORDER_PRIMARY_6_BG_BACKGROUND_PX_3_PY_2_CLASS =
   'rounded-md border border-primary-6 bg-background px-3 py-2';
@@ -304,7 +307,7 @@ export function DocsQuizGenerator({
   const question = quiz?.questions[index];
   return (
     <section
-      className="quiz my-6 rounded-xl border border-primary-6 bg-primary-2 p-5"
+      className={QUIZ_MY_6_ROUNDED_XL_BORDER_BORDER_PRIMARY_6_BG_PRIMARY_2_P_5_CLASS}
       aria-label="Quiz generator"
     >
       <h2 className="mb-2 text-xl font-semibold">{quiz?.title ?? `Quiz: ${title}`}</h2>
@@ -759,7 +762,7 @@ export function DocsAuthoredQuiz({
   if (!question)
     return (
       <section
-        className="quiz my-6 rounded-xl border border-primary-6 bg-primary-2 p-5"
+        className={QUIZ_MY_6_ROUNDED_XL_BORDER_BORDER_PRIMARY_6_BG_PRIMARY_2_P_5_CLASS}
         data-docs-quiz
       >
         <h3 className="mb-2 text-xl font-semibold">Question bank unavailable</h3>
@@ -774,7 +777,7 @@ export function DocsAuthoredQuiz({
 
   return (
     <section
-      className="quiz my-6 rounded-xl border border-primary-6 bg-primary-2 p-5"
+      className={QUIZ_MY_6_ROUNDED_XL_BORDER_BORDER_PRIMARY_6_BG_PRIMARY_2_P_5_CLASS}
       data-docs-quiz
       aria-label={quiz.title}
     >

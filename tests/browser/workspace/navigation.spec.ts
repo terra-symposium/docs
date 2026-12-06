@@ -387,8 +387,7 @@ test.describe('shared shell and document navigation', () => {
             )?.y ?? Number.POSITIVE_INFINITY,
         )
         .toBeLessThan(180);
-      const childTarget = toc.getByRole('link', { name: 'Jump to Implementation detail two' });
-      await childTarget.click();
+      await toc.getByRole('link', { name: 'Jump to Implementation detail two' }).click();
       await expect(p).toHaveURL(/#implementation-detail-two$/);
       await expect
         .poll(() =>

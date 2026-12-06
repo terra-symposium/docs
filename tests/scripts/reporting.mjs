@@ -10,12 +10,71 @@ IMPORTS
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { writeSlideshow } from '@terra-symposium/reporting/slideshow';
 import { writeSpreadsheet } from '@terra-symposium/reporting/spreadsheet';
 
 const STATUSES = new Set(['passed', 'failed', 'timedOut', 'skipped', 'interrupted']);
 const DATED_REPORT_BUNDLE = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/u;
+const REPORT_STATE_SHEET = '_terra_state';
+const requireFromReporting = createRequire(
+  createRequire(import.meta.url).resolve('@terra-symposium/reporting'),
+);
+const ExcelJS = requireFromReporting('exceljs');
+
+/**
+ * Reads the keyed merge state embedded in the canonical report workbook.
+ *
+ * @param file Workbook path.
+ * @return Report state, or an empty state when the workbook has no embedded ledger.
+ */
+export const readReportState = async (file) => {
+  try {
+    await fs.access(file);
+  } catch (error) {
+    if (error.code === 'ENOENT')
+      return { results: [], featureFiles: [], projects: [], runDiagnostics: [] };
+    throw error;
+  }
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.readFile(file);
+  const sheet = workbook.getWorksheet(REPORT_STATE_SHEET);
+  if (!sheet) return { results: [], featureFiles: [], projects: [], runDiagnostics: [] };
+  const chunks = [];
+  sheet.eachRow((row, rowNumber) => {
+    if (rowNumber > 1) chunks.push(String(row.getCell(1).value ?? ''));
+  });
+  if (!chunks.length) return { results: [], featureFiles: [], projects: [], runDiagnostics: [] };
+  return JSON.parse(chunks.join(''));
+};
+
+/**
+ * Embeds the complete merge state in a very-hidden worksheet.
+ *
+ * @param file Workbook path.
+ * @param report Canonical report state to persist.
+ */
+const embedReportState = async (file, report) => {
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.readFile(file);
+  const existing = workbook.getWorksheet(REPORT_STATE_SHEET);
+  if (existing) workbook.removeWorksheet(existing.id);
+  const sheet = workbook.addWorksheet(REPORT_STATE_SHEET);
+  sheet.state = 'veryHidden';
+  sheet.getCell('A1').value = 'terra-report-state-v1';
+  const serialized = JSON.stringify(report);
+  let chunk = '';
+  for (const character of serialized) {
+    if (chunk.length + character.length > 30_000) {
+      sheet.addRow([chunk]);
+      chunk = '';
+    }
+    chunk += character;
+  }
+  if (chunk) sheet.addRow([chunk]);
+  await workbook.xlsx.writeFile(file);
+};
 
 /**
  * Migrates saved results from modality-first paths to their owning domains.
@@ -242,7 +301,7 @@ export const pruneUnreferencedScreenshots = async (root, results) => {
 };
 
 /**
- * Upserts results and atomically writes the JSON, workbook, and screenshot deck.
+ * Upserts results and atomically writes the workbook and screenshot deck.
  *
  * @param root Repository root.
  * @param next New results to upsert.
@@ -252,13 +311,8 @@ export const pruneUnreferencedScreenshots = async (root, results) => {
 const writeCanonical = async (root, next, diagnostics = [], remove = () => false, unitFiles) => {
   const out = path.join(root, 'tests/results');
   await fs.mkdir(out, { recursive: true });
-  const statePath = path.join(out, 'run.json');
-  let previous = { results: [], featureFiles: [], projects: [], runDiagnostics: [] };
-  try {
-    previous = JSON.parse(await fs.readFile(statePath, 'utf8'));
-  } catch (err) {
-    if (err.code !== 'ENOENT') throw err;
-  }
+  const spreadsheet = path.join(out, 'report.xlsx');
+  let previous = await readReportState(spreadsheet);
   previous = {
     ...previous,
     featureFiles: (previous.featureFiles || []).map(currentTestFile),
@@ -323,15 +377,13 @@ const writeCanonical = async (root, next, diagnostics = [], remove = () => false
     results,
     runDiagnostics: [...new Set(diagnostics)],
   };
-  const spreadsheet = path.join(out, 'report.xlsx');
   const slideshow = path.join(out, 'report.pptx');
   const tempSpreadsheet = `${spreadsheet}.${process.pid}.tmp.xlsx`;
   const tempSlideshow = `${slideshow}.${process.pid}.tmp.pptx`;
-  const tempState = `${statePath}.${process.pid}.tmp`;
   try {
     // The shared reporter creates one sheet for every `file`. Keep source files
     // in the row's Groups cell while collapsing the workbook's sheet key to the
-    // owning product domain. run.json remains the lossless source of file paths.
+    // owning product domain. The very-hidden workbook sheet retains lossless paths and merge state.
     const domains = [...new Set(report.results.map((result) => result.domain))].sort();
     const workbookReport = {
       ...report,
@@ -344,37 +396,14 @@ const writeCanonical = async (root, next, diagnostics = [], remove = () => false
     };
     await writeSpreadsheet(tempSpreadsheet, workbookReport);
     const visualResults = results.filter((result) => result.screenshot);
-    if (visualResults.length) await writeSlideshow(tempSlideshow, visualResults);
-    await fs.writeFile(tempState, JSON.stringify(report, null, 2));
+    await embedReportState(tempSpreadsheet, report);
+    await writeSlideshow(tempSlideshow, visualResults);
     await fs.rename(tempSpreadsheet, spreadsheet);
-    if (visualResults.length) await fs.rename(tempSlideshow, slideshow);
-    await fs.rename(tempState, statePath);
+    await fs.rename(tempSlideshow, slideshow);
   } finally {
-    await Promise.all(
-      [tempSpreadsheet, tempSlideshow, tempState].map((file) => fs.rm(file, { force: true })),
-    );
+    await Promise.all([tempSpreadsheet, tempSlideshow].map((file) => fs.rm(file, { force: true })));
   }
   await pruneUnreferencedScreenshots(root, results);
-};
-
-/**
- * Imports a shared reporter run into the canonical evidence store.
- *
- * @param runFile Shared reporter JSON path.
- * @return Number of imported results.
- */
-export const mergeReporterRun = async (runFile, root = process.cwd()) => {
-  const run = JSON.parse(await fs.readFile(runFile, 'utf8'));
-  const incoming = (run.results || []).map((result) => ({
-    ...result,
-    screenshot: result.screenshot
-      ? path.isAbsolute(result.screenshot)
-        ? result.screenshot
-        : path.resolve(root, result.screenshot)
-      : '',
-  }));
-  await writeCanonical(root, incoming, run.runDiagnostics || []);
-  return incoming.length;
 };
 
 /**
@@ -543,37 +572,6 @@ export const mergeJUnitFiles = async (
     unitFiles,
   );
   return incoming.length;
-};
-
-/**
- * Merges timestamped reporter runs created since the supplied start time.
- *
- * @param root Repository root.
- * @param startedAt Earliest accepted run creation time.
- *
- * @return Number of merged reporter runs.
- */
-export const mergeNewReporterRuns = async (root, startedAt) => {
-  const resultsRoot = path.join(root, 'tests/results');
-  const entries = await fs.readdir(resultsRoot, { withFileTypes: true });
-  const runFiles = [];
-  for (const entry of entries) {
-    if (!entry.isDirectory() || !/^\d{4}-\d\d-\d\dT/.test(entry.name)) continue;
-    const runFile = path.join(resultsRoot, entry.name, 'run.json');
-    try {
-      if ((await fs.stat(runFile)).mtimeMs >= startedAt) runFiles.push(runFile);
-    } catch {
-      // A reporter may fail before it has written its run state.
-    }
-  }
-  for (const file of runFiles.sort()) {
-    await mergeReporterRun(file, root);
-    const dir = path.dirname(file);
-    await Promise.all(
-      ['report.xlsx', 'report.pptx'].map((name) => fs.rm(path.join(dir, name), { force: true })),
-    );
-  }
-  return runFiles.length;
 };
 
 /**

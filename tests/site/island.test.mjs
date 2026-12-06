@@ -21,7 +21,7 @@ test('Docs site island forwards workspace props and exposes a recoverable error 
     const props = { title: 'Docs', nodes: [], trees: [], currentPath: '/guide/' };
     const boundary = DocsSiteIsland({ ...props, searchBase: '/preview/' });
 
-    assert.equal(boundary.type.name, 'ErrorBoundary');
+    assert.equal(boundary.type.name, 'ErrBoundary');
     assert.equal(boundary.props.name, 'Docs site');
     assert.equal(boundary.props.children[0].props.title, props.title);
     assert.equal(boundary.props.children[0].props.currentPath, props.currentPath);

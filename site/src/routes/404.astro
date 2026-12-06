@@ -8,14 +8,15 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { firstAvailableLeafHref, pageHref } from '../lib/catalog.js';
+import { notFoundHomeHref } from '../lib/routes.js';
+import { siteNavigation, sitePages } from '../lib/catalog.js';
 
 // COMPONENTS
 import DocsNotFound from '../../../src/components/NotFound.astro';
 
 const title = import.meta.env.PUBLIC_DOCS_TITLE ?? 'Documentation';
 const base = import.meta.env.BASE_URL;
-const homeHref = firstAvailableLeafHref() ?? pageHref('', base);
+const homeHref = notFoundHomeHref(siteNavigation, sitePages, base);
 ---
 
 <html lang="en">

@@ -55,7 +55,7 @@ async function openQuizWorkspace(
 ) {
   await page.addInitScript(
     ({ docsFixture: d, quizHarness: q }) => {
-      Object.assign(window, { __docsLocalWorkspaceFixture: d, __docsQuizHarness: q });
+      Object.assign(window, { __docsLocalWorkspaceFixture: d, __QuizHarness: q });
     },
     { docsFixture: fixture, quizHarness: { response, ...config } },
   );
@@ -91,7 +91,7 @@ test(
     });
     await dialog.getByLabel('Prompt').first().fill('Which component forwards packets?');
     await dialog.getByRole('button', { name: 'Start quiz' }).click();
-    await dialog.getByLabel('Routes packets').check();
+    await dialog.getByRole('radio', { name: 'Routes packets' }).check();
     await dialog.getByRole('button', { name: 'Check answer' }).click();
     await expect(dialog.getByRole('status')).toContainText('Correct.');
     await expect(dialog.getByRole('status')).toContainText('It forwards packets between networks.');
@@ -108,6 +108,7 @@ test(
     await expect(p.getByText('Score: 2 / 2')).toHaveCount(0);
   },
 );
+// @terra-test-id docs.authoring.editor.change-listener.reset-toolbar
 test(
   'quiz toolbar is off by default while Markdown opt-in generates the quiz',
   { tag: '@viewport:xl' },

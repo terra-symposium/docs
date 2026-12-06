@@ -113,7 +113,9 @@ export function DataTableToolbar({ toolbar }: { toolbar: DataTableToolbarProps }
                     <h3 className="font-semibold">Sources</h3>
                     {/* prettier-ignore */}
                     <div className="divide-y divide-primary-6 rounded border border-primary-6">
-                      {store.get().sources.map((s) => (
+                      {store.get().sources.map(
+                        // @terra-test-source docs.datatable.toolbar.sources
+                        (s) => (
                         <div
                           key={s.id}
                           className="grid grid-cols-2 gap-2 px-3 py-2 text-sm md:grid-cols-4"
@@ -123,25 +125,34 @@ export function DataTableToolbar({ toolbar }: { toolbar: DataTableToolbarProps }
                           <span>{s.recordCount} records</span>
                           <span>{s.mergeMode} by {s.mergeKey ?? store.get().mergeKey}</span>
                           <span className="col-span-2 text-primary-9 md:col-span-4">
-                            {Object.entries(s.mapping).map(([f, p]) => `${f} ← ${p}`).join(' · ')}
+                            {Object.entries(s.mapping)
+                              .map(
+                                // @terra-test-source docs.datatable.toolbar.mapping
+                                ([f, p]) => `${f} ← ${p}`,
+                              )
+                              .join(' · ')}
                           </span>
                         </div>
-                      ))}
+                        ),
+                      )}
                     </div>
                   </section>
                   <section className="space-y-2">
                     <h3 className="font-semibold">Schema</h3>
                     <div className="divide-y divide-primary-6 rounded border border-primary-6">
-                      {store.get().fields.map((f) => (
-                        <div
-                          key={f.name}
-                          className="grid grid-cols-2 gap-2 px-3 py-2 text-sm md:grid-cols-3"
-                        >
-                          <span className="font-medium">{f.name}</span>
-                          <span>{f.type}</span>
-                          <span>{f.hidden ? 'Hidden' : 'Visible'}</span>
-                        </div>
-                      ))}
+                      {store.get().fields.map(
+                        // @terra-test-source docs.datatable.toolbar.schema
+                        (f) => (
+                          <div
+                            key={f.name}
+                            className="grid grid-cols-2 gap-2 px-3 py-2 text-sm md:grid-cols-3"
+                          >
+                            <span className="font-medium">{f.name}</span>
+                            <span>{f.type}</span>
+                            <span>{f.hidden ? 'Hidden' : 'Visible'}</span>
+                          </div>
+                        ),
+                      )}
                     </div>
                   </section>
                   <section className="space-y-2">
@@ -151,17 +162,26 @@ export function DataTableToolbar({ toolbar }: { toolbar: DataTableToolbarProps }
                         Visible columns:{' '}
                         {store
                           .get()
-                          .fields.filter((f) => !f.hidden)
-                          .map((f) => f.name)
+                          .fields.filter(
+                            // @terra-test-source docs.datatable.toolbar.visible-fields
+                            (f) => !f.hidden,
+                          )
+                          .map(
+                            // @terra-test-source docs.datatable.toolbar.visible-field-names
+                            (f) => f.name,
+                          )
                           .concat(['users', 'permissions'])
                           .join(', ')}
                       </p>
-                      {(store.get().view?.groups ?? []).map((g) => (
-                        <div key={g.id}>
-                          <span className="font-medium">{g.label}</span>
-                          <span className="text-primary-9"> — {g.fields.join(', ')}</span>
-                        </div>
-                      ))}
+                      {(store.get().view?.groups ?? []).map(
+                        // @terra-test-source docs.datatable.toolbar.groups
+                        (g) => (
+                          <div key={g.id}>
+                            <span className="font-medium">{g.label}</span>
+                            <span className="text-primary-9"> — {g.fields.join(', ')}</span>
+                          </div>
+                        ),
+                      )}
                       {!store.get().view?.groups.length && (
                         <p>All configured fields are shown in the table.</p>
                       )}

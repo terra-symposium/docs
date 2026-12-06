@@ -87,6 +87,7 @@ export const actions = new Proxy(
      *
      * @returns The result from the configured host adapter, or an error when no adapter exists.
      */
+    // @terra-test-source docs.runtime.action-proxy.root-call
     function callable(...a: unknown[]) {
       return actionProxy.invoke('' as DocsActionOperation, a[0]);
     },
@@ -102,6 +103,7 @@ export const actions = new Proxy(
      *
      * @returns A nested action proxy for string properties, or `undefined` for symbols.
      */
+    // @terra-test-source docs.runtime.action-proxy.nested-get
     get(this: ProxyHandler<ActionProxy>, tgt, key) {
       if (typeof key !== 'string') return undefined;
       const path = tgt[actionPath] ? `${tgt[actionPath]}.${key}` : key;
@@ -114,6 +116,7 @@ export const actions = new Proxy(
            *
            * @returns The result from the configured host adapter, or an error when no adapter exists.
            */
+          // @terra-test-source docs.runtime.action-proxy.nested-call
           function callable(...a: unknown[]) {
             return actionProxy.invoke(path as DocsActionOperation, a[0]);
           },

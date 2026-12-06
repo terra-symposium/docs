@@ -65,6 +65,7 @@ test.describe(
       await expect(callout).toContainText('Nested explanation');
     });
     // @terra-test-id docs.authoring.editor.lazy-nested-editor
+    // @terra-test-id docs.authoring.editor.change-listener.nested-sync
     test('callout.spec: Emit nested content edits', async ({ page: p }) => {
       await openEditor(p, calloutFixture);
       await p

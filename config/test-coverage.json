@@ -9,6 +9,7 @@
     "site/src/components/DocsSiteSearch.tsx",
     "site/src/components/QuizDemo.tsx",
     "site/src/lib/catalog.ts",
+    "site/src/lib/routes.ts",
     "site/src/scripts/static-code-blocks.ts",
     "src/components/SiteLayout.tsx",
     "src/components/datatable/DataTable.tsx",
@@ -17,22 +18,23 @@
     "src/components/datatable/components/record/Record.tsx",
     "src/components/datatable/components/table/Pager.tsx",
     "src/components/datatable/components/table/Toolbar.tsx",
-    "src/components/datatable/core/utils.tsx",
     "src/components/datatable/core/guards.ts",
+    "src/components/datatable/core/utils.tsx",
     "src/components/datatable/features/columns.tsx",
     "src/components/datatable/features/filter.tsx",
     "src/components/datatable/features/save.tsx",
-    "src/components/docs/context.tsx",
-    "src/components/docs/guidance.tsx",
-    "src/components/docs/editor.tsx",
     "src/components/docs/blocks/math.tsx",
-    "src/components/docs/heading.tsx",
     "src/components/docs/blocks/nodes/_chrome.tsx",
+    "src/components/docs/context.tsx",
+    "src/components/docs/editor.tsx",
+    "src/components/docs/guidance.tsx",
+    "src/components/docs/heading.tsx",
     "src/components/workspace/export.tsx",
     "src/components/workspace/navigation.tsx",
     "src/lib/astro.ts",
     "src/lib/docs/block-types.ts",
     "src/lib/docs/custom-components.ts",
+    "src/lib/docs/hue-style.ts",
     "src/lib/docs/layout-classes.ts",
     "src/lib/docs/local-markdown.ts",
     "src/lib/docs/markdown.ts",
@@ -320,32 +322,6 @@
       ]
     },
     {
-      "id": "docs.authoring.editor.lazy-import",
-      "source": "src/components/docs/editor.tsx",
-      "kind": "excluded",
-      "category": "owner-covered",
-      "reason": "React lazy import scheduling is framework-owned; the callout browser case proves the loaded nested editor renders and accepts edits.",
-      "tests": [
-        {
-          "id": "docs.authoring.editor.lazy-nested-editor",
-          "file": "tests/authoring/browser/docs/callout.spec.ts"
-        }
-      ]
-    },
-    {
-      "id": "docs.authoring.editor.resolve-export",
-      "source": "src/components/docs/editor.tsx",
-      "kind": "excluded",
-      "category": "owner-covered",
-      "reason": "The lazy-module export adapter is exercised by rendering and editing nested callout content through the public block renderer.",
-      "tests": [
-        {
-          "id": "docs.authoring.editor.lazy-nested-editor",
-          "file": "tests/authoring/browser/docs/callout.spec.ts"
-        }
-      ]
-    },
-    {
       "id": "docs.authoring.editor.wrapper",
       "source": "src/components/docs/editor.tsx",
       "kind": "behavior",
@@ -353,6 +329,523 @@
         {
           "id": "docs.authoring.editor.lazy-nested-editor",
           "file": "tests/authoring/browser/docs/callout.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.erase-block-renderer",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "excluded",
+      "category": "owner-covered",
+      "reason": "The adapter only erases a generic prop type; the nested editor case exercises a registered renderer with typed block props.",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.lazy-nested-editor",
+          "file": "tests/authoring/browser/docs/callout.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.nested-sync",
+          "file": "tests/authoring/browser/docs/callout.spec.ts"
+        },
+        {
+          "id": "docs.authoring.editor.change-listener.registry",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        },
+        {
+          "id": "docs.authoring.editor.change-listener.root-toolbar",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.read-value",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.nested-sync",
+          "file": "tests/authoring/browser/docs/callout.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.toolbar-slot",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.root-toolbar",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.emit-change",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.nested-sync",
+          "file": "tests/authoring/browser/docs/callout.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.find-attachment",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.find-attachment",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.embed-availability",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.embed-availability",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.reset-toolbar",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.reset-toolbar",
+          "file": "tests/authoring/browser/docs/quiz.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.attachment-picker.open-change",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.attachment-picker.open-change",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.attachment-picker.options",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.attachment-picker.options",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.attachment-picker.can-embed",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.attachment-picker.can-embed",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.attachment-picker.set-embed",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.attachment-picker.set-embed",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.attachment-picker.set-link",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.attachment-picker.set-link",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.attachment-picker.insert",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.attachment-picker.insert",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.insert-inline-math",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.insert-inline-math",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.build-inline-math",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.build-inline-math",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.insertions.filter",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.insertions.filter.default",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        },
+        {
+          "id": "docs.authoring.editor.insertions.filter.disabled",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        },
+        {
+          "id": "docs.authoring.editor.insertions.filter.nested",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.insertions.render-items",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.insertions.render-items",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.insertions.select",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.insertions.select",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        },
+        {
+          "id": "docs.authoring.editor.insertions.select-received",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.renderer.embed",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.renderer.embed",
+          "file": "tests/authoring/browser/docs/embed.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.renderer.nodes",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.renderer.nodes",
+          "file": "tests/authoring/browser/docs/nodes.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.renderer.quiz",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.renderer.quiz",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.renderer.raw",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.renderer.raw",
+          "file": "tests/authoring/browser/docs/raw.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.renderer.tsdocs",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.renderer.tsdocs",
+          "file": "tests/authoring/browser/docs/tsdocs.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.insertions.choose",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.insertions.choose",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.insertions.find",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.insertions.find",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.insertions.choose-received",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.insertions.choose-received",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.received-value.open-change",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.received-value.open-change",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.received-value.input",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.received-value.input",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.received-value.cancel",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.received-value.cancel",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.received-value.insert",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.received-value.insert",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.sync",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.registry",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.change-style",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.change-style",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-style.options",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-style.options",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.format-buttons",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.format-buttons",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.toggle-decorator",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.toggle-decorator",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.send-decorator",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.send-decorator",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.insert-link",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.insert-link",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.prompt-link",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.prompt-link",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.toolbar-button",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.toolbar-button",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.run-action",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.registry",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.insert-block",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.registry",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.table-key",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.table-key",
+          "file": "tests/authoring/browser/docs/table.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.table-cell",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.table-cell",
+          "file": "tests/authoring/browser/docs/table.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.choose-insertion",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.registry",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
         }
       ]
     },
@@ -372,7 +865,7 @@
       ]
     },
     {
-      "id": "docs.authoring.math.inline",
+      "id": "docs.authoring.math.render",
       "source": "src/components/docs/blocks/math.tsx",
       "kind": "behavior",
       "tests": [
@@ -383,6 +876,182 @@
         {
           "id": "docs.authoring.math.inline.empty-source",
           "file": "tests/package/public-api.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.math.sync-formula-state",
+      "source": "src/components/docs/blocks/math.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.math.sync-formula-state",
+          "file": "tests/authoring/browser/docs/math.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.math.readonly-block",
+      "source": "src/components/docs/blocks/math.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.math.readonly-block",
+          "file": "tests/authoring/browser/docs/math.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.math.inline-component",
+      "source": "src/components/docs/blocks/math.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.math.inline-component",
+          "file": "tests/authoring/browser/docs/math.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.math.block-renderer",
+      "source": "src/components/docs/blocks/math.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.math.block-renderer",
+          "file": "tests/authoring/browser/docs/math.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.math.editor-wrapper",
+      "source": "src/components/docs/blocks/math.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.math.editor-wrapper",
+          "file": "tests/authoring/browser/docs/math.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.math.editor-content",
+      "source": "src/components/docs/blocks/math.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.math.editor-content",
+          "file": "tests/authoring/browser/docs/math.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.math.persist-edit",
+      "source": "src/components/docs/blocks/math.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.math.persist-edit",
+          "file": "tests/authoring/browser/docs/math.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.math.editor-actions",
+      "source": "src/components/docs/blocks/math.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.math.editor-actions",
+          "file": "tests/authoring/browser/docs/math.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.math.open-editor",
+      "source": "src/components/docs/blocks/math.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.math.open-editor",
+          "file": "tests/authoring/browser/docs/math.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.math.toggle-display-mode",
+      "source": "src/components/docs/blocks/math.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.math.toggle-display-mode",
+          "file": "tests/authoring/browser/docs/math.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.math.katex-render",
+      "source": "src/components/docs/blocks/math.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.math.katex-render",
+          "file": "tests/package/public-api.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.math.popover-click",
+      "source": "src/components/docs/blocks/math.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.math.popover-click",
+          "file": "tests/authoring/browser/docs/math.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.math.outside-interaction",
+      "source": "src/components/docs/blocks/math.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.math.outside-interaction",
+          "file": "tests/authoring/browser/docs/math.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.math.formula-input",
+      "source": "src/components/docs/blocks/math.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.math.formula-input",
+          "file": "tests/authoring/browser/docs/math.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.math.cancel-edit",
+      "source": "src/components/docs/blocks/math.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.math.cancel-edit",
+          "file": "tests/authoring/browser/docs/math.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.math.save-edit",
+      "source": "src/components/docs/blocks/math.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.math.save-edit",
+          "file": "tests/authoring/browser/docs/math.spec.ts"
         }
       ]
     },
@@ -815,6 +1484,1023 @@
         {
           "id": "docs.content.markdown.table-to-html",
           "file": "tests/authoring/content-markdown.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.persisted-ui.valid-order",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.persisted-ui.legacy",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.persisted-ui.valid-sizing",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.persisted-ui.legacy",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.persisted-ui.valid-visibility",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.persisted-ui.legacy",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.persisted-ui.coerce",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["coerceUi"],
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.behavior",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        },
+        {
+          "id": "docs.datatable.persisted-ui.legacy",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.fields.validation",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["valid"],
+      "tests": [
+        {
+          "id": "docs.datatable.accessor.valid",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.records.extract-child-paths",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "datatable.shared.scalar-nested-path",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.filter.render-suggestions",
+      "source": "src/components/datatable/features/filter.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.filter.value-suggestions",
+          "file": "tests/datatable/browser/datatable.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.filter.find-field-definition",
+      "source": "src/components/datatable/features/filter.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.filter.value-suggestions",
+          "file": "tests/datatable/browser/datatable.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.filter.comparison-operator-list",
+      "source": "src/components/datatable/features/filter.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.filter.value-suggestions",
+          "file": "tests/datatable/browser/datatable.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.records.extract-paths",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["extract"],
+      "tests": [
+        {
+          "id": "datatable.shared.scalar-nested-path",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.rows.extract-visible-cells",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["extractVisibleCells"],
+      "tests": [
+        {
+          "id": "datatable.shared.scalar-nested-path",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.rows.visible-cell-guard",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "datatable.shared.scalar-nested-path",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.records.create-export",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["createInterfaceExport"],
+      "tests": [
+        {
+          "id": "docs.datatable.records.merge-local",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.records.max-numeric-id",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.records.normalize-ids",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.records.normalize-id",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.records.normalize-ids",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.records.clone-local-row",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.records.merge-local",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.records.merge-update",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.records.merge-local",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.records.find-merged-row",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.records.merge-local",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.records.merge-local",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["mergeLocalRecords"],
+      "tests": [
+        {
+          "id": "docs.datatable.records.merge-local",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.records.normalize-ids",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["normRecordIds"],
+      "tests": [
+        {
+          "id": "docs.datatable.records.normalize-ids",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.records.index-original-rows",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.records.compute-updates",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        },
+        {
+          "id": "docs.datatable.records.compute-updates-new-rows",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.records.compute-updates",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["computeRecordUpdates"],
+      "tests": [
+        {
+          "id": "docs.datatable.records.compute-updates",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        },
+        {
+          "id": "docs.datatable.records.compute-updates-new-rows",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.records.compute-updates-row",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.records.compute-updates",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        },
+        {
+          "id": "docs.datatable.records.compute-updates-new-rows",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.records.compute-updates-field",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.records.compute-updates",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        },
+        {
+          "id": "docs.datatable.records.compute-updates-new-rows",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.schema.snapshot",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["buildSchemaSnapshot"],
+      "tests": [
+        {
+          "id": "docs.datatable.schema.snapshot",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.schema.snapshot-source",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.schema.snapshot",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.schema.snapshot-field",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.schema.snapshot",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.records.assign-path-segments",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "datatable.shared.scalar-nested-path",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.records.assign-nested-value",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["assignNestedVal"],
+      "tests": [
+        {
+          "id": "datatable.shared.scalar-nested-path",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.schema.named-field",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["isNamed"],
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.behavior",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.values.to-string",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["toStr"],
+      "tests": [
+        {
+          "id": "datatable.shared.scalar-nested-path",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.values.to-date",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["toDate"],
+      "tests": [
+        {
+          "id": "datatable.shared.scalar-nested-path",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.table-sort.compare-values",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.component.compose",
+          "file": "tests/datatable/browser/datatable.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.table-sort.build-rules",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.component.compose",
+          "file": "tests/datatable/browser/datatable.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.table-sort.find-column-accessor",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.component.compose",
+          "file": "tests/datatable/browser/datatable.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.table-sort.compare-records",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.component.compose",
+          "file": "tests/datatable/browser/datatable.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.table-sort.find-record-key",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.component.compose",
+          "file": "tests/datatable/browser/datatable.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.table-sort.resolve-filter-alias",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.component.compose",
+          "file": "tests/datatable/browser/datatable.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.table-sort.resolve-filter-key",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.component.compose",
+          "file": "tests/datatable/browser/datatable.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.table-sort.index-schema-fields",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.component.compose",
+          "file": "tests/datatable/browser/datatable.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.table-sort.memoized-pipeline",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.component.compose",
+          "file": "tests/datatable/browser/datatable.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.table-sort.pipeline",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["useTablePipeline"],
+      "tests": [
+        {
+          "id": "docs.datatable.component.compose",
+          "file": "tests/datatable/browser/datatable.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.table-sort.resolve-value",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["getSortVal"],
+      "tests": [
+        {
+          "id": "docs.datatable.component.compose",
+          "file": "tests/datatable/browser/datatable.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.filter.parse",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["parse"],
+      "tests": [
+        {
+          "id": "docs.datatable.records.coerce",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.records.clone-row",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.records.coerce",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.records.coerce",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["coerceRecords"],
+      "tests": [
+        {
+          "id": "docs.datatable.records.coerce",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.fields.nested-members",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.accessor.valid",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.fields.preview-member",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.accessor.valid",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.fields.exact-match",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.accessor.valid",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.fields.preview",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["resPreviewField"],
+      "tests": [
+        {
+          "id": "docs.datatable.accessor.valid",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.sort.field-comparator",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.sort.fields",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.sort.text",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["sortText"],
+      "tests": [
+        {
+          "id": "docs.datatable.sort.text",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.sort.fields",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["sortFieldsByName"],
+      "tests": [
+        {
+          "id": "docs.datatable.sort.fields",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.values.resolve-alias",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["res"],
+      "tests": [
+        {
+          "id": "docs.datatable.accessor.valid",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.fields.label",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["fieldLabel"],
+      "tests": [
+        {
+          "id": "docs.datatable.accessor.valid",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.view-config.create-id",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["createId"],
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.create-id",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.view-config.visible-order-names",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.behavior",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.view-config.unhide-ordered",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.behavior",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.view-config.not-ordered",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.behavior",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.view-config.apply-hidden-state",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.behavior",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.view-config.hidden-fields",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.behavior",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.view-config.find-ordered-field",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.behavior",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.view-config.ordered-attributes",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.behavior",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.view-config.trim-field-name",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.behavior",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.view-config.ordered-group-fields",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.behavior",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.view-config.hidden-fields-without-view",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.behavior",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.view-config.visible-fields",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.behavior",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.view-config.normalize-groups",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.behavior",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        },
+        {
+          "id": "docs.datatable.view-config.legacy",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.view-config.string-fields",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.behavior",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        },
+        {
+          "id": "docs.datatable.view-config.legacy",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.view-config.coerce",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["coerceViewCfg"],
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.behavior",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        },
+        {
+          "id": "docs.datatable.view-config.legacy",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.view-config.field-order",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["extractViewFieldOrder"],
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.behavior",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.view-config.apply-schema",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["applyViewToSchema"],
+      "tests": [
+        {
+          "id": "docs.datatable.view-config.behavior",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.draft.normalize",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["normDraft"],
+      "tests": [
+        {
+          "id": "docs.datatable.accessor.valid",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.accessor.get-key",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["getAccessorKey"],
+      "tests": [
+        {
+          "id": "docs.datatable.accessor.invalid",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        },
+        {
+          "id": "docs.datatable.accessor.valid",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.accessor.get-function",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["getAccessor"],
+      "tests": [
+        {
+          "id": "docs.datatable.accessor.invalid",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        },
+        {
+          "id": "docs.datatable.accessor.valid",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.accessor.has",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["hasAccessor"],
+      "tests": [
+        {
+          "id": "docs.datatable.accessor.invalid",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        },
+        {
+          "id": "docs.datatable.accessor.valid",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.utils.download",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["download"],
+      "tests": [
+        {
+          "id": "datatable.utils.download",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.utils.trimmed-string",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["toTrimmedString"],
+      "tests": [
+        {
+          "id": "datatable.shared.scalar-nested-path",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.cache.interface-store",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["createInterfaceStore"],
+      "tests": [
+        {
+          "id": "docs.datatable.cache.assign-rows",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.cache.create-store",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["createCacheStore"],
+      "tests": [
+        {
+          "id": "docs.datatable.cache.assign-rows",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.record-keys.find-mapping",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "datatable.shared.scalar-nested-path",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.record-keys.replace-mapping",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["replaceMappingVal"],
+      "tests": [
+        {
+          "id": "datatable.shared.scalar-nested-path",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.record-keys.replace-list",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["replaceListVal"],
+      "tests": [
+        {
+          "id": "datatable.shared.scalar-nested-path",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.record-keys.omit",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["omitRecordKey"],
+      "tests": [
+        {
+          "id": "datatable.shared.scalar-nested-path",
+          "file": "tests/datatable/unit/datatable.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.record-keys.rename",
+      "source": "src/components/datatable/core/utils.tsx",
+      "kind": "behavior",
+      "functions": ["renameRecordKey"],
+      "tests": [
+        {
+          "id": "datatable.shared.scalar-nested-path",
+          "file": "tests/datatable/unit/datatable.test.mjs"
         }
       ]
     },
@@ -1817,6 +3503,18 @@
       "reason": "The AddSheet browser case exercises the apply field update behavior through the component and asserts the resulting visible form or submitted record."
     },
     {
+      "id": "docs.datatable.record.build-draft-callback",
+      "source": "src/components/datatable/components/record/Record.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.record.add-sheet",
+          "file": "tests/datatable/browser/datatable.spec.ts"
+        }
+      ],
+      "reason": "The AddSheet browser case exercises the callback that builds its initial draft."
+    },
+    {
       "id": "docs.datatable.record.build-draft",
       "source": "src/components/datatable/components/record/Record.tsx",
       "kind": "excluded",
@@ -1893,6 +3591,18 @@
       ],
       "category": "owner-covered",
       "reason": "The AddSheet browser case exercises the render groups behavior through the component and asserts the resulting visible form or submitted record."
+    },
+    {
+      "id": "docs.datatable.record.reset-on-open-effect",
+      "source": "src/components/datatable/components/record/Record.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.record.add-sheet",
+          "file": "tests/datatable/browser/datatable.spec.ts"
+        }
+      ],
+      "reason": "The AddSheet browser case opens the sheet and checks that the draft is reset from its schema."
     },
     {
       "id": "docs.datatable.record.reset-on-open",
@@ -2157,6 +3867,17 @@
         {
           "id": "docs.datatable.save.change-detection",
           "file": "tests/datatable/unit/save.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.save.controls.change-memo",
+      "source": "src/components/datatable/features/save.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.save.discard-recovery",
+          "file": "tests/datatable/browser/datatable.spec.ts"
         }
       ]
     },
@@ -3711,7 +5432,7 @@
     },
     {
       "id": "docs.site.routes.first-leaf",
-      "source": "site/src/lib/catalog.ts",
+      "source": "site/src/lib/routes.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -3733,8 +5454,217 @@
       ]
     },
     {
-      "id": "docs.site.routes.first-leaf.catalog-fallback",
+      "id": "docs.site.catalog.capitalize-navigation-label",
       "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.navigation-label",
+      "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.navigation-title",
+      "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.visible-navigation-pages",
+      "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.find-default-hue",
+      "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.find-navigation-node",
+      "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.find-page",
+      "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.page-for-slug",
+      "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.hue-for-page",
+      "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.sort-pages",
+      "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.capitalize-title",
+      "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.build-page",
+      "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.exclude-agent-pages",
+      "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.readme-index-detection",
+      "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.quiz-leaf-directory",
+      "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.general-separator-regex",
+      "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.order-prefix-regex",
+      "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.word-initial-regex",
+      "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.route-slash-regex",
+      "source": "site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.routes.first-leaf.catalog-fallback",
+      "source": "site/src/lib/routes.ts",
       "kind": "excluded",
       "category": "owner-covered",
       "reason": "The fallback selector only chooses visible catalogue pages outside the 404 route; the owner cases assert hidden, empty, and valid catalogue outcomes.",
@@ -3751,7 +5681,7 @@
     },
     {
       "id": "docs.site.routes.not-found-home",
-      "source": "site/src/lib/catalog.ts",
+      "source": "site/src/lib/routes.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -3762,7 +5692,7 @@
     },
     {
       "id": "docs.site.routes.page-href",
-      "source": "site/src/lib/catalog.ts",
+      "source": "site/src/lib/routes.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -4080,6 +6010,21 @@
         },
         {
           "id": "docs.tooling.init.install-failure",
+          "file": "tests/tooling/cli.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.tooling.init.filter-args",
+      "source": "bin/init.mjs",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.tooling.init.no-install",
+          "file": "tests/tooling/cli.test.mjs"
+        },
+        {
+          "id": "docs.tooling.init.install-success",
           "file": "tests/tooling/cli.test.mjs"
         }
       ]
@@ -5287,6 +7232,439 @@
         {
           "id": "docs.workspace.tree.stable-key-fallback",
           "file": "tests/workspace/tree.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.normalize.member",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.member",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.normalize.preserved-member",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.preserved-member",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.normalize.nested-content",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.nested-content",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.normalize.text-children",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.text-children",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.normalize.restore-children",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.restore-children",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.normalize.to-editor",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.to-editor",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.normalize.to-content",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.to-content",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.normalize.text-child",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.text-child",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.normalize.mark",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.mark",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.normalize.restore-child",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.restore-child",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.normalize.restore-mark",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.restore-mark",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.normalize.editor-block",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.editor-block",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.normalize.editor-row",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.editor-row",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.normalize.editor-cell",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.editor-cell",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.normalize.content-block",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.content-block",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.normalize.content-row",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.content-row",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.normalize.content-cell",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.content-cell",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.render-text-style",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.change-style",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.content-text-block",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.change-style",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.unsupported-block",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.insertions.filter.disabled",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.unsupported-inline",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.member",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.valid-nesting",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.valid-nesting",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.ordered-list-item",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.ordered-list-item",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.ordered-list-item.find-index",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.ordered-list-item.find-index",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.schema.enabled-blocks",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.registry",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.plugin.enabled-filter",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.insertions.filter.default",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.plugin.block-node",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.registry",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.plugin.render-block",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.registry",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.plugin.inline-math",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.insert-inline-math",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.valid-nesting.rejection-count",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.valid-nesting",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.render-list-item",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.ordered-list-item",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.render-annotation",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.render-annotation",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.render-block",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.render-annotation",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.render-decorator",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.change-style",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.render-style",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.change-listener.change-style",
+          "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.wrapper.on-change",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.public-docs.change",
+          "file": "tests/authoring/browser/docs/public-docs.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.block-guidance.generic-items",
+      "source": "src/components/docs/guidance.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.block-guidance.render-specialized",
+          "file": "tests/authoring/browser/docs/block-guidance.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.content.markdown.table-separator-cells-callback",
+      "source": "src/lib/runtime/content/markdown.ts",
+      "kind": "excluded",
+      "category": "owner-covered",
+      "reason": "The table parser regression asserts well-formed separator cells are accepted and malformed separator rows are rejected.",
+      "tests": [
+        {
+          "id": "docs.content.markdown.table-to-html",
+          "file": "tests/authoring/content-markdown.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.content.markdown.table-header-html-cell-callback",
+      "source": "src/lib/runtime/content/markdown.ts",
+      "kind": "excluded",
+      "category": "owner-covered",
+      "reason": "The table serialization browser unit checks the exact generated header cell HTML for each input column.",
+      "tests": [
+        {
+          "id": "docs.content.markdown.table-to-html",
+          "file": "tests/authoring/content-markdown.test.mjs"
         }
       ]
     }

@@ -42,10 +42,15 @@ export function useAtom<Value>(store: {
   return useSyncExternalStore(
     // @terra-test-source docs.workspace.state.atom-subscribe
     (n) =>
-      store.subscribe(() => {
-        n();
-      }),
+      store.subscribe(
+        // @terra-test-source docs.workspace.state.atom-notify
+        () => {
+          n();
+        },
+      ),
+    // @terra-test-source docs.workspace.state.atom-snapshot
     () => store.get(),
+    // @terra-test-source docs.workspace.state.atom-server-snapshot
     () => store.get(),
   );
 }
@@ -58,6 +63,7 @@ export function useAtom<Value>(store: {
  *
  * @returns The parsed value when it passes `valid`, otherwise `fallback`.
  */
+// @terra-test-source docs.workspace.state.read-storage
 function readStorage<T>(key: string, fallback: T, valid: (input: unknown) => input is T): T {
   if (validateType(['undefined'], globalThis.window)) return fallback;
   try {
@@ -70,6 +76,7 @@ function readStorage<T>(key: string, fallback: T, valid: (input: unknown) => inp
       return fallback;
     }
   } catch {
+    // @terra-test-source docs.workspace.state.read-storage-unavailable
     return fallback;
   }
 }
@@ -92,14 +99,16 @@ function writeStorage(key: string, v: unknown): void {
   }
 }
 export const $mode = atom<Mode>(
-  readStorage('docs-mode', 'view', (i): i is Mode =>
-    ['view', 'edit', 'attachments'].includes(i as string),
+  readStorage(
+    'docs-mode',
+    'view',
+    // @terra-test-source docs.workspace.state.mode-valid
+    (i): i is Mode => ['view', 'edit', 'attachments'].includes(i as string),
   ),
 );
 /**
  * Shares the active leaf title across Docs surfaces.
  */
-// @terra-test-source docs.workspace.state.mode-valid
 export const $leafTitle = atom<{ path: string; title: string } | null>(null);
 /**
  * Global transition flag for docs navigation and mutations.
@@ -188,20 +197,34 @@ export const memoryDrafts = new Map<
  * @remarks The default keeps the sidebar open for discoverability.
  */
 export const $sidebar = atom<boolean>(
-  readStorage('docs-sidebar-open', true, (i): i is boolean => validateType(['boolean'], i)),
+  readStorage(
+    'docs-sidebar-open',
+    true,
+    // @terra-test-source docs.workspace.state.sidebar-valid
+    (i): i is boolean => validateType(['boolean'], i),
+  ),
 );
 
 // HELPERS
 if (!validateType(['undefined'], globalThis.window)) {
-  $sidebar.listen((v) => {
-    writeStorage('docs-sidebar-open', v);
-  });
-  $mode.listen((v) => {
-    writeStorage('docs-mode', v);
-  });
-  $cursor.listen((v) => {
-    if (v) $cursorGhost.set(v);
-  });
+  $sidebar.listen(
+    // @terra-test-source docs.workspace.state.sidebar-persist-listener
+    (v) => {
+      writeStorage('docs-sidebar-open', v);
+    },
+  );
+  $mode.listen(
+    // @terra-test-source docs.workspace.state.mode-persist-listener
+    (v) => {
+      writeStorage('docs-mode', v);
+    },
+  );
+  $cursor.listen(
+    // @terra-test-source docs.workspace.state.cursor-ghost-listener
+    (v) => {
+      if (v) $cursorGhost.set(v);
+    },
+  );
 }
 
 /*//////////////////////////////////////////////////
@@ -232,9 +255,12 @@ export const transitionStore = {
 export function setTransition(transition: Transition): void {
   transitionStore.transition = transition;
   $transition.set(transition !== 'idle');
-  transitionStore.listeners.forEach((l) => {
-    l();
-  });
+  transitionStore.listeners.forEach(
+    // @terra-test-source docs.workspace.state.transition-subscriber
+    (l) => {
+      l();
+    },
+  );
 }
 
 /**
@@ -259,18 +285,26 @@ export function clearTransition(): void {
 // @terra-test-source docs.workspace.state.use-transition-state
 export function useTransitionState(): Transition {
   const [transition, setTransitionState] = useState(transitionStore.transition);
-  useEffect(() => {
-    /**
-     * Refreshes the hook snapshot after the transition store notifies subscribers.
-     */
-    const update = (): void => {
-      setTransitionState(transitionStore.transition);
-    };
-    transitionStore.listeners.add(update);
-    return (): void => {
-      transitionStore.listeners.delete(update);
-    };
-  }, []);
+  useEffect(
+    // @terra-test-source docs.workspace.state.transition-effect
+    () => {
+      /**
+       * Refreshes the hook snapshot after the transition store notifies subscribers.
+       */
+      // @terra-test-source docs.workspace.state.notify-listener
+      const update = (): void => {
+        setTransitionState(transitionStore.transition);
+      };
+      transitionStore.listeners.add(update);
+      return (
+        // @terra-test-source docs.workspace.state.transition-cleanup
+        (): void => {
+          transitionStore.listeners.delete(update);
+        }
+      );
+    },
+    [],
+  );
   return transition;
 }
 
@@ -353,14 +387,28 @@ export function setEditorMount(
   if (state.path !== path) return;
   if (mounted && !assignments.has(reporter)) {
     const id = kind
-      ? state.expected.find((v) => v.startsWith(`${kind}:`) && !state.mounted.includes(v))
+      ? state.expected.find(
+          // @terra-test-source docs.workspace.state.mount-match
+          (v) => v.startsWith(`${kind}:`) && !state.mounted.includes(v),
+        )
       : reporter;
     if (!id || !state.expected.includes(id)) return;
     assignments.set(reporter, id);
   }
   const id = assignments.get(reporter) || reporter;
   if (!mounted) assignments.delete(reporter);
-  const n = mounted ? [...new Set([...state.mounted, id])] : state.mounted.filter((v) => v !== id);
-  if (n.length !== state.mounted.length || n.some((v, i) => v !== state.mounted[i]))
+  const n = mounted
+    ? [...new Set([...state.mounted, id])]
+    : state.mounted.filter(
+        // @terra-test-source docs.workspace.state.mount-filter
+        (v) => v !== id,
+      );
+  if (
+    n.length !== state.mounted.length ||
+    n.some(
+      // @terra-test-source docs.workspace.state.mount-equality
+      (v, i) => v !== state.mounted[i],
+    )
+  )
     $editorMounts.set({ ...state, mounted: n });
 }

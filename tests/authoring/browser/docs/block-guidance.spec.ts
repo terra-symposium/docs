@@ -36,6 +36,7 @@ test(
   },
 );
 
+// @terra-test-id docs.block-guidance.generic-items
 // @terra-test-id docs.block-guidance.render-specialized
 test(
   'block guidance renders custom, nodes, embed, quiz, and TypeDoc examples',
@@ -49,7 +50,7 @@ test(
   async ({ page }) => {
     for (const kind of ['custom', 'nodes', 'embed', 'quiz', 'tsdocs']) {
       if (kind === 'embed') {
-        await page.route('**/consumer/1-usage/0-tree/**', (route) =>
+        await page.route('**/0-consumer/1-authoring/0-tree/**', (route) =>
           route.fulfill({
             contentType: 'text/html',
             body: '<!doctype html><html><body>Embedded tree fixture</body></html>',
@@ -65,7 +66,7 @@ test(
       if (kind === 'embed')
         await expect(guidance.locator('iframe[title="Tree"]')).toHaveAttribute(
           'src',
-          '/consumer/1-usage/0-tree/',
+          '/0-consumer/1-authoring/0-tree/',
         );
       if (kind === 'embed')
         await expect(

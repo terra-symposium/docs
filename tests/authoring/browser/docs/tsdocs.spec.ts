@@ -52,6 +52,7 @@ test('tsdocs.spec: Hide remote panel without a scope', XL_VIEWPORT_TEST, async (
   await expect(p.locator('[data-docs-block-skeleton]')).toHaveCount(0);
   await expect(p.getByTestId('editor-output')).toContainText('tsDocs');
 });
+// @terra-test-id docs.authoring.editor.renderer.tsdocs
 test('tsdocs.spec: Render generated pages for a scope', XL_VIEWPORT_TEST, async ({ page: p }) => {
   await openEditor(
     p,

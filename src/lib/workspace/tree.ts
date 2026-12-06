@@ -125,7 +125,10 @@ export function getSiblings(nodes: TreeType[], tgtPath: string): TreeType[] {
   if (!tgtPath || tgtPath === '.') return nodes;
   let curr = nodes;
   for (const segment of tgtPath.split('/')) {
-    const branch = curr.find((n): n is Branch => n.type === 'branch' && n.origName === segment);
+    const branch = curr.find(
+      // @terra-test-source docs.workspace.tree.siblings.branch-predicate
+      (n): n is Branch => n.type === 'branch' && n.origName === segment,
+    );
     // @terra-test-source docs.workspace.tree.siblings-empty-branch
     if (!branch?.children) return [];
     curr = branch.children;

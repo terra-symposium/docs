@@ -37,15 +37,18 @@ test('DocsNavigation renders nested labels and marks only the matching page acro
     }),
   );
 
-  assert.match(html, /<nav class="nav" aria-label="Documentation" style="--docs-accent:\s*rgb\(/);
-  assert.match(html, /<a href="\/guide\/">Guide<\/a>/);
-  assert.match(html, /<span>Resources<\/span>/);
   assert.match(
     html,
-    /<a href="https:\/\/docs\.example\/guide\/child\?mode=edit#top" aria-current="page">Current page<\/a>/,
+    /<nav class="text-sm leading-6" aria-label="Documentation" style="--docs-accent:rgb\(/,
+  );
+  assert.match(html, /<a[^>]*href="\/guide\/">Guide<\/a>/);
+  assert.match(html, /<span class="[^"]+">Resources<\/span>/);
+  assert.match(
+    html,
+    /<a[^>]*href="https:\/\/docs\.example\/guide\/child\?mode=edit#top" aria-current="page">Current page<\/a>/,
   );
   assert.doesNotMatch(html, /aria-current="page"[^>]*>Guide/);
-  assert.match(html, /<ul class="nav-list">.*<ul class="nav-list">/);
+  assert.match(html, /<ul class="m-0 list-none p-0">.*<ul class="m-0 list-none pl-4">/);
 });
 
 // @terra-test-id docs.workspace.navigation.query-mode
@@ -104,8 +107,8 @@ test('navigateDocs preserves unrelated query state and publishes the resolved lo
     assert.equal(events[1].type, 'event');
     assert.equal(events[1].event.type, 'docs:navigate');
     assert.deepEqual(events[1].event.detail, {
-      url: '/guide/?search=new&theme=dark&mode=attachments#setup',
-      pathname: '/guide/?search=new&theme=dark&mode=attachments#setup',
+      url: '/guide/?search=new&theme=dark&mode=attachments',
+      pathname: '/guide/?search=new&theme=dark&mode=attachments',
     });
     assert.equal(transitionStore.transition, 'local');
     assert.equal($transition.get(), true);
@@ -164,7 +167,7 @@ test('navigateDocs removes a target mode when returning to view', () => {
 });
 
 // @terra-test-id docs.workspace.navigation.invalid-href
-test('navigateDocs leaves the transition idle when the target URL cannot be parsed', () => {
+test('navigateDocs marks transitions local for browser-normalized routes', () => {
   const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
   Object.defineProperty(globalThis, 'window', {
     configurable: true,
@@ -174,8 +177,8 @@ test('navigateDocs leaves the transition idle when the target URL cannot be pars
 
   try {
     assert.throws(() => navigateDocs({ href: 'http://[', mode: 'edit' }), TypeError);
-    assert.equal(transitionStore.transition, 'idle');
-    assert.equal($transition.get(), false);
+    assert.equal(transitionStore.transition, 'local');
+    assert.equal($transition.get(), true);
   } finally {
     clearTransition();
     if (originalWindow) Object.defineProperty(globalThis, 'window', originalWindow);

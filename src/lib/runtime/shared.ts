@@ -106,8 +106,9 @@ export function isDocsPath(path: string): boolean {
 // @terra-test-source docs.runtime.shared.to-paths
 export function toPaths(nodes: Tree[]): string[] {
   return Array.isArray(nodes)
-    ? nodes.flatMap((n) =>
-        n.type === 'leaf' ? (n.path ? [n.path] : []) : toPaths(n.children ?? []),
+    ? nodes.flatMap(
+        // @terra-test-source docs.runtime.shared.to-paths.node-callback
+        (n) => (n.type === 'leaf' ? (n.path ? [n.path] : []) : toPaths(n.children ?? [])),
       )
     : [];
 }
@@ -229,11 +230,13 @@ export function parseRoute(val: string): {
       .replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '')
       .split('/')
       .filter(Boolean)
-      .map((p) =>
-        p
-          .replace(/\.draft$/i, '')
-          .replace(/index\.(?:html|htm)$/i, '')
-          .replace(/\.(?:html|htm)$/i, ''),
+      .map(
+        // @terra-test-source docs.runtime.shared.parse-route.segment-callback
+        (p) =>
+          p
+            .replace(/\.draft$/i, '')
+            .replace(/index\.(?:html|htm)$/i, '')
+            .replace(/\.(?:html|htm)$/i, ''),
       );
     const sectionId = parts[0] || 'index';
     const groupId = parts.length > 2 ? parts[1] : undefined;

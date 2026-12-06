@@ -11,6 +11,7 @@ import test from 'node:test';
 const repo = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const base = '/preview/';
 
+// @terra-test-id docs.site.catalog.generated-output
 test('built Docs consumer serves its routes, bundles, search index, and copied assets below a non-root base', async () => {
   const scratch = await mkdtemp(join(tmpdir(), 'terra-docs-preview-'));
   const output = join(scratch, 'site');
@@ -33,9 +34,9 @@ test('built Docs consumer serves its routes, bundles, search index, and copied a
     );
     assert.equal(build.status, 0, `${build.stdout}\n${build.stderr}`);
 
-    const indexPath = join(output, 'consumer/1-usage/2-blocks/index.html');
+    const indexPath = join(output, '0-consumer/1-authoring/2-blocks/index.html');
     const html = await readFile(indexPath, 'utf8');
-    assert.match(html, /href="\/preview\/consumer\/1-usage\/2-blocks\/"/);
+    assert.match(html, /href="\/preview\/0-consumer\/1-authoring\/2-blocks\/"/);
     const bundlePaths = [
       ...new Set([...html.matchAll(/\/preview\/_astro\/[^"&<> ]+/g)].map((match) => match[0])),
     ];
@@ -49,9 +50,9 @@ test('built Docs consumer serves its routes, bundles, search index, and copied a
     );
 
     const search = JSON.parse(await readFile(join(output, '_docs/search-index.json'), 'utf8'));
-    assert.ok(search.some((record) => record.href === '/preview/consumer/1-usage/2-blocks/'));
-    const assetPath = '/preview/_docs/assets/consumer/1-usage/2-blocks/insert-code.png';
-    await access(join(output, '_docs/assets/consumer/1-usage/2-blocks/insert-code.png'));
+    assert.ok(search.some((record) => record.href === '/preview/0-consumer/1-authoring/2-blocks/'));
+    const assetPath = '/preview/_docs/assets/0-consumer/1-authoring/2-blocks/_insert-code.png';
+    await access(join(output, '_docs/assets/0-consumer/1-authoring/2-blocks/_insert-code.png'));
 
     const server = createServer(async (request, response) => {
       try {
@@ -75,7 +76,7 @@ test('built Docs consumer serves its routes, bundles, search index, and copied a
     try {
       const { port } = server.address();
       for (const route of [
-        '/preview/consumer/1-usage/2-blocks/',
+        '/preview/0-consumer/1-authoring/2-blocks/',
         '/preview/_docs/search-index.json',
         assetPath,
         ...bundlePaths,

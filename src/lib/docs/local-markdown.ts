@@ -96,31 +96,33 @@ export function siteImageUrls(markdown: string, srcPath: string, base = '/'): st
   );
   return markdown
     .split('\n')
-    .map((line) => {
+    .map(
       // @terra-test-source docs.site.local-markdown.rewrite-images.line
-      const marker = HygieneRegex.FENCE_START_REGEX().exec(line)?.[1];
-      if (marker) {
-        if (!fence) fence = { character: marker[0]!, length: marker.length };
-        else if (marker[0] === fence.character && marker.length >= fence.length) fence = null;
-        return line;
-      }
-      if (fence) return line;
-      // @terra-test-source docs.site.local-markdown.rewrite-images.reference
-      const rewrite = (match: string, opener: string, tgt: string, closer: string) => {
-        if (/^(?:[a-z][a-z\d+.-]*:|\/\/|\/|#)/i.test(tgt)) return match;
-        return `${opener}${base}_docs/assets/${new URL(tgt, srcUrl).pathname.slice(1)}${closer}`;
-      };
-      if (/<img\b/i.test(line))
-        return line.replace(/(<img\b[^>]*\bsrc=["'])([^"']+)(["'])/gi, rewrite);
-      if (/^\s*\|/.test(line)) {
-        const cells = line.split('|');
-        const uiCell = cells.length - 2;
-        if (uiCell >= 0)
-          cells[uiCell] = cells[uiCell]!.replace(/(!\[[^\]]*\]\()([^\s)]+)([^)]*\))/g, rewrite);
-        return cells.join('|');
-      }
-      return line.replace(/^(\s*!\[[^\]]*\]\()([^\s)]+)([^)]*\))/, rewrite);
-    })
+      (line) => {
+        const marker = HygieneRegex.FENCE_START_REGEX().exec(line)?.[1];
+        if (marker) {
+          if (!fence) fence = { character: marker[0]!, length: marker.length };
+          else if (marker[0] === fence.character && marker.length >= fence.length) fence = null;
+          return line;
+        }
+        if (fence) return line;
+        // @terra-test-source docs.site.local-markdown.rewrite-images.reference
+        const rewrite = (match: string, opener: string, tgt: string, closer: string) => {
+          if (/^(?:[a-z][a-z\d+.-]*:|\/\/|\/|#)/i.test(tgt)) return match;
+          return `${opener}${base}_docs/assets/${new URL(tgt, srcUrl).pathname.slice(1)}${closer}`;
+        };
+        if (/<img\b/i.test(line))
+          return line.replace(/(<img\b[^>]*\bsrc=["'])([^"']+)(["'])/gi, rewrite);
+        if (/^\s*\|/.test(line)) {
+          const cells = line.split('|');
+          const uiCell = cells.length - 2;
+          if (uiCell >= 0)
+            cells[uiCell] = cells[uiCell]!.replace(/(!\[[^\]]*\]\()([^\s)]+)([^)]*\))/g, rewrite);
+          return cells.join('|');
+        }
+        return line.replace(/^(\s*!\[[^\]]*\]\()([^\s)]+)([^)]*\))/, rewrite);
+      },
+    )
     .join('\n');
 }
 
@@ -139,5 +141,9 @@ export function downloadMdFile(filename: string, src: string): void {
   document.body.append(link);
   link.click();
   link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  window.setTimeout(
+    // @terra-test-source docs.site.local-markdown.download.revoke
+    () => URL.revokeObjectURL(url),
+    0,
+  );
 }

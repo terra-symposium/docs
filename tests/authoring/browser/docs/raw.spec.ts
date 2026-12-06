@@ -17,6 +17,7 @@ import type { Content } from '../../../harnesses/editor-support.js';
 TESTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-id docs.authoring.editor.renderer.raw
 test(
   'raw.spec: Show read-only source',
   {

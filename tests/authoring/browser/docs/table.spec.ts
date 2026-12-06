@@ -393,6 +393,8 @@ test.describe('Docs editor table contracts', () => {
         )
         .toBe(1);
     });
+    // @terra-test-id docs.authoring.editor.change-listener.table-key
+    // @terra-test-id docs.authoring.editor.change-listener.table-cell
     test('table.spec: Insert from toolbar', XL_VIEWPORT_TEST, async ({ page: p }) => {
       await openEditor(p, []);
       await p.getByRole('button', { name: 'Insert content' }).click();

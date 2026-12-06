@@ -11,7 +11,7 @@ test(
   },
   async ({ page }) => {
     await page.goto('/404.html');
-    const returnLink = page.getByRole('link', { name: 'Return to Docs' });
+    const returnLink = page.getByRole('link', { name: /^Return to / });
     await expect(returnLink).toBeVisible();
     const href = await returnLink.getAttribute('href');
     expect(href).toMatch(/^\/.+\/$/);

@@ -12,7 +12,7 @@ import console from 'node:console';
 import { readFile } from 'node:fs/promises';
 import { URL } from 'node:url';
 import { createElement } from 'react';
-import { DocsMd } from '../../dist/lib/components/MarkdownContent.js';
+import { DocsMd } from '../../dist/lib/components/docs/view.js';
 import { docsValToMd, mdToDocsVal, renderMd } from '../../dist/lib/lib/index.js';
 import { replaceCanonicalComponents } from '../../dist/lib/lib/docs/markdown-model.js';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -91,7 +91,7 @@ test('accordion bodies can contain fenced delimiter examples', () => {
 
 test('Get started preview tabs parse as one complete group', async () => {
   const src = await readFile(
-    new URL('../../docs/consumer/0-configuration/0-install.md', import.meta.url),
+    new URL('../../docs/0-consumer/0-installation/0-getting-started.md', import.meta.url),
     'utf8',
   );
   // hygiene-ignore single-use -- Keep the parsed tab groups distinct from the rendered HTML assertions below.

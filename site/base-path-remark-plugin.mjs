@@ -59,25 +59,29 @@ function addBaseToHtml(src, base) {
  */
 // @terra-test-source docs.site.base-path.plugin
 export function basePathRemarkPlugin({ base }) {
-  return (tree) => {
-    /**
-     * Walks a Markdown/MDX node tree and rewrites URL-bearing nodes recursively.
-     *
-     * @param node - Current syntax-tree node and any nested children.
-     */
-    const visit = (node) => {
-      if (['link', 'image', 'definition'].includes(node.type) && typeof node.url === 'string')
-        node.url = addBasePath(node.url, base);
-      if (node.type === 'html' && typeof node.value === 'string')
-        node.value = addBaseToHtml(node.value, base);
-      if (
-        node.type === 'mdxJsxAttribute' &&
-        ['href', 'src'].includes(node.name) &&
-        typeof node.value === 'string'
-      )
-        node.value = addBasePath(node.value, base);
-      for (const child of node.children ?? []) visit(child);
-    };
-    visit(tree);
-  };
+  return (
+    // @terra-test-source docs.site.base-path.transform
+    (tree) => {
+      /**
+       * Walks a Markdown/MDX node tree and rewrites URL-bearing nodes recursively.
+       *
+       * @param node - Current syntax-tree node and any nested children.
+       */
+      // @terra-test-source docs.site.base-path.visit
+      const visit = (node) => {
+        if (['link', 'image', 'definition'].includes(node.type) && typeof node.url === 'string')
+          node.url = addBasePath(node.url, base);
+        if (node.type === 'html' && typeof node.value === 'string')
+          node.value = addBaseToHtml(node.value, base);
+        if (
+          node.type === 'mdxJsxAttribute' &&
+          ['href', 'src'].includes(node.name) &&
+          typeof node.value === 'string'
+        )
+          node.value = addBasePath(node.value, base);
+        for (const child of node.children ?? []) visit(child);
+      };
+      visit(tree);
+    }
+  );
 }

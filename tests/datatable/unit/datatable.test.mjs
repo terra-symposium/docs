@@ -163,6 +163,7 @@ test('DataTable download encodes formatted JSON and clicks a named anchor', () =
   }
 });
 
+// @terra-test-id docs.datatable.records.coerce
 test('DataTable package API parses filters and normalizes supported record envelopes', () => {
   assert.deepEqual(parse('status:active AND count>=2'), {
     and: [
@@ -183,6 +184,7 @@ test('DataTable package API parses filters and normalizes supported record envel
   assert.deepEqual(coerceRecords('{malformed'), []);
 });
 
+// @terra-test-id docs.datatable.records.compute-updates
 test('DataTable exports only changed persistent fields as nested patches', () => {
   const original = [
     { _id: '1', profile: { name: 'Before', role: 'editor' }, transient: 'old', tenant: 'north' },
@@ -226,6 +228,7 @@ test('DataTable nested assignment replaces non-object path segments', () => {
   assert.deepEqual(target, { profile: { name: 'Ada' }, tags: { 0: { name: 'new' } } });
 });
 
+// @terra-test-id docs.datatable.records.compute-updates-new-rows
 test('DataTable export includes new records and preserves nested merge keys on changed rows', () => {
   const data = [
     { _id: 'existing', profile: { name: 'Grace' }, tenant: { id: 'north' } },
@@ -290,6 +293,7 @@ test('DataTable cache helpers distinguish patch bundles and extract supported ro
   assert.deepEqual(createCacheStore({ local: bundle }).get(), { local: bundle });
 });
 
+// @terra-test-id docs.datatable.view-config.behavior
 test('DataTable field and view helpers sanitize persisted settings and preserve configured order', () => {
   assert.deepEqual(
     coerceUi({
@@ -342,6 +346,7 @@ test('DataTable field and view helpers sanitize persisted settings and preserve 
   assert.equal(applied[3].name, '');
 });
 
+// @terra-test-id docs.datatable.persisted-ui.legacy
 test('DataTable UI normalization accepts legacy cols and filters unsupported persisted values', () => {
   const input = {
     filter: 42,
@@ -371,6 +376,7 @@ test('DataTable record normalization accepts legacy d envelopes after updates', 
   ]);
 });
 
+// @terra-test-id docs.datatable.view-config.legacy
 test('DataTable view normalization accepts object envelopes and preserves source indexes', () => {
   const input = {
     groups: [null, { label: 'Identity', fields: ['name', 'name', 2] }, { fields: [] }],
@@ -385,12 +391,14 @@ test('DataTable view normalization accepts object envelopes and preserves source
   assert.deepEqual(input.groups[1].fields, ['name', 'name', 2]);
 });
 
+// @terra-test-id docs.datatable.sort.text
 test('DataTable text sorting ignores case and compares embedded numbers numerically', () => {
   assert.ok(sortText('field2', 'field10') < 0);
   assert.equal(sortText('Alpha', 'alpha'), 0);
   assert.equal(sortText('', ''), 0);
 });
 
+// @terra-test-id docs.datatable.sort.fields
 test('DataTable fields sort numerically without mutating the schema array', () => {
   const fields = [
     { name: 'field10', type: 'text' },
@@ -410,6 +418,7 @@ test('DataTable fields sort numerically without mutating the schema array', () =
   );
 });
 
+// @terra-test-id docs.datatable.view-config.create-id
 test('DataTable ID creation uses native UUIDs and its deterministic fallback shape', () => {
   const previousCrypto = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
   const previousRandom = Math.random;
@@ -437,6 +446,7 @@ test('DataTable draft normalization returns the base row when no draft exists', 
   assert.equal(normDraft(base), base);
 });
 
+// @terra-test-id docs.datatable.accessor.invalid
 test('DataTable accessors reject empty keys and nonfunction callbacks', () => {
   assert.equal(getAccessorKey({ accessorKey: '' }), '');
   assert.equal(hasAccessor({ accessorKey: '' }), false);
@@ -470,6 +480,7 @@ test('DataTable mapping replacement preserves the original object for an unmatch
   assert.deepEqual(result, { displayName: 'full_name', email: 'email_address' });
 });
 
+// @terra-test-id docs.datatable.accessor.valid
 test('DataTable field accessors, drafts, labels, aliases, and type validation have stable behavior', () => {
   const keyColumn = { accessorKey: 'profile.name' };
   const computedColumn = { accessorFn: (row, index) => `${index}:${row.name}` };
@@ -541,6 +552,7 @@ test('DataTable preview field resolution prioritizes marked nested fields and re
   );
 });
 
+// @terra-test-id docs.datatable.schema.snapshot
 test('DataTable schema snapshots combine field mappings and source policies without mutating input', () => {
   const configuration = {
     mergeKey: 'email',
@@ -580,6 +592,8 @@ test('DataTable schema snapshots combine field mappings and source policies with
   assert.deepEqual(configuration.fields[1].transforms, { old: 'full_name' });
 });
 
+// @terra-test-id docs.datatable.records.merge-local
+// @terra-test-id docs.datatable.records.normalize-ids
 test('DataTable record helpers clone, merge, normalize IDs, and build one complete export bundle', () => {
   const local = [{ _id: '1', profile: { name: 'Ada' } }];
   const merged = mergeLocalRecords(local, [

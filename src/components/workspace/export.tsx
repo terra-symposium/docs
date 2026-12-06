@@ -84,19 +84,26 @@ export function ExportDialog({
         title: 'Include Content',
         titleClassName: TEXT_SM_FONT_MEDIUM_TEXT_PRIMARY_12_CLASS,
         grid: 'grid-cols-2 gap-3',
-        fields: contentTypes.map(({ key, label }) => ({
-          type: 'checkbox' as const,
-          id: `filter-${key}`,
-          label,
-          orientation: 'horizontal' as const,
-          checked: opts.filters[key],
-          disabled: disabled || busy,
-          onCheckedChange: (checked: boolean) =>
-            setOpts((prev) => ({
-              ...prev,
-              filters: { ...prev.filters, [key]: checked },
-            })),
-        })),
+        fields: contentTypes.map(
+          // @terra-test-source docs.workspace.export-dialog.filter-fields
+          ({ key, label }) => ({
+            type: 'checkbox' as const,
+            id: `filter-${key}`,
+            label,
+            orientation: 'horizontal' as const,
+            checked: opts.filters[key],
+            disabled: disabled || busy,
+            // @terra-test-source docs.workspace.export-dialog.filter-change
+            onCheckedChange: (checked: boolean) =>
+              setOpts(
+                // @terra-test-source docs.workspace.export-dialog.filter-update
+                (prev) => ({
+                  ...prev,
+                  filters: { ...prev.filters, [key]: checked },
+                }),
+              ),
+          }),
+        ),
       },
       {
         title: 'Merge',
@@ -110,20 +117,27 @@ export function ExportDialog({
             ): contentType is Exclude<(typeof contentTypes)[number], { key: 'other' }> =>
               contentType.key !== 'other',
           )
-          .map(({ key, label }) => ({
-            type: 'checkbox' as const,
-            id: `merge-${key}`,
-            label,
-            orientation: 'horizontal' as const,
-            checked: opts.merges[key] && opts.filters[key],
-            disabled: disabled || busy || !opts.filters[key],
-            ...(!opts.filters[key] ? { labelClassName: 'opacity-50' } : {}),
-            onCheckedChange: (checked: boolean) =>
-              setOpts((prev) => ({
-                ...prev,
-                merges: { ...prev.merges, [key]: checked },
-              })),
-          })),
+          .map(
+            // @terra-test-source docs.workspace.export-dialog.merge-fields
+            ({ key, label }) => ({
+              type: 'checkbox' as const,
+              id: `merge-${key}`,
+              label,
+              orientation: 'horizontal' as const,
+              checked: opts.merges[key] && opts.filters[key],
+              disabled: disabled || busy || !opts.filters[key],
+              ...(!opts.filters[key] ? { labelClassName: 'opacity-50' } : {}),
+              // @terra-test-source docs.workspace.export-dialog.merge-change
+              onCheckedChange: (checked: boolean) =>
+                setOpts(
+                  // @terra-test-source docs.workspace.export-dialog.merge-update
+                  (prev) => ({
+                    ...prev,
+                    merges: { ...prev.merges, [key]: checked },
+                  }),
+                ),
+            }),
+          ),
       },
       {
         title: 'Processing Options',
@@ -137,8 +151,12 @@ export function ExportDialog({
             orientation: 'horizontal' as const,
             checked: opts.flatten,
             disabled: disabled || busy,
+            // @terra-test-source docs.workspace.export-dialog.flatten-change
             onCheckedChange: (checked: boolean) =>
-              setOpts((prev) => ({ ...prev, flatten: checked })),
+              setOpts(
+                // @terra-test-source docs.workspace.export-dialog.flatten-update
+                (prev) => ({ ...prev, flatten: checked }),
+              ),
           },
           {
             type: 'checkbox' as const,
@@ -147,8 +165,12 @@ export function ExportDialog({
             orientation: 'horizontal' as const,
             checked: opts.format === 'pdf',
             disabled: disabled || busy || !opts.filters.pages,
+            // @terra-test-source docs.workspace.export-dialog.format-change
             onCheckedChange: (checked: boolean) =>
-              setOpts((prev) => ({ ...prev, format: checked ? 'pdf' : 'raw' })),
+              setOpts(
+                // @terra-test-source docs.workspace.export-dialog.format-update
+                (prev) => ({ ...prev, format: checked ? 'pdf' : 'raw' }),
+              ),
           },
         ],
       },
@@ -158,7 +180,13 @@ export function ExportDialog({
   // RENDER
   return (
     <DocsErrBoundary name="ExportDialog">
-      <Dialog open onOpenChange={(o) => !busy && !o && setTgt(null)}>
+      <Dialog
+        open
+        onOpenChange={
+          // @terra-test-source docs.workspace.export-dialog.dismiss
+          (o) => !busy && !o && setTgt(null)
+        }
+      >
         <DialogContent size="sm" aria-busy={busy}>
           {/* HEADER */}
           <DialogHeader>
@@ -170,12 +198,15 @@ export function ExportDialog({
 
           {/* FIELD */}
           <div className="space-y-6 py-4">
-            {exportFormData.groups.map((group) => (
-              <section key={group.title}>
-                <h3 className={group.titleClassName}>{group.title}</h3>
-                <MappedFormFields data={group.fields} layout="contents" className={group.grid} />
-              </section>
-            ))}
+            {exportFormData.groups.map(
+              // @terra-test-source docs.workspace.export-dialog.render-groups
+              (group) => (
+                <section key={group.title} role="group" aria-label={group.title}>
+                  <h3 className={group.titleClassName}>{group.title}</h3>
+                  <MappedFormFields data={group.fields} layout="contents" className={group.grid} />
+                </section>
+              ),
+            )}
           </div>
 
           {/* FOOTER */}
@@ -194,25 +225,47 @@ export function ExportDialog({
               <>
                 <Button
                   variant="ghost"
-                  onClick={() => {
-                    setTgt(null);
-                  }}
+                  onClick={
+                    // @terra-test-source docs.workspace.export-dialog.cancel
+                    () => {
+                      setTgt(null);
+                    }
+                  }
                 >
                   Cancel
                 </Button>
                 <Button
-                  onClick={() => {
-                    void (async () => {
-                      setBusy(true);
-                      setProgress(0);
-                      try {
-                        await onExport(tgt, opts, setProgress);
-                        setTgt(null);
-                      } finally {
-                        setBusy(false);
-                      }
-                    })();
-                  }}
+                  onClick={
+                    // @terra-test-source docs.workspace.export-dialog.start
+                    () => {
+                      void (
+                        // @terra-test-source docs.workspace.export-dialog.run
+                        async () => {
+                          setBusy(true);
+                          setProgress(0);
+                          try {
+                            await onExport(
+                              tgt,
+                              {
+                                ...opts,
+                                merges: {
+                                  pages: opts.merges.pages && opts.filters.pages,
+                                  pdfs: opts.merges.pdfs && opts.filters.pdfs,
+                                  images: opts.merges.images && opts.filters.images,
+                                  youtube: opts.merges.youtube && opts.filters.youtube,
+                                  tsdocs: opts.merges.tsdocs && opts.filters.tsdocs,
+                                },
+                              },
+                              setProgress,
+                            );
+                            setTgt(null);
+                          } finally {
+                            setBusy(false);
+                          }
+                        }
+                      )();
+                    }
+                  }
                   disabled={!Object.values(opts.filters).some(Boolean)}
                 >
                   Download ZIP

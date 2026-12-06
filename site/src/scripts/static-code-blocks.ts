@@ -10,6 +10,7 @@
  *
  * @return Nothing; matching code blocks are enhanced in place.
  */
+// @terra-test-source docs.site.static-code.enhance
 export function enhanceStaticCodeBlocks(root: ParentNode = document): void {
   for (const pre of root.querySelectorAll<HTMLPreElement>(
     '.copy pre.astro-code:not([data-docs-code-enhanced])',
@@ -30,22 +31,34 @@ export function enhanceStaticCodeBlocks(root: ParentNode = document): void {
     copy.type = 'button';
     copy.textContent = 'Copy';
     copy.setAttribute('aria-label', `Copy ${lang} code`);
-    copy.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(
-          pre.querySelector('code')?.textContent ?? pre.textContent ?? '',
-        );
-        copy.textContent = 'Copied';
-        window.setTimeout(() => {
-          copy.textContent = 'Copy';
-        }, 2000);
-      } catch {
-        copy.textContent = 'Copy failed';
-        window.setTimeout(() => {
-          copy.textContent = 'Copy';
-        }, 2000);
-      }
-    });
+    copy.addEventListener(
+      'click',
+      // @terra-test-source docs.site.static-code.copy
+      async () => {
+        try {
+          await navigator.clipboard.writeText(
+            pre.querySelector('code')?.textContent ?? pre.textContent ?? '',
+          );
+          copy.textContent = 'Copied';
+          window.setTimeout(
+            // @terra-test-source docs.site.static-code.success-reset
+            () => {
+              copy.textContent = 'Copy';
+            },
+            2000,
+          );
+        } catch {
+          copy.textContent = 'Copy failed';
+          window.setTimeout(
+            // @terra-test-source docs.site.static-code.failure-reset
+            () => {
+              copy.textContent = 'Copy';
+            },
+            2000,
+          );
+        }
+      },
+    );
     header.append(label, copy);
     pre.replaceWith(wrapper);
     wrapper.append(header, pre);
@@ -53,7 +66,10 @@ export function enhanceStaticCodeBlocks(root: ParentNode = document): void {
 }
 
 enhanceStaticCodeBlocks();
-new MutationObserver(() => enhanceStaticCodeBlocks()).observe(document.body, {
+new MutationObserver(
+  // @terra-test-source docs.site.static-code.observe
+  () => enhanceStaticCodeBlocks(),
+).observe(document.body, {
   childList: true,
   subtree: true,
 });

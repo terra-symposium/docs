@@ -27,6 +27,20 @@ test.describe(
     },
   },
   () => {
+    // @terra-test-id docs.authoring.math.sync-formula-state
+    // @terra-test-id docs.authoring.math.editor-actions
+    // @terra-test-id docs.authoring.math.readonly-block
+    // @terra-test-id docs.authoring.math.block-renderer
+    // @terra-test-id docs.authoring.math.editor-wrapper
+    // @terra-test-id docs.authoring.math.editor-content
+    // @terra-test-id docs.authoring.math.persist-edit
+    // @terra-test-id docs.authoring.math.open-editor
+    // @terra-test-id docs.authoring.math.toggle-display-mode
+    // @terra-test-id docs.authoring.math.popover-click
+    // @terra-test-id docs.authoring.math.outside-interaction
+    // @terra-test-id docs.authoring.math.formula-input
+    // @terra-test-id docs.authoring.math.cancel-edit
+    // @terra-test-id docs.authoring.math.save-edit
     test('math.spec: Render block and emit formula edits', async ({ page: p }) => {
       const missingKatexFonts: string[] = [];
       p.on('response', (response) => {
@@ -74,7 +88,14 @@ test.describe(
       await p.getByRole('button', { name: 'Cancel', exact: true }).click();
       await expect(formula).not.toBeVisible();
       await expect(math).toHaveAttribute('data-math-code', 'y^3');
+      await p.locator('.math-wrapper').evaluate((element) => {
+        (
+          element as HTMLElement & { __blockActions?: Array<{ onSelect?: () => void }> }
+        ).__blockActions?.[1]?.onSelect?.();
+      });
+      await expect(math).toHaveAttribute('data-math-inline', 'true');
     });
+    // @terra-test-id docs.authoring.math.inline-component
     test('math.spec: Render inline within a paragraph', async ({ page: p }) => {
       const missingKatexFonts: string[] = [];
       p.on('response', (response) => {

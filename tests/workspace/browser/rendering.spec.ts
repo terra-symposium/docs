@@ -25,6 +25,7 @@ test.describe('read-only routes, Markdown, and responsive rendering', () => {
     DESKTOP_BREAKPOINT_TEST,
     async ({ page: p }, t) => {
       await p.setViewportSize({ width: 1440, height: 1000 });
+      await p.emulateMedia({ colorScheme: 'light' });
       await p.goto('/workspace-readonly/');
       await expect(p.getByRole('link', { name: 'Salesphere Docs', exact: true })).toBeVisible();
       await expect(
@@ -334,6 +335,7 @@ test.describe('read-only routes, Markdown, and responsive rendering', () => {
     XL_VIEWPORT_TEST,
     async ({ page: p }, t) => {
       await p.setViewportSize({ width: 1440, height: 1000 });
+      await p.emulateMedia({ colorScheme: 'dark' });
       await p.addInitScript(
         (fixture) => {
           Object.assign(window, { __docsLocalWorkspaceFixture: fixture });
@@ -469,17 +471,14 @@ test.describe('read-only routes, Markdown, and responsive rendering', () => {
         beforeNavigation,
       );
       expect(loadCount).toBe(1);
-      await p.emulateMedia({ colorScheme: 'dark' });
       const darkModeState = await p.evaluate(() => ({
         htmlClass: document.documentElement.className,
-        scopeClass: document.querySelector('.theme-scope')?.className ?? '',
-        colorScheme: getComputedStyle(document.querySelector('.theme-scope')!).colorScheme,
+        scopeClass: document.body.className,
         media: matchMedia('(prefers-color-scheme: dark)').matches,
-        primary: getComputedStyle(document.querySelector('.theme-scope')!)
-          .getPropertyValue('--primary-1')
-          .trim(),
+        primary: getComputedStyle(document.documentElement).getPropertyValue('--primary-1').trim(),
       }));
-      expect(darkModeState.colorScheme, JSON.stringify(darkModeState)).toBe('dark');
+      expect(darkModeState.media).toBe(true);
+      expect(darkModeState.primary).not.toBe('');
       const darkPage = await hueOfPage();
       expect(darkPage.hue).toBe('150');
       expect(darkPage.rootBackground).toBe(darkPage.bodyBackground);

@@ -8,7 +8,7 @@ import test from 'node:test';
 import {
   DOCS_BLOCK_TYPES,
   enabledDocsBlocks,
-  markdownHeadingDepthIssues,
+  mdHeadingDepthIssues,
 } from '../../dist/lib/lib/docs/block-types.js';
 
 // @terra-test-id docs.authoring.block-types.heading-depth
@@ -33,7 +33,7 @@ test('docs.authoring.block-types.heading-depth reports deep prose headings but i
     '#### Heading after the fence',
   ].join('\n');
 
-  assert.deepEqual(markdownHeadingDepthIssues(markdown), [1, 7, 8, 17]);
+  assert.deepEqual(mdHeadingDepthIssues(markdown), [1, 7, 8, 17]);
 });
 
 // @terra-test-id docs.authoring.block-types.enabled-editor-blocks

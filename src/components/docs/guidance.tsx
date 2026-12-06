@@ -143,7 +143,8 @@ export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Ele
                   </CardDescription>
                 </CardContent>
               </Card>
-            ) : entry.renderKind === 'nodes' ? (
+            ) : /* @terra-test-source docs.block-guidance.render-nodes */ entry.renderKind ===
+              'nodes' ? (
               <>
                 <Nodes
                   direction="LR"
@@ -166,7 +167,8 @@ export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Ele
                 />
                 <DocsMd markdown={entry.renderedExample} />
               </>
-            ) : entry.renderKind === 'embed' ? (
+            ) : /* @terra-test-source docs.block-guidance.render-embed */ entry.renderKind ===
+              'embed' ? (
               <>
                 <DocsMd markdown={entry.renderedExample} />
                 <DocsRichBlock
@@ -179,12 +181,14 @@ export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Ele
                   }
                 />
               </>
-            ) : entry.renderKind === 'quiz' ? (
+            ) : /* @terra-test-source docs.block-guidance.render-quiz */ entry.renderKind ===
+              'quiz' ? (
               <>
                 <DocsMd markdown={entry.renderedExample} />
                 <DocsRichBlock block={{ _type: 'quiz' } as RichBlock} />
               </>
-            ) : entry.renderKind === 'tsdocs' ? (
+            ) : /* @terra-test-source docs.block-guidance.render-tsdocs */ entry.renderKind ===
+              'tsdocs' ? (
               <>
                 <DocsMd markdown={entry.renderedExample} />
                 <DocsRichBlock
@@ -203,33 +207,45 @@ export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Ele
 
       {/* MERGED GUIDANCE */}
       <Accordion type="multiple" variant="sm" className="my-3">
-        {guidance.map(({ id, title, items }) => (
-          <AccordionItem key={id} value={id} className="docs-accordion-item">
-            <AccordionTrigger>{title}</AccordionTrigger>
-            <AccordionContent className="docs-block-stack">
-              {id === 'insertion' ? (
-                <ol className="my-0 pl-5">
-                  {items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ol>
-              ) : (
-                <ul className="my-0 pl-5">
-                  {items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              )}
-              {id === 'insertion' && entry.editorImages.length > 0 && (
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  {entry.editorImages.map((img) => (
-                    <img key={img.src} src={img.src} alt={img.alt} />
-                  ))}
-                </div>
-              )}
-            </AccordionContent>
-          </AccordionItem>
-        ))}
+        {guidance.map(
+          // @terra-test-source docs.block-guidance.groups
+          ({ id, title, items }) => (
+            <AccordionItem key={id} value={id} className="docs-accordion-item">
+              <AccordionTrigger>{title}</AccordionTrigger>
+              <AccordionContent className="docs-block-stack">
+                {id === 'insertion' ? (
+                  <ol className="my-0 pl-5">
+                    {items.map(
+                      // @terra-test-source docs.block-guidance.guidance-items
+                      (item) => (
+                        <li key={item}>{item}</li>
+                      ),
+                    )}
+                  </ol>
+                ) : (
+                  <ul className="my-0 pl-5">
+                    {items.map(
+                      // @terra-test-source docs.block-guidance.generic-items
+                      (item) => (
+                        <li key={item}>{item}</li>
+                      ),
+                    )}
+                  </ul>
+                )}
+                {id === 'insertion' && entry.editorImages.length > 0 && (
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    {entry.editorImages.map(
+                      // @terra-test-source docs.block-guidance.editor-images
+                      (img) => (
+                        <img key={img.src} src={img.src} alt={img.alt} />
+                      ),
+                    )}
+                  </div>
+                )}
+              </AccordionContent>
+            </AccordionItem>
+          ),
+        )}
       </Accordion>
     </div>
   );

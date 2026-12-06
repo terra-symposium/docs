@@ -27,9 +27,12 @@ HELPERS
 export function navigateDocs({ href, mode }: { href: string; mode: Mode }): void {
   setTransition('local');
   const url = new URL(href, window.location.origin);
-  new URL(window.location.href).searchParams.forEach((v, k) => {
-    if (k !== 'mode' && !url.searchParams.has(k)) url.searchParams.set(k, v);
-  });
+  new URL(window.location.href).searchParams.forEach(
+    // @terra-test-source docs.workspace.navigation.query-merge
+    (v, k) => {
+      if (k !== 'mode' && !url.searchParams.has(k)) url.searchParams.set(k, v);
+    },
+  );
   if (mode !== 'view') url.searchParams.set('mode', mode);
   else url.searchParams.delete('mode');
   window.history.pushState(null, '', url.toString());

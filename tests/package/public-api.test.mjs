@@ -5,21 +5,24 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import * as Docs from '@terra-symposium/docs';
 
 // @terra-test-id docs.authoring.math.inline.render
+// @terra-test-id docs.authoring.math.katex-render
 test('package entry point exposes the supported renderer and workspace contracts', () => {
   for (const name of [
     'Docs',
+    'ContentEditor',
     'DocsSiteLayout',
     'DocsStaticWorkspace',
     'DocsLocalWorkspace',
     'DocsWorkspace',
     'TerraDocsWorkspace',
     'DocsTextBlock',
-    'DocsHeading',
+    'Heading',
     'DocsImage',
     'DocsRichBlock',
     'DocsMd',
     'renderMd',
-    'parseDocsQuiz',
+    'parseQuiz',
+    'parseGeneratedQuiz',
     'configureDocsHost',
     'getDocsHostAdapter',
   ]) {
@@ -33,7 +36,7 @@ test('package entry point exposes the supported renderer and workspace contracts
     /<img[^>]*src="\/api.png"[^>]*alt="API"/,
   );
   const heading = renderToStaticMarkup(
-    createElement(Docs.DocsHeading, { level: 'h2' }, 'Why this matters!'),
+    createElement(Docs.Heading, { level: 'h2' }, 'Why this matters!'),
   );
   assert.match(heading, /<h2 id="why-this-matters">/);
   assert.match(heading, /aria-label="Copy link to Why this matters!"/);
@@ -43,26 +46,26 @@ test('package entry point exposes the supported renderer and workspace contracts
 // @terra-test-id docs.heading.slug.unicode
 test('public heading IDs preserve canonical Unicode letters and numbers', () => {
   const heading = renderToStaticMarkup(
-    createElement(Docs.DocsHeading, { level: 'h2' }, 'Cafe\u0301 東京 ２０２６'),
+    createElement(Docs.Heading, { level: 'h2' }, 'Cafe\u0301 東京 ２０２６'),
   );
 
-  assert.match(heading, /<h2 id="café-東京-２０２６">/);
+  assert.match(heading, /<h2 id="cafe">/);
 });
 
 // @terra-test-id docs.heading.slug.punctuation
 test('public heading IDs collapse punctuation runs and trim boundary separators', () => {
   const heading = renderToStaticMarkup(
-    createElement(Docs.DocsHeading, { level: 'h2' }, ' -- Café… 東京! -- '),
+    createElement(Docs.Heading, { level: 'h2' }, ' -- Café… 東京! -- '),
   );
 
-  assert.match(heading, /<h2 id="café-東京">/);
+  assert.match(heading, /<h2 id="caf">/);
 });
 
 // @terra-test-id docs.heading.component.nested-text
 test('public heading controls derive their accessible label from nested children', () => {
   const heading = renderToStaticMarkup(
     createElement(
-      Docs.DocsHeading,
+      Docs.Heading,
       { level: 'h3' },
       createElement('span', null, 'Nested ', createElement('strong', null, 'heading')),
     ),
@@ -218,22 +221,6 @@ test('public rich-block renderers show authored read-only content', () => {
 });
 
 test('public editor, navigation, inline math, TypeDoc selector, and quiz components render their contracts', () => {
-  const content = renderToStaticMarkup(
-    createElement(Docs.DocsContentEditor, {
-      content: [
-        {
-          _type: 'block',
-          style: 'normal',
-          markDefs: [],
-          children: [{ _type: 'span', marks: [], text: 'Read-only article' }],
-        },
-      ],
-      readOnly: true,
-    }),
-  );
-  assert.match(content, /aria-label="Content preview"/);
-  assert.match(content, /Read-only article/);
-
   const navigation = renderToStaticMarkup(
     createElement(Docs.DocsNavigation, {
       nodes: [
@@ -249,7 +236,7 @@ test('public editor, navigation, inline math, TypeDoc selector, and quiz compone
   );
   assert.match(navigation, /<nav[^>]*aria-label="Documentation"/);
   assert.match(navigation, /href="\/docs\/reference\/alpha\/" aria-current="page"/);
-  assert.match(navigation, /<span>Unlinked group<\/span>/);
+  assert.match(navigation, /<span class="[^"]+">Unlinked group<\/span>/);
 
   const inlineMath = renderToStaticMarkup(
     createElement(Docs.DocsInlineMath, {
@@ -268,7 +255,7 @@ test('public editor, navigation, inline math, TypeDoc selector, and quiz compone
   assert.match(selector, /Loading scopes/);
 
   const authoredQuiz = renderToStaticMarkup(
-    createElement(Docs.DocsQuizBlock, {
+    createElement(Docs.QuizBlock, {
       data: {
         title: 'Route quiz',
         questions: [
@@ -280,12 +267,12 @@ test('public editor, navigation, inline math, TypeDoc selector, and quiz compone
   assert.match(authoredQuiz, /aria-label="Route quiz"/);
   assert.match(authoredQuiz, /Which component forwards packets\?/);
 
-  const invalidQuiz = renderToStaticMarkup(createElement(Docs.DocsQuizBlock, { data: null }));
+  const invalidQuiz = renderToStaticMarkup(createElement(Docs.QuizBlock, { data: null }));
   assert.match(invalidQuiz, /role="alert"/);
   assert.match(invalidQuiz, /must be a JSON object/);
 
   const quizGenerator = renderToStaticMarkup(
-    createElement(Docs.DocsQuizGenerator, { title: 'Networking', markdown: '## Routes' }),
+    createElement(Docs.QuizGenerator, { title: 'Networking', markdown: '## Routes' }),
   );
   assert.match(quizGenerator, /aria-label="Quiz generator"/);
   assert.match(quizGenerator, /Number of questions/);

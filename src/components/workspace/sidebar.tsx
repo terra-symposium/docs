@@ -3704,7 +3704,7 @@ export function Nav({
             {siteTitle}
           </a>
           {siteDesc && <p className="m-0 mt-1 line-clamp-1 text-sm text-primary-11">{siteDesc}</p>}
-          {(sects.length > 0 || permission === 'write') && (
+          {(sects.length > 1 || permission === 'write') && (
             <div className="mt-2 flex items-center">
               <div className={cn('block min-w-0 flex-1 rounded-md transition-opacity')}>
                 <Select

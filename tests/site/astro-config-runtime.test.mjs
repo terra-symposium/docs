@@ -71,14 +71,18 @@ test('injects the Docs 404 route and rejects host overrides', async () => {
   }
 });
 
-test('leaves React and ReactDOM external to SSR bundles', async () => {
+test('resolves browser React to the Docs runtime and lets SSR use its adapters', async () => {
   const origDocsRoot = process.env.DOCS_ROOT;
   try {
     process.env.DOCS_ROOT = packageRoot;
     const vite = (await import(`${configUrl}?package-react=${Date.now()}`)).default.vite;
     const aliases = vite.resolve.alias;
-    assert.equal(findAlias(aliases, 'react'), undefined);
-    assert.equal(findAlias(aliases, 'react-dom'), undefined);
+    for (const specifier of ['react', 'react-dom']) {
+      const alias = findAlias(aliases, specifier);
+      assert.ok(alias, `${specifier} resolves to the Docs React runtime`);
+      assert.ok(alias.replacement);
+      assert.equal(alias.customResolver(specifier, undefined, { ssr: true }), null);
+    }
     assert.equal(vite.ssr.optimizeDeps, undefined);
   } finally {
     if (origDocsRoot === undefined) delete process.env.DOCS_ROOT;
@@ -113,8 +117,11 @@ test('resolves Styling and Radix without aliasing the consumer React runtime', a
       injectScript: (_stage, content) => injected.push(content),
     });
     assert.ok(injected.some((content) => content.includes('"delivery":"email"')));
-    assert.equal(findAlias(docsOwnedAliases, 'react'), undefined);
-    assert.equal(findAlias(docsOwnedAliases, 'react-dom'), undefined);
+    for (const specifier of ['react', 'react-dom']) {
+      const alias = findAlias(docsOwnedAliases, specifier);
+      assert.ok(alias, `${specifier} resolves to the Docs React runtime`);
+      assert.equal(alias.customResolver(specifier, undefined, { ssr: true }), null);
+    }
     assert.equal(findAlias(docsOwnedAliases, '@radix-ui/react-context'), undefined);
     const consumerRoot = join(fixtureRoot, 'consumer-owned');
     const consumerNodeModules = join(consumerRoot, 'node_modules');
@@ -200,8 +207,11 @@ test('resolves Styling and Radix without aliasing the consumer React runtime', a
     process.env.DOCS_ROOT = consumerRoot;
     const consumerAliases = (await import(`${configUrl}?consumer-owned=${Date.now()}`)).default.vite
       .resolve.alias;
-    assert.equal(findAlias(consumerAliases, 'react'), undefined);
-    assert.equal(findAlias(consumerAliases, 'react-dom'), undefined);
+    for (const specifier of ['react', 'react-dom']) {
+      const alias = findAlias(consumerAliases, specifier);
+      assert.ok(alias, `${specifier} resolves to the Docs React runtime`);
+      assert.equal(alias.customResolver(specifier, undefined, { ssr: true }), null);
+    }
     assert.equal(
       findAlias(consumerAliases, '@terra-symposium/styling')?.replacement,
       createRequire(resolve(consumerRoot, 'package.json')).resolve('@terra-symposium/styling'),

@@ -26,31 +26,32 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 TESTS
 //////////////////////////////////////////////////*/
 
-test('the packed Docs stylesheet is a single deterministic Styling and Docs cascade', async () => {
-  const style = await readFile(`${root}/dist/lib/style.css`, 'utf8');
-  assert.doesNotMatch(style, /@import\s|@tailwind\s|@terra-symposium\/styling\/ui\.css/);
+test('the published utility and prose stylesheets are deterministic, complete, and flattened', async () => {
+  const style = await readFile(`${root}/dist/lib/utilities.css`, 'utf8');
+  const prose = await readFile(`${root}/dist/lib/prose.css`, 'utf8');
+  for (const sheet of [style, prose])
+    assert.doesNotMatch(sheet, /@import\s|@tailwind\s|@terra-symposium\/styling\/ui\.css/);
   assert.match(style, /\.flex\s*\{\s*display:\s*flex\s*\}/);
   assert.match(style, /\.md\\:hidden\s*\{\s*display:\s*none\s*\}/);
   assert.match(style, /\.max-w-3xl\s*\{/);
-  assert.ok(style.includes('text-3xl'), 'rich text heading variant is present');
-  assert.match(style, /\.font-docs\s*\{/);
-  assert.match(style, /\.max-w-5xl\s*\{/);
+  assert.match(prose, /docs-block-stack/);
+  assert.match(prose, /docs-markdown-accordion/);
   const hiddenUtility = style.indexOf('.hidden{display:none}');
   assert.ok(hiddenUtility >= 0, 'base hidden utility is present');
   assert.ok(
     style.indexOf('.md\\:block{display:block}') > hiddenUtility,
     'responsive sidebar variant follows base utility',
   );
-  assert.match(style, /\.grain\s*\{/);
   assert.doesNotMatch(
     style,
     /@layer\s+(?:base|utilities)/,
     'packed CSS must survive consumer Tailwind passes',
   );
   const nestedSelectors = [];
-  postcss.parse(style).walkRules((rule) => {
-    if (/(^|[^\\])&/.test(rule.selector)) nestedSelectors.push(rule.selector);
-  });
+  for (const sheet of [style, prose])
+    postcss.parse(sheet).walkRules((rule) => {
+      if (/(^|[^\\])&/.test(rule.selector)) nestedSelectors.push(rule.selector);
+    });
   assert.deepEqual(
     nestedSelectors,
     [],
@@ -59,7 +60,7 @@ test('the packed Docs stylesheet is a single deterministic Styling and Docs casc
 });
 test('math font URLs in the package stylesheet resolve inside its published files', async () => {
   assert.match(
-    await readFile(`${root}/dist/lib/style.css`, 'utf8'),
+    await readFile(`${root}/dist/lib/prose.css`, 'utf8'),
     /fonts\/KaTeX_Main-Regular\.woff2/,
   );
   await stat(`${root}/dist/lib/fonts/KaTeX_Main-Regular.woff2`);

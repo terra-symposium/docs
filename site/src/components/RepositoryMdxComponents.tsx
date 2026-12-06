@@ -240,6 +240,19 @@ function Emails() {
   return <UnsupportedDocsComponent name="Emails" />;
 }
 
+export {
+  Code,
+  DocsAccordion,
+  DocsBlock,
+  DocsCallout,
+  DocsMath,
+  DocsTab,
+  Embed,
+  Emails,
+  Form,
+  Nodes,
+};
+
 export const REPOSITORY_MDX_COMPONENTS: Record<string, ComponentType<MdxProps>> = {
   DocsAccordion,
   DocsBlock,

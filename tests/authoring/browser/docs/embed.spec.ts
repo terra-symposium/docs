@@ -17,6 +17,7 @@ import type { Content } from '../../../harnesses/editor-support.js';
 TESTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-id docs.authoring.editor.renderer.embed
 test(
   'embed.spec: Render title and size without remote requests',
   {

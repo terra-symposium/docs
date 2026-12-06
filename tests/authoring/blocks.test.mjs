@@ -12,7 +12,7 @@ import test from 'node:test';
 import { createElement } from 'react';
 import { docsValToMd, mdToDocsVal } from '../../dist/lib/lib/docs/markdown-model.js';
 import { enabledDocsBlocks } from '../../dist/lib/lib/docs/block-types.js';
-import { DocsMd } from '../../dist/lib/components/MarkdownContent.js';
+import { DocsMd } from '../../dist/lib/components/docs/view.js';
 import { renderMd } from '../../dist/lib/lib/docs/markdown.js';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { stringifyDocBody } from '../../dist/lib/lib/runtime/content.js';
@@ -24,7 +24,7 @@ import {
   DocsRichBlock,
   DocsTextBlock,
   docsImageRenderer,
-} from '../../dist/lib/components/docs/blocks.js';
+} from '../../dist/lib/components/docs/blocks/index.js';
 
 // DATA
 import { DOCS_BLOCK_TYPES } from '../../dist/lib/lib/docs/block-types.js';
@@ -575,7 +575,7 @@ test.describe('Docs block conversion and rendering contracts', () => {
       assert.match(markdown, /^\| Task \| Details \|$/m);
       assert.match(
         markdown,
-        /Released Monday\.<br data-docs-paragraph-break>\*\*Complete before lecture\.\*\*<br data-docs-paragraph-break>Product<br>Operation: Usability/,
+        /Released Monday\.<br data-docs-paragraph-break>\*\*Complete before lecture\.\*\*<br data-docs-paragraph-break>Product<br\/>Operation: Usability/,
       );
       assert.doesNotMatch(markdown, /^:::docs table/m);
       assert.deepEqual(
@@ -805,7 +805,8 @@ test.describe('Docs block conversion and rendering contracts', () => {
           assert.equal((html.match(/role="tablist"/g) ?? []).length, 1);
           assert.equal((html.match(/role="tab"/g) ?? []).length, 2);
         } else {
-          assert.equal((html.match(/<details\b/g) ?? []).length, 2);
+          assert.equal((html.match(/docs-accordion-item/g) ?? []).length, 2);
+          assert.equal((html.match(/role="region"/g) ?? []).length, 2);
         }
       }
     });
@@ -919,7 +920,8 @@ test.describe('Docs block conversion and rendering contracts', () => {
         withoutPortableTextKeys([value]),
       );
       const rendered = renderMd(markdown);
-      assert.match(rendered, /<details[^>]*class="docs-markdown-accordion"/);
+      assert.match(rendered, /docs-markdown-accordions/);
+      assert.match(rendered, /docs-accordion-item/);
       assert.match(rendered, /Contacts and resources/);
       assert.match(rendered, /week = 1/);
       assert.doesNotMatch(rendered, /_type: (?:item|block|block|span)/);
@@ -1284,7 +1286,7 @@ Identify suitable companies and provide:
       const restored = mdToDocsVal(markdown);
       assert.match(
         markdown,
-        /^## Human-centred design prioritises end-users\.<br>This document covers two stages\./,
+        /^## Human-centred design prioritises end-users\.<br\/>This document covers two stages\./,
       );
       assert.equal(restored.length, 1);
       assert.equal(restored[0].style, 'h2');

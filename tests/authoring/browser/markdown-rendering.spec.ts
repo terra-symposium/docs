@@ -69,33 +69,7 @@ test(
 HELPERS
 //////////////////////////////////////////////////*/
 
-// hygiene-ignore single-use -- Keep the shared published-control journey as one named browser interaction boundary.
-/**
- * Confirms that the published Markdown route mounts interactive shared tabs.
- *
- * @param page Playwright page configured for the published Docs test site.
- *
- * @returns Completion after the Local/Hosted tab responds to input.
- */
-async function verifyPublishedMarkdownControls({
-  page,
-}: {
-  page: import('@playwright/test').Page;
-}): Promise<void> {
-  await page.goto('/1-developer/2-fixture/3-controls/');
-  await expect(page.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
-
-  const hostedTab = page.getByRole('tab', { name: 'Hosted', exact: true });
-  await expect(hostedTab).toBeVisible();
-  await hostedTab.click();
-  await expect(hostedTab).toHaveAttribute('aria-selected', 'true');
-  await expect(
-    page
-      .getByRole('tabpanel', { name: 'Hosted' })
-      .getByText('Save through the host adapter and confirm the reader route.', { exact: false }),
-  ).toBeVisible();
-}
-
+// @terra-test-id docs.site.static-tabs.respond
 test(
   'published Markdown tabs respond to input',
   {
@@ -105,7 +79,24 @@ test(
       description: 'Published tab interaction is checked in the desktop Docs layout.',
     },
   } as const,
-  verifyPublishedMarkdownControls,
+  async ({ page }) => {
+    await page.goto('/1-developer/4-fixture/3-controls/');
+    await expect(page.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
+
+    const hostedTab = page.getByRole('tab', { name: 'Hosted', exact: true });
+    const localTab = page.getByRole('tab', { name: 'Local', exact: true });
+    await expect(hostedTab).toBeVisible();
+    await hostedTab.click();
+    await expect(hostedTab).toHaveAttribute('aria-selected', 'true');
+    await expect(
+      page
+        .getByRole('tabpanel', { name: 'Hosted' })
+        .getByText('Save through the host adapter and confirm the reader route.', { exact: false }),
+    ).toBeVisible();
+    await hostedTab.press('ArrowLeft');
+    await expect(localTab).toHaveAttribute('aria-selected', 'true');
+    await expect(hostedTab).toHaveAttribute('aria-selected', 'false');
+  },
 );
 
 test(

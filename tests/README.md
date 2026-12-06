@@ -35,7 +35,7 @@ tests/
 │   └── browser/
 ├── harnesses/       # reusable test-only pages, data, and adapters
 ├── scripts/         # suite runners and report consolidation
-└── results/         # generated canonical reports and screenshot evidence
+└── results/         # one generated workbook and one PowerPoint
 ```
 
 `tests/browser/` contains cross-domain browser checks such as first-paint behavior. The Skills compiler is a separate package, so its tests remain in `packages/skills/tests/`; the unit runner includes them. Do not create parallel feature folders at the root when an owning domain already exists.
@@ -59,22 +59,21 @@ Use `<behavior>.test.mjs` for Node cases and `<flow>.spec.ts` for Playwright cas
 
 Keep test helpers, browser fixtures, runner scripts, and test-owned configuration under `tests/`. Imports should follow the current package exports or current build output; do not preserve a stale path after a source move. Run `pnpm run build` before diagnosing a missing `dist/lib/` import.
 
-All generated run artifacts go under `tests/results/`. Do not write screenshots, JSON reporter output, temporary builds, or spreadsheets beside source tests. Keep checked-in visual baselines beside their owning browser spec; baselines are inputs, not evidence of a passing run.
+All generated run artifacts stay under `tests/results/.staging/` until merged. Keep checked-in visual baselines beside their owning browser spec; baselines are inputs, not evidence of a passing run.
 
 ## Canonical evidence
 
-The reporting runner keeps one incrementally updated workbook and one screenshot deck:
+The reporting runner keeps exactly one incrementally updated workbook and one screenshot deck:
 
 ```text
 tests/results/
 ├── report.xlsx    # summary, diagnostics, and one sheet per domain
-├── report.pptx    # captured visual evidence, grouped by domain
-└── images/        # screenshots referenced by the ledger
+└── report.pptx    # captured visual evidence, grouped by domain
 ```
 
-The workbook is the durable source record. A very-hidden `_terra_state` sheet retains the complete keyed merge state, including test paths, projects, viewports, errors, diagnostics, and screenshot references. Visible domain sheets present the same results for review. The deck groups screenshot evidence by domain; logic-only cases remain in the workbook, and a suite with no screenshots still produces a placeholder deck.
+The workbook is the durable source record. A very-hidden `_terra_state` sheet retains the complete keyed merge state, including test paths, projects, viewports, errors, diagnostics, and screenshot bytes. Visible domain sheets present the same results for review. The deck groups screenshot evidence by domain; logic-only cases remain in the workbook, and a suite with no screenshots still produces a placeholder deck.
 
-Runners upsert stable case identities. A focused run updates matching cases and preserves other domains and unrun cases. Full suite runs reconcile stale identities from the files they execute. Diagnostics describe the latest imported run; they are not a historical log. The reporter removes generated staging and unreferenced reporter screenshots after a successful import. If a run is interrupted, inspect `tests/results/.staging/` before removing it.
+Runners upsert stable case identities. A focused run updates matching cases and preserves other domains and unrun cases. Full suite runs reconcile stale identities from the files they execute. Diagnostics describe the latest imported run; they are not a historical log. Raw screenshots, JSON reporter output, traces, and temporary workbook/deck files stay in `.staging/` and are removed after merge. If a run is interrupted, inspect that staging directory before removing it.
 
 ## Verify and report
 

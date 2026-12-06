@@ -130,7 +130,7 @@ test.describe(
     }
     test('long document descriptions remain fully visible at responsive widths', async ({
       page: p,
-    }) => {
+    }, testInfo) => {
       const desc =
         'This deliberately long document description wraps onto several lines at narrow viewports. The header must expand to show every line, keep the mode toolbar below it, and never hide the final sentence.';
       await p.goto('/parity-demo/');
@@ -149,7 +149,8 @@ test.describe(
         { name: 'breakpoint', width: 768, height: 900 },
         { name: 'mobile', width: 390, height: 844 },
       ]) {
-        await mkdir('tests/results/images', { recursive: true });
+        const screenshotDirectory = testInfo.outputDir;
+        await mkdir(screenshotDirectory, { recursive: true });
         await p.setViewportSize({ width: viewport.width, height: viewport.height });
         await expect
           .poll(() =>
@@ -175,7 +176,7 @@ test.describe(
           expect(layout!.descriptionHeight).toBeGreaterThan(layout!.lineHeight * 2);
         expect(layout!.descriptionBottom).toBeLessThanOrEqual(layout!.toolbarTop);
         await p.screenshot({
-          path: `tests/results/images/description-${viewport.name}.png`,
+          path: `${screenshotDirectory}/description-${viewport.name}.png`,
           fullPage: true,
           style: 'astro-dev-toolbar, astro-dev-overlay { display: none !important; }',
         });

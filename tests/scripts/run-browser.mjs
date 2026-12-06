@@ -96,11 +96,10 @@ if (!failures.length) {
 await pruneDatedReportBundles(resultsRoot);
 await fs.rm(staging, { recursive: true, force: true });
 if (failures.length) {
-  await fs.writeFile(path.join(resultsRoot, 'run-failures.txt'), `${failures.join('\n')}\n`);
+  process.stderr.write(`${failures.join('\n')}\n`);
   process.exitCode = 1;
-} else {
-  await fs.rm(path.join(resultsRoot, 'run-failures.txt'), { force: true });
 }
+await fs.rm(path.join(resultsRoot, 'run-failures.txt'), { force: true });
 process.stdout.write(
   `Browser evidence is maintained at ${path.join(resultsRoot, 'report.xlsx')} and ${path.join(resultsRoot, 'report.pptx')}.\n`,
 );

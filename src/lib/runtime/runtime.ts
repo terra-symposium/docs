@@ -24,6 +24,7 @@ export const cn = stylingCn;
  *
  * @returns Whether it is a non-null, non-array object.
  */
+// @terra-test-source docs.runtime.is-rec
 export const isRec = (val: unknown): val is Record<string, unknown> =>
   Boolean(val && typeof val === 'object' && !Array.isArray(val));
 /**
@@ -182,11 +183,19 @@ HELPERS
 export function resolvedEdges(graph: unknown): ArcEdge[] {
   const record = isRec(graph) ? graph : {};
   const nodes: ArcNode[] = Array.isArray(record.nodes)
-    ? record.nodes.filter((n): n is ArcNode => isRec(n) && !n.hidden)
+    ? record.nodes.filter(
+        // @terra-test-source docs.runtime.resolved-edges.visible-nodes
+        (n): n is ArcNode => isRec(n) && !n.hidden,
+      )
     : [];
-  // @terra-test-source docs.runtime.resolved-edges.visible-nodes
-  const keys = new Set(nodes.flatMap((n) => (typeof n._key === 'string' ? [n._key] : [])));
+  const keys = new Set(
+    nodes.flatMap(
+      // @terra-test-source docs.runtime.resolved-edges.node-keys
+      (n) => (typeof n._key === 'string' ? [n._key] : []),
+    ),
+  );
   const edges: ArcEdge[] = (Array.isArray(record.edges) ? record.edges : []).filter(
+    // @terra-test-source docs.runtime.resolved-edges.valid-edges
     (e): e is ArcEdge =>
       isRec(e) &&
       typeof e.source === 'string' &&
@@ -194,27 +203,35 @@ export function resolvedEdges(graph: unknown): ArcEdge[] {
       keys.has(e.source) &&
       keys.has(e.target),
   );
-  // @terra-test-source docs.runtime.resolved-edges.valid-edges
-  const terminalKey = nodes.find((n) => n.type === 'terminal')?._key;
+  const terminalKey = nodes.find(
+    // @terra-test-source docs.runtime.resolved-edges.find-terminal
+    (n) => n.type === 'terminal',
+  )?._key;
   if (typeof terminalKey !== 'string') return edges;
   return [
     ...edges,
-    ...nodes.flatMap((n) => {
-      if (
-        n.type !== 'content' ||
-        typeof n._key !== 'string' ||
-        edges.some((edge) => edge.source === n._key)
-      )
-        return [];
-      return [
-        {
-          _key: `terminal:${n._key}`,
-          _type: 'edge',
-          source: n._key,
-          target: terminalKey as string,
-        },
-      ];
-    }),
+    ...nodes.flatMap(
+      // @terra-test-source docs.runtime.resolved-edges.connect-content
+      (n) => {
+        if (
+          n.type !== 'content' ||
+          typeof n._key !== 'string' ||
+          edges.some(
+            // @terra-test-source docs.runtime.resolved-edges.has-outgoing-edge
+            (edge) => edge.source === n._key,
+          )
+        )
+          return [];
+        return [
+          {
+            _key: `terminal:${n._key}`,
+            _type: 'edge',
+            source: n._key,
+            target: terminalKey as string,
+          },
+        ];
+      },
+    ),
   ];
 }
 

@@ -42,6 +42,7 @@ test(
 );
 
 // @terra-test-id docs.public-docs.change
+// @terra-test-id docs.authoring.editor.wrapper.on-change
 test(
   'public Docs wrapper forwards controlled editor changes to its caller',
   DESKTOP_VIEWPORT,

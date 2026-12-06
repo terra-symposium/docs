@@ -6,7 +6,7 @@
 import { map } from 'nanostores';
 import { useStore } from '@nanostores/react';
 import { useState, type JSX } from 'react';
-import SaveControls from '../../src/components/datatable/features/save.js';
+import { SaveControls } from '../../src/components/datatable/features/save.js';
 import type {
   CacheRecord,
   DataRecord,
@@ -94,26 +94,28 @@ export default function SaveControlsHarness(): JSX.Element {
   return (
     <main className="mx-auto min-h-svh max-w-3xl space-y-4 p-6">
       <h1>Save controls fixture</h1>
-      <SaveControls
-        changed
-        discardContext={{
-          store: interfaceStore,
-          cache: cacheStore,
-          initialInterface: baselineInterface,
-          initialCache: baselineCache,
-          initialUi: baselineUi,
-          baselineData,
-          setDraftData,
-          setHasLocalEdits,
-          setFilter,
-          setUi,
-          logger: setLoggedSnapshot,
-        }}
-        saveContext={{
-          payload,
-          onSave: (bundle) => setSavedPayload(bundle),
-        }}
-      />
+      <div data-testid="discard-controls">
+        <SaveControls
+          changed
+          discardContext={{
+            store: interfaceStore,
+            cache: cacheStore,
+            initialInterface: baselineInterface,
+            initialCache: baselineCache,
+            initialUi: baselineUi,
+            baselineData,
+            setDraftData,
+            setHasLocalEdits,
+            setFilter,
+            setUi,
+            logger: setLoggedSnapshot,
+          }}
+          saveContext={{
+            payload,
+            onSave: (bundle) => setSavedPayload(bundle),
+          }}
+        />
+      </div>
       <output aria-label="Save state">
         {JSON.stringify({
           hasLocalEdits,

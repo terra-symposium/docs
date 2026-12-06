@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { colors, invert } from '@terra-symposium/styling';
-import { docsHueTheme } from '../../src/lib/docs/docs-theme.ts';
+import { docsHueStyle } from '../../dist/lib/lib/docs/hue-style.js';
 
 // @terra-test-id docs.workspace.theme.accent
 test('Docs hue theme emits all accent scales and complementary secondary colors', () => {
   const hue = 145;
-  const theme = docsHueTheme(hue);
+  const theme = docsHueStyle(hue);
   const [primary] = colors(hue);
   const [secondary] = colors(invert(hue));
 
@@ -21,7 +21,7 @@ test('Docs hue theme emits all accent scales and complementary secondary colors'
 
 // @terra-test-id docs.workspace.theme.neutral
 test('Docs neutral theme uses neutral gray for primary, secondary, and gray scales', () => {
-  const theme = docsHueTheme(null);
+  const theme = docsHueStyle(null);
   const [gray] = colors(null);
 
   assert.equal(theme['--hue'], '0');

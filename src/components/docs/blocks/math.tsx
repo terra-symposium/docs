@@ -86,6 +86,7 @@ COMPONENTS
  * \frac{a^2}{b_n}
  * $$
  */
+// @terra-test-source docs.authoring.math.render
 export function renderMath({
   code,
   inline,
@@ -100,39 +101,53 @@ export function renderMath({
   const [open, setOpen] = useState(false);
   const [val, setVal] = useState(code);
   const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    setVal(code);
-  }, [code]);
-  useEffect(() => {
-    if (!ref.current || !write) return;
-    (ref.current as BlockTgt).__blockActions = [
-      {
-        text: 'Edit Formula',
-        icon: <Edit className={DOCS_LAYOUT_CLASSES.iconBeforeLabel} aria-hidden="true" />,
-        onSelect: () => setOpen(true),
-      },
-      {
-        text: `Set to ${inline ? 'Display' : 'Inline'}`,
-        icon: <FunctionMath className={DOCS_LAYOUT_CLASSES.iconBeforeLabel} aria-hidden="true" />,
-        onSelect: () => write(code, !inline),
-      },
-    ];
-  }, [code, inline, write]);
+  useEffect(
+    // @terra-test-source docs.authoring.math.sync-formula-state
+    () => {
+      setVal(code);
+    },
+    [code],
+  );
+  useEffect(
+    // @terra-test-source docs.authoring.math.editor-actions
+    () => {
+      if (!ref.current || !write) return;
+      (ref.current as BlockTgt).__blockActions = [
+        {
+          text: 'Edit Formula',
+          icon: <Edit className={DOCS_LAYOUT_CLASSES.iconBeforeLabel} aria-hidden="true" />,
+          // @terra-test-source docs.authoring.math.open-editor
+          onSelect: () => setOpen(true),
+        },
+        {
+          text: `Set to ${inline ? 'Display' : 'Inline'}`,
+          icon: <FunctionMath className={DOCS_LAYOUT_CLASSES.iconBeforeLabel} aria-hidden="true" />,
+          // @terra-test-source docs.authoring.math.toggle-display-mode
+          onSelect: () => write(code, !inline),
+        },
+      ];
+    },
+    [code, inline, write],
+  );
   const math = createElement(inline ? 'span' : 'div', {
     className: cn('math', !inline && 'my-4 flex w-full justify-center overflow-x-auto', className),
     dangerouslySetInnerHTML: {
-      __html: useMemo(() => {
-        if (!code) return '';
-        try {
-          return katex.renderToString(code, {
-            throwOnError: false,
-            displayMode: !inline,
-            strict: false,
-          });
-        } catch (err) {
-          return `<span class="text-red-500">${String(err)}</span>`;
-        }
-      }, [code, inline]),
+      __html: useMemo(
+        // @terra-test-source docs.authoring.math.katex-render
+        () => {
+          if (!code) return '';
+          try {
+            return katex.renderToString(code, {
+              throwOnError: false,
+              displayMode: !inline,
+              strict: false,
+            });
+          } catch (err) {
+            return `<span class="text-red-500">${String(err)}</span>`;
+          }
+        },
+        [code, inline],
+      ),
     },
   });
   if (!write) return math;
@@ -159,22 +174,31 @@ export function renderMath({
         <PopoverContent
           align="center"
           className="not-prose z-[120] w-96 space-y-4"
-          onClick={(e) => e.stopPropagation()}
-          onInteractOutside={(e) => {
-            if (
-              (e.target as HTMLElement).closest(
-                '[data-radix-popper-content-wrapper], [data-radix-menu-content]',
+          onClick={
+            /* @terra-test-source docs.authoring.math.popover-click */
+            (e) => e.stopPropagation()
+          }
+          onInteractOutside={
+            /* @terra-test-source docs.authoring.math.outside-interaction */
+            (e) => {
+              if (
+                (e.target as HTMLElement).closest(
+                  '[data-radix-popper-content-wrapper], [data-radix-menu-content]',
+                )
               )
-            )
-              e.preventDefault();
-          }}
+                e.preventDefault();
+            }
+          }
         >
           <div className="space-y-2">
             <h4 className="text-sm font-semibold">Edit LaTeX Formula</h4>
             <Textarea
               aria-label="LaTeX formula"
               value={val}
-              onChange={(e) => setVal(e.target.value)}
+              onChange={
+                /* @terra-test-source docs.authoring.math.formula-input */
+                (e) => setVal(e.target.value)
+              }
               placeholder="f'(x) = ..."
               className="h-32 font-mono text-xs"
             />
@@ -183,20 +207,26 @@ export function renderMath({
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => {
-                setVal(code);
-                setOpen(false);
-              }}
+              onClick={
+                /* @terra-test-source docs.authoring.math.cancel-edit */
+                () => {
+                  setVal(code);
+                  setOpen(false);
+                }
+              }
             >
               Cancel
             </Button>
             <Button
               variant="default"
               size="sm"
-              onClick={() => {
-                write(val, inline);
-                setOpen(false);
-              }}
+              onClick={
+                /* @terra-test-source docs.authoring.math.save-edit */
+                () => {
+                  write(val, inline);
+                  setOpen(false);
+                }
+              }
             >
               Save Formula
             </Button>
@@ -214,6 +244,7 @@ export function renderMath({
  *
  * @return The rendered math expression.
  */
+/* @terra-test-source docs.authoring.math.readonly-block */
 function MathBlock({ block }: { block: MathBlockData }): JSX.Element {
   return renderMath({ code: block.code ?? '', inline: Boolean(block.inline) });
 }
@@ -229,6 +260,7 @@ function MathBlock({ block }: { block: MathBlockData }): JSX.Element {
  *
  * @return The math block renderer in editable or read-only mode.
  */
+/* @terra-test-source docs.authoring.math.block-renderer */
 export function renderMathBlock({
   attributes: attrs,
   children,
@@ -254,6 +286,7 @@ export function renderMathBlock({
  *
  * @return Math expression controls and nested content connected to Portable Text updates.
  */
+/* @terra-test-source docs.authoring.math.editor-wrapper */
 function MathEditor(mathOpts: PortableTextBlockEditorProps<MathBlockData>): JSX.Element {
   return <MathEditorContent {...mathOpts} editor={useEditor()} />;
 }
@@ -269,6 +302,7 @@ function MathEditor(mathOpts: PortableTextBlockEditorProps<MathBlockData>): JSX.
  *
  * @return The math block controls and any nested editor content.
  */
+/* @terra-test-source docs.authoring.math.editor-content */
 function MathEditorContent({
   attributes: attrs,
   children,
@@ -287,6 +321,7 @@ function MathEditorContent({
       {renderMath({
         code: math.code ?? '',
         ...(math.inline === undefined ? {} : { inline: math.inline }),
+        /* @terra-test-source docs.authoring.math.persist-edit */
         write: (c, i) =>
           editor.send({ type: 'block.set', at: path, props: { code: c, inline: i } }),
       })}
@@ -309,7 +344,7 @@ Object.assign(MathEditorContent, { displayName: 'DocsMathEditorContent' });
  *
  * @returns The inline formula with its editor attributes and nested content.
  */
-// @terra-test-source docs.authoring.math.inline
+// @terra-test-source docs.authoring.math.inline-component
 export function MathInline({
   attributes: attrs,
   children,

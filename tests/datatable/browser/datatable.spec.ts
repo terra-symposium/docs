@@ -269,9 +269,10 @@ test(
     const readOutput = async (label: string) =>
       JSON.parse((await page.getByLabel(label).textContent()) ?? 'null');
 
-    await expect(page.getByRole('button', { name: 'Discard' })).toBeEnabled();
-    await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
-    await page.getByRole('button', { name: 'Discard' }).click();
+    const controls = page.getByTestId('discard-controls');
+    await expect(controls.getByRole('button', { name: 'Discard' })).toBeEnabled();
+    await expect(controls.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
+    await controls.getByRole('button', { name: 'Discard' }).click();
 
     const state = await readOutput('Save state');
     expect(state.hasLocalEdits).toBe(false);
@@ -293,7 +294,7 @@ test(
     expect(log.currentCache.primary[0].nested.value).toBe('changed cache');
     expect(log.initialCache.primary[0].nested.value).toBe('baseline cache');
 
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await controls.getByRole('button', { name: 'Save', exact: true }).click();
     expect(await readOutput('Saved payload')).toEqual({
       schema: [{ name: 'name', type: 'text' }],
       updates: [{ _id: 'a', name: 'Alpha' }],
@@ -322,7 +323,11 @@ test(
       .getByTestId('export-controls')
       .getByRole('button', { name: 'Save', exact: true })
       .click();
-    expect(await readOutput('Exported payload')).toEqual(await readOutput('Saved payload'));
+    expect(await readOutput('Exported payload')).toMatchObject({
+      schema: [{ name: 'name', type: 'text' }],
+      updates: [{ _id: 'a', name: 'Alpha' }],
+    });
+    expect(await readOutput('Saved payload')).toBeNull();
     expect(await readOutput('Save after export called')).toBe(false);
 
     await page

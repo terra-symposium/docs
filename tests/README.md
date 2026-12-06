@@ -13,7 +13,7 @@ Run commands at the repository root. `pnpm install --frozen-lockfile` installs t
 | `pnpm run test`                 | Unit and browser suites, in sequence.                                                     |
 | `pnpm run hygiene:all`          | Repository-wide Quality checks.                                                           |
 
-The source-coverage plan is bounded to files named by `config/test-coverage.json`; it does not establish that every function in Docs has a test. `config/tests.json` assigns the unit and browser commands to CI. A green browser listing proves discovery only; inspect the result report for execution.
+`config/test-coverage.json` is an exhaustive function inventory for its declared source files. The validator parses those files and requires each runtime function and callback to have one source marker and a linked assertion test, or a specific exclusion linked to the owning test. It also verifies every manifest entry and test ID against the live source and test tree. Adding a file to `sources` means inventorying all of its functions, including nested callbacks; do not add a partial source scope or weaken the validator to get a green result. A marker is bookkeeping, not proof: the linked test must assert the behavior named by the row. Prefer mapping several callbacks to one owner journey only when its assertion observes their result; otherwise add a focused test. `config/tests.json` assigns the unit and browser commands to CI. A green browser listing proves discovery only; inspect the result report for execution.
 
 ## Domains and files
 
@@ -46,10 +46,14 @@ Use `<behavior>.test.mjs` for Node cases and `<flow>.spec.ts` for Playwright cas
 
 - Unit tests assert pure helpers, serializers, parsers, adapters, and public package contracts.
 - Browser tests exercise visible controls and state transitions in a controlled local fixture or generated published site.
+- The local Playwright server serves `dist/site/` with the deterministic fixture routes; the published server serves the consumer output in `dist/docs/`. Put consumer-only behavior, such as the integration-injected `/404.html`, in the published project instead of adding a duplicate route to the fixture site.
+- Query custom radio controls by their accessible role and name when they do not expose a native label association. Measure the element that owns the contract: the toolbar frame is full width, while its mode control is a compact child.
+- Refresh a screenshot baseline only after inspecting the actual render against the intended source change. Then rerun the same visual case without snapshot update mode.
 - Package tests import `@terra-symposium/docs` or a declared package subpath when checking consumer-facing exports. Use built `dist/lib/` modules only for internal implementation contracts that need a direct unit seam.
 - Browser fixtures and reusable adapters belong in `tests/harnesses/`. Keep fixtures deterministic; mock network and host behavior unless the test specifically owns that integration boundary.
 - Source-coverage rows belong to assertions that prove the mapped behavior. For private callbacks, link a test only when it checks the callback's visible result. Use an explicit exclusion for generated, framework-owned, type-only, or owner-covered behavior and explain why.
-- Before mapping a source file, inventory its declarations and nested callbacks. The validator expects complete coverage for each file in the bounded map; do not add a partial file or add marker comments without an assertion.
+- Before mapping a source file, inventory every runtime declaration and nested callback. Each function gets exactly one `@terra-test-source` marker and one manifest row; each row links one or more `@terra-test-id` cases with assertions. Use owner-covered exclusions only when the linked test observes the callback's effect. Do not mark a callback excluded just because it is private or hard to reach.
+- Run `pnpm run test:source-coverage` before the unit suite. When it reports a missing source reference, compare the row with current source, then either place its marker on the live function or repair/remove the stale row with the surviving behavior and evidence accounted for. After the source markers pass, fix every unaccounted function the AST inventory reports; do not stop at the first error.
 
 ## Imports and generated files
 

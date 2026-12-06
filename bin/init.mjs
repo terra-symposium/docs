@@ -30,7 +30,10 @@ const starterFiles = [
  */
 // @terra-test-source docs.tooling.init.project
 export async function initDocsProject(args) {
-  const names = args.filter((arg) => arg !== '--no-install');
+  const names = args.filter(
+    // @terra-test-source docs.tooling.init.filter-args
+    (arg) => arg !== '--no-install',
+  );
   if (names.length !== 1 || names[0].startsWith('-'))
     throw new Error('Usage: docs init <directory> [--no-install]');
 
@@ -47,14 +50,21 @@ export async function initDocsProject(args) {
   if (!args.includes('--no-install')) {
     // Preserve a named completion boundary so failed installs report the destination after the child exits.
     // hygiene-ignore single-use -- The exit status is read after the child process resolves, without moving its await into the failure branch.
-    const code = await new Promise((done, reject) => {
-      const child = spawn(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', ['install'], {
-        cwd: dest,
-        stdio: 'inherit',
-      });
-      child.on('error', reject);
-      child.on('exit', (status) => done(status ?? 1));
-    });
+    const code = await new Promise(
+      // @terra-test-source docs.tooling.init.install-callback
+      (done, reject) => {
+        const child = spawn(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', ['install'], {
+          cwd: dest,
+          stdio: 'inherit',
+        });
+        child.on('error', reject);
+        child.on(
+          'exit',
+          // @terra-test-source docs.tooling.init.child-exit
+          (status) => done(status ?? 1),
+        );
+      },
+    );
     if (code !== 0) throw new Error(`pnpm install failed in ${dest}`);
   }
   console.log(`Docs site created in ${dest}`);

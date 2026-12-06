@@ -11,8 +11,7 @@ import { configureDocsHost } from '../../src/lib/workspace/host-runtime.js';
 import { useState } from 'react';
 
 // COMPONENTS
-import { ContentEditor } from '../../src/components/docs/ContentEditor.js';
-import { Docs } from '../../src/components/docs/Docs.js';
+import { ContentEditor, Docs } from '../../src/components/docs/editor.js';
 import { StrictMode } from 'react';
 
 // TYPES

@@ -50,6 +50,7 @@ COMPONENTS
  *
  * @return A heading with a copy-link button.
  */
+// @terra-test-source docs.heading.component
 export function Heading({
   children,
   level,
@@ -58,22 +59,28 @@ export function Heading({
   level: 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
 }): React.JSX.Element {
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [text, setText] = useState(() => {
-    const pending = Children.toArray(children).reverse();
-    let result = '';
-    while (pending.length > 0) {
-      const child = pending.pop();
-      if (typeof child === 'string' || typeof child === 'number') result += String(child);
-      else if (isValidElement<{ children?: ReactNode }>(child))
-        pending.push(...Children.toArray(child.props.children).reverse());
-    }
-    return result.trim();
-  });
-  useEffect(() => {
+  const [text, setText] = useState(
+    // @terra-test-source docs.heading.component.child-text
+    () => {
+      const pending = Children.toArray(children).reverse();
+      let result = '';
+      while (pending.length > 0) {
+        const child = pending.pop();
+        if (typeof child === 'string' || typeof child === 'number') result += String(child);
+        else if (isValidElement<{ children?: ReactNode }>(child))
+          pending.push(...Children.toArray(child.props.children).reverse());
+      }
+      return result.trim();
+    },
+  );
+  useEffect(
     // @terra-test-source docs.heading.component.refresh-text
-    const renderedText = headingRef.current?.textContent?.trim();
-    if (renderedText) setText(renderedText);
-  }, [children]);
+    () => {
+      const renderedText = headingRef.current?.textContent?.trim();
+      if (renderedText) setText(renderedText);
+    },
+    [children],
+  );
   const id = toHeadingId(text);
   const Heading = level;
   return (
@@ -83,23 +90,26 @@ export function Heading({
         className="heading-anchor"
         aria-label={`Copy link to ${text}`}
         title={`Copy link to ${text}`}
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(
-              `${window.location.origin}${window.location.pathname}#${id}`,
-            );
-            toast.success('Link copied', {
-              duration: 2800,
-              style: {
-                background: 'rgb(var(--primary-9))',
-                borderColor: 'rgb(var(--primary-9))',
-                color: 'rgb(var(--primary-1))',
-              },
-            });
-          } catch {
-            toast.error('Unable to copy link');
+        onClick={
+          // @terra-test-source docs.heading.component.copy-link
+          async () => {
+            try {
+              await navigator.clipboard.writeText(
+                `${window.location.origin}${window.location.pathname}#${id}`,
+              );
+              toast.success('Link copied', {
+                duration: 2800,
+                style: {
+                  background: 'rgb(var(--primary-9))',
+                  borderColor: 'rgb(var(--primary-9))',
+                  color: 'rgb(var(--primary-1))',
+                },
+              });
+            } catch {
+              toast.error('Unable to copy link');
+            }
           }
-        }}
+        }
       >
         {children}
         <span className="heading-anchor-icon" aria-hidden="true">

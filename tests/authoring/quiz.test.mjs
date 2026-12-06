@@ -9,14 +9,14 @@ IMPORTS
 // API
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseDocsAuthoredQuiz, parseDocsQuiz } from '@terra-symposium/docs';
+import { parseGeneratedQuiz, parseQuiz } from '@terra-symposium/docs';
 
 /*//////////////////////////////////////////////////
 TESTS
 //////////////////////////////////////////////////*/
 
 test('quiz response validation accepts both supported question types', () => {
-  const quiz = parseDocsQuiz({
+  const quiz = parseGeneratedQuiz({
     title: 'Leaf quiz',
     questions: [
       { type: 'multipleChoice', prompt: 'Pick one', opts: ['A', 'B'], answer: 'B' },
@@ -30,20 +30,20 @@ test('quiz response validation accepts both supported question types', () => {
 test('quiz response validation rejects malformed question data', () => {
   assert.throws(
     () =>
-      parseDocsQuiz({
+      parseGeneratedQuiz({
         title: 'Invalid',
         questions: [{ type: 'multipleChoice', prompt: 'Pick one', opts: ['A', 'B'], answer: 'C' }],
       }),
     /correct answer selected from those options/,
   );
   assert.throws(
-    () => parseDocsQuiz({ title: 'Empty', questions: [] }),
+    () => parseGeneratedQuiz({ title: 'Empty', questions: [] }),
     /between one and twenty questions/,
   );
 });
 
 test('authored quiz validation normalizes the public document shape', () => {
-  const quiz = parseDocsAuthoredQuiz({
+  const quiz = parseQuiz({
     title: 'Leaf quiz',
     questions: [
       { title: 'Routing', prompt: 'What routes requests?', answer: 'A router', extra: true },
@@ -57,14 +57,11 @@ test('authored quiz validation normalizes the public document shape', () => {
 });
 
 test('authored quiz validation rejects missing text and nested Docs containers', () => {
-  assert.throws(() => parseDocsAuthoredQuiz(null), /must be a JSON object/);
-  assert.throws(
-    () => parseDocsAuthoredQuiz({ title: 'Empty', questions: [] }),
-    /at least one question/,
-  );
+  assert.throws(() => parseQuiz(null), /must be a JSON object/);
+  assert.throws(() => parseQuiz({ title: 'Empty', questions: [] }), /at least one question/);
   assert.throws(
     () =>
-      parseDocsAuthoredQuiz({
+      parseQuiz({
         title: 'Nested',
         questions: [{ title: 'Q', prompt: '::: callout\ntext\n:::', answer: 'A' }],
       }),

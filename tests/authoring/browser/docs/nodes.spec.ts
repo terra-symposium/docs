@@ -71,6 +71,7 @@ test.describe(
       await openEditor(p, nodesFixture);
       await expect(p.locator('[data-docs-editor-block="Nodes"]')).toHaveCSS('height', '240px');
     });
+    // @terra-test-id docs.authoring.editor.renderer.nodes
     test('nodes.spec: Render nodes and edges', async ({ page: p }) => {
       await openEditor(p, nodesFixture);
       const flowchart = p.locator('[data-docs-editor-block="Nodes"]');

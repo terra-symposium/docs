@@ -25,6 +25,7 @@ HELPERS
  *
  * @returns Inline CSS variables for the initial Docs theme.
  */
+// @terra-test-source docs.workspace.theme.build
 export function docsHueStyle(hue: number | null): CSSProperties {
   const [primary, baseGray] = colors(hue);
   const [secondary, gray] = hue === null ? [baseGray, baseGray] : colors(invert(hue));

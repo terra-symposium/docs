@@ -21,7 +21,7 @@ const root = resolve(fileURLToPath(new URL('../..', import.meta.url)));
  *
  * @returns {string} Fixture source text.
  */
-const fixture = (name) => readFileSync(join(root, 'scripts/docs-sanitize/fixtures', name), 'utf8');
+const fixture = (name) => readFileSync(join(root, 'scripts/hygiene/docs/fixtures', name), 'utf8');
 /**
  * Run the public sanitizer command against an isolated fixture path.
  *
@@ -31,7 +31,7 @@ const fixture = (name) => readFileSync(join(root, 'scripts/docs-sanitize/fixture
  * @returns {import('node:child_process').SpawnSyncReturns<string>} Command result.
  */
 const run = (mode, path) =>
-  spawnSync('python3', [join(root, 'scripts/docs-sanitize/cli.py'), mode, path], {
+  spawnSync('python3', [join(root, 'scripts/hygiene/docs/cli.py'), mode, path], {
     encoding: 'utf8',
   });
 

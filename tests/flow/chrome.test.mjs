@@ -13,7 +13,7 @@ import {
   getNodeSize,
   Handles,
   SkeletonCard,
-} from '../../dist/lib/components/flow/_chrome.js';
+} from '../../dist/lib/components/docs/blocks/nodes/_chrome.js';
 
 // @terra-test-id docs.flow.chrome.group-id
 test('flow chrome group id prefers parent metadata and accepts embedded group ids', () => {

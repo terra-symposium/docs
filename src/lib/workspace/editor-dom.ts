@@ -59,7 +59,10 @@ export function captureNodePath(root: Node, tgt: Node | null): number[] | null {
   let cur: Node | null = tgt;
   while (cur && cur !== root) {
     if (!cur.parentNode) return null;
-    const i = Array.from(cur.parentNode.childNodes).findIndex((c) => c === cur);
+    const i = Array.from(cur.parentNode.childNodes).findIndex(
+      // @terra-test-source docs.workspace.editor-dom.capture-node-path.find-index-callback
+      (c) => c === cur,
+    );
     if (i === -1) return null;
     path.unshift(i);
     cur = cur.parentNode;
@@ -110,10 +113,15 @@ export function pasteMd(
   selection?: EditorSel | null,
 ): void {
   if (typeof window !== 'undefined') {
-    window.requestAnimationFrame(() =>
-      window.requestAnimationFrame(() => {
-        insert(md, false, selection ?? null);
-      }),
+    window.requestAnimationFrame(
+      // @terra-test-source docs.workspace.editor-dom.paste-md.first-frame-callback
+      () =>
+        window.requestAnimationFrame(
+          // @terra-test-source docs.workspace.editor-dom.paste-md.second-frame-callback
+          () => {
+            insert(md, false, selection ?? null);
+          },
+        ),
     );
     return;
   }
@@ -177,7 +185,10 @@ export function htmlToMd(html: string): string {
     }
     const tag = el.tagName.toLowerCase();
     const children = Array.from(el.childNodes)
-      .map((c) => rendered.get(c) || '')
+      .map(
+        // @terra-test-source docs.workspace.editor-dom.html-to-md.children-callback
+        (c) => rendered.get(c) || '',
+      )
       .join('');
     let text = children;
     switch (tag) {
@@ -187,13 +198,19 @@ export function htmlToMd(html: string): string {
       case 'tfoot':
       case 'tr':
         text = `<${tag}${Array.from(el.attributes)
-          .map((a) => ` ${a.name}="${a.value}"`)
+          .map(
+            // @terra-test-source docs.workspace.editor-dom.html-to-md.table-attribute-callback
+            (a) => ` ${a.name}="${a.value}"`,
+          )
           .join('')}>\n${children}\n</${tag}>`;
         break;
       case 'th':
       case 'td':
         text = `<${tag}${Array.from(el.attributes)
-          .map((a) => ` ${a.name}="${a.value}"`)
+          .map(
+            // @terra-test-source docs.workspace.editor-dom.html-to-md.cell-attribute-callback
+            (a) => ` ${a.name}="${a.value}"`,
+          )
           .join('')}>\n${children.trim()}\n</${tag}>`;
         break;
       case 'h1':

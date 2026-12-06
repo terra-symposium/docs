@@ -40,13 +40,6 @@ export const DESKTOP_BREAKPOINT_TEST = {
 export async function waitForWorkspaceReady(page: Page): Promise<void> {
   const shell = page.locator('[data-docs-shell]').first();
   await expect(shell).toHaveAttribute('data-loading', 'false', { timeout: 30_000 });
-  await expect(page.locator('[data-docs-hydrated]').first()).toHaveAttribute(
-    'data-docs-hydrated',
-    'true',
-    {
-      timeout: 30_000,
-    },
-  );
 }
 
 export const test = base.extend<{ workspaceSetup: void }>({

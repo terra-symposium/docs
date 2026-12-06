@@ -2,8 +2,8 @@
  * Mounts source-backed block guidance with deterministic example and authoring notes.
  */
 
-import { BlockGuidance } from '../../src/components/docs/BlockGuidance.js';
-import type { BlockGuidanceEntry } from '../../src/components/docs/BlockGuidance.js';
+import { BlockGuidance } from '../../src/components/docs/guidance.js';
+import type { BlockGuidanceEntry } from '../../src/components/docs/guidance.js';
 import type { JSX } from 'react';
 
 const entry: BlockGuidanceEntry = {

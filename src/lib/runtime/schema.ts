@@ -70,4 +70,7 @@ GUARDS
 // @terra-test-source docs.runtime.schema.is-doc-body
 export const isDocBody = (val: unknown): val is DocBody =>
   Array.isArray(val) &&
-  val.every((block) => block && typeof block === 'object' && '_type' in block);
+  val.every(
+    // @terra-test-source docs.runtime.schema.is-doc-body.block-predicate
+    (block) => block && typeof block === 'object' && '_type' in block,
+  );

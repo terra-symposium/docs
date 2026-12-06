@@ -61,106 +61,147 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
    *
    * @return Nothing; the callback updates dialog state and browser focus.
    */
+  // @terra-test-source docs.site.search.open
   const open = () => {
     setOpened(true);
   };
-  useEffect(() => {
-    /**
-     * Opens search in response to the Docs site's custom search event.
-     *
-     * @return Nothing; the callback delegates to the dialog opener.
-     */
+  useEffect(
     // @terra-test-source docs.site.search.listener-effect
-    // @terra-test-source docs.site.search.event-handler
-    const onOpenSearch = () => open();
-    /**
-     * Opens search for the supported keyboard shortcuts outside form controls.
-     *
-     * @param event Keyboard event dispatched by the document.
-     *
-     * @return Nothing; a matching shortcut is prevented and opens the dialog.
-     */
-    // @terra-test-source docs.site.search.keyboard-handler
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        open();
-      } else if (
-        event.key === '/' &&
-        !/input|textarea|select/i.test((event.target as HTMLElement)?.tagName ?? '')
-      ) {
-        event.preventDefault();
-        open();
-      }
-    };
-    document.addEventListener('docs:open-search', onOpenSearch);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('docs:open-search', onOpenSearch);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, []);
-  useEffect(() => {
-    if (!opened || loaded) return;
-    fetch(`${normBase}_docs/search-index.json`)
-      .then((response) => {
-        if (!response.ok) throw new Error(`Search index returned ${response.status}`);
-        return response.json() as Promise<SearchDoc[]>;
-      })
-      .then((data) => {
-        setDocs(data);
-        setLoaded(true);
-      })
-      .catch(() => setFailed(true));
-  }, [loaded, normBase, opened]);
-  // @terra-test-source docs.site.search.fetch-error
-  const results = useMemo(() => {
-    const terms = query.toLowerCase().trim().split(S_REGEX).filter(Boolean);
-    if (!terms.length) return [];
-    return docs
-      .map((document) => {
-        const title = document.title.toLowerCase();
-        return {
-          document,
-          score:
-            terms.filter(
-              // @terra-test-source docs.site.search.rank-match
-              (term) =>
-                title.includes(term) ||
-                `${document.description} ${document.text}`.toLowerCase().includes(term),
-            ).length *
-              10 +
-            terms.filter((term) => title.includes(term)).length * 5,
-        };
-      })
-      .filter((result) => result.score > 0)
-      .sort(
-        (left, right) =>
-          right.score - left.score || left.document.title.localeCompare(right.document.title),
-      )
-      .slice(0, 10)
-      .map(({ document, score }) => {
-        const normText = document.text.replace(HygieneRegex.REGEX_S_G_REGEX(), ' ').trim();
-        const start = Math.max(
-          0,
-          normText.toLowerCase().indexOf((query.trim().split(S_REGEX)[0] ?? query).toLowerCase()) -
-            72,
+    () => {
+      /**
+       * Opens search in response to the Docs site's custom search event.
+       *
+       * @return Nothing; the callback delegates to the dialog opener.
+       */
+      // @terra-test-source docs.site.search.event-handler
+      const onOpenSearch = () => open();
+      /**
+       * Opens search for the supported keyboard shortcuts outside form controls.
+       *
+       * @param event Keyboard event dispatched by the document.
+       *
+       * @return Nothing; a matching shortcut is prevented and opens the dialog.
+       */
+      // @terra-test-source docs.site.search.keyboard-handler
+      const onKeyDown = (event: KeyboardEvent) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+          event.preventDefault();
+          open();
+        } else if (
+          event.key === '/' &&
+          !/input|textarea|select/i.test((event.target as HTMLElement)?.tagName ?? '')
+        ) {
+          event.preventDefault();
+          open();
+        }
+      };
+      window.addEventListener('docs:open-search', onOpenSearch);
+      document.addEventListener('keydown', onKeyDown);
+      return (
+        // @terra-test-source docs.site.search.listener-cleanup
+        () => {
+          window.removeEventListener('docs:open-search', onOpenSearch);
+          document.removeEventListener('keydown', onKeyDown);
+        }
+      );
+    },
+    [],
+  );
+  useEffect(
+    // @terra-test-source docs.site.search.fetch-effect
+    () => {
+      if (!opened || loaded) return;
+      fetch(`${normBase}_docs/search-index.json`)
+        .then(
+          // @terra-test-source docs.site.search.fetch-response
+          (response) => {
+            if (!response.ok) throw new Error(`Search index returned ${response.status}`);
+            return response.json() as Promise<SearchDoc[]>;
+          },
+        )
+        .then(
+          // @terra-test-source docs.site.search.fetch-data
+          (data) => {
+            setDocs(data);
+            setLoaded(true);
+          },
+        )
+        .catch(
+          // @terra-test-source docs.site.search.fetch-error
+          () => setFailed(true),
         );
-        const end = Math.min(normText.length, start + 190);
-        return {
-          document,
-          score,
-          excerpt: `${start > 0 ? '…' : ''}${normText.slice(start, end)}${end < normText.length ? '…' : ''}`,
-        };
-      });
-  }, [docs, query]);
+    },
+    [loaded, normBase, opened],
+  );
+  const results = useMemo(
+    // @terra-test-source docs.site.search.rank-results
+    () => {
+      const terms = query.toLowerCase().trim().split(S_REGEX).filter(Boolean);
+      if (!terms.length) return [];
+      return docs
+        .map(
+          // @terra-test-source docs.site.search.rank-map
+          (document) => {
+            const title = document.title.toLowerCase();
+            return {
+              document,
+              score:
+                terms.filter(
+                  // @terra-test-source docs.site.search.rank-match
+                  (term) =>
+                    title.includes(term) ||
+                    `${document.description} ${document.text}`.toLowerCase().includes(term),
+                ).length *
+                  10 +
+                terms.filter(
+                  // @terra-test-source docs.site.search.title-match
+                  (term) => title.includes(term),
+                ).length *
+                  5,
+            };
+          },
+        )
+        .filter(
+          // @terra-test-source docs.site.search.rank-filter
+          (result) => result.score > 0,
+        )
+        .sort(
+          // @terra-test-source docs.site.search.rank-sort
+          (left, right) =>
+            right.score - left.score || left.document.title.localeCompare(right.document.title),
+        )
+        .slice(0, 10)
+        .map(
+          // @terra-test-source docs.site.search.excerpt-map
+          ({ document, score }) => {
+            const normText = document.text.replace(HygieneRegex.REGEX_S_G_REGEX(), ' ').trim();
+            const start = Math.max(
+              0,
+              normText
+                .toLowerCase()
+                .indexOf((query.trim().split(S_REGEX)[0] ?? query).toLowerCase()) - 72,
+            );
+            const end = Math.min(normText.length, start + 190);
+            return {
+              document,
+              score,
+              excerpt: `${start > 0 ? '…' : ''}${normText.slice(start, end)}${end < normText.length ? '…' : ''}`,
+            };
+          },
+        );
+    },
+    [docs, query],
+  );
   return (
     <CmdDialog
       open={opened}
-      onOpenChange={(n) => {
-        setOpened(n);
-        if (!n) setQuery('');
-      }}
+      onOpenChange={
+        // @terra-test-source docs.site.search.dialog-state
+        (n) => {
+          setOpened(n);
+          if (!n) setQuery('');
+        }
+      }
       size="lg"
       className="max-w-2xl"
       aria-label="Search documentation"
@@ -174,25 +215,31 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
         ) : null}
         {results.length > 0 ? (
           <CmdGroup>
-            {results.map(({ document: d, excerpt: e }) => (
-              <CmdItem
-                key={d.href}
-                value={`${d.title} ${d.description} ${d.text}`}
-                onSelect={() => {
-                  window.location.assign(d.href);
-                  setOpened(false);
-                }}
-                className="items-start py-3"
-              >
-                <span className="flex min-w-0 flex-col gap-1">
-                  <strong>{d.title}</strong>
-                  {d.description ? (
-                    <span className="text-sm text-primary-11">{d.description}</span>
-                  ) : null}
-                  <small className="line-clamp-2 text-xs text-primary-10">{e}</small>
-                </span>
-              </CmdItem>
-            ))}
+            {results.map(
+              // @terra-test-source docs.site.search.render-result
+              ({ document: d, excerpt: e }) => (
+                <CmdItem
+                  key={d.href}
+                  value={`${d.title} ${d.description} ${d.text}`}
+                  onSelect={
+                    // @terra-test-source docs.site.search.navigate
+                    () => {
+                      window.location.assign(d.href);
+                      setOpened(false);
+                    }
+                  }
+                  className="items-start py-3"
+                >
+                  <span className="flex min-w-0 flex-col gap-1">
+                    <strong>{d.title}</strong>
+                    {d.description ? (
+                      <span className="text-sm text-primary-11">{d.description}</span>
+                    ) : null}
+                    <small className="line-clamp-2 text-xs text-primary-10">{e}</small>
+                  </span>
+                </CmdItem>
+              ),
+            )}
           </CmdGroup>
         ) : null}
       </CmdList>

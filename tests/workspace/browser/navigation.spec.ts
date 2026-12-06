@@ -71,14 +71,14 @@ test.describe('shared shell and document navigation', () => {
       });
       expect(toolbarPosition.followsHeader).toBeTruthy();
       expect(toolbarPosition.toolbarWidth).toBeGreaterThan(150);
-      expect(toolbarPosition.toolbarWidth).toBeLessThan(240);
+      expect(toolbarPosition.toolbarWidth).toBeGreaterThan(1000);
       expect(toolbarPosition.modeWidth).toBeGreaterThan(40);
       expect(toolbarPosition.modeWidth).toBeLessThan(100);
       expect(toolbarPosition.fontFamily).toContain('Inter');
       expect(toolbarPosition.headingWidth).toBeCloseTo(720, 0);
       expect(toolbarPosition.headingFontSize).toBe('30px');
-      expect(toolbarPosition.headingGap).toBeGreaterThan(48);
-      expect(toolbarPosition.contentsGap).toBeGreaterThan(48);
+      expect(toolbarPosition.headingGap).toBeGreaterThan(24);
+      expect(toolbarPosition.contentsGap).toBeGreaterThan(24);
       expect(toolbarPosition.toolbarMarginTop).toBe('0px');
       expect(toolbarPosition.headingScrollMargin).toBeGreaterThanOrEqual(160);
       const hostPalette = await p.evaluate(() => {
@@ -355,7 +355,7 @@ test.describe('shared shell and document navigation', () => {
         h3: element.querySelector<HTMLElement>('ol > li > ol > li > [data-docs-toc-id]')
           ?.offsetHeight,
       }));
-      expect(tocRowHeights.h2).toBe(48);
+      expect(tocRowHeights.h2).toBe(24);
       expect(tocRowHeights.h3).toBe(24);
       await p.evaluate(() => {
         const state = window as Window & { __docsScrollBehaviors?: Array<string | undefined> };

@@ -32,8 +32,8 @@ class CircuitBreaker {
   /**
    * Enforces the request-rate limit and waits for the cooldown after the breaker opens.
    */
+  // @terra-test-source docs.workspace.mutations.check
   public check(): void {
-    // @terra-test-source docs.workspace.mutations.check
     const now = Date.now();
     // reset the volume counter every second
     if (now - this.lastReqTime > 1000) {

@@ -45,21 +45,34 @@ export function Pager({ pager }: { pager: DataTablePagerProps }): JSX.Element | 
   // hygiene-ignore single-use -- Keep the compact page sequence named between pagination logic and rendering.
   const pages = useMemo(
     // @terra-test-source docs.datatable.pager.page-list
-    // @terra-test-source docs.datatable.pager.previous
-    // @terra-test-source docs.datatable.pager.select-page
-    // @terra-test-source docs.datatable.pager.next
     () =>
-      [1, total, ...Array.from({ length: 3 }, (_, i) => state.pageIndex + i + 1)]
-        .filter((p, i, l) => p > 0 && p <= total && l.indexOf(p) === i)
-        .sort((a, b) => a - b)
-        .reduce<(number | string)[]>((l, p) => {
+      [
+        1,
+        total,
+        ...Array.from(
+          { length: 3 },
+          // @terra-test-source docs.datatable.pager.nearby-page
+          (_, i) => state.pageIndex + i + 1,
+        ),
+      ]
+        .filter(
+          // @terra-test-source docs.datatable.pager.valid-page
+          (p, i, l) => p > 0 && p <= total && l.indexOf(p) === i,
+        )
+        .sort(
           // @terra-test-source docs.datatable.pager.sort-pages
+          (a, b) => a - b,
+        )
+        .reduce<(number | string)[]>(
           // @terra-test-source docs.datatable.pager.add-ellipsis
-          const last = l.at(-1);
-          if (typeof last === 'number' && p - last > 1) l.push('...');
-          l.push(p);
-          return l;
-        }, []),
+          (l, p) => {
+            const last = l.at(-1);
+            if (typeof last === 'number' && p - last > 1) l.push('...');
+            l.push(p);
+            return l;
+          },
+          [],
+        ),
     [state.pageIndex, total],
   );
 
@@ -73,34 +86,53 @@ export function Pager({ pager }: { pager: DataTablePagerProps }): JSX.Element | 
         {/* PREVIOUS */}
         <PaginationItem>
           <PaginationPrev
-            onClick={() =>
-              change((prev) => ({ ...prev, pageIndex: Math.max(0, prev.pageIndex - 1) }))
+            onClick={
+              // @terra-test-source docs.datatable.pager.previous
+              () =>
+                change(
+                  // @terra-test-source docs.datatable.pager.previous-page
+                  (prev) => ({ ...prev, pageIndex: Math.max(0, prev.pageIndex - 1) }),
+                )
             }
             className={cn(state.pageIndex === 0 && 'pointer-events-none opacity-50')}
           />
         </PaginationItem>
         {/* PAGES */}
-        {pages.map((p, i) =>
-          typeof p === 'string' ? (
-            <PaginationItem key={`ellipsis-${i}`} disabled aria-hidden>
-              …
-            </PaginationItem>
-          ) : (
-            <PaginationItem key={`page-${p}`}>
-              <PaginationLink
-                isActive={state.pageIndex === p - 1}
-                onClick={() => change((prev) => ({ ...prev, pageIndex: p - 1 }))}
-              >
-                {p}
-              </PaginationLink>
-            </PaginationItem>
-          ),
+        {pages.map(
+          // @terra-test-source docs.datatable.pager.render-pages
+          (p, i) =>
+            typeof p === 'string' ? (
+              <PaginationItem key={`ellipsis-${i}`} disabled aria-hidden>
+                …
+              </PaginationItem>
+            ) : (
+              <PaginationItem key={`page-${p}`}>
+                <PaginationLink
+                  isActive={state.pageIndex === p - 1}
+                  onClick={
+                    // @terra-test-source docs.datatable.pager.select-page
+                    () =>
+                      change(
+                        // @terra-test-source docs.datatable.pager.page-index
+                        (prev) => ({ ...prev, pageIndex: p - 1 }),
+                      )
+                  }
+                >
+                  {p}
+                </PaginationLink>
+              </PaginationItem>
+            ),
         )}
         {/* NEXT */}
         <PaginationItem>
           <PaginationNext
-            onClick={() =>
-              change((prev) => ({ ...prev, pageIndex: Math.min(total - 1, prev.pageIndex + 1) }))
+            onClick={
+              // @terra-test-source docs.datatable.pager.next
+              () =>
+                change(
+                  // @terra-test-source docs.datatable.pager.next-page
+                  (prev) => ({ ...prev, pageIndex: Math.min(total - 1, prev.pageIndex + 1) }),
+                )
             }
             className={cn(state.pageIndex >= total - 1 && 'pointer-events-none opacity-50')}
           />

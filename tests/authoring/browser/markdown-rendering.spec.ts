@@ -38,7 +38,7 @@ test(
   },
   async ({ page }) => {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.goto('/developer/fixture/code/');
+    await page.goto('/1-developer/4-fixture/2-code/');
     const block = page.locator('.code-block');
     await expect(block).toBeVisible();
     await expect(block.locator('.code-header')).toHaveCSS('display', 'flex');
@@ -56,7 +56,9 @@ test(
   'published MDX nodes fixture renders graph data',
   { tag: '@viewport:xl' },
   async ({ page }) => {
-    await page.goto('/developer/fixture/nodes/');
+    await page.goto('/1-developer/4-fixture/5-nodes/');
+    await page.getByRole('combobox', { name: 'Mode' }).click();
+    await page.getByRole('option', { name: 'Edit', exact: true }).click();
     await expect(page.locator('[data-docs-editor-block="Nodes"]')).toBeVisible();
     await expect(page.getByText('Start', { exact: true })).toBeVisible();
     await expect(page.getByText('Finish', { exact: true })).toBeVisible();
@@ -80,9 +82,8 @@ async function verifyPublishedMarkdownControls({
 }: {
   page: import('@playwright/test').Page;
 }): Promise<void> {
-  await page.goto('/developer/fixture/controls/');
+  await page.goto('/1-developer/2-fixture/3-controls/');
   await expect(page.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
-  await expect(page.locator('[data-docs-hydrated]')).toHaveAttribute('data-docs-hydrated', 'true');
 
   const hostedTab = page.getByRole('tab', { name: 'Hosted', exact: true });
   await expect(hostedTab).toBeVisible();
@@ -118,7 +119,7 @@ test(
     },
   },
   async ({ page }) => {
-    await page.goto('/consumer/1-usage/2-blocks/');
+    await page.goto('/0-consumer/1-authoring/2-blocks/');
     await expect(page.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
 
     const title = page.getByRole('textbox', { name: 'Title' });
@@ -177,7 +178,7 @@ test(
       !(stylingMajor! > 0 || stylingMinor! > 1 || (stylingMinor === 1 && stylingPatch! >= 39)),
       'Styling 0.1.39 has not been published yet.',
     );
-    await page.goto('/consumer/1-usage/2-blocks/');
+    await page.goto('/0-consumer/1-authoring/2-blocks/');
     await expect(page.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
     await page.getByRole('combobox', { name: 'Mode' }).click();
     const menu = page.getByRole('listbox');

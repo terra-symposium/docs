@@ -33,6 +33,7 @@ HELPERS
  *
  * @returns The normalized pathname, or `/` when the input contains no path.
  */
+// @terra-test-source docs.workspace.navigation-component.path-key
 const pathKey = (val: string): string => {
   try {
     return (

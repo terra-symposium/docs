@@ -66,12 +66,16 @@ export function QuizDemo() {
         generate: (v) =>
           Promise.resolve({
             title: `${quizDemoResponse.title} · sample`,
-            questions: Array.from({ length: v.count }, (_, i) => ({
-              ...(quizDemoResponse.questions.find(
-                // @terra-test-source docs.site.quiz-demo.question-type
-                (candidate) => candidate.type === v.types[i % v.types.length],
-              ) ?? quizDemoResponse.questions[0]),
-            })),
+            questions: Array.from(
+              { length: v.count },
+              // @terra-test-source docs.site.quiz-demo.questions
+              (_, i) => ({
+                ...(quizDemoResponse.questions.find(
+                  // @terra-test-source docs.site.quiz-demo.question-type
+                  (candidate) => candidate.type === v.types[i % v.types.length],
+                ) ?? quizDemoResponse.questions[0]),
+              }),
+            ),
           }),
       }}
       searchBase="/"

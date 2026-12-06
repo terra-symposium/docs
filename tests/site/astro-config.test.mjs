@@ -106,9 +106,6 @@ test('Vite pre-optimizes public Docs exports and their shared runtime dependenci
     '@terra-symposium/styling > bezier-easing',
     '@terra-symposium/boundaries/react',
     'bezier-easing',
-    'react',
-    'react-dom/client',
-    'react-dom/server',
     '@terra-symposium/docs > @xstate/react',
     '@terra-symposium/docs > use-sync-external-store/shim/with-selector',
   ])
@@ -116,6 +113,8 @@ test('Vite pre-optimizes public Docs exports and their shared runtime dependenci
       DOCS_VITE_OPTIMIZE_DEPS.includes(dependency),
       `missing Vite optimizer dependency ${dependency}`,
     );
+  assert.deepEqual(siteAstroConfig.vite.optimizeDeps.exclude, ['react', 'react-dom']);
+  assert.ok(siteAstroConfig.vite.optimizeDeps.include.includes('react/compiler-runtime'));
   assert.equal(new Set(DOCS_VITE_OPTIMIZE_DEPS).size, DOCS_VITE_OPTIMIZE_DEPS.length);
   const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
   const aliases = createProjectExportAliases(manifest, packageRoot);

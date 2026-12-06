@@ -31,20 +31,22 @@ export function withPowerSrcPositions(
   for (const q of questions) {
     if (q._id && q.question) titleById.set(q._id, q.question);
   }
-  const positioned = graph.nodes.map((n) => {
-    if (n.type !== 'content') return n;
+  const positioned = graph.nodes.map(
     // @terra-test-source docs.flow.power-source.positions.content-callback
-    const match = titleById.get(n.question?._ref ?? '')?.match(/^\s*0*(\d+)\.(\d+)\b/);
-    const parsed = match ? { row: Number(match[1]) } : undefined;
-    return {
-      ...n,
-      ...(n.position?.row === undefined && parsed
-        ? { position: parsed }
-        : n.position?.row === undefined
-          ? {}
-          : { position: { row: n.position.row } }),
-    };
-  });
+    (n) => {
+      if (n.type !== 'content') return n;
+      const match = titleById.get(n.question?._ref ?? '')?.match(/^\s*0*(\d+)\.(\d+)\b/);
+      const parsed = match ? { row: Number(match[1]) } : undefined;
+      return {
+        ...n,
+        ...(n.position?.row === undefined && parsed
+          ? { position: parsed }
+          : n.position?.row === undefined
+            ? {}
+            : { position: { row: n.position.row } }),
+      };
+    },
+  );
   let lastRow = 0;
   let hasTrailing = false;
   for (const n of positioned) {
@@ -58,12 +60,15 @@ export function withPowerSrcPositions(
   }
   return {
     ...graph,
-    nodes: positioned.map((n) => {
-      if (n.type === 'origin') return { ...n, position: { row: 0 } };
-      if (n.type === 'terminal')
-        return { ...n, position: { row: lastRow + (hasTrailing ? 2 : 1) } };
-      if (n.type !== 'content' || n.position?.row !== undefined) return n;
-      return { ...n, position: { row: lastRow + 1 } };
-    }),
+    nodes: positioned.map(
+      // @terra-test-source docs.flow.power-source.positions.endpoint-callback
+      (n) => {
+        if (n.type === 'origin') return { ...n, position: { row: 0 } };
+        if (n.type === 'terminal')
+          return { ...n, position: { row: lastRow + (hasTrailing ? 2 : 1) } };
+        if (n.type !== 'content' || n.position?.row !== undefined) return n;
+        return { ...n, position: { row: lastRow + 1 } };
+      },
+    ),
   };
 }

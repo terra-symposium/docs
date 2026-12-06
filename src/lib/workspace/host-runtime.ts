@@ -46,19 +46,18 @@ export function configureDocsHost(
 ): void {
   aHost = host;
   components.splice(0, components.length, ...customBlocks);
-  actionProxy.invoke = async <T>(
-    op: DocsActionOperation,
-    input?: unknown,
-  ): Promise<DocsActionResult<T>> => {
-    if (op.startsWith('write.') && !host.capabilities.write)
-      return { error: new Error('This Docs instance is read-only.') };
-    if (op.startsWith('write.attachment.') && !host.capabilities.attachments)
-      return { error: new Error('Attachment changes are disabled for this Docs instance.') };
-    if (op.startsWith('write.doc.reorder') && !host.capabilities.reorder)
-      return { error: new Error('Reordering is disabled for this Docs instance.') };
-    if (op.includes('.versions.') && !host.capabilities.history)
-      return { error: new Error('History is disabled for this Docs instance.') };
-    return host.invoke<T>(op, input);
-  };
+  actionProxy.invoke =
+    // @terra-test-source docs.workspace.host.invoke-policy
+    async <T>(op: DocsActionOperation, input?: unknown): Promise<DocsActionResult<T>> => {
+      if (op.startsWith('write.') && !host.capabilities.write)
+        return { error: new Error('This Docs instance is read-only.') };
+      if (op.startsWith('write.attachment.') && !host.capabilities.attachments)
+        return { error: new Error('Attachment changes are disabled for this Docs instance.') };
+      if (op.startsWith('write.doc.reorder') && !host.capabilities.reorder)
+        return { error: new Error('Reordering is disabled for this Docs instance.') };
+      if (op.includes('.versions.') && !host.capabilities.history)
+        return { error: new Error('History is disabled for this Docs instance.') };
+      return host.invoke<T>(op, input);
+    };
 }
 let aHost: DocsHostAdapter | undefined;

@@ -71,20 +71,16 @@ test(
   },
 );
 test(
-  'legacy accordion Markdown renders and toggles with a native disclosure',
+  'legacy accordion Markdown renders and toggles with an accessible accordion',
   XL_VIEWPORT_TEST,
   async ({ page: p }) => {
     await openEditor(p, accordionFixture, { readOnly: true });
-    const disclosure = p.locator('details.docs-markdown-accordion');
-    const trigger = disclosure.locator('summary');
-    await expect(disclosure).not.toHaveAttribute('open', '');
-    await expect(trigger).toHaveText(/First section/);
+    const trigger = p.getByRole('button', { name: 'First section' });
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await trigger.click();
-    await expect(
-      disclosure.getByText('Nested accordion explanation', { exact: true }),
-    ).toBeVisible();
-    await expect(disclosure).toHaveAttribute('open', '');
+    await expect(p.getByText('Nested accordion explanation', { exact: true })).toBeVisible();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await trigger.click();
-    await expect(disclosure).not.toHaveAttribute('open', '');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   },
 );

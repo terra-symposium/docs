@@ -3,7 +3,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { BlockContext } from '../../src/components/docs/BlockContext.js';
+import { BlockContext } from '../../src/components/docs/context.js';
 import type { JSX } from 'react';
 
 type Action = { text: string; onSelect?: () => void } | { text: string; sub: Action[] };

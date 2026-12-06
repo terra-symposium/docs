@@ -113,37 +113,42 @@ export function Handles({
 }): JSX.Element {
   return (
     <ErrBoundary name="Handles">
-      {(['target', 'source'] as const).map((t) =>
-        (
-          [
-            { id: 'top', pos: HandlePos.Top },
-            { id: 'right', pos: HandlePos.Right },
-            { id: 'bottom', pos: HandlePos.Bottom },
-            { id: 'left', pos: HandlePos.Left },
-          ] satisfies { id: Pos; pos: HandlePos }[]
-        ).map((p) => (
-          <Handle
-            key={`${t}-${p.id}`}
-            id={p.id}
-            type={t}
-            position={p.pos}
-            className={cn('flow-node-handle shadow-sm')}
-            style={{
-              opacity: editable || (t === 'target' ? tgts : srcs).includes(p.id) ? 1 : 0,
-              pointerEvents: editable ? 'auto' : 'none',
-              boxSizing: 'border-box',
-              width: 8,
-              height: 8,
-              minWidth: 8,
-              minHeight: 8,
-              maxWidth: 8,
-              maxHeight: 8,
-              border: '2px solid #000',
-              borderRadius: 0,
-              background: '#000',
-            }}
-          />
-        )),
+      {(['target', 'source'] as const).map(
+        // @terra-test-source docs.flow.chrome.handle-types
+        (t) =>
+          (
+            [
+              { id: 'top', pos: HandlePos.Top },
+              { id: 'right', pos: HandlePos.Right },
+              { id: 'bottom', pos: HandlePos.Bottom },
+              { id: 'left', pos: HandlePos.Left },
+            ] satisfies { id: Pos; pos: HandlePos }[]
+          ).map(
+            // @terra-test-source docs.flow.chrome.handle-positions
+            (p) => (
+              <Handle
+                key={`${t}-${p.id}`}
+                id={p.id}
+                type={t}
+                position={p.pos}
+                className={cn('flow-node-handle shadow-sm')}
+                style={{
+                  opacity: editable || (t === 'target' ? tgts : srcs).includes(p.id) ? 1 : 0,
+                  pointerEvents: editable ? 'auto' : 'none',
+                  boxSizing: 'border-box',
+                  width: 8,
+                  height: 8,
+                  minWidth: 8,
+                  minHeight: 8,
+                  maxWidth: 8,
+                  maxHeight: 8,
+                  border: '2px solid #000',
+                  borderRadius: 0,
+                  background: '#000',
+                }}
+              />
+            ),
+          ),
       )}
     </ErrBoundary>
   );

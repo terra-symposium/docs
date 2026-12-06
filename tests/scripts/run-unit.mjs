@@ -64,6 +64,7 @@ const steps = [
     process.execPath,
     [
       '--test',
+      '--import=./tests/harnesses/register-asset-loader.mjs',
       '--test-reporter=spec',
       '--test-reporter-destination=stdout',
       '--test-reporter=junit',

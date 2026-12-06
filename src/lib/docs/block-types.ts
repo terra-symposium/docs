@@ -1,5 +1,5 @@
 /**
- * src/lib/docs/block-types.ts
+ * src/lib/workspace/block-types.ts
  * Portable block configuration and heading validation.
  */
 
@@ -7,27 +7,30 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-// COMPONENTS
-import * as HygieneRegex from '../regex.mjs';
-
 // TYPES
 import type { DocsBlockOpts, DocsEditorBlockType } from '../types.js';
 
-export const DOCS_BLOCK_TYPES = ['accordion', 'tabs', 'table', 'callout', 'code', 'docImage', 'embed', 'math', 'nodes', 'quiz', 'raw', 'tsDocs'] as const;
-/**
- * Reports Markdown or HTML headings deeper than H3, outside code and comments.
- *
- * @param markdown - Markdown source to inspect.
- *
- * @return One-based line numbers containing headings deeper than H3.
- */
-export function mdHeadingDepthIssues(markdown: string): number[] {
+export const DOCS_BLOCK_TYPES = [
+  'accordion',
+  'tabs',
+  'table',
+  'callout',
+  'code',
+  'docImage',
+  'embed',
+  'math',
+  'nodes',
+  'quiz',
+  'raw',
+  'tsDocs',
+] as const;
+/** Reports Markdown or HTML headings deeper than H3, outside code and comments. */
+export function markdownHeadingDepthIssues(markdown: string): number[] {
   const issues: number[] = [];
-  // hygiene-ignore single-use -- Keep src as the conventional source field name in the block type contract.
-  const src = markdown.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ''));
+  const source = markdown.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ''));
   let fence: { character: string; length: number } | undefined;
-  src.split(/\r?\n/).forEach((line, i) => {
-    const fenceMatch = line.match(HygieneRegex.FENCE_START_REGEX());
+  source.split(/\r?\n/).forEach((line, i) => {
+    const fenceMatch = line.match(/^\s*(`{3,}|~{3,})/);
     if (fenceMatch) {
       const marker = fenceMatch[1]!;
       const character = marker[0]!;
@@ -45,11 +48,13 @@ export function mdHeadingDepthIssues(markdown: string): number[] {
 /**
  * Returns enabled editor block types while excluding Markdown-only tabs and accordions.
  *
- * @param opts Per-block switches supplied by the embedding host.
+ * @param options Per-block switches supplied by the embedding host.
  *
  * @returns Enabled structured block types in their canonical registration order.
  */
-export function enabledDocsBlocks(opts: DocsBlockOpts = {}): DocsEditorBlockType[] {
+export function enabledDocsBlocks(options: DocsBlockOpts = {}): DocsEditorBlockType[] {
   // Groups are parsed Markdown syntax, not structured editor blocks.
-  return DOCS_BLOCK_TYPES.filter((t) => t !== 'accordion' && t !== 'tabs' && opts[t] !== false) as DocsEditorBlockType[];
+  return DOCS_BLOCK_TYPES.filter(
+    (t) => t !== 'accordion' && t !== 'tabs' && options[t] !== false,
+  ) as DocsEditorBlockType[];
 }

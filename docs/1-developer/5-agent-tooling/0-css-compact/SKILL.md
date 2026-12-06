@@ -8,7 +8,7 @@ metadata:
     - src/components/workspace/hosted.tsx
     - src/components/workspace/editor.tsx
     - docs/1-developer/3-component/2-styling.md
-    - tests/browser/workspace/static-source.spec.ts
+    - tests/workspace/browser/static-source.spec.ts
 ---
 
 # CSS compaction
@@ -32,4 +32,4 @@ Use this skill when cleaning a stylesheet such as `src/styles/prose.css`, replac
 
 ## Example
 
-For `data-docs-body-editor`, search the complete repository before renaming. Its producer is in `src/components/workspace/hosted.tsx`; `src/components/workspace/editor.tsx` checks editor readiness, `src/styles/prose.css` styles it, and `tests/browser/workspace/static-source.spec.ts` uses it to edit a page and verify the saved Markdown download. Check whether the proposed shorter name is already used and still distinguishes this surface from other editor hooks. Update every consumer and run the focused browser test.
+For `data-docs-body-editor`, search the complete repository before renaming. Its producer is in `src/components/workspace/hosted.tsx`; `src/components/workspace/editor.tsx` checks editor readiness, `src/styles/prose.css` styles it, and `tests/workspace/browser/static-source.spec.ts` uses it to edit a page and verify the saved Markdown download. Check whether the proposed shorter name is already used and still distinguishes this surface from other editor hooks. Update every consumer and run the focused browser test.

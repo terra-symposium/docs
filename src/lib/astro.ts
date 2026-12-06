@@ -16,11 +16,14 @@
  *
  * @throws Error when the dependency does not resolve to a local package file.
  */
+// @terra-test-source docs.site.astro.resolvable-prebundle
 const resolvablePrebundle = (specifier: string, resolvedImport: string): string => {
-  if (!resolvedImport.startsWith('file:')) throw new Error(`Vite prebundle dependency did not resolve to a package file: ${specifier}`);
+  if (!resolvedImport.startsWith('file:'))
+    throw new Error(`Vite prebundle dependency did not resolve to a package file: ${specifier}`);
   return specifier;
 };
 
+// @terra-test-source docs.site.astro.optimize-deps
 export const DOCS_VITE_OPTIMIZE_DEPS = [
   '@terra-symposium/docs',
   '@terra-symposium/docs/astro',
@@ -34,9 +37,18 @@ export const DOCS_VITE_OPTIMIZE_DEPS = [
   // Also expose the CommonJS package as a root entry. Some consumer Vite
   // roots do not discover the nested edge when styling is loaded lazily.
   resolvablePrebundle('bezier-easing', import.meta.resolve('bezier-easing')),
-  resolvablePrebundle('@terra-symposium/docs > @xstate/react', import.meta.resolve('@xstate/react')),
-  resolvablePrebundle('@terra-symposium/docs > use-sync-external-store/shim', import.meta.resolve('use-sync-external-store/shim')),
-  resolvablePrebundle('@terra-symposium/docs > use-sync-external-store/shim/with-selector', import.meta.resolve('use-sync-external-store/shim/with-selector')),
+  resolvablePrebundle(
+    '@terra-symposium/docs > @xstate/react',
+    import.meta.resolve('@xstate/react'),
+  ),
+  resolvablePrebundle(
+    '@terra-symposium/docs > use-sync-external-store/shim',
+    import.meta.resolve('use-sync-external-store/shim'),
+  ),
+  resolvablePrebundle(
+    '@terra-symposium/docs > use-sync-external-store/shim/with-selector',
+    import.meta.resolve('use-sync-external-store/shim/with-selector'),
+  ),
   '@terra-symposium/docs > @carbon/icons-react',
   '@terra-symposium/docs > @dagrejs/dagre',
   '@terra-symposium/docs > @portabletext/editor',

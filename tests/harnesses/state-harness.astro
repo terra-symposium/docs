@@ -1,0 +1,68 @@
+---
+/**
+ * tests/harnesses/state-harness.astro
+ * Exposes Docs workspace state to browser behavior tests.
+ */
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Workspace state test harness</title>
+  </head>
+  <body>
+    <main id="state-test-root"></main>
+    <script>
+      import React from 'react';
+      import { createRoot } from 'react-dom/client';
+      import { flushSync } from 'react-dom';
+      import * as state from '../../src/lib/workspace/state';
+
+      let root;
+      let nextObserver = 0;
+      const observers = new Map();
+
+      const mountAtom = async (name) => {
+        const id = ++nextObserver;
+        const seen = [];
+        function Observer() {
+          seen.push(state.useAtom(state[name]));
+          return null;
+        }
+        root = createRoot(document.querySelector('#state-test-root'));
+        flushSync(() => root.render(React.createElement(Observer)));
+        observers.set(id, { seen, root });
+        return id;
+      };
+
+      const mountTransition = async () => {
+        const id = ++nextObserver;
+        const seen = [];
+        function Observer() {
+          seen.push(state.useTransitionState());
+          return null;
+        }
+        root = createRoot(document.querySelector('#state-test-root'));
+        flushSync(() => root.render(React.createElement(Observer)));
+        observers.set(id, { seen, root });
+        return id;
+      };
+
+      const unmount = async (id) => {
+        flushSync(() => observers.get(id)?.root.unmount());
+      };
+
+      Object.assign(window, {
+        __docsState: {
+          ...state,
+          mountAtom,
+          mountTransition,
+          observerValues: (id) => observers.get(id)?.seen ?? [],
+          unmount,
+          batch: flushSync,
+        },
+      });
+    </script>
+  </body>
+</html>

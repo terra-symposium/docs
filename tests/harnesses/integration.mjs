@@ -10,14 +10,20 @@ IMPORTS
 // API
 import { fileURLToPath } from 'node:url';
 
-/* global URL */
-
 /*//////////////////////////////////////////////////
 ROUTES
 //////////////////////////////////////////////////*/
 
 const HARNESS_ROUTES = [
+  ['/state-harness/', 'state-harness.astro'],
+  ['/editor-dom-harness/', 'editor-dom-harness.astro'],
   ['/editor-harness/', 'editor-harness.astro'],
+  ['/datatable-harness/', 'datatable-harness.astro'],
+  ['/datatable-filter-harness/', 'datatable-filter-harness.astro'],
+  ['/datatable-save-harness/', 'save-controls-harness.astro'],
+  ['/block-guidance-harness/', 'block-guidance-harness.astro'],
+  ['/block-context-harness/', 'block-context-harness.astro'],
+  ['/export-harness/', 'export-harness.astro'],
   ['/strict-local-workspace-harness/', 'strict-local-workspace-harness.astro'],
   ['/workspace-demo/', 'workspace-demo.astro'],
   ['/parity-demo/', 'parity-demo.astro'],
@@ -39,7 +45,10 @@ export function testHarnessRoutes() {
     hooks: {
       'astro:config:setup': ({ injectRoute }) => {
         for (const [pattern, page] of HARNESS_ROUTES) {
-          injectRoute({ pattern, entrypoint: fileURLToPath(new URL(`./${page}`, import.meta.url)) });
+          injectRoute({
+            pattern,
+            entrypoint: fileURLToPath(new URL(`./${page}`, import.meta.url)),
+          });
         }
       },
     },

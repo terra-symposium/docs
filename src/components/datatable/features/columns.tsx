@@ -8,11 +8,27 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { coerceViewCfg, fieldLabel, get, getAccessorKey, isNamed, res, resPreviewField, toStr } from '../core/utils.js';
+import {
+  coerceViewCfg,
+  fieldLabel,
+  get,
+  getAccessorKey,
+  isNamed,
+  res,
+  resPreviewField,
+  toStr,
+} from '../core/utils.js';
 
 // COMPONENTS
 import { Cell, Field } from '../components/field/Inputs.js';
-import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@terra-symposium/styling/ui';
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@terra-symposium/styling/ui';
 
 // TYPES
 import type { CellContext } from '@tanstack/react-table';
@@ -20,7 +36,7 @@ import type { JSX } from 'react';
 import type { DataRecord, DataTableProps, SchemaAttr, TableCol } from '../core/types.js';
 
 /*//////////////////////////////////////////////////
-TYPES
+COLUMN TYPES
 //////////////////////////////////////////////////*/
 
 // hygiene-ignore single-use -- Keep this named type because it documents the column builder's multi-source input contract.
@@ -52,6 +68,7 @@ HELPERS
  *
  * @returns Stable identifier or `null` when unavailable.
  */
+// @terra-test-source docs.datatable.columns.get-col-id
 export const getColId = (col: TableCol): string | null => {
   if (typeof col.id === 'string') return col.id;
   return getAccessorKey(col);
@@ -76,20 +93,48 @@ FUNCTIONS
  *
  * @returns Ordered React Table columns.
  */
-export function createCols({ custom, data, fields, handleUpdate, loading, options: opts, slots, view }: CreateColsProps): TableCol[] {
+// @terra-test-source docs.datatable.columns.create-cols
+export function createCols({
+  custom,
+  data,
+  fields,
+  handleUpdate,
+  loading,
+  options: opts,
+  slots,
+  view,
+}: CreateColsProps): TableCol[] {
   if (loading && !data.length) return [];
-  const atEnd = (col: TableCol): boolean => typeof col.meta === 'object' && col.meta !== null && 'position' in col.meta && (col.meta as { position?: string }).position === 'end';
+  // @terra-test-source docs.datatable.columns.position-end
+  const atEnd = (col: TableCol): boolean =>
+    typeof col.meta === 'object' &&
+    col.meta !== null &&
+    'position' in col.meta &&
+    (col.meta as { position?: string }).position === 'end';
 
   // VIEW ORDER
   // Apply configured groups first, then add any remaining visible schema fields.
 
-  const visible: string[] = Array.from(new Set(coerceViewCfg(view).groups.flatMap((g): string[] => g.fields.map((f): string => f.trim()).filter(Boolean))));
+  const visible: string[] = Array.from(
+    new Set(
+      coerceViewCfg(view).groups.flatMap((g): string[] =>
+        g.fields.map((f): string => f.trim()).filter(Boolean),
+      ),
+    ),
+  );
   const active: boolean = visible.length > 0;
-  const index = active ? new Map<string, number>(visible.map((f, p): [string, number] => [f, p])) : new Map<string, number>();
+  // @terra-test-source docs.datatable.columns.trim-view-fields
+  const index = active
+    ? new Map<string, number>(visible.map((f, p): [string, number] => [f, p]))
+    : new Map<string, number>();
   const ordered: (SchemaAttr & { name: string })[] = active
-    ? (visible.map((n): SchemaAttr | undefined => fields.find((a): boolean => isNamed(a) && a.name === n)).filter(Boolean) as (SchemaAttr & { name: string })[])
+    ? (visible
+        .map((n): SchemaAttr | undefined => fields.find((a): boolean => isNamed(a) && a.name === n))
+        .filter(Boolean) as (SchemaAttr & { name: string })[])
     : fields.filter((a): a is SchemaAttr & { name: string } => isNamed(a) && !a.hidden);
-  const seen: Set<string> = new Set(custom.map(getColId).filter((i): i is string => typeof i === 'string' && i.length > 0));
+  const seen: Set<string> = new Set(
+    custom.map(getColId).filter((i): i is string => typeof i === 'string' && i.length > 0),
+  );
 
   return [
     ...custom.filter((c) => !atEnd(c)),
@@ -105,9 +150,18 @@ export function createCols({ custom, data, fields, handleUpdate, loading, option
         // Collapse nested schema members into one dialog column.
 
         const members: (SchemaAttr & { name: string })[] = ordered
-          .filter((f): boolean => f.name.startsWith(`${group}.`) && (!f.hidden || index.has(f.name)))
-          .sort((f, s): number => (active ? (index.get(f.name) ?? 1000) - (index.get(s.name) ?? 1000) : 0));
-        const groupField = fields.find((f): f is SchemaAttr & { name: string } => isNamed(f) && f.name === group);
+          .filter(
+            (f): boolean => f.name.startsWith(`${group}.`) && (!f.hidden || index.has(f.name)),
+          )
+          .sort((f, s): number =>
+            active ? (index.get(f.name) ?? 1000) - (index.get(s.name) ?? 1000) : 0,
+          );
+        // @terra-test-source docs.datatable.columns.nested-members
+        // @terra-test-source docs.datatable.columns.nested-member-order
+        const groupField = fields.find(
+          (f): f is SchemaAttr & { name: string } => isNamed(f) && f.name === group,
+        );
+        // @terra-test-source docs.datatable.columns.parent-field
         const preview = resPreviewField(members, group);
 
         return members.length
@@ -116,12 +170,20 @@ export function createCols({ custom, data, fields, handleUpdate, loading, option
               {
                 id: group,
                 header: groupField ? fieldLabel(groupField) : group,
+                // @terra-test-source docs.datatable.columns.nested-accessor
                 accessorFn: (row: DataRecord): unknown => get(row, preview?.name ?? group),
-                cell: ({ row, column: col }: CellContext<DataRecord, unknown>): JSX.Element | null => {
+                // @terra-test-source docs.datatable.columns.nested-cell
+                cell: ({
+                  row,
+                  column: col,
+                }: CellContext<DataRecord, unknown>): JSX.Element | null => {
                   return col.id ? (
                     <Dialog>
                       <DialogTrigger asChild>
-                        <Button variant="ghost" className="size-full justify-start truncate rounded-none px-1 py-0 text-xs font-normal">
+                        <Button
+                          variant="ghost"
+                          className="size-full justify-start truncate rounded-none px-1 py-0 text-xs font-normal"
+                        >
                           {preview ? res(get(row.original, preview.name), preview) : ''}
                         </Button>
                       </DialogTrigger>
@@ -137,7 +199,9 @@ export function createCols({ custom, data, fields, handleUpdate, loading, option
                                 slots[f.name]!(row.original)
                               ) : (
                                 <div className="contents">
-                                  <div className="pt-2 font-medium capitalize text-primary-11">{f.name.split('.')[1] ?? f.name}</div>
+                                  <div className="pt-2 font-medium capitalize text-primary-11">
+                                    {f.name.split('.')[1] ?? f.name}
+                                  </div>
                                   <div className="col-span-2">
                                     <Field
                                       value={get(row.original, f.name)}
@@ -146,7 +210,9 @@ export function createCols({ custom, data, fields, handleUpdate, loading, option
                                       options={opts}
                                       {...(handleUpdate
                                         ? {
-                                            update: (val: unknown): void => handleUpdate(toStr(row.original._id), f.name, val),
+                                            // @terra-test-source docs.datatable.columns.nested-field-update
+                                            update: (val: unknown): void =>
+                                              handleUpdate(toStr(row.original._id), f.name, val),
                                           }
                                         : {})}
                                     />

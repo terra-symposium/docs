@@ -28,14 +28,18 @@ CONFIG
 //////////////////////////////////////////////////*/
 
 // hygiene-ignore single-use -- Keep the escaped operator list separate from its compiled query matcher.
-const ESCAPED_OPS = [...FILTER_OPS, 'contains'].map((o) => o.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+const ESCAPED_OPS = [...FILTER_OPS, 'contains'].map((o) =>
+  o.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+);
 // hygiene-ignore single-use -- Keep the compiled pattern named as the filter parser's operator boundary.
+// @terra-test-source docs.datatable.filter.escaped-operators
 const OP_PATTERN = new RegExp(`^(${ESCAPED_OPS.join('|')})`, 'i');
 const COMP_OPS = FILTER_OPS.filter((o) => o.includes('>') || o.includes('<'));
+// @terra-test-source docs.datatable.filter.comparison-operators
 const WHITESPACE = /\s/;
 
 /*//////////////////////////////////////////////////
-COMPONENTS
+FILTER COMPONENT
 //////////////////////////////////////////////////*/
 
 // hygiene-ignore single-use -- Keep the filter as a named component boundary used by table views.
@@ -48,7 +52,16 @@ COMPONENTS
  *
  * @returns JSX fragment containing the filter input and suggestion list.
  */
-export function Filter({ data, schema, className }: { data: DataRecord[]; schema: SchemaAttr[]; className?: string }): JSX.Element | null {
+// @terra-test-source docs.datatable.filter.component
+export function Filter({
+  data,
+  schema,
+  className,
+}: {
+  data: DataRecord[];
+  schema: SchemaAttr[];
+  className?: string;
+}): JSX.Element | null {
   // QUERY STATE
   // Start from the shared filter store before syncing later external changes.
 
@@ -61,6 +74,7 @@ export function Filter({ data, schema, className }: { data: DataRecord[]; schema
   // Track field keys already present so suggestions do not duplicate them.
 
   const usedKeys = useMemo(() => {
+    // @terra-test-source docs.datatable.filter.used-keys
     const tokens = parse(query);
     return new Set([...tokens.and, ...tokens.or].map((t) => t.key.toLowerCase()));
   }, [query]);
@@ -92,6 +106,7 @@ export function Filter({ data, schema, className }: { data: DataRecord[]; schema
   // Preserve quoted phrases when extracting or replacing the active token.
 
   // hygiene-ignore single-use -- Keep token extraction paired with replacement to preserve quoted query handling.
+  // @terra-test-source docs.datatable.filter.trailing-token
   const getWord = (text: string): string => {
     const trimmed = text.trim();
     let quoted = false;
@@ -103,6 +118,7 @@ export function Filter({ data, schema, className }: { data: DataRecord[]; schema
     }
     return trimmed;
   };
+  // @terra-test-source docs.datatable.filter.replace-token
   const replaceWord = (text: string, val: string): string => {
     const trimmed = text.trimEnd();
     let quoted = false;
@@ -118,6 +134,7 @@ export function Filter({ data, schema, className }: { data: DataRecord[]; schema
   // SUGGESTIONS
   // Interpret the trailing token to offer matching directives, operators, and values.
 
+  // @terra-test-source docs.datatable.filter.suggest
   const suggest = (text: string): void => {
     const word = getWord(text);
     const lower = word.toLowerCase();
@@ -130,8 +147,14 @@ export function Filter({ data, schema, className }: { data: DataRecord[]; schema
       if (segments.length === 2) {
         const query = field.toLowerCase();
         // hygiene-ignore single-use -- Keep the distinct field roots named while the filter builds sort suggestions.
-        const cols = Array.from(new Set(schema.map(({ name: n }) => n.split('.')[0] ?? n).filter(Boolean)));
-        setSuggestions(cols.filter((n) => n.toLowerCase().includes(query)).map((n) => ({ label: `Sort by ${n}`, value: `Sort:${n}` })));
+        const cols = Array.from(
+          new Set(schema.map(({ name: n }) => n.split('.')[0] ?? n).filter(Boolean)),
+        );
+        setSuggestions(
+          cols
+            .filter((n) => n.toLowerCase().includes(query))
+            .map((n) => ({ label: `Sort by ${n}`, value: `Sort:${n}` })),
+        );
         return;
       }
       if (segments.length === 3) {
@@ -156,14 +179,16 @@ export function Filter({ data, schema, className }: { data: DataRecord[]; schema
         setSuggestions([]);
         return;
       }
+      // @terra-test-source docs.datatable.filter.resolve-field
       const remainder = rest.join(':');
       const op = remainder.match(OP_PATTERN)?.[0] ?? '';
       const search = (op ? remainder.slice(op.length) : remainder).replace(/^:/, '');
       // Offer matching operators while the user is still typing one.
       if (!op && !remainder.includes('"')) {
-        const opts = [...(['text', 'select', 'string'].includes(def.type) ? ['contains'] : []), ...(['number', 'date'].includes(def.type) ? COMP_OPS : [])].filter((o) =>
-          o.toLowerCase().startsWith(remainder.trim().toLowerCase()),
-        );
+        const opts = [
+          ...(['text', 'select', 'string'].includes(def.type) ? ['contains'] : []),
+          ...(['number', 'date'].includes(def.type) ? COMP_OPS : []),
+        ].filter((o) => o.toLowerCase().startsWith(remainder.trim().toLowerCase()));
         if (opts.length) {
           setSuggestions(
             opts.map((o) => ({
@@ -174,7 +199,8 @@ export function Filter({ data, schema, className }: { data: DataRecord[]; schema
           return;
         }
       }
-      const nameContains = op.toLowerCase() === 'contains' && def.name.split('.').pop()?.toLowerCase() === 'name';
+      const nameContains =
+        op.toLowerCase() === 'contains' && def.name.split('.').pop()?.toLowerCase() === 'name';
       // Suppress completions for an intentional quoted name phrase.
       if (nameContains && search.includes('"')) {
         setSuggestions([]);
@@ -182,13 +208,21 @@ export function Filter({ data, schema, className }: { data: DataRecord[]; schema
       }
       // Show more partial matches for name searches, which commonly fan out.
       const limit = nameContains ? 25 : 10;
-      const vals = def.type === 'boolean' ? ['true', 'false', 'Yes', 'No'] : def.options?.length ? [...def.options, ...(def.aliases?.['null'] ? [null] : [])] : collectUniqueValues(data, def.name);
+      const vals =
+        def.type === 'boolean'
+          ? ['true', 'false', 'Yes', 'No']
+          : def.options?.length
+            ? [...def.options, ...(def.aliases?.['null'] ? [null] : [])]
+            : collectUniqueValues(data, def.name);
       const base = `${def.name}:${op ? `${op}:` : ''}`;
+      // @terra-test-source docs.datatable.filter.quote-value
       const wrap = (opt: string) => (opt.includes(' ') ? `"${opt}"` : opt);
       if (!remainder.trim()) {
         // Show valid operator shapes before narrowing to concrete values.
         setSuggestions([
-          ...(['text', 'select', 'string'].includes(def.type) ? [{ label: 'contains', value: `${def.name}:contains:` }] : []),
+          ...(['text', 'select', 'string'].includes(def.type)
+            ? [{ label: 'contains', value: `${def.name}:contains:` }]
+            : []),
           ...(['number', 'date'].includes(def.type)
             ? COMP_OPS.map((s) => ({
                 label: `${s} (value)`,
@@ -196,6 +230,7 @@ export function Filter({ data, schema, className }: { data: DataRecord[]; schema
               }))
             : []),
           ...vals.slice(0, limit).map((r) => {
+            // @terra-test-source docs.datatable.filter.label-initial-value
             const opt = res(r, def);
             return { label: opt, value: `${base}${wrap(opt)}` };
           }),
@@ -214,7 +249,9 @@ export function Filter({ data, schema, className }: { data: DataRecord[]; schema
     }
     // Keep control tokens and unused fields visible from the empty query state.
     setSuggestions([
-      ...['AND', 'OR', '&&', '||', 'Sort:'].filter((t) => t.toLowerCase().startsWith(lower)).map((t) => ({ label: t, value: `${t} ` })),
+      ...['AND', 'OR', '&&', '||', 'Sort:']
+        .filter((t) => t.toLowerCase().startsWith(lower))
+        .map((t) => ({ label: t, value: `${t} ` })),
       ...schema
         .filter(({ name: n }) => n.toLowerCase().includes(lower))
         .filter(({ name: n }) => !usedKeys.has(n.toLowerCase()))
@@ -259,6 +296,8 @@ export function Filter({ data, schema, className }: { data: DataRecord[]; schema
                   key={i}
                   value={s.value}
                   onSelect={() => {
+                    // @terra-test-source docs.datatable.filter.render-suggestion
+                    // @terra-test-source docs.datatable.filter.select-suggestion
                     const next = replaceWord(query, s.value);
                     setQuery(next);
                     $filters.setKey('query', next.trim());

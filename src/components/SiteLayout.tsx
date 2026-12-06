@@ -11,11 +11,17 @@ IMPORTS
 import { DocsStaticWorkspace } from './workspace/index.js';
 
 // TYPES
-import type { DocsAttachment, DocsNavNode, DocsSection, DocsTree, QuizConfig } from '../lib/types.js';
+import type {
+  DocsAttachment,
+  DocsNavNode,
+  DocsSection,
+  DocsTree,
+  QuizConfig,
+} from '../lib/types.js';
 import type { JSX, ReactNode } from 'react';
 
 /*//////////////////////////////////////////////////
-COMPONENTS
+HELPERS
 //////////////////////////////////////////////////*/
 
 /**
@@ -37,13 +43,14 @@ COMPONENTS
  * @param attchs - Attachments available to the rendered page.
  * @param rootPath - Base route used to build local document links.
  * @param markdown - Markdown source rendered when supplied.
- * @param srcMd - Original Markdown source retained for downloads.
+ * @param srcMarkdown - Original Markdown source retained for downloads.
  * @param srcPath - Original filename used for downloaded Markdown.
  * @param content - Structured document value used when no Markdown body is supplied.
  * @param quiz - Optional quiz configuration for the current page.
  *
  * @returns The shared static workspace configured for the supplied host page.
  */
+// @terra-test-source docs.workspace.site-layout
 export function DocsSiteLayout({
   title,
   homeHref = '/',
@@ -58,7 +65,7 @@ export function DocsSiteLayout({
   attachments: attchs = [],
   rootPath,
   markdown,
-  sourceMarkdown: srcMd,
+  sourceMarkdown: srcMarkdown,
   sourcePath: srcPath,
   content,
   quiz,
@@ -97,7 +104,7 @@ export function DocsSiteLayout({
       currentPath={currPath}
       {...(rootPath ? { rootPath } : {})}
       {...(markdown !== undefined ? { markdown } : {})}
-      {...(srcMd !== undefined ? { sourceMarkdown: srcMd } : {})}
+      {...(srcMarkdown !== undefined ? { sourceMarkdown: srcMarkdown } : {})}
       {...(srcPath !== undefined ? { sourcePath: srcPath } : {})}
       {...(content !== undefined ? { content } : {})}
       {...(quiz ? { quiz } : {})}

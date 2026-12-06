@@ -12,7 +12,17 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createId, get, isNamed, normDraft, setDeep } from '../../core/utils.js';
 
 // COMPONENTS
-import { Button, Label, ScrollArea, Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@terra-symposium/styling/ui';
+import {
+  Button,
+  Label,
+  ScrollArea,
+  Sheet,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@terra-symposium/styling/ui';
 import { Field } from '../field/Inputs.js';
 import { Add as AddIcon } from '@carbon/icons-react';
 
@@ -39,7 +49,7 @@ interface AddSheetProps {
 }
 
 /*//////////////////////////////////////////////////
-COMPONENTS
+COMPONENT
 //////////////////////////////////////////////////*/
 
 // hygiene-ignore single-use -- Keep AddSheet exported for its DataTable toolbar consumer.
@@ -53,7 +63,13 @@ COMPONENTS
  *
  * @returns Sheet element.
  */
-export function AddSheet({ schema, options: opts, onConfirm, createDraft }: AddSheetProps): JSX.Element {
+// @terra-test-source docs.datatable.record.add-sheet
+export function AddSheet({
+  schema,
+  options: opts,
+  onConfirm,
+  createDraft,
+}: AddSheetProps): JSX.Element {
   /*//////////////////////////////////////////////////
 	STATE
 	//////////////////////////////////////////////////*/
@@ -63,6 +79,7 @@ export function AddSheet({ schema, options: opts, onConfirm, createDraft }: AddS
   const buildDraft = useCallback((): DataRecord => {
     const draft = normDraft({ _id: createId() }, createDraft?.());
     schema.forEach((f) => {
+      // @terra-test-source docs.datatable.record.schema-defaults
       if (!isNamed(f) || f.hidden || f.name.includes('.')) return;
       if (Object.prototype.hasOwnProperty.call(draft, f.name)) return;
       draft[f.name] = f.type === 'boolean' ? false : '';
@@ -77,12 +94,15 @@ export function AddSheet({ schema, options: opts, onConfirm, createDraft }: AddS
 
   // GROUPS
   // hygiene-ignore single-use -- Memoize schema grouping so unrelated state changes do not regroup fields.
+  // @terra-test-source docs.datatable.record.initial-draft
   const groups = useMemo(
     () =>
       Array.from(
         schema
           .reduce((m, f) => {
             if (!isNamed(f) || f.hidden) return m;
+            // @terra-test-source docs.datatable.record.group-schema
+            // @terra-test-source docs.datatable.record.visible-fields
             const name = f.name.includes('.') ? String(f.name.split('.')[0]) : 'General';
             (m.get(name) ?? (m.set(name, []), m.get(name)!)).push(f);
             return m;
@@ -98,6 +118,7 @@ export function AddSheet({ schema, options: opts, onConfirm, createDraft }: AddS
 
   // CREATE DRAFT
   useEffect(() => {
+    // @terra-test-source docs.datatable.record.reset-on-open
     if (!open) return;
     setDraft(buildDraft());
   }, [open, buildDraft]);
@@ -125,12 +146,19 @@ export function AddSheet({ schema, options: opts, onConfirm, createDraft }: AddS
         <ScrollArea className="flex-1">
           <div className="flex flex-col gap-8 py-6">
             {groups.map(([n, f]) => (
+              // @terra-test-source docs.datatable.record.render-groups
               <div key={n} className="flex flex-col gap-4">
                 <h4 className="text-sm font-semibold text-primary-12">{n}</h4>
                 {f.map((f) => (
                   <div key={f.name} className={DOCS_LAYOUT_CLASSES.column}>
                     <Label className="mb-1">{f.name.split('.').pop()}</Label>
-                    <Field value={get(draft, f.name)} attribute={f} record={draft} options={opts} update={(val) => setDraft((prev) => setDeep(prev, f.name, val))} />
+                    <Field
+                      value={get(draft, f.name)}
+                      attribute={f}
+                      record={draft}
+                      options={opts}
+                      update={(val) => setDraft((prev) => setDeep(prev, f.name, val))}
+                    />
                   </div>
                 ))}
               </div>

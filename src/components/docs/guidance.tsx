@@ -32,7 +32,8 @@ import {
 import type { JSX } from 'react';
 import type { RichBlock } from '../../lib/types.js';
 
-const examplePanelClassName = 'docs-block-stack mt-0 rounded-b-sm border border-t-0 border-primary-6 p-4';
+const examplePanelClassName =
+  'docs-block-stack mt-0 rounded-b-sm border border-t-0 border-primary-6 p-4';
 
 /*//////////////////////////////////////////////////
 TYPES
@@ -96,6 +97,7 @@ COMPONENTS
  *
  * @returns The reader purpose, example tabs, and Do, Do not, and insertion accordions.
  */
+// @terra-test-source docs.block-guidance.render
 export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Element {
   // hygiene-ignore single-use -- Keep the three guidance groups named and ordered before rendering their accordion items.
   const guidance = [
@@ -114,7 +116,10 @@ export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Ele
       {/* Keep the paired visual and authored forms above the expandable authoring guidance. */}
       <section className="my-3">
         <Tabs defaultValue="rendered">
-          <TabsList variant="line" className="mb-0 w-full justify-start gap-0 border-b border-primary-6">
+          <TabsList
+            variant="line"
+            className="mb-0 w-full justify-start gap-0 border-b border-primary-6"
+          >
             <TabsTrigger value="rendered" variant="primary-underline" selection="line">
               🖥️ Rendered
             </TabsTrigger>
@@ -123,6 +128,7 @@ export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Ele
             </TabsTrigger>
           </TabsList>
           <TabsContent value="rendered" className={examplePanelClassName}>
+            // @terra-test-source docs.block-guidance.render-custom
             {entry.renderKind === 'custom' ? (
               <Card variant="primary-outline" size="sm" className="max-w-lg">
                 <CardHeader>
@@ -181,7 +187,9 @@ export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Ele
             ) : entry.renderKind === 'tsdocs' ? (
               <>
                 <DocsMd markdown={entry.renderedExample} />
-                <DocsRichBlock block={{ _type: 'tsDocs', scope: '@terra-symposium/docs' } as RichBlock} />
+                <DocsRichBlock
+                  block={{ _type: 'tsDocs', scope: '@terra-symposium/docs' } as RichBlock}
+                />
               </>
             ) : (
               <DocsMd markdown={entry.renderedExample} />

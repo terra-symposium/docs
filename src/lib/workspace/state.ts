@@ -22,6 +22,7 @@ import type { EditorSel, EditorSurface, Mode, ToolbarState, Transition } from '.
  *
  * @returns The current store value, kept in sync with subsequent notifications.
  */
+// @terra-test-source docs.workspace.state.use-atom
 export function useAtom<Value>(store: {
   /**
    * Returns the store's current snapshot for React's render cycle.
@@ -39,6 +40,7 @@ export function useAtom<Value>(store: {
   subscribe(listener: (val: Value) => void): () => void;
 }): Value {
   return useSyncExternalStore(
+    // @terra-test-source docs.workspace.state.atom-subscribe
     (n) =>
       store.subscribe(() => {
         n();
@@ -80,6 +82,7 @@ function readStorage<T>(key: string, fallback: T, valid: (input: unknown) => inp
  *
  * @remarks Write failures are swallowed because persistence should never block editing.
  */
+// @terra-test-source docs.workspace.state.write-storage
 function writeStorage(key: string, v: unknown): void {
   if (validateType(['undefined'], globalThis.window)) return;
   try {
@@ -88,10 +91,15 @@ function writeStorage(key: string, v: unknown): void {
     return;
   }
 }
-export const $mode = atom<Mode>(readStorage('docs-mode', 'view', (i): i is Mode => ['view', 'edit', 'attachments'].includes(i as string)));
+export const $mode = atom<Mode>(
+  readStorage('docs-mode', 'view', (i): i is Mode =>
+    ['view', 'edit', 'attachments'].includes(i as string),
+  ),
+);
 /**
  * Shares the active leaf title across Docs surfaces.
  */
+// @terra-test-source docs.workspace.state.mode-valid
 export const $leafTitle = atom<{ path: string; title: string } | null>(null);
 /**
  * Global transition flag for docs navigation and mutations.
@@ -137,7 +145,14 @@ export const $cursorGhost = atom<EditorSel | null>(null);
 /**
  * Linear caret bookmark used to simulate the visible cursor without relying on DOM focus.
  */
-export const $cursorTrack = atom</* Describes a cursor track type. */ (Pick<EditorSel, 'box' | 'collapsed' | 'visible'> & { anchor: number; focus: number; range: [number, number] }) | null>(null);
+export const $cursorTrack = atom<
+  | /* Describes a cursor track type. */ (Pick<EditorSel, 'box' | 'collapsed' | 'visible'> & {
+      anchor: number;
+      focus: number;
+      range: [number, number];
+    })
+  | null
+>(null);
 /**
  * Cursor position snapshot for the docs editor.
  *
@@ -161,7 +176,10 @@ export const $unsavedDrafts = map<Record<string, boolean>>({});
  *
  * @remarks This cache is process-local and intentionally not persisted.
  */
-export const memoryDrafts = new Map<string, { source: string; draft: unknown; metadata: unknown }>();
+export const memoryDrafts = new Map<
+  string,
+  { source: string; draft: unknown; metadata: unknown }
+>();
 /**
  * Sidebar visibility state for the docs editor.
  *
@@ -169,7 +187,9 @@ export const memoryDrafts = new Map<string, { source: string; draft: unknown; me
  *
  * @remarks The default keeps the sidebar open for discoverability.
  */
-export const $sidebar = atom<boolean>(readStorage('docs-sidebar-open', true, (i): i is boolean => validateType(['boolean'], i)));
+export const $sidebar = atom<boolean>(
+  readStorage('docs-sidebar-open', true, (i): i is boolean => validateType(['boolean'], i)),
+);
 
 // HELPERS
 if (!validateType(['undefined'], globalThis.window)) {
@@ -195,7 +215,11 @@ TRANSITION SYSTEM
  *
  * @remarks This is kept as a plain object so listeners can subscribe without extra abstractions.
  */
-export const transitionStore = { transition: 'idle' as Transition, restore: null as (() => void) | null, listeners: new Set<() => void>() };
+export const transitionStore = {
+  transition: 'idle' as Transition,
+  restore: null as (() => void) | null,
+  listeners: new Set<() => void>(),
+};
 
 /**
  * Sets the active docs transition state.
@@ -204,6 +228,7 @@ export const transitionStore = { transition: 'idle' as Transition, restore: null
  *
  * @remarks The boolean store mirrors the non-idle state for simpler UI consumers.
  */
+// @terra-test-source docs.workspace.state.set-transition
 export function setTransition(transition: Transition): void {
   transitionStore.transition = transition;
   $transition.set(transition !== 'idle');
@@ -218,6 +243,7 @@ export function setTransition(transition: Transition): void {
  *
  * @remarks Idle is the only state that leaves the transition flag unset.
  */
+// @terra-test-source docs.workspace.state.clear-transition
 export function clearTransition(): void {
   if (transitionStore.transition === 'idle') return;
   setTransition('idle');
@@ -230,6 +256,7 @@ export function clearTransition(): void {
  *
  * @remarks This is used by components that need to react to local mutation states.
  */
+// @terra-test-source docs.workspace.state.use-transition-state
 export function useTransitionState(): Transition {
   const [transition, setTransitionState] = useState(transitionStore.transition);
   useEffect(() => {
@@ -254,19 +281,29 @@ export function useTransitionState(): Transition {
  *
  * @remarks The provider keeps layout and loading overlays in sync.
  */
-export const TransitionCtx = createContext<{ setSourceReady: (ready: boolean) => void; setLoading: (loading: boolean) => void } | null>(null);
+export const TransitionCtx = createContext<{
+  setSourceReady: (ready: boolean) => void;
+  setLoading: (loading: boolean) => void;
+} | null>(null);
+// @terra-test-source docs.workspace.state.transition-context-ready-type
+// @terra-test-source docs.workspace.state.transition-context-loading-type
 export const EditStateCtx = createContext<{
   busy: string | null;
   code: string;
   draft: import('../types.js').Draft;
   dirty: boolean;
   loaded?: boolean;
+  // @terra-test-source docs.workspace.state.edit-context-mark-type
   mark?: () => void;
   references?: import('react').MutableRefObject<import('../types.js').EditorRefs>;
+  // @terra-test-source docs.workspace.state.edit-context-set-src-type
   setSrc?: (val: string) => void;
   source?: string;
+  // @terra-test-source docs.workspace.state.edit-context-save-type
   save: (code?: string, opts?: { force?: boolean; format?: boolean }) => void;
+  // @terra-test-source docs.workspace.state.edit-context-set-code-type
   setCode: (val: string) => void;
+  // @terra-test-source docs.workspace.state.edit-context-update-type
   update: (patch: Partial<import('../types.js').Draft>) => void;
 } | null>(null);
 /**
@@ -277,7 +314,11 @@ export const EditStateCtx = createContext<{
  * @remarks This lets nested components reach the active editor surface without prop drilling.
  */
 export const EditorSurfaceCtx = createContext<EditorSurface | null>(null);
-export const $editorMounts = atom<{ expected: string[]; mounted: string[]; path: string | null }>({ expected: [], mounted: [], path: null });
+export const $editorMounts = atom<{ expected: string[]; mounted: string[]; path: string | null }>({
+  expected: [],
+  mounted: [],
+  path: null,
+});
 const assignments = new Map<string, string>();
 
 /**
@@ -286,6 +327,7 @@ const assignments = new Map<string, string>();
  * @param path Route path that owns the next editor surface, if known.
  * @param expected Block IDs expected to report their mounted state on that route.
  */
+// @terra-test-source docs.workspace.state.reset-editor-mounts
 export function resetEditorMounts(path: string | undefined, expected: string[]): void {
   assignments.clear();
   $editorMounts.set({ expected, mounted: [], path: path || null });
@@ -299,17 +341,26 @@ export function resetEditorMounts(path: string | undefined, expected: string[]):
  * @param mounted Whether the reporter is entering or leaving the mounted set.
  * @param kind Optional block kind used to match an unassigned expected ID.
  */
-export function setEditorMount(path: string | undefined, reporter: string | undefined, mounted: boolean, kind?: string): void {
+// @terra-test-source docs.workspace.state.set-editor-mount
+export function setEditorMount(
+  path: string | undefined,
+  reporter: string | undefined,
+  mounted: boolean,
+  kind?: string,
+): void {
   if (!path || !reporter) return;
   const state = $editorMounts.get();
   if (state.path !== path) return;
   if (mounted && !assignments.has(reporter)) {
-    const id = kind ? state.expected.find((v) => v.startsWith(`${kind}:`) && !state.mounted.includes(v)) : reporter;
+    const id = kind
+      ? state.expected.find((v) => v.startsWith(`${kind}:`) && !state.mounted.includes(v))
+      : reporter;
     if (!id || !state.expected.includes(id)) return;
     assignments.set(reporter, id);
   }
   const id = assignments.get(reporter) || reporter;
   if (!mounted) assignments.delete(reporter);
   const n = mounted ? [...new Set([...state.mounted, id])] : state.mounted.filter((v) => v !== id);
-  if (n.length !== state.mounted.length || n.some((v, i) => v !== state.mounted[i])) $editorMounts.set({ ...state, mounted: n });
+  if (n.length !== state.mounted.length || n.some((v, i) => v !== state.mounted[i]))
+    $editorMounts.set({ ...state, mounted: n });
 }

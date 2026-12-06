@@ -15,12 +15,25 @@
  *
  * @throws {Error} When a Docs option that requires a value is missing one.
  */
+// @terra-test-source docs.tooling.arguments.parse
 export function parseDocsArguments(args) {
   const opts = new Map();
   const passthrough = [];
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
-    if (['--title', '--description', '--site', '--base', '--out', '--port', '--host', '--skills', '--agents'].includes(arg)) {
+    if (
+      [
+        '--title',
+        '--description',
+        '--site',
+        '--base',
+        '--out',
+        '--port',
+        '--host',
+        '--skills',
+        '--agents',
+      ].includes(arg)
+    ) {
       const val = args[index + 1];
       if (!val || val.startsWith('--')) throw new Error(`Missing value for ${arg}`);
       opts.set(arg, val);

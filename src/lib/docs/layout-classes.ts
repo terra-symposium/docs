@@ -2,6 +2,7 @@
  * src/lib/docs/layout-classes.ts
  * Shared utility fragments for recurring Docs layout patterns.
  */
+// @terra-test-source docs.workspace.layout-classes.contract
 export const DOCS_LAYOUT_CLASSES = {
   compactRow: 'flex items-center gap-1',
   controlRow: 'flex gap-2',

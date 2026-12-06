@@ -12,23 +12,10 @@ import { cn as stylingCn } from '@terra-symposium/styling/ui';
 import { getDocsHostAdapter } from '../workspace/host-runtime.js';
 
 /*//////////////////////////////////////////////////
-TYPES
-//////////////////////////////////////////////////*/
-
-/**
- * Minimal node fields inspected when filtering graph edges for visible nodes.
- */
-type ArcNode = Record<string, unknown> & { _key?: string; hidden?: boolean; type?: string };
-
-/**
- * Minimal edge fields used to validate graph connections.
- */
-type ArcEdge = Record<string, unknown> & { _key?: string; source?: string; target?: string };
-
-/*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.runtime.cn
 export const cn = stylingCn;
 /**
  * Narrows a non-array object to the record shape used for host payload inspection.
@@ -37,7 +24,8 @@ export const cn = stylingCn;
  *
  * @returns Whether it is a non-null, non-array object.
  */
-export const isRec = (val: unknown): val is Record<string, unknown> => Boolean(val && typeof val === 'object' && !Array.isArray(val));
+export const isRec = (val: unknown): val is Record<string, unknown> =>
+  Boolean(val && typeof val === 'object' && !Array.isArray(val));
 /**
  * Narrows unknown input to a string without coercing other values.
  *
@@ -45,6 +33,7 @@ export const isRec = (val: unknown): val is Record<string, unknown> => Boolean(v
  *
  * @returns Whether the input is a string.
  */
+// @terra-test-source docs.runtime.is-string
 export const isString = (val: unknown): val is string => typeof val === 'string';
 /**
  * Narrows unknown input to a finite number accepted by Docs metadata.
@@ -53,7 +42,9 @@ export const isString = (val: unknown): val is string => typeof val === 'string'
  *
  * @returns Whether it is a finite number.
  */
-export const isNumber = (val: unknown): val is number => typeof val === 'number' && Number.isFinite(val);
+// @terra-test-source docs.runtime.is-number
+export const isNumber = (val: unknown): val is number =>
+  typeof val === 'number' && Number.isFinite(val);
 /**
  * Checks an input's JavaScript type against an allowed list.
  *
@@ -62,7 +53,9 @@ export const isNumber = (val: unknown): val is number => typeof val === 'number'
  *
  * @returns Whether its type appears in `types`.
  */
-export const validateType = (types: readonly string[], val: unknown): boolean => types.includes(typeof val);
+// @terra-test-source docs.runtime.validate-type
+export const validateType = (types: readonly string[], val: unknown): boolean =>
+  types.includes(typeof val);
 /**
  * Writes a tagged diagnostic to the browser console without changing control flow.
  *
@@ -72,7 +65,9 @@ export const validateType = (types: readonly string[], val: unknown): boolean =>
  *
  * @returns No value; emits the diagnostic through `console.warn`.
  */
-export const warn = (tag: string, msg: string, detail?: unknown): void => console.warn(`[${tag}] ${msg}`, detail ?? '');
+// @terra-test-source docs.runtime.warn
+export const warn = (tag: string, msg: string, detail?: unknown): void =>
+  console.warn(`[${tag}] ${msg}`, detail ?? '');
 /**
  * Writes a tagged error diagnostic to the browser console without swallowing the error.
  *
@@ -82,7 +77,9 @@ export const warn = (tag: string, msg: string, detail?: unknown): void => consol
  *
  * @returns No value; emits the diagnostic through `console.error`.
  */
-export const logErr = (tag: string, msg: string, detail?: unknown): void => console.error(`[${tag}] ${msg}`, detail ?? '');
+// @terra-test-source docs.runtime.log-err
+export const logErr = (tag: string, msg: string, detail?: unknown): void =>
+  console.error(`[${tag}] ${msg}`, detail ?? '');
 /**
  * Extracts a useful message from common thrown values or falls back to caller text.
  *
@@ -91,7 +88,13 @@ export const logErr = (tag: string, msg: string, detail?: unknown): void => cons
  *
  * @returns The extracted or fallback message.
  */
-export const errorMessage = (reason: unknown, fallback: string): string => (reason instanceof Error ? reason.message : isRec(reason) && typeof reason.message === 'string' ? reason.message : fallback);
+// @terra-test-source docs.runtime.error-message
+export const errorMessage = (reason: unknown, fallback: string): string =>
+  reason instanceof Error
+    ? reason.message
+    : isRec(reason) && typeof reason.message === 'string'
+      ? reason.message
+      : fallback;
 /**
  * Creates a debug logger scoped to one subsystem and enabled by the caller's trace flag.
  *
@@ -100,8 +103,10 @@ export const errorMessage = (reason: unknown, fallback: string): string => (reas
  *
  * @returns A logger that accepts an event and optional details.
  */
+// @terra-test-source docs.runtime.create-trace
 export const createTrace =
   (scope: string, enabled: boolean) =>
+  // @terra-test-source docs.runtime.create-trace.logger
   (event: string, detail?: unknown): void => {
     if (enabled) console.debug(`[${scope}] ${event}`, detail ?? '');
   };
@@ -113,6 +118,7 @@ export const createTrace =
  *
  * @returns Nothing; dispatches `docs:notify` only in a browser document.
  */
+// @terra-test-source docs.runtime.notify
 export const notify = ({ error: reason, fallback }: { error: unknown; fallback: string }): void => {
   if (typeof document !== 'undefined')
     document.dispatchEvent(
@@ -128,6 +134,7 @@ export const notify = ({ error: reason, fallback }: { error: unknown; fallback: 
  *
  * @returns Trimmed lowercase ID with unsupported characters replaced by hyphens.
  */
+// @terra-test-source docs.runtime.canonical-id
 export const canonicalId = (val: string): string =>
   val
     .trim()
@@ -140,14 +147,25 @@ export const canonicalId = (val: string): string =>
  *
  * @returns The same graph reference and type.
  */
+// @terra-test-source docs.runtime.norm-arc-graph
 export const normArcGraph = <T>(graph: T): T => graph;
+/**
+ * Minimal node fields inspected when filtering graph edges for visible nodes.
+ */
+type ArcNode = Record<string, unknown> & { _key?: string; hidden?: boolean; type?: string };
+/**
+ * Minimal edge fields used to validate graph connections.
+ */
+type ArcEdge = Record<string, unknown> & { _key?: string; source?: string; target?: string };
 // hygiene-ignore single-use -- This exported runtime probe is a module API and defers DOM access until invocation.
 /**
  * Reports whether the document root currently carries Styling's dark theme class.
  *
  * @returns `true` when `document.documentElement` has the `dark` class.
  */
-export const isDarkMode = (): boolean => typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
+// @terra-test-source docs.runtime.is-dark-mode
+export const isDarkMode = (): boolean =>
+  typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -160,19 +178,34 @@ HELPERS
  *
  * @return Edges whose source and target remain visible, including generated terminal connections.
  */
+// @terra-test-source docs.runtime.resolved-edges
 export function resolvedEdges(graph: unknown): ArcEdge[] {
   const record = isRec(graph) ? graph : {};
-  const nodes: ArcNode[] = Array.isArray(record.nodes) ? record.nodes.filter((n): n is ArcNode => isRec(n) && !n.hidden) : [];
+  const nodes: ArcNode[] = Array.isArray(record.nodes)
+    ? record.nodes.filter((n): n is ArcNode => isRec(n) && !n.hidden)
+    : [];
+  // @terra-test-source docs.runtime.resolved-edges.visible-nodes
   const keys = new Set(nodes.flatMap((n) => (typeof n._key === 'string' ? [n._key] : [])));
   const edges: ArcEdge[] = (Array.isArray(record.edges) ? record.edges : []).filter(
-    (e): e is ArcEdge => isRec(e) && typeof e.source === 'string' && typeof e.target === 'string' && keys.has(e.source) && keys.has(e.target),
+    (e): e is ArcEdge =>
+      isRec(e) &&
+      typeof e.source === 'string' &&
+      typeof e.target === 'string' &&
+      keys.has(e.source) &&
+      keys.has(e.target),
   );
+  // @terra-test-source docs.runtime.resolved-edges.valid-edges
   const terminalKey = nodes.find((n) => n.type === 'terminal')?._key;
   if (typeof terminalKey !== 'string') return edges;
   return [
     ...edges,
     ...nodes.flatMap((n) => {
-      if (n.type !== 'content' || typeof n._key !== 'string' || edges.some((edge) => edge.source === n._key)) return [];
+      if (
+        n.type !== 'content' ||
+        typeof n._key !== 'string' ||
+        edges.some((edge) => edge.source === n._key)
+      )
+        return [];
       return [
         {
           _key: `terminal:${n._key}`,
@@ -190,6 +223,7 @@ export function resolvedEdges(graph: unknown): ArcEdge[] {
  *
  * @param title Current document title, or an empty string for the host title alone.
  */
+// @terra-test-source docs.runtime.set-document-title
 export function setDocumentTitle(title: string): void {
   const siteTitle = getDocsHostAdapter()?.siteTitle ?? 'Terra Symposium';
   document.title = title ? `${title} | ${siteTitle}` : siteTitle;

@@ -1,0 +1,40 @@
+---
+/**
+ * tests/harnesses/editor-dom-harness.astro
+ * Provides the production editor DOM helpers to focused browser contracts.
+ */
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Editor DOM test harness</title>
+  </head>
+  <body>
+    <main id="editor-dom-test-root"></main>
+    <script>
+      import {
+        captureLinearOffset,
+        captureNodePath,
+        codeViewOf,
+        document as moduleDocument,
+        getCollapsedRange,
+        htmlToMd,
+        pasteMd,
+      } from '../../src/lib/workspace/editor-dom';
+
+      Object.assign(window, {
+        __editorDom: {
+          captureLinearOffset,
+          captureNodePath,
+          codeViewOf,
+          document: moduleDocument,
+          getCollapsedRange,
+          htmlToMd,
+          pasteMd,
+        },
+      });
+    </script>
+  </body>
+</html>

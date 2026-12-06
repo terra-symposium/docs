@@ -29,7 +29,6 @@ export function docsHueStyle(hue: number | null): CSSProperties {
   const [primary, baseGray] = colors(hue);
   const [secondary, gray] = hue === null ? [baseGray, baseGray] : colors(invert(hue));
   const style: Record<string, string> = { '--hue': String(hue ?? 0) };
-
   for (let index = 0; index < 12; index++) {
     const step = index + 1;
     style[`--primaryLight${step}`] = primary.light[index]!;
@@ -39,6 +38,5 @@ export function docsHueStyle(hue: number | null): CSSProperties {
     style[`--grayLight${step}`] = gray.light[index]!;
     style[`--grayDark${step}`] = gray.dark[index]!;
   }
-
   return style as CSSProperties;
 }

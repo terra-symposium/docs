@@ -21,7 +21,11 @@ import type { EditorView } from '@codemirror/view';
 CONFIG
 //////////////////////////////////////////////////*/
 
-export const document: Document = typeof globalThis !== 'undefined' && typeof globalThis.document !== 'undefined' ? globalThis.document : (undefined as unknown as Document);
+// @terra-test-source docs.workspace.editor-dom.document
+export const document: Document =
+  typeof globalThis !== 'undefined' && typeof globalThis.document !== 'undefined'
+    ? globalThis.document
+    : (undefined as unknown as Document);
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -32,6 +36,7 @@ HELPERS
  *
  * @return The active zero-width selection range, or `null` when there is no browser selection or it spans text.
  */
+// @terra-test-source docs.workspace.editor-dom.get-collapsed-range
 export function getCollapsedRange(): Range | null {
   if (typeof window === 'undefined') return null;
   const sel = window.getSelection();
@@ -47,6 +52,7 @@ export function getCollapsedRange(): Range | null {
  *
  * @return The sequence of child indexes from the root, or `null` when the target is not inside it.
  */
+// @terra-test-source docs.workspace.editor-dom.capture-node-path
 export function captureNodePath(root: Node, tgt: Node | null): number[] | null {
   if (!tgt) return null;
   const path: number[] = [];
@@ -70,13 +76,19 @@ export function captureNodePath(root: Node, tgt: Node | null): number[] | null {
  *
  * @return The character offset from the beginning of the editor, or `null` if the node is absent or outside it.
  */
-export function captureLinearOffset(root: HTMLElement, node: Node | null, offset = 0): number | null {
+// @terra-test-source docs.workspace.editor-dom.capture-linear-offset
+export function captureLinearOffset(
+  root: HTMLElement,
+  node: Node | null,
+  offset = 0,
+): number | null {
   if (!node) return null;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let total = 0;
   let cur = walker.nextNode();
   while (cur) {
-    if (cur === (node instanceof Text ? node : (node.childNodes[offset] ?? node))) return total + Math.min(offset, cur.textContent?.length ?? 0);
+    if (cur === (node instanceof Text ? node : (node.childNodes[offset] ?? node)))
+      return total + Math.min(offset, cur.textContent?.length ?? 0);
     total += cur.textContent?.length ?? 0;
     cur = walker.nextNode();
   }
@@ -91,7 +103,12 @@ export function captureLinearOffset(root: HTMLElement, node: Node | null, offset
  * @param md Markdown source to insert.
  * @param selection Saved editor selection to restore before insertion, when available.
  */
-export function pasteMd(insert: (md: string, rootEnd?: boolean, selection?: EditorSel | null) => void, md: string, selection?: EditorSel | null): void {
+// @terra-test-source docs.workspace.editor-dom.paste-md
+export function pasteMd(
+  insert: (md: string, rootEnd?: boolean, selection?: EditorSel | null) => void,
+  md: string,
+  selection?: EditorSel | null,
+): void {
   if (typeof window !== 'undefined') {
     window.requestAnimationFrame(() =>
       window.requestAnimationFrame(() => {
@@ -108,12 +125,14 @@ export function pasteMd(insert: (md: string, rootEnd?: boolean, selection?: Edit
  *
  * @return The active embedded CodeMirror view, or `null` when focus is elsewhere or the editor is not mounted.
  */
+// @terra-test-source docs.workspace.editor-dom.code-view
 export function codeViewOf(): EditorView | null {
   if (typeof document === 'undefined') return null;
   return (
     (
-      (document.activeElement instanceof Element ? document.activeElement.closest<HTMLElement>('[data-docs-code-editor] .cm-editor') : null) as
-        (HTMLElement & { cmView?: { view?: EditorView } }) | null
+      (document.activeElement instanceof Element
+        ? document.activeElement.closest<HTMLElement>('.code-block .cm-editor')
+        : null) as (HTMLElement & { cmView?: { view?: EditorView } }) | null
     )?.cmView?.view ?? null
   );
 }
@@ -125,6 +144,7 @@ export function codeViewOf(): EditorView | null {
  *
  * @return Markdown text with supported block and inline formatting preserved.
  */
+// @terra-test-source docs.workspace.editor-dom.html-to-md
 export function htmlToMd(html: string): string {
   if (typeof window === 'undefined') {
     warn('htmlToMd', 'Window context unavailable; returning raw markup.');
@@ -212,7 +232,9 @@ export function htmlToMd(html: string): string {
         text = el.closest('pre') ? children : `\`${children}\``;
         break;
       case 'pre': {
-        const match = el.querySelector('code')?.className.match(HygieneRegex.REGEX_LANGUAGE_A_Z0_9_I_REGEX());
+        const match = el
+          .querySelector('code')
+          ?.className.match(HygieneRegex.REGEX_LANGUAGE_A_Z0_9_I_REGEX());
         text = `\n\`\`\`${match ? match[1] : 'text'}\n${children.trim()}\n\`\`\`\n`;
         break;
       }

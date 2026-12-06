@@ -1,0 +1,188 @@
+/**
+ * tests/authoring/browser/markdown-rendering.spec.ts
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
+import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
+const [stylingMajor, stylingMinor, stylingPatch] = (
+  JSON.parse(
+    readFileSync(resolve('node_modules/@terra-symposium/styling/package.json'), 'utf8'),
+  ) as { version: string }
+).version
+  .split('.')
+  .map(Number);
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
+test(
+  'published code fixture has a language header and copy control',
+  {
+    tag: '@viewport:xl',
+    annotation: {
+      type: 'viewport-reason',
+      description: 'Code controls are verified in the desktop Docs layout.',
+    },
+  },
+  async ({ page }) => {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/developer/fixture/code/');
+    const block = page.locator('.code-block');
+    await expect(block).toBeVisible();
+    await expect(block.locator('.code-header')).toHaveCSS('display', 'flex');
+    await expect(block.locator('.code-header')).toHaveCSS('border-bottom-width', '1px');
+    await expect(block.locator('.code-header p')).toHaveText('sh');
+    await expect(block.locator('.code-body [role="textbox"]')).toContainText(
+      'pnpm list @terra-symposium/docs',
+    );
+    await block.getByRole('button', { name: 'Copy', exact: true }).click();
+    await expect(block.getByRole('button', { name: 'Copied', exact: true })).toBeVisible();
+  },
+);
+
+test(
+  'published MDX nodes fixture renders graph data',
+  { tag: '@viewport:xl' },
+  async ({ page }) => {
+    await page.goto('/developer/fixture/nodes/');
+    await expect(page.locator('[data-docs-editor-block="Nodes"]')).toBeVisible();
+    await expect(page.getByText('Start', { exact: true })).toBeVisible();
+    await expect(page.getByText('Finish', { exact: true })).toBeVisible();
+  },
+);
+
+/*//////////////////////////////////////////////////
+HELPERS
+//////////////////////////////////////////////////*/
+
+// hygiene-ignore single-use -- Keep the shared published-control journey as one named browser interaction boundary.
+/**
+ * Confirms that the published Markdown route mounts interactive shared tabs.
+ *
+ * @param page Playwright page configured for the published Docs test site.
+ *
+ * @returns Completion after the Local/Hosted tab responds to input.
+ */
+async function verifyPublishedMarkdownControls({
+  page,
+}: {
+  page: import('@playwright/test').Page;
+}): Promise<void> {
+  await page.goto('/developer/fixture/controls/');
+  await expect(page.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
+  await expect(page.locator('[data-docs-hydrated]')).toHaveAttribute('data-docs-hydrated', 'true');
+
+  const hostedTab = page.getByRole('tab', { name: 'Hosted', exact: true });
+  await expect(hostedTab).toBeVisible();
+  await hostedTab.click();
+  await expect(hostedTab).toHaveAttribute('aria-selected', 'true');
+  await expect(
+    page
+      .getByRole('tabpanel', { name: 'Hosted' })
+      .getByText('Save through the host adapter and confirm the reader route.', { exact: false }),
+  ).toBeVisible();
+}
+
+test(
+  'published Markdown tabs respond to input',
+  {
+    tag: '@viewport:xl',
+    annotation: {
+      type: 'viewport-reason',
+      description: 'Published tab interaction is checked in the desktop Docs layout.',
+    },
+  } as const,
+  verifyPublishedMarkdownControls,
+);
+
+test(
+  'the Blocks reference preserves a labeled code sample and title spacing',
+  {
+    tag: '@viewport:xl',
+    annotation: {
+      type: 'viewport-reason',
+      description:
+        'The page checks the desktop document title, toolbar, and published code surface.',
+    },
+  },
+  async ({ page }) => {
+    await page.goto('/consumer/1-usage/2-blocks/');
+    await expect(page.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
+
+    const title = page.getByRole('textbox', { name: 'Title' });
+    await expect(title).toHaveCSS('font-style', 'normal');
+    await expect(title).not.toHaveClass(/font-serif/);
+
+    const siteTitle = page.getByRole('link', { name: 'Docs', exact: true }).first();
+    await expect(siteTitle).toHaveCSS('font-style', 'normal');
+    await siteTitle.hover();
+    await expect(siteTitle).toHaveCSS('font-style', 'italic');
+
+    const code = page
+      .locator('[data-docs-code-block="view"]')
+      .filter({ has: page.locator('.code-header p').getByText('json', { exact: true }) })
+      .first();
+    await expect(code.locator('.code-header')).toContainText('json');
+    await expect(code.getByRole('button', { name: 'Copy' })).toBeVisible();
+    await expect(code.locator('.cm-line')).not.toHaveCount(0);
+    await expect(code.locator('.cm-line').first()).toContainText('{');
+
+    const spacing = await page.evaluate(() => {
+      const toolbar = document.querySelector('[data-docs-body] [data-docs-toolbar-frame]');
+      const content = document.querySelector('[data-docs-body-content]');
+      if (!toolbar || !content) return null;
+      return (
+        (content.firstElementChild ?? content).getBoundingClientRect().top -
+        toolbar.getBoundingClientRect().bottom
+      );
+    });
+    expect(spacing).not.toBeNull();
+    expect(spacing!).toBeGreaterThanOrEqual(48);
+
+    const mode = page.getByRole('combobox', { name: 'Mode' });
+    await mode.focus();
+    await expect
+      .poll(() =>
+        mode.evaluate((element) =>
+          getComputedStyle(element).getPropertyValue('--tw-ring-offset-width'),
+        ),
+      )
+      .toBe('2px');
+  },
+);
+
+test(
+  'the Docs presentation fixture uses the control popover surface in both themes',
+  {
+    tag: '@viewport:xl',
+    annotation: {
+      type: 'viewport-reason',
+      description: 'The shared select panel is inspected in light and dark desktop themes.',
+    },
+  },
+  async ({ page }) => {
+    test.skip(
+      !(stylingMajor! > 0 || stylingMinor! > 1 || (stylingMinor === 1 && stylingPatch! >= 39)),
+      'Styling 0.1.39 has not been published yet.',
+    );
+    await page.goto('/consumer/1-usage/2-blocks/');
+    await expect(page.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
+    await page.getByRole('combobox', { name: 'Mode' }).click();
+    const menu = page.getByRole('listbox');
+    await expect(menu).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await page.evaluate(() => document.documentElement.classList.add('dark'));
+    await expect(menu).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+  },
+);

@@ -24,7 +24,10 @@ EXPORTS
 //////////////////////////////////////////////////*/
 
 export { DataTableDialogCell, DataTableToggleList } from './components/field/DialogCells.js';
-export type { DataTableDialogCellProps, DataTableDialogCellRenderProps } from './components/field/DialogCells.js';
+export type {
+  DataTableDialogCellProps,
+  DataTableDialogCellRenderProps,
+} from './components/field/DialogCells.js';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -37,12 +40,23 @@ COMPONENTS
  *
  * @returns The composed data table.
  */
+// @terra-test-source docs.datatable.component.compose
 export default function DataTable(props: DataTableProps): JSX.Element {
   // CONTROLLER
   // Keep table orchestration here while feature components own their rendering.
 
   const ctrlr = useDataTableController(props);
-  const { config: cfg, configurable = true, configReadOnly: cfgReadOnly = false, createDraft, data, loading, loadingElement, onAdd, onDelete } = props;
+  const {
+    config: cfg,
+    configurable = true,
+    configReadOnly: cfgReadOnly = false,
+    createDraft,
+    data,
+    loading,
+    loadingElement,
+    onAdd,
+    onDelete,
+  } = props;
 
   // RENDER
   return (
@@ -87,7 +101,9 @@ export default function DataTable(props: DataTableProps): JSX.Element {
         }}
       />
       {/* PAGER */}
-      <Pager pager={{ state: ctrlr.ui.page, change: ctrlr.setPage, total: ctrlr.table.getPageCount() }} />
+      <Pager
+        pager={{ state: ctrlr.ui.page, change: ctrlr.setPage, total: ctrlr.table.getPageCount() }}
+      />
     </div>
   );
 }

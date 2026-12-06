@@ -1,0 +1,177 @@
+/**
+ * tests/harnesses/SaveControlsHarness.tsx
+ * Exposes DataTable SaveControls recovery state for focused browser assertions.
+ */
+
+import { map } from 'nanostores';
+import { useStore } from '@nanostores/react';
+import { useState, type JSX } from 'react';
+import SaveControls from '../../src/components/datatable/features/save.js';
+import type {
+  CacheRecord,
+  DataRecord,
+  DataTableUiState,
+  InterfaceCfg,
+  InterfaceExportBundle,
+} from '../../src/components/datatable/core/types.js';
+
+const baselineInterface: InterfaceCfg = {
+  sources: [
+    {
+      id: 'primary',
+      name: 'Primary records',
+      source: 'local',
+      type: 'primary',
+      mergeMode: 'upsert',
+      recordCount: 2,
+      status: 'active',
+      mapping: { name: 'name' },
+      defaults: {},
+      overrides: {},
+    },
+  ],
+  fields: [{ name: 'name', type: 'text' }],
+  mergeKey: '_id',
+  view: { groups: [] },
+};
+const currentInterface: InterfaceCfg = {
+  ...baselineInterface,
+  sources: baselineInterface.sources.map((source) => ({
+    ...source,
+    name: 'Changed source',
+    mapping: { name: 'display_name' },
+  })),
+};
+const baselineCache: CacheRecord = {
+  primary: [{ _id: 'a', nested: { value: 'baseline cache' } }],
+};
+const currentCache: CacheRecord = {
+  primary: [{ _id: 'a', nested: { value: 'changed cache' } }],
+};
+const baselineData: DataRecord[] = [{ _id: 'a', nested: { value: 'baseline draft' } }];
+const currentData: DataRecord[] = [{ _id: 'a', nested: { value: 'changed draft' } }];
+const baselineUi: DataTablePersistedUi = {
+  filter: 'name:Alpha',
+  columns: {
+    order: ['name'],
+    sizing: { name: 180 },
+    visibility: { name: true },
+  },
+};
+const payload: InterfaceExportBundle = {
+  schema: [{ name: 'name', type: 'text' }],
+  updates: [{ _id: 'a', name: 'Alpha' }],
+  ui: baselineUi,
+  interface: baselineInterface,
+};
+
+const interfaceStore = map<InterfaceCfg>(currentInterface);
+const cacheStore = map<CacheRecord>(currentCache);
+
+export default function SaveControlsHarness(): JSX.Element {
+  const storedInterface = useStore(interfaceStore);
+  const storedCache = useStore(cacheStore);
+  const [draftData, setDraftData] = useState(currentData);
+  const [hasLocalEdits, setHasLocalEdits] = useState(true);
+  const [filter, setFilter] = useState('name:Changed');
+  const [ui, setUi] = useState<DataTableUiState>({
+    sort: [{ id: 'name', desc: true }],
+    page: { pageIndex: 2, pageSize: 25 },
+    collapsed: { team: true },
+    columns: {
+      order: ['score', 'name'],
+      sizing: { name: 260, score: 120 },
+      visibility: { name: true, score: false },
+    },
+  });
+  const [loggedSnapshot, setLoggedSnapshot] = useState<unknown>(null);
+  const [savedPayload, setSavedPayload] = useState<InterfaceExportBundle | null>(null);
+  const [exportedPayload, setExportedPayload] = useState<InterfaceExportBundle | null>(null);
+  const [onSaveAfterExport, setOnSaveAfterExport] = useState(false);
+  const [zeroArgSaveCalled, setZeroArgSaveCalled] = useState(false);
+  const [download, setDownload] = useState<{ samePayload: boolean; name: string } | null>(null);
+
+  return (
+    <main className="mx-auto min-h-svh max-w-3xl space-y-4 p-6">
+      <h1>Save controls fixture</h1>
+      <SaveControls
+        changed
+        discardContext={{
+          store: interfaceStore,
+          cache: cacheStore,
+          initialInterface: baselineInterface,
+          initialCache: baselineCache,
+          initialUi: baselineUi,
+          baselineData,
+          setDraftData,
+          setHasLocalEdits,
+          setFilter,
+          setUi,
+          logger: setLoggedSnapshot,
+        }}
+        saveContext={{
+          payload,
+          onSave: (bundle) => setSavedPayload(bundle),
+        }}
+      />
+      <output aria-label="Save state">
+        {JSON.stringify({
+          hasLocalEdits,
+          draftData,
+          filter,
+          ui,
+          interface: storedInterface,
+          cache: storedCache,
+        })}
+      </output>
+      <output aria-label="Discard log">{JSON.stringify(loggedSnapshot)}</output>
+      <output aria-label="Saved payload">{JSON.stringify(savedPayload)}</output>
+      <output aria-label="Exported payload">{JSON.stringify(exportedPayload)}</output>
+      <output aria-label="Save after export called">{String(onSaveAfterExport)}</output>
+      <output aria-label="Zero argument save called">{String(zeroArgSaveCalled)}</output>
+      <output aria-label="Download request">{JSON.stringify(download)}</output>
+      <output aria-label="Baseline snapshots">
+        {JSON.stringify({ baselineInterface, baselineCache, baselineData })}
+      </output>
+      <button
+        type="button"
+        onClick={() => {
+          const current = interfaceStore.get();
+          current.sources[0]!.mapping.name = 'mutated after discard';
+          interfaceStore.set({ ...current });
+          const cached = cacheStore.get();
+          (cached.primary as DataRecord[])[0]!.nested = { value: 'mutated after discard' };
+          cacheStore.set({ ...cached });
+          const draft = [...draftData];
+          draft[0]!.nested = { value: 'mutated after discard' };
+          setDraftData(draft);
+        }}
+      >
+        Mutate restored snapshots
+      </button>
+      <div data-testid="export-controls">
+        <SaveControls
+          changed
+          saveContext={{
+            payload,
+            onExport: setExportedPayload,
+            onSave: () => setOnSaveAfterExport(true),
+          }}
+        />
+      </div>
+      <div data-testid="zero-argument-controls">
+        <SaveControls changed saveContext={{ payload, onSave: () => setZeroArgSaveCalled(true) }} />
+      </div>
+      <div data-testid="download-controls">
+        <SaveControls
+          changed
+          saveContext={{
+            payload,
+            downloadBundle: (bundle, name) =>
+              setDownload({ samePayload: bundle === payload, name }),
+          }}
+        />
+      </div>
+    </main>
+  );
+}

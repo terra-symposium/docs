@@ -29,8 +29,11 @@ LAYOUT
  *
  * @return The resolved group id when present, otherwise `undefined`.
  */
+// @terra-test-source docs.flow.chrome.group-id
 export function getGroupId(n: { parentId?: string | null; data?: unknown }): string | undefined {
-  return n.parentId || (isRec(n.data) && typeof n.data.groupId === 'string' ? n.data.groupId : undefined);
+  return (
+    n.parentId || (isRec(n.data) && typeof n.data.groupId === 'string' ? n.data.groupId : undefined)
+  );
 }
 
 /**
@@ -42,6 +45,7 @@ export function getGroupId(n: { parentId?: string | null; data?: unknown }): str
  *
  * @return The computed width and height used by layout.
  */
+// @terra-test-source docs.flow.chrome.node-size
 export function getNodeSize(
   n: FlowNodeLike,
   defaults: {
@@ -62,8 +66,22 @@ export function getNodeSize(
   extraHeight?: (n: FlowNodeLike) => number | undefined,
 ): FlowSize {
   const style: Record<string, unknown> = isRec(n.style) ? (n.style as Record<string, unknown>) : {};
-  const width = Number(n.measured?.width ?? style.width ?? (n.type === 'group' ? (defaults.groupWidth ?? defaults.width) : n.type === 'erd' ? (defaults.erdWidth ?? defaults.width) : defaults.width));
-  const height = extraHeight?.(n) ?? Number(n.measured?.height ?? style.height ?? (n.type === 'group' ? (defaults.groupHeight ?? defaults.height) : defaults.height));
+  const width = Number(
+    n.measured?.width ??
+      style.width ??
+      (n.type === 'group'
+        ? (defaults.groupWidth ?? defaults.width)
+        : n.type === 'erd'
+          ? (defaults.erdWidth ?? defaults.width)
+          : defaults.width),
+  );
+  const height =
+    extraHeight?.(n) ??
+    Number(
+      n.measured?.height ??
+        style.height ??
+        (n.type === 'group' ? (defaults.groupHeight ?? defaults.height) : defaults.height),
+    );
   return {
     w: Number.isFinite(width) ? width : defaults.width,
     h: Number.isFinite(height) ? height : defaults.height,
@@ -71,7 +89,7 @@ export function getNodeSize(
 }
 
 /*//////////////////////////////////////////////////
-COMPONENTS
+NODE CHROME
 //////////////////////////////////////////////////*/
 
 /**
@@ -83,7 +101,16 @@ COMPONENTS
  *
  * @return The full handle set for a node.
  */
-export function Handles({ editable = false, sources: srcs = [], tgts = [] }: { editable?: boolean; sources?: Pos[]; tgts?: Pos[] }): JSX.Element {
+// @terra-test-source docs.flow.chrome.handles
+export function Handles({
+  editable = false,
+  sources: srcs = [],
+  tgts = [],
+}: {
+  editable?: boolean;
+  sources?: Pos[];
+  tgts?: Pos[];
+}): JSX.Element {
   return (
     <ErrBoundary name="Handles">
       {(['target', 'source'] as const).map((t) =>
@@ -132,21 +159,31 @@ export function Handles({ editable = false, sources: srcs = [], tgts = [] }: { e
  *
  * @return The loading skeleton card.
  */
+// @terra-test-source docs.flow.chrome.skeleton-card
 export function SkeletonCard<T extends ElementType = 'div'>({
   as = 'div' as T,
   className,
   style,
   ...htmlAttrs
-}: { as?: T; className?: string } & Omit<ComponentPropsWithoutRef<T>, 'as' | 'className' | 'children'>): JSX.Element {
+}: { as?: T; className?: string } & Omit<
+  ComponentPropsWithoutRef<T>,
+  'as' | 'className' | 'children'
+>): JSX.Element {
   const El = as as ElementType;
   return (
     <ErrBoundary name="SkeletonCard">
       <El
         {...htmlAttrs}
-        className={cn('relative flex h-16 items-center justify-center overflow-visible rounded-md border-2 px-3 py-2 shadow-sm', className)}
+        className={cn(
+          'relative flex h-16 items-center justify-center overflow-visible rounded-md border-2 px-3 py-2 shadow-sm',
+          className,
+        )}
         style={{ backgroundColor: '#eaf8f9', borderColor: '#16899d', width: 208, ...style }}
       >
-        <div className="absolute left-1/2 top-0 z-10 h-2 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border shadow-sm" style={{ backgroundColor: '#f7ffff', borderColor: '#16899d' }} />
+        <div
+          className="absolute left-1/2 top-0 z-10 h-2 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border shadow-sm"
+          style={{ backgroundColor: '#f7ffff', borderColor: '#16899d' }}
+        />
         <div className="flex w-full animate-pulse flex-col items-center gap-2">
           <div className="h-4 w-[92%] rounded-md" style={{ backgroundColor: '#5db9c6' }} />
           <div className="mr-2 h-2.5 w-20 rounded-md" style={{ backgroundColor: '#91d3db' }} />

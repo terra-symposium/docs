@@ -5,11 +5,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  DOCS_BLOCK_TYPES,
-  enabledDocsBlocks,
-  mdHeadingDepthIssues,
-} from '../../dist/lib/lib/docs/block-types.js';
+import { DOCS_BLOCK_TYPES, enabledDocsBlocks, mdHeadingDepthIssues } from '../../dist/lib/lib/docs/block-types.js';
 
 // @terra-test-id docs.authoring.block-types.heading-depth
 test('docs.authoring.block-types.heading-depth reports deep prose headings but ignores comments and code', () => {
@@ -44,18 +40,5 @@ test('docs.authoring.block-types.enabled-editor-blocks keeps canonical order and
   assert.deepEqual(enabledDocsBlocks(), editorDefaults);
   assert.deepEqual(enabledDocsBlocks({ table: false, quiz: false }), limited);
   assert.deepEqual(enabledDocsBlocks({ accordion: true, tabs: true }), editorDefaults);
-  assert.deepEqual(DOCS_BLOCK_TYPES, [
-    'accordion',
-    'tabs',
-    'table',
-    'callout',
-    'code',
-    'docImage',
-    'embed',
-    'math',
-    'nodes',
-    'quiz',
-    'raw',
-    'tsDocs',
-  ]);
+  assert.deepEqual(DOCS_BLOCK_TYPES, ['accordion', 'tabs', 'table', 'callout', 'code', 'docImage', 'embed', 'math', 'nodes', 'quiz', 'raw', 'tsDocs']);
 });

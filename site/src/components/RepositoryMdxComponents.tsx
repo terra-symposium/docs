@@ -63,7 +63,7 @@ function asJson(val: unknown): unknown {
  *
  * @return Accessible aside containing the title and body.
  */
-export function DocsCallout({ kind, title, children }: MdxProps) {
+function DocsCallout({ kind, title, children }: MdxProps) {
   const safeKind = asText(kind).replace(/[^a-z0-9-]/gi, '') || 'note';
   return (
     <aside className={`callout ${safeKind}`} data-docs-aside={safeKind}>
@@ -81,7 +81,7 @@ export function DocsCallout({ kind, title, children }: MdxProps) {
  *
  * @return Native details element containing the expandable content.
  */
-export function DocsAccordion({ title, children }: MdxProps) {
+function DocsAccordion({ title, children }: MdxProps) {
   return (
     <details className="docs-accordion-item group border-t border-primary-6 [&>*]:!my-0">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-1.5 font-semibold text-primary-12 hover:underline focus-visible:outline-2 focus-visible:outline-primary-9 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
@@ -104,7 +104,7 @@ export function DocsAccordion({ title, children }: MdxProps) {
  *
  * @return Disclosure section representing the tab.
  */
-export function DocsTab({ title, children }: MdxProps) {
+function DocsTab({ title, children }: MdxProps) {
   return <DocsAccordion title={title}>{children}</DocsAccordion>;
 }
 
@@ -118,7 +118,7 @@ export function DocsTab({ title, children }: MdxProps) {
  *
  * @return Docs node block renderer.
  */
-export function Nodes({ nodes, edges, ...props }: MdxProps) {
+function Nodes({ nodes, edges, ...props }: MdxProps) {
   return (
     <NodesBlock
       block={
@@ -143,7 +143,7 @@ export function Nodes({ nodes, edges, ...props }: MdxProps) {
  *
  * @return Docs code block renderer.
  */
-export function Code({ children, language: lang, ...props }: MdxProps) {
+function Code({ children, language: lang, ...props }: MdxProps) {
   // hygiene-ignore single-use -- Normalize MDX children before passing them to the code block renderer.
   const code = typeof children === 'string' ? children : Array.isArray(children) ? children.join('') : '';
   return <CodeBlock code={code} language={asText(lang) || 'text'} tone="view" {...props} />;
@@ -158,7 +158,7 @@ export function Code({ children, language: lang, ...props }: MdxProps) {
  *
  * @return Sandboxed iframe or a message when the URL is missing.
  */
-export function Embed({ src, title }: MdxProps) {
+function Embed({ src, title }: MdxProps) {
   const href = asText(src);
   return href ? <iframe title={asText(title) || 'Embedded content'} src={href} loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups" /> : <p>Embed URL unavailable</p>;
 }
@@ -171,7 +171,7 @@ export function Embed({ src, title }: MdxProps) {
  *
  * @return Rendered block or an alert when the payload is invalid.
  */
-export function DocsBlock({ data }: MdxProps) {
+function DocsBlock({ data }: MdxProps) {
   try {
     return <DocsRichBlock block={JSON.parse(asText(data)) as never} />;
   } catch {
@@ -188,7 +188,7 @@ export function DocsBlock({ data }: MdxProps) {
  *
  * @return Docs math block renderer.
  */
-export function DocsMath({ code, inline }: MdxProps) {
+function DocsMath({ code, inline }: MdxProps) {
   return <DocsRichBlock block={{ _type: 'math', code: asText(code), inline: inline === true } as never} />;
 }
 
@@ -209,7 +209,7 @@ function UnsupportedDocsComponent({ name }: { name: string }) {
  *
  * @return Code block showing the unsupported Form component.
  */
-export function Form() {
+function Form() {
   return <UnsupportedDocsComponent name="Form" />;
 }
 
@@ -219,22 +219,11 @@ export function Form() {
  *
  * @return Code block showing the unsupported Emails component.
  */
-export function Emails() {
+function Emails() {
   return <UnsupportedDocsComponent name="Emails" />;
 }
 
-export {
-  Code,
-  DocsAccordion,
-  DocsBlock,
-  DocsCallout,
-  DocsMath,
-  DocsTab,
-  Embed,
-  Emails,
-  Form,
-  Nodes,
-};
+export { Code, DocsAccordion, DocsBlock, DocsCallout, DocsMath, DocsTab, Embed, Emails, Form, Nodes };
 
 export const REPOSITORY_MDX_COMPONENTS: Record<string, ComponentType<MdxProps>> = {
   DocsAccordion,

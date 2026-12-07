@@ -63,8 +63,8 @@ importers:
         specifier: latest
         version: 0.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@terra-symposium/styling':
-        specifier: 0.4.0
-        version: 0.4.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: latest
+        version: 0.3.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@uiw/codemirror-theme-github':
         specifier: ^4.25.9
         version: 4.25.12(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)
@@ -136,8 +136,8 @@ importers:
         specifier: ^1.64.1
         version: 1.65.0
       '@terra-symposium/hygiene':
-        specifier: 3.0.2
-        version: 3.0.2(eslint@10.13.0(jiti@1.21.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: latest
+        version: 3.0.1(eslint@10.13.0(jiti@1.21.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@terra-symposium/reporting':
         specifier: latest
         version: 0.8.1(@playwright/test@1.65.0)(@types/node@24.19.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(yaml@2.9.1)
@@ -2037,8 +2037,8 @@ packages:
       react: '>=18'
       react-dom: '>=18'
 
-  '@terra-symposium/hygiene@3.0.2':
-    resolution: {integrity: sha512-+GqGsHjsb37S52eYCd2jyzZ89FEuBJp58rTC67MDg6eNmtn0i8q6VZ8eAtllCIEY3okNKXAmCWAEqJECDu+mlw==}
+  '@terra-symposium/hygiene@3.0.1':
+    resolution: {integrity: sha512-HCEMVcm7X0+j17Q0krtKtI0IXFJFQKZ+TGpwECG9suvfB0/XqOdJiJr9jr8257VUvUqI82AR4R0lXI0rCRZMDg==}
     engines: {node: '>=18.18'}
     hasBin: true
     peerDependencies:
@@ -2064,8 +2064,8 @@ packages:
       react: ^19.0.0
       react-dom: ^19.0.0
 
-  '@terra-symposium/styling@0.4.0':
-    resolution: {integrity: sha512-OVi0mLDpHsmo6YM9dkXaYsoXrHGu3WBujwSlWnD0FSaJGLDYKtUzdVhCR5kI+NDduMJlhg4EHPvwAB/UJyi8wQ==}
+  '@terra-symposium/styling@0.3.0':
+    resolution: {integrity: sha512-pq2+AQyiby5D9VLUaw8gk8DR90ZR3senADXP0I1+DB5SGKw+J5EJXf62fEcH3PWK2fNF6j1Pglk8he/VqR/xUw==}
     peerDependencies:
       react: ^19.0.0
       react-dom: ^19.0.0
@@ -6930,7 +6930,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@terra-symposium/hygiene@3.0.2(eslint@10.13.0(jiti@1.21.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@terra-symposium/hygiene@3.0.1(eslint@10.13.0(jiti@1.21.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@terra-symposium/boundaries': 0.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       typescript: 5.9.3
@@ -7017,7 +7017,7 @@ snapshots:
       - tsx
       - yaml
 
-  '@terra-symposium/styling@0.4.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@terra-symposium/styling@0.3.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@carbon/icons-react': 11.92.0(react@19.3.1)
       '@headlessui/tailwindcss': 0.2.2(tailwindcss@4.3.5)

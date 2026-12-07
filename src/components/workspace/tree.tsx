@@ -57,10 +57,15 @@ import type { ActionRes, TreeMenuAction, DragState, Leaf, Md, Mode, ReorderDropS
 TYPES
 //////////////////////////////////////////////////*/
 
-/**
- * Shared state and operations passed to the sidebar tree renderers.
- */
-type SidebarTreeCtx = {
+// Shared navigation tree
+type MoveLeafInput = {
+  path: string;
+  tTarget?: string;
+  tpath: string;
+  tPosition?: 'after' | 'before';
+};
+
+type SidebarTreeContext = {
   creating: boolean;
   transitioning: boolean;
   drag: DragState | null;
@@ -68,7 +73,7 @@ type SidebarTreeCtx = {
   mode: Mode;
   mvBranch: (input: { fPath: string; pPath: string; tpath: string; tPosition?: 'after' | 'before'; tTarget?: string }) => Promise<void>;
   uploadAsLeaf: (files: FileList | File[] | null, tgtPath: string, pos: 'before' | 'after', tgtType: 'file' | 'folder') => Promise<void>;
-  mvLeaf: (input: /* Shared navigation tree */ { path: string; tTarget?: string; tpath: string; tPosition?: 'after' | 'before' }) => Promise<void>;
+  mvLeaf: (input: MoveLeafInput) => Promise<void>;
   pathname: string;
   dimText: boolean;
   refreshTree: () => Promise<void>;
@@ -88,11 +93,40 @@ type SidebarTreeCtx = {
   handleSelect: (path: string, isCmd: boolean, isShift: boolean) => void;
   clearSelection: () => void;
   mergeLeaves: (paths: string[]) => void;
-  setDelTarget: (tgt: DelTgt) => void;
-  setExportTarget: (tgt: ExportTgt) => void;
-  setManageAttTgt: (tgt: ManageAttTgt) => void;
-  setAssetTarget: (tgt: AssetTgt) => void;
+  setDelTarget: (target: DelTgt) => void;
+  setExportTarget: (target: ExportTgt) => void;
+  setManageAttTgt: (target: ManageAttTgt) => void;
+  setAssetTarget: (target: AssetTgt) => void;
 };
+
+type LeafTreeContext = Pick<
+  SidebarTreeContext,
+  | 'creating'
+  | 'transitioning'
+  | 'dimText'
+  | 'drag'
+  | 'dState'
+  | 'mode'
+  | 'openCreate'
+  | 'uploadAsLeaf'
+  | 'mvLeaf'
+  | 'shellPermission'
+  | 'setDrag'
+  | 'setDState'
+  | 'setHovered'
+  | 'hovered'
+  | 'setInputDlg'
+  | 'selectedLeaves'
+  | 'handleSelect'
+  | 'clearSelection'
+  | 'mergeLeaves'
+  | 'setDelTarget'
+  | 'setExportTarget'
+  | 'setManageAttTgt'
+  | 'setAssetTarget'
+  | 'setTree'
+  | 'refreshTree'
+>;
 
 /*//////////////////////////////////////////////////
 NAVIGATION TREE
@@ -152,7 +186,6 @@ export function Menu({ actions }: { actions: TreeMenuAction[] }): React.JSX.Elem
  * @param a Whether this row is selected as the current route.
  * @param contexting Whether the row is currently under a context menu.
  * @param dragging Whether a drag operation is moving this row.
- * @param dimmed Whether this row uses the dimmed text treatment.
  * @param renaming Whether the row is in its inline rename state.
  * @param n Leaf or branch data rendered by the row.
  * @param trailing Optional controls displayed at the row's trailing edge.
@@ -314,52 +347,13 @@ const TREE_COMPS = {
    *
    * @param a Whether this leaf is selected as the current route.
    * @param bPath Path of the containing branch used to build tree navigation targets.
-   * @param n Leaf metadata and actions rendered by the row.
+   * @param node Leaf metadata and actions rendered by the row.
    * @param ctx Shared sidebar state and operations for creating, uploading, moving, and refreshing entries.
    * @param siblings Neighboring tree entries used to calculate this leaf's reorder position.
    *
    * @returns The interactive sidebar row and its leaf-specific controls.
    */
-  Leaf({
-    active: a,
-    bPath,
-    node: n,
-    ctx,
-    siblings,
-  }: {
-    active: boolean;
-    bPath: string;
-    node: Leaf;
-    siblings?: Tree[];
-    ctx: Pick<
-      SidebarTreeCtx,
-      | 'creating'
-      | 'transitioning'
-      | 'dimText'
-      | 'drag'
-      | 'dState'
-      | 'mode'
-      | 'openCreate'
-      | 'uploadAsLeaf'
-      | 'mvLeaf'
-      | 'shellPermission'
-      | 'setDrag'
-      | 'setDState'
-      | 'setHovered'
-      | 'hovered'
-      | 'setInputDlg'
-      | 'selectedLeaves'
-      | 'handleSelect'
-      | 'clearSelection'
-      | 'mergeLeaves'
-      | 'setDelTarget'
-      | 'setExportTarget'
-      | 'setManageAttTgt'
-      | 'setAssetTarget'
-      | 'setTree'
-      | 'refreshTree'
-    >;
-  }): React.JSX.Element {
+  Leaf({ active: a, bPath, node: n, ctx, siblings }: { active: boolean; bPath: string; node: Leaf; siblings?: Tree[]; ctx: LeafTreeContext }): React.JSX.Element {
     // LEAF ITEM STATE
     const { creating, drag, dState, mode, shellPermission, hovered } = ctx;
     const [contexting, setContexting] = useState(false);
@@ -395,15 +389,15 @@ const TREE_COMPS = {
         onSelect: () => {
           void actions.read.doc
             .get({ path })
-            .then(({ data, error: err }) => {
-              if (err) throw err;
+            .then(({ data, error }) => {
+              if (error) throw error;
               const src = data && typeof data === 'object' && 'source' in data && typeof data.source === 'string' ? data.source : null;
               if (src === null) throw new Error('The Markdown source is unavailable.');
               downloadMdFile(mdDownloadName(path), src);
             })
-            .catch((err: unknown) => {
+            .catch((error: unknown) => {
               notify({
-                error: err instanceof Error ? err : new Error('Failed to download Markdown.'),
+                error: error instanceof Error ? error : new Error('Failed to download Markdown.'),
                 fallback: 'Failed to download Markdown.',
               });
             });
@@ -1123,7 +1117,7 @@ const TREE_COMPS = {
                                     : []),
                                   {
                                     separator: true,
-                                    intent: 'destructive' as const,
+                                    variant: 'destructive' as const,
                                     icon: <TrashCan />,
                                     label: 'Delete',
                                     onSelect: () => sisterActions.deleteSister(s),
@@ -1184,7 +1178,7 @@ const TREE_COMPS = {
                       },
                     },
                     {
-                      intent: 'destructive' as const,
+                      variant: 'destructive' as const,
                       disabled: disabled,
                       icon: <TrashCan />,
                       label: 'Delete leaf',
@@ -1220,7 +1214,7 @@ const TREE_COMPS = {
    *
    * @return {React.JSX.Element} The rendered SidebarGroup bounding nested leaves and child trees.
    */
-  Tree({ bPath, node: n, ctx, siblings: sibs }: { bPath: string; node: Tree; siblings?: Tree[]; ctx: SidebarTreeCtx }): React.JSX.Element {
+  Tree({ bPath, node: n, ctx, siblings: sibs }: { bPath: string; node: Tree; siblings?: Tree[]; ctx: SidebarTreeContext }): React.JSX.Element {
     // TREE NODE STATE
     const { creating, drag, dState, pathname, shellPermission, setDState, setHovered, hovered } = ctx;
     const nodeUrl = 'url' in n ? n.url : '';
@@ -1482,7 +1476,7 @@ const TREE_COMPS = {
                     },
                     {
                       separator: true,
-                      intent: 'destructive' as const,
+                      variant: 'destructive' as const,
                       disabled,
                       icon: <TrashCan />,
                       label: 'Delete branch',

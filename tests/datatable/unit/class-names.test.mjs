@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  FLEX_ITEMS_CENTER_GAP_2_CLASS,
-  MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS,
-} from '../../../src/components/datatable/class-names.ts';
+import { FLEX_ITEMS_CENTER_GAP_2_CLASS, MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS } from '../../../src/components/datatable/class-names.ts';
 
 // @terra-test-id docs.datatable.class-names.flex-items-center-gap-2
 test('DataTable source and field controls share the compact row contract', () => {

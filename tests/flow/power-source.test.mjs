@@ -54,10 +54,7 @@ test('flow.power-source.positions derives rows, preserves explicit positions, an
 
 // @terra-test-id docs.flow.power-source.positions.no-trailing
 test('flow.power-source.positions places the terminal after the greatest numbered row when no row is trailing', () => {
-  const result = withPowerSrcPositions(
-    { nodes: [{ type: 'content', question: { _ref: 'q1' } }, { type: 'terminal' }] },
-    [{ _id: 'q1', question: '0004.2 Title' }],
-  );
+  const result = withPowerSrcPositions({ nodes: [{ type: 'content', question: { _ref: 'q1' } }, { type: 'terminal' }] }, [{ _id: 'q1', question: '0004.2 Title' }]);
   assert.deepEqual(result.nodes, [
     { type: 'content', question: { _ref: 'q1' }, position: { row: 4 } },
     { type: 'terminal', position: { row: 5 } },
@@ -76,17 +73,9 @@ test('flow.power-source.positions puts the terminal directly after the origin wh
 // @terra-test-id docs.flow.power-source.positions.duplicate-question-id
 test('flow.power-source.positions uses the last question title for duplicate document IDs', () => {
   const graph = {
-    nodes: [
-      { type: 'content', id: 'numbered', question: { _ref: 'q1' } },
-      { type: 'content', id: 'trailing', question: { _ref: 'q2' } },
-      { type: 'terminal' },
-    ],
+    nodes: [{ type: 'content', id: 'numbered', question: { _ref: 'q1' } }, { type: 'content', id: 'trailing', question: { _ref: 'q2' } }, { type: 'terminal' }],
   };
-  const result = withPowerSrcPositions(graph, [
-    { _id: 'q1', question: '01.1 Earlier title' },
-    { _id: 'q1', question: '0006.4 Latest title' },
-    { _id: 'q2' },
-  ]);
+  const result = withPowerSrcPositions(graph, [{ _id: 'q1', question: '01.1 Earlier title' }, { _id: 'q1', question: '0006.4 Latest title' }, { _id: 'q2' }]);
 
   assert.deepEqual(result.nodes, [
     { type: 'content', id: 'numbered', question: { _ref: 'q1' }, position: { row: 6 } },

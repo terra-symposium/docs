@@ -34,8 +34,7 @@ const configUrl = new URL('../../site/config/astro.config.mjs', import.meta.url)
  *
  * @returns The matching alias entry, or `undefined` when no alias is configured.
  */
-const findAlias = (aliases, specifier) =>
-  aliases.find(({ find: f }) => (typeof f === 'string' ? f === specifier : f.test(specifier)));
+const findAlias = (aliases, specifier) => aliases.find(({ find: f }) => (typeof f === 'string' ? f === specifier : f.test(specifier)));
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -46,9 +45,7 @@ test('injects the Docs 404 route and rejects host overrides', async () => {
   const fixtureRoot = await mkdtemp(join(tmpdir(), 'terra-docs-404-'));
   try {
     process.env.DOCS_ROOT = packageRoot;
-    const integration = (
-      await import(`${configUrl}?not-found=${Date.now()}`)
-    ).default.integrations.find((item) => item.name === 'terra-docs-not-found');
+    const integration = (await import(`${configUrl}?not-found=${Date.now()}`)).default.integrations.find((item) => item.name === 'terra-docs-not-found');
     assert.ok(integration);
     const pagesDir = join(fixtureRoot, 'src/pages');
     await mkdir(pagesDir, { recursive: true });
@@ -205,17 +202,13 @@ test('resolves Styling and Radix without aliasing the consumer React runtime', a
       }
     }
     process.env.DOCS_ROOT = consumerRoot;
-    const consumerAliases = (await import(`${configUrl}?consumer-owned=${Date.now()}`)).default.vite
-      .resolve.alias;
+    const consumerAliases = (await import(`${configUrl}?consumer-owned=${Date.now()}`)).default.vite.resolve.alias;
     for (const specifier of ['react', 'react-dom']) {
       const alias = findAlias(consumerAliases, specifier);
       assert.ok(alias, `${specifier} resolves to the Docs React runtime`);
       assert.equal(alias.customResolver(specifier, undefined, { ssr: true }), null);
     }
-    assert.equal(
-      findAlias(consumerAliases, '@terra-symposium/styling')?.replacement,
-      createRequire(resolve(consumerRoot, 'package.json')).resolve('@terra-symposium/styling'),
-    );
+    assert.equal(findAlias(consumerAliases, '@terra-symposium/styling')?.replacement, createRequire(resolve(consumerRoot, 'package.json')).resolve('@terra-symposium/styling'));
     assert.equal(findAlias(consumerAliases, '@radix-ui/react-context'), undefined);
   } finally {
     if (origDocsRoot === undefined) delete process.env.DOCS_ROOT;

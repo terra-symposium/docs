@@ -12,6 +12,20 @@ import { cn as stylingCn } from '@terra-symposium/styling/ui';
 import { getDocsHostAdapter } from '../workspace/host-runtime.js';
 
 /*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
+/**
+ * Minimal node fields inspected when filtering graph edges for visible nodes.
+ */
+type ArcNode = Record<string, unknown> & { _key?: string; hidden?: boolean; type?: string };
+
+/**
+ * Minimal edge fields used to validate graph connections.
+ */
+type ArcEdge = Record<string, unknown> & { _key?: string; source?: string; target?: string };
+
+/*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
 
@@ -25,8 +39,7 @@ export const cn = stylingCn;
  * @returns Whether it is a non-null, non-array object.
  */
 // @terra-test-source docs.runtime.is-rec
-export const isRec = (val: unknown): val is Record<string, unknown> =>
-  Boolean(val && typeof val === 'object' && !Array.isArray(val));
+export const isRec = (val: unknown): val is Record<string, unknown> => Boolean(val && typeof val === 'object' && !Array.isArray(val));
 /**
  * Narrows unknown input to a string without coercing other values.
  *
@@ -44,8 +57,7 @@ export const isString = (val: unknown): val is string => typeof val === 'string'
  * @returns Whether it is a finite number.
  */
 // @terra-test-source docs.runtime.is-number
-export const isNumber = (val: unknown): val is number =>
-  typeof val === 'number' && Number.isFinite(val);
+export const isNumber = (val: unknown): val is number => typeof val === 'number' && Number.isFinite(val);
 /**
  * Checks an input's JavaScript type against an allowed list.
  *
@@ -55,8 +67,7 @@ export const isNumber = (val: unknown): val is number =>
  * @returns Whether its type appears in `types`.
  */
 // @terra-test-source docs.runtime.validate-type
-export const validateType = (types: readonly string[], val: unknown): boolean =>
-  types.includes(typeof val);
+export const validateType = (types: readonly string[], val: unknown): boolean => types.includes(typeof val);
 /**
  * Writes a tagged diagnostic to the browser console without changing control flow.
  *
@@ -67,8 +78,7 @@ export const validateType = (types: readonly string[], val: unknown): boolean =>
  * @returns No value; emits the diagnostic through `console.warn`.
  */
 // @terra-test-source docs.runtime.warn
-export const warn = (tag: string, msg: string, detail?: unknown): void =>
-  console.warn(`[${tag}] ${msg}`, detail ?? '');
+export const warn = (tag: string, msg: string, detail?: unknown): void => console.warn(`[${tag}] ${msg}`, detail ?? '');
 /**
  * Writes a tagged error diagnostic to the browser console without swallowing the error.
  *
@@ -79,8 +89,7 @@ export const warn = (tag: string, msg: string, detail?: unknown): void =>
  * @returns No value; emits the diagnostic through `console.error`.
  */
 // @terra-test-source docs.runtime.log-err
-export const logErr = (tag: string, msg: string, detail?: unknown): void =>
-  console.error(`[${tag}] ${msg}`, detail ?? '');
+export const logErr = (tag: string, msg: string, detail?: unknown): void => console.error(`[${tag}] ${msg}`, detail ?? '');
 /**
  * Extracts a useful message from common thrown values or falls back to caller text.
  *
@@ -90,12 +99,7 @@ export const logErr = (tag: string, msg: string, detail?: unknown): void =>
  * @returns The extracted or fallback message.
  */
 // @terra-test-source docs.runtime.error-message
-export const errorMessage = (reason: unknown, fallback: string): string =>
-  reason instanceof Error
-    ? reason.message
-    : isRec(reason) && typeof reason.message === 'string'
-      ? reason.message
-      : fallback;
+export const errorMessage = (reason: unknown, fallback: string): string => (reason instanceof Error ? reason.message : isRec(reason) && typeof reason.message === 'string' ? reason.message : fallback);
 /**
  * Creates a debug logger scoped to one subsystem and enabled by the caller's trace flag.
  *
@@ -150,14 +154,6 @@ export const canonicalId = (val: string): string =>
  */
 // @terra-test-source docs.runtime.norm-arc-graph
 export const normArcGraph = <T>(graph: T): T => graph;
-/**
- * Minimal node fields inspected when filtering graph edges for visible nodes.
- */
-type ArcNode = Record<string, unknown> & { _key?: string; hidden?: boolean; type?: string };
-/**
- * Minimal edge fields used to validate graph connections.
- */
-type ArcEdge = Record<string, unknown> & { _key?: string; source?: string; target?: string };
 // hygiene-ignore single-use -- This exported runtime probe is a module API and defers DOM access until invocation.
 /**
  * Reports whether the document root currently carries Styling's dark theme class.
@@ -165,8 +161,7 @@ type ArcEdge = Record<string, unknown> & { _key?: string; source?: string; targe
  * @returns `true` when `document.documentElement` has the `dark` class.
  */
 // @terra-test-source docs.runtime.is-dark-mode
-export const isDarkMode = (): boolean =>
-  typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
+export const isDarkMode = (): boolean => typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -196,12 +191,7 @@ export function resolvedEdges(graph: unknown): ArcEdge[] {
   );
   const edges: ArcEdge[] = (Array.isArray(record.edges) ? record.edges : []).filter(
     // @terra-test-source docs.runtime.resolved-edges.valid-edges
-    (e): e is ArcEdge =>
-      isRec(e) &&
-      typeof e.source === 'string' &&
-      typeof e.target === 'string' &&
-      keys.has(e.source) &&
-      keys.has(e.target),
+    (e): e is ArcEdge => isRec(e) && typeof e.source === 'string' && typeof e.target === 'string' && keys.has(e.source) && keys.has(e.target),
   );
   const terminalKey = nodes.find(
     // @terra-test-source docs.runtime.resolved-edges.find-terminal

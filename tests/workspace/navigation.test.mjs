@@ -8,11 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
 import { DocsNavigation } from '../../dist/lib/components/workspace/navigation.js';
 import { navigateDocs } from '../../dist/lib/lib/workspace/navigation.js';
-import {
-  $transition,
-  clearTransition,
-  transitionStore,
-} from '../../dist/lib/lib/workspace/state.js';
+import { $transition, clearTransition, transitionStore } from '../../dist/lib/lib/workspace/state.js';
 
 // @terra-test-id docs.workspace.navigation-component.path-key
 // @terra-test-id docs.workspace.navigation-component.active-path
@@ -37,16 +33,10 @@ test('DocsNavigation renders nested labels and marks only the matching page acro
     }),
   );
 
-  assert.match(
-    html,
-    /<nav class="text-sm leading-6" aria-label="Documentation" style="--docs-accent:rgb\(/,
-  );
+  assert.match(html, /<nav class="text-sm leading-6" aria-label="Documentation" style="--docs-accent:rgb\(/);
   assert.match(html, /<a[^>]*href="\/guide\/">Guide<\/a>/);
   assert.match(html, /<span class="[^"]+">Resources<\/span>/);
-  assert.match(
-    html,
-    /<a[^>]*href="https:\/\/docs\.example\/guide\/child\?mode=edit#top" aria-current="page">Current page<\/a>/,
-  );
+  assert.match(html, /<a[^>]*href="https:\/\/docs\.example\/guide\/child\?mode=edit#top" aria-current="page">Current page<\/a>/);
   assert.doesNotMatch(html, /aria-current="page"[^>]*>Guide/);
   assert.match(html, /<ul class="m-0 list-none p-0">.*<ul class="m-0 list-none pl-4">/);
 });
@@ -62,8 +52,7 @@ test('navigateDocs preserves unrelated query state and publishes the resolved lo
     [globalThis, 'CustomEvent', Object.getOwnPropertyDescriptor(globalThis, 'CustomEvent')],
     [globalThis, 'setTimeout', Object.getOwnPropertyDescriptor(globalThis, 'setTimeout')],
   ];
-  const replace = (target, key, value) =>
-    Object.defineProperty(target, key, { configurable: true, writable: true, value });
+  const replace = (target, key, value) => Object.defineProperty(target, key, { configurable: true, writable: true, value });
   const restore = (target, key, descriptor) => {
     if (descriptor) Object.defineProperty(target, key, descriptor);
     else delete target[key];
@@ -140,8 +129,7 @@ test('navigateDocs removes a target mode when returning to view', () => {
   const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
   const originalEvent = Object.getOwnPropertyDescriptor(globalThis, 'CustomEvent');
   const originalTimer = Object.getOwnPropertyDescriptor(globalThis, 'setTimeout');
-  const replace = (target, key, value) =>
-    Object.defineProperty(target, key, { configurable: true, writable: true, value });
+  const replace = (target, key, value) => Object.defineProperty(target, key, { configurable: true, writable: true, value });
   const restore = (target, key, descriptor) => {
     if (descriptor) Object.defineProperty(target, key, descriptor);
     else delete target[key];

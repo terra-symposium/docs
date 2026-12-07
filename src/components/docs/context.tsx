@@ -11,23 +11,14 @@ IMPORTS
 import { useRef, useState } from 'react';
 
 // COMPONENTS
-import {
-  CtxMenu,
-  CtxMenuContent,
-  CtxMenuItem,
-  CtxMenuSeparator,
-  CtxMenuSub,
-  CtxMenuSubContent,
-  CtxMenuSubTrigger,
-  CtxMenuTrigger,
-} from '@terra-symposium/styling/ui';
+import { CtxMenu, CtxMenuContent, CtxMenuItem, CtxMenuSeparator, CtxMenuSub, CtxMenuSubContent, CtxMenuSubTrigger, CtxMenuTrigger } from '@terra-symposium/styling/ui';
 import { ErrBoundary } from '@terra-symposium/boundaries/react';
 
 // TYPES
 import type { JSX, ReactNode } from 'react';
 
 /*//////////////////////////////////////////////////
-CONFIG
+TYPES
 //////////////////////////////////////////////////*/
 
 /**
@@ -36,14 +27,15 @@ CONFIG
 type BlockActionItem = {
   text: string;
   icon?: ReactNode;
-  intent?: string;
+  variant?: 'default' | 'destructive';
   onSelect?: () => void;
 };
+
 /**
  * Cmd, separator, or submenu entry collected from the clicked block and its ancestors.
  */
-type BlockAction =
-  BlockActionItem | { sep: true } | { text: string; icon?: ReactNode; sub: BlockActionItem[] };
+type BlockAction = BlockActionItem | { sep: true } | { text: string; icon?: ReactNode; sub: BlockActionItem[] };
+
 /**
  * DOM element carrying optional commands used by the shared block context menu.
  */
@@ -51,6 +43,10 @@ type BlockActionTgt = HTMLElement & { __blockActions?: BlockAction[] };
 
 /*//////////////////////////////////////////////////
 HELPERS
+//////////////////////////////////////////////////*/
+
+/*//////////////////////////////////////////////////
+COMPONENTS
 //////////////////////////////////////////////////*/
 
 /**
@@ -62,13 +58,7 @@ HELPERS
  * @returns The content with block context-menu actions when enabled.
  */
 // @terra-test-source docs.authoring.block-context.wrapper
-export function BlockContext({
-  children,
-  enabled = true,
-}: {
-  children: ReactNode;
-  enabled?: boolean;
-}): JSX.Element {
+export function BlockContext({ children, enabled = true }: { children: ReactNode; enabled?: boolean }): JSX.Element {
   const [actions, setActions] = useState<BlockAction[] | null>(null);
   const selectedAction = useRef<Array<(() => void) | null>>([]);
   if (!enabled) return <>{children}</>;
@@ -88,11 +78,7 @@ export function BlockContext({
                 /* @terra-test-source docs.authoring.block-context.collect */
                 (e) => {
                   let curr: BlockActionTgt | null =
-                    e.target instanceof HTMLElement
-                      ? (e.target as BlockActionTgt)
-                      : e.target instanceof Node
-                        ? (e.target.parentElement as BlockActionTgt | null)
-                        : null;
+                    e.target instanceof HTMLElement ? (e.target as BlockActionTgt) : e.target instanceof Node ? (e.target.parentElement as BlockActionTgt | null) : null;
                   const nActions: BlockAction[] = [];
                   while (curr && curr !== e.currentTarget) {
                     if (curr.__blockActions?.length) {
@@ -102,9 +88,7 @@ export function BlockContext({
                     curr = curr.parentElement as BlockActionTgt | null;
                   }
                   if (!nActions.length) {
-                    const block = (e.target as HTMLElement).closest<HTMLElement>(
-                      '[data-docs-editor-block], [data-docs-block], [data-block]',
-                    );
+                    const block = (e.target as HTMLElement).closest<HTMLElement>('[data-docs-editor-block], [data-docs-block], [data-block]');
                     if (!block) {
                       e.stopPropagation();
                       return;
@@ -158,7 +142,7 @@ export function BlockContext({
                         (i) => (
                           <CtxMenuItem
                             key={i.text}
-                            intent={i.intent as never}
+                            intent={'intent' in i ? (i.intent as never) : undefined}
                             onSelect={
                               /* @terra-test-source docs.authoring.block-context.select-subaction */
                               () => {
@@ -177,7 +161,7 @@ export function BlockContext({
               return (
                 <CtxMenuItem
                   key={a.text}
-                  intent={a.intent as never}
+                  intent={'intent' in a ? (a.intent as never) : undefined}
                   onSelect={
                     /* @terra-test-source docs.authoring.block-context.select-action */
                     () => {

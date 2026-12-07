@@ -18,14 +18,9 @@ test(
     await page.goto('/block-guidance-harness/');
 
     const guidance = page.locator('.block-guidance');
-    await expect(
-      guidance.getByText('Use this block when readers need a worked example.'),
-    ).toBeVisible();
+    await expect(guidance.getByText('Use this block when readers need a worked example.')).toBeVisible();
     await expect(guidance.getByText('A rendered example.')).toBeVisible();
-    await expect(guidance.getByRole('tab', { name: /Rendered/ })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    await expect(guidance.getByRole('tab', { name: /Rendered/ })).toHaveAttribute('aria-selected', 'true');
 
     await guidance.getByRole('tab', { name: /Code \(MDX\)/ }).click();
     await expect(guidance.getByText('<Callout type="tip">Example</Callout>')).toBeVisible();
@@ -60,24 +55,12 @@ test(
       await page.goto(`/block-guidance-harness/?kind=${kind}`);
       const guidance = page.locator('.block-guidance');
 
-      if (kind === 'custom')
-        await expect(guidance.getByRole('heading', { name: 'Build status' })).toBeVisible();
+      if (kind === 'custom') await expect(guidance.getByRole('heading', { name: 'Build status' })).toBeVisible();
       if (kind === 'nodes') await expect(guidance.getByText('Docs receives edit')).toBeVisible();
-      if (kind === 'embed')
-        await expect(guidance.locator('iframe[title="Tree"]')).toHaveAttribute(
-          'src',
-          '/0-consumer/1-authoring/0-tree/',
-        );
-      if (kind === 'embed')
-        await expect(
-          page.frameLocator('iframe[title="Tree"]').getByText('Embedded tree fixture'),
-        ).toBeVisible();
-      if (kind === 'quiz')
-        await expect(
-          guidance.getByText('Quiz generation is available when configured by this Docs host.'),
-        ).toBeVisible();
-      if (kind === 'tsdocs')
-        await expect(guidance.getByText('TypeScript: @terra-symposium/docs')).toBeVisible();
+      if (kind === 'embed') await expect(guidance.locator('iframe[title="Tree"]')).toHaveAttribute('src', '/0-consumer/1-authoring/0-tree/');
+      if (kind === 'embed') await expect(page.frameLocator('iframe[title="Tree"]').getByText('Embedded tree fixture')).toBeVisible();
+      if (kind === 'quiz') await expect(guidance.getByText('Quiz generation is available when configured by this Docs host.')).toBeVisible();
+      if (kind === 'tsdocs') await expect(guidance.getByText('TypeScript: @terra-symposium/docs')).toBeVisible();
     }
   },
 );

@@ -12,17 +12,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createId, get, isNamed, normDraft, setDeep } from '../../core/utils.js';
 
 // COMPONENTS
-import {
-  Button,
-  Label,
-  ScrollArea,
-  Sheet,
-  SheetContent,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@terra-symposium/styling/ui';
+import { Button, Label, ScrollArea, Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@terra-symposium/styling/ui';
 import { Field } from '../field/Inputs.js';
 import { Add as AddIcon } from '@carbon/icons-react';
 
@@ -52,6 +42,10 @@ interface AddSheetProps {
 COMPONENT
 //////////////////////////////////////////////////*/
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 // hygiene-ignore single-use -- Keep AddSheet exported for its DataTable toolbar consumer.
 /**
  * Presents a sheet UI for crafting a new record based on the provided schema.
@@ -64,12 +58,7 @@ COMPONENT
  * @returns Sheet element.
  */
 // @terra-test-source docs.datatable.record.add-sheet
-export function AddSheet({
-  schema,
-  options: opts,
-  onConfirm,
-  createDraft,
-}: AddSheetProps): JSX.Element {
+export function AddSheet({ schema, options: opts, onConfirm, createDraft }: AddSheetProps): JSX.Element {
   /*//////////////////////////////////////////////////
 	STATE
 	//////////////////////////////////////////////////*/
@@ -147,11 +136,7 @@ export function AddSheet({
     <Sheet open={open} onOpenChange={setOpen}>
       {/* TRIGGER */}
       <SheetTrigger asChild>
-        <Button
-          variant="tonal"
-          aria-label="Add record"
-          className="h-9 gap-2 px-4 shadow-sm active:scale-95"
-        >
+        <Button variant="tonal" aria-label="Add record" className="h-9 gap-2 px-4 shadow-sm active:scale-95">
           <AddIcon />
         </Button>
       </SheetTrigger>

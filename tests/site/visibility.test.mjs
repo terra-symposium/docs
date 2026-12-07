@@ -19,10 +19,7 @@ test('private paths and authored visibility share one navigation and search rule
   assert.equal(isPageHidden('1-authoring/authoring.md'), false);
   assert.equal(isPageHidden('1-authoring/authoring.md', { sidebar: { hidden: true } }), true);
   assert.equal(isPageHidden('1-authoring\\_draft\\page.md'), true);
-  assert.equal(
-    isPageHidden('1-authoring/authoring.md', { sidebar: { hidden: false }, hidden: true }),
-    false,
-  );
+  assert.equal(isPageHidden('1-authoring/authoring.md', { sidebar: { hidden: false }, hidden: true }), false);
   assert.equal(isPageHidden('1-authoring/authoring.md', { visibility: 'hidden' }), true);
 });
 

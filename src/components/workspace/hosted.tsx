@@ -58,6 +58,7 @@ import {
   DialogHeader,
   DialogTitle,
   MappedFormFields,
+  type MappedFormField,
   Input,
   Textarea,
   AlertError,
@@ -79,12 +80,15 @@ import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
 import { IMAGE_TYPES, MIME } from '../../lib/runtime/shared.js';
 
 // TYPES
-import type { MappedFormField } from '@terra-symposium/styling/ui';
 import type { Mode, Tree, DocBody, DocsPermissionLevel, Draft, EditorRefs, DocVer, Content } from '../../lib/types.js';
 import type { JSX, ReactNode } from 'react';
 import type { DocsBlockOpts } from '../../lib/types.js';
 import type { DocsWorkspaceProps, DocsHostAttch } from '../../lib/types.js';
 import type { PortableTextBlock } from '@portabletext/editor';
+
+/*//////////////////////////////////////////////////
+HOSTED WORKSPACE
+//////////////////////////////////////////////////*/
 
 /*//////////////////////////////////////////////////
 COMPONENTS

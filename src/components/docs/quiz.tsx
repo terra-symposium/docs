@@ -11,7 +11,7 @@ IMPORTS
 import { createContext, useCallback, useContext, useState } from 'react';
 
 // COMPONENTS
-import { Button, CodeBlock, CodeBlockContent, Fieldset, Input, Legend, MappedFormFields, RadioGroup, RadioGroupCard } from '@terra-symposium/styling/ui';
+import { Button, Fieldset, Input, Legend, MappedFormFields, RadioGroup, RadioGroupCard } from '@terra-symposium/styling/ui';
 
 // DATA
 import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
@@ -44,6 +44,10 @@ const FLEX_COL_GAP_1_CLASS = 'flex-col gap-1';
 const QUIZ_CLASS = 'quiz my-6 rounded-xl border border-primary-6 bg-primary-2 p-5';
 
 const QuizCtx = createContext<QuizCtxVal | null>(null);
+
+/*//////////////////////////////////////////////////
+HELPERS
+//////////////////////////////////////////////////*/
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -334,7 +338,7 @@ export function QuizGenerator({ title, markdown, generate: gen }: { title: strin
                     type: 'input',
                     label: 'Prompt',
                     value: v.prompt,
-                    onValueChange: (val) => updateQuestion(i, (q) => ({ ...q, prompt: val })),
+                    onValueChange: (value) => updateQuestion(i, (q) => ({ ...q, prompt: value })),
                   },
                   ...(v.type === 'multipleChoice'
                     ? [
@@ -342,13 +346,13 @@ export function QuizGenerator({ title, markdown, generate: gen }: { title: strin
                           type: 'textarea' as const,
                           label: 'Options (one per line)',
                           value: v.opts.join('\n'),
-                          onValueChange: (val: string) => updateQuestion(i, (q) => (q.type === 'multipleChoice' ? { ...q, opts: val.split('\n') } : q)),
+                          onValueChange: (value: string) => updateQuestion(i, (q) => (q.type === 'multipleChoice' ? { ...q, opts: value.split('\n') } : q)),
                         },
                         {
                           type: 'input' as const,
                           label: 'Correct answer',
                           value: v.answer,
-                          onValueChange: (val: string) => updateQuestion(i, (q) => (q.type === 'multipleChoice' ? { ...q, answer: val } : q)),
+                          onValueChange: (value: string) => updateQuestion(i, (q) => (q.type === 'multipleChoice' ? { ...q, answer: value } : q)),
                         },
                       ]
                     : [
@@ -356,20 +360,20 @@ export function QuizGenerator({ title, markdown, generate: gen }: { title: strin
                           type: 'textarea' as const,
                           label: 'Accepted answers (one per line)',
                           value: v.answers.join('\n'),
-                          onValueChange: (val: string) => updateQuestion(i, (q) => (q.type === 'keyword' ? { ...q, answers: val.split('\n') } : q)),
+                          onValueChange: (value: string) => updateQuestion(i, (q) => (q.type === 'keyword' ? { ...q, answers: value.split('\n') } : q)),
                         },
                         {
                           type: 'textarea' as const,
                           label: 'Hint keywords (one per line)',
                           value: v.keywords?.join('\n') ?? '',
-                          onValueChange: (val: string) => updateQuestion(i, (q) => (q.type === 'keyword' ? { ...q, keywords: val.split('\n') } : q)),
+                          onValueChange: (value: string) => updateQuestion(i, (q) => (q.type === 'keyword' ? { ...q, keywords: value.split('\n') } : q)),
                         },
                       ]),
                   {
                     type: 'input',
                     label: 'Explanation',
                     value: v.explanation ?? '',
-                    onValueChange: (val) => updateQuestion(i, (q) => ({ ...q, explanation: val })),
+                    onValueChange: (value) => updateQuestion(i, (q) => ({ ...q, explanation: value })),
                   },
                 ]}
               />
@@ -592,14 +596,7 @@ export function Quiz({ quiz, renderMd }: { quiz: QuizDocument; renderMd?: (md: s
   const [idx, setIdx] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
   const q = questions[idx];
-  const render = (src: string): ReactNode =>
-    renderMd ? (
-      renderMd(src)
-    ) : (
-      <CodeBlock>
-        <CodeBlockContent wrap>{src}</CodeBlockContent>
-      </CodeBlock>
-    );
+  const render = (src: string): ReactNode => (renderMd ? renderMd(src) : <pre>{src}</pre>);
 
   // QUIZ HELPERS
   const moveTo = (next: number): void => {

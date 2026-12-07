@@ -7,8 +7,7 @@ test(
     tag: '@viewport:xl',
     annotation: {
       type: 'viewport-reason',
-      description:
-        'Copy controls remain labelled and operable in the published desktop code block.',
+      description: 'Copy controls remain labelled and operable in the published desktop code block.',
     },
   },
   async ({ page }) => {
@@ -19,9 +18,7 @@ test(
     await expect(button).toBeVisible();
     await button.click();
     await expect(button).toHaveText('Copied');
-    await expect
-      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
-      .toBe('const copied = true;');
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('const copied = true;');
     await expect(button).toHaveText('Copy', { timeout: 3000 });
   },
 );
@@ -73,11 +70,7 @@ test(
   },
 );
 
-async function addCodeBlock(
-  page: import('@playwright/test').Page,
-  language: string,
-  source: string,
-): Promise<void> {
+async function addCodeBlock(page: import('@playwright/test').Page, language: string, source: string): Promise<void> {
   await page.evaluate(
     ({ language: lang, source: text }) => {
       const pre = document.createElement('pre');

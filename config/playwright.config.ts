@@ -28,12 +28,7 @@ export default withResponsivePlaywright(
     testMatch: '**/*.spec.ts',
     grepInvert: publishedDocsSmokeTests,
     workers: 1,
-    reporter: [
-      [
-        'json',
-        { outputFile: resolve(repositoryRoot, 'tests/results/.staging/local-playwright.json') },
-      ],
-    ],
+    reporter: [['json', { outputFile: resolve(repositoryRoot, 'tests/results/.staging/local-playwright.json') }]],
     outputDir: resolve(repositoryRoot, 'tests/results/.staging/local-playwright-output'),
     projects: [{ name: 'chromium' }],
     use: { baseURL, browserName: 'chromium' },

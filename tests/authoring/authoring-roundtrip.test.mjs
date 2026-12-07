@@ -40,11 +40,7 @@ test('authored blocks parse and render through the shared package', () => {
     ['code', '```js\nconsole.log(1)\n```', 'data-docs-code-block="view"'],
     ['accordion', '===[Title]\nBody\n===', 'docs-markdown-accordion'],
     ['tabs', '|||[Tab]\nBody\n|||', 'role="tablist"'],
-    [
-      'nodes',
-      '<Nodes nodes={`[{"id":"a","data":{"title":"A"}}]`} edges={`[]`} />',
-      'data-docs-editor-block="Nodes"',
-    ],
+    ['nodes', '<Nodes nodes={`[{"id":"a","data":{"title":"A"}}]`} edges={`[]`} />', 'data-docs-editor-block="Nodes"'],
     ['embed', '<Embed src="https://example.com" title="Example" />', '<iframe'],
   ]) {
     const blocks = mdToDocsVal(src);
@@ -54,25 +50,14 @@ test('authored blocks parse and render through the shared package', () => {
   }
 });
 test('canonical component scanning converts supported source without touching code fences', () => {
-  const output = replaceCanonicalComponents(
-    '<Embed src="https://example.test" title="Example" />\n\n```md\n<Embed src="https://literal.test" />\n```',
-    (block, raw) => (block?._type === 'embed' ? 'EMBED' : raw),
+  const output = replaceCanonicalComponents('<Embed src="https://example.test" title="Example" />\n\n```md\n<Embed src="https://literal.test" />\n```', (block, raw) =>
+    block?._type === 'embed' ? 'EMBED' : raw,
   );
   assert.match(output, /^EMBED/);
   assert.match(output, /```md\n<Embed src="https:\/\/literal\.test" \/>\n```/);
 });
 test('fenced authoring examples stay literal and do not leak parser placeholders', () => {
-  const src = [
-    '```md',
-    '===[Further detail]',
-    'Supporting explanation.',
-    '===',
-    '',
-    '|||[Linux]',
-    'Linux instructions.',
-    '|||',
-    '```',
-  ].join('\n');
+  const src = ['```md', '===[Further detail]', 'Supporting explanation.', '===', '', '|||[Linux]', 'Linux instructions.', '|||', '```'].join('\n');
   const value = mdToDocsVal(src);
   assert.equal(value.length, 1);
   assert.equal(value[0]?._type, 'code');
@@ -81,26 +66,17 @@ test('fenced authoring examples stay literal and do not leak parser placeholders
   assert.doesNotMatch(renderMd(src), /DOCSBLOCK|DOCSFENCE/);
 });
 test('accordion bodies can contain fenced delimiter examples', () => {
-  const value = mdToDocsVal(
-    ['===[Details]', '```md', '===', '```', 'More detail.', '==='].join('\n'),
-  );
+  const value = mdToDocsVal(['===[Details]', '```md', '===', '```', 'More detail.', '==='].join('\n'));
   assert.equal(value[0]?._type, 'accordion');
   assert.equal(value[0].items[0].content[0]?._type, 'code');
   assert.match(value[0].items[0].content[0].value, /===/);
 });
 
 test('Get started preview tabs parse as one complete group', async () => {
-  const src = await readFile(
-    new URL('../../docs/0-consumer/0-installation/0-getting-started.md', import.meta.url),
-    'utf8',
-  );
+  const src = await readFile(new URL('../../docs/0-consumer/0-installation/0-getting-started.md', import.meta.url), 'utf8');
   // hygiene-ignore single-use -- Keep the parsed tab groups distinct from the rendered HTML assertions below.
   const groups = mdToDocsVal(src).filter((block) => block._type === 'tabs');
-  assert.ok(
-    groups.some(
-      (group) => group.items.map((item) => item.title).join(',') === 'Preview,Build,Check',
-    ),
-  );
+  assert.ok(groups.some((group) => group.items.map((item) => item.title).join(',') === 'Preview,Build,Check'));
   const html = renderToStaticMarkup(createElement(DocsMd, { markdown: src }));
   assert.match(html, /role="tab"[^>]*>Preview/);
   assert.match(html, /role="tab"[^>]*>Build/);

@@ -81,9 +81,7 @@ test.describe(
       await expect(flowchart.getByText('Finish step')).toBeVisible();
       await expect(flowchart.locator('.react-flow__attribution')).toHaveCSS('display', 'none');
     });
-    test('nodes.spec: Auto-layout Sanity nodes that have no saved positions', async ({
-      page: p,
-    }) => {
+    test('nodes.spec: Auto-layout Sanity nodes that have no saved positions', async ({ page: p }) => {
       await openEditor(p, [
         {
           _key: 'nodes-without-positions',
@@ -157,9 +155,7 @@ test.describe(
       await expect(flowchart.getByText('Repeat this step')).toBeVisible();
       expect(pageErrs).toEqual([]);
     });
-    test('nodes.spec: Auto-layout compound groups with group-target and self-loop edges', async ({
-      page: p,
-    }) => {
+    test('nodes.spec: Auto-layout compound groups with group-target and self-loop edges', async ({ page: p }) => {
       const pageErrs: string[] = [];
       p.on('pageerror', (error) => pageErrs.push(error.message));
       await openEditor(p, [

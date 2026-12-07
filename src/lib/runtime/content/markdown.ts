@@ -49,8 +49,7 @@ CODE SYNTAX
  * @return A quoted `language` attribute for a non-empty label, or an empty string.
  */
 // @terra-test-source docs.content.markdown.code-attrs
-const codeAttrs = (lang?: string): string =>
-  lang?.trim() ? ` language=${JSON.stringify(lang.trim())}` : '';
+const codeAttrs = (lang?: string): string => (lang?.trim() ? ` language=${JSON.stringify(lang.trim())}` : '');
 
 /**
  * Converts any code payload into a printable string before it is written into docs markup.
@@ -69,9 +68,7 @@ export function stringifyCodeValue(val: unknown): string {
     for (let i = 0; i < 16; i++) {
       const match = n.match(HygieneRegex.REGEX_S_S_S_S_REGEX());
       if (!match) break;
-      const unwrapped = (match[1] ?? '')
-        .replace(HygieneRegex.REGEX_G_REGEX_11(), '$1')
-        .replace(HygieneRegex.REGEX_N_G_REGEX_2(), '\n');
+      const unwrapped = (match[1] ?? '').replace(HygieneRegex.REGEX_G_REGEX_11(), '$1').replace(HygieneRegex.REGEX_N_G_REGEX_2(), '\n');
       if (unwrapped === n) break;
       n = unwrapped;
     }
@@ -81,8 +78,7 @@ export function stringifyCodeValue(val: unknown): string {
       (m) => (m === '\\r' ? '\r' : '\n'),
     );
   }
-  if (typeof val === 'number' || typeof val === 'boolean' || typeof val === 'bigint')
-    return String(val);
+  if (typeof val === 'number' || typeof val === 'boolean' || typeof val === 'bigint') return String(val);
   if (val == null) return '';
   try {
     return JSON.stringify(val, null, 2);
@@ -118,8 +114,7 @@ ${val.replace(HygieneRegex.REGEX_G_REGEX_12(), '\\\\').replace(HygieneRegex.REGE
  * @return Canonical self-closing `Code` JSX with `language` and `source` attributes.
  */
 // @terra-test-source docs.content.markdown.code-source-jsx
-export const codeSrcJsx = (lang: string | undefined, src: string): string =>
-  `\n<Code${codeAttrs(lang)} source=${quote(src)} />\n`;
+export const codeSrcJsx = (lang: string | undefined, src: string): string => `\n<Code${codeAttrs(lang)} source=${quote(src)} />\n`;
 
 /*//////////////////////////////////////////////////
 TABLE HTML
@@ -156,10 +151,7 @@ const trimPipe = (val: string, side: 'start' | 'end'): string => {
  * Callers can supply a custom cell renderer to preserve nested markdown or JSX.
  */
 // @terra-test-source docs.content.markdown.table-to-html
-export const mdTableToHtml = (
-  md: string,
-  renderCell: (val: string) => string = escHtml,
-): string | null => {
+export const mdTableToHtml = (md: string, renderCell: (val: string) => string = escHtml): string | null => {
   const lines = md.replace(HygieneRegex.REGEX_R_N_G_REGEX(), '\n').trim().split('\n');
   if (
     lines.length < 2 ||
@@ -252,8 +244,7 @@ export const renderMd = (val: string): string => {
   const text = val.trim();
   if (!text) return '';
   const code = text.match(HygieneRegex.REGEX_N_N_S_S_N_REGEX());
-  if (code)
-    return `<pre><code${code[1]?.trim() ? ` class="language-${escHtml(code[1].trim())}"` : ''}>${escHtml(code[2] || '')}</code></pre>`;
+  if (code) return `<pre><code${code[1]?.trim() ? ` class="language-${escHtml(code[1].trim())}"` : ''}>${escHtml(code[2] || '')}</code></pre>`;
   const codes: string[] = [];
   const lines = text.split(HygieneRegex.REGEX_N_2_REGEX());
   // Protect inline code before escaping prose. Escaping first turns an
@@ -325,8 +316,7 @@ export const fmtRawTable = (val: string): string => {
     .map(
       // @terra-test-source docs.content.markdown.format-table-indent-callback
       (l) => {
-        if (HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX_2().test(l))
-          depth = Math.max(0, depth - 1);
+        if (HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX_2().test(l)) depth = Math.max(0, depth - 1);
         if (HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX().test(l)) depth++;
         return `${'\t'.repeat(depth)}${l}`;
       },
@@ -349,8 +339,5 @@ export const TABLE_TAG = HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_B_I
  */
 // @terra-test-source docs.content.markdown.atomic-table-html
 export const atomicTableHtml = (val: string): string => {
-  return val
-    .replace(HygieneRegex.REGEX_STYLE_B_S_S_STYLE_S_GI_REGEX(), '')
-    .replace(HygieneRegex.REGEX_SSTYLE_S_S_S_GI_REGEX(), '')
-    .trim();
+  return val.replace(HygieneRegex.REGEX_STYLE_B_S_S_STYLE_S_GI_REGEX(), '').replace(HygieneRegex.REGEX_SSTYLE_S_S_S_GI_REGEX(), '').trim();
 };

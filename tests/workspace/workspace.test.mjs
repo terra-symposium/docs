@@ -27,9 +27,7 @@ const trees = [
     branches: [
       {
         title: 'Guides',
-        leaves: [
-          { title: 'Intro', href: '/intro', attachments: [{ title: 'Notes', href: '/notes.pdf' }] },
-        ],
+        leaves: [{ title: 'Intro', href: '/intro', attachments: [{ title: 'Notes', href: '/notes.pdf' }] }],
       },
     ],
   },

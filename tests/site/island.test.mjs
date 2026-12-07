@@ -15,9 +15,7 @@ test('Docs site island forwards workspace props and exposes a recoverable error 
   });
 
   try {
-    const { DocsSiteIsland } = await server.ssrLoadModule(
-      '/site/src/components/DocsSiteIsland.tsx',
-    );
+    const { DocsSiteIsland } = await server.ssrLoadModule('/site/src/components/DocsSiteIsland.tsx');
     const props = { title: 'Docs', nodes: [], trees: [], currentPath: '/guide/' };
     const boundary = DocsSiteIsland({ ...props, searchBase: '/preview/' });
 
@@ -43,10 +41,7 @@ test('Docs site island forwards workspace props and exposes a recoverable error 
     assert.equal(fallback.props.role, 'alert');
     assert.equal(fallback.props['aria-labelledby'], 'docs-site-error-title');
     assert.equal(fallback.props.children[0].props.children, 'Documentation could not load');
-    assert.equal(
-      fallback.props.children[1].props.children,
-      'The Docs interface encountered a rendering error. The rest of this page remains available.',
-    );
+    assert.equal(fallback.props.children[1].props.children, 'The Docs interface encountered a rendering error. The rest of this page remains available.');
     assert.equal(fallback.props.children[2].props.children, 'Reload Docs');
 
     const originalWindow = globalThis.window;

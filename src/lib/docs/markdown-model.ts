@@ -1272,6 +1272,10 @@ function parseMarkdown(markdown: string, opts: DocsBlockOpts, blocks: RichBlock[
       line: calloutSrc.slice(0, group.start).split('\n').length,
     });
   }
+  if (groupStack.length) {
+    const firstUnclosed = groupStack[0]!;
+    calloutSrc = calloutSrc.slice(0, firstUnclosed.start) + rawPlaceholder(blocks, calloutSrc.slice(firstUnclosed.start));
+  }
   const adjacentGroups: MdGroup[][] = [];
   for (const range of groupRanges) {
     const prevGroup = adjacentGroups.at(-1);
@@ -1425,8 +1429,7 @@ function parseMarkdown(markdown: string, opts: DocsBlockOpts, blocks: RichBlock[
     }
     if (token.type === 'heading') {
       const depth = token.depth ?? 2;
-      if (depth === 1) continue;
-      result.push(textBlock(`h${Math.min(6, depth)}`, token.tokens, token.text ?? '', inlineMath));
+      result.push(textBlock(depth === 1 ? 'normal' : `h${Math.min(6, depth)}`, token.tokens, token.text ?? '', inlineMath));
       continue;
     }
     if (token.type === 'paragraph') {

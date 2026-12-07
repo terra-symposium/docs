@@ -31,13 +31,8 @@ test('package entry point exposes the supported renderer and workspace contracts
 
   assert.equal(Docs.DocsWorkspace, Docs.TerraDocsWorkspace);
   assert.equal(Docs.docsTextBlocks.h2, Docs.DocsTextBlock);
-  assert.match(
-    renderToStaticMarkup(createElement(Docs.DocsImage, { value: { src: '/api.png', alt: 'API' } })),
-    /<img[^>]*src="\/api.png"[^>]*alt="API"/,
-  );
-  const heading = renderToStaticMarkup(
-    createElement(Docs.Heading, { level: 'h2' }, 'Why this matters!'),
-  );
+  assert.match(renderToStaticMarkup(createElement(Docs.DocsImage, { value: { src: '/api.png', alt: 'API' } })), /<img[^>]*src="\/api.png"[^>]*alt="API"/);
+  const heading = renderToStaticMarkup(createElement(Docs.Heading, { level: 'h2' }, 'Why this matters!'));
   assert.match(heading, /<h2 id="why-this-matters">/);
   assert.match(heading, /aria-label="Copy link to Why this matters!"/);
   assert.match(Docs.renderMd('## Package API'), /<h2[^>]*>.*Package API.*<\/h2>/);
@@ -45,41 +40,28 @@ test('package entry point exposes the supported renderer and workspace contracts
 
 // @terra-test-id docs.heading.slug.unicode
 test('public heading IDs preserve canonical Unicode letters and numbers', () => {
-  const heading = renderToStaticMarkup(
-    createElement(Docs.Heading, { level: 'h2' }, 'Cafe\u0301 東京 ２０２６'),
-  );
+  const heading = renderToStaticMarkup(createElement(Docs.Heading, { level: 'h2' }, 'Cafe\u0301 東京 ２０２６'));
 
   assert.match(heading, /<h2 id="cafe">/);
 });
 
 // @terra-test-id docs.heading.slug.punctuation
 test('public heading IDs collapse punctuation runs and trim boundary separators', () => {
-  const heading = renderToStaticMarkup(
-    createElement(Docs.Heading, { level: 'h2' }, ' -- Café… 東京! -- '),
-  );
+  const heading = renderToStaticMarkup(createElement(Docs.Heading, { level: 'h2' }, ' -- Café… 東京! -- '));
 
   assert.match(heading, /<h2 id="caf">/);
 });
 
 // @terra-test-id docs.heading.component.nested-text
 test('public heading controls derive their accessible label from nested children', () => {
-  const heading = renderToStaticMarkup(
-    createElement(
-      Docs.Heading,
-      { level: 'h3' },
-      createElement('span', null, 'Nested ', createElement('strong', null, 'heading')),
-    ),
-  );
+  const heading = renderToStaticMarkup(createElement(Docs.Heading, { level: 'h3' }, createElement('span', null, 'Nested ', createElement('strong', null, 'heading'))));
 
   assert.match(heading, /<h3 id="nested-heading">/);
   assert.match(heading, /aria-label="Copy link to Nested heading"/);
 });
 
 test('public image helpers normalize Markdown and derive accessible alt text', () => {
-  assert.equal(
-    Docs.toImgMd('/maps/city.png', '  [City] map  '),
-    '\n![City map](</maps/city.png>)\n',
-  );
+  assert.equal(Docs.toImgMd('/maps/city.png', '  [City] map  '), '\n![City map](</maps/city.png>)\n');
   assert.equal(Docs.toImgMd('/maps/city.png'), '\n![](</maps/city.png>)\n');
   assert.equal(Docs.toImgAlt('city-center_map.png'), 'city center map');
   assert.equal(Docs.toImgAlt('diagram'), 'diagram');
@@ -99,26 +81,8 @@ test('public editor block defaults contain fresh, editable values', () => {
 });
 
 test('public block metadata and icon exports match the supported editor schema', () => {
-  assert.deepEqual(Docs.ATTCH_TYPES, [
-    'document',
-    'image',
-    'youtube',
-    'website',
-    'tsdocs',
-    'other',
-  ]);
-  assert.deepEqual(Object.keys(Docs.DOCS_BLOCK_FIELDS).sort(), [
-    'callout',
-    'code',
-    'docImage',
-    'embed',
-    'math',
-    'nodes',
-    'quiz',
-    'raw',
-    'table',
-    'tsDocs',
-  ]);
+  assert.deepEqual(Docs.ATTCH_TYPES, ['document', 'image', 'youtube', 'website', 'tsdocs', 'other']);
+  assert.deepEqual(Object.keys(Docs.DOCS_BLOCK_FIELDS).sort(), ['callout', 'code', 'docImage', 'embed', 'math', 'nodes', 'quiz', 'raw', 'table', 'tsDocs']);
   assert.deepEqual(
     Docs.DOCS_BLOCK_FIELDS.table.map(({ name, type }) => [name, type]),
     [
@@ -136,10 +100,7 @@ test('public block metadata and icon exports match the supported editor schema',
       ['markdown', 'string'],
     ],
   );
-  assert.match(
-    renderToStaticMarkup(createElement(Docs.DOCS_BLOCK_ICONS.table, { 'aria-hidden': true })),
-    /<svg[^>]*aria-hidden="true"/,
-  );
+  assert.match(renderToStaticMarkup(createElement(Docs.DOCS_BLOCK_ICONS.table, { 'aria-hidden': true })), /<svg[^>]*aria-hidden="true"/);
 });
 
 test('public rich-block renderers show authored read-only content', () => {
@@ -170,23 +131,14 @@ test('public rich-block renderers show authored read-only content', () => {
   assert.match(callout, /data-docs-aside="warning"/);
   assert.match(callout, /Check the route/);
 
-  const code = renderToStaticMarkup(
-    createElement(Docs.renderCode, block({ language: 'javascript', value: 'return 42;' })),
-  );
+  const code = renderToStaticMarkup(createElement(Docs.renderCode, block({ language: 'javascript', value: 'return 42;' })));
   assert.match(code, /return 42;/);
 
-  const image = renderToStaticMarkup(
-    createElement(
-      Docs.renderImage,
-      block({ url: '/map.png', alt: 'Route map', width: 320, height: 200 }),
-    ),
-  );
+  const image = renderToStaticMarkup(createElement(Docs.renderImage, block({ url: '/map.png', alt: 'Route map', width: 320, height: 200 })));
   assert.match(image, /<img[^>]*src="\/map.png"[^>]*alt="Route map"/);
   assert.match(image, /width="320" height="200"/);
 
-  const math = renderToStaticMarkup(
-    createElement(Docs.renderMathBlock, block({ code: 'x^2', inline: false })),
-  );
+  const math = renderToStaticMarkup(createElement(Docs.renderMathBlock, block({ code: 'x^2', inline: false })));
   assert.match(math, /class="[^"]*katex/);
   assert.match(math, /x/);
 
@@ -249,18 +201,14 @@ test('public editor, navigation, inline math, TypeDoc selector, and quiz compone
   assert.match(inlineMath, /class="[^"]*katex/);
   assert.match(inlineMath, /after/);
 
-  const selector = renderToStaticMarkup(
-    createElement(Docs.TsDocsSelect, { value: 'lib/local', onChange: () => {}, variant: 'inline' }),
-  );
+  const selector = renderToStaticMarkup(createElement(Docs.TsDocsSelect, { value: 'lib/local', onChange: () => {}, variant: 'inline' }));
   assert.match(selector, /Loading scopes/);
 
   const authoredQuiz = renderToStaticMarkup(
     createElement(Docs.QuizBlock, {
       data: {
         title: 'Route quiz',
-        questions: [
-          { title: 'Routing', prompt: 'Which component forwards packets?', answer: 'A router' },
-        ],
+        questions: [{ title: 'Routing', prompt: 'Which component forwards packets?', answer: 'A router' }],
       },
     }),
   );
@@ -271,9 +219,7 @@ test('public editor, navigation, inline math, TypeDoc selector, and quiz compone
   assert.match(invalidQuiz, /role="alert"/);
   assert.match(invalidQuiz, /must be a JSON object/);
 
-  const quizGenerator = renderToStaticMarkup(
-    createElement(Docs.QuizGenerator, { title: 'Networking', markdown: '## Routes' }),
-  );
+  const quizGenerator = renderToStaticMarkup(createElement(Docs.QuizGenerator, { title: 'Networking', markdown: '## Routes' }));
   assert.match(quizGenerator, /aria-label="Quiz generator"/);
   assert.match(quizGenerator, /Number of questions/);
 });

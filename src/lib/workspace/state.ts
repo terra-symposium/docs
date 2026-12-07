@@ -185,10 +185,7 @@ export const $unsavedDrafts = map<Record<string, boolean>>({});
  *
  * @remarks This cache is process-local and intentionally not persisted.
  */
-export const memoryDrafts = new Map<
-  string,
-  { source: string; draft: unknown; metadata: unknown }
->();
+export const memoryDrafts = new Map<string, { source: string; draft: unknown; metadata: unknown }>();
 /**
  * Sidebar visibility state for the docs editor.
  *
@@ -376,12 +373,7 @@ export function resetEditorMounts(path: string | undefined, expected: string[]):
  * @param kind Optional block kind used to match an unassigned expected ID.
  */
 // @terra-test-source docs.workspace.state.set-editor-mount
-export function setEditorMount(
-  path: string | undefined,
-  reporter: string | undefined,
-  mounted: boolean,
-  kind?: string,
-): void {
+export function setEditorMount(path: string | undefined, reporter: string | undefined, mounted: boolean, kind?: string): void {
   if (!path || !reporter) return;
   const state = $editorMounts.get();
   if (state.path !== path) return;

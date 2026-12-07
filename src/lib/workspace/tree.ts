@@ -28,8 +28,7 @@ CONFIG
  * @return The normalized Docs route segments.
  */
 // @terra-test-source docs.workspace.tree.parse-route
-export const parseDocsRoute = (pathname: string): ReturnType<typeof parseRoute> =>
-  parseRoute(pathname || docsRootPath());
+export const parseDocsRoute = (pathname: string): ReturnType<typeof parseRoute> => parseRoute(pathname || docsRootPath());
 /**
  * Converts a display name to a lowercase route segment, replacing non-alphanumeric runs with hyphens.
  *
@@ -38,8 +37,7 @@ export const parseDocsRoute = (pathname: string): ReturnType<typeof parseRoute> 
  * @return Lowercase route text with each non-alphanumeric run replaced by a hyphen.
  */
 // @terra-test-source docs.workspace.tree.sanitize-name
-export const sanitizeName = (name: string): string =>
-  name.replace(HygieneRegex.REGEX_A_Z0_9_GI_REGEX(), '-').toLowerCase();
+export const sanitizeName = (name: string): string => name.replace(HygieneRegex.REGEX_A_Z0_9_GI_REGEX(), '-').toLowerCase();
 /**
  * Checks whether a path points to an `index.md` or `index.mdx` page.
  *
@@ -48,8 +46,7 @@ export const sanitizeName = (name: string): string =>
  * @return `true` when the path ends with a supported index-file name.
  */
 // @terra-test-source docs.workspace.tree.index-file
-export const isIndexFile = (path: string): boolean =>
-  HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(path || '');
+export const isIndexFile = (path: string): boolean => HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(path || '');
 /**
  * Returns a node's stored source identity, using a generated fallback for unnamed nodes.
  *
@@ -78,8 +75,7 @@ export const keepDeepPath = (curr: string, n: string): string => {
   // prettier-ignore
   const nxt = n.replace(HygieneRegex.REGEX_DOCS_REGEX(), '').replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '').split('/').filter(Boolean);
   if (!nxt.length) return n;
-  if (cur.length > nxt.length && cur.slice(cur.length - nxt.length).join('/') === nxt.join('/'))
-    return curr;
+  if (cur.length > nxt.length && cur.slice(cur.length - nxt.length).join('/') === nxt.join('/')) return curr;
   return n;
 };
 

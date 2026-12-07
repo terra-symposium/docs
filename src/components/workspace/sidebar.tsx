@@ -3516,11 +3516,7 @@ export function Nav({
                         }}
                       >
                         <SelectVal placeholder="Tree">
-                          {aViewed && (
-                            <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>
-                              {cTitle(toNodeLabel(aViewed.title || aViewed.origName))}
-                            </span>
-                          )}
+                          {aViewed && <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>{cTitle(toNodeLabel(aViewed.title || aViewed.origName))}</span>}
                         </SelectVal>
                       </SelectTrigger>
                     </CtxMenuTrigger>
@@ -3548,9 +3544,7 @@ export function Nav({
                             }
                             className="data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
                           >
-                            <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>
-                              {s.title || 'New Tree'}
-                            </span>
+                            <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>{s.title || 'New Tree'}</span>
                           </SelectItem>
                         );
                       return (
@@ -3562,48 +3556,31 @@ export function Nav({
                               aria-hidden="true"
                               className="size-3.5 rounded-[3px]"
                               style={{
-                                backgroundColor: `hsl(${getHue(s.title || 'New Tree')} 65% 55%)`,
+                                backgroundColor: `hsl(${hueDlg?.open && hueDlg.section.origName === s.origName ? hueDlg.hue : getHue(s.title || s.origName, s.hue)} 65% 55%)`,
                               }}
                             />
                           }
                           className="data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
                         >
-                          <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>{s.title || 'New Tree'}</span>
+                          <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>{cTitle(toNodeLabel(s.title || s.origName))}</span>
                         </SelectItem>
                       );
-                    return (
-                      <SelectItem
-                        key={s.origName}
-                        value={s.origName}
-                        icon={
-                          <span
-                            aria-hidden="true"
-                            className="size-3.5 rounded-[3px]"
-                            style={{
-                              backgroundColor: `hsl(${hueDlg?.open && hueDlg.section.origName === s.origName ? hueDlg.hue : getHue(s.title || s.origName, s.hue)} 65% 55%)`,
-                            }}
-                          />
-                        }
-                        className="data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
-                      >
-                        <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>{cTitle(toNodeLabel(s.title || s.origName))}</span>
-                      </SelectItem>
-                    );
-                  })}
-                  {permission === 'write' && (
-                    <>
-                      {sects.length > 0 && !sects[0]?.simulated && <Separator className="my-1" />}
-                      <SelectItem
-                        value="__add_section__"
-                        icon={<Add className="size-4" />}
-                        className="font-medium text-primary-11 data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
-                      >
-                        <span>Add tree</span>
-                      </SelectItem>
-                    </>
-                  )}
-                </SelectContent>
-              </Select>
+                    })}
+                    {permission === 'write' && (
+                      <>
+                        {sects.length > 0 && !sects[0]?.simulated && <Separator className="my-1" />}
+                        <SelectItem
+                          value="__add_section__"
+                          icon={<Add className="size-4" />}
+                          className="font-medium text-primary-11 data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
+                        >
+                          <span>Add tree</span>
+                        </SelectItem>
+                      </>
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           )}
         </SidebarHeader>

@@ -7,13 +7,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { toolbarFocusValue } from '../../dist/lib/lib/workspace/toolbar.js';
 
-const element = ({
-  tagName = 'SPAN',
-  text = null,
-  cell = null,
-  block = null,
-  matches = [],
-} = {}) => ({
+const element = ({ tagName = 'SPAN', text = null, cell = null, block = null, matches = [] } = {}) => ({
   tagName,
   closest(selector) {
     if (selector === 'h1, h2, h3, h4, h5, h6, p') return text;
@@ -49,10 +43,7 @@ test('docs.workspace.toolbar.block-kind maps known Docs blocks and allowed custo
   });
   assert.equal(toolbarFocusValue(element({ block: block('Nodes') }), []), 'nodes');
   assert.equal(toolbarFocusValue(element({ block: block('callout') }), []), 'aside');
-  assert.equal(
-    toolbarFocusValue(element({ block: block('CustomGraph') }), ['customgraph']),
-    'customgraph',
-  );
+  assert.equal(toolbarFocusValue(element({ block: block('CustomGraph') }), ['customgraph']), 'customgraph');
   assert.equal(toolbarFocusValue(element({ block: block('CustomGraph') }), []), null);
 });
 
@@ -72,9 +63,6 @@ test('docs.workspace.toolbar.math-and-component recognizes editor roots and math
     matches: (candidate) => candidate.includes(selector),
   });
   assert.equal(toolbarFocusValue(element({ block: block('.math-wrapper') }), []), 'math');
-  assert.equal(
-    toolbarFocusValue(element({ block: block('[data-docs-view-root="true"]') }), []),
-    'component',
-  );
+  assert.equal(toolbarFocusValue(element({ block: block('[data-docs-view-root="true"]') }), []), 'component');
   assert.equal(toolbarFocusValue(element(), []), null);
 });

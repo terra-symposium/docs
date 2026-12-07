@@ -8,12 +8,7 @@ import test from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ReactFlowProvider } from '@xyflow/react';
-import {
-  getGroupId,
-  getNodeSize,
-  Handles,
-  SkeletonCard,
-} from '../../dist/lib/components/docs/blocks/nodes/_chrome.js';
+import { getGroupId, getNodeSize, Handles, SkeletonCard } from '../../dist/lib/components/docs/blocks/nodes/_chrome.js';
 
 // @terra-test-id docs.flow.chrome.group-id
 test('flow chrome group id prefers parent metadata and accepts embedded group ids', () => {
@@ -38,11 +33,7 @@ test('flow chrome node size respects measured and styled dimensions before type 
     { w: 300, h: 85 },
   );
   assert.deepEqual(
-    getNodeSize(
-      { type: 'erd', style: { width: 'invalid', height: 40 } },
-      { width: 120, height: 45, erdWidth: 210, groupHeight: 90 },
-      () => 75,
-    ),
+    getNodeSize({ type: 'erd', style: { width: 'invalid', height: 40 } }, { width: 120, height: 45, erdWidth: 210, groupHeight: 90 }, () => 75),
     { w: 120, h: 75 },
   );
 });
@@ -51,13 +42,7 @@ test('flow chrome node size respects measured and styled dimensions before type 
 // @terra-test-id docs.flow.chrome.handle-types
 // @terra-test-id docs.flow.chrome.handle-positions
 test('flow chrome renders eight handles with read-only direction visibility and editable interaction', () => {
-  const readonly = renderToStaticMarkup(
-    createElement(
-      ReactFlowProvider,
-      null,
-      createElement(Handles, { sources: ['left'], tgts: ['top'] }),
-    ),
-  );
+  const readonly = renderToStaticMarkup(createElement(ReactFlowProvider, null, createElement(Handles, { sources: ['left'], tgts: ['top'] })));
   assert.equal((readonly.match(/data-handleid=/g) ?? []).length, 8);
   for (const id of ['top', 'right', 'bottom', 'left']) {
     assert.match(readonly, new RegExp(`data-handleid="${id}"`));
@@ -66,9 +51,7 @@ test('flow chrome renders eight handles with read-only direction visibility and 
   assert.match(readonly, /data-handleid="left"[^>]*style="opacity:1;pointer-events:none/);
   assert.match(readonly, /data-handleid="right"[^>]*style="opacity:0;pointer-events:none/);
 
-  const editable = renderToStaticMarkup(
-    createElement(ReactFlowProvider, null, createElement(Handles, { editable: true })),
-  );
+  const editable = renderToStaticMarkup(createElement(ReactFlowProvider, null, createElement(Handles, { editable: true })));
   assert.equal((editable.match(/style="opacity:1;pointer-events:auto/g) ?? []).length, 8);
 });
 

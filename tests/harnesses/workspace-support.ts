@@ -19,16 +19,14 @@ export const XL_VIEWPORT_TEST = {
   tag: '@viewport:xl',
   annotation: {
     type: 'viewport-reason',
-    description:
-      'Layout-independent workspace behavior runs once at the canonical desktop width; breakpoint cases set and verify their own widths.',
+    description: 'Layout-independent workspace behavior runs once at the canonical desktop width; breakpoint cases set and verify their own widths.',
   },
 } as const;
 export const DESKTOP_BREAKPOINT_TEST = {
   tag: '@viewport:xl',
   annotation: {
     type: 'viewport-reason',
-    description:
-      'The scenario checks the desktop header at 768 px and the mobile header at 767 px around the md breakpoint.',
+    description: 'The scenario checks the desktop header at 768 px and the mobile header at 767 px around the md breakpoint.',
   },
 } as const;
 
@@ -51,9 +49,7 @@ export const test = base.extend<{ workspaceSetup: void }>({
         if (msg.type() === 'error') errs.push(msg.text());
       });
       page.on('requestfailed', (request) => {
-        errs.push(
-          `Request failed: ${request.method()} ${request.url()} (${request.failure()?.errorText ?? 'unknown'})`,
-        );
+        errs.push(`Request failed: ${request.method()} ${request.url()} (${request.failure()?.errorText ?? 'unknown'})`);
       });
       await page.addInitScript(() => {
         const resetKey = 'docs-fixture-initialized';

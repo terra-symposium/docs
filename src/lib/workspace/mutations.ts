@@ -43,10 +43,7 @@ class CircuitBreaker {
     this.requests++;
     if (this.state === 'OPEN') {
       if (now > this.nextAttempt) this.state = 'HALF_OPEN';
-      else
-        throw new Error(
-          'Circuit breaker tripped: Too many requests or consecutive failures. Please wait 10 seconds.',
-        );
+      else throw new Error('Circuit breaker tripped: Too many requests or consecutive failures. Please wait 10 seconds.');
     } else if (this.requests > this.MAX_REQS_PER_SEC) {
       this.trip(now);
       throw new Error('Circuit breaker tripped: Rate limit exceeded.');
@@ -97,12 +94,7 @@ const breaker = new CircuitBreaker();
  * @param onEnd - Optional callback run before releasing the transition lock.
  */
 // @terra-test-source docs.workspace.mutations.run
-export const runMutation = async (
-  action: () => Promise<void>,
-  fallbackErr: string,
-  onStart?: () => void,
-  onEnd?: () => void,
-): Promise<void> => {
+export const runMutation = async (action: () => Promise<void>, fallbackErr: string, onStart?: () => void, onEnd?: () => void): Promise<void> => {
   breaker.check();
   setTransition('local');
   if (onStart) onStart();

@@ -71,10 +71,7 @@ test('workspace mutations report failures, release transitions, and recover thei
 
   for (let index = 0; index < 19; index += 1) await runMutation(async () => {}, 'Fallback message');
   await assert.rejects(
-    runMutation(
-      async () => assert.fail('the rate limit must block request 21'),
-      'Fallback message',
-    ),
+    runMutation(async () => assert.fail('the rate limit must block request 21'), 'Fallback message'),
     /Circuit breaker tripped: Rate limit exceeded/,
   );
   assert.equal(warn.mock.callCount(), 2);

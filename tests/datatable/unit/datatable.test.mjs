@@ -152,10 +152,7 @@ test('DataTable download encodes formatted JSON and clicks a named anchor', () =
     download({ title: 'A & B', nested: { count: 2 } }, 'records.json');
     assert.equal(anchors.length, 1);
     assert.equal(anchors[0].download, 'records.json');
-    assert.equal(
-      anchors[0].href,
-      `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify({ title: 'A & B', nested: { count: 2 } }, null, 2))}`,
-    );
+    assert.equal(anchors[0].href, `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify({ title: 'A & B', nested: { count: 2 } }, null, 2))}`);
     assert.equal(anchors[0].clickCount, 1);
   } finally {
     if (previousDocument) Object.defineProperty(globalThis, 'document', previousDocument);
@@ -172,9 +169,7 @@ test('DataTable package API parses filters and normalizes supported record envel
     ],
     or: [],
   });
-  assert.deepEqual(parse('!archived:true').and, [
-    { key: 'archived', operator: '=', value: 'true', negated: true },
-  ]);
+  assert.deepEqual(parse('!archived:true').and, [{ key: 'archived', operator: '=', value: 'true', negated: true }]);
 
   const input = { updates: [{ _id: 'a', nested: { value: 1 } }, null] };
   const records = coerceRecords(input);
@@ -260,16 +255,7 @@ test('DataTable export includes new records and preserves nested merge keys on c
 // @terra-test-id docs.datatable.cache.assign-rows
 test('DataTable cache helpers distinguish patch bundles and extract supported rows', () => {
   const bundle = { updates: [{ _id: '1' }], cursor: 'next' };
-  assert.deepEqual(ATTR_TYPES, [
-    'text',
-    'number',
-    'boolean',
-    'date',
-    'select',
-    'image',
-    'phone',
-    'url',
-  ]);
+  assert.deepEqual(ATTR_TYPES, ['text', 'number', 'boolean', 'date', 'select', 'image', 'phone', 'url']);
   assert.equal(isPatchBundle(bundle), true);
   assert.equal(isPatchBundle({ updates: 'bad' }), false);
   assert.equal(isPatchBundle({}), false);
@@ -286,10 +272,7 @@ test('DataTable cache helpers distinguish patch bundles and extract supported ro
     cursor: 'next',
   });
   assert.deepEqual(assignCacheRows(undefined, ['row']), ['row']);
-  assert.equal(
-    createInterfaceStore({ fields: [], sources: [], mergeKey: 'id' }).get().mergeKey,
-    'id',
-  );
+  assert.equal(createInterfaceStore({ fields: [], sources: [], mergeKey: 'id' }).get().mergeKey, 'id');
   assert.deepEqual(createCacheStore({ local: bundle }).get(), { local: bundle });
 });
 
@@ -311,11 +294,7 @@ test('DataTable field and view helpers sanitize persisted settings and preserve 
   );
   assert.equal(coerceUi(null).filter, '');
   assert.deepEqual(EMPTY_VIEW_CFG, { groups: [] });
-  const view = coerceViewCfg([
-    null,
-    { label: 'Identity', fields: ['name', 'name', 3, 'email'] },
-    { header: 'Status', fields: ['active'] },
-  ]);
+  const view = coerceViewCfg([null, { label: 'Identity', fields: ['name', 'name', 3, 'email'] }, { header: 'Status', fields: ['active'] }]);
   assert.deepEqual(view, {
     groups: [
       { id: 'Identity', label: 'Identity', fields: ['name', 'email'] },
@@ -371,9 +350,7 @@ test('DataTable UI normalization accepts legacy cols and filters unsupported per
 
 test('DataTable record normalization accepts legacy d envelopes after updates', () => {
   assert.deepEqual(coerceRecords({ d: [{ _id: 'legacy' }, null, 'skip'] }), [{ _id: 'legacy' }]);
-  assert.deepEqual(coerceRecords({ updates: [{ _id: 'current' }], d: [{ _id: 'legacy' }] }), [
-    { _id: 'current' },
-  ]);
+  assert.deepEqual(coerceRecords({ updates: [{ _id: 'current' }], d: [{ _id: 'legacy' }] }), [{ _id: 'current' }]);
 });
 
 // @terra-test-id docs.datatable.view-config.legacy
@@ -464,10 +441,7 @@ test('DataTable field labels trim configured aliases before using the path leaf'
     }),
     'Full name',
   );
-  assert.equal(
-    fieldLabel({ name: 'profile.displayName', type: 'text', aliases: { __label: '   ' } }),
-    'displayName',
-  );
+  assert.equal(fieldLabel({ name: 'profile.displayName', type: 'text', aliases: { __label: '   ' } }), 'displayName');
   assert.equal(fieldLabel({ name: 'status', type: 'text' }), 'status');
   assert.equal(fieldLabel({ name: '', type: 'text' }), '');
 });
@@ -498,18 +472,9 @@ test('DataTable field accessors, drafts, labels, aliases, and type validation ha
   assert.equal(toTrimmedString('  keep  ', { preserveWhitespace: true }), '  keep  ');
   assert.equal(toTrimmedString({ value: 1 }), '');
   assert.equal(fieldLabel({ name: 'profile.displayName', type: 'text' }), 'displayName');
-  assert.equal(
-    fieldLabel({ name: 'profile.displayName', type: 'text', aliases: { __label: 'Full name' } }),
-    'Full name',
-  );
-  assert.equal(
-    res(null, { name: 'status', type: 'text', aliases: { null: 'Unknown' } }),
-    'Unknown',
-  );
-  assert.equal(
-    res('active', { name: 'status', type: 'text', aliases: { active: 'Active' } }),
-    'Active',
-  );
+  assert.equal(fieldLabel({ name: 'profile.displayName', type: 'text', aliases: { __label: 'Full name' } }), 'Full name');
+  assert.equal(res(null, { name: 'status', type: 'text', aliases: { null: 'Unknown' } }), 'Unknown');
+  assert.equal(res('active', { name: 'status', type: 'text', aliases: { active: 'Active' } }), 'Active');
   assert.equal(valid('+1 (555) 010-1234', 'phone'), true);
   assert.equal(valid('call me', 'phone'), false);
   assert.equal(valid('https://example.org/docs', 'url'), true);
@@ -645,17 +610,12 @@ test('DataTable shared filter helpers parse, evaluate, and apply query groups an
     { status: 'active', count: 4 },
     { status: 'paused', count: 1 },
   ];
-  assert.deepEqual(applyFilter(records, parseFilterQuery('status:active AND count>=2')), [
-    records[0],
-  ]);
+  assert.deepEqual(applyFilter(records, parseFilterQuery('status:active AND count>=2')), [records[0]]);
   assert.deepEqual(applyFilter(records, parseFilterQuery('status:paused OR count>=4')), records);
-  assert.deepEqual(
-    extractInlineSorts('status:active Sort:name:ascending Sort:has:profile.email:desc'),
-    [
-      { id: 'name', desc: false, mode: 'value' },
-      { id: 'profile.email', desc: true, mode: 'has' },
-    ],
-  );
+  assert.deepEqual(extractInlineSorts('status:active Sort:name:ascending Sort:has:profile.email:desc'), [
+    { id: 'name', desc: false, mode: 'value' },
+    { id: 'profile.email', desc: true, mode: 'has' },
+  ]);
   assert.deepEqual(extractInlineSort('Sort:count:desc'), {
     id: 'count',
     desc: true,
@@ -689,14 +649,8 @@ test('DataTable shared scalar and nested-path helpers handle values without muta
   assert.equal(toDate(1n).getTime(), 1);
   assert.equal(toDate(new Date(Number.NaN)), null);
   assert.equal(toDate({ unsupported: true }), null);
-  assert.deepEqual(extract({ profile: { name: 'Ada' }, tags: [{ type: 'docs' }] }), [
-    'profile.name',
-    'tags.0.type',
-  ]);
-  assert.deepEqual(
-    collectUniqueValues([{ status: 'active' }, { status: 'active' }, {}], 'status'),
-    ['active'],
-  );
+  assert.deepEqual(extract({ profile: { name: 'Ada' }, tags: [{ type: 'docs' }] }), ['profile.name', 'tags.0.type']);
+  assert.deepEqual(collectUniqueValues([{ status: 'active' }, { status: 'active' }, {}], 'status'), ['active']);
   assert.deepEqual(extractVisibleCells({ getVisibleCells: () => ['visible'] }), ['visible']);
   assert.deepEqual(extractVisibleCells(undefined), []);
   const target = {};

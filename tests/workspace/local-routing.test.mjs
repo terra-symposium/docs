@@ -48,9 +48,6 @@ test('hash routes resolve before the shared root pathname', () => {
   assert.equal(findDocsLocalPage(pages, '/'), pages[0]);
 });
 test('local page paths continue to resolve when multiple leaves use index.md', () => {
-  assert.equal(
-    findDocsLocalPage(pages, 'content/programming/programming-1/python/index.md'),
-    pages[2],
-  );
+  assert.equal(findDocsLocalPage(pages, 'content/programming/programming-1/python/index.md'), pages[2]);
   assert.equal(findDocsLocalPage(pages, 'java'), pages[3]);
 });

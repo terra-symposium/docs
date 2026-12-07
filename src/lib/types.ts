@@ -297,7 +297,7 @@ export type Sister = {
  * One action or submenu entry in a Docs navigation context menu.
  */
 export type TreeMenuAction = {
-  intent?: 'default' | 'destructive';
+  variant?: 'default' | 'destructive';
   disabled?: boolean;
   icon?: ReactNode;
   label: string;

@@ -142,10 +142,7 @@ test('workspace.assets.upload preserves native Error messages from the host acti
   console.error = () => {};
   actionProxy.invoke = async () => ({ error: new Error('native host failure') });
   try {
-    await assert.rejects(
-      uploadAssetChunked(new File(['x'], 'x.txt'), 'x.txt'),
-      (error) => error instanceof Error && error.message === 'native host failure',
-    );
+    await assert.rejects(uploadAssetChunked(new File(['x'], 'x.txt'), 'x.txt'), (error) => error instanceof Error && error.message === 'native host failure');
   } finally {
     actionProxy.invoke = originalInvoke;
     console.error = originalError;
@@ -159,10 +156,7 @@ test('workspace.assets.upload uses a safe fallback for malformed host error mess
   console.error = () => {};
   actionProxy.invoke = async () => ({ error: { message: 42 } });
   try {
-    await assert.rejects(
-      uploadAssetChunked(new File(['x'], 'x.txt'), 'x.txt'),
-      /Action rejected the payload/,
-    );
+    await assert.rejects(uploadAssetChunked(new File(['x'], 'x.txt'), 'x.txt'), /Action rejected the payload/);
   } finally {
     actionProxy.invoke = originalInvoke;
     console.error = originalError;
@@ -178,10 +172,7 @@ test('workspace.assets.upload rejects a missing final attachment result', async 
     await withUploadAction(
       async () => ({ data: undefined }),
       async () => {
-        await assert.rejects(
-          uploadAssetChunked(new File(['x'], 'x.txt'), 'x.txt'),
-          /Upload failed to return final attachment/,
-        );
+        await assert.rejects(uploadAssetChunked(new File(['x'], 'x.txt'), 'x.txt'), /Upload failed to return final attachment/);
       },
     );
     assert.equal(errors.length, 0);

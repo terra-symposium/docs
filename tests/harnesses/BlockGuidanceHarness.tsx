@@ -15,8 +15,7 @@ const entry: BlockGuidanceEntry = {
   insertionSteps: ['Open the insert menu.', 'Choose the block.'],
   code: '```mdx\n<Callout type="tip">Example</Callout>\n```',
   renderedExample: 'A rendered **example**.',
-  renderKind: (new URLSearchParams(window.location.search).get('kind') ??
-    'markdown') as BlockGuidanceEntry['renderKind'],
+  renderKind: (new URLSearchParams(window.location.search).get('kind') ?? 'markdown') as BlockGuidanceEntry['renderKind'],
   editorImages: [],
 };
 

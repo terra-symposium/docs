@@ -7,13 +7,7 @@ IMPORTS
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  downloadMdFile,
-  editedMdSrc,
-  mdDownloadName,
-  siteImageUrls,
-  splitMdSrc,
-} from '../../dist/lib/lib/docs/local-markdown.js';
+import { downloadMdFile, editedMdSrc, mdDownloadName, siteImageUrls, splitMdSrc } from '../../dist/lib/lib/docs/local-markdown.js';
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -46,10 +40,7 @@ sidebar:
   assert.match(saved, /label: Short name/);
   assert.match(saved, /!\[Diagram\]\(\.\/start\/diagram\.png\)/);
   assert.equal(mdDownloadName('docs/usage/2-guide.mdx'), '2-guide.mdx');
-  assert.equal(
-    siteImageUrls('![Diagram](./start/diagram.png)', '/docs/usage/guide.md'),
-    '![Diagram](/_docs/assets/usage/start/diagram.png)',
-  );
+  assert.equal(siteImageUrls('![Diagram](./start/diagram.png)', '/docs/usage/guide.md'), '![Diagram](/_docs/assets/usage/start/diagram.png)');
 });
 
 // @terra-test-id docs.site.local-markdown.edit
@@ -139,8 +130,7 @@ test('Markdown download creates a named Blob link and revokes its URL after clea
     [URL, 'createObjectURL', Object.getOwnPropertyDescriptor(URL, 'createObjectURL')],
     [URL, 'revokeObjectURL', Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL')],
   ];
-  const replace = (target, key, value) =>
-    Object.defineProperty(target, key, { configurable: true, writable: true, value });
+  const replace = (target, key, value) => Object.defineProperty(target, key, { configurable: true, writable: true, value });
   const restore = (target, key, descriptor) => {
     if (descriptor) Object.defineProperty(target, key, descriptor);
     else delete target[key];

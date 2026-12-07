@@ -21,7 +21,7 @@ import * as HygieneRegex from '../../lib/regex.mjs';
 import { Fragment } from 'react';
 import { DocsMd } from '../docs/view.js';
 import { ErrBoundary } from '@terra-symposium/boundaries/react';
-import { Button, CodeBlock, CodeBlockContent } from '@terra-symposium/styling/ui';
+import { Button } from '@terra-symposium/styling/ui';
 import { DocsWorkspace } from './hosted.js';
 
 // DATA
@@ -581,9 +581,7 @@ export function DocsStaticWorkspace({
               Documentation unavailable
             </h1>
             <p className="mb-4">The Docs workspace could not render this page.</p>
-            <CodeBlock>
-              <CodeBlockContent wrap>{e.message}</CodeBlockContent>
-            </CodeBlock>
+            <pre className="mb-4 overflow-auto whitespace-pre-wrap break-words rounded-md bg-primary-3 p-3 text-sm">{e.message}</pre>
             <Button onClick={() => window.location.reload()} variant="primary-tonal">
               Reload page
             </Button>

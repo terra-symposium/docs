@@ -168,27 +168,21 @@ const routes = new Map<string, string>();
 export const sitePages: SitePage[] = Object.entries(pageInputs)
   .filter(
     // @terra-test-source docs.site.catalog.exclude-agent-pages
-    ([f]) =>
-      import.meta.env.PUBLIC_DOCS_INCLUDE_AGENTS !== 'false' || !f.startsWith('/docs/agents/'),
+    ([f]) => import.meta.env.PUBLIC_DOCS_INCLUDE_AGENTS !== 'false' || !f.startsWith('/docs/agents/'),
   )
   .map(
     // @terra-test-source docs.site.catalog.build-page
     ([f, src]) => {
       const relativeFile = f.replace(/^\/docs\//, '');
       const authoredQuiz = authoredQuizzes.get(leafDir(f));
-      if (
-        !['index.md', 'index.mdx'].includes(relativeFile.toLowerCase()) &&
-        !relativeFile.includes('/')
-      )
-        throw new Error(`Markdown pages must be grouped in folders directly under docs/: ${f}`);
+      if (!['index.md', 'index.mdx'].includes(relativeFile.toLowerCase()) && !relativeFile.includes('/')) throw new Error(`Markdown pages must be grouped in folders directly under docs/: ${f}`);
       const slug = f
         .replace(HygieneRegex.REGEX_DOCS_REGEX_2(), '')
         .replace(HygieneRegex.REGEX_MD_MDX_I_REGEX_2(), '')
         .replace(HygieneRegex.REGEX_SKILL_I_REGEX(), '')
         .replace(HygieneRegex.REGEX_INDEX_I_REGEX_2(), '')
         .replace(G_CLASS_2(), '');
-      if (routes.has(slug))
-        throw new Error(`Duplicate Docs route "${slug || '/'}": ${routes.get(slug)} and ${f}`);
+      if (routes.has(slug)) throw new Error(`Duplicate Docs route "${slug || '/'}": ${routes.get(slug)} and ${f}`);
       routes.set(slug, f);
       const markdown = src ?? '';
       // hygiene-ignore single-use -- Keep YAML source extraction separate so parse failures retain page context.
@@ -206,10 +200,7 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
       try {
         frontmatter = (parseYaml(frontmatterSrc) ?? {}) as typeof frontmatter;
       } catch (err) {
-        throw new Error(
-          `Invalid Docs frontmatter in ${f}: ${err instanceof Error ? err.message : String(err)}`,
-          { cause: err },
-        );
+        throw new Error(`Invalid Docs frontmatter in ${f}: ${err instanceof Error ? err.message : String(err)}`, { cause: err });
       }
       for (const [field, limit] of [
         ['title', 48],
@@ -217,30 +208,23 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
       ] as const) {
         const val = frontmatter[field];
         if (val === undefined) continue;
-        if (typeof val !== 'string' || Array.from(val).length > limit)
-          throw new Error(`Docs ${field} must be a string of at most ${limit} characters: ${f}`);
+        if (typeof val !== 'string' || Array.from(val).length > limit) throw new Error(`Docs ${field} must be a string of at most ${limit} characters: ${f}`);
       }
-      if ('order' in frontmatter || (frontmatter.sidebar && 'order' in frontmatter.sidebar))
-        throw new Error(`Docs page order comes from its filename, not frontmatter: ${f}`);
+      if ('order' in frontmatter || (frontmatter.sidebar && 'order' in frontmatter.sidebar)) throw new Error(`Docs page order comes from its filename, not frontmatter: ${f}`);
       const title =
         frontmatter.title ??
-        (HygieneRegex.REGEX_S_S_S_M_REGEX()
-          .exec(markdown.replace(S_N_S_S_N_S_N_REGEX, ''))?.[1]
-          ?.trim() ||
+        (HygieneRegex.REGEX_S_S_S_M_REGEX().exec(markdown.replace(S_N_S_S_N_S_N_REGEX, ''))?.[1]?.trim() ||
           (slug.split('/').at(-1) || 'Overview').replace(G_REGEX(), ' ').replace(
             B_P_L_GU_REGEX(),
             // @terra-test-source docs.site.catalog.capitalize-title
             (initial) => initial.toUpperCase(),
           ));
-      if (Array.from(title).length > 48)
-        throw new Error(`Docs title must be at most 48 characters: ${f}`);
+      if (Array.from(title).length > 48) throw new Error(`Docs title must be at most 48 characters: ${f}`);
       return {
         file: f,
         slug,
         title,
-        ...((frontmatter.sidebar?.label ?? frontmatter.label)
-          ? { sidebarLabel: frontmatter.sidebar?.label ?? frontmatter.label }
-          : {}),
+        ...((frontmatter.sidebar?.label ?? frontmatter.label) ? { sidebarLabel: frontmatter.sidebar?.label ?? frontmatter.label } : {}),
         description: frontmatter.description ?? '',
         ...(frontmatter.hue !== undefined ? { hue: frontmatter.hue } : {}),
         hidden: isPageHidden(relativeFile, frontmatter),
@@ -350,8 +334,7 @@ export function hueForPage(page: SitePage | undefined): number | null {
   );
 }
 
-if (sitePages.length === 0 && !hasReadmeIndex)
-  throw new Error('No Markdown files found in docs/. Add docs/index.md to start a Docs site.');
+if (sitePages.length === 0 && !hasReadmeIndex) throw new Error('No Markdown files found in docs/. Add docs/index.md to start a Docs site.');
 for (const page of sitePages.filter(
   // @terra-test-source docs.site.catalog.visible-navigation-pages
   (i) => !i.hidden && i.slug !== '' && i.slug !== '404',

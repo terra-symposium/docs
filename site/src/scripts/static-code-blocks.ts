@@ -31,9 +31,7 @@ export function enhanceStaticCodeBlocks(root: ParentNode = document): void {
       // @terra-test-source docs.site.static-code.copy
       async () => {
         try {
-          await navigator.clipboard.writeText(
-            pre.querySelector('code')?.textContent ?? pre.textContent ?? '',
-          );
+          await navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? pre.textContent ?? '');
           copy.textContent = 'Copied';
           window.setTimeout(
             // @terra-test-source docs.site.static-code.success-reset
@@ -96,8 +94,7 @@ document.addEventListener(
   'keydown',
   // @terra-test-source docs.site.static-tabs.keydown
   (event) => {
-    if (!(event.target instanceof HTMLButtonElement) || event.target.getAttribute('role') !== 'tab')
-      return;
+    if (!(event.target instanceof HTMLButtonElement) || event.target.getAttribute('role') !== 'tab') return;
     const tablist = event.target.closest('[role="tablist"]');
     if (!tablist) return;
     const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')];

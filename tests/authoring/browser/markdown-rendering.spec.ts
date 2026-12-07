@@ -15,11 +15,7 @@ import { resolve } from 'node:path';
 CONFIG
 //////////////////////////////////////////////////*/
 
-const [stylingMajor, stylingMinor, stylingPatch] = (
-  JSON.parse(
-    readFileSync(resolve('node_modules/@terra-symposium/styling/package.json'), 'utf8'),
-  ) as { version: string }
-).version
+const [stylingMajor, stylingMinor, stylingPatch] = (JSON.parse(readFileSync(resolve('node_modules/@terra-symposium/styling/package.json'), 'utf8')) as { version: string }).version
   .split('.')
   .map(Number);
 
@@ -44,26 +40,20 @@ test(
     await expect(block.locator('.code-header')).toHaveCSS('display', 'flex');
     await expect(block.locator('.code-header')).toHaveCSS('border-bottom-width', '1px');
     await expect(block.locator('.code-header p')).toHaveText('sh');
-    await expect(block.locator('.code-body [role="textbox"]')).toContainText(
-      'pnpm list @terra-symposium/docs',
-    );
+    await expect(block.locator('.code-body [role="textbox"]')).toContainText('pnpm list @terra-symposium/docs');
     await block.getByRole('button', { name: 'Copy', exact: true }).click();
     await expect(block.getByRole('button', { name: 'Copied', exact: true })).toBeVisible();
   },
 );
 
-test(
-  'published MDX nodes fixture renders graph data',
-  { tag: '@viewport:xl' },
-  async ({ page }) => {
-    await page.goto('/1-developer/4-fixture/5-nodes/');
-    await page.getByRole('combobox', { name: 'Mode' }).click();
-    await page.getByRole('option', { name: 'Edit', exact: true }).click();
-    await expect(page.locator('[data-docs-editor-block="Nodes"]')).toBeVisible();
-    await expect(page.getByText('Start', { exact: true })).toBeVisible();
-    await expect(page.getByText('Finish', { exact: true })).toBeVisible();
-  },
-);
+test('published MDX nodes fixture renders graph data', { tag: '@viewport:xl' }, async ({ page }) => {
+  await page.goto('/1-developer/4-fixture/5-nodes/');
+  await page.getByRole('combobox', { name: 'Mode' }).click();
+  await page.getByRole('option', { name: 'Edit', exact: true }).click();
+  await expect(page.locator('[data-docs-editor-block="Nodes"]')).toBeVisible();
+  await expect(page.getByText('Start', { exact: true })).toBeVisible();
+  await expect(page.getByText('Finish', { exact: true })).toBeVisible();
+});
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -88,14 +78,9 @@ test(
     await hostedTab.click();
     await expect(hostedTab).toHaveAttribute('aria-selected', 'true');
     await expect(hostedTab).toHaveAttribute('aria-controls', /.+/);
-    await expect(
-      page.locator(`[id="${await hostedTab.getAttribute('aria-controls')}"]`),
-    ).toBeVisible();
+    await expect(page.locator(`[id="${await hostedTab.getAttribute('aria-controls')}"]`)).toBeVisible();
     await hostedTab.press('ArrowLeft');
-    await expect(page.getByRole('tab', { name: 'Local', exact: true })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    await expect(page.getByRole('tab', { name: 'Local', exact: true })).toHaveAttribute('aria-selected', 'true');
     await expect(hostedTab).toHaveAttribute('aria-selected', 'false');
   },
 );
@@ -106,8 +91,7 @@ test(
     tag: '@viewport:xl',
     annotation: {
       type: 'viewport-reason',
-      description:
-        'The page checks the desktop document title, toolbar, and published code surface.',
+      description: 'The page checks the desktop document title, toolbar, and published code surface.',
     },
   },
   async ({ page }) => {
@@ -136,23 +120,14 @@ test(
       const toolbar = document.querySelector('[data-docs-body] [data-docs-toolbar-frame]');
       const content = document.querySelector('[data-docs-body-content]');
       if (!toolbar || !content) return null;
-      return (
-        (content.firstElementChild ?? content).getBoundingClientRect().top -
-        toolbar.getBoundingClientRect().bottom
-      );
+      return (content.firstElementChild ?? content).getBoundingClientRect().top - toolbar.getBoundingClientRect().bottom;
     });
     expect(spacing).not.toBeNull();
     expect(spacing!).toBeGreaterThanOrEqual(48);
 
     const mode = page.getByRole('combobox', { name: 'Mode' });
     await mode.focus();
-    await expect
-      .poll(() =>
-        mode.evaluate((element) =>
-          getComputedStyle(element).getPropertyValue('--tw-ring-offset-width'),
-        ),
-      )
-      .toBe('2px');
+    await expect.poll(() => mode.evaluate((element) => getComputedStyle(element).getPropertyValue('--tw-ring-offset-width'))).toBe('2px');
   },
 );
 
@@ -166,10 +141,7 @@ test(
     },
   },
   async ({ page }) => {
-    test.skip(
-      !(stylingMajor! > 0 || stylingMinor! > 1 || (stylingMinor === 1 && stylingPatch! >= 39)),
-      'Styling 0.1.39 has not been published yet.',
-    );
+    test.skip(!(stylingMajor! > 0 || stylingMinor! > 1 || (stylingMinor === 1 && stylingPatch! >= 39)), 'Styling 0.1.39 has not been published yet.');
     await page.goto('/0-consumer/1-authoring/2-blocks/');
     await expect(page.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
     await page.getByRole('combobox', { name: 'Mode' }).click();

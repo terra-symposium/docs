@@ -45,6 +45,10 @@ const WHITESPACE = /\s/;
 FILTER COMPONENT
 //////////////////////////////////////////////////*/
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 // hygiene-ignore single-use -- Keep the filter as a named component boundary used by table views.
 /**
  * Renders the interactive query builder for table filtering.
@@ -56,15 +60,7 @@ FILTER COMPONENT
  * @returns JSX fragment containing the filter input and suggestion list.
  */
 // @terra-test-source docs.datatable.filter.component
-export function Filter({
-  data,
-  schema,
-  className,
-}: {
-  data: DataRecord[];
-  schema: SchemaAttr[];
-  className?: string;
-}): JSX.Element | null {
+export function Filter({ data, schema, className }: { data: DataRecord[]; schema: SchemaAttr[]; className?: string }): JSX.Element | null {
   // QUERY STATE
   // Start from the shared filter store before syncing later external changes.
 
@@ -226,10 +222,7 @@ export function Filter({
       const search = (op ? remainder.slice(op.length) : remainder).replace(/^:/, '');
       // Offer matching operators while the user is still typing one.
       if (!op && !remainder.includes('"')) {
-        const opts = [
-          ...(['text', 'select', 'string'].includes(def.type) ? ['contains'] : []),
-          ...(['number', 'date'].includes(def.type) ? COMP_OPS : []),
-        ].filter(
+        const opts = [...(['text', 'select', 'string'].includes(def.type) ? ['contains'] : []), ...(['number', 'date'].includes(def.type) ? COMP_OPS : [])].filter(
           // @terra-test-source docs.datatable.filter.match-operator
           (o) => o.toLowerCase().startsWith(remainder.trim().toLowerCase()),
         );
@@ -246,8 +239,7 @@ export function Filter({
           return;
         }
       }
-      const nameContains =
-        op.toLowerCase() === 'contains' && def.name.split('.').pop()?.toLowerCase() === 'name';
+      const nameContains = op.toLowerCase() === 'contains' && def.name.split('.').pop()?.toLowerCase() === 'name';
       // Suppress completions for an intentional quoted name phrase.
       if (nameContains && search.includes('"')) {
         setSuggestions([]);
@@ -255,21 +247,14 @@ export function Filter({
       }
       // Show more partial matches for name searches, which commonly fan out.
       const limit = nameContains ? 25 : 10;
-      const vals =
-        def.type === 'boolean'
-          ? ['true', 'false', 'Yes', 'No']
-          : def.options?.length
-            ? [...def.options, ...(def.aliases?.['null'] ? [null] : [])]
-            : collectUniqueValues(data, def.name);
+      const vals = def.type === 'boolean' ? ['true', 'false', 'Yes', 'No'] : def.options?.length ? [...def.options, ...(def.aliases?.['null'] ? [null] : [])] : collectUniqueValues(data, def.name);
       const base = `${def.name}:${op ? `${op}:` : ''}`;
       // @terra-test-source docs.datatable.filter.quote-value
       const wrap = (opt: string) => (opt.includes(' ') ? `"${opt}"` : opt);
       if (!remainder.trim()) {
         // Show valid operator shapes before narrowing to concrete values.
         setSuggestions([
-          ...(['text', 'select', 'string'].includes(def.type)
-            ? [{ label: 'contains', value: `${def.name}:contains:` }]
-            : []),
+          ...(['text', 'select', 'string'].includes(def.type) ? [{ label: 'contains', value: `${def.name}:contains:` }] : []),
           ...(['number', 'date'].includes(def.type)
             ? COMP_OPS.map(
                 // @terra-test-source docs.datatable.filter.label-comparison

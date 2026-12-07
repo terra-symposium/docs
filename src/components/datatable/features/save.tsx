@@ -18,19 +18,10 @@ import { Save as SaveIcon } from '@carbon/icons-react';
 
 // TYPES
 import type { JSX } from 'react';
-import type {
-  ChangeDetectionCtx,
-  DataRecord,
-  DataTablePersistedUi,
-  DiscardActionCtx,
-  InterfaceCfg,
-  InterfaceExportBundle,
-  SaveActionCtx,
-  SaveControlsProps,
-} from '../core/types.js';
+import type { ChangeDetectionCtx, DataRecord, DataTablePersistedUi, DiscardActionCtx, InterfaceCfg, InterfaceExportBundle, SaveActionCtx, SaveControlsProps } from '../core/types.js';
 
 /*//////////////////////////////////////////////////
-SAVE TYPES
+TYPES
 //////////////////////////////////////////////////*/
 
 // hygiene-ignore single-use -- Keep the comparison shape named to document which volatile fields are excluded.
@@ -113,11 +104,7 @@ function createSignature(record: DataRecord): string {
  * @returns Sorted mutation list suitable for deep comparison.
  */
 // @terra-test-source docs.datatable.save.normalize-mutations
-function normMutations(
-  mutations: DataRecord[],
-  key: string,
-  mask?: Map<string, Set<string>>,
-): DataRecord[] {
+function normMutations(mutations: DataRecord[], key: string, mask?: Map<string, Set<string>>): DataRecord[] {
   const named = new Map<string, DataRecord>();
   const rest: DataRecord[] = [];
   mutations.forEach(
@@ -230,10 +217,7 @@ function normUi(ui: DataTablePersistedUi): DataTablePersistedUi {
  * @returns The baseline serialisation and mutation field mask.
  */
 // @terra-test-source docs.datatable.save.baseline-snapshot
-function createBaselineSnapshot(
-  ctx: ChangeDetectionCtx,
-  key: string,
-): { mask: Map<string, Set<string>>; payload: string } {
+function createBaselineSnapshot(ctx: ChangeDetectionCtx, key: string): { mask: Map<string, Set<string>>; payload: string } {
   const baselineMutations = normMutations(ctx.payload.updates, key);
   // Limit comparisons to fields that changed during this editing session.
 
@@ -333,13 +317,7 @@ function runSave(save: NonNullable<SaveActionCtx['onSave']>, payload: InterfaceE
  * @returns True when exportable changes are present.
  */
 // @terra-test-source docs.datatable.save.has-changes
-export function hasChanges({
-  changed,
-  changeContext: changeCtx,
-}: {
-  changed?: boolean | undefined;
-  changeContext?: ChangeDetectionCtx | undefined;
-}): boolean {
+export function hasChanges({ changed, changeContext: changeCtx }: { changed?: boolean | undefined; changeContext?: ChangeDetectionCtx | undefined }): boolean {
   if (typeof changed === 'boolean') return changed;
   if (!changeCtx) return false;
   const baseline = changeCtx.compareInterface ?? changeCtx.view;
@@ -356,6 +334,10 @@ export function hasChanges({
 
 /*//////////////////////////////////////////////////
 SAVE COMPONENT
+//////////////////////////////////////////////////*/
+
+/*//////////////////////////////////////////////////
+COMPONENTS
 //////////////////////////////////////////////////*/
 
 // hygiene-ignore single-use -- Keep save controls as a named component boundary shared by toolbars.
@@ -403,22 +385,14 @@ export function SaveControls({
   if (!modified) return null;
   // @terra-test-source docs.datatable.save.controls.use-memo
   const discardActionCtx = discard.context ?? discardCtx;
-  const executeDiscard =
-    discard.onClick ??
-    onDiscard ??
-    (discardActionCtx ? createDiscard(discardActionCtx) : undefined);
+  const executeDiscard = discard.onClick ?? onDiscard ?? (discardActionCtx ? createDiscard(discardActionCtx) : undefined);
   const saveActionCtx = save.context ?? saveCtx;
-  const executeSave =
-    save.onClick ?? onSave ?? (saveActionCtx ? createSave(saveActionCtx) : undefined);
+  const executeSave = save.onClick ?? onSave ?? (saveActionCtx ? createSave(saveActionCtx) : undefined);
 
   // RENDER
   return (
     <div className={cn('flex items-center gap-2 print:hidden', className)} {...rest}>
-      <Button
-        variant="tonal"
-        onClick={executeDiscard}
-        disabled={(discard.disabled ?? discardDisabled) || !executeDiscard}
-      >
+      <Button variant="tonal" onClick={executeDiscard} disabled={(discard.disabled ?? discardDisabled) || !executeDiscard}>
         Discard
       </Button>
       <Button onClick={executeSave} disabled={(save.disabled ?? saveDisabled) || !executeSave}>

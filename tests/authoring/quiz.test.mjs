@@ -36,18 +36,13 @@ test('quiz response validation rejects malformed question data', () => {
       }),
     /correct answer selected from those options/,
   );
-  assert.throws(
-    () => parseGeneratedQuiz({ title: 'Empty', questions: [] }),
-    /between one and twenty questions/,
-  );
+  assert.throws(() => parseGeneratedQuiz({ title: 'Empty', questions: [] }), /between one and twenty questions/);
 });
 
 test('authored quiz validation normalizes the public document shape', () => {
   const quiz = parseQuiz({
     title: 'Leaf quiz',
-    questions: [
-      { title: 'Routing', prompt: 'What routes requests?', answer: 'A router', extra: true },
-    ],
+    questions: [{ title: 'Routing', prompt: 'What routes requests?', answer: 'A router', extra: true }],
     extra: true,
   });
   assert.deepEqual(quiz, {

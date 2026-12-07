@@ -2,7 +2,9 @@
   "$schema": "../node_modules/@terra-symposium/hygiene/quality.schema.json",
   "tsconfig": "config/tsconfig.json",
   "sourceRoots": ["."],
-  "aliases": {},
+  "aliases": {
+    "@terra-symposium/styling/brand-kit": "../styling/dist/components/brand-kit.js"
+  },
   "languageProfiles": ["c", "java", "python"],
   "extensions": [
     ".astro",

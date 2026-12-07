@@ -73,13 +73,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Label,
+  MappedFormFields,
+  type MappedFormField,
   Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectVal,
   Textarea,
   AlertError,
   Separator,
@@ -112,11 +108,15 @@ import type {
 } from '../../lib/types.js';
 import type { JSX, ReactNode } from 'react';
 import type { DocsBlockOpts } from '../../lib/types.js';
-import type { DocsWorkspaceProps, DocsHostAttachment as DocsHostAttch } from '../../lib/types.js';
+import type { DocsWorkspaceProps, DocsHostAttch } from '../../lib/types.js';
 import type { PortableTextBlock } from '@portabletext/editor';
 
 /*//////////////////////////////////////////////////
 HOSTED WORKSPACE
+//////////////////////////////////////////////////*/
+
+/*//////////////////////////////////////////////////
+COMPONENTS
 //////////////////////////////////////////////////*/
 
 /**
@@ -650,10 +650,7 @@ const EditorSurfaces = {
       beforeAnchor: Node | null;
       beforeBlock: Element | null;
       before: Range | null;
-      beforeRect: {
-        bottom: number;
-        top: number;
-      } | null;
+      beforeRect: { bottom: number; top: number } | null;
       dec: HTMLElement | null;
       dir: 'left' | 'right';
     } | null>(null);
@@ -1142,7 +1139,7 @@ const EditorSurfaces = {
         nWrapper.dataset.docsBlockCursor = 'true';
         setBlockCursorActive(true);
         bCursor.current = { ...cur, dec: n, wrapper: nWrapper };
-        // natively select the node so Lexical restores its internal state
+        // Natively select the node so Lexical restores its internal state.
         const selection = { body: getActiveEditable(), range: window.getSelection() };
         if (selection.body && selection.range) {
           const range = document.createRange();
@@ -1372,10 +1369,15 @@ const EditorSurfaces = {
         else edge.setStartBefore(dec);
         edge.collapse(true);
         const leeway = 10;
-        // prettier-ignore
         return dir === 'right'
-                    ? before.compareBoundaryPoints(Range.START_TO_START, edge) < 0 && range.compareBoundaryPoints(Range.START_TO_START, edge) >= 0 && aRect.bottom < box.top + leeway && bRect.bottom >= box.top - leeway
-                    : before.compareBoundaryPoints(Range.START_TO_START, edge) > 0 && range.compareBoundaryPoints(Range.START_TO_START, edge) <= 0 && aRect.top > box.bottom - leeway && bRect.top <= box.bottom + leeway;
+          ? before.compareBoundaryPoints(Range.START_TO_START, edge) < 0 &&
+              range.compareBoundaryPoints(Range.START_TO_START, edge) >= 0 &&
+              aRect.bottom < box.top + leeway &&
+              bRect.bottom >= box.top - leeway
+          : before.compareBoundaryPoints(Range.START_TO_START, edge) > 0 &&
+              range.compareBoundaryPoints(Range.START_TO_START, edge) <= 0 &&
+              aRect.top > box.bottom - leeway &&
+              bRect.top <= box.bottom + leeway;
       };
       /**
        * Resolves the decorator containing the caret to its focus-group root when needed.
@@ -1525,8 +1527,7 @@ const EditorSurfaces = {
               focusTgt(tgt, e.shiftKey ? 'left' : 'right');
               return;
             }
-            // If bCursor is active, we let standard copy/cut/paste combos fall completely
-            // through to Lexical to handle natively without intercepting!
+            // Let standard copy/cut/paste shortcuts reach Lexical without interception.
             if (
               bCursor.current &&
               (e.metaKey || e.ctrlKey) &&
@@ -2660,7 +2661,7 @@ const EditorSurfaces = {
         if (!a) return;
         // The original shared Textarea variant fixes this field at h-10 (40px).
         // Measure that CSS height without the previous inline measurement, then
-        // grow only when the wrapped description needs more room.
+        // Grow only when the wrapped description needs more room.
         textarea.style.removeProperty('height');
         textarea.style.height = `${Math.max(textarea.getBoundingClientRect().height, ((textarea.style.height = 'auto'), textarea.scrollHeight))}px`;
       };
@@ -2687,33 +2688,98 @@ const EditorSurfaces = {
     }, [draft.description]);
 
     // PAGE HEADER VIEW
-    // prettier-ignore
-    return (<header className='document-header relative z-10 w-full print:!mb-8 print:border-none'>
-				<div className={cn('mx-auto w-full px-6 pb-[2.125rem] pt-7 transition-opacity duration-200 md:px-10 print:!pb-3', full ? 'max-w-none' : 'max-w-7xl')}>
-					<div>
-						<Label htmlFor='docs-title' className='sr-only'>Title</Label>
-						<Input ref={titleRef} id='docs-title' value={draft.title} onChange={e => {
-                const title = e.currentTarget.value;
-                edit?.update({ title });
-                if (!edit?.draft.path)
-                    return;
-                $leafTitle.set({ path: edit.draft.path, title });
-                setDocumentTitle(title);
-            }} placeholder='Leaf title' disabled={!editable} className={cn('mb-2 mt-0 h-fit border-none bg-transparent p-0 font-sans tracking-tight text-4xl shadow-none focus-visible:ring-0 md:text-5xl disabled:cursor-default disabled:opacity-100 dark:bg-transparent', !editable && 'sr-only')} style={!editable ? { width: 1, height: 1 } : undefined} suppressHydrationWarning/>
-						{!editable && <h1 className='mb-2 mt-0 break-words font-sans text-4xl tracking-tight text-primary-12 md:text-5xl' suppressHydrationWarning>{draft.title}</h1>}
-					</div>
-					<div>
-						<Label htmlFor='docs-description' className='sr-only'>
-							Description
-						</Label>
-						<Textarea ref={descRef} id='docs-description' rows={1} value={draft.description} onChange={e => edit?.update({ description: e.currentTarget.value })} placeholder={editable ? 'Add a description...' : undefined} disabled={!editable} className='min-h-0 resize-none overflow-hidden border-none bg-transparent p-0 text-base text-pretty text-primary-11 shadow-none focus-visible:ring-0 disabled:cursor-default disabled:opacity-100 dark:bg-transparent' suppressHydrationWarning/>
-					</div>
-					{(updatedAt || contributors.length > 0) && (<div className='mt-4 flex flex-wrap items-center gap-2 text-sm text-primary-11'>
-							{updatedAt && <span>Last modified {new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(updatedAt))}</span>}
-							{contributors.map(c => <Badge key={c} size='sm' title='Contributing author' variant='secondary-tonal'>{c}</Badge>)}
-						</div>)}
-				</div>
-			</header>);
+    return (
+      <header className="document-header relative z-10 w-full print:!mb-8 print:border-none">
+        <div
+          className={cn(
+            'mx-auto w-full px-6 pb-[2.125rem] pt-7 transition-opacity duration-200 md:px-10 print:!pb-3',
+            full ? 'max-w-none' : 'max-w-7xl',
+          )}
+        >
+          <MappedFormFields
+            layout="contents"
+            fields={[
+              {
+                id: 'docs-title',
+                label: 'Title',
+                labelClassName: 'sr-only',
+                className: 'gap-0',
+                control: (
+                  <>
+                    <Input
+                      ref={titleRef}
+                      id="docs-title"
+                      value={draft.title}
+                      onChange={(e) => {
+                        const title = e.currentTarget.value;
+                        edit?.update({ title });
+                        if (!edit?.draft.path) return;
+                        $leafTitle.set({ path: edit.draft.path, title });
+                        setDocumentTitle(title);
+                      }}
+                      placeholder="Leaf title"
+                      disabled={!editable}
+                      className={cn(
+                        'mb-2 mt-0 h-fit border-none bg-transparent p-0 font-sans tracking-tight text-4xl shadow-none focus-visible:ring-0 md:text-5xl disabled:cursor-default disabled:opacity-100 dark:bg-transparent',
+                        !editable && 'sr-only',
+                      )}
+                      style={!editable ? { width: 1, height: 1 } : undefined}
+                      suppressHydrationWarning
+                    />
+                    {!editable && (
+                      <h1
+                        className="mb-2 mt-0 break-words font-sans text-4xl tracking-tight text-primary-12 md:text-5xl"
+                        suppressHydrationWarning
+                      >
+                        {draft.title}
+                      </h1>
+                    )}
+                  </>
+                ),
+              },
+              {
+                id: 'docs-description',
+                label: 'Description',
+                labelClassName: 'sr-only',
+                className: 'gap-0',
+                control: (
+                  <Textarea
+                    ref={descRef}
+                    id="docs-description"
+                    rows={1}
+                    value={draft.description}
+                    onChange={(e) => edit?.update({ description: e.currentTarget.value })}
+                    placeholder={editable ? 'Add a description...' : undefined}
+                    disabled={!editable}
+                    className="min-h-0 resize-none overflow-hidden border-none bg-transparent p-0 text-base text-pretty text-primary-11 shadow-none focus-visible:ring-0 disabled:cursor-default disabled:opacity-100 dark:bg-transparent"
+                    suppressHydrationWarning
+                  />
+                ),
+              },
+            ]}
+          />
+          {(updatedAt || contributors.length > 0) && (
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-primary-11">
+              {updatedAt && (
+                <span>
+                  Last modified{' '}
+                  {new Intl.DateTimeFormat('en-AU', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  }).format(new Date(updatedAt))}
+                </span>
+              )}
+              {contributors.map((c) => (
+                <Badge key={c} size="sm" title="Contributing author" variant="secondary-tonal">
+                  {c}
+                </Badge>
+              ))}
+            </div>
+          )}
+        </div>
+      </header>
+    );
   },
 };
 /**
@@ -2804,14 +2870,13 @@ function DocsWorkspaceScaffold({
   const modeSynced = useRef(false);
   const pendingMode = useRef<Mode | null>(initialMode ?? null);
   const contributors = useMemo(() => initContributors ?? [], [initContributors]);
-  // prettier-ignore
   const [dest, setDest] = useState<{
-        open: boolean;
-        section: string;
-        group: string;
-        title: string;
-        newSection: boolean;
-    }>({ open: false, section: '', group: '', title: 'Untitled', newSection: false, });
+    open: boolean;
+    section: string;
+    group: string;
+    title: string;
+    newSection: boolean;
+  }>({ open: false, section: '', group: '', title: 'Untitled', newSection: false });
   const destRes = useRef<
     | ((
         tgt: {
@@ -2871,8 +2936,18 @@ function DocsWorkspaceScaffold({
       setDest((p) => ({ ...p, open: false }));
     }, [dest, sects]),
   };
-  // prettier-ignore
-  const [currDoc, setCurrDoc] = useState({ pathname: initPathname, path: initPath, title: initTitle, description: initDesc, contributors, updatedAt: initUpdatedAt, source: initSrc || (typeof initContent === 'string' ? initContent : ''), content: toPortableBody(initContent), compiledMDX: initMdx, versions: [] as DocVer[] });
+  const [currDoc, setCurrDoc] = useState({
+    pathname: initPathname,
+    path: initPath,
+    title: initTitle,
+    description: initDesc,
+    contributors,
+    updatedAt: initUpdatedAt,
+    source: initSrc || (typeof initContent === 'string' ? initContent : ''),
+    content: toPortableBody(initContent),
+    compiledMDX: initMdx,
+    versions: [] as DocVer[],
+  });
   const [tocState, setTocState] = useState<{
     active: string | null;
     headings: {
@@ -3005,11 +3080,12 @@ function DocsWorkspaceScaffold({
     const handleNav = (e: Event) => {
       setCurrDoc((prev) => {
         const detail = ((e as CustomEvent).detail || {}) as Record<string, unknown>;
-        // prettier-ignore
         const rawPathname =
-          typeof detail.pathname === 'string' ? detail.pathname
-          : typeof detail.url === 'string' ? detail.url
-          : prev.pathname || '';
+          typeof detail.pathname === 'string'
+            ? detail.pathname
+            : typeof detail.url === 'string'
+              ? detail.url
+              : prev.pathname || '';
         const pathname = keepDeepPath(
           prev.pathname || '',
           rawPathname ? rawPathname.split('?')[0] || '' : prev.pathname || '',
@@ -3061,7 +3137,7 @@ function DocsWorkspaceScaffold({
         window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
         return;
       }
-      // find first leaf to fall back to securely
+      // Find the first leaf for a secure fallback.
       const cFallback =
         (
           (
@@ -3102,7 +3178,7 @@ function DocsWorkspaceScaffold({
       document.removeEventListener('docs:error:redirect', handleErrRedirect);
     };
   }, [tree]);
-  // keep the selected mode and URL query aligned so reloads preserve the active surface
+  // Keep the selected mode and URL query aligned so reloads preserve the active surface.
   useEffect(() => {
     if (modeSynced.current) return;
     modeSynced.current = true;
@@ -3167,7 +3243,6 @@ function DocsWorkspaceScaffold({
     : !writable && stored === 'edit'
       ? 'view'
       : stored;
-  // unify all loading scenarios into a single boolean
   const loadingState = {
     isSaving: toolbar?.busy === 'saving' && !toolbar?.optimistic,
     transition: useTransitionState(),
@@ -3194,11 +3269,11 @@ function DocsWorkspaceScaffold({
           prev.path === n.path &&
           prev.headings.length === n.headings.length &&
           prev.headings.every(
-            (heading, i) =>
-              heading.id === n.headings[i]?.id &&
-              heading.text === n.headings[i]?.text &&
-              heading.level === n.headings[i]?.level &&
-              heading.parentId === n.headings[i]?.parentId,
+            (h, i) =>
+              h.id === n.headings[i]?.id &&
+              h.text === n.headings[i]?.text &&
+              h.level === n.headings[i]?.level &&
+              h.parentId === n.headings[i]?.parentId,
           )
           ? prev
           : n;
@@ -3396,28 +3471,32 @@ function DocsWorkspaceScaffold({
         mode="view"
       >
         <div data-docs-shell data-docs-mode="view" className="w-full">
-          <div className={cn('mx-auto w-full px-6 md:px-10', full ? 'max-w-none' : 'max-w-5xl')}>
-            <div data-docs-body className="relative h-full min-h-[50vh] text-primary-12">
-              <div
-                className="prose !max-w-none overflow-x-auto pb-40 pt-0 transition-opacity duration-200"
-                data-docs-body-content
-                data-docs-view-root="true"
-              >
-                <DocsErrBoundary
-                  name="StandaloneBody"
-                  fallback={() => (
-                    <AlertError
-                      title="Standalone Surface Crashed"
-                      description="The standalone documentation surface crashed during rendering."
-                    />
-                  )}
-                >
-                  <View
-                    body={isDocBody(currDoc.content) ? currDoc.content : []}
-                    resetKey={currDoc.path ?? currDoc.pathname}
+          <div
+            data-docs-body
+            className={cn(
+              'relative mx-auto h-full min-h-[50vh] w-full px-6 text-primary-12 md:px-10',
+              full ? 'max-w-none' : 'max-w-5xl',
+            )}
+          >
+            <div
+              className="prose !max-w-none overflow-x-auto pb-40 pt-0 transition-opacity duration-200"
+              data-docs-body-content
+              data-docs-view-root="true"
+            >
+              <DocsErrBoundary
+                name="StandaloneBody"
+                fallback={() => (
+                  <AlertError
+                    title="Standalone Surface Crashed"
+                    description="The standalone documentation surface crashed during rendering."
                   />
-                </DocsErrBoundary>
-              </div>
+                )}
+              >
+                <View
+                  body={isDocBody(currDoc.content) ? currDoc.content : []}
+                  resetKey={currDoc.path ?? currDoc.pathname}
+                />
+              </DocsErrBoundary>
             </div>
           </div>
         </div>
@@ -3487,163 +3566,152 @@ function DocsWorkspaceScaffold({
                 content={isDocBody(currDoc.content) ? currDoc.content : []}
                 source={typeof currDoc.source === 'string' ? currDoc.source : ''}
               >
-                <div className="w-full">
+                <>
                   {/* HEAD */}
                   <EditorSurfaces.Head
                     editable={writable && a !== 'view'}
                     title={currDoc.title}
                     full={full}
-                    {...(currDoc.description !== undefined && {
-                      description: currDoc.description,
-                    })}
+                    {...(currDoc.description !== undefined && { description: currDoc.description })}
                     {...(currDoc.contributors === undefined
                       ? {}
                       : { contributors: currDoc.contributors })}
                     {...(currDoc.updatedAt === undefined ? {} : { updatedAt: currDoc.updatedAt })}
                   />
                   {/* MAIN */}
-                  <div className="w-full">
-                    <div className={cn('mx-auto w-full', full ? 'max-w-none' : 'max-w-7xl')}>
-                      {/* root; must be relative and fill height to constrain absolute overlay */}
-                      <div data-docs-body className="relative h-full min-h-[50vh] text-primary-12">
-                        {/* All modes keep their controls in the same full-width toolbar position. */}
-                        {a === 'edit' ? (
-                          <div
-                            className="toolbar-scroll not-prose pointer-events-auto sticky top-10 isolate z-50 mx-auto mb-5 w-full self-start overflow-visible px-6 text-primary-12 print:hidden md:px-10 xl:mb-[4.25rem]"
-                            data-docs-edit-toolbar-slot
-                            data-docs-toolbar-frame
-                            data-docs-toolbar-scroll
-                          >
-                            <div
-                              aria-hidden="true"
-                              className="toolbar-backdrop pointer-events-none absolute inset-x-0 -bottom-12 -top-16 z-0"
-                            />
-                          </div>
-                        ) : (
-                          <Toolbar toolbar={toolbar} activeMode={a} editable={writable} />
-                        )}
+                  <div className={cn('mx-auto w-full', full ? 'max-w-none' : 'max-w-7xl')}>
+                    {/* root; must be relative and fill height to constrain absolute overlay */}
+                    <div data-docs-body className="relative h-full min-h-[50vh] text-primary-12">
+                      {/* All modes keep their controls in the same full-width toolbar position. */}
+                      {a === 'edit' ? (
                         <div
-                          className={cn(
-                            'mx-auto w-full px-6 md:px-10',
-                            full ? 'max-w-none' : 'max-w-7xl',
-                          )}
+                          className="toolbar-scroll not-prose pointer-events-auto sticky top-10 isolate z-50 mx-auto mb-5 w-full self-start overflow-visible px-6 text-primary-12 print:hidden md:px-10 xl:mb-[4.25rem]"
+                          data-docs-edit-toolbar-slot
+                          data-docs-toolbar-frame
+                          data-docs-toolbar-scroll
                         >
-                          <div className="grid grid-cols-1 gap-y-[5.125rem] xl:grid-cols-[minmax(0,1fr)_16rem] xl:gap-8">
-                            <div className="order-2 min-w-0 xl:order-1">
-                              {/* content */}
-                              <div
-                                className="prose !max-w-none overflow-x-auto pb-40 pt-0"
-                                data-docs-body-content
-                                data-docs-view-root={a === 'view' ? 'true' : undefined}
-                              >
-                                <DocsErrBoundary
-                                  name="EditorBody"
-                                  resetKey={`${a}:${currDoc.path ?? ''}`}
-                                  fallback={() => (
-                                    <div className="p-8">
-                                      <AlertError
-                                        title="Editor Surface Crashed"
-                                        description="The workspace editor canvas encountered a rendering crash. You can safely switch to attachments view to recover."
-                                      />
-                                    </div>
-                                  )}
-                                >
-                                  {hydrated &&
-                                    (a === 'view' ? (
-                                      <>
-                                        {beforeContent}
-                                        {viewContent ?? (
-                                          <View
-                                            body={isDocBody(currDoc.content) ? currDoc.content : []}
-                                            {...(docsBlocks === undefined
-                                              ? {}
-                                              : { blocks: docsBlocks })}
-                                            resetKey={currDoc.path ?? currDoc.pathname}
-                                          />
-                                        )}
-                                        {afterContent}
-                                      </>
-                                    ) : a === 'edit' ? (
-                                      <EditorSurfaces.Edit
-                                        {...(docsBlocks === undefined
-                                          ? {}
-                                          : { blocks: docsBlocks })}
-                                        editable={writable}
-                                      />
-                                    ) : a === 'attachments' ? (
-                                      <Attchs dPath={currDoc.path ?? ''} tree={tree} />
-                                    ) : null)}
-                                </DocsErrBoundary>
-                              </div>
-                            </div>
-                            {tocHeadings.length > 0 && (
-                              <nav
-                                aria-label="On this page"
-                                className="order-1 max-h-[35vh] overflow-y-auto overscroll-contain xl:sticky xl:top-32 xl:order-2 xl:max-h-[calc(100svh-11rem)] xl:self-start xl:pt-16"
-                              >
-                                <div className="max-xl:rounded-md max-xl:border max-xl:border-primary-6 max-xl:p-3 xl:contents">
-                                  <h3 className="my-0 mb-3 max-xl:mb-2 text-[0.625rem] font-semibold uppercase tracking-wide text-primary-11">
-                                    On this page
-                                  </h3>
-                                  <ol className={DOCS_LAYOUT_CLASSES.resetList}>
-                                    {tocHeadings
-                                      .filter((h) => h.level === 2)
-                                      .map((h) => (
-                                        <li key={h.id} className="m-0 list-none">
-                                          <ButtonLink
-                                            data-docs-toc-id={h.id}
-                                            data-docs-toc-heading={h.text}
-                                            href={`#${h.id}`}
-                                            variant="ghost"
-                                            size="xs"
-                                            aria-label={`Jump to ${h.text}`}
-                                            className={cn(
-                                              'relative flex !my-0 !h-fit !min-h-6 w-full justify-start truncate !py-0 !leading-5 pl-4 text-xs',
-                                              'before:absolute before:left-1.5 before:top-1/2 before:size-1 before:-translate-y-1/2 before:rounded-full before:content-[""] hover:!bg-transparent',
-                                              tocState.path === currDoc.pathname &&
-                                                tocState.active === h.id
-                                                ? 'text-primary-12 before:bg-current'
-                                                : 'text-primary-11 before:bg-primary-11 before:opacity-0 hover:before:opacity-100',
-                                            )}
-                                          >
-                                            {h.text}
-                                          </ButtonLink>
-
-                                          <ol className={DOCS_LAYOUT_CLASSES.resetList}>
-                                            {tocHeadings
-                                              .filter((c) => c.parentId === h.id)
-                                              .map((c) => (
-                                                <li key={c.id} className="m-0 list-none">
-                                                  <ButtonLink
-                                                    data-docs-toc-id={c.id}
-                                                    data-docs-toc-heading={c.text}
-                                                    href={`#${c.id}`}
-                                                    variant="ghost"
-                                                    size="xs"
-                                                    aria-label={`Jump to ${c.text}`}
-                                                    className={cn(
-                                                      'flex !my-0 !-mt-2 !h-fit !min-h-6 w-full justify-start truncate !py-0 !leading-5 pl-7 text-[0.7rem] hover:!bg-transparent',
-                                                      // prettier-ignore
-                                                      tocState.path === currDoc.pathname && tocState.active === c.id ? 'text-primary-12' : 'text-primary-11',
-                                                    )}
-                                                  >
-                                                    {c.text}
-                                                  </ButtonLink>
-                                                </li>
-                                              ))}
-                                          </ol>
-                                        </li>
-                                      ))}
-                                  </ol>
-                                </div>
-                              </nav>
-                            )}
-                          </div>
+                          <div
+                            aria-hidden="true"
+                            className="toolbar-backdrop pointer-events-none absolute inset-x-0 -bottom-12 -top-16 z-0"
+                          />
                         </div>
+                      ) : (
+                        <Toolbar toolbar={toolbar} activeMode={a} editable={writable} />
+                      )}
+                      <div
+                        className={cn(
+                          'mx-auto grid w-full grid-cols-1 gap-y-[5.125rem] px-6 md:px-10 xl:grid-cols-[minmax(0,1fr)_16rem] xl:gap-8',
+                          full ? 'max-w-none' : 'max-w-7xl',
+                        )}
+                      >
+                        <div
+                          className="prose order-2 !max-w-none min-w-0 overflow-x-auto pb-40 pt-0 xl:order-1"
+                          data-docs-body-content
+                          data-docs-view-root={a === 'view' ? 'true' : undefined}
+                        >
+                          <DocsErrBoundary
+                            name="EditorBody"
+                            resetKey={`${a}:${currDoc.path ?? ''}`}
+                            fallback={() => (
+                              <div className="p-8">
+                                <AlertError
+                                  title="Editor Surface Crashed"
+                                  description="The workspace editor canvas encountered a rendering crash. You can safely switch to attachments view to recover."
+                                />
+                              </div>
+                            )}
+                          >
+                            {hydrated &&
+                              (a === 'view' ? (
+                                <>
+                                  {beforeContent}
+                                  {viewContent ?? (
+                                    <View
+                                      body={isDocBody(currDoc.content) ? currDoc.content : []}
+                                      {...(docsBlocks === undefined ? {} : { blocks: docsBlocks })}
+                                      resetKey={currDoc.path ?? currDoc.pathname}
+                                    />
+                                  )}
+                                  {afterContent}
+                                </>
+                              ) : a === 'edit' ? (
+                                <EditorSurfaces.Edit
+                                  {...(docsBlocks === undefined ? {} : { blocks: docsBlocks })}
+                                  editable={writable}
+                                />
+                              ) : a === 'attachments' ? (
+                                <Attchs dPath={currDoc.path ?? ''} tree={tree} />
+                              ) : null)}
+                          </DocsErrBoundary>
+                        </div>
+                        {tocHeadings.length > 0 && (
+                          <nav
+                            aria-label="On this page"
+                            className="order-1 max-h-[35vh] overflow-y-auto overscroll-contain xl:sticky xl:top-32 xl:order-2 xl:max-h-[calc(100svh-11rem)] xl:self-start xl:pt-16"
+                          >
+                            <div className="max-xl:rounded-md max-xl:border max-xl:border-primary-6 max-xl:p-3 xl:contents">
+                              <h3 className="my-0 mb-3 max-xl:mb-2 text-[0.625rem] font-semibold uppercase tracking-wide text-primary-11">
+                                On this page
+                              </h3>
+                              <ol className={DOCS_LAYOUT_CLASSES.resetList}>
+                                {tocHeadings
+                                  .filter((h) => h.level === 2)
+                                  .map((h) => (
+                                    <li key={h.id} className="m-0 list-none">
+                                      <ButtonLink
+                                        data-docs-toc-id={h.id}
+                                        data-docs-toc-heading={h.text}
+                                        href={`#${h.id}`}
+                                        variant="ghost"
+                                        size="xs"
+                                        aria-label={`Jump to ${h.text}`}
+                                        className={cn(
+                                          'relative flex !my-0 !h-fit !min-h-6 w-full justify-start truncate !py-0 !leading-5 pl-4 text-xs',
+                                          'before:absolute before:left-1.5 before:top-1/2 before:size-1 before:-translate-y-1/2 before:rounded-full before:content-[""] hover:!bg-transparent',
+                                          tocState.path === currDoc.pathname &&
+                                            tocState.active === h.id
+                                            ? 'text-primary-12 before:bg-current'
+                                            : 'text-primary-11 before:bg-primary-11 before:opacity-0 hover:before:opacity-100',
+                                        )}
+                                      >
+                                        {h.text}
+                                      </ButtonLink>
+
+                                      <ol className={DOCS_LAYOUT_CLASSES.resetList}>
+                                        {tocHeadings
+                                          .filter((c) => c.parentId === h.id)
+                                          .map((c) => (
+                                            <li key={c.id} className="m-0 list-none">
+                                              <ButtonLink
+                                                data-docs-toc-id={c.id}
+                                                data-docs-toc-heading={c.text}
+                                                href={`#${c.id}`}
+                                                variant="ghost"
+                                                size="xs"
+                                                aria-label={`Jump to ${c.text}`}
+                                                className={cn(
+                                                  'flex !my-0 !-mt-2 !h-fit !min-h-6 w-full justify-start truncate !py-0 !leading-5 pl-7 text-[0.7rem] hover:!bg-transparent',
+                                                  tocState.path === currDoc.pathname &&
+                                                    tocState.active === c.id
+                                                    ? 'text-primary-12'
+                                                    : 'text-primary-11',
+                                                )}
+                                              >
+                                                {c.text}
+                                              </ButtonLink>
+                                            </li>
+                                          ))}
+                                      </ol>
+                                    </li>
+                                  ))}
+                              </ol>
+                            </div>
+                          </nav>
+                        )}
                       </div>
                     </div>
                   </div>
-                </div>
+                </>
               </EditProvider>
             </TransitionShell>
           )}
@@ -3661,30 +3729,78 @@ function DocsWorkspaceScaffold({
               <DialogTitle>Save document</DialogTitle>
               <DialogDescription>Choose where to save this document.</DialogDescription>
             </DialogHeader>
-            {/* prettier-ignore */}
-            <div className='space-y-4'>
-							<Label>Leaf title</Label>
-							<Input value={dest.title} onChange={e => { setDest(p => ({ ...p, title: e.currentTarget.value })); }}/>
-							<Label>Tree</Label>
-							<Select value={dest.section} onValueChange={v => { setDest(p => ({ ...p, section: v, group: sects.find(s => s.origName === v)?.children?.find(c => c.type === 'branch')?.origName || '' })); }}>
-								<SelectTrigger aria-label='Select tree'><SelectVal placeholder='Select tree'/></SelectTrigger>
-								<SelectContent>{sects.map(s => (<SelectItem key={s.origName} value={s.origName}>{s.title || s.origName}</SelectItem>))}</SelectContent>
-							</Select>
-							<Label>Branch</Label>
-							<Select value={dest.group} onValueChange={g => { setDest(p => ({ ...p, group: g })); }}>
-								<SelectTrigger aria-label='Select branch'><SelectVal placeholder='Select branch'/></SelectTrigger>
-								<SelectContent>{destActions.groups.map(s => (<SelectItem key={s.origName} value={s.origName}>{s.title || s.origName}</SelectItem>))}</SelectContent>
-							</Select>
-							<Button variant='outline' onClick={() => { setDest(p => ({ ...p, newSection: !p.newSection, section: '', group: '' })); }}>
-								{dest.newSection ? 'Use existing tree' : 'Create new tree'}
-							</Button>
-							{dest.newSection && (<>
-									<Label>New tree name</Label>
-									<Input value={dest.section} onChange={e => { setDest(p => ({ ...p, section: e.currentTarget.value })); }}/>
-									<Label>New branch name</Label>
-									<Input value={dest.group} onChange={e => { setDest(p => ({ ...p, group: e.currentTarget.value })); }}/>
-								</>)}
-						</div>
+            <div className="space-y-4">
+              <MappedFormFields
+                fields={[
+                  {
+                    type: 'input',
+                    label: 'Leaf title',
+                    value: dest.title,
+                    onValueChange: (title) => setDest((p) => ({ ...p, title })),
+                  },
+                  ...(!dest.newSection
+                    ? ([
+                        {
+                          type: 'select' as const,
+                          label: 'Tree',
+                          ariaLabel: 'Select tree',
+                          value: dest.section,
+                          placeholder: 'Select tree',
+                          options: sects.map((s) => ({
+                            value: s.origName,
+                            label: s.title || s.origName,
+                          })),
+                          onValueChange: (section: string) =>
+                            setDest((p) => ({
+                              ...p,
+                              section,
+                              group:
+                                sects
+                                  .find((s) => s.origName === section)
+                                  ?.children?.find((c) => c.type === 'branch')?.origName || '',
+                            })),
+                        },
+                        {
+                          type: 'select' as const,
+                          label: 'Branch',
+                          ariaLabel: 'Select branch',
+                          value: dest.group,
+                          placeholder: 'Select branch',
+                          options: destActions.groups.map((s) => ({
+                            value: s.origName,
+                            label: s.title || s.origName,
+                          })),
+                          onValueChange: (group: string) => setDest((p) => ({ ...p, group })),
+                        },
+                      ] satisfies MappedFormField[])
+                    : []),
+                  ...(dest.newSection
+                    ? [
+                        {
+                          type: 'input' as const,
+                          label: 'New tree name',
+                          value: dest.section,
+                          onValueChange: (section: string) => setDest((p) => ({ ...p, section })),
+                        },
+                        {
+                          type: 'input' as const,
+                          label: 'New branch name',
+                          value: dest.group,
+                          onValueChange: (group: string) => setDest((p) => ({ ...p, group })),
+                        },
+                      ]
+                    : []),
+                ]}
+              />
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setDest((p) => ({ ...p, newSection: !p.newSection, section: '', group: '' }))
+                }
+              >
+                {dest.newSection ? 'Use existing tree' : 'Create new tree'}
+              </Button>
+            </div>
             <DialogFooter>
               <Button
                 onClick={destActions.finish}

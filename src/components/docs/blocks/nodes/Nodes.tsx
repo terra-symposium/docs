@@ -108,6 +108,16 @@ import type {
 } from '../../../../lib/types.js';
 
 /*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
+/**
+ * Supported node keys shared by the node renderer registry and flow controls.
+ */
+type FlowNodeType = keyof typeof NODE_TYPES;
+
+
+/*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
 
@@ -1139,7 +1149,7 @@ const FLOW_COMPS = {
                   <GroupIcon className={MENU_CLASS.icon} /> Create Group
                 </CtxMenuItem>
                 <CtxMenuItem
-                  intent="destructive"
+                  variant="destructive"
                   onClick={() => {
                     onDeleteSelected(selNodes.filter((n) => !locked(n)));
                   }}
@@ -1183,7 +1193,7 @@ const FLOW_COMPS = {
                 <CtxMenuSeparator />
                 <CtxMenuItem
                   disabled={isTgtLocked}
-                  intent="destructive"
+                  variant="destructive"
                   onClick={() => tgtNode && onDeleteSelected([tgtNode])}
                 >
                   <TrashIcon className={MENU_CLASS.icon} /> Delete Node
@@ -1221,7 +1231,7 @@ const FLOW_COMPS = {
                 </CtxMenuSub>
                 <CtxMenuSeparator />
                 <CtxMenuItem
-                  intent="destructive"
+                  variant="destructive"
                   onClick={() => {
                     onDeleteEdge(menuCtx.id!);
                   }}
@@ -1271,13 +1281,13 @@ const FLOW_COMPS = {
     );
   },
 };
-/**
- * Supported node keys shared by the node renderer registry and flow controls.
- */
-type FlowNodeType = keyof typeof NODE_TYPES;
 
 /*//////////////////////////////////////////////////
 COMPONENT
+//////////////////////////////////////////////////*/
+
+/*//////////////////////////////////////////////////
+COMPONENTS
 //////////////////////////////////////////////////*/
 
 // hygiene-ignore single-use -- This default export is the flow canvas component imported by editor and view surfaces.

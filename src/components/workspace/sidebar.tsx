@@ -62,7 +62,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Label,
+  MappedFormFields,
   Card,
   Input,
   Select,
@@ -129,6 +129,9 @@ import type {
   Branch,
   DelTgt,
   PromptState,
+  ExportTgt,
+  ManageAttTgt,
+  AssetTgt,
 } from '../../lib/types.js';
 import type { PDFDocument, PDFImage } from 'pdf-lib';
 
@@ -210,27 +213,39 @@ SidebarComps.PromptDialog =
               {s.description || `Enter a new ${s.label.toLowerCase()}.`}
             </DialogDescription>
           </DialogHeader>
-          <div className="py-4">
-            <Input
-              autoFocus
-              aria-label={s.label}
-              value={s.value}
-              onChange={(e) => {
-                setS({ ...s, value: e.target.value });
-              }}
-              className="w-full focus:ring-0"
-              disabled={disabled}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  if (s.value.trim()) {
-                    s.onSave(s.value.trim());
-                    setS(null);
-                  }
-                }
-              }}
-            />
-          </div>
+          <MappedFormFields
+            className="py-4"
+            fieldClassName="gap-0"
+            fields={[
+              {
+                id: 'sidebar-prompt-input',
+                label: s.label,
+                labelClassName: 'sr-only',
+                control: (
+                  <Input
+                    id="sidebar-prompt-input"
+                    autoFocus
+                    aria-label={s.label}
+                    value={s.value}
+                    onChange={(e) => {
+                      setS({ ...s, value: e.target.value });
+                    }}
+                    className="w-full focus:ring-0"
+                    disabled={disabled}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (s.value.trim()) {
+                          s.onSave(s.value.trim());
+                          setS(null);
+                        }
+                      }
+                    }}
+                  />
+                ),
+              },
+            ]}
+          />
           <DialogFooter>
             <Button
               disabled={disabled || !s.value.trim()}
@@ -303,6 +318,11 @@ SidebarComps.DeleteDialog =
       </Dialog>
     );
   };
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Coordinates the Docs sidebar's route selection, navigation tree, dialogs, and user actions.
  *
@@ -360,23 +380,9 @@ export function Nav({
   const [lastSel, setLastSel] = useState<string | null>(null);
 
   // DIALOG STATES
-  const [manageAttTgt, setManageAttTgt] = useState<{
-    path: string;
-    title: string;
-    scope: 'section' | 'group' | 'leaf';
-    node: Tree;
-  } | null>(null);
-  const [exportTgt, setExportTgt] = useState<{
-    paths: string[];
-    rootDir: string;
-    filename: string;
-    title: string;
-    nodeIds?: string[];
-  } | null>(null);
-  const [assetTgt, setAssetTgt] = useState<{
-    path: string;
-    title: string;
-  } | null>(null);
+  const [manageAttTgt, setManageAttTgt] = useState<ManageAttTgt>(null);
+  const [exportTgt, setExportTgt] = useState<ExportTgt>(null);
+  const [assetTgt, setAssetTgt] = useState<AssetTgt>(null);
   const [assetDialogOpen, setAssetDialogOpen] = useState(false);
   const [assetBusy, setAssetBusy] = useState(false);
   const [assetComp, setAssetComp] = useState(
@@ -389,24 +395,8 @@ export function Nav({
     hue: number;
     section: Tree;
   } | null>(null);
-  const [inputDlg, setInputDlg] = useState<{
-    open: boolean;
-    title: string;
-    description?: string | undefined;
-    label: string;
-    value: string;
-    onSave: (val: string) => void;
-    onCancel?: () => void;
-  } | null>(null);
-  const [delTgt, setDelTgt] = useState<{
-    kind: 'section' | 'branch' | 'leaf';
-    path: string;
-    bPath?: string;
-    slugPath?: string;
-    active?: boolean;
-    title: string;
-    origNode?: Tree;
-  } | null>(null);
+  const [inputDlg, setInputDlg] = useState<PromptState>(null);
+  const [delTgt, setDelTgt] = useState<DelTgt>(null);
 
   // INJECT TRIPWIRE TO CATCH STATE THRASHING
   const navTripwireTrackedVars = {
@@ -509,19 +499,48 @@ export function Nav({
         )(n.children);
     });
     s = s.filter((n) => !nestedBranchIds.has(n.origName));
-    // prettier-ignore
-    if ( /**
-         * SIMULATED SECTION WRAPPER
-         *
-         * If a user accesses a group directly (e.g., via granular permission /docs/{groupId}/{leafId}),
-         * the nav tree will return Groups as the top-level branches instead of Sections.
-         * The sidebar structurally expects Sections at the top level. We intercept this and wrap
-         * the Groups in a simulated "Shared Context" Section to render the tree seamlessly.
-       */(s.length > 0 && s.every(b => b.children?.every(c => c.type === 'leaf'))) && s[0]?.origName !== urlIds.sectionId)
-            s = [{ type: 'branch', origName: urlIds.sectionId, permission: 'read', simulated: true, title: s[0]?.title || 'Shared Context', url: docsPath(urlIds.sectionId), children: s }];
-    // prettier-ignore
+    if (
+      /**
+       * SIMULATED SECTION WRAPPER
+       *
+       * If a user accesses a group directly (e.g., via granular permission /docs/{groupId}/{leafId}),
+       * the nav tree will return Groups as the top-level branches instead of Sections.
+       * The sidebar structurally expects Sections at the top level. We intercept this and wrap
+       * the Groups in a simulated "Shared Context" Section to render the tree seamlessly.
+       */ s.length > 0 &&
+      s.every((b) => b.children?.every((c) => c.type === 'leaf')) &&
+      s[0]?.origName !== urlIds.sectionId
+    )
+      s = [
+        {
+          type: 'branch',
+          origName: urlIds.sectionId,
+          permission: 'read',
+          simulated: true,
+          title: s[0]?.title || 'Shared Context',
+          url: docsPath(urlIds.sectionId),
+          children: s,
+        },
+      ];
     if (s.length === 0 && permission === 'write')
-            s.push({ type: 'branch', origName: 'new-section', permission: 'read', simulated: true, url: docsPath('new-section'), children: [{ type: 'leaf', origName: 'index', path: 'index.mdx', url: docsRootPath(), permission: 'read', title: 'Untitled', fileType: 'mdx' }] });
+      s.push({
+        type: 'branch',
+        origName: 'new-section',
+        permission: 'read',
+        simulated: true,
+        url: docsPath('new-section'),
+        children: [
+          {
+            type: 'leaf',
+            origName: 'index',
+            path: 'index.mdx',
+            url: docsRootPath(),
+            permission: 'read',
+            title: 'Untitled',
+            fileType: 'mdx',
+          },
+        ],
+      });
     return s;
   }, [tree, permission, urlIds.sectionId]);
   const sectsMap = useMemo(() => {
@@ -862,12 +881,12 @@ export function Nav({
                         (typeof d.source === 'string' ? d.source : '') ||
                         sidebarLatestContent(d.content) ||
                         '';
-                      // extract standard imports securely without collapsing body blocks
+                      // Extract standard imports securely without collapsing body blocks.
                       raw = raw.replace(/^import\s+[^;]+;/gm, (m) => {
                         hoisted.add(m.trim());
                         return '';
                       });
-                      // extract generated MDX exports targeting typical runtime const outputs
+                      // Extract generated MDX exports targeting typical runtime const outputs.
                       raw = raw.replace(
                         /^export\s+(const|let|var|type|interface)\s+[^;]+;/gm,
                         (m) => {
@@ -895,7 +914,7 @@ export function Nav({
                   targetId: nDoc.path || firstPath,
                 });
                 if (srcErr) throw srcErr;
-                // pass the raw path string straight out of the selection array to the RM action to safely hit Sanity identifiers without verifyWrite injecting `.mdx`
+                // Pass the raw selection path to the RM action so Sanity identifiers are not rewritten with `.mdx` by verifyWrite.
                 for (const p of restPaths) {
                   if (HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(p))
                     await actions.write.doc.rm({ path: dirname(p), type: 'folder' });
@@ -978,15 +997,37 @@ export function Nav({
               const sectUrl = docsPath(tSectId);
               setTree((c) => {
                 const nTree = JSON.parse(JSON.stringify(c)) as Tree[];
-                // prettier-ignore
-                if (!nTree.find(n => n.type === 'branch' && 'url' in n && n.url === sectUrl))
+                if (!nTree.find((n) => n.type === 'branch' && 'url' in n && n.url === sectUrl))
                   nTree.push({
-                      type: 'branch', origName: tSectId, permission: 'write', title: name, url: sectUrl,
-                      children: [{
-                              type: 'branch', origName: tGrpId, permission: 'write', title: 'General', url: buildRoute(tSectId, tGrpId),
-                              children: [{ type: 'leaf', fileType: 'mdx', origName: tLeafId, path: dPath, permission: 'write', title: 'Untitled', description: '', url, source: '' }],
-                          }],
-                      firstLeafUrl: url, hue: getHue(name),
+                    type: 'branch',
+                    origName: tSectId,
+                    permission: 'write',
+                    title: name,
+                    url: sectUrl,
+                    children: [
+                      {
+                        type: 'branch',
+                        origName: tGrpId,
+                        permission: 'write',
+                        title: 'General',
+                        url: buildRoute(tSectId, tGrpId),
+                        children: [
+                          {
+                            type: 'leaf',
+                            fileType: 'mdx',
+                            origName: tLeafId,
+                            path: dPath,
+                            permission: 'write',
+                            title: 'Untitled',
+                            description: '',
+                            url,
+                            source: '',
+                          },
+                        ],
+                      },
+                    ],
+                    firstLeafUrl: url,
+                    hue: getHue(name),
                   });
                 return nTree;
               });
@@ -1246,7 +1287,7 @@ export function Nav({
               const tLeafId = `temp_l_${Date.now()}`;
               const sectId = urlIds.sectionId;
               let url = '';
-              // safety Fallback for parentId mapping
+              // SAFETY: Preserve the parent ID mapping fallback.
               let aParentId = v;
               if (
                 typeof window !== 'undefined' &&
@@ -1279,7 +1320,7 @@ export function Nav({
                     if (n.type === 'branch') {
                       if (n.origName === tgtId) {
                         if (!n.children) n.children = [];
-                        // prevent duplicate pushes if it re-renders
+                        // Prevent duplicate pushes when this component re-renders.
                         if (!n.children.find((c) => c.type === 'leaf' && c.url === url))
                           n.children.push({
                             type: 'leaf',
@@ -1800,7 +1841,7 @@ export function Nav({
                 },
               },
               {
-                destructive: true,
+                variant: 'destructive' as const,
                 disabled: actionDisabled,
                 icon: <TrashCan />,
                 label: 'Delete tree',
@@ -1863,8 +1904,30 @@ export function Nav({
       setManageAttTgt,
       setAssetTarget: setAssetTgt,
     }),
-    // prettier-ignore
-    [creating, transitioning, drag, dState, curMode, mvBranch, mvLeaf, cPathname, sidebarTreeMatchesPage, refreshTree, permission, openCreate, addGroup, uploadAsLeaf, rmBranch, rmLeaf, hovered, selLeaves, handleSelect, clearSelection, mergeLeaves, getTree],
+    [
+      creating,
+      transitioning,
+      drag,
+      dState,
+      curMode,
+      mvBranch,
+      mvLeaf,
+      cPathname,
+      sidebarTreeMatchesPage,
+      refreshTree,
+      permission,
+      openCreate,
+      addGroup,
+      uploadAsLeaf,
+      rmBranch,
+      rmLeaf,
+      hovered,
+      selLeaves,
+      handleSelect,
+      clearSelection,
+      mergeLeaves,
+      getTree,
+    ],
   );
   const disabled = loading || transitioning;
   const [atts, setAtts] = useState<Record<string, Sister[]>>({});
@@ -1999,14 +2062,31 @@ export function Nav({
         }[];
       }[] = [];
       const sectTitle = cTitle(toNodeLabel(manageAttTgt.title));
-      // prettier-ignore
-      groups.push({ groupTitle: 'Tree Root', nodes: [{ title: `${sectTitle} (Index)`, fullTitle: sectTitle, id: (n as Branch).origName, path: 'url' in n && n.url ? n.url.replace(HygieneRegex.REGEX_DOCS_REGEX(), '') : '', type: 'Index' as const, node: n },] });
+      groups.push({
+        groupTitle: 'Tree Root',
+        nodes: [
+          {
+            title: `${sectTitle} (Index)`,
+            fullTitle: sectTitle,
+            id: (n as Branch).origName,
+            path: 'url' in n && n.url ? n.url.replace(HygieneRegex.REGEX_DOCS_REGEX(), '') : '',
+            type: 'Index' as const,
+            node: n,
+          },
+        ],
+      });
       (n as Branch).children?.forEach((c) => {
         if (c.type === 'branch') {
           const gTitle = cTitle(toNodeLabel(c.title || c.origName));
           const gNodes = [];
-          // prettier-ignore
-          gNodes.push({ title: `${gTitle} (Index)`, fullTitle: `${sectTitle} / ${gTitle}`, id: c.origName, path: 'url' in c && c.url ? c.url.replace(HygieneRegex.REGEX_DOCS_REGEX(), '') : '', type: 'Index' as const, node: c });
+          gNodes.push({
+            title: `${gTitle} (Index)`,
+            fullTitle: `${sectTitle} / ${gTitle}`,
+            id: c.origName,
+            path: 'url' in c && c.url ? c.url.replace(HygieneRegex.REGEX_DOCS_REGEX(), '') : '',
+            type: 'Index' as const,
+            node: c,
+          });
           c.children?.forEach((l) => {
             if (l.type === 'leaf') {
               const lTitle = cTitle(toNodeLabel(l.title || l.origName));
@@ -2249,13 +2329,20 @@ export function Nav({
                   ? 'image'
                   : t;
             if (t === 'page') {
-              // directly inject a strict Sanity reference to the existing document
-              // prettier-ignore
+              // Directly inject a strict Sanity reference to the existing document.
               await actions.write.attachment.docRef({
-                        path: tgtPath,
-                        refId: u, // u is the pure Sanity path/id
-                        title: titleOverride || u.split('/').filter(Boolean).pop()?.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ').replace(HygieneRegex.REGEX_B_W_G_REGEX(), c => c.toUpperCase()) || 'Leaf',
-                    });
+                path: tgtPath,
+                refId: u, // u is the pure Sanity path/id
+                title:
+                  titleOverride ||
+                  u
+                    .split('/')
+                    .filter(Boolean)
+                    .pop()
+                    ?.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ')
+                    .replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase()) ||
+                  'Leaf',
+              });
             } else if (t === 'youtube') {
               await actions.write.attachment.youtube({ path: tgtPath, url: u });
             } else if (t === 'website') {
@@ -2272,8 +2359,23 @@ export function Nav({
                 sourceUrl: u,
               });
             } else if (t === 'tsdocs') {
-              // prettier-ignore
-              await actions.write.attachment.link({ path: tgtPath, url: u.startsWith('http') ? u : u.startsWith('/') ? `${window.location.origin}${u}` : `${window.location.origin}${docsPath(`tsdocs/${u}`)}`, type: 'tsdocs', title: u.split('/').filter(Boolean).pop()?.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ').replace(HygieneRegex.REGEX_B_W_G_REGEX(), c => c.toUpperCase()) || 'Reference' });
+              await actions.write.attachment.link({
+                path: tgtPath,
+                url: u.startsWith('http')
+                  ? u
+                  : u.startsWith('/')
+                    ? `${window.location.origin}${u}`
+                    : `${window.location.origin}${docsPath(`tsdocs/${u}`)}`,
+                type: 'tsdocs',
+                title:
+                  u
+                    .split('/')
+                    .filter(Boolean)
+                    .pop()
+                    ?.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ')
+                    .replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase()) ||
+                  'Reference',
+              });
             } else
               await actions.write.attachment.remoteFile({
                 path: tgtPath,
@@ -2400,14 +2502,17 @@ export function Nav({
         sticky
         className="not-prose bg-primary-2 p-2"
         onClick={() => {
-          // prevent clearing if a dialog is actively open
+          // Prevent clearing while a dialog is open.
           if (inputDlg?.open || hueDlg?.open || delTgt) return;
           if (selLeaves.length > 0) clearSelection();
         }}
       >
         {/* STYLE */}
-        {/* prettier-ignore */}
-        <style dangerouslySetInnerHTML={{ __html: ` [data-sidebar="sidebar"], [data-sidebar="sidebar"][data-mobile="true"], [data-mobile="true"] .bg-sidebar, .bg-sidebar { background-color: rgb(var(--primary-2)) !important; } ` }}/>
+        <style
+          dangerouslySetInnerHTML={{
+            __html: ` [data-sidebar="sidebar"], [data-sidebar="sidebar"][data-mobile="true"], [data-mobile="true"] .bg-sidebar, .bg-sidebar { background-color: rgb(var(--primary-2)) !important; } `,
+          }}
+        />
         {/* DIALOGS */}
         <ExportDialog
           target={exportTgt}
@@ -2981,8 +3086,16 @@ export function Nav({
                         ...items.map((d) => ({ title: d.title, slug: d.slug, source: d.body })),
                       ];
                     } else {
-                      // prettier-ignore
-                      zip.file(resPath(`${sanitizeName(scope.replace(HygieneRegex.REGEX_G_REGEX_10(), '-'))}.json`), JSON.stringify(items.map(d => ({ title: d.title, slug: d.slug, source: d.body })), null, 2));
+                      zip.file(
+                        resPath(
+                          `${sanitizeName(scope.replace(HygieneRegex.REGEX_G_REGEX_10(), '-'))}.json`,
+                        ),
+                        JSON.stringify(
+                          items.map((d) => ({ title: d.title, slug: d.slug, source: d.body })),
+                          null,
+                          2,
+                        ),
+                      );
                     }
                   } else if (tsErr)
                     console.error(`[archive] Error fetching TSDocs for scope ${scope}:`, tsErr);
@@ -3289,7 +3402,6 @@ export function Nav({
                         {addMode === 'select' ? (
                           <>
                             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                              {/* prettier-ignore */}
                               {[
                                 { Icon: Doc, text: 'Leaf', type: 'page' },
                                 { Icon: Doc, text: 'Document', type: 'document' },
@@ -3414,37 +3526,48 @@ export function Nav({
                                 <Upload className="mr-2 size-5" aria-hidden="true" /> Select Files
                               </Button>
                             )}
-                            <div className="space-y-2">
-                              <Label className="text-xs font-semibold uppercase text-primary-11">
-                                Import via URL
-                              </Label>
-                              {addMode === 'tsdocs' ? (
-                                <TsDocsSelect
-                                  variant="inline"
-                                  multiple
-                                  value={url ? url.split('\n').filter(Boolean) : []}
-                                  onChange={(v) => {
-                                    setUrl(Array.isArray(v) ? v.join('\n') : v);
-                                  }}
-                                />
-                              ) : (
-                                <Textarea
-                                  autoFocus
-                                  placeholder="https://..."
-                                  value={url}
-                                  onChange={(e) => {
-                                    setUrl(e.target.value);
-                                  }}
-                                  rows={3}
-                                  onKeyDown={(e) => {
-                                    if (e.key === 'Enter' && !e.shiftKey) {
-                                      e.preventDefault();
-                                      void addRemote(url, addMode, a.id);
-                                    }
-                                  }}
-                                />
-                              )}
-                            </div>
+                            <MappedFormFields
+                              layout="contents"
+                              fields={[
+                                {
+                                  id: 'sidebar-attachment-import',
+                                  label:
+                                    addMode === 'tsdocs' ? 'Select Reference' : 'Import via URL',
+                                  labelClassName: 'text-xs font-semibold uppercase text-primary-11',
+                                  className: 'gap-2',
+                                  control:
+                                    addMode === 'tsdocs' ? (
+                                      <TsDocsSelect
+                                        id="sidebar-attachment-import"
+                                        ariaLabel="Select Reference"
+                                        variant="inline"
+                                        multiple
+                                        value={url ? url.split('\n').filter(Boolean) : []}
+                                        onChange={(v) => {
+                                          setUrl(Array.isArray(v) ? v.join('\n') : v);
+                                        }}
+                                      />
+                                    ) : (
+                                      <Textarea
+                                        id="sidebar-attachment-import"
+                                        autoFocus
+                                        placeholder="https://..."
+                                        value={url}
+                                        onChange={(e) => {
+                                          setUrl(e.target.value);
+                                        }}
+                                        rows={3}
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter' && !e.shiftKey) {
+                                            e.preventDefault();
+                                            void addRemote(url, addMode, a.id);
+                                          }
+                                        }}
+                                      />
+                                    ),
+                                },
+                              ]}
+                            />
                           </div>
                         )}
                       </div>
@@ -3551,48 +3674,116 @@ export function Nav({
                 )}
               </div>
               {/* FOOTER */}
-              {/* prettier-ignore */}
-              <DialogFooter className='flex shrink-0 items-center justify-end gap-2 pt-4'>
-					{a && !addMode && <Button onClick={() => { setAddMode('select'); }}><Add className={DOCS_LAYOUT_CLASSES.iconBeforeLabel} aria-hidden='true'/> Add Attachment</Button>}
-					{a && addMode === 'select' && <Button variant='ghost' onClick={() => { setAddMode(null); }}>Cancel</Button>}
-					{a && addMode === 'page' && <Button variant='ghost' onClick={() => { setAddMode('select'); setQuery(''); }}>Back</Button>}
-					{a && addMode && addMode !== 'select' && addMode !== 'page' && (<>
-							<Button variant='ghost' onClick={() => { setAddMode('select'); }}>Back</Button>
-							<Button disabled={!url.trim()} onClick={() => void addRemote(url, addMode, a.id)}>Attach</Button>
-						</>)}
-				</DialogFooter>
+              <DialogFooter className="flex shrink-0 items-center justify-end gap-2 pt-4">
+                {a && !addMode && (
+                  <Button
+                    onClick={() => {
+                      setAddMode('select');
+                    }}
+                  >
+                    <Add className={DOCS_LAYOUT_CLASSES.iconBeforeLabel} aria-hidden="true" /> Add
+                    Attachment
+                  </Button>
+                )}
+                {a && addMode === 'select' && (
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setAddMode(null);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                )}
+                {a && addMode === 'page' && (
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setAddMode('select');
+                      setQuery('');
+                    }}
+                  >
+                    Back
+                  </Button>
+                )}
+                {a && addMode && addMode !== 'select' && addMode !== 'page' && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        setAddMode('select');
+                      }}
+                    >
+                      Back
+                    </Button>
+                    <Button
+                      disabled={!url.trim()}
+                      onClick={() => void addRemote(url, addMode, a.id)}
+                    >
+                      Attach
+                    </Button>
+                  </>
+                )}
+              </DialogFooter>
             </DialogContent>
           </Dialog>
         ) : null}
-        {/* prettier-ignore */}
-        <Dialog open={assetDialogOpen} onOpenChange={o => {
-            if (assetBusy)
-                return;
+        <Dialog
+          open={assetDialogOpen}
+          onOpenChange={(o) => {
+            if (assetBusy) return;
             setAssetDialogOpen(o);
-            if (!o)
-                setAssetTgt(null);
-        }}>
-					<DialogContent className='sm:max-w-lg'>
-						<DialogHeader>
-							<DialogTitle>Make Asset</DialogTitle>
-							<DialogDescription>This will replace the page history with one standalone component version.</DialogDescription>
-						</DialogHeader>
-						<div className='space-y-4 py-4'>
-							<div className='space-y-1.5'>
-								<Label>Component</Label>
-								<Select value={assetComp} onValueChange={setAssetComp}>
-									<SelectTrigger aria-label='Select a component...'><SelectVal placeholder='Select a component...'/></SelectTrigger>
-									<SelectContent>{assetChoices.map(c => <SelectItem key={c.name} value={c.name}>{c.label}</SelectItem>)}</SelectContent>
-								</Select>
-							</div>
-							<AlertError title='Warning' description='Converting this leaf to an asset erases every existing version except the selected component.'/>
-						</div>
-						<DialogFooter>
-							<Button variant='ghost' disabled={assetBusy} onClick={() => { setAssetTgt(null); }}>Cancel</Button>
-							<Button disabled={!assetComp || assetBusy} loading={assetBusy} onClick={() => void SidebarActions.makeAsset!()}>Make Asset</Button>
-						</DialogFooter>
-					</DialogContent>
-				</Dialog>
+            if (!o) setAssetTgt(null);
+          }}
+        >
+          <DialogContent className="sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Make Asset</DialogTitle>
+              <DialogDescription>
+                This will replace the page history with one standalone component version.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <MappedFormFields
+                fields={[
+                  {
+                    type: 'select',
+                    label: 'Component',
+                    labelClassName: 'text-xs text-primary-11',
+                    className: 'gap-1.5',
+                    ariaLabel: 'Select a component...',
+                    value: assetComp,
+                    placeholder: 'Select a component...',
+                    options: assetChoices.map((c) => ({ value: c.name, label: c.label })),
+                    onValueChange: setAssetComp,
+                  },
+                ]}
+              />
+              <AlertError
+                title="Warning"
+                description="Converting this leaf to an asset erases every existing version except the selected component."
+              />
+            </div>
+            <DialogFooter>
+              <Button
+                variant="ghost"
+                disabled={assetBusy}
+                onClick={() => {
+                  setAssetTgt(null);
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                disabled={!assetComp || assetBusy}
+                loading={assetBusy}
+                onClick={() => void SidebarActions.makeAsset!()}
+              >
+                Make Asset
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
         <SidebarComps.PromptDialog
           state={inputDlg}
           setState={setInputDlg}
@@ -3651,22 +3842,35 @@ export function Nav({
                 Adjust the hue for this section to customize its appearance.
               </DialogDescription>
             </DialogHeader>
-            <Slider
-              aria-label="Hue"
-              min={0}
-              max={360}
-              step={1}
-              value={[hueDlg?.hue ?? 0]}
-              onValueChange={([v]) => {
-                setHueDlg((p) => (p ? { ...p, hue: v ?? 0 } : null));
-              }}
-              disabled={loading || transitioning}
-              className="my-6 w-full [&_[data-slot=slider-range]]:bg-[color:var(--slider-color)] [&_[data-slot=slider-thumb]]:border-[color:var(--slider-color)] [&_[data-slot=slider-thumb]]:bg-[color:var(--slider-color)]"
-              style={
+            <MappedFormFields
+              layout="contents"
+              fields={[
                 {
-                  '--slider-color': `hsl(${hueDlg?.hue ?? 0} 65% 55%)`,
-                } as React.CSSProperties
-              }
+                  label: <span id="tree-hue-label">Hue</span>,
+                  labelClassName: 'sr-only',
+                  className: 'my-6 gap-0',
+                  control: (
+                    <Slider
+                      aria-label="Hue"
+                      aria-labelledby="tree-hue-label"
+                      min={0}
+                      max={360}
+                      step={1}
+                      value={[hueDlg?.hue ?? 0]}
+                      onValueChange={([v]) => {
+                        setHueDlg((p) => (p ? { ...p, hue: v ?? 0 } : null));
+                      }}
+                      disabled={loading || transitioning}
+                      className="w-full [&_[data-slot=slider-range]]:bg-[color:var(--slider-color)] [&_[data-slot=slider-thumb]]:border-[color:var(--slider-color)] [&_[data-slot=slider-thumb]]:bg-[color:var(--slider-color)]"
+                      style={
+                        {
+                          '--slider-color': `hsl(${hueDlg?.hue ?? 0} 65% 55%)`,
+                        } as React.CSSProperties
+                      }
+                    />
+                  ),
+                },
+              ]}
             />
             <DialogFooter>
               <Button
@@ -3705,72 +3909,51 @@ export function Nav({
           </a>
           {siteDesc && <p className="m-0 mt-1 line-clamp-1 text-sm text-primary-11">{siteDesc}</p>}
           {(sects.length > 0 || permission === 'write') && (
-            <div className="mt-2 flex items-center">
-              <div className={cn('block min-w-0 flex-1 rounded-md transition-opacity')}>
-                <Select
-                  disabled={transitioning}
-                  open={sectionOpen}
-                  onOpenChange={setSectionOpen}
-                  value={aViewed ? aViewed.origName : ''}
-                  onValueChange={async (v) => {
-                    if (v === '__add_section__') {
-                      setTimeout(() => {
-                        addSection();
-                      }, 0);
-                      return;
-                    }
-                    if (aViewed?.origName === v) return;
-                    setViewedSecId(v);
-                  }}
-                >
-                  <CtxMenu>
-                    <CtxMenuTrigger asChild>
-                      <SelectTrigger
-                        className="w-full"
-                        aria-label="Tree"
-                        data-docs-navigation="true"
-                        onPointerDown={(e) => {
-                          if (e.button === 0) setSectionOpen(true);
-                        }}
-                      >
-                        <SelectVal placeholder="Tree">
-                          {aViewed && (
-                            <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>
-                              {cTitle(toNodeLabel(aViewed.title || aViewed.origName))}
-                            </span>
-                          )}
-                        </SelectVal>
-                      </SelectTrigger>
-                    </CtxMenuTrigger>
-                    {aViewed && (
-                      <CtxMenuContent>
-                        <Menu actions={SidebarActions.renderSects!(aViewed)} />
-                      </CtxMenuContent>
-                    )}
-                  </CtxMenu>
-                  <SelectContent className="w-[var(--radix-select-trigger-width)] shadow-lg">
-                    {sects.map((s) => {
-                      if (s.simulated)
-                        return (
-                          <SelectItem
-                            key={s.origName}
-                            value={s.origName}
-                            icon={
-                              <span
-                                aria-hidden="true"
-                                className="size-3.5 rounded-[3px]"
-                                style={{
-                                  backgroundColor: `hsl(${getHue(s.title || 'New Tree')} 65% 55%)`,
-                                }}
-                              />
-                            }
-                            className="data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
-                          >
-                            <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>
-                              {s.title || 'New Tree'}
-                            </span>
-                          </SelectItem>
-                        );
+            <div className="mt-2 flex min-w-0 flex-1 items-center rounded-md transition-opacity">
+              <Select
+                disabled={transitioning}
+                open={sectionOpen}
+                onOpenChange={setSectionOpen}
+                value={aViewed ? aViewed.origName : ''}
+                onValueChange={async (v) => {
+                  if (v === '__add_section__') {
+                    setTimeout(() => {
+                      addSection();
+                    }, 0);
+                    return;
+                  }
+                  if (aViewed?.origName === v) return;
+                  setViewedSecId(v);
+                }}
+              >
+                <CtxMenu>
+                  <CtxMenuTrigger asChild>
+                    <SelectTrigger
+                      className="w-full"
+                      aria-label="Tree"
+                      data-docs-navigation="true"
+                      onPointerDown={(e) => {
+                        if (e.button === 0) setSectionOpen(true);
+                      }}
+                    >
+                      <SelectVal placeholder="Tree">
+                        {aViewed && (
+                          <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>
+                            {cTitle(toNodeLabel(aViewed.title || aViewed.origName))}
+                          </span>
+                        )}
+                      </SelectVal>
+                    </SelectTrigger>
+                  </CtxMenuTrigger>
+                  {aViewed && (
+                    <CtxMenuContent>
+                      <Menu actions={SidebarActions.renderSects!(aViewed)} />
+                    </CtxMenuContent>
+                  )}
+                </CtxMenu>
+                <SelectContent className="w-[var(--radix-select-trigger-width)] shadow-lg">
+                  {sects.map((s) => {
+                    if (s.simulated)
                       return (
                         <SelectItem
                           key={s.origName}
@@ -3780,33 +3963,52 @@ export function Nav({
                               aria-hidden="true"
                               className="size-3.5 rounded-[3px]"
                               style={{
-                                backgroundColor: `hsl(${hueDlg?.open && hueDlg.section.origName === s.origName ? hueDlg.hue : getHue(s.title || s.origName, s.hue)} 65% 55%)`,
+                                backgroundColor: `hsl(${getHue(s.title || 'New Tree')} 65% 55%)`,
                               }}
                             />
                           }
                           className="data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
                         >
                           <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>
-                            {cTitle(toNodeLabel(s.title || s.origName))}
+                            {s.title || 'New Tree'}
                           </span>
                         </SelectItem>
                       );
-                    })}
-                    {permission === 'write' && (
-                      <>
-                        {sects.length > 0 && !sects[0]?.simulated && <Separator className="my-1" />}
-                        <SelectItem
-                          value="__add_section__"
-                          icon={<Add className="size-4" />}
-                          className="font-medium text-primary-11 data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
-                        >
-                          <span>Add tree</span>
-                        </SelectItem>
-                      </>
-                    )}
-                  </SelectContent>
-                </Select>
-              </div>
+                    return (
+                      <SelectItem
+                        key={s.origName}
+                        value={s.origName}
+                        icon={
+                          <span
+                            aria-hidden="true"
+                            className="size-3.5 rounded-[3px]"
+                            style={{
+                              backgroundColor: `hsl(${hueDlg?.open && hueDlg.section.origName === s.origName ? hueDlg.hue : getHue(s.title || s.origName, s.hue)} 65% 55%)`,
+                            }}
+                          />
+                        }
+                        className="data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
+                      >
+                        <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>
+                          {cTitle(toNodeLabel(s.title || s.origName))}
+                        </span>
+                      </SelectItem>
+                    );
+                  })}
+                  {permission === 'write' && (
+                    <>
+                      {sects.length > 0 && !sects[0]?.simulated && <Separator className="my-1" />}
+                      <SelectItem
+                        value="__add_section__"
+                        icon={<Add className="size-4" />}
+                        className="font-medium text-primary-11 data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
+                      >
+                        <span>Add tree</span>
+                      </SelectItem>
+                    </>
+                  )}
+                </SelectContent>
+              </Select>
             </div>
           )}
         </SidebarHeader>

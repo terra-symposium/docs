@@ -195,6 +195,10 @@ const hasSelectedCell = (
   colId: string,
 ): boolean => (cells ?? []).some((c) => c.rowId === rowId && c.columnId === colId);
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Displays the shared empty state for field values.
  *
@@ -308,9 +312,6 @@ function cellRange(
         .map((r) => ({ rowId: r, columnId: anchor.columnId }));
 }
 
-/*//////////////////////////////////////////////////
-COMPONENTS
-//////////////////////////////////////////////////*/
 
 /**
  * Renders a schema-aware table cell.

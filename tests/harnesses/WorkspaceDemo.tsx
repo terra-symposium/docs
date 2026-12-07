@@ -113,6 +113,10 @@ function withLocalRoute(
   }));
 }
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Renders the local or host-backed Docs workspace with seeded fixture state and demo metadata.
  *

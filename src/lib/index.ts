@@ -71,7 +71,7 @@ export type {
   DocsResolvedRoute,
   DocsCustomBlock,
   DocsHostAdapter,
-  DocsHostAttachment,
+  DocsHostAttch,
   DocsHostCapabilities,
   DocsHostDocument,
   DocsHostTreeNode,

@@ -28,7 +28,7 @@ import type {
 } from '../../../lib/types.js';
 
 /*//////////////////////////////////////////////////
-CONFIG
+TYPES
 //////////////////////////////////////////////////*/
 
 /**
@@ -52,6 +52,11 @@ type TableRow = {
  * Sanity Portable Text table cell content and formatting.
  */
 type TableCell = DocTableCell;
+
+
+
+
+
 
 /*//////////////////////////////////////////////////
 HELPERS

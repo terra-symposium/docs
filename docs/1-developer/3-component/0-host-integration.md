@@ -31,7 +31,7 @@ The package also exports `DocsNavigation`, `DocsMd`, and `renderMd`. Use the [AP
 
 ## Connect a hosted workspace
 
-`DocsWorkspace` receives the current tree, route, document title and content, permission, and a `DocsHostAdapter`. The adapter owns route resolution, asset URLs, reads, and mutations. Start with the exported `DocsWorkspaceProps` and `DocsHostAdapter` types and the [API reference](/1-developer/3-component/1-api-reference/#component-props). Related adapter contracts include `DocsHostCapabilities`, `DocsHostOperationContracts`, `DocsActionOperation`, `DocsActionResult`, `DocsResolvedRoute`, `DocsHostTreeNode`, `DocsHostDocument`, `DocsHostAttachment`, and `DocsHostUser`.
+`DocsWorkspace` receives the current tree, route, document title and content, permission, and a `DocsHostAdapter`. The adapter owns route resolution, asset URLs, reads, and mutations. Start with the exported `DocsWorkspaceProps` and `DocsHostAdapter` types and the [API reference](/1-developer/3-component/1-api-reference/#component-props). Related adapter contracts include `DocsHostCapabilities`, `DocsHostOperationContracts`, `DocsActionOperation`, `DocsActionResult`, `DocsResolvedRoute`, `DocsHostTreeNode`, `DocsHostDocument`, `DocsHostAttch`, and `DocsHostUser`.
 
 1. Load the tree and published document in the route loader.
    - Pass `tree`, `pathname`, `title`, and `content` to Docs.

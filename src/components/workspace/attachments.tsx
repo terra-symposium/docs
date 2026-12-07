@@ -38,17 +38,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Label,
+  MappedFormFields,
   Card,
   CardDescription,
   CardHeader,
   CardTitle,
   Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectVal,
   Textarea,
 } from '@terra-symposium/styling/ui';
 import * as HygieneRegex from '../../lib/regex.mjs';
@@ -80,6 +75,10 @@ import type { TreeMenuAction, Leaf, Md, Tree, AttchType, Sister } from '../../li
 
 /*//////////////////////////////////////////////////
 ATTACHMENT CONTROLS
+//////////////////////////////////////////////////*/
+
+/*//////////////////////////////////////////////////
+COMPONENTS
 //////////////////////////////////////////////////*/
 
 /**
@@ -119,15 +118,8 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
   } | null>(null);
   const [transferTgt, setTransferTgt] = useState<string>('');
   const [transferring, setTransferring] = useState(false);
-  const [mergePdfState, setMergePdfState] = useState<{
-    pdfs: File[];
-    others: File[];
-  } | null>(null);
-  const [ctxAttch, setCtxAttch] = useState<{
-    item: Sister;
-    x: number;
-    y: number;
-  } | null>(null);
+  const [mergePdfState, setMergePdfState] = useState<{ pdfs: File[]; others: File[] } | null>(null);
+  const [ctxAttch, setCtxAttch] = useState<{ item: Sister; x: number; y: number } | null>(null);
   const ctxMenuRef = useRef<HTMLDivElement | null>(null);
   const sistersMap = useMemo(() => {
     const map = new Map<string, Sister>();
@@ -363,8 +355,25 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
               aType = 'image';
           }
           const tmpId = `temp-${aType}-${Date.now()}-${i}`;
-          // prettier-ignore
-          setSisters(p => [...p, { id: tmpId, path: tmpId, name: 'Loading...', isMd: aType === 'website', title: aType === 'youtube' ? 'Extracting Transcript...' : aType === 'document' ? 'Downloading Document...' : aType === 'tsdocs' ? 'Linking Reference...' : 'Downloading...', type: aType, sourceUrl: u },]);
+          setSisters((p) => [
+            ...p,
+            {
+              id: tmpId,
+              path: tmpId,
+              name: 'Loading...',
+              isMd: aType === 'website',
+              title:
+                aType === 'youtube'
+                  ? 'Extracting Transcript...'
+                  : aType === 'document'
+                    ? 'Downloading Document...'
+                    : aType === 'tsdocs'
+                      ? 'Linking Reference...'
+                      : 'Downloading...',
+              type: aType,
+              sourceUrl: u,
+            },
+          ]);
           try {
             let item: Sister | null = null;
             if (aType === 'youtube') {
@@ -373,9 +382,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                 url: u,
               });
               if (error || !data) throw error;
-              const { title } = data as {
-                title: string;
-              };
+              const { title } = data as { title: string };
               item = {
                 id: tmpId,
                 path: u,
@@ -455,12 +462,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                 id,
                 path: assetPath,
                 name,
-              } = data as {
-                title: string;
-                id: string;
-                path: string;
-                name: string;
-              };
+              } = data as { title: string; id: string; path: string; name: string };
               item = {
                 id,
                 path: assetPath,
@@ -589,17 +591,9 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
     try {
       await Promise.allSettled(
         items.map(async (i) => {
-          if (i.isMd)
-            await actions.write.doc.rm({
-              assets: false,
-              path: i.path,
-              type: 'doc',
-            });
+          if (i.isMd) await actions.write.doc.rm({ assets: false, path: i.path, type: 'doc' });
           else if (i.id) {
-            await actions.write.attachment.rm({
-              docPath: docId,
-              attachmentKey: i.id,
-            });
+            await actions.write.attachment.rm({ docPath: docId, attachmentKey: i.id });
             if (i.path.startsWith('http')) await actions.write.asset.delete({ url: i.path });
           }
         }),
@@ -669,11 +663,11 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
         menu.style.top = `${parseFloat(menu.style.top) - (bounds.bottom - window.innerHeight + inset)}px`;
     };
     clamp();
-    const observer = new ResizeObserver(clamp);
-    observer.observe(menu);
+    const obs = new ResizeObserver(clamp);
+    obs.observe(menu);
     window.addEventListener('resize', clamp);
     return () => {
-      observer.disconnect();
+      obs.disconnect();
       window.removeEventListener('resize', clamp);
     };
   }, [ctxAttch]);
@@ -815,16 +809,22 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                         }}
                         onContextMenu={(e) => {
                           e.preventDefault();
-                          setCtxAttch({
-                            item: v,
-                            x: e.clientX,
-                            y: e.clientY,
-                          });
+                          setCtxAttch({ item: v, x: e.clientX, y: e.clientY });
                         }}
                       >
                         <CardHeader>
                           {createElement(
-                            /* prettier-ignore */ v.type === 'youtube' ? LogoYoutube : v.type === 'website' ? AttchsLinkIcon : v.type === 'image' ? Image : v.type === 'tsdocs' ? Catalog : v.type === 'other' ? Box : Doc,
+                            v.type === 'youtube'
+                              ? LogoYoutube
+                              : v.type === 'website'
+                                ? AttchsLinkIcon
+                                : v.type === 'image'
+                                  ? Image
+                                  : v.type === 'tsdocs'
+                                    ? Catalog
+                                    : v.type === 'other'
+                                      ? Box
+                                      : Doc,
                             {
                               className: 'size-6 text-primary-10',
                               'aria-hidden': 'true',
@@ -869,22 +869,12 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                   {
                     icon: <Copy />,
                     label: `Copy ${sel.length} items`,
-                    onSelect: () =>
-                      setTransferDlg({
-                        open: true,
-                        action: 'copy',
-                        items: selItems,
-                      }),
+                    onSelect: () => setTransferDlg({ open: true, action: 'copy', items: selItems }),
                   },
                   {
                     icon: <ArrowUpRight />,
                     label: `Move ${sel.length} items`,
-                    onSelect: () =>
-                      setTransferDlg({
-                        open: true,
-                        action: 'cut',
-                        items: selItems,
-                      }),
+                    onSelect: () => setTransferDlg({ open: true, action: 'cut', items: selItems }),
                   },
                   ...(selItems.every(
                     (s) =>
@@ -897,10 +887,8 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                           label: `Merge ${sel.length} PDFs`,
                           onSelect: () => {
                             void (async () => {
-                              if (
-                                !window.confirm(`Merge ${selItems.length} PDFs into a single file?`)
-                              )
-                                return;
+                              // prettier-ignore
+                              if (!window.confirm(`Merge ${selItems.length} PDFs into a single file?`))return;
                               setUploading(true);
                               const tmpId = `temp-merge-${Date.now()}`;
                               const itemKeys = new Set(
@@ -927,14 +915,11 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                                 for (let i = 0; i < selItems.length; i++) {
                                   const item = selItems[i];
                                   let buf: ArrayBuffer;
-                                  if (item?.path.startsWith('http'))
-                                    buf = await (await fetch(item.path)).arrayBuffer();
+                                  // prettier-ignore
+                                  if (item?.path.startsWith('http')) buf = await (await fetch(item.path)).arrayBuffer();
                                   else {
-                                    const { data, error: err } = await actions.read.asset.get({
-                                      path: item?.path || '',
-                                    });
-                                    if (err || !data)
-                                      throw err || new Error('Failed to read local asset');
+                                    const { data, error: err } = await actions.read.asset.get({ path: item?.path || '' });
+                                    if (err || !data) throw err || new Error('Failed to read local asset');
                                     buf = data;
                                   }
                                   const pdfDoc = await PDFDoc.load(buf);
@@ -949,12 +934,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                                 );
                                 setSisters((p) =>
                                   p.map((s) =>
-                                    s.id === tmpId
-                                      ? {
-                                          ...s,
-                                          name: 'Uploading Merged PDF...',
-                                        }
-                                      : s,
+                                    s.id === tmpId ? { ...s, name: 'Uploading Merged PDF...' } : s,
                                   ),
                                 );
                                 const finalAsset = await uploadAssetChunked(mergedFile, docId, {
@@ -967,16 +947,10 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                                       setSisters((p) =>
                                         p.map((s) => (s.id === tmpId ? { ...s, name: msg } : s)),
                                       );
+                                    // prettier-ignore
                                     else if (totalChunks > 1)
                                       setSisters((p) =>
-                                        p.map((s) =>
-                                          s.id === tmpId
-                                            ? {
-                                                ...s,
-                                                name: `Uploading (${currChunk}/${totalChunks})...`,
-                                              }
-                                            : s,
-                                        ),
+                                        p.map((s) => s.id === tmpId ? { ...s, name: `Uploading (${currChunk}/${totalChunks})...` } : s),
                                       );
                                   },
                                 });
@@ -994,22 +968,12 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                                   ),
                                 );
                                 await Promise.allSettled(
+                                  // prettier-ignore
                                   selItems.map(async (i) => {
-                                    if (i.isMd)
-                                      await actions.write.doc.rm({
-                                        assets: false,
-                                        path: i.path,
-                                        type: 'doc',
-                                      });
+                                    if (i.isMd) await actions.write.doc.rm({ assets: false, path: i.path, type: 'doc' });
                                     else if (i.id) {
-                                      await actions.write.attachment.rm({
-                                        docPath: docId,
-                                        attachmentKey: i.id,
-                                      });
-                                      if (i.path.startsWith('http'))
-                                        await actions.write.asset.delete({
-                                          url: i.path,
-                                        });
+                                      await actions.write.attachment.rm({ docPath: docId, attachmentKey: i.id });
+                                      if (i.path.startsWith('http')) await actions.write.asset.delete({ url: i.path });
                                     }
                                   }),
                                 );
@@ -1032,7 +996,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                     : []),
                   { separator: true },
                   {
-                    destructive: true,
+                    variant: 'destructive' as const,
                     icon: <TrashCan />,
                     label: `Delete ${sel.length} items`,
                     onSelect: () => void remove(selItems),
@@ -1063,21 +1027,13 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                     icon: <Copy />,
                     label: 'Copy to...',
                     onSelect: () =>
-                      setTransferDlg({
-                        open: true,
-                        action: 'copy',
-                        items: [ctxAttch.item],
-                      }),
+                      setTransferDlg({ open: true, action: 'copy', items: [ctxAttch.item] }),
                   },
                   {
                     icon: <ArrowUpRight />,
                     label: 'Move to...',
                     onSelect: () =>
-                      setTransferDlg({
-                        open: true,
-                        action: 'cut',
-                        items: [ctxAttch.item],
-                      }),
+                      setTransferDlg({ open: true, action: 'cut', items: [ctxAttch.item] }),
                   },
                   ...(ctxAttch.item.isMd
                     ? [
@@ -1138,10 +1094,8 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                                     } catch (_err: unknown) {
                                       logErr('Attachments:Duplicate', 'Duplicate failed', _err);
                                       notify({
-                                        error:
-                                          _err instanceof Error
-                                            ? _err
-                                            : new Error('Failed to duplicate.'),
+                                        // prettier-ignore
+                                        error: _err instanceof Error ? _err : new Error('Failed to duplicate.'),
                                         fallback: 'Failed to duplicate.',
                                       });
                                     }
@@ -1154,7 +1108,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                     : []),
                   { separator: true },
                   {
-                    destructive: true,
+                    variant: 'destructive' as const,
                     onSelect: () => void remove([ctxAttch.item]),
                     icon: <TrashCan />,
                     label: 'Delete',
@@ -1169,11 +1123,9 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
               />
             ) : (
               <Button
-                variant="ghost"
+                variant="primary-ghost"
                 key={`${a.label}-${i}`}
-
                 role="menuitem"
-                className="relative flex w-full cursor-default select-none items-center rounded-sm px-3 py-1 text-left text-sm hover:bg-primary-4"
                 disabled={a.disabled}
                 onClick={() => {
                   setCtxAttch(null);
@@ -1224,13 +1176,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                     const tmpId = `temp-${Date.now()}-${i}`;
                     setSisters((p) => [
                       ...p,
-                      {
-                        id: tmpId,
-                        path: tmpId,
-                        name: f.name,
-                        isMd: isMdFile,
-                        type: 'document',
-                      },
+                      { id: tmpId, path: tmpId, name: f.name, isMd: isMdFile, type: 'document' },
                     ]);
                     void processUpload(f, tmpId, isMdFile);
                   });
@@ -1437,20 +1383,37 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
               </DialogDescription>
             </DialogHeader>
             <div className="py-4">
-              <Input
-                autoFocus
-                value={renameInput}
-                onChange={(e) => {
-                  setRenameInput(e.target.value);
-                }}
-                onKeyDown={(e) => e.key === 'Enter' && void renameAttch(renameInput)}
+              <MappedFormFields
+                fields={[
+                  {
+                    id: 'attachment-rename',
+                    label: 'Attachment name',
+                    control: (
+                      <Input
+                        id="attachment-rename"
+                        autoFocus
+                        value={renameInput}
+                        onChange={(e) => setRenameInput(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && void renameAttch(renameInput)}
+                      />
+                    ),
+                  },
+                ]}
               />
             </div>
-            {/* prettier-ignore */}
             <DialogFooter>
-							<Button variant='ghost' onClick={() => { setRenameDlg(null); }}>Cancel</Button>
-							<Button disabled={!renameInput.trim()} onClick={() => void renameAttch(renameInput)}>Rename</Button>
-						</DialogFooter>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setRenameDlg(null);
+                }}
+              >
+                Cancel
+              </Button>
+              <Button disabled={!renameInput.trim()} onClick={() => void renameAttch(renameInput)}>
+                Rename
+              </Button>
+            </DialogFooter>
           </DialogContent>
         )}
         {transferDlg?.open && (
@@ -1464,29 +1427,35 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                 Shift structural components between system documents.
               </DialogDescription>
             </DialogHeader>
-            <div className="py-4">
-              <Select value={transferTgt} onValueChange={setTransferTgt}>
-                <SelectTrigger aria-label="Select destination page">
-                  <SelectVal placeholder="Select destination page" />
-                </SelectTrigger>
-                <SelectContent className="max-h-60">
-                  <SelectItem value="__new__" className="font-semibold text-primary-11">
-                    ✨ Move to new page...
-                  </SelectItem>
-                  {localLeaves.length ? (
-                    localLeaves.map((l) => (
-                      <SelectItem key={l.path} value={l.path!}>
-                        {l.title || l.origName}
-                      </SelectItem>
-                    ))
-                  ) : (
-                    <SelectItem value="none" disabled>
-                      No target layers found
-                    </SelectItem>
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
+            <MappedFormFields
+              className="py-4"
+              fields={[
+                {
+                  type: 'select',
+                  id: 'attachment-transfer-destination',
+                  name: 'destination',
+                  label: 'Destination page',
+                  labelClassName: 'sr-only',
+                  ariaLabel: 'Select destination page',
+                  placeholder: 'Select destination page',
+                  value: transferTgt,
+                  onValueChange: setTransferTgt,
+                  options: [
+                    {
+                      value: '__new__',
+                      label: '✨ Move to new page...',
+                    },
+                    ...(localLeaves.length
+                      ? localLeaves.map((leaf) => ({
+                          value: leaf.path!,
+                          label: leaf.title || leaf.origName,
+                        }))
+                      : [{ value: 'none', label: 'No target layers found', disabled: true }]),
+                  ],
+                  controlClassName: 'max-h-60',
+                },
+              ]}
+            />
             <DialogFooter>
               <Button
                 variant="ghost"
@@ -1634,11 +1603,9 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                     { Icon: Box, text: 'Other', type: 'other' },
                   ].map(({ Icon: i, text: t, type: v }) => (
                     <Button
-                      variant="ghost"
+                      variant="primary-ghost"
                       key={t}
-
                       aria-label={`Add ${t} attachment`}
-                      className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-primary-6 bg-transparent p-6 text-center transition-colors hover:border-primary-8 hover:bg-primary-3/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-8"
                       onClick={() => {
                         setDialogMode(v as AttchType);
                       }}
@@ -1665,41 +1632,49 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                       Select Files to Upload
                     </Button>
                   )}
-                  <div className="space-y-2">
-                    <Label>
-                      {dialogMode === 'tsdocs'
-                        ? 'Select Reference'
-                        : !['youtube', 'website'].includes(dialogMode)
-                          ? 'Or Import via URL'
-                          : 'Import via URL'}
-                    </Label>
-                    {dialogMode === 'tsdocs' ? (
-                      <TsDocsSelect
-                        variant="inline"
-                        multiple
-                        value={urlInput ? urlInput.split('\n').filter(Boolean) : []}
-                        onChange={(v: string | string[]) => {
-                          setUrlInput(Array.isArray(v) ? v.join('\n') : v);
-                        }}
-                      />
-                    ) : (
-                      <Textarea
-                        autoFocus
-                        placeholder={'https://...\nPaste multiple URLs on new lines'}
-                        value={urlInput}
-                        onChange={(e) => {
-                          setUrlInput(e.target.value);
-                        }}
-                        rows={4}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' && !e.shiftKey) {
-                            e.preventDefault();
-                            void addRemote(urlInput, dialogMode);
-                          }
-                        }}
-                      />
-                    )}
-                  </div>
+                  <MappedFormFields
+                    fields={[
+                      {
+                        id: 'attachment-import-value',
+                        label:
+                          dialogMode === 'tsdocs'
+                            ? 'Select Reference'
+                            : !['youtube', 'website'].includes(dialogMode)
+                              ? 'Or Import via URL'
+                              : 'Import via URL',
+                        control:
+                          dialogMode === 'tsdocs' ? (
+                            <TsDocsSelect
+                              id="attachment-import-value"
+                              ariaLabel="Select TypeDoc reference"
+                              variant="inline"
+                              multiple
+                              value={urlInput ? urlInput.split('\n').filter(Boolean) : []}
+                              onChange={(v: string | string[]) => {
+                                setUrlInput(Array.isArray(v) ? v.join('\n') : v);
+                              }}
+                            />
+                          ) : (
+                            <Textarea
+                              id="attachment-import-value"
+                              autoFocus
+                              placeholder={'https://...\nPaste multiple URLs on new lines'}
+                              value={urlInput}
+                              onChange={(e) => {
+                                setUrlInput(e.target.value);
+                              }}
+                              rows={4}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' && !e.shiftKey) {
+                                  e.preventDefault();
+                                  void addRemote(urlInput, dialogMode);
+                                }
+                              }}
+                            />
+                          ),
+                      },
+                    ]}
+                  />
                 </div>
               )}
             </div>

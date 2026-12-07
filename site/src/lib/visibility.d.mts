@@ -2,6 +2,11 @@
  * site/src/lib/visibility.d.mts
  * Declares visibility metadata shared by site navigation and search.
  */
+
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
 /**
  * Metadata fields that can hide a page from navigation and search.
  */

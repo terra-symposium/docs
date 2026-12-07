@@ -3,6 +3,24 @@
  * Runtime type guards used to validate untrusted DataTable values.
  */
 
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
+/**
+ * Runtime value types recognized by {@link validateType}.
+ */
+type ValType = {
+  bigint: bigint;
+  boolean: boolean;
+  function: (...args: never[]) => unknown;
+  number: number;
+  object: object | null;
+  string: string;
+  symbol: symbol;
+  undefined: undefined;
+};
+
 /**
  * Narrows a non-null, non-array object to a string-keyed record.
  *
@@ -59,19 +77,6 @@ export const isString = (val: unknown): val is string => typeof val === 'string'
  */
 export const trimmed = (val: unknown): string => (typeof val === 'string' ? val.trim() : '');
 
-/**
- * Runtime value types recognized by {@link validateType}.
- */
-type ValType = {
-  bigint: bigint;
-  boolean: boolean;
-  function: (...args: never[]) => unknown;
-  number: number;
-  object: object | null;
-  string: string;
-  symbol: symbol;
-  undefined: undefined;
-};
 
 /**
  * Narrows an unknown value when its runtime type matches any listed type.

@@ -24,6 +24,10 @@ import type { JSX, ReactNode } from 'react';
 HELPERS
 //////////////////////////////////////////////////*/
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Compatibility adapter for static React sites.
  *
@@ -64,7 +68,7 @@ export function DocsSiteLayout({
   attachments: attchs = [],
   rootPath,
   markdown,
-  sourceMarkdown: srcMarkdown,
+  sourceMarkdown: srcMd,
   sourcePath: srcPath,
   content,
   quiz,
@@ -103,7 +107,7 @@ export function DocsSiteLayout({
       currentPath={currPath}
       {...(rootPath ? { rootPath } : {})}
       {...(markdown !== undefined ? { markdown } : {})}
-      {...(srcMarkdown !== undefined ? { sourceMarkdown: srcMarkdown } : {})}
+      {...(srcMd !== undefined ? { sourceMarkdown: srcMd } : {})}
       {...(srcPath !== undefined ? { sourcePath: srcPath } : {})}
       {...(content !== undefined ? { content } : {})}
       {...(quiz ? { quiz } : {})}

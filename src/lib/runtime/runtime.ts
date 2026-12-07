@@ -12,6 +12,21 @@ import { cn as stylingCn } from '@terra-symposium/styling/ui';
 import { getDocsHostAdapter } from '../workspace/host-runtime.js';
 
 /*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
+/**
+ * Minimal node fields inspected when filtering graph edges for visible nodes.
+ */
+type ArcNode = Record<string, unknown> & { _key?: string; hidden?: boolean; type?: string };
+
+/**
+ * Minimal edge fields used to validate graph connections.
+ */
+type ArcEdge = Record<string, unknown> & { _key?: string; source?: string; target?: string };
+
+
+/*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
 
@@ -137,14 +152,6 @@ export const canonicalId = (val: string): string =>
  * @returns The same graph reference and type.
  */
 export const normArcGraph = <T>(graph: T): T => graph;
-/**
- * Minimal node fields inspected when filtering graph edges for visible nodes.
- */
-type ArcNode = Record<string, unknown> & { _key?: string; hidden?: boolean; type?: string };
-/**
- * Minimal edge fields used to validate graph connections.
- */
-type ArcEdge = Record<string, unknown> & { _key?: string; source?: string; target?: string };
 // hygiene-ignore single-use -- This exported runtime probe is a module API and defers DOM access until invocation.
 /**
  * Reports whether the document root currently carries Styling's dark theme class.

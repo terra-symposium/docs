@@ -54,6 +54,10 @@ import type { ReactNode } from 'react';
 EDITOR COMPONENTS
 //////////////////////////////////////////////////*/
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Shows Docs loading progress while expected editor blocks mount.
  *
@@ -133,7 +137,7 @@ export function TransitionShell({
   }>(() => ({ armed: staticContent, loading: !staticContent, ready: staticContent }));
 
   // LIFECYCLE
-  // enforces loading guard during cross-page transitions to prevent layout shifts
+  // Enforces the loading guard during cross-page transitions to prevent layout shifts.
   useEffect(() => {
     if (staticContent) {
       reported.current = false;
@@ -168,7 +172,7 @@ export function TransitionShell({
       a = false;
     };
   }, [state.loading, staticContent]);
-  // releases layout lock once the internal editor or viewer confirms mounting
+  // Releases the layout lock once the internal editor or viewer confirms mounting.
   useEffect(() => {
     if (transition === 'idle' || !state.ready || pending.current) return;
     const tgt =
@@ -227,7 +231,7 @@ export function TransitionShell({
     check();
     return (): void => stop.forEach((unsubscribe) => unsubscribe());
   }, [mode, path, staticContent, transition]);
-  // restores cursor or scroll position globally once shell unlocks
+  // Restores cursor or scroll position globally once the shell unlocks.
   useEffect(() => {
     transitionStore.restore?.();
   }, [state.loading, state.ready, transition]);
@@ -337,22 +341,21 @@ export function EditProvider({
     bodyInteracted.current = true;
   }, []);
   const [err, setErr] = useState<string | null>(null);
-  // prettier-ignore
   const [state, setState] = useState<{
-        busy: string | null;
-        dirty: boolean;
-        draft: Draft;
-        loaded: boolean;
-        optimistic: boolean;
-        version: number;
-    }>({
-        busy: null,
-        dirty: false,
-        draft: { content, description: desc, path: path || pathname, source: src, title },
-        loaded: Boolean(content.length || !src),
-        optimistic: false,
-        version: 0,
-    });
+    busy: string | null;
+    dirty: boolean;
+    draft: Draft;
+    loaded: boolean;
+    optimistic: boolean;
+    version: number;
+  }>({
+    busy: null,
+    dirty: false,
+    draft: { content, description: desc, path: path || pathname, source: src, title },
+    loaded: Boolean(content.length || !src),
+    optimistic: false,
+    version: 0,
+  });
   const draftContent = isDocBody(state.draft.content) ? state.draft.content : [];
   const dirtyRef = useRef(state.dirty);
   dirtyRef.current = state.dirty;
@@ -460,7 +463,7 @@ export function EditProvider({
     }
   }, [state.draft]);
 
-  // HELPRES
+  // HELPERS
   const setMode = useCallback(
     async (n: Mode): Promise<void> => {
       if (n === 'edit') {
@@ -691,15 +694,6 @@ export const textAsset = (sis: Sister): boolean => {
       /\.(?:csv|json|log|md|mdx|text|txt|xml|ya?ml)(?:[?#].*)?$/i.test(c.trim()),
   );
 };
-/**
- * Renders the document attachment manager for filtering, selecting, uploading, and organizing assets.
- *
- * @param dPath Source path of the document whose attachment list is being managed.
- * @param tree Navigation tree used to resolve document and ancestor attachment scopes.
- *
- * @return The attachment manager and its upload, selection, and organization controls.
- */
-
 /**
  * Loads the shared editor only when Docs mounts its hydrated client surface.
  *

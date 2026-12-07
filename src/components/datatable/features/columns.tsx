@@ -36,7 +36,7 @@ import type { JSX } from 'react';
 import type { DataRecord, DataTableProps, SchemaAttr, TableCol } from '../core/types.js';
 
 /*//////////////////////////////////////////////////
-COLUMN TYPES
+TYPES
 //////////////////////////////////////////////////*/
 
 // hygiene-ignore single-use -- Keep this named type because it documents the column builder's multi-source input contract.
@@ -53,6 +53,9 @@ type CreateColsProps = {
   slots: NonNullable<DataTableProps['slots']>;
   view: unknown;
 };
+
+
+
 
 /*//////////////////////////////////////////////////
 HELPERS

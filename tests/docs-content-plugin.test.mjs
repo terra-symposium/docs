@@ -12,6 +12,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { adaptDocsGroups } from '../site/docs-content-plugin.mjs';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 test('repository MDX adapts accordions and tab panels into interactive disclosures', () => {
   // hygiene-ignore single-use -- Keep the source fixture named while assertions compare its transformed output.
   const src = [

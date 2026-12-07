@@ -9,17 +9,20 @@ IMPORTS
 
 // TYPES
 import type { DocsBlockOpts } from '../../src/lib/types.js';
-import type { DocsHostAttachment } from '../../src/lib/types.js';
+import type { DocsHostAttch } from '../../src/lib/types.js';
 import type { Page } from '@playwright/test';
 
 /*//////////////////////////////////////////////////
-CONFIG
+TYPES
 //////////////////////////////////////////////////*/
 
 /**
  * Flexible Portable Text fixtures, including legacy and production-shaped Docs block records.
  */
 export type Content = unknown[];
+
+
+
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -38,7 +41,7 @@ export async function openEditor(
   page: Page,
   content: Content,
   opts: {
-    attachments?: DocsHostAttachment[];
+    attachments?: DocsHostAttch[];
     blocks?: DocsBlockOpts;
     nested?: boolean;
     persistKey?: string;

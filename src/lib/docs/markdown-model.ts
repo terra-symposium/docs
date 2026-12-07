@@ -19,6 +19,47 @@ import * as HygieneRegex from '../regex.mjs';
 import type { DocsBlockOpts, DocsValue, RichBlock } from '../types.js';
 
 /*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
+/**
+ * Structural subset of marked tokens consumed by the Portable Text converter.
+ */
+type Token = {
+  type: string;
+  raw: string;
+  text?: string;
+  depth?: number;
+  lang?: string;
+  href?: string;
+  title?: string | null;
+  tokens?: Token[];
+  header?: Token[];
+  rows?: Token[][];
+  items?: Token[];
+  ordered?: boolean;
+  task?: boolean;
+  checked?: boolean;
+  [name: string]: unknown;
+};
+
+/**
+ * Half-open source offsets for a fenced Markdown region.
+ */
+type SrcRange = { start: number; end: number };
+
+/**
+ * Parsed opening tag fields needed to scan legacy component source.
+ */
+type JsxOpeningTag = {
+  name: string;
+  attributes: Record<string, unknown>;
+  end: number;
+  selfClosing: boolean;
+};
+
+
+/*//////////////////////////////////////////////////
 REGEX
 //////////////////////////////////////////////////*/
 
@@ -100,26 +141,6 @@ const G_CLASS_2_3_4 = () => /[\\\]]/g;
  */
 const key = () => crypto.randomUUID();
 
-/**
- * Structural subset of marked tokens consumed by the Portable Text converter.
- */
-type Token = {
-  type: string;
-  raw: string;
-  text?: string;
-  depth?: number;
-  lang?: string;
-  href?: string;
-  title?: string | null;
-  tokens?: Token[];
-  header?: Token[];
-  rows?: Token[][];
-  items?: Token[];
-  ordered?: boolean;
-  task?: boolean;
-  checked?: boolean;
-  [name: string]: unknown;
-};
 
 /**
  * Encodes math as plain text so Markdown parsing cannot reinterpret its delimiters.
@@ -477,19 +498,6 @@ function rawPlaceholder(blocks: RichBlock[], markdown: string): string {
   return richPlaceholder(blocks, { _type: 'raw', markdown });
 }
 
-/**
- * Half-open source offsets for a fenced Markdown region.
- */
-type SrcRange = { start: number; end: number };
-/**
- * Parsed opening tag fields needed to scan legacy component source.
- */
-type JsxOpeningTag = {
-  name: string;
-  attributes: Record<string, unknown>;
-  end: number;
-  selfClosing: boolean;
-};
 
 /**
  * Finds fenced Markdown spans while skipping inline code and Code components.
@@ -1566,9 +1574,10 @@ function parseMarkdown(markdown: string, opts: DocsBlockOpts, blocks: RichBlock[
     }
     if (token.type === 'heading') {
       const depth = token.depth ?? 2;
+      if (depth === 1) continue;
       result.push(
         textBlock(
-          depth === 1 ? 'normal' : `h${Math.min(6, depth)}`,
+          `h${Math.min(6, depth)}`,
           token.tokens,
           token.text ?? '',
           inlineMath,

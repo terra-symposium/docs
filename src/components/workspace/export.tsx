@@ -32,7 +32,9 @@ import type { DocsExportOpts, ExportTgt } from '../../lib/types.js';
 EXPORT OPTIONS
 //////////////////////////////////////////////////*/
 
-const TEXT_SM_FONT_MEDIUM_TEXT_PRIMARY_12_CLASS = 'text-sm font-medium text-primary-12';
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
 
 /**
  * Displays export format options and reports progress while preparing a document export.
@@ -68,7 +70,7 @@ export function ExportDialog({
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   if (!tgt) return null;
-  const contentTypes = [
+  const CONTENT_TYPES = [
     { key: 'pages', label: 'Text' },
     { key: 'pdfs', label: 'PDFs' },
     { key: 'images', label: 'Images' },
@@ -81,9 +83,9 @@ export function ExportDialog({
     groups: [
       {
         title: 'Include Content',
-        titleClassName: TEXT_SM_FONT_MEDIUM_TEXT_PRIMARY_12_CLASS,
+        titleClassName: 'text-sm font-medium text-primary-12',
         grid: 'grid-cols-2 gap-3',
-        fields: contentTypes.map(({ key, label }) => ({
+        fields: CONTENT_TYPES.map(({ key, label }) => ({
           type: 'checkbox' as const,
           id: `filter-${key}`,
           label,
@@ -91,41 +93,31 @@ export function ExportDialog({
           checked: opts.filters[key],
           disabled: disabled || busy,
           onCheckedChange: (checked: boolean) =>
-            setOpts((prev) => ({
-              ...prev,
-              filters: { ...prev.filters, [key]: checked },
-            })),
+            setOpts((prev) => ({ ...prev, filters: { ...prev.filters, [key]: checked } })),
         })),
       },
       {
         title: 'Merge',
-        titleClassName: TEXT_SM_FONT_MEDIUM_TEXT_PRIMARY_12_CLASS,
+        titleClassName: 'text-sm font-medium text-primary-12',
         grid: 'grid-cols-2 gap-3',
-        fields: contentTypes
-          .filter(
-            (
-              contentType,
-            ): contentType is Exclude<(typeof contentTypes)[number], { key: 'other' }> =>
-              contentType.key !== 'other',
-          )
-          .map(({ key, label }) => ({
-            type: 'checkbox' as const,
-            id: `merge-${key}`,
-            label,
-            orientation: 'horizontal' as const,
-            checked: opts.merges[key] && opts.filters[key],
-            disabled: disabled || busy || !opts.filters[key],
-            ...(!opts.filters[key] ? { labelClassName: 'opacity-50' } : {}),
-            onCheckedChange: (checked: boolean) =>
-              setOpts((prev) => ({
-                ...prev,
-                merges: { ...prev.merges, [key]: checked },
-              })),
-          })),
+        fields: CONTENT_TYPES.filter(
+          (contentType): contentType is Exclude<(typeof CONTENT_TYPES)[number], { key: 'other' }> =>
+            contentType.key !== 'other',
+        ).map(({ key, label }) => ({
+          type: 'checkbox' as const,
+          id: `merge-${key}`,
+          label,
+          orientation: 'horizontal' as const,
+          checked: opts.merges[key] && opts.filters[key],
+          disabled: disabled || busy || !opts.filters[key],
+          ...(!opts.filters[key] ? { labelClassName: 'opacity-50' } : {}),
+          onCheckedChange: (checked: boolean) =>
+            setOpts((prev) => ({ ...prev, merges: { ...prev.merges, [key]: checked } })),
+        })),
       },
       {
         title: 'Processing Options',
-        titleClassName: TEXT_SM_FONT_MEDIUM_TEXT_PRIMARY_12_CLASS,
+        titleClassName: 'text-sm font-medium text-primary-12',
         grid: 'grid-cols-1 gap-3',
         fields: [
           {
@@ -168,12 +160,7 @@ export function ExportDialog({
 
           {/* FIELD */}
           <div className="space-y-6 py-4">
-            {exportFormData.groups.map((group) => (
-              <section key={group.title}>
-                <h3 className={group.titleClassName}>{group.title}</h3>
-                <MappedFormFields data={group.fields} layout="contents" className={group.grid} />
-              </section>
-            ))}
+            <MappedFormFields data={exportFormData} />
           </div>
 
           {/* FOOTER */}

@@ -307,6 +307,17 @@ The revised guide keeps workflow differences and gives each shared rule one owne
 
 Review whether a leaf or tree teaches its reader, covers its sources, follows a clear hierarchy, and renders correctly. Critique is read-only. Inspect the complete requested scope and relevant guidance before drawing conclusions. If a source, route, or state cannot be inspected, report that limit; unchecked work cannot pass.
 
+**Source and block requirements**
+
+| Area | Critique fails when… | Required evidence or repair |
+| --- | --- | --- |
+| Source format | Any authored, reader-facing Docs leaf in scope is `.md`, including an `index.md` or reference page. | Require `.mdx` for every reader-facing leaf. Report each `.md` as a critique failure and convert it while preserving route, frontmatter, attachments, and quiz data. Exempt only machine-consumed files such as `_SKILL.md` when tooling requires Markdown. |
+| Prose | A prose paragraph exceeds 400 characters, or three consecutive prose paragraphs carry facts better shown as blocks. | Cite the paragraph and character count. Split ideas or choose a list, table, Tabs, Nodes, callout, code/example, image, or accordion that fits their relationship. |
+| Block breadth | A leaf with at least three substantive H2 sections uses fewer than three source-appropriate content-block types beyond headings and prose. | Map source relationships to blocks: lists for parallel facts or steps; tables for comparisons; Nodes for flows; Tabs for complete parallel options; accordions for optional peers. Use callouts, code, examples, or images only when they clarify evidence. If three types do not fit, name the unsuitable candidates and cite the source. |
+| Metadata | The title is generic when the reader's task can be named, or the description says only “Guide to X,” “Overview,” or “Learn about X.” | Require a description of at most 85 characters that names the concrete outcome or decision. Verify it against the rendered page and its scope. |
+
+Introduce and interpret each substantive block nearby. Do not add blocks to meet a count when the source does not support them.
+
 **Use when**
 
 - A page or tree may be inaccurate, hard to use, poorly grouped, or repetitive.
@@ -318,7 +329,9 @@ For a branch or tree, inspect every descendant page and relevant attachment. Tra
 
 For learning content, read the rendered page as a beginner. Check that concepts, terms, symbols, prerequisites, causes, and boundary cases are explained before use. Test a new problem that combines the taught ideas. A task prompt or an attachment link does not count as teaching.
 
-Read from top to bottom. Check that each sentence belongs under its heading and advances the reader's next question. Confirm the title names the subject or task, the description states the outcome, and the page stays within its named scope. Check that concepts appear before dependent ideas and examples explain the nearby concept. Look for duplicate or missing explanations, unexplained terms, prose walls, verbose or weak headings, and pages that depend on one presentation form. Review headings in parent context and whether each leaf earns its place with a specific reader outcome.
+Read from top to bottom. Check that each sentence answers the reader's next question and belongs under its heading. Confirm the title names a task, the description promises its outcome, and the page stays within scope.
+
+Check concept order, examples, and headings in parent context. Find duplicate or missing explanations, unexplained terms, prose walls, weak block variety, and vague metadata. Each leaf must earn its place with a reader outcome.
 
 Inspect every existing tab group, then scan the scope for other methods, algorithms, versions, or configurations that answer the same question. Use tabs for complete parallel options; keep shared facts and sequential follow-on concepts outside. Reject summary-only tabs, whole-leaf tabs, and tabs that split an option's lesson. Use accordions only for optional, self-contained peers of the same kind; keep essential teaching in the normal reading path.
 

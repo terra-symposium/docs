@@ -29,6 +29,10 @@ import type { DataTablePagerProps } from '../../core/types.js';
 COMPONENT
 //////////////////////////////////////////////////*/
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 // hygiene-ignore single-use -- Keep the pager exported for the DataTable page composition.
 /**
  * Renders pagination controls for the DataTable.

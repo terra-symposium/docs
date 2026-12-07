@@ -29,7 +29,7 @@ import type {
   DocsActionOperation,
   DocsActionResult,
   DocsHostAdapter,
-  DocsHostAttachment as DocsHostAttch,
+  DocsHostAttch,
   DocsHostTreeNode,
   DocsLocalPage,
   DocsLocalWorkspaceProps,
@@ -151,6 +151,11 @@ function firstLeaf(nodes: DocsHostTreeNode[]): DocsHostTreeNode | undefined {
   }
   return undefined;
 }
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Maps local Markdown pages and browser routes into the shared read-only Docs workspace.
  *

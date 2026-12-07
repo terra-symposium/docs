@@ -129,14 +129,14 @@ export function DataTableGrid({ grid }: { grid: DataTableGridProps }): JSX.Eleme
                 {
                   label: 'Delete record',
                   disabled: !deleteRecord,
-                  intent: 'destructive' as const,
+                  variant: 'destructive' as const,
                   onSelect: (): void => deleteRecord?.(row.original._id),
                 },
               ].map((i) => (
                 <CtxMenuItem
                   key={i.label}
                   disabled={i.disabled}
-                  {...(i.intent ? { intent: i.intent } : {})}
+                  {...(i.variant ? { variant: i.variant } : {})}
                   onSelect={i.onSelect}
                 >
                   {i.label}

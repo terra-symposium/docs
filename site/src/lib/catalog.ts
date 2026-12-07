@@ -25,6 +25,33 @@ import type { DocsNavNode } from '../../../dist/lib/lib/index.js';
 import type { QuizDocument } from '../../../dist/lib/lib/index.js';
 
 /*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
+/**
+ * Renderable Docs page metadata derived from its Markdown source and frontmatter.
+ */
+export type SitePage = {
+  file: string;
+  slug: string;
+  title: string;
+  sidebarLabel?: string;
+  description: string;
+  hue?: number | null;
+  hidden: boolean;
+  markdown: string;
+  sourceMarkdown: string;
+  mdxContent?: MDXContent;
+  authoredQuiz?: QuizDocument;
+};
+
+/**
+ * In-progress navigation node whose children are indexed by route segment.
+ */
+type MutableNode = Omit<DocsNavNode, 'children'> & { children: Map<string, MutableNode> };
+
+
+/*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
 
@@ -57,22 +84,6 @@ const G_CLASS_2 = () => HygieneRegex.REGEX_G_REGEX_35();
  */
 const S_N_S_S_N_S_N_REGEX = /^---\s*\n([\s\S]*?)\n---\s*\n/;
 
-/**
- * Renderable Docs page metadata derived from its Markdown source and frontmatter.
- */
-export type SitePage = {
-  file: string;
-  slug: string;
-  title: string;
-  sidebarLabel?: string;
-  description: string;
-  hue?: number | null;
-  hidden: boolean;
-  markdown: string;
-  sourceMarkdown: string;
-  mdxContent?: MDXContent;
-  authoredQuiz?: QuizDocument;
-};
 const pageInputs = import.meta.glob<string>('/docs/**/*.{md,mdx}', {
   query: '?raw',
   import: 'default',
@@ -230,10 +241,6 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
     };
   })
   .sort((l, r) => l.file.localeCompare(r.file, undefined, { numeric: true }));
-/**
- * In-progress navigation node whose children are indexed by route segment.
- */
-type MutableNode = Omit<DocsNavNode, 'children'> & { children: Map<string, MutableNode> };
 const rootNodes = new Map<string, MutableNode>();
 /**
  * Navigation tree built from the visible pages after their routes are registered.

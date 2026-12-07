@@ -47,6 +47,10 @@ function fixture() {
   return { directory: dir, docs };
 }
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 test('normalises navigation and attachment names, rewrites links, and is idempotent', () => {
   const { directory: dir, docs } = fixture();
   try {

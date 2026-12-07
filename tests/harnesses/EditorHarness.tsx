@@ -16,7 +16,7 @@ import { ContentEditor } from '../../src/components/docs/editor.js';
 import { StrictMode } from 'react';
 
 // TYPES
-import type { DocsActionOperation, DocsHostAttachment } from '../../src/lib/types.js';
+import type { DocsActionOperation, DocsHostAttch } from '../../src/lib/types.js';
 import type { DocsBlockOpts } from '../../src/lib/types.js';
 import type { JSX } from 'react';
 
@@ -40,6 +40,10 @@ function mapContent(v: unknown): unknown {
     Object.entries(node).map(([k, e]) => [k, k === '_type' ? node._type : mapContent(e)]),
   );
 }
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
 
 /**
  * Mounts the editor with browser-provided fixture data and mock host actions.
@@ -130,7 +134,7 @@ declare global {
   interface Window {
     __contentFixture?: unknown[];
     __contentOptions?: {
-      attachments?: DocsHostAttachment[];
+      attachments?: DocsHostAttch[];
       blocks?: DocsBlockOpts;
       nested?: boolean;
       persistKey?: string;

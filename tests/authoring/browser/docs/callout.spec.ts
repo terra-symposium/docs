@@ -50,6 +50,7 @@ test.describe(
     },
   },
   () => {
+    // @terra-test-id docs.authoring.callout.edit
     test('callout.spec: Render content and emit title edits', async ({ page: p }) => {
       await openEditor(p, calloutFixture);
       const callout = p.locator('[data-block="callout"]');
@@ -66,6 +67,7 @@ test.describe(
     });
     // @terra-test-id docs.authoring.editor.lazy-nested-editor
     // @terra-test-id docs.authoring.editor.change-listener.nested-sync
+    // @terra-test-id docs.authoring.callout.edit-content
     test('callout.spec: Emit nested content edits', async ({ page: p }) => {
       await openEditor(p, calloutFixture);
       await p

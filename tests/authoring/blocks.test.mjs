@@ -348,6 +348,7 @@ test.describe('Docs block conversion and rendering contracts', () => {
       assert.equal(restored[0].content[0]._type, 'code');
       assert.equal(restored[0].content[0].value, 'node_data: "graph"');
     });
+    // @terra-test-id docs.authoring.callout.preview
     test('canonical Nodes components inside callouts render as diagrams in view mode', () => {
       const node =
         '<Nodes direction="TB" nodes={`[{"id":"start","type":"origin","data":{"title":"Script Requirements"}}]`} edges={`[]`} height={368} />';

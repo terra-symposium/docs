@@ -19,9 +19,46 @@ import type {
   DocsActionOperation,
   DocsActionResult,
   DocsHostAdapter,
-  DocsHostAttachment,
+  DocsHostAttch,
   DocsHostTreeNode,
 } from '../../src/lib/types.js';
+
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
+/**
+ * Browser-stored attachment data; `bytes` supports the fixture's asset-read action.
+ */
+type WorkspaceDemoAsset = DocsHostAttch & { bytes: number[]; docId: string };
+
+/**
+ * Content and route metadata for one document in the workspace demo's local store.
+ */
+type WorkspaceDemoDoc = {
+  id: string;
+  path: string;
+  pathname: string;
+  title: string;
+  description: string;
+  contributors: string[];
+  updatedAt: string;
+  content: unknown[];
+  source: string;
+  attachments: DocsHostAttch[];
+  versions: DocVer[];
+};
+
+/**
+ * Versioned browser-local state shared by the editable demo and its host adapter.
+ */
+export type WorkspaceDemoState = {
+  schema: 1;
+  tree: DocsHostTreeNode[];
+  documents: Record<string, WorkspaceDemoDoc>;
+  assets: Record<string, WorkspaceDemoAsset>;
+};
+
 
 /*//////////////////////////////////////////////////
 REGEX
@@ -36,35 +73,6 @@ const MD_MDX_I_REGEX = /\.(?:md|mdx)$/i;
 const G_REGEX = () => /^\/+|\/+$/g;
 const WORKSPACE_DEMO_STORAGE_KEY = 'docs-workspace-demo-v1';
 export const WORKSPACE_DEMO_PATH = '/workspace-demo/';
-/**
- * Browser-stored attachment data; `bytes` supports the fixture's asset-read action.
- */
-type WorkspaceDemoAsset = DocsHostAttachment & { bytes: number[]; docId: string };
-/**
- * Content and route metadata for one document in the workspace demo's local store.
- */
-type WorkspaceDemoDoc = {
-  id: string;
-  path: string;
-  pathname: string;
-  title: string;
-  description: string;
-  contributors: string[];
-  updatedAt: string;
-  content: unknown[];
-  source: string;
-  attachments: DocsHostAttachment[];
-  versions: DocVer[];
-};
-/**
- * Versioned browser-local state shared by the editable demo and its host adapter.
- */
-export type WorkspaceDemoState = {
-  schema: 1;
-  tree: DocsHostTreeNode[];
-  documents: Record<string, WorkspaceDemoDoc>;
-  assets: Record<string, WorkspaceDemoAsset>;
-};
 const initialWorkspaceDemoState: { content: unknown[]; tree: DocsHostTreeNode[] } = {
   content: [
     {
@@ -898,7 +906,7 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
          *
          * @return Its host id when available, otherwise a path/name composite key.
          */
-        const attchKey = (attch: DocsHostAttachment): string =>
+        const attchKey = (attch: DocsHostAttch): string =>
           attch.id || `${attch.path}\u0000${attch.name}`;
         const seenAttchs = new Set(tgt.attachments.map(attchKey));
         for (const srcId of srcIds) {

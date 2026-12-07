@@ -27,7 +27,7 @@ import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import type { JSX, ReactNode } from 'react';
 
 /*//////////////////////////////////////////////////
-CONFIG
+TYPES
 //////////////////////////////////////////////////*/
 
 /**
@@ -36,21 +36,30 @@ CONFIG
 type BlockActionItem = {
   text: string;
   icon?: ReactNode;
-  intent?: string;
+  variant?: "default" | "destructive";
   onSelect?: () => void;
 };
+
 /**
  * Cmd, separator, or submenu entry collected from the clicked block and its ancestors.
  */
 type BlockAction =
   BlockActionItem | { sep: true } | { text: string; icon?: ReactNode; sub: BlockActionItem[] };
+
 /**
  * DOM element carrying optional commands used by the shared block context menu.
  */
 type BlockActionTgt = HTMLElement & { __blockActions?: BlockAction[] };
 
+
+
+
 /*//////////////////////////////////////////////////
 HELPERS
+//////////////////////////////////////////////////*/
+
+/*//////////////////////////////////////////////////
+COMPONENTS
 //////////////////////////////////////////////////*/
 
 /**
@@ -138,7 +147,7 @@ export function BlockContext({
                     {a.sub.map((i) => (
                       <CtxMenuItem
                         key={i.text}
-                        intent={i.intent as never}
+                        variant={i.variant}
                         onSelect={() => {
                           selectedAction.current[0] = i.onSelect ?? null;
                         }}
@@ -152,7 +161,7 @@ export function BlockContext({
             return (
               <CtxMenuItem
                 key={a.text}
-                intent={a.intent as never}
+                variant={a.variant}
                 onSelect={() => {
                   selectedAction.current.splice(0, 1, a.onSelect ?? null);
                 }}

@@ -38,6 +38,10 @@ import type { FieldOpt, SchemaAttr, SubEditorProps, ViewGroup } from '../core/ty
 COMPONENT
 //////////////////////////////////////////////////*/
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 // hygiene-ignore single-use -- Keep view editing as a named tab component within the interface editor.
 /**
  * Edits the view groups and field order stored in the table configuration.

@@ -34,13 +34,16 @@ import type { JSX } from 'react';
 import type { InlineObjectRenderProps } from '@portabletext/editor';
 
 /*//////////////////////////////////////////////////
-CONFIG
+TYPES
 //////////////////////////////////////////////////*/
 
 /**
  * Sanity Portable Text math expression block fields.
  */
 type MathBlockData = DocsBlock<'math'>;
+
+
+
 
 /*//////////////////////////////////////////////////
 COMPONENTS

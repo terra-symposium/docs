@@ -40,6 +40,10 @@ const WHITESPACE = /\s/;
 FILTER COMPONENT
 //////////////////////////////////////////////////*/
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 // hygiene-ignore single-use -- Keep the filter as a named component boundary used by table views.
 /**
  * Renders the interactive query builder for table filtering.

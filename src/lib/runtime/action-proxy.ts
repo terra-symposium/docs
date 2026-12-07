@@ -11,11 +11,51 @@ IMPORTS
 import type {
   DocsActionOperation,
   DocsActionResult,
-  DocsHostAttachment,
+  DocsHostAttch,
   DocsHostDocument,
   DocsHostTreeNode,
 } from '../types.js';
 import type { DocBody, DocVer, Md, Sister, Tree } from '../types.js';
+
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
+/**
+ * Calls one named host operation with its documented request and response shape.
+ */
+type ActionCall<TInput, TOutput> = (input: TInput) => Promise<DocsActionResult<TOutput>>;
+
+/**
+ * List modes used by the navigation tree and by attachment inventory.
+ */
+type DocListInput =
+  | { type: 'nav'; pathname: string; full?: boolean; edit?: boolean }
+  | { type: 'folderEntries'; path: string };
+
+/**
+ * Result of creating a reference from another document.
+ */
+type AttchResult = Partial<DocsHostAttch> & {
+  id?: string;
+  title?: string;
+  sourceUrl?: string;
+  type?: string;
+};
+
+/**
+ * Metadata written when Docs creates or updates a document.
+ */
+type WrittenDoc = DocsHostDocument & { _id?: string; _type?: string };
+
+/**
+ * Function-like proxy whose properties extend the host operation path.
+ */
+type ActionProxy = ((...args: unknown[]) => Promise<DocsActionResult<unknown>>) & {
+  [key: string]: ActionProxy;
+  [actionPath]: string;
+};
+
 
 /*//////////////////////////////////////////////////
 CONFIG
@@ -35,44 +75,14 @@ export const actionProxy = {
   },
 };
 
-/**
- * Calls one named host operation with its documented request and response shape.
- */
-type ActionCall<TInput, TOutput> = (input: TInput) => Promise<DocsActionResult<TOutput>>;
 
-/**
- * List modes used by the navigation tree and by attachment inventory.
- */
-type DocListInput =
-  | { type: 'nav'; pathname: string; full?: boolean; edit?: boolean }
-  | { type: 'folderEntries'; path: string };
 
-/**
- * Result of creating a reference from another document.
- */
-type AttchResult = Partial<DocsHostAttachment> & {
-  id?: string;
-  title?: string;
-  sourceUrl?: string;
-  type?: string;
-};
 
-/**
- * Metadata written when Docs creates or updates a document.
- */
-type WrittenDoc = DocsHostDocument & { _id?: string; _type?: string };
 
 /**
  * Symbol used by nested action proxies to retain their accumulated path.
  */
 const actionPath: unique symbol = Symbol('docsActionPath');
-/**
- * Function-like proxy whose properties extend the host operation path.
- */
-type ActionProxy = ((...args: unknown[]) => Promise<DocsActionResult<unknown>>) & {
-  [key: string]: ActionProxy;
-  [actionPath]: string;
-};
 
 /**
  * Public nested action paths retained for compatibility with legacy Docs callers.
@@ -128,7 +138,7 @@ export const actions = new Proxy(
     doc: {
       attachments: ActionCall<
         { path: string } | { paths: string[] },
-        DocsHostAttachment[] | Sister[] | Record<string, DocsHostAttachment[] | Sister[]>
+        DocsHostAttch[] | Sister[] | Record<string, DocsHostAttch[] | Sister[]>
       >;
       get: ActionCall<
         { access?: unknown; id?: string; path?: string; pathname?: string },

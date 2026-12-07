@@ -12,6 +12,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isPageHidden } from '../site/src/lib/visibility.mjs';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 test('private paths and authored visibility share one navigation and search rule', () => {
   assert.equal(isPageHidden('1-authoring/_SKILL.md'), true);
   assert.equal(isPageHidden('1-authoring/_draft/page.md'), true);

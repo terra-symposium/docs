@@ -19,6 +19,10 @@ import Canvas from '.././blocks/nodes/Nodes.js';
 import type { DocsBlock, Edge, FlowNode, NodesProps } from '../../../lib/types.js';
 import type { JSX } from 'react';
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Decodes Docs graph data and renders a filtered React Flow preview.
  *

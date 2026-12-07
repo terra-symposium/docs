@@ -23,7 +23,7 @@ import type { Dispatch, HTMLAttributes, ReactNode, SetStateAction } from 'react'
 import type { MapStore } from 'nanostores';
 
 /*//////////////////////////////////////////////////
-BASIC TYPES
+TYPES
 //////////////////////////////////////////////////*/
 
 /**
@@ -48,10 +48,6 @@ export type TagsOpt = { label: string; value: string };
 export interface FilterState {
   query?: string;
 }
-
-/*//////////////////////////////////////////////////
-SCHEMA
-//////////////////////////////////////////////////*/
 
 /**
  * Field configuration used for rendering, editing, source mapping, and persistence.
@@ -107,10 +103,6 @@ export interface DataSrc {
   virtual?: string[];
 }
 
-/*//////////////////////////////////////////////////
-INTERFACE CONFIGURATION
-//////////////////////////////////////////////////*/
-
 /**
  * Editable table interface definition shared between the runtime and editor.
  */
@@ -127,10 +119,6 @@ export interface InterfaceCfg {
 export interface SubEditorProps {
   store: MapStore<InterfaceCfg>;
 }
-
-/*//////////////////////////////////////////////////
-DATA
-//////////////////////////////////////////////////*/
 
 /**
  * A table row with a stable identifier and arbitrary schema-defined fields.
@@ -193,10 +181,12 @@ export interface SrcEditorProps {
  * TanStack column definition specialized for DataTable records.
  */
 export type TableCol = ColumnDef<DataRecord, unknown>;
+
 /**
  * TanStack row model specialized for DataTable records.
  */
 export type TableRow = Row<DataRecord>;
+
 /**
  * TanStack cell model specialized for DataTable records.
  */
@@ -238,10 +228,6 @@ export interface TableMeta {
  */
 export type EditorField = SchemaAttr & { index: number };
 
-/*//////////////////////////////////////////////////
-CACHE
-//////////////////////////////////////////////////*/
-
 /**
  * Cached record mutations associated with a source.
  */
@@ -258,10 +244,6 @@ export type CacheBucket = unknown[] | PatchBundle;
  * Cache buckets keyed by source identifier.
  */
 export type CacheRecord = Record<string, CacheBucket>;
-
-/*//////////////////////////////////////////////////
-EXPORT BUNDLES
-//////////////////////////////////////////////////*/
 
 /**
  * Complete schema, updates, local rows, UI state, and interface export payload.
@@ -297,10 +279,6 @@ export interface RecordDiffOpts {
   mergeKey: string;
   persist?: ((record: DataRecord, attr: SchemaAttr) => boolean) | undefined;
 }
-
-/*//////////////////////////////////////////////////
-DATATABLE COMPONENT CONTRACTS
-//////////////////////////////////////////////////*/
 
 /**
  * Custom renderers keyed by field name and supplied with the current row.
@@ -432,10 +410,6 @@ export interface DataTableLayoutProps {
   pager: DataTablePagerProps;
   toolbar: DataTableToolbarProps;
 }
-
-/*//////////////////////////////////////////////////
-SAVE CONTROLS
-//////////////////////////////////////////////////*/
 
 /**
  * State and reset callbacks needed to restore a table's initial snapshot.

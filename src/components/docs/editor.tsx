@@ -54,8 +54,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  Input,
-  Label,
+  MappedFormFields,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -95,21 +94,45 @@ import type {
   DocsProps,
   DocsValue,
 } from '../../lib/types.js';
-import type { DocsHostAttachment } from '../../lib/types.js';
+import type { DocsHostAttch } from '../../lib/types.js';
 import type { JSX, MouseEvent, MouseEventHandler, ReactNode } from 'react';
 
 /*//////////////////////////////////////////////////
-CONFIG
+TYPES
 //////////////////////////////////////////////////*/
 
 /**
  * A serialized Portable Text object with a string discriminator and preserved custom fields.
  */
 type ContentMember = Record<string, unknown> & { _key?: string; _type: string };
+
 /**
  * Portable Text block array after Docs-specific blocks have been adapted for the editor.
  */
 type EditorVal = PortableTextBlock[];
+
+/**
+ * Type-erased renderer signature used to register heterogeneous custom block components.
+ */
+type BlockRenderer = (props: never) => JSX.Element | null;
+
+/**
+ * Props consumed by the editor change listener and its insertion dialogs.
+ */
+type ContentChangeListenerProps = {
+  onChange: (content: unknown[]) => void;
+  toolbar: boolean;
+  actions?: ReactNode;
+  attachments: DocsHostAttch[];
+  blocks: DocsBlockOpts;
+  nested: boolean;
+};
+
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
 const INLINE_CODE_MARK = 'terra-inline-code';
 const imgFile = /\.(?:png|jpe?g|gif|webp|svg|avif)$/iu;
 const DOCS_INSERTIONS: readonly {
@@ -128,10 +151,6 @@ const DOCS_INSERTIONS: readonly {
   { label: 'Table', type: 'table', value: 'docs:table' },
   { label: 'Callout', type: 'callout', value: 'docs:callout' },
 ];
-/**
- * Type-erased renderer signature used to register heterogeneous custom block components.
- */
-type BlockRenderer = (props: never) => JSX.Element | null;
 
 /**
  * Adapts a typed custom-block renderer to the editor's shared renderer registry.
@@ -143,17 +162,10 @@ type BlockRenderer = (props: never) => JSX.Element | null;
 const eraseBlockRenderer = <Props,>(
   renderer: (props: Props) => JSX.Element | null,
 ): BlockRenderer => renderer as unknown as BlockRenderer;
-/**
- * Props consumed by the editor change listener and its insertion dialogs.
- */
-type ContentChangeListenerProps = {
-  onChange: (content: unknown[]) => void;
-  toolbar: boolean;
-  actions?: ReactNode;
-  attachments: DocsHostAttachment[];
-  blocks: DocsBlockOpts;
-  nested: boolean;
-};
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
 
 // hygiene-ignore single-use -- Portable Text registers this component as an editor listener; keep its hook and subscription boundary.
 /**
@@ -383,18 +395,18 @@ function ContentChangeListener({
                       Select an existing document attachment, then choose how it should appear.
                     </DialogDescription>
                   </div>
-                  <Select value={attchPath} onValueChange={setAttchPath}>
-                    <SelectTrigger aria-label="Document attachment">
-                      <SelectVal placeholder="Select an attachment" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {v.map((i) => (
-                        <SelectItem key={i.path} value={i.path}>
-                          {i.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <MappedFormFields
+                    data={[
+                      {
+                        type: 'select',
+                        label: 'Document attachment',
+                        placeholder: 'Select an attachment',
+                        value: attchPath,
+                        onValueChange: setAttchPath,
+                        options: v.map((i) => ({ value: i.path, label: i.name })),
+                      },
+                    ]}
+                  />
                   <div
                     className={DOCS_LAYOUT_CLASSES.controlRow}
                     aria-label="Attachment format"
@@ -588,12 +600,17 @@ function ContentChangeListener({
               <DialogHeader>
                 <DialogTitle>Receive value</DialogTitle>
               </DialogHeader>
-              <Label htmlFor="docs-received-code-endpoint">API endpoint</Label>
-              <Input
-                id="docs-received-code-endpoint"
-                value={endpoint}
-                onChange={(e) => setEndpoint(e.currentTarget.value)}
-                placeholder="/api/docs?action=testimonials"
+              <MappedFormFields
+                data={[
+                  {
+                    type: 'input',
+                    id: 'docs-received-code-endpoint',
+                    label: 'API endpoint',
+                    value: endpoint,
+                    onValueChange: setEndpoint,
+                    placeholder: '/api/docs?action=testimonials',
+                  },
+                ]}
               />
               <div className={DOCS_LAYOUT_CLASSES.dialogActions}>
                 <Button variant="outline" onClick={() => setReceivedValOpen(false)}>
@@ -699,7 +716,7 @@ HELPERS
  *
  * @returns `true` when the document enables the matching visual renderer.
  */
-function canEmbedAttch(attch: DocsHostAttachment, blocks: DocsBlockOpts): boolean {
+function canEmbedAttch(attch: DocsHostAttch, blocks: DocsBlockOpts): boolean {
   return imgFile.test(attch.name) ? blocks.docImage !== false : blocks.embed !== false;
 }
 
@@ -1189,7 +1206,7 @@ export function ContentEditor({
   resetKey?: string;
   nested?: boolean;
   toolbar?: boolean;
-  docsAttachments?: DocsHostAttachment[];
+  docsAttachments?: DocsHostAttch[];
   toolbarActions?: ReactNode;
   blocks?: DocsBlockOpts;
   className?: string;

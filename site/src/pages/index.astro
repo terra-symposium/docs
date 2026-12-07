@@ -14,6 +14,10 @@ import DocsSiteLayout from '../../../src/components/SiteLayout.astro';
 // DATA
 import { REPOSITORY_MDX_COMPONENTS } from '../components/RepositoryMdxComponents.js';
 
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
 const page = pageForSlug('') ?? sitePages.find((entry) => entry.file === '/docs/index.md');
 const title = import.meta.env.PUBLIC_DOCS_TITLE ?? 'Documentation';
 const description = import.meta.env.PUBLIC_DOCS_DESCRIPTION ?? '';

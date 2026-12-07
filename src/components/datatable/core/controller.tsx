@@ -23,7 +23,7 @@ import type { PaginationState, SortingState, Table as ReactTable } from '@tansta
 import type { Dispatch, SetStateAction } from 'react';
 
 /*//////////////////////////////////////////////////
-CONTROLLER TYPES
+TYPES
 //////////////////////////////////////////////////*/
 
 /**
@@ -72,6 +72,11 @@ export type DataTableController = {
   ui: DataTableUiState;
   updateSort: (next: SortingState) => void;
 };
+
+
+
+
+
 
 /*//////////////////////////////////////////////////
 HOOKS

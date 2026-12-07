@@ -13,14 +13,12 @@ import { createContext, useCallback, useContext, useState } from 'react';
 // COMPONENTS
 import {
   Button,
-  Checkbox,
   Fieldset,
   Input,
-  Label,
   Legend,
+  MappedFormFields,
   RadioGroup,
   RadioGroupCard,
-  Textarea,
 } from '@terra-symposium/styling/ui';
 
 // DATA
@@ -40,12 +38,8 @@ import type {
 } from '../../lib/types.js';
 
 /*//////////////////////////////////////////////////
-CONFIG
+TYPES
 //////////////////////////////////////////////////*/
-
-const TEXT_SM_TEXT_PRIMARY_10_CLASS = 'text-sm text-primary-10';
-const FLEX_COL_GAP_1_CLASS = 'flex-col gap-1';
-const QUIZ_CLASS = 'quiz my-6 rounded-xl border border-primary-6 bg-primary-2 p-5';
 
 /**
  * Current document, authored bank, and generation settings shared with quiz controls.
@@ -57,10 +51,24 @@ type QuizCtxVal = {
   authoredQuiz: DocsPageQuiz | null;
   registerAuthoredQuiz: (quiz: DocsPageQuiz) => void;
 };
+
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
+const TEXT_SM_TEXT_PRIMARY_10_CLASS = 'text-sm text-primary-10';
+const FLEX_COL_GAP_1_CLASS = 'flex-col gap-1';
+const QUIZ_CLASS = 'quiz my-6 rounded-xl border border-primary-6 bg-primary-2 p-5';
+
 const QuizCtx = createContext<QuizCtxVal | null>(null);
 
 /*//////////////////////////////////////////////////
 HELPERS
+//////////////////////////////////////////////////*/
+
+/*//////////////////////////////////////////////////
+COMPONENTS
 //////////////////////////////////////////////////*/
 
 /**
@@ -296,20 +304,18 @@ export function QuizGenerator({
   /**
    * Replaces one generated question while preserving the rest of the quiz.
    *
-   * @param questionIndex - Position of the question to replace.
+   * @param idx - Position of the question to replace.
    * @param update - Function that returns the revised question data.
    */
   const updateQuestion = (
-    questionIndex: number,
+    idx: number,
     update: (question: GeneratedQuizQuestion) => GeneratedQuizQuestion,
   ) => {
     setQuiz((c) =>
       c
         ? {
             ...c,
-            questions: c.questions.map((question, i) =>
-              i === questionIndex ? update(question) : question,
-            ),
+            questions: c.questions.map((question, i) => (i === idx ? update(question) : question)),
           }
         : c,
     );
@@ -331,31 +337,35 @@ export function QuizGenerator({
           <p className={TEXT_SM_TEXT_PRIMARY_10_CLASS}>
             Generate a quiz from this leaf. Your quiz is kept in this page session only.
           </p>
-          <Label className="max-w-xs flex-col gap-1">
-            Number of questions
-            <Input
-              type="number"
-              min={1}
-              max={20}
-              value={count}
-              onChange={(e) => setCount(Math.max(1, Math.min(20, Number(e.target.value) || 1)))}
-            />
-          </Label>
-          <Fieldset className="flex flex-wrap gap-4 text-sm">
+          <MappedFormFields
+            className="max-w-xs"
+            data={[
+              {
+                type: 'input',
+                label: 'Number of questions',
+                inputType: 'number',
+                min: '1',
+                max: '20',
+                value: String(count),
+                onInputChange: (e) =>
+                  setCount(Math.max(1, Math.min(20, Number(e.target.value) || 1))),
+              },
+            ]}
+          />
+          <Fieldset className="text-sm">
             <Legend className="mb-2">Question types</Legend>
-            {(['multipleChoice', 'keyword'] as const).map((t) => (
-              <Label key={t} className="gap-2">
-                <Checkbox
-                  checked={types.includes(t)}
-                  onCheckedChange={() =>
-                    setTypes((curr) =>
-                      curr.includes(t) ? curr.filter((i) => i !== t) : [...curr, t],
-                    )
-                  }
-                />
-                {t === 'multipleChoice' ? 'Multiple choice' : 'Keyword answer'}
-              </Label>
-            ))}
+            <MappedFormFields
+              data={(['multipleChoice', 'keyword'] as const).map((t) => ({
+                type: 'checkbox' as const,
+                label: t === 'multipleChoice' ? 'Multiple choice' : 'Keyword answer',
+                orientation: 'horizontal' as const,
+                checked: types.includes(t),
+                onCheckedChange: () =>
+                  setTypes((curr) =>
+                    curr.includes(t) ? curr.filter((i) => i !== t) : [...curr, t],
+                  ),
+              }))}
+            />
           </Fieldset>
           <Button
             disabled={loading}
@@ -412,87 +422,65 @@ export function QuizGenerator({
               <Legend className="px-1">
                 Question {i + 1} · {v.type === 'multipleChoice' ? 'Multiple choice' : 'Keyword'}
               </Legend>
-              <Label className={FLEX_COL_GAP_1_CLASS}>
-                Prompt
-                <Input
-                  value={v.prompt}
-                  onChange={(event) =>
-                    updateQuestion(i, (q) => ({
-                      ...q,
-                      prompt: event.target.value,
-                    }))
-                  }
-                />
-              </Label>
-              {v.type === 'multipleChoice' ? (
-                <>
-                  <Label className={FLEX_COL_GAP_1_CLASS}>
-                    Options (one per line)
-                    <Textarea
-                      value={v.opts.join('\n')}
-                      onChange={(event) =>
-                        updateQuestion(i, (q) =>
-                          q.type === 'multipleChoice'
-                            ? { ...q, opts: event.target.value.split('\n') }
-                            : q,
-                        )
-                      }
-                    />
-                  </Label>
-                  <Label className={FLEX_COL_GAP_1_CLASS}>
-                    Correct answer
-                    <Input
-                      value={v.answer}
-                      onChange={(event) =>
-                        updateQuestion(i, (q) =>
-                          q.type === 'multipleChoice' ? { ...q, answer: event.target.value } : q,
-                        )
-                      }
-                    />
-                  </Label>
-                </>
-              ) : (
-                <div className="space-y-2">
-                  <Label className={FLEX_COL_GAP_1_CLASS}>
-                    Accepted answers (one per line)
-                    <Textarea
-                      value={v.answers.join('\n')}
-                      onChange={(event) =>
-                        updateQuestion(i, (q) =>
-                          q.type === 'keyword'
-                            ? { ...q, answers: event.target.value.split('\n') }
-                            : q,
-                        )
-                      }
-                    />
-                  </Label>
-                  <Label className={FLEX_COL_GAP_1_CLASS}>
-                    Hint keywords (one per line)
-                    <Textarea
-                      value={v.keywords?.join('\n') ?? ''}
-                      onChange={(event) =>
-                        updateQuestion(i, (q) =>
-                          q.type === 'keyword'
-                            ? { ...q, keywords: event.target.value.split('\n') }
-                            : q,
-                        )
-                      }
-                    />
-                  </Label>
-                </div>
-              )}
-              <Label className={FLEX_COL_GAP_1_CLASS}>
-                Explanation
-                <Input
-                  value={v.explanation ?? ''}
-                  onChange={(event) =>
-                    updateQuestion(i, (q) => ({
-                      ...q,
-                      explanation: event.target.value,
-                    }))
-                  }
-                />
-              </Label>
+              <MappedFormFields
+                fieldClassName={FLEX_COL_GAP_1_CLASS}
+                data={[
+                  {
+                    type: 'input',
+                    label: 'Prompt',
+                    value: v.prompt,
+                    onValueChange: (value) => updateQuestion(i, (q) => ({ ...q, prompt: value })),
+                  },
+                  ...(v.type === 'multipleChoice'
+                    ? [
+                        {
+                          type: 'textarea' as const,
+                          label: 'Options (one per line)',
+                          value: v.opts.join('\n'),
+                          onValueChange: (value: string) =>
+                            updateQuestion(i, (q) =>
+                              q.type === 'multipleChoice' ? { ...q, opts: value.split('\n') } : q,
+                            ),
+                        },
+                        {
+                          type: 'input' as const,
+                          label: 'Correct answer',
+                          value: v.answer,
+                          onValueChange: (value: string) =>
+                            updateQuestion(i, (q) =>
+                              q.type === 'multipleChoice' ? { ...q, answer: value } : q,
+                            ),
+                        },
+                      ]
+                    : [
+                        {
+                          type: 'textarea' as const,
+                          label: 'Accepted answers (one per line)',
+                          value: v.answers.join('\n'),
+                          onValueChange: (value: string) =>
+                            updateQuestion(i, (q) =>
+                              q.type === 'keyword' ? { ...q, answers: value.split('\n') } : q,
+                            ),
+                        },
+                        {
+                          type: 'textarea' as const,
+                          label: 'Hint keywords (one per line)',
+                          value: v.keywords?.join('\n') ?? '',
+                          onValueChange: (value: string) =>
+                            updateQuestion(i, (q) =>
+                              q.type === 'keyword' ? { ...q, keywords: value.split('\n') } : q,
+                            ),
+                        },
+                      ]),
+                  {
+                    type: 'input',
+                    label: 'Explanation',
+                    value: v.explanation ?? '',
+                    onValueChange: (value) =>
+                      updateQuestion(i, (q) => ({ ...q, explanation: value })),
+                  },
+                ]}
+              />
             </Fieldset>
           ))}
           <div className={DOCS_LAYOUT_CLASSES.controlRow}>
@@ -566,24 +554,33 @@ export function QuizGenerator({
             </Fieldset>
           ) : (
             <div className="space-y-2">
-              <Input
-                className="bg-background"
-                aria-label="Your answer"
-                value={answers[index] ?? ''}
-                onChange={(e) =>
-                  setAnswers((curr) => {
-                    const n = [...curr];
-                    n[index] = e.target.value;
-                    return n;
-                  })
-                }
-                onChangeCapture={() =>
-                  setCheckedAnswers((curr) => {
-                    const n = [...curr];
-                    n[index] = false;
-                    return n;
-                  })
-                }
+              <MappedFormFields
+                data={[
+                  {
+                    label: 'Your answer',
+                    control: (
+                      <Input
+                        className="bg-background"
+                        aria-label="Your answer"
+                        value={answers[index] ?? ''}
+                        onChange={(e) =>
+                          setAnswers((curr) => {
+                            const n = [...curr];
+                            n[index] = e.target.value;
+                            return n;
+                          })
+                        }
+                        onChangeCapture={() =>
+                          setCheckedAnswers((curr) => {
+                            const n = [...curr];
+                            n[index] = false;
+                            return n;
+                          })
+                        }
+                      />
+                    ),
+                  },
+                ]}
               />
               {question.keywords?.length ? (
                 <p className={TEXT_SM_TEXT_PRIMARY_10_CLASS}>
@@ -743,19 +740,19 @@ export function Quiz({
 }): JSX.Element {
   // STATES
   const questions = quiz.questions;
-  const [index, setIndex] = useState(0);
+  const [idx, setIdx] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
-  const question = questions[index];
+  const q = questions[idx];
   const render = (src: string): ReactNode => (renderMd ? renderMd(src) : <pre>{src}</pre>);
 
   // QUIZ HELPERS
   const moveTo = (next: number): void => {
-    setIndex(next);
+    setIdx(next);
     setShowAnswer(false);
   };
 
   // RENDER
-  if (!question)
+  if (!q)
     return (
       <section className={QUIZ_CLASS} data-docs-quiz>
         <h3 className="mb-2 text-xl font-semibold">Question bank unavailable</h3>
@@ -766,15 +763,15 @@ export function Quiz({
     <section className={QUIZ_CLASS} data-docs-quiz aria-label={quiz.title}>
       {/* progress */}
       <p className="text-sm mb-4" aria-live="polite">
-        Question {index + 1} of {questions.length}
+        Question {idx + 1} of {questions.length}
       </p>
       {/* question */}
-      <h3 className="mb-3 text-xl font-semibold">{question.title}</h3>
-      {render(question.prompt)}
+      <h3 className="mb-3 text-xl font-semibold">{q.title}</h3>
+      {render(q.prompt)}
       {/* answer */}
       {showAnswer ? (
         <div className="mt-4" data-docs-quiz-answer>
-          {render(question.answer)}
+          {render(q.answer)}
         </div>
       ) : (
         <Button variant="primary-outline" onClick={() => setShowAnswer(true)}>
@@ -783,11 +780,11 @@ export function Quiz({
       )}
       {/* controls */}
       <nav className="mt-5 flex items-center justify-between gap-3" aria-label="Quiz questions">
-        <Button variant="primary-outline" disabled={index === 0} onClick={() => moveTo(index - 1)}>
+        <Button variant="primary-outline" disabled={idx === 0} onClick={() => moveTo(idx - 1)}>
           Previous
         </Button>
-        <Button variant="primary-saturated" onClick={() => moveTo((index + 1) % questions.length)}>
-          {index === questions.length - 1 ? 'Restart quiz' : 'Next question'}
+        <Button variant="primary-saturated" onClick={() => moveTo((idx + 1) % questions.length)}>
+          {idx === questions.length - 1 ? 'Restart quiz' : 'Next question'}
         </Button>
       </nav>
     </section>

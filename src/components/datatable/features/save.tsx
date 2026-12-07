@@ -30,7 +30,7 @@ import type {
 } from '../core/types.js';
 
 /*//////////////////////////////////////////////////
-SAVE TYPES
+TYPES
 //////////////////////////////////////////////////*/
 
 // hygiene-ignore single-use -- Keep the comparison shape named to document which volatile fields are excluded.
@@ -40,6 +40,9 @@ SAVE TYPES
 type ComparableInterfaceCfg = Omit<InterfaceCfg, 'sources'> & {
   sources: Array<Omit<InterfaceCfg['sources'][number], 'recordCount'>>;
 };
+
+
+
 
 /*//////////////////////////////////////////////////
 FUNCTIONS
@@ -297,6 +300,10 @@ export function hasChanges({
 
 /*//////////////////////////////////////////////////
 SAVE COMPONENT
+//////////////////////////////////////////////////*/
+
+/*//////////////////////////////////////////////////
+COMPONENTS
 //////////////////////////////////////////////////*/
 
 // hygiene-ignore single-use -- Keep save controls as a named component boundary shared by toolbars.

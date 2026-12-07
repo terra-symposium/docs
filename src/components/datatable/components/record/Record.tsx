@@ -52,6 +52,10 @@ interface AddSheetProps {
 COMPONENT
 //////////////////////////////////////////////////*/
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 // hygiene-ignore single-use -- Keep AddSheet exported for its DataTable toolbar consumer.
 /**
  * Presents a sheet UI for crafting a new record based on the provided schema.

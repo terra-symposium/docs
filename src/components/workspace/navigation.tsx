@@ -61,6 +61,10 @@ const isActivePath = (href: string, currPath: string): boolean => {
   return curr === tgt || curr.startsWith(`${tgt}/`);
 };
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Renders nested documentation links while marking the current route and its ancestors.
  * Parent links without destinations remain labels and cannot claim the current-page state.
@@ -103,8 +107,7 @@ export function DocsNavigation({
             >
               {list.parent.node.href ? (
                 <ButtonLink
-                  variant="plain"
-                  className="block rounded px-2 py-1 text-inherit no-underline hover:bg-[color-mix(in_srgb,var(--docs-accent)_10%,rgb(var(--primary-1)))] hover:text-[var(--docs-accent)] aria-[current=page]:bg-[color-mix(in_srgb,var(--docs-accent)_10%,rgb(var(--primary-1)))] aria-[current=page]:text-[var(--docs-accent)]"
+                  variant="primary-tonal"
                   href={list.parent.node.href}
                   aria-current={
                     pathKey(list.parent.node.href) === pathKey(currPath) ? 'page' : undefined
@@ -124,30 +127,24 @@ export function DocsNavigation({
       continue;
     }
     const index = list.index++;
-    const node = list.nodes[index];
-    if (!node) continue;
-    if (node.children?.length) {
-      lists.push({
-        nodes: node.children,
-        index: 0,
-        items: [],
-        parent: { node, index },
-      });
-    } else {
+    const n = list.nodes[index];
+    if (!n) continue;
+    if (n.children?.length)
+      lists.push({ nodes: n.children, index: 0, items: [], parent: { node: n, index } });
+    else {
       list.items.push(
-        <li className="my-0.5" key={`${node.href ?? node.title}-${index}`}>
-          {node.href ? (
+        <li className="my-0.5" key={`${n.href ?? n.title}-${index}`}>
+          {n.href ? (
             <ButtonLink
-              variant="plain"
-              className="block rounded px-2 py-1 text-inherit no-underline hover:bg-[color-mix(in_srgb,var(--docs-accent)_10%,rgb(var(--primary-1)))] hover:text-[var(--docs-accent)] aria-[current=page]:bg-[color-mix(in_srgb,var(--docs-accent)_10%,rgb(var(--primary-1)))] aria-[current=page]:text-[var(--docs-accent)]"
-              href={node.href}
-              aria-current={isActivePath(node.href, currPath) ? 'page' : undefined}
+              variant="primary-tonal"
+              href={n.href}
+              aria-current={isActivePath(n.href, currPath) ? 'page' : undefined}
             >
-              {node.title}
+              {n.title}
             </ButtonLink>
           ) : (
             <span className="block px-2 pb-1 pt-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-gray-11">
-              {node.title}
+              {n.title}
             </span>
           )}
         </li>,

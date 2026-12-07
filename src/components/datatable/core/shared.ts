@@ -16,13 +16,8 @@ IMPORTS
 import { validType } from './guards.js';
 
 /*//////////////////////////////////////////////////
-TYPE DEFINITIONS
+TYPES
 //////////////////////////////////////////////////*/
-
-/**
- * Filter operators accepted by the query parser and evaluator.
- */
-const FILTER_OP_VALS = ['=', '!=', '>', '>=', '<', '<=', '~'] as const;
 
 /**
  * One comparison operator supported by a parsed filter token.
@@ -65,6 +60,22 @@ export interface InlineSortDirective {
   desc: boolean;
   mode?: 'value' | 'has';
 }
+
+
+/*//////////////////////////////////////////////////
+TYPE DEFINITIONS
+//////////////////////////////////////////////////*/
+
+/**
+ * Filter operators accepted by the query parser and evaluator.
+ */
+const FILTER_OP_VALS = ['=', '!=', '>', '>=', '<', '<=', '~'] as const;
+
+
+
+
+
+
 
 /*//////////////////////////////////////////////////
 CONSTANTS

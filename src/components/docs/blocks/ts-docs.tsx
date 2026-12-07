@@ -48,6 +48,10 @@ import { DOCS_LAYOUT_CLASSES } from '../../../lib/docs/layout-classes.js';
 // TYPES
 import type { Content, DocsBlock, TsDocsItem } from '../../../lib/types.js';
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Loads and renders TypeScript documentation for a selected scope.
  *
@@ -214,12 +218,16 @@ export function TsDocsSelect({
   value: val,
   onChange,
   className,
+  id,
+  ariaLabel,
   variant = 'dialog',
   multiple = false,
 }: {
   value?: string | string[];
   onChange: (val: string | string[]) => void;
   className?: string;
+  id?: string;
+  ariaLabel?: string;
   variant?: 'dialog' | 'inline';
   multiple?: boolean;
 }): React.JSX.Element {
@@ -438,7 +446,11 @@ export function TsDocsSelect({
           }}
         >
           <PopoverTrigger asChild>
-            <TriggerDiv className={className} />
+            <TriggerDiv
+              id={id}
+              aria-label={ariaLabel ?? 'Select TSDocs scope'}
+              className={className}
+            />
           </PopoverTrigger>
           <PopoverContent
             align="start"

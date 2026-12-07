@@ -35,11 +35,7 @@ import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
 
 // TYPES
 import type { JSX, ReactNode } from 'react';
-import type {
-  DocsHostAdapter,
-  DocsHostAttachment as DocsHostAttch,
-  DocsHostTreeNode,
-} from '../../lib/types.js';
+import type { DocsHostAdapter, DocsHostAttch, DocsHostTreeNode } from '../../lib/types.js';
 import type { DocsAttachment, DocsLeaf, DocsSection, DocsTree } from '../../lib/types.js';
 import type { DocsNavNode, QuizDocument, QuizConfig } from '../../lib/types.js';
 
@@ -144,18 +140,18 @@ function sectsFromNav(nodes: DocsNavNode[]): DocsSection[] {
     const children = s.children ?? [];
     const groups: DocsSection['groups'] = [];
     let pages: DocsLeaf[] = [];
-    for (const child of children) {
-      if (child.children?.length) {
+    for (const c of children) {
+      if (c.children?.length) {
         if (pages.length) {
           groups.push({ title: 'Pages', leaves: pages });
           pages = [];
         }
         groups.push({
-          ...child,
-          leaves: child.children.map(toLeaf).filter((leaf): leaf is DocsLeaf => leaf !== null),
+          ...c,
+          leaves: c.children.map(toLeaf).filter((leaf): leaf is DocsLeaf => leaf !== null),
         });
       } else {
-        const leaf = toLeaf(child);
+        const leaf = toLeaf(c);
         if (leaf) pages.push(leaf);
       }
     }
@@ -193,6 +189,11 @@ function hasRenderableChildren(c: ReactNode): boolean {
   }
   return true;
 }
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Signals that static content is visible after the workspace transition completes.
  *
@@ -314,14 +315,14 @@ export function DocsStaticWorkspace({
     : (sects ?? sectsFromNav(nodes));
   const currKey = routeKey(currPath);
   const allLeaves = workspaceSects.flatMap((s, v) =>
-    s.groups.flatMap((group, groupIndex) =>
-      group.leaves.map((leaf, leafIndex) => ({
+    s.groups.flatMap((group, i) =>
+      group.leaves.map((leaf, j) => ({
         section: s,
         group,
         leaf,
         sectionIndex: v,
-        groupIndex,
-        leafIndex,
+        groupIndex: i,
+        leafIndex: j,
       })),
     ),
   );
@@ -362,12 +363,13 @@ export function DocsStaticWorkspace({
     : Array.isArray(content)
       ? content
       : mdToDocsVal(srcBody);
-  // prettier-ignore
-  const mdSrc =
-    edited?.markdown.trim() ? srcBody
-    : md.trim()? md
-    : Array.isArray(content)? docsValToMd(content as Parameters<typeof docsValToMd>[0])
-    : '';
+  const mdSrc = edited?.markdown.trim()
+    ? srcBody
+    : md.trim()
+      ? md
+      : Array.isArray(content)
+        ? docsValToMd(content as Parameters<typeof docsValToMd>[0])
+        : '';
   // hygiene-ignore single-use -- Resolve asset URLs before choosing the render fallback; moving this call into the edited branch would defer source validation.
   const editedPreview = srcPath ? siteImageUrls(srcBody, srcPath, rootPath) : srcBody;
   const markdownOpts = {
@@ -392,22 +394,22 @@ export function DocsStaticWorkspace({
       ...(s.hue !== undefined ? { hue: s.hue } : {}),
       url: s.groups[0]?.leaves[0]?.href ?? rootPath,
       permission: 'read',
-      children: s.groups.map((group) => {
-        const groupKey = `${sectionId}/${group.id ?? slug(group.title)}`;
+      children: s.groups.map((g) => {
+        const groupKey = `${sectionId}/${g.id ?? slug(g.title)}`;
         return {
           type: 'branch',
-          origName: group.id ?? groupKey,
-          title: group.title,
-          path: group.path ?? groupKey,
-          ...(group.hue !== undefined ? { hue: group.hue } : {}),
+          origName: g.id ?? groupKey,
+          title: g.title,
+          path: g.path ?? groupKey,
+          ...(g.hue !== undefined ? { hue: g.hue } : {}),
           permission: 'read',
-          children: group.leaves.map((leaf) => ({
+          children: g.leaves.map((l) => ({
             type: 'leaf',
-            origName: leaf.id ?? `${groupKey}/${slug(leaf.title)}`,
-            path: leaf.path ?? storageKey(leaf.href),
-            url: leaf.href,
+            origName: l.id ?? `${groupKey}/${slug(l.title)}`,
+            path: l.path ?? storageKey(l.href),
+            url: l.href,
             permission: 'read',
-            ...leaf,
+            ...l,
           })),
         };
       }),

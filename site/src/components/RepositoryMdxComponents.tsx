@@ -18,13 +18,19 @@ import {
 import type { ComponentType, ReactNode } from 'react';
 
 /*//////////////////////////////////////////////////
-COMPONENTS
+TYPES
 //////////////////////////////////////////////////*/
 
 /**
  * Shared input shape for repository-authored MDX components.
  */
 type MdxProps = Record<string, unknown> & { children?: ReactNode };
+
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 
 /**
  * Returns authored MDX values only when they are strings.

@@ -22,10 +22,9 @@ import {
 } from '@terra-symposium/styling/ui';
 
 /*//////////////////////////////////////////////////
-CONFIG
+TYPES
 //////////////////////////////////////////////////*/
 
-const S_REGEX = HygieneRegex.REGEX_S_REGEX_2();
 /**
  * Search-index fields consumed by the Docs search ranking and result link renderer.
  */
@@ -35,6 +34,13 @@ type SearchDoc = {
   href: string;
   text: string;
 };
+
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
+const S_REGEX = HygieneRegex.REGEX_S_REGEX_2();
 
 /*//////////////////////////////////////////////////
 COMPONENTS

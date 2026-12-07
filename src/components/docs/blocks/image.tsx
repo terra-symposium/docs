@@ -24,6 +24,16 @@ import type {
 import type { JSX } from 'react';
 
 /*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
+/**
+ * Sanity Portable Text image fields authored in documentation content.
+ */
+type DocsImgBlock = DocsBlock<'docImage'>;
+
+
+/*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/
 
@@ -100,10 +110,6 @@ export function docsImageRenderer(
   );
 }
 
-/**
- * Sanity Portable Text image fields authored in documentation content.
- */
-type DocsImgBlock = DocsBlock<'docImage'>;
 
 const FIELD_LABEL = 'block text-sm font-medium text-primary-12';
 

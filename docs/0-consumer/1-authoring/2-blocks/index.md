@@ -102,7 +102,7 @@ Pipe tables suit simple comparisons. Preserve native HTML table markup when exis
 
 ### Diagrams
 
-Use Nodes for flow, dependencies, hand-offs, and state. In Markdown, write `nodes` and `edges` as valid JSON arrays with double-quoted keys and strings and no trailing commas. Preview every diagram to confirm it renders as a diagram.
+Use the registered `<Nodes>` block for flow, dependencies, hand-offs, and state. Match the attribute syntax to the source file: Markdown uses JSON arrays with double-quoted keys and strings and no trailing commas; MDX uses JavaScript array props as shown in the [Nodes fixture](/1-developer/4-fixture/5-nodes/). Inspect the host's renderer or MDX component map before adding imports or custom markup. Keep each node and edge object on one line. Preview every diagram to confirm its labels and connections render.
 
 This diagram shows the boundary between editing and persistence:
 

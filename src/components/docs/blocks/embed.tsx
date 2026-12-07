@@ -15,6 +15,10 @@ import * as HygieneRegex from '../../../lib/regex.mjs';
 import type { DocsBlock } from '../../../lib/types.js';
 import type { JSX } from 'react';
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Converts recognized YouTube links to embed URLs and renders other sources in an iframe unchanged.
  *

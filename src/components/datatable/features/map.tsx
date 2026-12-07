@@ -21,7 +21,7 @@ import type * as Leaflet from 'leaflet';
 import type * as ReactLeaflet from 'react-leaflet';
 
 /*//////////////////////////////////////////////////
-MAP TYPES
+TYPES
 //////////////////////////////////////////////////*/
 
 /**
@@ -40,6 +40,10 @@ interface MapLibs {
   L: typeof Leaflet;
   RL: typeof ReactLeaflet;
 }
+
+
+
+
 
 /*//////////////////////////////////////////////////
 CONSTANTS

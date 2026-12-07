@@ -25,10 +25,20 @@ import type {
 } from '../../../lib/types.js';
 import type { JSX } from 'react';
 
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
 /**
  * Sanity Portable Text callout data consumed by the docs editor and renderer.
  */
 type CalloutBlock = DocsBlock<'callout'>;
+
+
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
 
 /**
  * Renders a Docs callout and its nested rich-text body.

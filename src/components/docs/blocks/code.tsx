@@ -71,6 +71,16 @@ import type { JSX } from 'react';
 import type { Extension } from '@codemirror/state';
 
 /*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
+/**
+ * Sanity Portable Text code-block fields used by the docs editor.
+ */
+type CodeBlockData = DocsBlock<'code'>;
+
+
+/*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
 
@@ -118,6 +128,10 @@ const expand = (v: EditorView | null): void => {
     },
   });
 };
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
 
 /**
  * Renders the loading placeholder for deferred Docs content.
@@ -822,10 +836,6 @@ export function CodeBlock(
 
 Object.assign(BlockSkeleton, { displayName: 'DocsCodeBlockSkeleton' });
 
-/**
- * Sanity Portable Text code-block fields used by the docs editor.
- */
-type CodeBlockData = DocsBlock<'code'>;
 
 /**
  * Renders a Docs code block from its authored block.

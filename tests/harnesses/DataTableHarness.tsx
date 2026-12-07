@@ -3,14 +3,24 @@
  * Mounts the public DataTable package export with deterministic local records.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
+import { Button } from '@terra-symposium/styling/ui';
 import {
   DataTable,
   DataTableDialogCell,
   DataTableToggleList,
 } from '@terra-symposium/docs/datatable';
 import type { DataRecord, SchemaAttr } from '@terra-symposium/docs/datatable';
-import { AddSheet } from '../../src/components/datatable/components/record/Record.js';
+
+// REACT
 import { useState, type JSX } from 'react';
+
+// INTERNAL
+import { AddSheet } from '../../src/components/datatable/components/record/Record.js';
 
 const records: DataRecord[] = [
   { _id: 'a', name: 'Zebra', group: 'same' },
@@ -25,6 +35,7 @@ const interfaceSchema: SchemaAttr[] = [
   { name: 'group', type: 'text', hidden: true },
 ];
 
+/** Provides public DataTable surfaces with deterministic records for browser tests. */
 export default function DataTableHarness(): JSX.Element {
   const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
   const data = params?.has('pagination')
@@ -102,7 +113,7 @@ export default function DataTableHarness(): JSX.Element {
           getKey={(item) => item.id}
           getLabel={(item) => item.label}
           getChecked={(item) => item.checked}
-          getDisabled={(item) => item.disabled}
+          getDisabled={(item) => item.disabled ?? false}
           onToggle={(item, checked) => setTogglePayload(JSON.stringify({ item, checked }))}
         />
         <pre aria-label="Toggle payload">{togglePayload}</pre>
@@ -112,9 +123,9 @@ export default function DataTableHarness(): JSX.Element {
           {({ data, setOpen }) => (
             <div>
               <p>Editor value: {data}</p>
-              <button type="button" onClick={() => setOpen(false)}>
+              <Button type="button" onClick={() => setOpen(false)}>
                 Save and close
-              </button>
+              </Button>
             </div>
           )}
         </DataTableDialogCell>

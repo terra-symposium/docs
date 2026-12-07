@@ -29,7 +29,7 @@ test.describe('editor DOM helpers', () => {
     async ({ page }) => {
       await page.goto('/editor-dom-harness/');
       const state = await page.evaluate(() => {
-        const api = (window as EditorDomWindow).__editorDom;
+        const api = (window as unknown as EditorDomWindow).__editorDom;
         const root = document.createElement('div');
         root.append(document.createTextNode('one'));
         const span = document.createElement('span');
@@ -91,7 +91,7 @@ test.describe('editor DOM helpers', () => {
     async ({ page }) => {
       await page.goto('/editor-dom-harness/');
       const outcome = await page.evaluate(() => {
-        const api = (window as EditorDomWindow).__editorDom;
+        const api = (window as unknown as EditorDomWindow).__editorDom;
         const original = window.requestAnimationFrame;
         const frames: FrameRequestCallback[] = [];
         window.requestAnimationFrame = (callback) => {
@@ -121,7 +121,7 @@ test.describe('editor DOM helpers', () => {
     async ({ page }) => {
       await page.goto('/editor-dom-harness/');
       const values = await page.evaluate(() => {
-        const api = (window as EditorDomWindow).__editorDom;
+        const api = (window as unknown as EditorDomWindow).__editorDom;
         const codeBlock = document.createElement('div');
         codeBlock.className = 'code-block';
         const editor = document.createElement('div');
@@ -151,7 +151,7 @@ test.describe('editor DOM helpers', () => {
     async ({ page }) => {
       await page.goto('/editor-dom-harness/');
       const markdown = await page.evaluate(() => {
-        const api = (window as EditorDomWindow).__editorDom;
+        const api = (window as unknown as EditorDomWindow).__editorDom;
         return api.htmlToMd(
           '<h2>Title</h2><p><strong>Bold</strong> and <em>soft</em><br>next <a href="/ref">link</a></p><blockquote><p>Quote</p></blockquote><ol><li>First</li></ol><pre><code class="language-ts">const x = 1</code></pre><table class="grid"><tr><td data-x="y"><p>Cell</p></td></tr></table><img alt="Diagram" src="/map.png"><p>Start</p><p>|||</p><p>Finish</p>',
         );

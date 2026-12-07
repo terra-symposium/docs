@@ -216,7 +216,11 @@ test(
     await expect(page.getByRole('option', { name: '>= (value)', exact: true })).toBeVisible();
 
     await filter.fill('active:');
-    await page.getByRole('option', { name: 'true', exact: true }).click();
+    await expect(page.getByRole('option', { name: 'true', exact: true })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await filter.press('Enter');
     await expect(page.getByLabel('Filter query')).toHaveText('active:true');
   },
 );

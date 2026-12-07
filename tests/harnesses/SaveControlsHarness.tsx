@@ -3,13 +3,24 @@
  * Exposes DataTable SaveControls recovery state for focused browser assertions.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
+import { Button } from '@terra-symposium/styling/ui';
 import { map } from 'nanostores';
 import { useStore } from '@nanostores/react';
+
+// REACT
 import { useState, type JSX } from 'react';
+
+// INTERNAL
 import { SaveControls } from '../../src/components/datatable/features/save.js';
 import type {
   CacheRecord,
   DataRecord,
+  DataTablePersistedUi,
   DataTableUiState,
   InterfaceCfg,
   InterfaceExportBundle,
@@ -68,6 +79,7 @@ const payload: InterfaceExportBundle = {
 const interfaceStore = map<InterfaceCfg>(currentInterface);
 const cacheStore = map<CacheRecord>(currentCache);
 
+/** Exposes DataTable SaveControls state transitions for browser recovery assertions. */
 export default function SaveControlsHarness(): JSX.Element {
   const storedInterface = useStore(interfaceStore);
   const storedCache = useStore(cacheStore);
@@ -135,7 +147,7 @@ export default function SaveControlsHarness(): JSX.Element {
       <output aria-label="Baseline snapshots">
         {JSON.stringify({ baselineInterface, baselineCache, baselineData })}
       </output>
-      <button
+      <Button
         type="button"
         onClick={() => {
           const current = interfaceStore.get();
@@ -150,7 +162,7 @@ export default function SaveControlsHarness(): JSX.Element {
         }}
       >
         Mutate restored snapshots
-      </button>
+      </Button>
       <div data-testid="export-controls">
         <SaveControls
           changed

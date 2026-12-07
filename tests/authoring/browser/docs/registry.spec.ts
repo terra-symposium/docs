@@ -194,7 +194,7 @@ test('editor preserves legacy and unsupported source through normalization', asy
   const output = JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]');
   expect(output[0].children[0].text).toBe('Legacy text');
   expect(output[1].children[0].marks).toContain('code');
-  expect(output[1].children[1]).toEqual(legacy[1].children[1]);
+  expect(output[1]!.children[1]!).toEqual(legacy[1]!.children![1]!);
   expect(output[2].content[0].children[0].text).toBe('Nested');
   expect(output).toContainEqual(legacy[3]);
 });

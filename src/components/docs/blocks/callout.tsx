@@ -37,6 +37,7 @@ type CalloutBlock = DocsBlock<'callout'>;
  *
  * @return The rendered callout block.
  */
+// @terra-test-source docs.authoring.callout.preview
 function Callout({ block }: { block: CalloutBlock }): JSX.Element {
   const kind = typeof block.kind === 'string' ? block.kind : 'note';
   return (
@@ -66,6 +67,7 @@ function Callout({ block }: { block: CalloutBlock }): JSX.Element {
  *
  * @return The editable callout and nested rich-text surface.
  */
+// @terra-test-source docs.authoring.callout.edit
 function CalloutEditor({
   attributes: attrs,
   children,
@@ -88,24 +90,28 @@ function CalloutEditor({
           aria-label="Callout title"
           className="mb-3 border-0 bg-transparent px-0 text-lg font-bold shadow-none"
           value={typeof block.title === 'string' ? block.title : kind === 'note' ? 'Note' : kind}
-          onChange={(e) =>
-            editor.send({
-              type: 'block.set',
-              at: path,
-              props: { title: e.currentTarget.value },
-            })
+          onChange={
+            // @terra-test-source docs.authoring.callout.edit-title
+            (e) =>
+              editor.send({
+                type: 'block.set',
+                at: path,
+                props: { title: e.currentTarget.value },
+              })
           }
         />
         <Editor
           content={(block.content ?? []) as unknown as Content}
           docsAttachments={[]}
           nested
-          onChange={(c) =>
-            editor.send({
-              type: 'block.set',
-              at: path,
-              props: { content: c as Content, markdown: '' },
-            })
+          onChange={
+            // @terra-test-source docs.authoring.callout.edit-content
+            (c) =>
+              editor.send({
+                type: 'block.set',
+                at: path,
+                props: { content: c as Content, markdown: '' },
+              })
           }
         />
         {children}
@@ -158,6 +164,7 @@ function CalloutEditor({
  *
  * :::
  */
+// @terra-test-source docs.authoring.callout.renderer
 export function renderCallout({
   attributes: attrs,
   children,

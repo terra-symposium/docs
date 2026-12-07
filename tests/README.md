@@ -13,7 +13,7 @@ Run commands at the repository root. `pnpm install --frozen-lockfile` installs t
 | `pnpm run test`                 | Unit and browser suites, in sequence.                                                     |
 | `pnpm run hygiene:all`          | Repository-wide Quality checks.                                                           |
 
-`config/test-coverage.json` is an exhaustive function inventory for its declared source files. The validator parses those files and requires each runtime function and callback to have one source marker and a linked assertion test, or a specific exclusion linked to the owning test. It also verifies every manifest entry and test ID against the live source and test tree. Adding a file to `sources` means inventorying all of its functions, including nested callbacks; do not add a partial source scope or weaken the validator to get a green result. A marker is bookkeeping, not proof: the linked test must assert the behavior named by the row. Prefer mapping several callbacks to one owner journey only when its assertion observes their result; otherwise add a focused test. `config/tests.json` assigns the unit and browser commands to CI. A green browser listing proves discovery only; inspect the result report for execution.
+`config/test-coverage.json` is an exhaustive function inventory for its declared source files. The validator parses those files and requires each runtime function and callback to have one source marker and a linked assertion test, or a specific exclusion linked to the owning test. It also verifies every manifest entry and test ID against the live source and test tree. **It does not discover source files omitted from `sources`.** Before claiming repo-wide coverage, compare the scope list with every authored runtime source root and document deliberate boundaries for generated, vendored, and test-only code. Adding a file to `sources` means inventorying all of its functions, including nested callbacks; do not add a partial source scope or weaken the validator to get a green result. A marker is bookkeeping, not proof: the linked test must assert the behavior named by the row. Prefer mapping several callbacks to one owner journey only when its assertion observes their result; otherwise add a focused test. `config/tests.json` assigns the unit and browser commands to CI. A green browser listing proves discovery only; inspect the result report for execution.
 
 ## Domains and files
 
@@ -39,6 +39,8 @@ tests/
 ```
 
 `tests/browser/` contains cross-domain browser checks such as first-paint behavior. The Skills compiler is a separate package, so its tests remain in `packages/skills/tests/`; the unit runner includes them. Do not create parallel feature folders at the root when an owning domain already exists.
+
+`tests/site/visibility.test.mjs` owns `site/src/lib/visibility.mjs`: it verifies underscore-prefixed path segments across slash styles and frontmatter precedence (`sidebar.hidden`, then `hidden`, then `visibility`). A non-null sidebar value takes precedence; `null` falls through to the next authored field. The source map links both the exported predicate and its path-segment callback to these cases.
 
 Use `<behavior>.test.mjs` for Node cases and `<flow>.spec.ts` for Playwright cases. Keep filenames short: the parent folder supplies the domain, so avoid repeating it in the filename. A test title should state the behavior and important boundary. Add a stable `@terra-test-id` when the case participates in canonical evidence or a source-coverage mapping.
 

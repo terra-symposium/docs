@@ -15,9 +15,13 @@ HELPERS
  *
  * @return Whether metadata hides the page or its path contains an underscore-prefixed segment.
  */
+// @terra-test-source docs.site.visibility.page-hidden
 export function isPageHidden(relativePath, frontmatter = {}) {
   return (
-    relativePath.split(/[\\/]/u).some((segment) => segment.startsWith('_')) ||
+    relativePath.split(/[\\/]/u).some(
+      // @terra-test-source docs.site.visibility.hidden-segment
+      (segment) => segment.startsWith('_'),
+    ) ||
     (frontmatter.sidebar?.hidden ?? frontmatter.hidden ?? frontmatter.visibility === 'hidden')
   );
 }

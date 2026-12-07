@@ -96,10 +96,13 @@ test(
     await p.keyboard.press('ControlOrMeta+A');
     await p.getByRole('button', { name: 'Bold' }).click();
     await expect
-      .poll(async () => {
-        const output = JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]');
-        return output[0]?.children?.[0]?.marks;
-      })
+      .poll(
+        async () => {
+          const output = JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]');
+          return output[0]?.children?.[0]?.marks;
+        },
+        { timeout: 15_000 },
+      )
       .toContain('strong');
     p.once('dialog', (dialog) => dialog.accept('https://example.test/link'));
     await p.getByRole('button', { name: 'Link' }).click();

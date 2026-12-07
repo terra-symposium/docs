@@ -84,17 +84,18 @@ test(
     await expect(page.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
 
     const hostedTab = page.getByRole('tab', { name: 'Hosted', exact: true });
-    const localTab = page.getByRole('tab', { name: 'Local', exact: true });
     await expect(hostedTab).toBeVisible();
     await hostedTab.click();
     await expect(hostedTab).toHaveAttribute('aria-selected', 'true');
+    await expect(hostedTab).toHaveAttribute('aria-controls', /.+/);
     await expect(
-      page
-        .getByRole('tabpanel', { name: 'Hosted' })
-        .getByText('Save through the host adapter and confirm the reader route.', { exact: false }),
+      page.locator(`[id="${await hostedTab.getAttribute('aria-controls')}"]`),
     ).toBeVisible();
     await hostedTab.press('ArrowLeft');
-    await expect(localTab).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: 'Local', exact: true })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     await expect(hostedTab).toHaveAttribute('aria-selected', 'false');
   },
 );

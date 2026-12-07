@@ -43,7 +43,7 @@ test.describe('workspace state', () => {
       });
       await page.goto('/state-harness/');
       const fallback = await page.evaluate(() => {
-        const state = (window as StateWindow).__docsState;
+        const state = (window as unknown as StateWindow).__docsState;
         return [state.$mode.get(), state.$sidebar.get()];
       });
       await page.evaluate(() => {
@@ -52,7 +52,7 @@ test.describe('workspace state', () => {
       });
       await page.reload();
       const result = await page.evaluate(() => {
-        const state = (window as StateWindow).__docsState;
+        const state = (window as unknown as StateWindow).__docsState;
         const initial = [state.$mode.get(), state.$sidebar.get()];
         const cursor = { anchorOffset: 1, focusOffset: 2 };
         state.$mode.set('attachments');
@@ -86,7 +86,7 @@ test.describe('workspace state', () => {
     await page.goto('/state-harness/');
 
     const values = await page.evaluate(() => {
-      const state = (window as StateWindow).__docsState;
+      const state = (window as unknown as StateWindow).__docsState;
       return [state.$mode.get(), state.$sidebar.get()];
     });
 
@@ -104,7 +104,7 @@ test.describe('workspace state', () => {
     async ({ page }) => {
       await page.goto('/state-harness/');
       const values = await page.evaluate(async () => {
-        const state = (window as StateWindow).__docsState;
+        const state = (window as unknown as StateWindow).__docsState;
         const id = await state.mountAtom('$hydrating');
         state.batch(() => state.$hydrating.set(3));
         const beforeUnmount = state.observerValues(id);
@@ -136,7 +136,7 @@ test.describe('workspace state', () => {
     async ({ page }) => {
       await page.goto('/state-harness/');
       const values = await page.evaluate(async () => {
-        const state = (window as StateWindow).__docsState;
+        const state = (window as unknown as StateWindow).__docsState;
         const id = await state.mountTransition();
         const listenerValues: string[] = [];
         const listener = () => listenerValues.push(state.transitionStore.transition);
@@ -175,7 +175,7 @@ test.describe('workspace state', () => {
     async ({ page }) => {
       await page.goto('/state-harness/');
       const states = await page.evaluate(() => {
-        const state = (window as StateWindow).__docsState;
+        const state = (window as unknown as StateWindow).__docsState;
         state.resetEditorMounts('/guide', ['table:one', 'table:two']);
         state.setEditorMount('/other', 'wrong-route', true, 'table');
         state.setEditorMount('/guide', undefined, true, 'table');

@@ -7,13 +7,16 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// NODE
+import { readFile } from 'node:fs/promises';
+
+// TEST SUPPORT
 import {
   expect,
   test,
   XL_VIEWPORT_TEST,
   waitForWorkspaceReady,
 } from '../../harnesses/workspace-support';
-import { readFile } from 'node:fs/promises';
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -34,7 +37,8 @@ test.describe('local source downloads', () => {
         .fill('Getting started with Docs');
       const editor = p
         .getByRole('region', { name: 'Content editor' })
-        .getByRole('textbox', { name: 'Document editor' });
+        .getByRole('textbox', { name: 'Document editor' })
+        .first();
       await editor.locator('p').first().click();
       await p.keyboard.press('End');
       await p.keyboard.insertText(' The downloaded file includes this edit.');

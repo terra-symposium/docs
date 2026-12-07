@@ -29,12 +29,8 @@ test.describe('Docs hue first paint', () => {
             hue: siteStyle.getPropertyValue('--hue').trim(),
             background: siteStyle.getPropertyValue('--primary-1').trim(),
             foreground: siteStyle.getPropertyValue('--primary-12').trim(),
-            rawBackground: siteStyle
-              .getPropertyValue(`--primary${siteStyle.colorScheme === 'dark' ? 'Dark' : 'Light'}1`)
-              .trim(),
-            rawForeground: siteStyle
-              .getPropertyValue(`--primary${siteStyle.colorScheme === 'dark' ? 'Dark' : 'Light'}12`)
-              .trim(),
+            rawBackground: siteStyle.getPropertyValue(`--primary${siteStyle.colorScheme === 'dark' ? 'Dark' : 'Light'}1`).trim(),
+            rawForeground: siteStyle.getPropertyValue(`--primary${siteStyle.colorScheme === 'dark' ? 'Dark' : 'Light'}12`).trim(),
             colorScheme: siteStyle.colorScheme,
             workspace: workspaceStyle
               ? {

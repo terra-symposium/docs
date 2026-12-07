@@ -12,20 +12,12 @@ import { useEffect, useMemo, useState } from 'react';
 
 // COMPONENTS
 import * as HygieneRegex from '../../../src/lib/regex.mjs';
-import {
-  CmdDialog,
-  CmdEmpty,
-  CmdGroup,
-  CmdInput,
-  CmdItem,
-  CmdList,
-} from '@terra-symposium/styling/ui';
+import { CmdDialog, CmdEmpty, CmdGroup, CmdInput, CmdItem, CmdList } from '@terra-symposium/styling/ui';
 
 /*//////////////////////////////////////////////////
-CONFIG
+TYPES
 //////////////////////////////////////////////////*/
 
-const S_REGEX = HygieneRegex.REGEX_S_REGEX_2();
 /**
  * Search-index fields consumed by the Docs search ranking and result link renderer.
  */
@@ -35,6 +27,12 @@ type SearchDoc = {
   href: string;
   text: string;
 };
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
+const S_REGEX = HygieneRegex.REGEX_S_REGEX_2();
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -87,10 +85,7 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
         if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
           event.preventDefault();
           open();
-        } else if (
-          event.key === '/' &&
-          !/input|textarea|select/i.test((event.target as HTMLElement)?.tagName ?? '')
-        ) {
+        } else if (event.key === '/' && !/input|textarea|select/i.test((event.target as HTMLElement)?.tagName ?? '')) {
           event.preventDefault();
           open();
         }
@@ -148,9 +143,7 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
               score:
                 terms.filter(
                   // @terra-test-source docs.site.search.rank-match
-                  (term) =>
-                    title.includes(term) ||
-                    `${document.description} ${document.text}`.toLowerCase().includes(term),
+                  (term) => title.includes(term) || `${document.description} ${document.text}`.toLowerCase().includes(term),
                 ).length *
                   10 +
                 terms.filter(
@@ -167,20 +160,14 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
         )
         .sort(
           // @terra-test-source docs.site.search.rank-sort
-          (left, right) =>
-            right.score - left.score || left.document.title.localeCompare(right.document.title),
+          (left, right) => right.score - left.score || left.document.title.localeCompare(right.document.title),
         )
         .slice(0, 10)
         .map(
           // @terra-test-source docs.site.search.excerpt-map
           ({ document, score }) => {
             const normText = document.text.replace(HygieneRegex.REGEX_S_G_REGEX(), ' ').trim();
-            const start = Math.max(
-              0,
-              normText
-                .toLowerCase()
-                .indexOf((query.trim().split(S_REGEX)[0] ?? query).toLowerCase()) - 72,
-            );
+            const start = Math.max(0, normText.toLowerCase().indexOf((query.trim().split(S_REGEX)[0] ?? query).toLowerCase()) - 72);
             const end = Math.min(normText.length, start + 190);
             return {
               document,
@@ -210,9 +197,7 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
       <CmdList className="max-h-[min(60vh,32rem)] p-2">
         {failed ? <CmdEmpty>Search is unavailable right now.</CmdEmpty> : null}
         {!loaded && !failed ? <CmdEmpty>Loading search…</CmdEmpty> : null}
-        {loaded && query.trim() && results.length === 0 ? (
-          <CmdEmpty>No matching pages.</CmdEmpty>
-        ) : null}
+        {loaded && query.trim() && results.length === 0 ? <CmdEmpty>No matching pages.</CmdEmpty> : null}
         {results.length > 0 ? (
           <CmdGroup>
             {results.map(
@@ -232,9 +217,7 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
                 >
                   <span className="flex min-w-0 flex-col gap-1">
                     <strong>{d.title}</strong>
-                    {d.description ? (
-                      <span className="text-sm text-primary-11">{d.description}</span>
-                    ) : null}
+                    {d.description ? <span className="text-sm text-primary-11">{d.description}</span> : null}
                     <small className="line-clamp-2 text-xs text-primary-10">{e}</small>
                   </span>
                 </CmdItem>

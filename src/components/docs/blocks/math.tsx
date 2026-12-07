@@ -24,17 +24,12 @@ import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { DOCS_LAYOUT_CLASSES } from '../../../lib/docs/layout-classes.js';
 
 // TYPES
-import type {
-  BlockTgt,
-  DocsBlock,
-  PortableTextBlockEditorProps,
-  PortableTextBlockRendererProps,
-} from '../../../lib/types.js';
+import type { BlockTgt, DocsBlock, PortableTextBlockEditorProps, PortableTextBlockRendererProps } from '../../../lib/types.js';
 import type { JSX } from 'react';
 import type { InlineObjectRenderProps } from '@portabletext/editor';
 
 /*//////////////////////////////////////////////////
-CONFIG
+TYPES
 //////////////////////////////////////////////////*/
 
 /**
@@ -87,17 +82,7 @@ COMPONENTS
  * $$
  */
 // @terra-test-source docs.authoring.math.render
-export function renderMath({
-  code,
-  inline,
-  className,
-  write,
-}: {
-  code: string;
-  inline?: boolean;
-  className?: string;
-  write?: (code: string, inline?: boolean) => void;
-}): JSX.Element {
+export function renderMath({ code, inline, className, write }: { code: string; inline?: boolean; className?: string; write?: (code: string, inline?: boolean) => void }): JSX.Element {
   const [open, setOpen] = useState(false);
   const [val, setVal] = useState(code);
   const ref = useRef<HTMLSpanElement>(null);
@@ -156,20 +141,13 @@ export function renderMath({
       <Popover open={open} onOpenChange={setOpen}>
         <span
           ref={ref}
-          className={cn(
-            'math-wrapper relative cursor-context-menu select-none outline-none ring-0',
-            inline ? 'inline-block' : 'block',
-          )}
+          className={cn('math-wrapper relative cursor-context-menu select-none outline-none ring-0', inline ? 'inline-block' : 'block')}
           contentEditable={false}
           data-docs-editor-block="math"
           data-math-inline={inline ? 'true' : 'false'}
           data-math-code={code}
         >
-          <PopoverPrimitive.Anchor
-            className={cn('pointer-events-none', inline ? 'inline-block' : 'block')}
-          >
-            {math}
-          </PopoverPrimitive.Anchor>
+          <PopoverPrimitive.Anchor className={cn('pointer-events-none', inline ? 'inline-block' : 'block')}>{math}</PopoverPrimitive.Anchor>
         </span>
         <PopoverContent
           align="center"
@@ -181,12 +159,7 @@ export function renderMath({
           onInteractOutside={
             /* @terra-test-source docs.authoring.math.outside-interaction */
             (e) => {
-              if (
-                (e.target as HTMLElement).closest(
-                  '[data-radix-popper-content-wrapper], [data-radix-menu-content]',
-                )
-              )
-                e.preventDefault();
+              if ((e.target as HTMLElement).closest('[data-radix-popper-content-wrapper], [data-radix-menu-content]')) e.preventDefault();
             }
           }
         >
@@ -261,18 +234,8 @@ function MathBlock({ block }: { block: MathBlockData }): JSX.Element {
  * @return The math block renderer in editable or read-only mode.
  */
 /* @terra-test-source docs.authoring.math.block-renderer */
-export function renderMathBlock({
-  attributes: attrs,
-  children,
-  node,
-  path,
-  readOnly,
-}: PortableTextBlockRendererProps<MathBlockData>): JSX.Element {
-  return readOnly ? (
-    <MathBlock block={node} />
-  ) : (
-    <MathEditor attributes={attrs} children={children} node={node} path={path} />
-  );
+export function renderMathBlock({ attributes: attrs, children, node, path, readOnly }: PortableTextBlockRendererProps<MathBlockData>): JSX.Element {
+  return readOnly ? <MathBlock block={node} /> : <MathEditor attributes={attrs} children={children} node={node} path={path} />;
 }
 
 /**
@@ -322,8 +285,7 @@ function MathEditorContent({
         code: math.code ?? '',
         ...(math.inline === undefined ? {} : { inline: math.inline }),
         /* @terra-test-source docs.authoring.math.persist-edit */
-        write: (c, i) =>
-          editor.send({ type: 'block.set', at: path, props: { code: c, inline: i } }),
+        write: (c, i) => editor.send({ type: 'block.set', at: path, props: { code: c, inline: i } }),
       })}
       {children}
     </div>
@@ -345,19 +307,9 @@ Object.assign(MathEditorContent, { displayName: 'DocsMathEditorContent' });
  * @returns The inline formula with its editor attributes and nested content.
  */
 // @terra-test-source docs.authoring.math.inline-component
-export function MathInline({
-  attributes: attrs,
-  children,
-  node,
-}: InlineObjectRenderProps): React.JSX.Element {
+export function MathInline({ attributes: attrs, children, node }: InlineObjectRenderProps): React.JSX.Element {
   return (
-    <span
-      {...attrs}
-      className="mx-1 inline align-baseline"
-      contentEditable={false}
-      data-terra-inline="math"
-      suppressContentEditableWarning
-    >
+    <span {...attrs} className="mx-1 inline align-baseline" contentEditable={false} data-terra-inline="math" suppressContentEditableWarning>
       {renderMath({
         code: (node as { code?: string }).code || '',
         inline: true,

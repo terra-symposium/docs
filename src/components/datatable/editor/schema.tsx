@@ -82,11 +82,7 @@ function SchemaRow({
   return (
     <div className="grid grid-cols-[1fr_100px_32px_32px] items-center gap-2">
       {/* name */}
-      <Input
-        value={field.name}
-        onChange={(e) => update(field.index, { name: e.target.value })}
-        className="h-7 font-mono text-xs"
-      />
+      <Input value={field.name} onChange={(e) => update(field.index, { name: e.target.value })} className="h-7 font-mono text-xs" />
       {/* type */}
       <Select
         value={field.type}
@@ -155,10 +151,7 @@ function SchemaRow({
  *
  * @returns The schema editor.
  */
-export function SchemaEditor({
-  store,
-  preview,
-}: SubEditorProps & { preview: unknown[] }): JSX.Element {
+export function SchemaEditor({ store, preview }: SubEditorProps & { preview: unknown[] }): JSX.Element {
   // EDITOR STATE
   const cfg = useStore(store);
 
@@ -187,10 +180,7 @@ export function SchemaEditor({
   // HANDLERS
   const update = (index: number, patch: Partial<SchemaAttr>): void => {
     // validate unique
-    if (
-      patch.name &&
-      cfg.fields.some((f, i) => i !== index && f.name.toLowerCase() === patch.name!.toLowerCase())
-    ) {
+    if (patch.name && cfg.fields.some((f, i) => i !== index && f.name.toLowerCase() === patch.name!.toLowerCase())) {
       toast.error('Name exists');
       return;
     }
@@ -201,13 +191,7 @@ export function SchemaEditor({
   };
 
   const fill = (name: string): Record<string, string> => {
-    const paths = Array.from(
-      new Set(
-        cfg.sources
-          .map((s) => s.mapping[name])
-          .filter((p): p is string => typeof p === 'string' && p.trim().length > 0),
-      ),
-    );
+    const paths = Array.from(new Set(cfg.sources.map((s) => s.mapping[name]).filter((p): p is string => typeof p === 'string' && p.trim().length > 0)));
     if (!paths.length || !preview.length) return {};
     const next: Record<string, string> = {};
     paths.forEach((p) => {

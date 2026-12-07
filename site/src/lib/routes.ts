@@ -29,11 +29,7 @@ export function pageHref(slug: string, base = '/'): string {
  * @returns A route href or `undefined` when no visible page exists.
  */
 // @terra-test-source docs.site.routes.first-leaf
-export function firstAvailableLeafHref(
-  navigation: DocsNavNode[],
-  pages: RoutePage[],
-  base = '/',
-): string | undefined {
+export function firstAvailableLeafHref(navigation: DocsNavNode[], pages: RoutePage[], base = '/'): string | undefined {
   const pending = [...navigation].reverse();
   let agentLeaf: string | undefined;
   while (pending.length) {
@@ -62,10 +58,6 @@ export function firstAvailableLeafHref(
  * @returns A valid home href under the configured base.
  */
 // @terra-test-source docs.site.routes.not-found-home
-export function notFoundHomeHref(
-  navigation: DocsNavNode[],
-  pages: RoutePage[],
-  base = '/',
-): string {
+export function notFoundHomeHref(navigation: DocsNavNode[], pages: RoutePage[], base = '/'): string {
   return firstAvailableLeafHref(navigation, pages, base) ?? pageHref('', base);
 }

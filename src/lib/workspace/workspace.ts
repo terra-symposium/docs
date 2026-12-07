@@ -26,10 +26,7 @@ GENERAL
 
 export const ASIDES = ['note', 'tip', 'info', 'example', 'caution', 'danger'];
 const ASSET_CHUNK_SIZE_BYTES = 0.9 * 1024 * 1024;
-export const document: Document =
-  typeof globalThis !== 'undefined' && typeof globalThis.document !== 'undefined'
-    ? globalThis.document
-    : (undefined as unknown as Document);
+export const document: Document = typeof globalThis !== 'undefined' && typeof globalThis.document !== 'undefined' ? globalThis.document : (undefined as unknown as Document);
 /**
  * Converts a Docs path segment into a lowercase node name, replacing unsupported characters with hyphens.
  *
@@ -37,8 +34,7 @@ export const document: Document =
  *
  * @return Lowercase node name with unsupported characters replaced by hyphens.
  */
-export const sanitizeName = (name: string): string =>
-  name.replace(HygieneRegex.REGEX_A_Z0_9_GI_REGEX(), '-').toLowerCase();
+export const sanitizeName = (name: string): string => name.replace(HygieneRegex.REGEX_A_Z0_9_GI_REGEX(), '-').toLowerCase();
 /**
  * Checks whether a Docs path names an index page.
  *
@@ -46,8 +42,7 @@ export const sanitizeName = (name: string): string =>
  *
  * @return Whether the path ends in `index.md` or `index.mdx`.
  */
-export const isIndexFile = (path: string): boolean =>
-  HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(path || '');
+export const isIndexFile = (path: string): boolean => HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(path || '');
 
 /**
  * Subscribes React to a Docs store and returns its latest snapshot.
@@ -101,26 +96,17 @@ export async function uploadAssetChunked(
     resize?: boolean;
     grayscale?: boolean;
     previewAssetPath?: string;
-    onProgress?: (data: {
-      bytes: number;
-      currentChunk: number;
-      totalChunks: number;
-      message?: string;
-    }) => void;
+    onProgress?: (data: { bytes: number; currentChunk: number; totalChunks: number; message?: string }) => void;
   },
 ): Promise<{ path?: string; src?: string; compressedSize?: number; name?: string }> {
   const totalChunks = Math.ceil(file.size / ASSET_CHUNK_SIZE_BYTES) || 1;
-  let finalAsset: { path?: string; src?: string; compressedSize?: number; name?: string } | null =
-    null;
+  let finalAsset: { path?: string; src?: string; compressedSize?: number; name?: string } | null = null;
   for (let c = 0; c < totalChunks; c++) {
     const chunk = file.slice(c * ASSET_CHUNK_SIZE_BYTES, (c + 1) * ASSET_CHUNK_SIZE_BYTES);
     const formData = new FormData();
     formData.append('file', new File([chunk], file.name, { type: file.type }));
     formData.append('path', dPath);
-    formData.append(
-      'fileId',
-      `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
-    );
+    formData.append('fileId', `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`);
     formData.append('chunkIndex', String(c));
     formData.append('totalChunks', String(totalChunks));
     if (opts?.resize) formData.append('resize', 'true');
@@ -137,8 +123,7 @@ export async function uploadAssetChunked(
           compressedSize?: number;
           name?: string;
         };
-      if (opts?.onProgress)
-        opts.onProgress({ bytes: chunk.size, currentChunk: c + 1, totalChunks });
+      if (opts?.onProgress) opts.onProgress({ bytes: chunk.size, currentChunk: c + 1, totalChunks });
     } catch (err) {
       console.error(`[uploadAssetChunked] Error on chunk ${c}:`, err);
       throw err;
@@ -155,25 +140,14 @@ export async function uploadAssetChunked(
  * @param content Text, bytes, or an existing Blob to download.
  * @param type MIME type used for the Blob and Markdown extension decision.
  */
-export function download(
-  filename: string,
-  content: string | ArrayBuffer | Blob,
-  type = 'text/plain',
-): void {
+export function download(filename: string, content: string | ArrayBuffer | Blob, type = 'text/plain'): void {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     warn('download', 'Bypass requested execution; environment window context is dead.');
     return;
   }
   let dlName = filename;
-  if (
-    type === 'text/markdown' &&
-    !dlName.toLowerCase().endsWith('.md') &&
-    !dlName.toLowerCase().endsWith('.mdx')
-  )
-    dlName += '.mdx';
-  const href = URL.createObjectURL(
-    content instanceof Blob ? content : new Blob([content], { type }),
-  );
+  if (type === 'text/markdown' && !dlName.toLowerCase().endsWith('.md') && !dlName.toLowerCase().endsWith('.mdx')) dlName += '.mdx';
+  const href = URL.createObjectURL(content instanceof Blob ? content : new Blob([content], { type }));
   const link = document.createElement('a');
   link.href = href;
   link.download = dlName;
@@ -224,18 +198,13 @@ export function captureNodePath(root: Node, tgt: Node | null): number[] | null {
  *
  * @return The character offset from the beginning of the editor, or `null` if the node is absent or outside it.
  */
-export function captureLinearOffset(
-  root: HTMLElement,
-  node: Node | null,
-  offset = 0,
-): number | null {
+export function captureLinearOffset(root: HTMLElement, node: Node | null, offset = 0): number | null {
   if (!node) return null;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let total = 0;
   let cur = walker.nextNode();
   while (cur) {
-    if (cur === (node instanceof Text ? node : (node.childNodes[offset] ?? node)))
-      return total + Math.min(offset, cur.textContent?.length ?? 0);
+    if (cur === (node instanceof Text ? node : (node.childNodes[offset] ?? node))) return total + Math.min(offset, cur.textContent?.length ?? 0);
     total += cur.textContent?.length ?? 0;
     cur = walker.nextNode();
   }
@@ -277,11 +246,7 @@ export function resolveLinearOffset(root: HTMLElement, i?: number): Range | null
  * @param md Markdown source to insert.
  * @param selection Saved editor selection to restore before insertion, when available.
  */
-export function pasteMd(
-  insert: (md: string, rootEnd?: boolean, selection?: EditorSel | null) => void,
-  md: string,
-  selection?: EditorSel | null,
-): void {
+export function pasteMd(insert: (md: string, rootEnd?: boolean, selection?: EditorSel | null) => void, md: string, selection?: EditorSel | null): void {
   if (typeof window !== 'undefined') {
     window.requestAnimationFrame(() =>
       window.requestAnimationFrame(() => {
@@ -329,11 +294,8 @@ export function withImport(md: string, statement: string): string {
 export function codeViewOf(): EditorView | null {
   if (typeof document === 'undefined') return null;
   return (
-    (
-      (document.activeElement instanceof Element
-        ? document.activeElement.closest<HTMLElement>('.code-block .cm-editor')
-        : null) as (HTMLElement & { cmView?: { view?: EditorView } }) | null
-    )?.cmView?.view ?? null
+    ((document.activeElement instanceof Element ? document.activeElement.closest<HTMLElement>('.code-block .cm-editor') : null) as (HTMLElement & { cmView?: { view?: EditorView } }) | null)?.cmView
+      ?.view ?? null
   );
 }
 
@@ -431,9 +393,7 @@ export function htmlToMd(html: string): string {
         text = el.closest('pre') ? children : `\`${children}\``;
         break;
       case 'pre': {
-        const match = el
-          .querySelector('code')
-          ?.className.match(HygieneRegex.REGEX_LANGUAGE_A_Z0_9_I_REGEX());
+        const match = el.querySelector('code')?.className.match(HygieneRegex.REGEX_LANGUAGE_A_Z0_9_I_REGEX());
         text = `\n\`\`\`${match ? match[1] : 'text'}\n${children.trim()}\n\`\`\`\n`;
         break;
       }
@@ -619,8 +579,7 @@ export const keepDeepPath = (curr: string, n: string): string => {
   // prettier-ignore
   const nxt = n.replace(HygieneRegex.REGEX_DOCS_REGEX(), '').replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '').split('/').filter(Boolean);
   if (!nxt.length) return n;
-  if (cur.length > nxt.length && cur.slice(cur.length - nxt.length).join('/') === nxt.join('/'))
-    return curr;
+  if (cur.length > nxt.length && cur.slice(cur.length - nxt.length).join('/') === nxt.join('/')) return curr;
   return n;
 };
 
@@ -651,14 +610,10 @@ const VAL_BY_KIND: Record<string, string> = {
 export function toolbarFocusValue(el: Element, vals: readonly string[]): string | null {
   const text = el.closest('h1, h2, h3, h4, h5, h6, p');
   if (text) return text.tagName.toLowerCase();
-  if (el.closest('td, th')?.closest('[data-docs-editor-block="DocsTable"], [data-block="table"]'))
-    return 'p';
-  const block = el.closest(
-    '[data-docs-editor-block], [data-block], .math-wrapper, [data-math-code], [data-docs-view-root="true"]',
-  );
+  if (el.closest('td, th')?.closest('[data-docs-editor-block="DocsTable"], [data-block="table"]')) return 'p';
+  const block = el.closest('[data-docs-editor-block], [data-block], .math-wrapper, [data-math-code], [data-docs-view-root="true"]');
   if (!block) return null;
-  const kind =
-    block.getAttribute('data-docs-editor-block') ?? block.getAttribute('data-block') ?? '';
+  const kind = block.getAttribute('data-docs-editor-block') ?? block.getAttribute('data-block') ?? '';
   if (kind && VAL_BY_KIND[kind]) return VAL_BY_KIND[kind];
   if (kind && vals.includes(kind.toLowerCase())) return kind.toLowerCase();
   if (block.matches('.math-wrapper, [data-math-code]')) return 'math';

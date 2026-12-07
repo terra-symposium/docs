@@ -5,11 +5,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  DOCS_BLOCK_SCHEMAS,
-  isDocBody,
-  PROBLEM_BLOCK_TYPES,
-} from '../../dist/lib/lib/runtime/schema.js';
+import { DOCS_BLOCK_SCHEMAS, isDocBody, PROBLEM_BLOCK_TYPES } from '../../dist/lib/lib/runtime/schema.js';
 
 // @terra-test-id docs.runtime.schema.is-doc-body
 test('docs.runtime.schema.is-doc-body accepts typed block arrays and rejects other host values', () => {

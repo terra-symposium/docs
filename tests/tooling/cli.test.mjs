@@ -9,14 +9,7 @@ import { initDocsProject } from '../../bin/init.mjs';
 
 // @terra-test-id docs.tooling.arguments.separates-options
 test('parseDocsArguments separates Docs options from Astro arguments', () => {
-  const { options, passthrough } = parseDocsArguments([
-    '--title',
-    'Example',
-    '--watch',
-    '--port',
-    '4400',
-    '--verbose',
-  ]);
+  const { options, passthrough } = parseDocsArguments(['--title', 'Example', '--watch', '--port', '4400', '--verbose']);
 
   assert.equal(options.get('--title'), 'Example');
   assert.equal(options.get('--port'), '4400');
@@ -69,8 +62,7 @@ test('initDocsProject does not overwrite an existing destination', async () => {
 test(
   'initDocsProject runs the package installer from the destination',
   {
-    skip:
-      process.platform === 'win32' ? 'Unix executable shim is not supported on Windows.' : false,
+    skip: process.platform === 'win32' ? 'Unix executable shim is not supported on Windows.' : false,
   },
   async () => {
     const result = await withPnpmShim(0, async ({ destination, trace }) => {
@@ -90,8 +82,7 @@ test(
 test(
   'initDocsProject reports package installer failure with its destination',
   {
-    skip:
-      process.platform === 'win32' ? 'Unix executable shim is not supported on Windows.' : false,
+    skip: process.platform === 'win32' ? 'Unix executable shim is not supported on Windows.' : false,
   },
   async () => {
     const result = await withPnpmShim(17, async ({ destination, trace }) => {

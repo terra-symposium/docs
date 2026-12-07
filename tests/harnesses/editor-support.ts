@@ -9,11 +9,11 @@ IMPORTS
 
 // TYPES
 import type { DocsBlockOpts } from '../../src/lib/types.js';
-import type { DocsHostAttachment } from '../../src/lib/types.js';
+import type { DocsHostAttch } from '../../src/lib/types.js';
 import type { Page } from '@playwright/test';
 
 /*//////////////////////////////////////////////////
-CONFIG
+TYPES
 //////////////////////////////////////////////////*/
 
 /**
@@ -38,16 +38,13 @@ export async function openEditor(
   page: Page,
   content: Content,
   opts: {
-    attachments?: DocsHostAttachment[];
+    attachments?: DocsHostAttch[];
     blocks?: DocsBlockOpts;
     nested?: boolean;
     persistKey?: string;
     publicWrapper?: boolean;
     readOnly?: boolean;
-    mockResponses?: Record<
-      string,
-      { data?: unknown; dataByInput?: Record<string, unknown>; error?: string }
-    >;
+    mockResponses?: Record<string, { data?: unknown; dataByInput?: Record<string, unknown>; error?: string }>;
     toolbar?: boolean;
   } = {},
 ): Promise<void> {

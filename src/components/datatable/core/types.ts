@@ -10,20 +10,12 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // TYPES
-import type {
-  Cell as TableInstanceCell,
-  ColumnSizingState,
-  ColumnDef,
-  PaginationState,
-  Row,
-  SortingState,
-  Table as TableInstance,
-} from '@tanstack/react-table';
+import type { Cell as TableInstanceCell, ColumnSizingState, ColumnDef, PaginationState, Row, SortingState, Table as TableInstance } from '@tanstack/react-table';
 import type { Dispatch, HTMLAttributes, ReactNode, SetStateAction } from 'react';
 import type { MapStore } from 'nanostores';
 
 /*//////////////////////////////////////////////////
-BASIC TYPES
+TYPES
 //////////////////////////////////////////////////*/
 
 /**
@@ -34,8 +26,7 @@ export type MergeMode = 'upsert' | 'patch' | 'append';
 /**
  * Data shape used to validate and render one schema field.
  */
-export type AttrType =
-  'text' | 'number' | 'boolean' | 'date' | 'select' | 'image' | 'phone' | 'url';
+export type AttrType = 'text' | 'number' | 'boolean' | 'date' | 'select' | 'image' | 'phone' | 'url';
 
 /**
  * A label and stored value offered by a select or tag field.
@@ -49,10 +40,6 @@ export interface FilterState {
   query?: string;
 }
 
-/*//////////////////////////////////////////////////
-SCHEMA
-//////////////////////////////////////////////////*/
-
 /**
  * Field configuration used for rendering, editing, source mapping, and persistence.
  */
@@ -63,10 +50,7 @@ export interface SchemaAttr {
   hidden?: boolean;
   removable?: boolean;
   transforms?: Record<string, string>;
-  sources?: Record<
-    string,
-    { mode: MergeMode; mergeKey?: boolean; default?: string; override?: string }
-  >;
+  sources?: Record<string, { mode: MergeMode; mergeKey?: boolean; default?: string; override?: string }>;
   options?: string[];
   aliases?: Record<string, string>;
   multiple?: boolean;
@@ -107,10 +91,6 @@ export interface DataSrc {
   virtual?: string[];
 }
 
-/*//////////////////////////////////////////////////
-INTERFACE CONFIGURATION
-//////////////////////////////////////////////////*/
-
 /**
  * Editable table interface definition shared between the runtime and editor.
  */
@@ -127,10 +107,6 @@ export interface InterfaceCfg {
 export interface SubEditorProps {
   store: MapStore<InterfaceCfg>;
 }
-
-/*//////////////////////////////////////////////////
-DATA
-//////////////////////////////////////////////////*/
 
 /**
  * A table row with a stable identifier and arbitrary schema-defined fields.
@@ -193,10 +169,12 @@ export interface SrcEditorProps {
  * TanStack column definition specialized for DataTable records.
  */
 export type TableCol = ColumnDef<DataRecord, unknown>;
+
 /**
  * TanStack row model specialized for DataTable records.
  */
 export type TableRow = Row<DataRecord>;
+
 /**
  * TanStack cell model specialized for DataTable records.
  */
@@ -238,10 +216,6 @@ export interface TableMeta {
  */
 export type EditorField = SchemaAttr & { index: number };
 
-/*//////////////////////////////////////////////////
-CACHE
-//////////////////////////////////////////////////*/
-
 /**
  * Cached record mutations associated with a source.
  */
@@ -258,10 +232,6 @@ export type CacheBucket = unknown[] | PatchBundle;
  * Cache buckets keyed by source identifier.
  */
 export type CacheRecord = Record<string, CacheBucket>;
-
-/*//////////////////////////////////////////////////
-EXPORT BUNDLES
-//////////////////////////////////////////////////*/
 
 /**
  * Complete schema, updates, local rows, UI state, and interface export payload.
@@ -297,10 +267,6 @@ export interface RecordDiffOpts {
   mergeKey: string;
   persist?: ((record: DataRecord, attr: SchemaAttr) => boolean) | undefined;
 }
-
-/*//////////////////////////////////////////////////
-DATATABLE COMPONENT CONTRACTS
-//////////////////////////////////////////////////*/
 
 /**
  * Custom renderers keyed by field name and supplied with the current row.
@@ -433,10 +399,6 @@ export interface DataTableLayoutProps {
   toolbar: DataTableToolbarProps;
 }
 
-/*//////////////////////////////////////////////////
-SAVE CONTROLS
-//////////////////////////////////////////////////*/
-
 /**
  * State and reset callbacks needed to restore a table's initial snapshot.
  */
@@ -451,12 +413,7 @@ export interface DiscardActionCtx {
   setHasLocalEdits: (val: boolean) => void;
   setFilter: (val: string) => void;
   setUi: Dispatch<SetStateAction<DataTableUiState>>;
-  logger?: (payload: {
-    currentStore: InterfaceCfg;
-    initialStore: InterfaceCfg;
-    currentCache: CacheRecord;
-    initialCache: CacheRecord;
-  }) => void;
+  logger?: (payload: { currentStore: InterfaceCfg; initialStore: InterfaceCfg; currentCache: CacheRecord; initialCache: CacheRecord }) => void;
 }
 
 /**

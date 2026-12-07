@@ -31,7 +31,7 @@ The package also exports `DocsNavigation`, `DocsMd`, and `renderMd`. Use the [AP
 
 ## Connect a hosted workspace
 
-`DocsWorkspace` receives the current tree, route, document title and content, permission, and a `DocsHostAdapter`. The adapter owns route resolution, asset URLs, reads, and mutations. Start with the exported `DocsWorkspaceProps` and `DocsHostAdapter` types and the [API reference](/1-developer/3-component/1-api-reference/#component-props). Related adapter contracts include `DocsHostCapabilities`, `DocsHostOperationContracts`, `DocsActionOperation`, `DocsActionResult`, `DocsResolvedRoute`, `DocsHostTreeNode`, `DocsHostDocument`, `DocsHostAttachment`, and `DocsHostUser`.
+`DocsWorkspace` receives the current tree, route, document title and content, permission, and a `DocsHostAdapter`. The adapter owns route resolution, asset URLs, reads, and mutations. Start with the exported `DocsWorkspaceProps` and `DocsHostAdapter` types and the [API reference](/1-developer/3-component/1-api-reference/#component-props). Related adapter contracts include `DocsHostCapabilities`, `DocsHostOperationContracts`, `DocsActionOperation`, `DocsActionResult`, `DocsResolvedRoute`, `DocsHostTreeNode`, `DocsHostDocument`, `DocsHostAttch`, and `DocsHostUser`.
 
 1. Load the tree and published document in the route loader.
    - Pass `tree`, `pathname`, `title`, and `content` to Docs.
@@ -55,24 +55,13 @@ import type { DocsHostAdapter } from '@terra-symposium/docs';
 const host: DocsHostAdapter = {
   capabilities: { read: true, write: canEdit, publish: canPublish },
   async invoke(op, input) {
-    const response = await fetch('/api/docs/actions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ op, input }),
-    });
+    const response = await fetch('/api/docs/actions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op, input }) });
     if (!response.ok) return { error: `Docs request failed: ${response.status}` };
     return response.json();
   },
 };
 
-<DocsWorkspace
-  host={host}
-  tree={tree}
-  pathname={pathname}
-  permission={canEdit ? 'write' : 'read'}
-  title={document.title}
-  content={document.content}
-/>;
+<DocsWorkspace host={host} tree={tree} pathname={pathname} permission={canEdit ? 'write' : 'read'} title={document.title} content={document.content} />;
 ```
 
 The host must supply `tree`, `pathname`, `document`, and access decisions from its own route loader. Add `loadDraft` and `publishDraft` to the adapter only when those server operations exist.

@@ -13,14 +13,7 @@ import { spawn } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const starterFiles = [
-  '.gitignore',
-  '.github/workflows/docs.yml',
-  'README.md',
-  'package.json',
-  'pnpm-workspace.yaml',
-  'docs/index.md',
-];
+const starterFiles = ['.gitignore', '.github/workflows/docs.yml', 'README.md', 'package.json', 'pnpm-workspace.yaml', 'docs/index.md'];
 
 // hygiene-ignore single-use -- This CLI operation owns the entire init transaction and is called from the docs command dispatcher.
 /**
@@ -34,8 +27,7 @@ export async function initDocsProject(args) {
     // @terra-test-source docs.tooling.init.filter-args
     (arg) => arg !== '--no-install',
   );
-  if (names.length !== 1 || names[0].startsWith('-'))
-    throw new Error('Usage: docs init <directory> [--no-install]');
+  if (names.length !== 1 || names[0].startsWith('-')) throw new Error('Usage: docs init <directory> [--no-install]');
 
   // @terra-test-source docs.tooling.init.filter-no-install
   const dest = resolve(names[0]);

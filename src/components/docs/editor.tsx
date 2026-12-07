@@ -13,14 +13,7 @@ import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'rea
 import { createPortal } from 'react-dom';
 import { defaultDocsBlock } from './blocks/schema.js';
 import { enabledDocsBlocks } from '../../lib/docs/block-types.js';
-import {
-  defineBlockObject,
-  defineInlineObject,
-  defineSchema,
-  defineTextBlock,
-  useEditor,
-  useEditorSelector,
-} from '@portabletext/editor';
+import { defineBlockObject, defineInlineObject, defineSchema, defineTextBlock, useEditor, useEditorSelector } from '@portabletext/editor';
 import { docsValToMd as docsValueToMarkdown } from '../../lib/docs/markdown-model.js';
 import { cn } from '../../lib/runtime/runtime.js';
 import { renderCallout } from './blocks/callout.js';
@@ -32,14 +25,7 @@ import { renderTable } from './blocks/table.js';
 // COMPONENTS
 import * as HygieneRegex from '../../lib/regex.mjs';
 import { MathInline } from './blocks/math.js';
-import {
-  Add as AddIcon,
-  Link as LinkIcon,
-  TextBold as BoldIcon,
-  TextItalic as ItalicIcon,
-  TextStrikethrough as StrikethroughIcon,
-  TextUnderline as UnderlineIcon,
-} from '@carbon/icons-react';
+import { Add as AddIcon, Link as LinkIcon, TextBold as BoldIcon, TextItalic as ItalicIcon, TextStrikethrough as StrikethroughIcon, TextUnderline as UnderlineIcon } from '@carbon/icons-react';
 import { BlockContext } from './context.js';
 import {
   Button,
@@ -82,34 +68,46 @@ import { DOCS_BLOCK_FIELDS } from './blocks/schema.js';
 import { DOCS_BLOCK_TYPES } from '../../lib/docs/block-types.js';
 
 // TYPES
-import type {
-  BlockObjectRenderProps,
-  InlineObjectRenderProps,
-  PortableTextBlock,
-  TextBlockRenderProps,
-} from '@portabletext/editor';
-import type {
-  DocsBlockOpts,
-  DocsBlockType,
-  DocsEditorBlockType,
-  DocsProps,
-  DocsValue,
-} from '../../lib/types.js';
-import type { DocsHostAttachment } from '../../lib/types.js';
+import type { BlockObjectRenderProps, InlineObjectRenderProps, PortableTextBlock, TextBlockRenderProps } from '@portabletext/editor';
+import type { DocsBlockOpts, DocsBlockType, DocsEditorBlockType, DocsProps, DocsValue } from '../../lib/types.js';
+import type { DocsHostAttch } from '../../lib/types.js';
 import type { JSX, MouseEvent, MouseEventHandler, ReactNode } from 'react';
 
 /*//////////////////////////////////////////////////
-CONFIG
+TYPES
 //////////////////////////////////////////////////*/
 
 /**
  * A serialized Portable Text object with a string discriminator and preserved custom fields.
  */
 type ContentMember = Record<string, unknown> & { _key?: string; _type: string };
+
 /**
  * Portable Text block array after Docs-specific blocks have been adapted for the editor.
  */
 type EditorVal = PortableTextBlock[];
+
+/**
+ * Type-erased renderer signature used to register heterogeneous custom block components.
+ */
+type BlockRenderer = (props: never) => JSX.Element | null;
+
+/**
+ * Props consumed by the editor change listener and its insertion dialogs.
+ */
+type ContentChangeListenerProps = {
+  onChange: (content: unknown[]) => void;
+  toolbar: boolean;
+  actions?: ReactNode;
+  attachments: DocsHostAttch[];
+  blocks: DocsBlockOpts;
+  nested: boolean;
+};
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
 const INLINE_CODE_MARK = 'terra-inline-code';
 const imgFile = /\.(?:png|jpe?g|gif|webp|svg|avif)$/iu;
 const DOCS_INSERTIONS: readonly {
@@ -128,10 +126,6 @@ const DOCS_INSERTIONS: readonly {
   { label: 'Table', type: 'table', value: 'docs:table' },
   { label: 'Callout', type: 'callout', value: 'docs:callout' },
 ];
-/**
- * Type-erased renderer signature used to register heterogeneous custom block components.
- */
-type BlockRenderer = (props: never) => JSX.Element | null;
 
 /**
  * Adapts a typed custom-block renderer to the editor's shared renderer registry.
@@ -141,20 +135,11 @@ type BlockRenderer = (props: never) => JSX.Element | null;
  * @returns The same renderer under the registry's erased prop contract.
  */
 /* @terra-test-source docs.authoring.editor.erase-block-renderer */
-const eraseBlockRenderer = <Props,>(
-  renderer: (props: Props) => JSX.Element | null,
-): BlockRenderer => renderer as unknown as BlockRenderer;
-/**
- * Props consumed by the editor change listener and its insertion dialogs.
- */
-type ContentChangeListenerProps = {
-  onChange: (content: unknown[]) => void;
-  toolbar: boolean;
-  actions?: ReactNode;
-  attachments: DocsHostAttachment[];
-  blocks: DocsBlockOpts;
-  nested: boolean;
-};
+const eraseBlockRenderer = <Props,>(renderer: (props: Props) => JSX.Element | null): BlockRenderer => renderer as unknown as BlockRenderer;
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
 
 // hygiene-ignore single-use -- Portable Text registers this component as an editor listener; keep its hook and subscription boundary.
 /**
@@ -170,14 +155,7 @@ type ContentChangeListenerProps = {
  * @returns Toolbar controls while enabled, or `null` when the surface hides the toolbar.
  */
 /* @terra-test-source docs.authoring.editor.change-listener */
-function ContentChangeListener({
-  onChange: o,
-  toolbar: t,
-  actions: a,
-  attachments: v,
-  blocks: b,
-  nested: n,
-}: ContentChangeListenerProps): JSX.Element | null {
+function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachments: v, blocks: b, nested: n }: ContentChangeListenerProps): JSX.Element | null {
   const editor = useEditor();
   const val = useEditorSelector(
     editor,
@@ -210,10 +188,7 @@ function ContentChangeListener({
         /* @terra-test-source docs.authoring.editor.change-listener.embed-availability */
         (i) => canEmbedAttch(i, b),
       );
-  const selectedMode =
-    attchMode === 'embed' && visualEmbedAvailable && (!attch || canEmbedAttch(attch, b))
-      ? 'embed'
-      : 'link';
+  const selectedMode = attchMode === 'embed' && visualEmbedAvailable && (!attch || canEmbedAttch(attch, b)) ? 'embed' : 'link';
   useEffect(
     /* @terra-test-source docs.authoring.editor.change-listener.emit-change */
     () => {
@@ -435,9 +410,7 @@ function ContentChangeListener({
                 <DialogContent size="xs" className="space-y-4">
                   <div>
                     <DialogTitle>Add attachment</DialogTitle>
-                    <DialogDescription className="mt-2">
-                      Select an existing document attachment, then choose how it should appear.
-                    </DialogDescription>
+                    <DialogDescription className="mt-2">Select an existing document attachment, then choose how it should appear.</DialogDescription>
                   </div>
                   <Select value={attchPath} onValueChange={setAttchPath}>
                     <SelectTrigger aria-label="Document attachment">
@@ -454,11 +427,7 @@ function ContentChangeListener({
                       )}
                     </SelectContent>
                   </Select>
-                  <div
-                    className={DOCS_LAYOUT_CLASSES.controlRow}
-                    aria-label="Attachment format"
-                    role="group"
-                  >
+                  <div className={DOCS_LAYOUT_CLASSES.controlRow} aria-label="Attachment format" role="group">
                     {visualEmbedAvailable && (
                       <Button
                         aria-pressed={selectedMode === 'embed'}
@@ -560,31 +529,17 @@ function ContentChangeListener({
             </ErrBoundary>
             <Popover open={insertMenuOpen} onOpenChange={setInsertMenuOpen}>
               <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="size-9 shrink-0 p-0"
-                  aria-label="Insert content"
-                  aria-expanded={insertMenuOpen}
-                  title="Insert content"
-                >
+                <Button variant="outline" size="sm" className="size-9 shrink-0 p-0" aria-label="Insert content" aria-expanded={insertMenuOpen} title="Insert content">
                   <AddIcon className="size-4" aria-hidden="true" />
                 </Button>
               </PopoverTrigger>
               <PopoverContent align="end" sideOffset={8} className="w-80 overflow-hidden p-0">
                 <Cmd>
-                  <CmdInput
-                    autoFocus
-                    className="border-b border-primary-5 py-3"
-                    placeholder="Search content…"
-                  />
+                  <CmdInput autoFocus className="border-b border-primary-5 py-3" placeholder="Search content…" />
                   <CmdList className="max-h-80 p-1.5">
                     <CmdEmpty>No content types found.</CmdEmpty>
                     {b.inlineMath !== false && (
-                      <CmdGroup
-                        heading="Inline"
-                        className="px-1 py-2 [&_[cmdk-group-items]]:grid [&_[cmdk-group-items]]:grid-cols-2 [&_[cmdk-group-items]]:gap-1"
-                      >
+                      <CmdGroup heading="Inline" className="px-1 py-2 [&_[cmdk-group-items]]:grid [&_[cmdk-group-items]]:grid-cols-2 [&_[cmdk-group-items]]:gap-1">
                         <CmdItem
                           className="min-w-0 px-3 py-2"
                           value="inline:docs:math"
@@ -612,10 +567,7 @@ function ContentChangeListener({
                         </CmdItem>
                       </CmdGroup>
                     )}
-                    <CmdGroup
-                      heading="Block"
-                      className="border-t border-primary-5 px-1 py-2 [&_[cmdk-group-items]]:grid [&_[cmdk-group-items]]:grid-cols-2 [&_[cmdk-group-items]]:gap-1"
-                    >
+                    <CmdGroup heading="Block" className="border-t border-primary-5 px-1 py-2 [&_[cmdk-group-items]]:grid [&_[cmdk-group-items]]:grid-cols-2 [&_[cmdk-group-items]]:gap-1">
                       {DOCS_INSERTIONS.filter(
                         /* @terra-test-source docs.authoring.editor.insertions.filter */
                         (c) => {
@@ -640,15 +592,13 @@ function ContentChangeListener({
                                   /* @terra-test-source docs.authoring.editor.insertions.choose-received */
                                   () => {
                                     if (c.type === 'attachment') setAttchPickerOpen(true);
-                                    else if (c.value === 'docs:code-received')
-                                      setReceivedValOpen(true);
+                                    else if (c.value === 'docs:code-received') setReceivedValOpen(true);
                                     else {
                                       const insertion = DOCS_INSERTIONS.find(
                                         /* @terra-test-source docs.authoring.editor.insertions.find */
                                         (candidate) => candidate.value === c.value,
                                       );
-                                      if (insertion && insertion.type !== 'attachment')
-                                        insertBlock(insertion.type);
+                                      if (insertion && insertion.type !== 'attachment') insertBlock(insertion.type);
                                     }
                                   },
                                 )
@@ -766,19 +716,9 @@ const editorNodeComps: {
     ),
     raw: eraseBlockRenderer(
       /* @terra-test-source docs.authoring.editor.renderer.raw */
-      ({
-        attributes: a,
-        children: c,
-        node: n,
-        readOnly: r,
-        blocks: b,
-      }: BlockObjectRenderProps & { blocks: DocsBlockOpts }): JSX.Element => (
+      ({ attributes: a, children: c, node: n, readOnly: r, blocks: b }: BlockObjectRenderProps & { blocks: DocsBlockOpts }): JSX.Element => (
         <div {...a} data-docs-editor-block="Raw Markdown">
-          {r ? (
-            <DocsMarkdown markdown={typeof n.markdown === 'string' ? n.markdown : ''} options={b} />
-          ) : (
-            <Raw block={n as unknown as import('../../lib/types.js').DocsBlock<'raw'>} />
-          )}
+          {r ? <DocsMarkdown markdown={typeof n.markdown === 'string' ? n.markdown : ''} options={b} /> : <Raw block={n as unknown as import('../../lib/types.js').DocsBlock<'raw'>} />}
           {c}
         </div>
       ),
@@ -810,7 +750,7 @@ HELPERS
  * @returns `true` when the document enables the matching visual renderer.
  */
 /* @terra-test-source docs.authoring.editor.attachment-picker.can-embed */
-function canEmbedAttch(attch: DocsHostAttachment, blocks: DocsBlockOpts): boolean {
+function canEmbedAttch(attch: DocsHostAttch, blocks: DocsBlockOpts): boolean {
   return imgFile.test(attch.name) ? blocks.docImage !== false : blocks.embed !== false;
 }
 
@@ -824,23 +764,9 @@ function canEmbedAttch(attch: DocsHostAttachment, blocks: DocsBlockOpts): boolea
  * @returns The shared Styling button configured for this editor action.
  */
 /* @terra-test-source docs.authoring.editor.toolbar-button */
-function ToolbarButton({
-  children,
-  label,
-  onMouseDown,
-}: {
-  children: ReactNode;
-  label: string;
-  onMouseDown: MouseEventHandler<HTMLButtonElement>;
-}): JSX.Element {
+function ToolbarButton({ children, label, onMouseDown }: { children: ReactNode; label: string; onMouseDown: MouseEventHandler<HTMLButtonElement> }): JSX.Element {
   return (
-    <Button
-      variant="ghost"
-      size="icon-sm"
-      aria-label={label}
-      title={label}
-      onMouseDown={onMouseDown}
-    >
+    <Button variant="ghost" size="icon-sm" aria-label={label} title={label} onMouseDown={onMouseDown}>
       {children}
     </Button>
   );
@@ -855,12 +781,7 @@ function ToolbarButton({
  */
 /* @terra-test-source docs.authoring.editor.normalize.member */
 function isMem(v: unknown): v is ContentMember {
-  return Boolean(
-    v &&
-    typeof v === 'object' &&
-    !Array.isArray(v) &&
-    typeof (v as { _type?: unknown })._type === 'string',
-  );
+  return Boolean(v && typeof v === 'object' && !Array.isArray(v) && typeof (v as { _type?: unknown })._type === 'string');
 }
 
 /**
@@ -980,24 +901,14 @@ function toEditorVal(val: unknown[], opts: DocsBlockOpts = {}): EditorVal {
         return {
           _key: m._key,
           _type: 'raw',
-          markdown: docsValueToMarkdown([m] as unknown as Parameters<
-            typeof docsValueToMarkdown
-          >[0]),
+          markdown: docsValueToMarkdown([m] as unknown as Parameters<typeof docsValueToMarkdown>[0]),
         } as unknown as PortableTextBlock;
       if (m._type === 'block' || m._type === 'terraBlock') {
         const { c, children, ...rest } = m;
         return {
           ...rest,
           _type: 'block',
-          children: normTextChildren(
-            typeof children === 'string'
-              ? children
-              : Array.isArray(children) && children.length > 0
-                ? children
-                : c,
-            opts,
-            typeof m._key === 'string' ? m._key : undefined,
-          ),
+          children: normTextChildren(typeof children === 'string' ? children : Array.isArray(children) && children.length > 0 ? children : c, opts, typeof m._key === 'string' ? m._key : undefined),
         } as unknown as PortableTextBlock;
       }
       if (m._type === 'todoBlock') return m as unknown as PortableTextBlock;
@@ -1086,9 +997,7 @@ function toContentVal(val: EditorVal): unknown[] {
                                 isMem(c)
                                   ? {
                                       ...c,
-                                      content: Array.isArray(c.content)
-                                        ? toContentVal(c.content as EditorVal)
-                                        : c.content,
+                                      content: Array.isArray(c.content) ? toContentVal(c.content as EditorVal) : c.content,
                                     }
                                   : c,
                             )
@@ -1115,10 +1024,8 @@ function toContentVal(val: EditorVal): unknown[] {
 /* @terra-test-source docs.authoring.editor.render-text-style */
 function renderTextStyle(style: unknown, children: ReactNode, readOnly: boolean): JSX.Element {
   if (style === 'blockquote') return <blockquote>{children}</blockquote>;
-  if (typeof style === 'string' && HygieneRegex.REGEX_H_2_6_REGEX().test(style) && readOnly)
-    return <Heading level={style as 'h2' | 'h3' | 'h4' | 'h5' | 'h6'}>{children}</Heading>;
-  if (typeof style === 'string' && HygieneRegex.REGEX_H_1_6_U_REGEX().test(style))
-    return createElement(style, {}, children);
+  if (typeof style === 'string' && HygieneRegex.REGEX_H_2_6_REGEX().test(style) && readOnly) return <Heading level={style as 'h2' | 'h3' | 'h4' | 'h5' | 'h6'}>{children}</Heading>;
+  if (typeof style === 'string' && HygieneRegex.REGEX_H_1_6_U_REGEX().test(style)) return createElement(style, {}, children);
   return <p>{children}</p>;
 }
 
@@ -1134,12 +1041,7 @@ function renderTextStyle(style: unknown, children: ReactNode, readOnly: boolean)
  * @returns The styled paragraph or list wrapper while preserving editor attributes.
  */
 /* @terra-test-source docs.authoring.editor.content-text-block */
-function ContentTextBlock({
-  attributes: attrs,
-  children,
-  node: n,
-  readOnly,
-}: TextBlockRenderProps): JSX.Element {
+function ContentTextBlock({ attributes: attrs, children, node: n, readOnly }: TextBlockRenderProps): JSX.Element {
   const content = renderTextStyle(n.style, children, readOnly);
   if (!n.listItem)
     return (
@@ -1181,20 +1083,12 @@ function ContentTextBlock({
  * @returns A non-editable notice and JSON source preview.
  */
 /* @terra-test-source docs.authoring.editor.unsupported-block */
-function UnsupportedBlock({
-  attributes: attrs,
-  children,
-  node,
-}: BlockObjectRenderProps): JSX.Element {
+function UnsupportedBlock({ attributes: attrs, children, node }: BlockObjectRenderProps): JSX.Element {
   const src = isPreservedMember(node.source) ? node.source : (node as unknown as ContentMember);
   return (
     <div {...attrs} contentEditable={false} data-docs-unsupported-block={src._type}>
-      <p className="text-sm text-primary-10">
-        Unsupported document block ({src._type}) retained in source.
-      </p>
-      <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded border border-primary-5 p-3 text-xs">
-        {JSON.stringify(src, null, 2)}
-      </pre>
+      <p className="text-sm text-primary-10">Unsupported document block ({src._type}) retained in source.</p>
+      <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded border border-primary-5 p-3 text-xs">{JSON.stringify(src, null, 2)}</pre>
       {children}
     </div>
   );
@@ -1211,11 +1105,7 @@ function UnsupportedBlock({
  * @returns A non-editable span using the stored text or a visible type label.
  */
 /* @terra-test-source docs.authoring.editor.unsupported-inline */
-function UnsupportedInline({
-  attributes: attrs,
-  children,
-  node,
-}: InlineObjectRenderProps): JSX.Element {
+function UnsupportedInline({ attributes: attrs, children, node }: InlineObjectRenderProps): JSX.Element {
   const src = isPreservedMember(node.source) ? node.source : (node as unknown as ContentMember);
   return (
     <span {...attrs} contentEditable={false} data-docs-unsupported-inline={src._type}>
@@ -1242,13 +1132,8 @@ function validNesting(v: unknown, d = 0): true | string {
     }
   } else if (v && typeof v === 'object') {
     const member = v as Record<string, unknown>;
-    const nDepth =
-      d +
-      (typeof member._type === 'string' && ['accordion', 'callout', 'tabs'].includes(member._type)
-        ? 1
-        : 0);
-    if (nDepth > 1)
-      return 'Tabs, accordions, and callouts cannot be nested inside another tabs, accordion, or callout block.';
+    const nDepth = d + (typeof member._type === 'string' && ['accordion', 'callout', 'tabs'].includes(member._type) ? 1 : 0);
+    if (nDepth > 1) return 'Tabs, accordions, and callouts cannot be nested inside another tabs, accordion, or callout block.';
     for (const child of Object.values(member)) {
       const result = validNesting(child, nDepth);
       if (result !== true) return result;
@@ -1267,15 +1152,7 @@ function validNesting(v: unknown, d = 0): true | string {
  * @returns An ordered list containing the current list item and computed start value.
  */
 /* @terra-test-source docs.authoring.editor.ordered-list-item */
-function OrderedListItem({
-  block,
-  children,
-  level,
-}: {
-  block: PortableTextBlock;
-  children: ReactNode;
-  level: number;
-}): JSX.Element {
+function OrderedListItem({ block, children, level }: { block: PortableTextBlock; children: ReactNode; level: number }): JSX.Element {
   const val = useEditorSelector(useEditor(), selectors.getValue);
   const index = val.findIndex(
     /* @terra-test-source docs.authoring.editor.ordered-list-item.find-index */
@@ -1294,12 +1171,7 @@ function OrderedListItem({
     }
   }
   return (
-    <ol
-      className="list-outside list-decimal pl-6 leading-6"
-      data-docs-list-level={level}
-      start={start}
-      style={{ marginInlineStart: `${Math.max(0, level - 1) * 1.5}rem` }}
-    >
+    <ol className="list-outside list-decimal pl-6 leading-6" data-docs-list-level={level} start={start} style={{ marginInlineStart: `${Math.max(0, level - 1) * 1.5}rem` }}>
       <li data-level={level} data-list-item="number">
         {children}
       </li>
@@ -1344,7 +1216,7 @@ export function ContentEditor({
   resetKey?: string;
   nested?: boolean;
   toolbar?: boolean;
-  docsAttachments?: DocsHostAttachment[];
+  docsAttachments?: DocsHostAttch[];
   toolbarActions?: ReactNode;
   blocks?: DocsBlockOpts;
   className?: string;
@@ -1423,10 +1295,7 @@ export function ContentEditor({
                   defineBlockObject({
                     type: t,
                     /* @terra-test-source docs.authoring.editor.plugin.render-block */
-                    render: (props) =>
-                      editorNodeComps.renderers[t]!({ ...props, readOnly, blocks } as never) ?? (
-                        <></>
-                      ),
+                    render: (props) => editorNodeComps.renderers[t]!({ ...props, readOnly, blocks } as never) ?? <></>,
                   }),
               ),
             ...(blocks.inlineMath === false
@@ -1469,11 +1338,7 @@ export function ContentEditor({
         )}
         {nestingErr && <p role="alert">{nestingErr}</p>}
         <BlockContext enabled={!readOnly}>
-          <section
-            aria-label={readOnly ? 'Content preview' : 'Content editor'}
-            className={cn('bg-transparent', nested ? !readOnly && 'my-4' : 'my-6', className)}
-            data-content-editor
-          >
+          <section aria-label={readOnly ? 'Content preview' : 'Content editor'} className={cn('bg-transparent', nested ? !readOnly && 'my-4' : 'my-6', className)} data-content-editor>
             <div className={cn('min-h-96', nested && !readOnly && 'min-h-24')}>
               <PortableTextEditable
                 aria-label={readOnly ? 'Document viewer' : 'Document editor'}
@@ -1511,11 +1376,7 @@ export function ContentEditor({
                     let href: string | undefined;
                     if (typeof v.href === 'string' && v.href.trim()) {
                       try {
-                        href = ['http:', 'https:', 'mailto:', 'tel:'].includes(
-                          new URL(v.href, 'https://docs.invalid').protocol,
-                        )
-                          ? v.href
-                          : undefined;
+                        href = ['http:', 'https:', 'mailto:', 'tel:'].includes(new URL(v.href, 'https://docs.invalid').protocol) ? v.href : undefined;
                       } catch {
                         href = undefined;
                       }

@@ -40,11 +40,7 @@ await fs.mkdir(staging, { recursive: true });
 const failures = [];
 const buildSteps = [
   ['pnpm', ['run', 'build'], 'Docs TypeScript/build step'],
-  [
-    'pnpm',
-    ['exec', 'astro', 'build', '--config', 'config/astro.config.mjs'],
-    'Docs static site build',
-  ],
+  ['pnpm', ['exec', 'astro', 'build', '--config', 'config/astro.config.mjs'], 'Docs static site build'],
   [process.execPath, ['bin/docs.mjs', 'build'], 'Published Docs build'],
 ];
 for (const [cmd, args, label] of buildSteps) {
@@ -54,39 +50,20 @@ for (const [cmd, args, label] of buildSteps) {
 
 if (!failures.length) {
   for (const [config, jsonFile, label] of [
-    [
-      'config/playwright.config.ts',
-      path.join(staging, 'local-playwright.json'),
-      'Local browser suite',
-    ],
-    [
-      'config/playwright.published.config.ts',
-      path.join(staging, 'published-playwright.json'),
-      'Published browser suite',
-    ],
+    ['config/playwright.config.ts', path.join(staging, 'local-playwright.json'), 'Local browser suite'],
+    ['config/playwright.published.config.ts', path.join(staging, 'published-playwright.json'), 'Published browser suite'],
   ]) {
     const code = await run('pnpm', ['exec', 'playwright', 'test', '--config', config], label);
     let reportCount = 0;
     try {
-      reportCount = await mergePlaywrightJson(
-        jsonFile,
-        root,
-        config === 'config/playwright.published.config.ts',
-        { reconcileFiles: true },
-      );
+      reportCount = await mergePlaywrightJson(jsonFile, root, config === 'config/playwright.published.config.ts', { reconcileFiles: true });
     } catch (err) {
       failures.push(`${label} report could not be merged: ${err.message}`);
     }
-    const reporterOutput = path.join(
-      staging,
-      config === 'config/playwright.published.config.ts' ? 'published-reporter' : 'local-reporter',
-    );
+    const reporterOutput = path.join(staging, config === 'config/playwright.published.config.ts' ? 'published-reporter' : 'local-reporter');
     await fs.rm(reporterOutput, { recursive: true, force: true });
     if (reportCount > 0) {
-      const legacyOutput =
-        config === 'config/playwright.published.config.ts'
-          ? 'published-playwright-output'
-          : 'playwright-output';
+      const legacyOutput = config === 'config/playwright.published.config.ts' ? 'published-playwright-output' : 'playwright-output';
       await fs.rm(path.join(resultsRoot, legacyOutput), { recursive: true, force: true });
     }
     if (code !== 0) failures.push(`${label} exited with ${code}.`);
@@ -100,6 +77,4 @@ if (failures.length) {
   process.exitCode = 1;
 }
 await fs.rm(path.join(resultsRoot, 'run-failures.txt'), { force: true });
-process.stdout.write(
-  `Browser evidence is maintained at ${path.join(resultsRoot, 'report.xlsx')} and ${path.join(resultsRoot, 'report.pptx')}.\n`,
-);
+process.stdout.write(`Browser evidence is maintained at ${path.join(resultsRoot, 'report.xlsx')} and ${path.join(resultsRoot, 'report.pptx')}.\n`);

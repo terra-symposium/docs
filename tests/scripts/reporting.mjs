@@ -17,9 +17,7 @@ import { writeSpreadsheet } from '@terra-symposium/reporting/spreadsheet';
 const STATUSES = new Set(['passed', 'failed', 'timedOut', 'skipped', 'interrupted']);
 const DATED_REPORT_BUNDLE = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/u;
 const REPORT_STATE_SHEET = '_terra_state';
-const requireFromReporting = createRequire(
-  createRequire(import.meta.url).resolve('@terra-symposium/reporting'),
-);
+const requireFromReporting = createRequire(createRequire(import.meta.url).resolve('@terra-symposium/reporting'));
 const ExcelJS = requireFromReporting('exceljs');
 
 /**
@@ -32,8 +30,7 @@ export const readReportState = async (file) => {
   try {
     await fs.access(file);
   } catch (error) {
-    if (error.code === 'ENOENT')
-      return { results: [], featureFiles: [], projects: [], runDiagnostics: [] };
+    if (error.code === 'ENOENT') return { results: [], featureFiles: [], projects: [], runDiagnostics: [] };
     throw error;
   }
   const workbook = new ExcelJS.Workbook();
@@ -88,16 +85,12 @@ const currentTestFile = (file) => {
     ['tests/browser/workspace/', 'tests/workspace/browser/'],
     ['tests/browser/site/', 'tests/site/browser/'],
     ['tests/browser/datatable/', 'tests/datatable/browser/'],
-    [
-      'tests/browser/markdown-rendering.spec.ts',
-      'tests/authoring/browser/markdown-rendering.spec.ts',
-    ],
+    ['tests/browser/markdown-rendering.spec.ts', 'tests/authoring/browser/markdown-rendering.spec.ts'],
     ['tests/browser/visual.spec.ts', 'tests/workspace/browser/visual.spec.ts'],
     ['tests/package/datatable.test.mjs', 'tests/datatable/unit/datatable.test.mjs'],
   ];
   for (const [oldPath, newPath] of moves) {
-    if (normalized === oldPath || normalized.startsWith(oldPath))
-      return `${newPath}${normalized.slice(oldPath.length)}`;
+    if (normalized === oldPath || normalized.startsWith(oldPath)) return `${newPath}${normalized.slice(oldPath.length)}`;
   }
   return normalized;
 };
@@ -117,15 +110,7 @@ const repoTestFile = (file) => {
  *
  * @return Stable serialized identity.
  */
-const identity = (result) =>
-  JSON.stringify([
-    result.domain || '',
-    result.file,
-    result.project,
-    result.groups,
-    result.title,
-    result.viewport,
-  ]);
+const identity = (result) => JSON.stringify([result.domain || '', result.file, result.project, result.groups, result.title, result.viewport]);
 
 /**
  * Decodes the XML entities emitted in JUnit attributes.
@@ -149,10 +134,7 @@ const decodeXml = (value) =>
  *
  * @return Parsed attribute map.
  */
-const attrs = (source) =>
-  Object.fromEntries(
-    [...source.matchAll(/([\w:-]+)="([\s\S]*?)"/g)].map((match) => [match[1], decodeXml(match[2])]),
-  );
+const attrs = (source) => Object.fromEntries([...source.matchAll(/([\w:-]+)="([\s\S]*?)"/g)].map((match) => [match[1], decodeXml(match[2])]));
 
 /**
  * Maps a test file to its product or package domain.
@@ -169,13 +151,7 @@ const domainFor = (file, suite) => {
   if (testRoot >= 0) {
     const parts = rel.slice(testRoot + 6).split('/');
     if (parts[0] === 'browser') {
-      if (
-        parts[1] === 'components' &&
-        parts[2] === 'terra' &&
-        parts[3] === 'editor' &&
-        parts[4] === 'docs'
-      )
-        return 'authoring';
+      if (parts[1] === 'components' && parts[2] === 'terra' && parts[3] === 'editor' && parts[4] === 'docs') return 'authoring';
       if (parts.length > 2) return parts[1];
       const base = parts[1] || '';
       if (/markdown|blocks|tabs|quiz|registry/.test(base)) return 'authoring';
@@ -185,28 +161,15 @@ const domainFor = (file, suite) => {
     if (parts.length > 1) return parts[0];
     const fileName = parts[0];
     if (fileName === 'datatable.test.mjs') return 'datatable';
-    if (
-      /^(authoring-roundtrip|blocks|docs-sanitize|markdown|public-api|quiz)\.test\.mjs$/.test(
-        fileName,
-      )
-    )
-      return 'authoring';
-    if (/^(workspace|local-workspace-routing|nested-error-boundary)\.test\.mjs$/.test(fileName))
-      return 'workspace';
-    if (
-      /^(astro-config|astro-config-runtime|local-markdown|site-base-build|site-routes|styles)\.test\.mjs$/.test(
-        fileName,
-      )
-    )
-      return 'site';
+    if (/^(authoring-roundtrip|blocks|docs-sanitize|markdown|public-api|quiz)\.test\.mjs$/.test(fileName)) return 'authoring';
+    if (/^(workspace|local-workspace-routing|nested-error-boundary)\.test\.mjs$/.test(fileName)) return 'workspace';
+    if (/^(astro-config|astro-config-runtime|local-markdown|site-base-build|site-routes|styles)\.test\.mjs$/.test(fileName)) return 'site';
     if (/^(cli)\.test\.mjs$/.test(fileName)) return 'cli';
-    if (/^(docs-block-fixtures|render-audit-utils|reporting)\.test\.mjs$/.test(fileName))
-      return 'tooling';
+    if (/^(docs-block-fixtures|render-audit-utils|reporting)\.test\.mjs$/.test(fileName)) return 'tooling';
   }
   if (rel.startsWith('components/terra/editor/docs/')) return 'authoring';
   if (rel.startsWith('workspace/')) return 'workspace';
-  if (/^(markdown-rendering|visual)\.spec\.ts$/.test(path.posix.basename(rel)))
-    return path.posix.basename(rel).startsWith('markdown') ? 'authoring' : 'workspace';
+  if (/^(markdown-rendering|visual)\.spec\.ts$/.test(path.posix.basename(rel))) return path.posix.basename(rel).startsWith('markdown') ? 'authoring' : 'workspace';
   return suite || 'unit';
 };
 
@@ -222,9 +185,7 @@ const norm = (source) => {
   result.file = rawFile === 'unknown' ? rawFile : repoTestFile(rawFile);
   result.domain ||= domainFor(result.file, result.project || '');
   const group = String(result.groups || '').trim();
-  result.groups = group.startsWith(result.domain)
-    ? group
-    : [result.domain, group].filter(Boolean).join(' › ');
+  result.groups = group.startsWith(result.domain) ? group : [result.domain, group].filter(Boolean).join(' › ');
   result.project ||= 'unit';
   result.viewport ||= 'unit';
   result.viewportSize ||= 'N/A';
@@ -286,33 +247,18 @@ const writeCanonical = async (root, next, diagnostics = [], remove = () => false
       return file === item.file ? item : { ...item, file, domain: domainFor(file, item.project) };
     }),
   };
-  previous.results = await Promise.all(
-    previous.results.map((item) =>
-      item.screenshot && !item.screenshotData
-        ? embedScreenshot(item, root)
-        : { ...item, screenshot: '' },
-    ),
-  );
-  const merged = new Map(
-    (previous.results || []).filter((item) => !remove(item)).map((item) => [identity(item), item]),
-  );
+  previous.results = await Promise.all(previous.results.map((item) => (item.screenshot && !item.screenshotData ? embedScreenshot(item, root) : { ...item, screenshot: '' })));
+  const merged = new Map((previous.results || []).filter((item) => !remove(item)).map((item) => [identity(item), item]));
   for (const value of next) {
     const normalized = norm(value);
     for (const [key, old] of merged) {
-      if (
-        old.file === normalized.file &&
-        old.project === normalized.project &&
-        old.title === normalized.title &&
-        old.viewport === normalized.viewport
-      )
-        merged.delete(key);
+      if (old.file === normalized.file && old.project === normalized.project && old.title === normalized.title && old.viewport === normalized.viewport) merged.delete(key);
     }
     merged.set(identity(normalized), await embedScreenshot(normalized, root));
   }
   const results = [...merged.values()].sort((a, b) => identity(a).localeCompare(identity(b)));
   const projectFiles = new Map();
-  for (const item of previous.projects || [])
-    projectFiles.set(item.name, new Set(item.configuredFiles || []));
+  for (const item of previous.projects || []) projectFiles.set(item.name, new Set(item.configuredFiles || []));
   for (const result of next) {
     const normalized = norm(result);
     const files = projectFiles.get(normalized.project) || new Set();
@@ -328,12 +274,7 @@ const writeCanonical = async (root, next, diagnostics = [], remove = () => false
   const report = {
     featureFiles: [
       ...new Set([
-        ...(previous.featureFiles || []).filter(
-          (file) =>
-            !unitFiles ||
-            !/^(?:tests|packages\/skills\/tests)\/.*\.test\.mjs$/u.test(file) ||
-            unitFiles.has(file),
-        ),
+        ...(previous.featureFiles || []).filter((file) => !unitFiles || !/^(?:tests|packages\/skills\/tests)\/.*\.test\.mjs$/u.test(file) || unitFiles.has(file)),
         ...[...projectFiles.values()].flatMap((files) => [...files]),
         ...results.map((result) => result.file),
       ]),
@@ -382,11 +323,7 @@ const writeCanonical = async (root, next, diagnostics = [], remove = () => false
     await fs.rename(tempSpreadsheet, spreadsheet);
     await fs.rename(tempSlideshow, slideshow);
   } finally {
-    await Promise.all(
-      [tempSpreadsheet, tempSlideshow, stagingImages].map((file) =>
-        fs.rm(file, { recursive: true, force: true }),
-      ),
-    );
+    await Promise.all([tempSpreadsheet, tempSlideshow, stagingImages].map((file) => fs.rm(file, { recursive: true, force: true })));
     await fs.rmdir(staging).catch(() => {});
   }
   await fs.rm(path.join(out, 'images'), { recursive: true, force: true });
@@ -401,12 +338,7 @@ const writeCanonical = async (root, next, diagnostics = [], remove = () => false
  *
  * @return Number of imported results.
  */
-export const mergePlaywrightJson = async (
-  reportFile,
-  root = process.cwd(),
-  reconcileLegacyDomains = false,
-  { reconcileFiles = false } = {},
-) => {
+export const mergePlaywrightJson = async (reportFile, root = process.cwd(), reconcileLegacyDomains = false, { reconcileFiles = false } = {}) => {
   const report = JSON.parse(await fs.readFile(reportFile, 'utf8'));
   const incoming = [];
   const visit = (suite, parents = []) => {
@@ -416,17 +348,9 @@ export const mergePlaywrightJson = async (
         const results = test.results || [];
         const attempt = results.at(-1) || {};
         const viewport = String(test.projectName || '').match(/-(mobile|md|xl)$/)?.[1] || 'browser';
-        const attachment = [...(attempt.attachments || [])]
-          .reverse()
-          .find((item) => String(item.contentType || '').startsWith('image/') && item.path);
-        const rawStatus =
-          test.status === 'unexpected'
-            ? 'failed'
-            : test.status === 'skipped'
-              ? 'skipped'
-              : attempt.status;
-        const rawFile =
-          spec.file || spec.location?.file || suite.file || suite.location?.file || 'unknown';
+        const attachment = [...(attempt.attachments || [])].reverse().find((item) => String(item.contentType || '').startsWith('image/') && item.path);
+        const rawStatus = test.status === 'unexpected' ? 'failed' : test.status === 'skipped' ? 'skipped' : attempt.status;
+        const rawFile = spec.file || spec.location?.file || suite.file || suite.location?.file || 'unknown';
         const file = repoTestFile(rawFile);
         incoming.push({
           browserErrors: '',
@@ -441,12 +365,7 @@ export const mergePlaywrightJson = async (
           project: test.projectName || 'browser',
           retry: Math.max(0, results.length - 1),
           screenshot: attachment?.path || '',
-          status:
-            rawStatus === 'timedOut'
-              ? 'timedOut'
-              : STATUSES.has(rawStatus)
-                ? rawStatus
-                : 'interrupted',
+          status: rawStatus === 'timedOut' ? 'timedOut' : STATUSES.has(rawStatus) ? rawStatus : 'interrupted',
           terminalErrors: '',
           title: spec.title || 'Untitled browser test',
           visual: attachment ? 'Screenshot' : 'No visual surface',
@@ -458,17 +377,8 @@ export const mergePlaywrightJson = async (
     for (const child of suite.suites || []) visit(child, titles);
   };
   for (const suite of report.suites || []) visit(suite);
-  const updatedScopes = new Set(
-    incoming.map((item) => `${item.file}\0${item.project}\0${item.viewport}`),
-  );
-  await writeCanonical(
-    root,
-    incoming,
-    [],
-    (item) =>
-      (reconcileLegacyDomains && item.domain === 'browser') ||
-      (reconcileFiles && updatedScopes.has(`${item.file}\0${item.project}\0${item.viewport}`)),
-  );
+  const updatedScopes = new Set(incoming.map((item) => `${item.file}\0${item.project}\0${item.viewport}`));
+  await writeCanonical(root, incoming, [], (item) => (reconcileLegacyDomains && item.domain === 'browser') || (reconcileFiles && updatedScopes.has(`${item.file}\0${item.project}\0${item.viewport}`)));
   return incoming.length;
 };
 
@@ -481,12 +391,7 @@ export const mergePlaywrightJson = async (
  *
  * @return Number of imported results.
  */
-export const mergeJUnitFiles = async (
-  files,
-  root = process.cwd(),
-  diagnostics = [],
-  { reconcileFiles = false } = {},
-) => {
+export const mergeJUnitFiles = async (files, root = process.cwd(), diagnostics = [], { reconcileFiles = false } = {}) => {
   const incoming = [];
   for (const file of files) {
     const xml = await fs.readFile(file, 'utf8');
@@ -509,9 +414,7 @@ export const mergeJUnitFiles = async (
           : '',
         file: fileName,
         groups: domainFor(fileName, 'unit'),
-        project: fileName.includes(`${path.sep}packages${path.sep}skills${path.sep}`)
-          ? 'skills-unit'
-          : 'docs-unit',
+        project: fileName.includes(`${path.sep}packages${path.sep}skills${path.sep}`) ? 'skills-unit' : 'docs-unit',
         retry: 0,
         screenshot: '',
         status: failed ? 'failed' : /<skipped\b/.test(body) ? 'skipped' : 'passed',
@@ -524,11 +427,7 @@ export const mergeJUnitFiles = async (
     }
   }
   // hygiene-ignore single-use -- Precompute the executed-file set once for the stale-row predicate.
-  const updatedUnitFiles = new Set(
-    incoming
-      .filter((item) => item.project === 'docs-unit' || item.project === 'skills-unit')
-      .map((item) => norm(item).file),
-  );
+  const updatedUnitFiles = new Set(incoming.filter((item) => item.project === 'docs-unit' || item.project === 'skills-unit').map((item) => norm(item).file));
   const unitFiles = new Set();
   const visit = async (directory) => {
     let entries;
@@ -541,8 +440,7 @@ export const mergeJUnitFiles = async (
     for (const entry of entries) {
       const absolute = path.join(directory, entry.name);
       if (entry.isDirectory()) await visit(absolute);
-      else if (entry.isFile() && /^.+\.test\.mjs$/u.test(entry.name))
-        unitFiles.add(path.relative(root, absolute).replaceAll('\\', '/'));
+      else if (entry.isFile() && /^.+\.test\.mjs$/u.test(entry.name)) unitFiles.add(path.relative(root, absolute).replaceAll('\\', '/'));
     }
   };
   await visit(path.join(root, 'tests'));
@@ -551,10 +449,7 @@ export const mergeJUnitFiles = async (
     root,
     incoming,
     diagnostics,
-    (item) =>
-      reconcileFiles &&
-      (item.project === 'docs-unit' || item.project === 'skills-unit') &&
-      (updatedUnitFiles.has(item.file) || !unitFiles.has(item.file)),
+    (item) => reconcileFiles && (item.project === 'docs-unit' || item.project === 'skills-unit') && (updatedUnitFiles.has(item.file) || !unitFiles.has(item.file)),
     unitFiles,
   );
   return incoming.length;

@@ -17,14 +17,7 @@ import { useState, type JSX } from 'react';
 
 // INTERNAL
 import { SaveControls } from '../../src/components/datatable/features/save.js';
-import type {
-  CacheRecord,
-  DataRecord,
-  DataTablePersistedUi,
-  DataTableUiState,
-  InterfaceCfg,
-  InterfaceExportBundle,
-} from '../../src/components/datatable/core/types.js';
+import type { CacheRecord, DataRecord, DataTablePersistedUi, DataTableUiState, InterfaceCfg, InterfaceExportBundle } from '../../src/components/datatable/core/types.js';
 
 const baselineInterface: InterfaceCfg = {
   sources: [
@@ -144,9 +137,7 @@ export default function SaveControlsHarness(): JSX.Element {
       <output aria-label="Save after export called">{String(onSaveAfterExport)}</output>
       <output aria-label="Zero argument save called">{String(zeroArgSaveCalled)}</output>
       <output aria-label="Download request">{JSON.stringify(download)}</output>
-      <output aria-label="Baseline snapshots">
-        {JSON.stringify({ baselineInterface, baselineCache, baselineData })}
-      </output>
+      <output aria-label="Baseline snapshots">{JSON.stringify({ baselineInterface, baselineCache, baselineData })}</output>
       <Button
         type="button"
         onClick={() => {
@@ -181,8 +172,7 @@ export default function SaveControlsHarness(): JSX.Element {
           changed
           saveContext={{
             payload,
-            downloadBundle: (bundle, name) =>
-              setDownload({ samePayload: bundle === payload, name }),
+            downloadBundle: (bundle, name) => setDownload({ samePayload: bundle === payload, name }),
           }}
         />
       </div>

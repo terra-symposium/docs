@@ -27,6 +27,32 @@ import type { DocsNavNode } from '../../../dist/lib/lib/index.js';
 import type { QuizDocument } from '../../../dist/lib/lib/index.js';
 
 /*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
+/**
+ * Renderable Docs page metadata derived from its Markdown source and frontmatter.
+ */
+export type SitePage = {
+  file: string;
+  slug: string;
+  title: string;
+  sidebarLabel?: string;
+  description: string;
+  hue?: number | null;
+  hidden: boolean;
+  markdown: string;
+  sourceMarkdown: string;
+  mdxContent?: MDXContent;
+  authoredQuiz?: QuizDocument;
+};
+
+/**
+ * In-progress navigation node whose children are indexed by route segment.
+ */
+type MutableNode = Omit<DocsNavNode, 'children'> & { children: Map<string, MutableNode> };
+
+/*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
 
@@ -63,22 +89,6 @@ const G_CLASS_2 = () => HygieneRegex.REGEX_G_REGEX_35();
  */
 const S_N_S_S_N_S_N_REGEX = /^---\s*\n([\s\S]*?)\n---\s*\n/;
 
-/**
- * Renderable Docs page metadata derived from its Markdown source and frontmatter.
- */
-export type SitePage = {
-  file: string;
-  slug: string;
-  title: string;
-  sidebarLabel?: string;
-  description: string;
-  hue?: number | null;
-  hidden: boolean;
-  markdown: string;
-  sourceMarkdown: string;
-  mdxContent?: MDXContent;
-  authoredQuiz?: QuizDocument;
-};
 const pageInputs = import.meta.glob<string>('/docs/**/*.{md,mdx}', {
   query: '?raw',
   import: 'default',
@@ -116,10 +126,7 @@ for (const [file, src] of Object.entries(quizInputs)) {
   try {
     authoredQuizzes.set(leafDir(file), parseQuiz(JSON.parse(src)));
   } catch (err) {
-    throw new Error(
-      `Invalid authored quiz in ${file}: ${err instanceof Error ? err.message : String(err)}`,
-      { cause: err },
-    );
+    throw new Error(`Invalid authored quiz in ${file}: ${err instanceof Error ? err.message : String(err)}`, { cause: err });
   }
 }
 const base = import.meta.env.BASE_URL;
@@ -161,27 +168,21 @@ const routes = new Map<string, string>();
 export const sitePages: SitePage[] = Object.entries(pageInputs)
   .filter(
     // @terra-test-source docs.site.catalog.exclude-agent-pages
-    ([f]) =>
-      import.meta.env.PUBLIC_DOCS_INCLUDE_AGENTS !== 'false' || !f.startsWith('/docs/agents/'),
+    ([f]) => import.meta.env.PUBLIC_DOCS_INCLUDE_AGENTS !== 'false' || !f.startsWith('/docs/agents/'),
   )
   .map(
     // @terra-test-source docs.site.catalog.build-page
     ([f, src]) => {
       const relativeFile = f.replace(/^\/docs\//, '');
       const authoredQuiz = authoredQuizzes.get(leafDir(f));
-      if (
-        !['index.md', 'index.mdx'].includes(relativeFile.toLowerCase()) &&
-        !relativeFile.includes('/')
-      )
-        throw new Error(`Markdown pages must be grouped in folders directly under docs/: ${f}`);
+      if (!['index.md', 'index.mdx'].includes(relativeFile.toLowerCase()) && !relativeFile.includes('/')) throw new Error(`Markdown pages must be grouped in folders directly under docs/: ${f}`);
       const slug = f
         .replace(HygieneRegex.REGEX_DOCS_REGEX_2(), '')
         .replace(HygieneRegex.REGEX_MD_MDX_I_REGEX_2(), '')
         .replace(HygieneRegex.REGEX_SKILL_I_REGEX(), '')
         .replace(HygieneRegex.REGEX_INDEX_I_REGEX_2(), '')
         .replace(G_CLASS_2(), '');
-      if (routes.has(slug))
-        throw new Error(`Duplicate Docs route "${slug || '/'}": ${routes.get(slug)} and ${f}`);
+      if (routes.has(slug)) throw new Error(`Duplicate Docs route "${slug || '/'}": ${routes.get(slug)} and ${f}`);
       routes.set(slug, f);
       const markdown = src ?? '';
       // hygiene-ignore single-use -- Keep YAML source extraction separate so parse failures retain page context.
@@ -199,10 +200,7 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
       try {
         frontmatter = (parseYaml(frontmatterSrc) ?? {}) as typeof frontmatter;
       } catch (err) {
-        throw new Error(
-          `Invalid Docs frontmatter in ${f}: ${err instanceof Error ? err.message : String(err)}`,
-          { cause: err },
-        );
+        throw new Error(`Invalid Docs frontmatter in ${f}: ${err instanceof Error ? err.message : String(err)}`, { cause: err });
       }
       for (const [field, limit] of [
         ['title', 48],
@@ -210,30 +208,23 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
       ] as const) {
         const val = frontmatter[field];
         if (val === undefined) continue;
-        if (typeof val !== 'string' || Array.from(val).length > limit)
-          throw new Error(`Docs ${field} must be a string of at most ${limit} characters: ${f}`);
+        if (typeof val !== 'string' || Array.from(val).length > limit) throw new Error(`Docs ${field} must be a string of at most ${limit} characters: ${f}`);
       }
-      if ('order' in frontmatter || (frontmatter.sidebar && 'order' in frontmatter.sidebar))
-        throw new Error(`Docs page order comes from its filename, not frontmatter: ${f}`);
+      if ('order' in frontmatter || (frontmatter.sidebar && 'order' in frontmatter.sidebar)) throw new Error(`Docs page order comes from its filename, not frontmatter: ${f}`);
       const title =
         frontmatter.title ??
-        (HygieneRegex.REGEX_S_S_S_M_REGEX()
-          .exec(markdown.replace(S_N_S_S_N_S_N_REGEX, ''))?.[1]
-          ?.trim() ||
+        (HygieneRegex.REGEX_S_S_S_M_REGEX().exec(markdown.replace(S_N_S_S_N_S_N_REGEX, ''))?.[1]?.trim() ||
           (slug.split('/').at(-1) || 'Overview').replace(G_REGEX(), ' ').replace(
             B_P_L_GU_REGEX(),
             // @terra-test-source docs.site.catalog.capitalize-title
             (initial) => initial.toUpperCase(),
           ));
-      if (Array.from(title).length > 48)
-        throw new Error(`Docs title must be at most 48 characters: ${f}`);
+      if (Array.from(title).length > 48) throw new Error(`Docs title must be at most 48 characters: ${f}`);
       return {
         file: f,
         slug,
         title,
-        ...((frontmatter.sidebar?.label ?? frontmatter.label)
-          ? { sidebarLabel: frontmatter.sidebar?.label ?? frontmatter.label }
-          : {}),
+        ...((frontmatter.sidebar?.label ?? frontmatter.label) ? { sidebarLabel: frontmatter.sidebar?.label ?? frontmatter.label } : {}),
         description: frontmatter.description ?? '',
         ...(frontmatter.hue !== undefined ? { hue: frontmatter.hue } : {}),
         hidden: isPageHidden(relativeFile, frontmatter),
@@ -257,9 +248,7 @@ const rootNodes = new Map<string, MutableNode>();
  * Navigation tree built from the visible pages after their routes are registered.
  */
 export const siteNavigation: DocsNavNode[] = [];
-const pending: { source: Map<string, MutableNode>; target: DocsNavNode[] }[] = [
-  { source: rootNodes, target: siteNavigation },
-];
+const pending: { source: Map<string, MutableNode>; target: DocsNavNode[] }[] = [{ source: rootNodes, target: siteNavigation }];
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -345,8 +334,7 @@ export function hueForPage(page: SitePage | undefined): number | null {
   );
 }
 
-if (sitePages.length === 0 && !hasReadmeIndex)
-  throw new Error('No Markdown files found in docs/. Add docs/index.md to start a Docs site.');
+if (sitePages.length === 0 && !hasReadmeIndex) throw new Error('No Markdown files found in docs/. Add docs/index.md to start a Docs site.');
 for (const page of sitePages.filter(
   // @terra-test-source docs.site.catalog.visible-navigation-pages
   (i) => !i.hidden && i.slug !== '' && i.slug !== '404',
@@ -372,10 +360,7 @@ for (const page of sitePages.filter(
   if (curr)
     Object.assign(curr, {
       id: page.slug || 'index',
-      title: pageNavigationTitle(
-        page.sidebarLabel ?? page.title,
-        page.slug.split('/').at(-1) ?? '',
-      ),
+      title: pageNavigationTitle(page.sidebarLabel ?? page.title, page.slug.split('/').at(-1) ?? ''),
       href: pageHref(page.slug, base),
       ...(page.description ? { description: page.description } : {}),
       ...(page.hue !== undefined ? { hue: page.hue } : {}),

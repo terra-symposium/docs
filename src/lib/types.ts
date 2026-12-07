@@ -8,43 +8,39 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // TYPES
-import type {
-  ComponentType,
-  CSSProperties,
-  FocusEventHandler,
-  MutableRefObject,
-  ReactNode,
-  SVGProps,
-} from 'react';
+import type { ComponentType, CSSProperties, FocusEventHandler, MutableRefObject, ReactNode, SVGProps } from 'react';
 import type { Edge as XYFlowEdge, Node as XYFlowNode, ReactFlowProps } from '@xyflow/react';
 import type { BlockObjectRenderProps, PortableTextBlock } from '@portabletext/editor';
 
 /*//////////////////////////////////////////////////
-SHARED CONTRACTS
+TYPES
 //////////////////////////////////////////////////*/
 
 /**
  * Open object shape for serialized content whose fields are host-defined.
  */
 type UnknownRecord = Record<string, unknown>;
+
 /**
  * Portable Text block with a typed discriminator and optional nested blocks.
  */
-export type PortableBlock<T extends string = string> = T extends string
-  ? { _type: T; _key?: string; children?: PortableBlock[]; [key: string]: unknown }
-  : never;
+export type PortableBlock<T extends string = string> = T extends string ? { _type: T; _key?: string; children?: PortableBlock[]; [key: string]: unknown } : never;
+
 /**
  * Permissions the shared workspace exposes for a document or navigation node.
  */
 export type DocsPermissionLevel = 'read' | 'write';
+
 /**
  * Visible workspace modes selected by the document toolbar.
  */
 export type Mode = 'view' | 'edit' | 'attachments';
+
 /**
  * Intermediate editor transition states used while changing modes or loading local content.
  */
 export type Transition = 'idle' | 'local' | 'p' | `to-${Mode}`;
+
 /**
  * Portable table cell that can retain rich blocks or its original Markdown/HTML source.
  */
@@ -55,6 +51,7 @@ export type DocTableCell = {
   html?: string;
   markdown?: string;
 };
+
 /**
  * Common serialized fields accepted by the Docs block renderers.
  */
@@ -93,10 +90,12 @@ export type DocBlock = {
   width?: number | string;
   [key: string]: unknown;
 };
+
 /**
  * Ordered block content stored for one Docs document or nested block.
  */
 export type DocBody = DocBlock[];
+
 /**
  * Saved document revision with its content snapshot and display metadata.
  */
@@ -111,6 +110,7 @@ export type DocVer = {
   title: string;
   savedAt: string;
 };
+
 /**
  * Markdown-backed document metadata accepted by the local and hosted workspaces.
  */
@@ -126,10 +126,12 @@ export type Md = {
   title?: string;
   sources?: string[];
 };
+
 /**
  * Result envelope returned by a host action, including a transport or operation error.
  */
 export type ActionRes<T = unknown> = { data?: T; error?: unknown };
+
 /**
  * Unsaved editor draft paired with the original source and optional title metadata.
  */
@@ -140,6 +142,7 @@ export type Draft = {
   title?: string;
   source: string;
 };
+
 /**
  * Serializable editor selection, including text offsets and optional browser range data.
  */
@@ -159,6 +162,7 @@ export type EditorSel = {
   text?: string | undefined;
   visible?: boolean | undefined;
 };
+
 /**
  * References to the active editor body, current selection, and toolbar controls.
  */
@@ -211,6 +215,7 @@ export type EditorSurface = {
   setMode: (mode: Mode) => Promise<void>;
   uploadImage?: (file: File) => Promise<string>;
 };
+
 /**
  * State and callbacks consumed by the shared edit toolbar.
  */
@@ -229,6 +234,7 @@ export type ToolbarState = {
   setMode: (mode: Mode) => Promise<void>;
   toggleList?: ((kind: string) => void) | undefined;
 };
+
 /**
  * Permissioned terminal node in the Docs navigation tree.
  */
@@ -245,6 +251,7 @@ export type Leaf = {
   source?: string;
   [key: string]: unknown;
 };
+
 /**
  * Permissioned navigation group containing descendant leaves or branches.
  */
@@ -259,15 +266,17 @@ export type Branch = {
   hue?: number;
   [key: string]: unknown;
 };
+
 /**
  * Navigation tree node accepted by the original Docs workspace.
  */
 export type Tree = Leaf | Branch;
+
 /**
  * Attachment categories understood by the document export controls.
  */
-export type AttchType =
-  'image' | 'pdf' | 'youtube' | 'tsdocs' | 'website' | 'file' | 'doc' | 'document' | 'other';
+export type AttchType = 'image' | 'pdf' | 'youtube' | 'tsdocs' | 'website' | 'file' | 'doc' | 'document' | 'other';
+
 /**
  * Related document or asset entry shown alongside a leaf in the attachment view.
  */
@@ -283,11 +292,12 @@ export type Sister = {
   source?: string;
   unavailable?: boolean;
 };
+
 /**
  * One action or submenu entry in a Docs navigation context menu.
  */
 export type TreeMenuAction = {
-  destructive?: boolean;
+  variant?: 'default' | 'destructive';
   disabled?: boolean;
   icon?: ReactNode;
   label: string;
@@ -295,6 +305,7 @@ export type TreeMenuAction = {
   separator?: boolean;
   subActions?: TreeMenuAction[];
 };
+
 /**
  * Export format, content filters, and merge policy selected by the user.
  */
@@ -311,6 +322,7 @@ export type DocsExportOpts = {
   };
   merges: { pages: boolean; pdfs: boolean; images: boolean; youtube: boolean; tsdocs: boolean };
 };
+
 /**
  * Active export selection; null means the export dialog has no target.
  */
@@ -321,6 +333,7 @@ export type ExportTgt = {
   title: string;
   nodeIds?: string[];
 } | null;
+
 /**
  * Pending deletion target retained while the confirmation dialog is open.
  */
@@ -333,6 +346,22 @@ export type DelTgt = {
   title: string;
   origNode?: Tree;
 } | null;
+
+/**
+ * Navigation node and scope selected for attachment management.
+ */
+export type ManageAttTgt = {
+  path: string;
+  title: string;
+  scope: 'section' | 'group' | 'leaf';
+  node: Tree;
+} | null;
+
+/**
+ * Document target selected for conversion into a reusable asset.
+ */
+export type AssetTgt = { path: string; title: string } | null;
+
 /**
  * Controlled prompt dialog state and the callbacks that commit or cancel its value.
  */
@@ -345,6 +374,7 @@ export type PromptState = {
   onSave: (val: string) => void;
   onCancel?: () => void;
 } | null;
+
 /**
  * One command shown in a block type or insert menu.
  */
@@ -355,6 +385,7 @@ export type BlockOpt = {
   value: string;
   onSelect: () => void;
 };
+
 /**
  * Custom block component entry with optional labels for the editor menu.
  */
@@ -367,28 +398,32 @@ export type RepoComponentWithLabel = {
   displayLabel?: string;
   [key: string]: unknown;
 };
+
 /**
  * Nested menu index for custom components grouped by repository folder.
  */
 export type MenuTree = { components: RepoComponentWithLabel[]; folders: Record<string, MenuTree> };
+
 /**
  * Current drag payload for either a leaf node or a branch node.
  */
-export type DragState =
-  | { active: boolean; path: string; kind: 'leaf' }
-  | { fPath: string; kind: 'branch'; pPath: string };
+export type DragState = { active: boolean; path: string; kind: 'leaf' } | { fPath: string; kind: 'branch'; pPath: string };
+
 /**
  * Destination item and insertion position selected during a tree reorder.
  */
 export type ReorderDropState = { key: string; position: 'after' | 'before' | 'inside' };
+
 /**
  * DOM element decorated with the action data for one rendered document block.
  */
 export type BlockTgt = HTMLElement & { __blockActions?: UnknownRecord[] };
+
 /**
  * Parsed TypeScript documentation page passed to the graph and page renderers.
  */
 export type TsDocsItem = { slug: string; title: string; body: DocBody };
+
 /**
  * Rendering and interaction metadata attached to a graph node.
  */
@@ -406,29 +441,34 @@ export type NodeData = Record<string, unknown> & {
   requiredHandles?: { sources?: Pos[]; targets?: Pos[]; tgts?: Pos[] };
   title?: string;
 };
+
 /**
  * Supported node variants used by the Docs graph controls.
  */
-export type FlowNodeType =
-  'data' | 'decision' | 'erd' | 'group' | 'note' | 'origin' | 'process' | 'terminal' | 'terminator';
+export type FlowNodeType = 'data' | 'decision' | 'erd' | 'group' | 'note' | 'origin' | 'process' | 'terminal' | 'terminator';
+
 /**
  * React Flow node shape used by the shared Docs diagram canvas.
  */
 export type FlowNode = Omit<XYFlowNode<NodeData, FlowNodeType | undefined>, 'type'> & {
   type?: FlowNodeType;
 };
+
 /**
  * React Flow edge shape with a serializable, host-defined data record.
  */
 export type Edge = XYFlowEdge<Record<string, unknown>, string | undefined>;
+
 /**
  * Valid sides for graph node connection handles.
  */
 export type Pos = 'top' | 'right' | 'bottom' | 'left';
+
 /**
  * Coordinates and dimensions calculated by the Dagre graph layout.
  */
 export type DagreNode = { x?: number; y?: number; width?: number; height?: number };
+
 /**
  * Flow node shape accepted by layout helpers before React Flow normalization.
  */
@@ -444,22 +484,22 @@ export type FlowNodeLike = {
   parentId?: string;
   [key: string]: unknown;
 };
+
 // hygiene-ignore single-use -- This exported size shape is part of the flow module type contract.
 /**
  * Width and height produced by measuring a resizable graph group.
  */
 export type FlowSize = { w: number; h: number };
+
 /**
  * Dimensions reported by React Flow after resizing a group or note node.
  */
 export type FlowResizeParams = { x: number; y: number; width: number; height: number };
+
 /**
  * Diagram input options accepted by the Docs graph block renderer.
  */
-export type NodesProps = Omit<
-  ReactFlowProps<FlowNode, Edge>,
-  'nodes' | 'edges' | 'onNodeClick' | 'onFocus' | 'onBlur'
-> & {
+export type NodesProps = Omit<ReactFlowProps<FlowNode, Edge>, 'nodes' | 'edges' | 'onNodeClick' | 'onFocus' | 'onBlur'> & {
   allowedTypes?: FlowNodeType[];
   arcControls?: boolean;
   clipboardKey?: string;
@@ -487,6 +527,7 @@ export type NodesProps = Omit<
   showBg?: boolean;
   showCtrls?: boolean;
 };
+
 /**
  * Node metadata for a resizable or droppable diagram group.
  */
@@ -494,6 +535,7 @@ export type GroupNodeData = NodeData & {
   isDragTarget?: boolean;
   onResizeEnd?: (id: string, size: FlowResizeParams) => void;
 };
+
 /**
  * Parsed power-source graph with source, terminal, and referenced-content nodes.
  */
@@ -509,6 +551,7 @@ export type PowerSrcGraph = {
   >;
   [key: string]: unknown;
 };
+
 /**
  * Portable Text mark definition retained in a Docs rich-text block.
  */
@@ -518,6 +561,7 @@ export type DocsContentPtMarkDef = {
   href?: string;
   [key: string]: unknown;
 };
+
 /**
  * Input descriptor used to build a Docs block configuration form.
  */
@@ -529,6 +573,7 @@ export type Field = {
   textarea?: boolean;
   tooltip: string;
 };
+
 /**
  * Host-provided toolbar state kept as an open adapter for legacy integrations.
  */
@@ -543,6 +588,7 @@ export type EditorToolbarAdapter = {
   undo?: () => void;
   undoable?: boolean;
 };
+
 /**
  * Host-specific block inserted from the Docs toolbar.
  */
@@ -552,30 +598,34 @@ export type ToolbarBlock = {
   label: string;
   type: string;
 };
+
 /**
  * Portable Text block sequence accepted for a Docs document body.
  */
 export type Content = PortableBlock[];
+
 /**
  * Problem document record used by the shared problem-content renderer.
  */
 export type Problem = { _id?: string; title?: string; [key: string]: unknown };
+
 /**
  * Docs block content narrowed to the configured block schema names.
  */
 export type DocsContent = {
   [T in keyof typeof import('./runtime/schema.js').DOCS_BLOCK_SCHEMAS]: DocBlock & { _type: T };
 }[keyof typeof import('./runtime/schema.js').DOCS_BLOCK_SCHEMAS][];
+
 /**
  * Portable blocks nested inside another Docs component.
  */
 export type DocsNestedContent = PortableBlock[];
+
 /**
  * Blocks supported by the shared problem-content renderer.
  */
-export type ProblemContent = PortableBlock<
-  (typeof import('./runtime/schema.js').PROBLEM_BLOCK_TYPES)[number]
->[];
+export type ProblemContent = PortableBlock<(typeof import('./runtime/schema.js').PROBLEM_BLOCK_TYPES)[number]>[];
+
 /**
  * Arc graph assembled from positioned nodes and source/target connections.
  */
@@ -602,6 +652,7 @@ export type DocsHostTreeNode = {
   children?: DocsHostTreeNode[];
   [key: string]: unknown;
 };
+
 /**
  * A portable document value handed to the workspace by its storage adapter.
  */
@@ -617,6 +668,7 @@ export type DocsHostDocument = {
   updatedAt?: string;
   [key: string]: unknown;
 };
+
 /**
  * The subset of the signed-in account the shared navigation can display.
  */
@@ -627,10 +679,11 @@ export type DocsHostUser = {
   image?: string;
   [key: string]: unknown;
 };
+
 /**
  * Portable attachment metadata. The host resolves and authorizes its URL.
  */
-export type DocsHostAttachment = {
+export type DocsHostAttch = {
   id?: string;
   name: string;
   path: string;
@@ -638,6 +691,7 @@ export type DocsHostAttachment = {
   size?: number;
   [key: string]: unknown;
 };
+
 /**
  * Capability flags control which mutating controls the shared UI displays.
  */
@@ -654,17 +708,17 @@ export type DocsHostCapabilities = {
   history?: boolean;
   publish?: boolean;
 };
+
 /**
  * Legacy host operation names grouped by the read/write permission they require.
  */
-export type DocsActionOperation =
-  | `read.${'asset' | 'doc' | 'external' | 'source' | 'util'}.${string}`
-  | `read.${'tsdocs'}`
-  | `write.${'asset' | 'attachment' | 'doc'}.${string}`;
+export type DocsActionOperation = `read.${'asset' | 'doc' | 'external' | 'source' | 'util'}.${string}` | `read.${'tsdocs'}` | `write.${'asset' | 'attachment' | 'doc'}.${string}`;
+
 /**
  * Result envelope returned by a legacy host operation.
  */
 export type DocsActionResult<T = unknown> = { data?: T; error?: unknown };
+
 /**
  * Route match produced by resolving a browser pathname against the host tree.
  */
@@ -689,6 +743,7 @@ export type DocsResolvedRoute =
       targetId: string;
       pathname: string;
     };
+
 /**
  * Type contract for the stable host operations used by the shared UI.
  */
@@ -700,7 +755,7 @@ export type DocsHostOperationContracts = {
   'read.doc.get': { input: { id?: string; pathname?: string }; output: DocsHostDocument | null };
   'read.doc.attachments': {
     input: { path: string } | { paths: string[] };
-    output: DocsHostAttachment[] | Record<string, DocsHostAttachment[]>;
+    output: DocsHostAttch[] | Record<string, DocsHostAttch[]>;
   };
   'write.doc.save': {
     input: {
@@ -725,6 +780,7 @@ export type DocsHostOperationContracts = {
     output: null;
   };
 };
+
 /**
  * Host boundary for storage, authorization, URLs, and mutations.
  */
@@ -780,6 +836,7 @@ export type DocsHostAdapter = {
    */
   hue?: number | null;
 };
+
 /**
  * A host-specific rich block renderer. Generic blocks live in @terra-symposium/docs.
  *
@@ -818,6 +875,7 @@ export type DocsCustomBlock = {
   exportValue?: string;
   [key: string]: unknown;
 };
+
 /**
  * Root inputs required to mount the original Docs workspace.
  */
@@ -917,25 +975,20 @@ export type DocsGroup = DocsBranch;
  */
 export type DocsSection = Omit<DocsTree, 'branches'> & { groups: DocsGroup[] };
 
-/*//////////////////////////////////////////////////
-BLOCK CONTRACTS
-//////////////////////////////////////////////////*/
-
 /** Portable Text types accepted by the loader, including legacy groups normalized to Markdown. */
 export type DocsBlockType = (typeof import('./docs/block-types.js').DOCS_BLOCK_TYPES)[number];
+
 /** Structured editor blocks; tabs and accordions are authored only as Markdown syntax. */
 export type DocsEditorBlockType = Exclude<DocsBlockType, 'accordion' | 'tabs'>;
+
 /** Per-block switches controlling which optional renderers an embedding host enables. */
 export type DocsBlockOpts = Partial<Record<DocsBlockType | 'inlineMath', boolean>> & {
   /** TSDoc-generated reference entries used by the Blocks authoring page. */
   blockGuidanceEntries?: Record<string, unknown>;
 };
+
 /** Open record shape used while converting host blocks to and from Portable Text. */
 export type RichBlock = { _type: string; _key?: string; markdown?: string; [key: string]: unknown };
-
-/*//////////////////////////////////////////////////
-STATIC NAVIGATION CONTRACTS
-//////////////////////////////////////////////////*/
 
 /** One entry in the Docs sidebar tree. Trees and branches may nest children; leaves may supply a destination. */
 export type DocsNavNode = {
@@ -950,14 +1003,12 @@ export type DocsNavNode = {
   children?: DocsNavNode[];
 };
 
-/*//////////////////////////////////////////////////
-COMPONENT API CONTRACTS
-//////////////////////////////////////////////////*/
-
 /** Portable Text blocks supplied and retained by the host application. */
 export type DocsValue = PortableTextBlock[];
+
 /** Selects editing or read-only rendering. */
 export type DocsMode = 'edit' | 'view';
+
 /** Controlled content with editing callbacks available only in edit mode. */
 export type DocsProps = {
   value: DocsValue;
@@ -970,13 +1021,16 @@ export type DocsMdProps = { markdown: string; options?: DocsBlockOpts | undefine
 
 /** One source-controlled open-response question in an authored quiz bank. */
 export type QuizQuestion = { title: string; prompt: string; answer: string };
+
 /** Authored question bank loaded from a leaf's sibling `quiz.json`. */
 export type QuizDocument = {
   title: string;
   questions: QuizQuestion[];
 };
+
 /** Question formats supported by the shared quiz runner. */
 export type QuizQuestionType = 'multipleChoice' | 'keyword';
+
 /** Source and constraints sent to a host when it generates a page quiz. */
 export type QuizGenerationInput = {
   title: string;
@@ -984,6 +1038,7 @@ export type QuizGenerationInput = {
   count: number;
   types: QuizQuestionType[];
 };
+
 /** Validated question data consumed by the Docs quiz review and answer screens. */
 export type GeneratedQuizQuestion =
   | {
@@ -1002,18 +1057,22 @@ export type GeneratedQuizQuestion =
       explanation?: string;
       section?: string;
     };
+
 /** A generated quiz title and its validated questions. */
 export type GeneratedQuizDocument = { title: string; questions: GeneratedQuizQuestion[] };
+
 /** Host options for showing quiz controls and requesting generated question data. */
 export type QuizConfig = {
   toolbar?: boolean;
   generate?: (input: QuizGenerationInput) => Promise<unknown>;
 };
+
 /** A source-authored quiz bank and renderer lifted into the page-level quiz dialog. */
 export type DocsPageQuiz = {
   quiz: QuizDocument;
   renderMd?: (markdown: string) => ReactNode;
 };
+
 /** Props accepted by the shared authored and host-generated Docs quiz block. */
 export type QuizBlockProps = {
   data?: unknown;
@@ -1021,22 +1080,13 @@ export type QuizBlockProps = {
 };
 
 /** Resolves a Docs block shape for a supported Docs block name. */
-export type DocsBlock<
-  T extends Extract<
-    keyof typeof import('./runtime/schema.js').DOCS_BLOCK_SCHEMAS,
-    DocsContent[number]['_type']
-  >,
-> = Extract<DocsContent[number], { _type: T }>;
+export type DocsBlock<T extends Extract<keyof typeof import('./runtime/schema.js').DOCS_BLOCK_SCHEMAS, DocsContent[number]['_type']>> = Extract<DocsContent[number], { _type: T }>;
+
 /** Props supplied to a read-only renderer for a typed Portable Text block. */
-export type PortableTextBlockRendererProps<TBlock> = Pick<
-  BlockObjectRenderProps,
-  'attributes' | 'children' | 'path' | 'readOnly'
-> & { node: TBlock };
+export type PortableTextBlockRendererProps<TBlock> = Pick<BlockObjectRenderProps, 'attributes' | 'children' | 'path' | 'readOnly'> & { node: TBlock };
+
 /** Props supplied to an editable renderer for a typed Portable Text block. */
-export type PortableTextBlockEditorProps<TBlock> = Omit<
-  PortableTextBlockRendererProps<TBlock>,
-  'readOnly'
->;
+export type PortableTextBlockEditorProps<TBlock> = Omit<PortableTextBlockRendererProps<TBlock>, 'readOnly'>;
 
 /** A local page supplied by a repository or static site build. */
 export type DocsLocalPage = {
@@ -1049,8 +1099,9 @@ export type DocsLocalPage = {
   description?: string;
   contributors?: string[];
   updatedAt?: string;
-  attachments?: DocsHostAttachment[];
+  attachments?: DocsHostAttch[];
 };
+
 /** Inputs required to render repository-owned Markdown through the shared Docs workspace. */
 export type DocsLocalWorkspaceProps = {
   tree: DocsHostTreeNode[];

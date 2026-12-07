@@ -10,15 +10,7 @@ IMPORTS
 // API
 import { configureDocsHost, getDocsHostAdapter } from '../../lib/workspace/host-runtime.js';
 import { components } from '../../lib/docs/custom-components.js';
-import {
-  codeViewOf,
-  captureLinearOffset,
-  captureNodePath,
-  document,
-  getCollapsedRange,
-  htmlToMd,
-  pasteMd,
-} from '../../lib/workspace/editor-dom.js';
+import { codeViewOf, captureLinearOffset, captureNodePath, document, getCollapsedRange, htmlToMd, pasteMd } from '../../lib/workspace/editor-dom.js';
 import {
   $surfaceReady,
   useTransitionState,
@@ -45,15 +37,7 @@ import { dirname, docsRootPath } from '../../lib/runtime/shared.js';
 import { isDocBody } from '../../lib/runtime/schema.js';
 import { applyHue } from '@terra-symposium/styling';
 import { docsHueStyle } from '../../lib/docs/hue-style.js';
-import {
-  useEffect,
-  useRef,
-  useState,
-  useMemo,
-  useCallback,
-  useContext,
-  useLayoutEffect,
-} from 'react';
+import { useEffect, useRef, useState, useMemo, useCallback, useContext, useLayoutEffect } from 'react';
 import { toast } from 'sonner';
 import { toImgAlt, toImgMd } from '../docs/blocks/index.js';
 import { toHeadingId } from '../docs/heading.js';
@@ -73,13 +57,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Label,
+  MappedFormFields,
+  type MappedFormField,
   Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectVal,
   Textarea,
   AlertError,
   Separator,
@@ -100,23 +80,18 @@ import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
 import { IMAGE_TYPES, MIME } from '../../lib/runtime/shared.js';
 
 // TYPES
-import type {
-  Mode,
-  Tree,
-  DocBody,
-  DocsPermissionLevel,
-  Draft,
-  EditorRefs,
-  DocVer,
-  Content,
-} from '../../lib/types.js';
+import type { Mode, Tree, DocBody, DocsPermissionLevel, Draft, EditorRefs, DocVer, Content } from '../../lib/types.js';
 import type { JSX, ReactNode } from 'react';
 import type { DocsBlockOpts } from '../../lib/types.js';
-import type { DocsWorkspaceProps, DocsHostAttachment as DocsHostAttch } from '../../lib/types.js';
+import type { DocsWorkspaceProps, DocsHostAttch } from '../../lib/types.js';
 import type { PortableTextBlock } from '@portabletext/editor';
 
 /*//////////////////////////////////////////////////
 HOSTED WORKSPACE
+//////////////////////////////////////////////////*/
+
+/*//////////////////////////////////////////////////
+COMPONENTS
 //////////////////////////////////////////////////*/
 
 /**
@@ -161,11 +136,7 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
      */
     const updatePath = (e?: Event) => {
       const detail = (e as CustomEvent<{ pathname?: unknown; url?: unknown }> | undefined)?.detail;
-      setActivePath(
-        [detail?.pathname, detail?.url].find(
-          (val): val is string => typeof val === 'string' && val.length > 0,
-        ) ?? window.location.href,
-      );
+      setActivePath([detail?.pathname, detail?.url].find((val): val is string => typeof val === 'string' && val.length > 0) ?? window.location.href);
     };
     document.addEventListener('docs:navigate', updatePath);
     document.addEventListener('astro:after-swap', updatePath);
@@ -185,16 +156,8 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
     aRoute = undefined;
   }
   let hue = workspaceOpts.host.hue;
-  const workspaceRoot =
-    workspaceOpts.standalone || typeof document === 'undefined'
-      ? null
-      : (document.querySelector<HTMLElement>('[data-docs-site-root]') ?? document.documentElement);
-  for (const tgt of [
-    aRoute?.leafId,
-    aRoute && ('treeId' in aRoute ? aRoute.branchId : aRoute.groupId),
-    aRoute && ('treeId' in aRoute ? aRoute.treeId : aRoute.sectionId),
-    aRoute?.targetId,
-  ]) {
+  const workspaceRoot = workspaceOpts.standalone || typeof document === 'undefined' ? null : (document.querySelector<HTMLElement>('[data-docs-site-root]') ?? document.documentElement);
+  for (const tgt of [aRoute?.leafId, aRoute && ('treeId' in aRoute ? aRoute.branchId : aRoute.groupId), aRoute && ('treeId' in aRoute ? aRoute.treeId : aRoute.sectionId), aRoute?.targetId]) {
     if (!tgt) continue;
     const pending = workspaceOpts.tree
       .slice()
@@ -209,8 +172,7 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
         foundTgt = true;
         break;
       }
-      for (const c of [...(curr.node.children ?? [])].reverse())
-        pending.push({ node: c, ancestors: [...curr.ancestors, curr.node] });
+      for (const c of [...(curr.node.children ?? [])].reverse()) pending.push({ node: c, ancestors: [...curr.ancestors, curr.node] });
     }
     if (foundTgt) break;
   }
@@ -276,11 +238,7 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
      * Paints a rounded rectangle using the active page's primary hue.
      */
     const updateFavicon = () => {
-      const primary = getComputedStyle(
-        portalThemeRoot.current?.querySelector<HTMLElement>('.workspace') ??
-          portalThemeRoot.current ??
-          document.documentElement,
-      )
+      const primary = getComputedStyle(portalThemeRoot.current?.querySelector<HTMLElement>('.workspace') ?? portalThemeRoot.current ?? document.documentElement)
         .getPropertyValue('--primary-6')
         .trim();
       favicon!.href = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="7" fill="${primary ? `rgb(${primary})` : `hsl(${typeof hue === 'number' ? hue : 0} 65% 55%)`}"/></svg>`)}`;
@@ -378,26 +336,18 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
         else tgt.style.removeProperty(token);
       }
       if (appliedBodyFont && tgt.style.fontFamily === appliedBodyFont) {
-        if (origBodyFont.value)
-          tgt.style.setProperty('font-family', origBodyFont.value, origBodyFont.priority);
+        if (origBodyFont.value) tgt.style.setProperty('font-family', origBodyFont.value, origBodyFont.priority);
         else tgt.style.removeProperty('font-family');
       }
       if (appliedThemeClasses) {
-        if (tgt.classList.contains('dark') === appliedThemeClasses.dark)
-          tgt.classList.toggle('dark', origThemeClasses.dark);
-        if (tgt.classList.contains('light') === appliedThemeClasses.light)
-          tgt.classList.toggle('light', origThemeClasses.light);
+        if (tgt.classList.contains('dark') === appliedThemeClasses.dark) tgt.classList.toggle('dark', origThemeClasses.dark);
+        if (tgt.classList.contains('light') === appliedThemeClasses.light) tgt.classList.toggle('light', origThemeClasses.light);
       }
       if (!origThemeClasses.docsScope) tgt.classList.remove('theme-scope');
     };
   }, []);
   return (
-    <div
-      ref={portalThemeRoot}
-      className={DOCS_LAYOUT_CLASSES.pageTheme}
-      style={docsHueStyle(hue ?? null)}
-      suppressHydrationWarning
-    >
+    <div ref={portalThemeRoot} className={DOCS_LAYOUT_CLASSES.pageTheme} style={docsHueStyle(hue ?? null)} suppressHydrationWarning>
       <QuizProvider
         config={workspaceOpts.quiz ?? {}}
         title={workspaceOpts.title}
@@ -468,15 +418,7 @@ const navigateHeading = (id: string, text: string): void => {
  *
  * @return The read-only editor view for the supplied document body.
  */
-function View({
-  body,
-  blocks,
-  resetKey,
-}: {
-  body: DocBody;
-  blocks?: DocsBlockOpts | undefined;
-  resetKey?: string;
-}): JSX.Element {
+function View({ body, blocks, resetKey }: { body: DocBody; blocks?: DocsBlockOpts | undefined; resetKey?: string }): JSX.Element {
   useEffect(() => {
     return ((timer: number) => () => {
       window.clearTimeout(timer);
@@ -490,12 +432,7 @@ function View({
   }, [resetKey, useTransitionState()]);
   return (
     <Suspense fallback={<div aria-hidden="true" data-docs-view-loading />}>
-      <ContentEditor
-        content={body as unknown as PortableTextBlock[]}
-        readOnly
-        {...(blocks ? { blocks } : {})}
-        {...(resetKey !== undefined ? { resetKey } : {})}
-      />
+      <ContentEditor content={body as unknown as PortableTextBlock[]} readOnly {...(blocks ? { blocks } : {})} {...(resetKey !== undefined ? { resetKey } : {})} />
     </Suspense>
   );
 }
@@ -517,15 +454,7 @@ const EditorSurfaces = {
    *
    * @returns The mounted editable surface or the loading state while its editor initializes.
    */
-  Edit({
-    blocks,
-    className,
-    editable = false,
-  }: {
-    blocks?: DocsBlockOpts | undefined;
-    className?: string;
-    editable?: boolean;
-  }): JSX.Element {
+  Edit({ blocks, className, editable = false }: { blocks?: DocsBlockOpts | undefined; className?: string; editable?: boolean }): JSX.Element {
     // INIT
     const surface = useContext(EditorSurfaceCtx);
     const editorRefs = {
@@ -538,8 +467,7 @@ const EditorSurfaces = {
     useEffect(() => {
       if (!surface) return;
       const markNativeInput = (e: Event): void => {
-        if ((e.target as Element).closest('[data-docs-body-editor] [contenteditable="true"]'))
-          surface.markBodyInteraction();
+        if ((e.target as Element).closest('[data-docs-body-editor] [contenteditable="true"]')) surface.markBodyInteraction();
       };
       document.addEventListener('beforeinput', markNativeInput, true);
       return () => document.removeEventListener('beforeinput', markNativeInput, true);
@@ -572,11 +500,7 @@ const EditorSurfaces = {
             obs.disconnect();
           }
           const mounts = $editorMounts.get();
-          setInit(
-            !!root &&
-              mounts.path === surface.path &&
-              mounts.expected.length === mounts.mounted.length,
-          );
+          setInit(!!root && mounts.path === surface.path && mounts.expected.length === mounts.mounted.length);
         },
         /**
          * Schedules a readiness check after the next DOM mutation frame.
@@ -650,10 +574,7 @@ const EditorSurfaces = {
       beforeAnchor: Node | null;
       beforeBlock: Element | null;
       before: Range | null;
-      beforeRect: {
-        bottom: number;
-        top: number;
-      } | null;
+      beforeRect: { bottom: number; top: number } | null;
       dec: HTMLElement | null;
       dir: 'left' | 'right';
     } | null>(null);
@@ -661,24 +582,8 @@ const EditorSurfaces = {
 
     // EFFECTS
     useEffect(() => {
-      const EDITABLE = [
-        'input',
-        'textarea',
-        'select',
-        '[contenteditable="true"]',
-        '[contenteditable="plaintext-only"]',
-        '.cm-editor',
-        'td',
-        'th',
-      ].join(', ');
-      const INTERACTIVE = [
-        'button',
-        'a[href]',
-        '[role="button"]',
-        '[role="tab"]',
-        '[tabindex]:not([tabindex="-1"])',
-        '[data-tool-cell]',
-      ].join(', ');
+      const EDITABLE = ['input', 'textarea', 'select', '[contenteditable="true"]', '[contenteditable="plaintext-only"]', '.cm-editor', 'td', 'th'].join(', ');
+      const INTERACTIVE = ['button', 'a[href]', '[role="button"]', '[role="tab"]', '[tabindex]:not([tabindex="-1"])', '[data-tool-cell]'].join(', ');
       /**
        * Returns the document body managed by the mounted editor surface.
        *
@@ -690,25 +595,17 @@ const EditorSurfaces = {
        *
        * @returns The mounted rich-text editor element, or `null` when unavailable.
        */
-      const editable = (): HTMLElement | null =>
-        root()?.querySelector<HTMLElement>('[contenteditable="true"]') ?? null;
+      const editable = (): HTMLElement | null => root()?.querySelector<HTMLElement>('[contenteditable="true"]') ?? null;
       /**
        * Resolves the editable surface that owns the block cursor or current browser selection.
        *
        * @return The relevant editable element, falling back to the document editor when selection is outside it.
        */
       const getActiveEditable = (): HTMLElement | null => {
-        if (bCursor.current)
-          return (
-            bCursor.current.dec.parentElement?.closest<HTMLElement>(
-              '[contenteditable="true"], [contenteditable="plaintext-only"]',
-            ) ?? editable()
-          );
+        if (bCursor.current) return bCursor.current.dec.parentElement?.closest<HTMLElement>('[contenteditable="true"], [contenteditable="plaintext-only"]') ?? editable();
         const sel = window.getSelection();
         if (sel?.anchorNode) {
-          const ce = (
-            sel.anchorNode instanceof Element ? sel.anchorNode : sel.anchorNode.parentElement
-          )?.closest<HTMLElement>('[contenteditable="true"], [contenteditable="plaintext-only"]');
+          const ce = (sel.anchorNode instanceof Element ? sel.anchorNode : sel.anchorNode.parentElement)?.closest<HTMLElement>('[contenteditable="true"], [contenteditable="plaintext-only"]');
           if (ce) return ce;
         }
         return editable();
@@ -742,11 +639,7 @@ const EditorSurfaces = {
        * Restores the editor selection from the most recent saved cursor state.
        */
       const restoreSavedSelection = (): void => {
-        const saved =
-          editorRefsForRoot.current.selection ??
-          $cursorPosition.get() ??
-          $cursor.get() ??
-          $cursorGhost.get();
+        const saved = editorRefsForRoot.current.selection ?? $cursorPosition.get() ?? $cursor.get() ?? $cursorGhost.get();
         if (!saved) return;
         const view = codeViewOf();
         if (view && view.dom.offsetParent !== null && saved.code) {
@@ -823,8 +716,7 @@ const EditorSurfaces = {
         const pickText = (text?: string, offset?: number): Range | null => {
           if (!text) return null;
           const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, {
-            acceptNode: (node) =>
-              node.textContent?.includes(text) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP,
+            acceptNode: (node) => (node.textContent?.includes(text) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP),
           });
           let node = walker.nextNode();
           while (node) {
@@ -846,9 +738,7 @@ const EditorSurfaces = {
           pickText(saved.anchorText, saved.anchorOffset ?? undefined) ??
           pickPath(saved.focusPath ?? undefined, saved.focusOffset ?? undefined) ??
           pickText(saved.focusText, saved.focusOffset ?? undefined) ??
-          (saved.dom && body.contains(saved.dom.commonAncestorContainer)
-            ? saved.dom.cloneRange()
-            : null);
+          (saved.dom && body.contains(saved.dom.commonAncestorContainer) ? saved.dom.cloneRange() : null);
         if (!n) return;
         sel.removeAllRanges();
         sel.addRange(n.cloneRange());
@@ -862,12 +752,8 @@ const EditorSurfaces = {
                 width: Math.max(2, rect.width || 0),
               }
             : saved.box;
-        const anchorLinear =
-          typeof saved.anchorLinear === 'number'
-            ? saved.anchorLinear
-            : captureLinearOffset(body, n.startContainer, n.startOffset);
-        const focusLinear =
-          typeof saved.focusLinear === 'number' ? saved.focusLinear : anchorLinear;
+        const anchorLinear = typeof saved.anchorLinear === 'number' ? saved.anchorLinear : captureLinearOffset(body, n.startContainer, n.startOffset);
+        const focusLinear = typeof saved.focusLinear === 'number' ? saved.focusLinear : anchorLinear;
         $cursorTrack.set({
           anchor: anchorLinear ?? 0,
           box,
@@ -970,24 +856,14 @@ const EditorSurfaces = {
           return;
         }
         if (sel?.rangeCount && sel.anchorNode) {
-          const ce = (
-            sel.anchorNode instanceof Element ? sel.anchorNode : sel.anchorNode.parentElement
-          )?.closest<HTMLElement>('[contenteditable="true"], [contenteditable="plaintext-only"]');
+          const ce = (sel.anchorNode instanceof Element ? sel.anchorNode : sel.anchorNode.parentElement)?.closest<HTMLElement>('[contenteditable="true"], [contenteditable="plaintext-only"]');
           if (ce && editorRefsForRoot.current.body?.contains(ce)) {
             const dom = sel.getRangeAt(0).cloneRange();
             const rect = dom.getBoundingClientRect();
             const anchorPath = captureNodePath(editorRefsForRoot.current.body, sel.anchorNode);
             const focusPath = captureNodePath(editorRefsForRoot.current.body, sel.focusNode);
-            const anchorLinear = captureLinearOffset(
-              editorRefsForRoot.current.body,
-              sel.anchorNode,
-              sel.anchorOffset,
-            );
-            const focusLinear = captureLinearOffset(
-              editorRefsForRoot.current.body,
-              sel.focusNode,
-              sel.focusOffset,
-            );
+            const anchorLinear = captureLinearOffset(editorRefsForRoot.current.body, sel.anchorNode, sel.anchorOffset);
+            const focusLinear = captureLinearOffset(editorRefsForRoot.current.body, sel.focusNode, sel.focusOffset);
             $cursorTrack.set({
               anchor: anchorLinear ?? 0,
               box:
@@ -1124,25 +1000,18 @@ const EditorSurfaces = {
         const { current: cur } = bCursor;
         const body = root();
         if (!cur || !body) return false;
-        const matches = Array.from(
-          body.querySelectorAll<HTMLElement>('[data-docs-editor-block]'),
-        ).filter((w) => w.getAttribute('data-docs-editor-block') === cur.label);
+        const matches = Array.from(body.querySelectorAll<HTMLElement>('[data-docs-editor-block]')).filter((w) => w.getAttribute('data-docs-editor-block') === cur.label);
         const nWrapper =
           matches.find((w) => {
             if (!cur.gId) return false;
-            return (
-              (w.matches('[data-docs-focus-group-id]')
-                ? w
-                : w.querySelector<HTMLElement>('[data-docs-focus-group-id]')
-              )?.getAttribute('data-docs-focus-group-id') === cur.gId
-            );
+            return (w.matches('[data-docs-focus-group-id]') ? w : w.querySelector<HTMLElement>('[data-docs-focus-group-id]'))?.getAttribute('data-docs-focus-group-id') === cur.gId;
           }) ?? matches[0];
         if (!nWrapper) return false;
         const n = nWrapper.closest<HTMLElement>('[data-lexical-decorator="true"]') ?? nWrapper;
         nWrapper.dataset.docsBlockCursor = 'true';
         setBlockCursorActive(true);
         bCursor.current = { ...cur, dec: n, wrapper: nWrapper };
-        // natively select the node so Lexical restores its internal state
+        // Natively select the node so Lexical restores its internal state.
         const selection = { body: getActiveEditable(), range: window.getSelection() };
         if (selection.body && selection.range) {
           const range = document.createRange();
@@ -1164,14 +1033,10 @@ const EditorSurfaces = {
        */
       const gDec = (dec: HTMLElement): HTMLElement => {
         const body = root();
-        const marker = dec.matches('[data-docs-focus-group-id]')
-          ? dec
-          : dec.querySelector<HTMLElement>('[data-docs-focus-group-id]');
+        const marker = dec.matches('[data-docs-focus-group-id]') ? dec : dec.querySelector<HTMLElement>('[data-docs-focus-group-id]');
         const gId = marker?.getAttribute('data-docs-focus-group-id');
         if (!body || !gId || marker?.getAttribute('data-docs-focus-group') !== 'member') return dec;
-        const gRoot = body.querySelector<HTMLElement>(
-          `[data-docs-focus-group="root"][data-docs-focus-group-id="${gId}"]`,
-        );
+        const gRoot = body.querySelector<HTMLElement>(`[data-docs-focus-group="root"][data-docs-focus-group-id="${gId}"]`);
         return gRoot?.closest<HTMLElement>('[data-lexical-decorator="true"]') ?? gRoot ?? dec;
       };
       /**
@@ -1187,17 +1052,10 @@ const EditorSurfaces = {
         const seen = new Set<HTMLElement>();
         return [
           ...Array.from(ce.querySelectorAll<HTMLElement>('[data-lexical-decorator="true"]')),
-          ...Array.from(ce.querySelectorAll<HTMLElement>('[data-docs-editor-block]')).filter(
-            (b) => !b.closest('[data-lexical-decorator="true"]'),
-          ),
+          ...Array.from(ce.querySelectorAll<HTMLElement>('[data-docs-editor-block]')).filter((b) => !b.closest('[data-lexical-decorator="true"]')),
         ]
           .filter((e) => {
-            if (
-              e.parentElement?.closest<HTMLElement>(
-                '[contenteditable="true"], [contenteditable="plaintext-only"]',
-              ) !== ce
-            )
-              return false;
+            if (e.parentElement?.closest<HTMLElement>('[contenteditable="true"], [contenteditable="plaintext-only"]') !== ce) return false;
             return true;
           })
           .map(gDec)
@@ -1223,15 +1081,11 @@ const EditorSurfaces = {
        */
       const focusTgt = (tgt: HTMLElement, side: 'left' | 'right'): boolean => {
         tgt.focus({ preventScroll: true });
-        if (!tgt.matches('[contenteditable="true"], [contenteditable="plaintext-only"]'))
-          return document.activeElement === tgt;
+        if (!tgt.matches('[contenteditable="true"], [contenteditable="plaintext-only"]')) return document.activeElement === tgt;
         const sel = window.getSelection();
         if (!sel) return false;
         const walker = document.createTreeWalker(tgt, NodeFilter.SHOW_TEXT, {
-          acceptNode: (n) =>
-            n.textContent?.replace(HygieneRegex.REGEX_U200B_G_REGEX(), '').trim()
-              ? NodeFilter.FILTER_ACCEPT
-              : NodeFilter.FILTER_SKIP,
+          acceptNode: (n) => (n.textContent?.replace(HygieneRegex.REGEX_U200B_G_REGEX(), '').trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP),
         });
         const texts: Text[] = [];
         let node = walker.nextNode();
@@ -1259,25 +1113,15 @@ const EditorSurfaces = {
       const focusables = (wrapper: HTMLElement, pref = false): HTMLElement[] => {
         const seen = new Set<HTMLElement>();
         const gId = wrapper.getAttribute('data-docs-focus-group-id');
-        return Array.from(
-          wrapper.querySelectorAll<HTMLElement>(
-            pref ? '[data-docs-focus-entry]' : [EDITABLE, INTERACTIVE].join(', '),
-          ),
-        ).filter((n) => {
+        return Array.from(wrapper.querySelectorAll<HTMLElement>(pref ? '[data-docs-focus-entry]' : [EDITABLE, INTERACTIVE].join(', '))).filter((n) => {
           if (seen.has(n) || !n.isConnected) return false;
           seen.add(n);
           if (pref) {
             const owner = n.closest<HTMLElement>('[data-docs-editor-block]');
-            if (
-              owner &&
-              owner !== wrapper &&
-              (!gId || owner.getAttribute('data-docs-focus-group-id') !== gId)
-            )
-              return false;
+            if (owner && owner !== wrapper && (!gId || owner.getAttribute('data-docs-focus-group-id') !== gId)) return false;
           }
           if ('disabled' in n && (n as HTMLButtonElement | HTMLInputElement).disabled) return false;
-          if (n.getAttribute('aria-hidden') === 'true' || n.closest('[aria-hidden="true"]'))
-            return false;
+          if (n.getAttribute('aria-hidden') === 'true' || n.closest('[aria-hidden="true"]')) return false;
           return !!n.getClientRects().length;
         });
       };
@@ -1326,8 +1170,7 @@ const EditorSurfaces = {
         const range = getCollapsedRange();
         if (!range) return null;
         const rects = Array.from(range.getClientRects());
-        const rect =
-          (dir === 'right' ? rects[rects.length - 1] : rects[0]) || range.getBoundingClientRect();
+        const rect = (dir === 'right' ? rects[rects.length - 1] : rects[0]) || range.getBoundingClientRect();
         return rect.width || rect.height ? { bottom: rect.bottom, top: rect.top } : null;
       };
       /**
@@ -1355,11 +1198,7 @@ const EditorSurfaces = {
       ): boolean => {
         const select = window.getSelection();
         if (!select?.rangeCount || !select.isCollapsed || !before || !aRect) return false;
-        const block =
-          (select.anchorNode instanceof Element
-            ? select.anchorNode
-            : select.anchorNode?.parentElement
-          )?.closest('p, li, blockquote, h2, h3, h4, h5, h6, td, th') ?? null;
+        const block = (select.anchorNode instanceof Element ? select.anchorNode : select.anchorNode?.parentElement)?.closest('p, li, blockquote, h2, h3, h4, h5, h6, td, th') ?? null;
         if (select.anchorNode === beforeAnchor && block === beforeBlock) return false;
         // Ignore if we've escaped local boundary limits during native modification
         if (block && !isLocalText(block)) return false;
@@ -1372,10 +1211,15 @@ const EditorSurfaces = {
         else edge.setStartBefore(dec);
         edge.collapse(true);
         const leeway = 10;
-        // prettier-ignore
         return dir === 'right'
-                    ? before.compareBoundaryPoints(Range.START_TO_START, edge) < 0 && range.compareBoundaryPoints(Range.START_TO_START, edge) >= 0 && aRect.bottom < box.top + leeway && bRect.bottom >= box.top - leeway
-                    : before.compareBoundaryPoints(Range.START_TO_START, edge) > 0 && range.compareBoundaryPoints(Range.START_TO_START, edge) <= 0 && aRect.top > box.bottom - leeway && bRect.top <= box.bottom + leeway;
+          ? before.compareBoundaryPoints(Range.START_TO_START, edge) < 0 &&
+              range.compareBoundaryPoints(Range.START_TO_START, edge) >= 0 &&
+              aRect.bottom < box.top + leeway &&
+              bRect.bottom >= box.top - leeway
+          : before.compareBoundaryPoints(Range.START_TO_START, edge) > 0 &&
+              range.compareBoundaryPoints(Range.START_TO_START, edge) <= 0 &&
+              aRect.top > box.bottom - leeway &&
+              bRect.top <= box.bottom + leeway;
       };
       /**
        * Resolves the decorator containing the caret to its focus-group root when needed.
@@ -1387,13 +1231,8 @@ const EditorSurfaces = {
         if (!ce) return null;
         const range = getCollapsedRange();
         if (!range || !ce.contains(range.startContainer)) return null;
-        const dec = (
-          range.startContainer instanceof Element
-            ? range.startContainer
-            : range.startContainer.parentElement
-        )?.closest<HTMLElement>('[data-lexical-decorator="true"]');
-        if (!dec || !ce.contains(dec) || dec === ce.closest('[data-lexical-decorator="true"]'))
-          return null;
+        const dec = (range.startContainer instanceof Element ? range.startContainer : range.startContainer.parentElement)?.closest<HTMLElement>('[data-lexical-decorator="true"]');
+        if (!dec || !ce.contains(dec) || dec === ce.closest('[data-lexical-decorator="true"]')) return null;
         return gDec(dec);
       };
       /**
@@ -1403,9 +1242,7 @@ const EditorSurfaces = {
        * @param dir Direction used to choose the first or last editable cell.
        */
       const focusBlock = (dec: HTMLElement, dir: 'left' | 'right'): void => {
-        const cells = Array.from(dec.querySelectorAll<HTMLElement>('th, td')).filter(
-          (c) => c.isContentEditable && c.getClientRects().length,
-        );
+        const cells = Array.from(dec.querySelectorAll<HTMLElement>('th, td')).filter((c) => c.isContentEditable && c.getClientRects().length);
         if (cells.length) {
           clear();
           const tgt = dir === 'right' ? cells[0] : cells.at(-1);
@@ -1425,9 +1262,7 @@ const EditorSurfaces = {
         const tgt = gDec(dec);
         const wrapper = tgt.querySelector<HTMLElement>('[data-docs-editor-block]') ?? tgt;
         const cursorMetadata = {
-          marker: wrapper.matches('[data-docs-focus-group-id]')
-            ? wrapper
-            : wrapper.querySelector<HTMLElement>('[data-docs-focus-group-id]'),
+          marker: wrapper.matches('[data-docs-focus-group-id]') ? wrapper : wrapper.querySelector<HTMLElement>('[data-docs-focus-group-id]'),
           label: wrapper.getAttribute('data-docs-editor-block') ?? 'Block',
         };
         clear();
@@ -1451,9 +1286,7 @@ const EditorSurfaces = {
           side,
           wrapper,
         };
-        document.dispatchEvent(
-          new CustomEvent('docs:block-selected', { detail: { block: wrapper } }),
-        );
+        document.dispatchEvent(new CustomEvent('docs:block-selected', { detail: { block: wrapper } }));
       };
       const eHandlers = {
         /**
@@ -1468,24 +1301,14 @@ const EditorSurfaces = {
             const closestEditable = tgt?.closest<HTMLElement>('[contenteditable="true"]') ?? null;
             const key = e.key;
             const entry = tgt?.closest<HTMLElement>('[data-docs-focus-entry]') ?? null;
-            if (
-              (key === 'Enter' || key === ' ') &&
-              entry?.matches('button, [role="button"], [role="tab"]')
-            ) {
+            if ((key === 'Enter' || key === ' ') && entry?.matches('button, [role="button"], [role="tab"]')) {
               e.preventDefault();
               e.stopPropagation();
               if (entry.getAttribute('aria-expanded') !== 'true') entry.click();
               setTimeout(() => {
-                const container =
-                  entry.getAttribute('role') === 'tab'
-                    ? entry.closest<HTMLElement>('[data-docs-focus-group="root"]')
-                    : entry.closest<HTMLElement>('[data-docs-focus-group="member"]');
+                const container = entry.getAttribute('role') === 'tab' ? entry.closest<HTMLElement>('[data-docs-focus-group="root"]') : entry.closest<HTMLElement>('[data-docs-focus-group="member"]');
                 if (container) {
-                  const editors = Array.from(
-                    container.querySelectorAll<HTMLElement>(
-                      '[contenteditable="true"], [contenteditable="plaintext-only"]',
-                    ),
-                  ).filter((e) => {
+                  const editors = Array.from(container.querySelectorAll<HTMLElement>('[contenteditable="true"], [contenteditable="plaintext-only"]')).filter((e) => {
                     return window.getComputedStyle(e).display !== 'none' && e.offsetParent !== null;
                   });
                   if (editors.length > 0 && editors[0]) {
@@ -1506,15 +1329,9 @@ const EditorSurfaces = {
               e.stopPropagation();
               const cur = bCursor.current;
               if (!cur) return;
-              const tgt =
-                (e.shiftKey
-                  ? focusables(cur.wrapper, true).at(-1)
-                  : focusables(cur.wrapper, true)[0]) ??
-                (e.shiftKey ? focusables(cur.wrapper).at(-1) : focusables(cur.wrapper)[0]);
+              const tgt = (e.shiftKey ? focusables(cur.wrapper, true).at(-1) : focusables(cur.wrapper, true)[0]) ?? (e.shiftKey ? focusables(cur.wrapper).at(-1) : focusables(cur.wrapper)[0]);
               if (!tgt) {
-                const ce = cur.wrapper.querySelector<HTMLElement>(
-                  '[contenteditable="true"], [contenteditable="plaintext-only"]',
-                );
+                const ce = cur.wrapper.querySelector<HTMLElement>('[contenteditable="true"], [contenteditable="plaintext-only"]');
                 if (ce) {
                   clear();
                   ce.focus({ preventScroll: true });
@@ -1525,40 +1342,19 @@ const EditorSurfaces = {
               focusTgt(tgt, e.shiftKey ? 'left' : 'right');
               return;
             }
-            // If bCursor is active, we let standard copy/cut/paste combos fall completely
-            // through to Lexical to handle natively without intercepting!
-            if (
-              bCursor.current &&
-              (e.metaKey || e.ctrlKey) &&
-              ['c', 'x', 'v'].includes(key.toLowerCase())
-            ) {
+            // Let standard copy/cut/paste shortcuts reach Lexical without interception.
+            if (bCursor.current && (e.metaKey || e.ctrlKey) && ['c', 'x', 'v'].includes(key.toLowerCase())) {
               if (key.toLowerCase() === 'x')
                 requestAnimationFrame(() => {
                   clear();
                 });
               return;
             }
-            const dir =
-              key === 'ArrowLeft' || key === 'ArrowUp' || key === 'Backspace'
-                ? 'left'
-                : key === 'ArrowRight' || key === 'ArrowDown' || key === 'Delete'
-                  ? 'right'
-                  : null;
+            const dir = key === 'ArrowLeft' || key === 'ArrowUp' || key === 'Backspace' ? 'left' : key === 'ArrowRight' || key === 'ArrowDown' || key === 'Delete' ? 'right' : null;
             if (!dir) return;
             if (
               !bCursor.current &&
-              (tgt?.closest(
-                [
-                  'input',
-                  'textarea',
-                  'select',
-                  '[contenteditable="plaintext-only"]',
-                  '.cm-editor',
-                  'td',
-                  'th',
-                  INTERACTIVE,
-                ].join(', '),
-              ) ||
+              (tgt?.closest(['input', 'textarea', 'select', '[contenteditable="plaintext-only"]', '.cm-editor', 'td', 'th', INTERACTIVE].join(', ')) ||
                 (closestEditable && closestEditable !== getActiveEditable()))
             )
               return;
@@ -1583,22 +1379,15 @@ const EditorSurfaces = {
                   const body = getActiveEditable();
                   if (!body) return false;
                   const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, {
-                    acceptNode: (n) =>
-                      n.textContent?.replace(HygieneRegex.REGEX_U200B_G_REGEX(), '').trim()
-                        ? NodeFilter.FILTER_ACCEPT
-                        : NodeFilter.FILTER_SKIP,
+                    acceptNode: (n) => (n.textContent?.replace(HygieneRegex.REGEX_U200B_G_REGEX(), '').trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP),
                   });
-                  const first =
-                    cur.dec.compareDocumentPosition(adjacent) & Node.DOCUMENT_POSITION_FOLLOWING
-                      ? cur.dec
-                      : adjacent;
+                  const first = cur.dec.compareDocumentPosition(adjacent) & Node.DOCUMENT_POSITION_FOLLOWING ? cur.dec : adjacent;
                   let text = walker.nextNode();
                   while (text) {
                     if (text instanceof Text && isLocalText(text))
                       if (
                         first.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING &&
-                        (first === cur.dec ? adjacent : cur.dec).compareDocumentPosition(text) &
-                          Node.DOCUMENT_POSITION_PRECEDING
+                        (first === cur.dec ? adjacent : cur.dec).compareDocumentPosition(text) & Node.DOCUMENT_POSITION_PRECEDING
                       )
                         return true;
                     text = walker.nextNode();
@@ -1613,10 +1402,7 @@ const EditorSurfaces = {
               const selection = window.getSelection();
               if (body && selection) {
                 const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, {
-                  acceptNode: (n) =>
-                    n.textContent?.replace(HygieneRegex.REGEX_U200B_G_REGEX(), '').trim()
-                      ? NodeFilter.FILTER_ACCEPT
-                      : NodeFilter.FILTER_SKIP,
+                  acceptNode: (n) => (n.textContent?.replace(HygieneRegex.REGEX_U200B_G_REGEX(), '').trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP),
                 });
                 let candidate: Text | null = null;
                 let node = walker.nextNode();
@@ -1627,18 +1413,13 @@ const EditorSurfaces = {
                       candidate = node;
                       break;
                     }
-                    if (dir === 'left' && relation & Node.DOCUMENT_POSITION_PRECEDING)
-                      candidate = node;
+                    if (dir === 'left' && relation & Node.DOCUMENT_POSITION_PRECEDING) candidate = node;
                   }
                   node = walker.nextNode();
                 }
                 body.focus({ preventScroll: true });
                 const range = document.createRange();
-                if (candidate)
-                  range.setStart(
-                    candidate,
-                    dir === 'right' ? 0 : (candidate.textContent?.length ?? 0),
-                  );
+                if (candidate) range.setStart(candidate, dir === 'right' ? 0 : (candidate.textContent?.length ?? 0));
                 else if (dir === 'left') range.setStartBefore(cur.dec);
                 else range.setStartAfter(cur.dec);
                 range.collapse(true);
@@ -1648,13 +1429,7 @@ const EditorSurfaces = {
               clear();
               return;
             }
-            if (
-              key !== 'ArrowLeft' &&
-              key !== 'ArrowRight' &&
-              key !== 'ArrowUp' &&
-              key !== 'ArrowDown'
-            )
-              return;
+            if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'ArrowUp' && key !== 'ArrowDown') return;
             const dec = (() => {
               const range = getCollapsedRange();
               if (!range) return null;
@@ -1665,10 +1440,7 @@ const EditorSurfaces = {
                   const edge = document.createRange();
                   edge.setStartBefore(d);
                   edge.collapse(true);
-                  return (
-                    range.compareBoundaryPoints(Range.START_TO_START, edge) === 0 &&
-                    range.compareBoundaryPoints(Range.END_TO_END, edge) === 0
-                  );
+                  return range.compareBoundaryPoints(Range.START_TO_START, edge) === 0 && range.compareBoundaryPoints(Range.END_TO_END, edge) === 0;
                 });
               else {
                 for (let i = decs.length - 1; i >= 0; i--) {
@@ -1676,27 +1448,17 @@ const EditorSurfaces = {
                   const edge = document.createRange();
                   edge.setStartAfter(d);
                   edge.collapse(true);
-                  if (
-                    range.compareBoundaryPoints(Range.START_TO_START, edge) === 0 &&
-                    range.compareBoundaryPoints(Range.END_TO_END, edge) === 0
-                  ) {
+                  if (range.compareBoundaryPoints(Range.START_TO_START, edge) === 0 && range.compareBoundaryPoints(Range.END_TO_END, edge) === 0) {
                     exact = d;
                     break;
                   }
                 }
               }
               if (exact) return gDec(exact);
-              const block =
-                (range.startContainer instanceof Element
-                  ? range.startContainer
-                  : range.startContainer.parentElement
-                )?.closest('p, li, blockquote, h2, h3, h4, h5, h6, td, th') ?? null;
+              const block = (range.startContainer instanceof Element ? range.startContainer : range.startContainer.parentElement)?.closest('p, li, blockquote, h2, h3, h4, h5, h6, td, th') ?? null;
               if (!block || !isLocalText(block)) return null;
               const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, {
-                acceptNode: (n) =>
-                  n.textContent?.replace(HygieneRegex.REGEX_U200B_G_REGEX(), '').trim()
-                    ? NodeFilter.FILTER_ACCEPT
-                    : NodeFilter.FILTER_SKIP,
+                acceptNode: (n) => (n.textContent?.replace(HygieneRegex.REGEX_U200B_G_REGEX(), '').trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP),
               });
               const textNodes: Text[] = [];
               let text = walker.nextNode();
@@ -1709,16 +1471,9 @@ const EditorSurfaces = {
               const textRange = document.createRange();
               textRange.setStart(tgt, dir === 'right' ? (tgt.textContent?.length ?? 0) : 0);
               textRange.collapse(true);
-              if (
-                range.compareBoundaryPoints(Range.START_TO_START, textRange) === 0 &&
-                range.compareBoundaryPoints(Range.END_TO_END, textRange) === 0
-              ) {
+              if (range.compareBoundaryPoints(Range.START_TO_START, textRange) === 0 && range.compareBoundaryPoints(Range.END_TO_END, textRange) === 0) {
                 if (dir === 'right') {
-                  return (
-                    decs.find(
-                      (d) => !!(d.compareDocumentPosition(tgt) & Node.DOCUMENT_POSITION_PRECEDING),
-                    ) ?? null
-                  );
+                  return decs.find((d) => !!(d.compareDocumentPosition(tgt) & Node.DOCUMENT_POSITION_PRECEDING)) ?? null;
                 }
                 for (let i = decs.length - 1; i >= 0; i--) {
                   const d = decs[i]!;
@@ -1751,14 +1506,8 @@ const EditorSurfaces = {
               const anchor = selection?.anchorNode ?? null;
               vPending.current = {
                 beforeAnchor: anchor,
-                beforeBlock:
-                  (anchor instanceof Element ? anchor : anchor?.parentElement)?.closest(
-                    'p, li, blockquote, h2, h3, h4, h5, h6, td, th',
-                  ) ?? null,
-                before:
-                  selection?.rangeCount && selection.isCollapsed
-                    ? selection.getRangeAt(0).cloneRange()
-                    : null,
+                beforeBlock: (anchor instanceof Element ? anchor : anchor?.parentElement)?.closest('p, li, blockquote, h2, h3, h4, h5, h6, td, th') ?? null,
+                before: selection?.rangeCount && selection.isCollapsed ? selection.getRangeAt(0).cloneRange() : null,
                 beforeRect: caretRect(dir),
                 dec: adjacent,
                 dir,
@@ -1782,25 +1531,12 @@ const EditorSurfaces = {
                       return;
                     }
                     const currSelection = window.getSelection();
-                    if (
-                      currSelection?.anchorNode &&
-                      pending.dec.contains(currSelection.anchorNode)
-                    ) {
+                    if (currSelection?.anchorNode && pending.dec.contains(currSelection.anchorNode)) {
                       vPending.current = null;
                       focusBlock(pending.dec, pending.dir);
                       return;
                     }
-                    if (
-                      pending.dec &&
-                      passedDec(
-                        pending.dec,
-                        pending.dir,
-                        pending.beforeAnchor,
-                        pending.beforeBlock,
-                        pending.before,
-                        pending.beforeRect,
-                      )
-                    ) {
+                    if (pending.dec && passedDec(pending.dec, pending.dir, pending.beforeAnchor, pending.beforeBlock, pending.before, pending.beforeRect)) {
                       vPending.current = null;
                       focusBlock(pending.dec, pending.dir);
                       return;
@@ -1813,12 +1549,7 @@ const EditorSurfaces = {
               const verticalSelection = window.getSelection() as Selection & {
                 modify?: (alter: 'move', dir: 'backward' | 'forward', granularity: 'line') => void;
               };
-              if (
-                !verticalSelection?.rangeCount ||
-                !verticalSelection.isCollapsed ||
-                !verticalSelection.modify
-              )
-                return;
+              if (!verticalSelection?.rangeCount || !verticalSelection.isCollapsed || !verticalSelection.modify) return;
               verticalSelection.modify('move', dir === 'right' ? 'forward' : 'backward', 'line');
               const pending = vPending.current;
               if (!pending?.dec) return;
@@ -1828,17 +1559,7 @@ const EditorSurfaces = {
                 focusBlock(selected, dir);
                 return;
               }
-              if (
-                pending.dec &&
-                passedDec(
-                  pending.dec,
-                  pending.dir,
-                  pending.beforeAnchor,
-                  pending.beforeBlock,
-                  pending.before,
-                  pending.beforeRect,
-                )
-              ) {
+              if (pending.dec && passedDec(pending.dec, pending.dir, pending.beforeAnchor, pending.beforeBlock, pending.before, pending.beforeRect)) {
                 vPending.current = null;
                 focusBlock(pending.dec, dir);
               }
@@ -1900,9 +1621,7 @@ const EditorSurfaces = {
                       clear();
                       return;
                     }
-                    restoreCursor.current = window.requestAnimationFrame(() =>
-                      retryRestore(attempt + 1),
-                    );
+                    restoreCursor.current = window.requestAnimationFrame(() => retryRestore(attempt + 1));
                   }
                 )(0);
               });
@@ -1915,32 +1634,15 @@ const EditorSurfaces = {
             if (!sel?.rangeCount) return;
             if (!sel.isCollapsed) {
               const range = sel.getRangeAt(0);
-              if (
-                range.startContainer === range.endContainer &&
-                range.endOffset - range.startOffset === 1
-              ) {
+              if (range.startContainer === range.endContainer && range.endOffset - range.startOffset === 1) {
                 const selNode = range.startContainer.childNodes[range.startOffset];
-                if (
-                  selNode &&
-                  (selNode === cur.dec ||
-                    cur.dec.contains(selNode) ||
-                    cur.wrapper.contains(selNode))
-                )
-                  return;
+                if (selNode && (selNode === cur.dec || cur.dec.contains(selNode) || cur.wrapper.contains(selNode))) return;
               }
-              if (
-                cur.dec.contains(range.startContainer) ||
-                cur.wrapper.contains(range.startContainer)
-              )
-                return;
+              if (cur.dec.contains(range.startContainer) || cur.wrapper.contains(range.startContainer)) return;
               clear();
               return;
             }
-            if (
-              !sel.anchorNode ||
-              (!root()?.contains(sel.anchorNode) && sel.anchorNode !== document.body)
-            )
-              clear();
+            if (!sel.anchorNode || (!root()?.contains(sel.anchorNode) && sel.anchorNode !== document.body)) clear();
           } catch (err: unknown) {
             console.error('[docs:edit] Selection change event failed', err);
           }
@@ -1960,47 +1662,31 @@ const EditorSurfaces = {
               return;
             }
             const block =
-              tgt
-                ?.closest<HTMLElement>('[data-block-gutter="true"]')
-                ?.parentElement?.querySelector<HTMLElement>(
-                  '[data-docs-editor-block], [data-editor-block], .editor-block',
-                ) ?? tgt?.closest<HTMLElement>('[data-docs-editor-block], [data-editor-block]');
-            const dec =
-              block?.closest<HTMLElement>('[data-lexical-decorator="true"]') ??
-              tgt?.closest<HTMLElement>('[data-lexical-decorator="true"]') ??
-              block;
+              tgt?.closest<HTMLElement>('[data-block-gutter="true"]')?.parentElement?.querySelector<HTMLElement>('[data-docs-editor-block], [data-editor-block], .editor-block') ??
+              tgt?.closest<HTMLElement>('[data-docs-editor-block], [data-editor-block]');
+            const dec = block?.closest<HTMLElement>('[data-lexical-decorator="true"]') ?? tgt?.closest<HTMLElement>('[data-lexical-decorator="true"]') ?? block;
             if (!dec || !editorRefsForRoot.current?.body?.contains(dec)) {
               clear();
               return;
             }
             const eTgt = tgt?.closest<HTMLElement>(EDITABLE);
             const iTgt = tgt?.closest<HTMLElement>(INTERACTIVE);
-            const wrap = dec.matches('[data-docs-editor-block]')
-              ? dec
-              : (dec.querySelector<HTMLElement>('[data-docs-editor-block]') ?? dec);
+            const wrap = dec.matches('[data-docs-editor-block]') ? dec : (dec.querySelector<HTMLElement>('[data-docs-editor-block]') ?? dec);
             const wrapState = {
               box: wrap.getBoundingClientRect(),
               sameBlock:
                 bCursor.current?.wrapper === wrap ||
                 (bCursor.current?.label === wrap.getAttribute('data-docs-editor-block') &&
                   bCursor.current?.gId ===
-                    (wrap.matches('[data-docs-focus-group-id]')
-                      ? wrap
-                      : wrap.querySelector<HTMLElement>('[data-docs-focus-group-id]')
-                    )?.getAttribute('data-docs-focus-group-id')),
+                    (wrap.matches('[data-docs-focus-group-id]') ? wrap : wrap.querySelector<HTMLElement>('[data-docs-focus-group-id]'))?.getAttribute('data-docs-focus-group-id')),
             };
             if ((eTgt && dec.contains(eTgt)) || (iTgt && dec.contains(iTgt))) {
               if (bCursor.current) clear();
               return;
             }
-            const gId =
-              tgt
-                ?.closest<HTMLElement>('[data-docs-focus-group-id]')
-                ?.getAttribute('data-docs-focus-group-id') ?? null;
+            const gId = tgt?.closest<HTMLElement>('[data-docs-focus-group-id]')?.getAttribute('data-docs-focus-group-id') ?? null;
             if (gId && bCursor.current?.gId !== gId) {
-              const gRoot = root()?.querySelector<HTMLElement>(
-                `[data-docs-focus-group="root"][data-docs-focus-group-id="${gId}"]`,
-              );
+              const gRoot = root()?.querySelector<HTMLElement>(`[data-docs-focus-group="root"][data-docs-focus-group-id="${gId}"]`);
               const gDec = gRoot?.closest<HTMLElement>('[data-lexical-decorator="true"]') ?? dec;
               const gBox = (gRoot ?? gDec).getBoundingClientRect();
               e.preventDefault();
@@ -2029,17 +1715,10 @@ const EditorSurfaces = {
               decorator?: unknown;
             }>
           ).detail?.decorator;
-          if (
-            !(decorator instanceof HTMLElement) ||
-            !editorRefsForRoot.current.body?.contains(decorator)
-          )
-            return;
+          if (!(decorator instanceof HTMLElement) || !editorRefsForRoot.current.body?.contains(decorator)) return;
           focus(decorator, decorator.getBoundingClientRect().width > 0 ? 'left' : 'right');
-          const block = decorator.querySelector<HTMLElement>(
-            '[data-docs-editor-block], .math-wrapper, [data-math-code], [data-docs-view-root="true"]',
-          );
-          if (block)
-            document.dispatchEvent(new CustomEvent('docs:block-selected', { detail: { block } }));
+          const block = decorator.querySelector<HTMLElement>('[data-docs-editor-block], .math-wrapper, [data-math-code], [data-docs-view-root="true"]');
+          if (block) document.dispatchEvent(new CustomEvent('docs:block-selected', { detail: { block } }));
         },
       };
       document.addEventListener('keydown', eHandlers.onKeyDown as EventListener, true);
@@ -2071,12 +1750,7 @@ const EditorSurfaces = {
           const root = editorRefsForRoot.current?.body;
           const transfer = e.dataTransfer;
           if (!transfer || !root) return;
-          if (
-            !['Files', 'text/html', 'text/plain', 'text/uri-list'].some((t) =>
-              Array.from(transfer.types ?? []).includes(t),
-            )
-          )
-            return;
+          if (!['Files', 'text/html', 'text/plain', 'text/uri-list'].some((t) => Array.from(transfer.types ?? []).includes(t))) return;
           const range =
             document.caretRangeFromPoint?.(e.clientX, e.clientY) ??
             (() => {
@@ -2110,10 +1784,7 @@ const EditorSurfaces = {
           e.stopPropagation();
           const files = dropped.filter((f) => {
             const ext = f.name.match(HygieneRegex.REGEX_PATTERN_REGEX())?.[0].toLowerCase();
-            return Boolean(
-              (f.type && f.type in MIME) ||
-              (ext && Object.values(MIME).includes(ext as (typeof MIME)[keyof typeof MIME])),
-            );
+            return Boolean((f.type && f.type in MIME) || (ext && Object.values(MIME).includes(ext as (typeof MIME)[keyof typeof MIME])));
           });
           if (!files.length) {
             notify({
@@ -2140,17 +1811,10 @@ const EditorSurfaces = {
        * @param data Clipboard payload containing text, files, or serialized HTML.
        * @param e Event methods used to cancel the browser's default paste behavior.
        */
-      const handleClipboard = (
-        data: DataTransfer,
-        e: Pick<Event, 'preventDefault' | 'stopImmediatePropagation' | 'stopPropagation'>,
-      ): void => {
+      const handleClipboard = (data: DataTransfer, e: Pick<Event, 'preventDefault' | 'stopImmediatePropagation' | 'stopPropagation'>): void => {
         const view = codeViewOf();
         const sel = window.getSelection();
-        const savedSel =
-          editorRefsForRoot.current.selection ??
-          $cursorPosition.get() ??
-          $cursor.get() ??
-          $cursorGhost.get();
+        const savedSel = editorRefsForRoot.current.selection ?? $cursorPosition.get() ?? $cursor.get() ?? $cursorGhost.get();
         if (!editorRefsForRoot.current.selection && view && view.dom.offsetParent !== null) {
           editorRefsForRoot.current.selection = {
             code: { from: view.state.selection.main.from, to: view.state.selection.main.to },
@@ -2171,9 +1835,7 @@ const EditorSurfaces = {
             visible: true,
           });
         } else if (!editorRefsForRoot.current.selection && sel?.rangeCount && sel.anchorNode) {
-          const ce = (
-            sel.anchorNode instanceof Element ? sel.anchorNode : sel.anchorNode.parentElement
-          )?.closest<HTMLElement>('[contenteditable="true"], [contenteditable="plaintext-only"]');
+          const ce = (sel.anchorNode instanceof Element ? sel.anchorNode : sel.anchorNode.parentElement)?.closest<HTMLElement>('[contenteditable="true"], [contenteditable="plaintext-only"]');
           if (ce && editorRefsForRoot.current.body?.contains(ce)) {
             const dom = sel.getRangeAt(0).cloneRange();
             const rect = dom.getBoundingClientRect();
@@ -2250,57 +1912,24 @@ const EditorSurfaces = {
         const html = data.getData('text/html');
         let plain = data.getData('text/plain');
         const types = Array.from(data.types ?? []);
-        const richClipboard =
-          /<(?:Code|Testimonials|Leaf|DocsTable|TsDocs|Nodes)\b|<table\b|===|\|\|\||:::/i.test(
-            `${html || ''}\n${plain || ''}`,
-          );
+        const richClipboard = /<(?:Code|Testimonials|Leaf|DocsTable|TsDocs|Nodes)\b|<table\b|===|\|\|\||:::/i.test(`${html || ''}\n${plain || ''}`);
         // CRITICAL BYPASS: Let Lexical handle pasting its own native blocks.
-        if (
-          (types.includes('application/x-lexical-editor') ||
-            (html && html.includes('data-lexical-decorator'))) &&
-          !richClipboard
-        )
-          return;
+        if ((types.includes('application/x-lexical-editor') || (html && html.includes('data-lexical-decorator'))) && !richClipboard) return;
         if (richClipboard) {
           e.preventDefault();
           e.stopPropagation();
           e.stopImmediatePropagation();
         }
         // Intercept and sanitize triple character blocks inside raw clipboard copies
-        if (plain && plain.includes('|||'))
-          plain = plain
-            .replace(/([^\n])[ \t]*\|\|\|/g, '$1\n\n|||')
-            .replace(/\|\|\|[ \t]*([^\n])/g, '|||\n\n$1');
+        if (plain && plain.includes('|||')) plain = plain.replace(/([^\n])[ \t]*\|\|\|/g, '$1\n\n|||').replace(/\|\|\|[ \t]*([^\n])/g, '|||\n\n$1');
         if (richClipboard && plain) {
           pasteMd(
             mediaInsert,
             ((md: string): string => {
               if (!md) return '';
-              return [
-                ...new Set([
-                  ...components.map((component) => component.name),
-                  'Aside',
-                  'Code',
-                  'DocsMath',
-                  'DocsTable',
-                  'Embed',
-                  'Leaf',
-                  'Nodes',
-                  'TsDocs',
-                ]),
-              ]
+              return [...new Set([...components.map((component) => component.name), 'Aside', 'Code', 'DocsMath', 'DocsTable', 'Embed', 'Leaf', 'Nodes', 'TsDocs'])]
                 .sort((left, right) => right.length - left.length)
-                .reduce(
-                  (v, name) =>
-                    v.replace(
-                      new RegExp(
-                        `(<\\/?\\s*)${name.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&')}(?=\\b)`,
-                        'gi',
-                      ),
-                      (_, prefix: string) => `${prefix}${name}`,
-                    ),
-                  md,
-                );
+                .reduce((v, name) => v.replace(new RegExp(`(<\\/?\\s*)${name.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&')}(?=\\b)`, 'gi'), (_, prefix: string) => `${prefix}${name}`), md);
             })(plain),
             savedSel,
           );
@@ -2346,9 +1975,7 @@ const EditorSurfaces = {
             return;
           }
         }
-        const file = Array.from(data.files ?? []).find(
-          (f) => f.type.startsWith('image/') || f.type === 'application/pdf',
-        );
+        const file = Array.from(data.files ?? []).find((f) => f.type.startsWith('image/') || f.type === 'application/pdf');
         if (file && file.size > 0) {
           const isPdf = file.type === 'application/pdf';
           const optimistic = URL.createObjectURL(file);
@@ -2356,11 +1983,7 @@ const EditorSurfaces = {
           e.stopPropagation();
           e.stopImmediatePropagation();
           const lbl = toImgAlt(file.name || (isPdf ? 'document' : 'image'));
-          pasteMd(
-            mediaInsert,
-            isPdf ? `\n<Embed src="${optimistic}" title="${lbl}" />\n` : toImgMd(optimistic, lbl),
-            savedSel,
-          );
+          pasteMd(mediaInsert, isPdf ? `\n<Embed src="${optimistic}" title="${lbl}" />\n` : toImgMd(optimistic, lbl), savedSel);
           void mediaUploadFile(file).catch((e: unknown) => {
             notify({
               error: e instanceof Error ? e : new Error(String(e)),
@@ -2388,13 +2011,7 @@ const EditorSurfaces = {
             if (HygieneRegex.REGEX_HTTPS_I_REGEX().test(trimmed)) {
               try {
                 const imgUrl = new URL(trimmed);
-                if (
-                  imgUrl.pathname === '/api/media' ||
-                  /\.(?:avif|gif|jpe?g|png|svg|webp)(?:$|[?#])/i.test(
-                    imgUrl.pathname + imgUrl.search,
-                  )
-                )
-                  return true;
+                if (imgUrl.pathname === '/api/media' || /\.(?:avif|gif|jpe?g|png|svg|webp)(?:$|[?#])/i.test(imgUrl.pathname + imgUrl.search)) return true;
               } catch {
                 return false;
               }
@@ -2428,11 +2045,7 @@ const EditorSurfaces = {
         e.preventDefault();
         e.stopPropagation();
         e.stopImmediatePropagation();
-        pasteMd(
-          mediaInsert,
-          toImgMd(remote, toImgAlt(remote.split('/').at(-1) ?? 'image')),
-          savedSel,
-        );
+        pasteMd(mediaInsert, toImgMd(remote, toImgAlt(remote.split('/').at(-1) ?? 'image')), savedSel);
         if (editorRefsForRoot.current && editorRefsForRoot.current.norm) {
           editorRefsForRoot.current.norm.force = true;
           editorRefsForRoot.current.norm.replay = true;
@@ -2477,13 +2090,7 @@ const EditorSurfaces = {
     }, [mediaAttachFiles, mediaInsert, editorRefsForRoot, mediaUploadFile]);
 
     // VALIDATION
-    if (!surface)
-      return (
-        <AlertError
-          title="Editor failed to initialize."
-          description="Reload the page to reattach the docs editor provider."
-        />
-      );
+    if (!surface) return <AlertError title="Editor failed to initialize." description="Reload the page to reattach the docs editor provider." />;
     const { editor, parseError: parseErr, refs } = surface;
 
     // HOSTED DOCUMENT VIEW
@@ -2505,17 +2112,13 @@ const EditorSurfaces = {
         onPasteCapture={surface.markBodyInteraction}
         onDropCapture={surface.markBodyInteraction}
         onPointerDownCapture={(event) => {
-          if ((event.target as HTMLElement).closest('button,[role="button"]'))
-            surface.markBodyInteraction();
+          if ((event.target as HTMLElement).closest('button,[role="button"]')) surface.markBodyInteraction();
         }}
       >
         {editor.busy === 'loading' && <div aria-hidden="true" data-docs-editor-loading />}
         {parseErr ? (
           <>
-            <AlertError
-              description={`${parseErr}\n\nThe source remains editable below.`}
-              title="Visual editor fallback"
-            />
+            <AlertError description={`${parseErr}\n\nThe source remains editable below.`} title="Visual editor fallback" />
             <Textarea
               className="mt-4 min-h-[32rem] w-full rounded-md border border-primary-6 bg-primary-1 p-4 font-mono text-sm leading-relaxed outline-none focus:ring-2 focus:ring-primary-8"
               value={editor.draft.source || ''}
@@ -2528,30 +2131,13 @@ const EditorSurfaces = {
             <ContentEditor
               className="!my-0"
               contentClassName="!mx-0 w-full max-w-none !text-[inherit] !leading-[inherit]"
-              content={
-                (isDocBody(editor.draft.content)
-                  ? editor.draft.content
-                  : undefined) as unknown as Content
-              }
+              content={(isDocBody(editor.draft.content) ? editor.draft.content : undefined) as unknown as Content}
               docsAttachments={docsAttchs}
               {...(blocks === undefined ? {} : { blocks })}
               readOnly={!editable}
-              toolbarActions={
-                <DocsToolbarActions
-                  activeMode="edit"
-                  editable={editable}
-                  size="sm"
-                  toolbar={editorRefs.toolbar}
-                />
-              }
+              toolbarActions={<DocsToolbarActions activeMode="edit" editable={editable} size="sm" toolbar={editorRefs.toolbar} />}
               onChange={(c) => {
-                surface.onBodyChange(
-                  toPortableBody(
-                    c.map((b) =>
-                      isRec(b) && b._type === 'terraBlock' ? { ...b, _type: 'block' } : b,
-                    ),
-                  ),
-                );
+                surface.onBodyChange(toPortableBody(c.map((b) => (isRec(b) && b._type === 'terraBlock' ? { ...b, _type: 'block' } : b))));
               }}
               resetKey={`${editor.draft.path}:${editor.version}`}
             />
@@ -2612,18 +2198,12 @@ const EditorSurfaces = {
         input.style.removeProperty('font-size');
         const styles = window.getComputedStyle(input);
         const baseSize = Number.parseFloat(styles.fontSize);
-        const available =
-          input.clientWidth -
-          Number.parseFloat(styles.paddingLeft || '0') -
-          Number.parseFloat(styles.paddingRight || '0');
+        const available = input.clientWidth - Number.parseFloat(styles.paddingLeft || '0') - Number.parseFloat(styles.paddingRight || '0');
         const text = input.value || input.placeholder;
         if (!text || !Number.isFinite(baseSize) || available <= 0) return;
         ctx.font = `${styles.fontStyle} ${styles.fontWeight} ${baseSize}px ${styles.fontFamily}`;
-        const textWidth =
-          ctx.measureText(text).width +
-          Math.max(text.length - 1, 0) * (Number.parseFloat(styles.letterSpacing) || 0);
-        if (textWidth > available)
-          input.style.fontSize = `${Math.max(12, (baseSize * (available - 1)) / textWidth)}px`;
+        const textWidth = ctx.measureText(text).width + Math.max(text.length - 1, 0) * (Number.parseFloat(styles.letterSpacing) || 0);
+        if (textWidth > available) input.style.fontSize = `${Math.max(12, (baseSize * (available - 1)) / textWidth)}px`;
       };
       fitTitle();
       void window.document.fonts.ready.then(fitTitle);
@@ -2660,7 +2240,7 @@ const EditorSurfaces = {
         if (!a) return;
         // The original shared Textarea variant fixes this field at h-10 (40px).
         // Measure that CSS height without the previous inline measurement, then
-        // grow only when the wrapped description needs more room.
+        // Grow only when the wrapped description needs more room.
         textarea.style.removeProperty('height');
         textarea.style.height = `${Math.max(textarea.getBoundingClientRect().height, ((textarea.style.height = 'auto'), textarea.scrollHeight))}px`;
       };
@@ -2687,33 +2267,90 @@ const EditorSurfaces = {
     }, [draft.description]);
 
     // PAGE HEADER VIEW
-    // prettier-ignore
-    return (<header className='document-header relative z-10 w-full print:!mb-8 print:border-none'>
-				<div className={cn('mx-auto w-full px-6 pb-[2.125rem] pt-7 transition-opacity duration-200 md:px-10 print:!pb-3', full ? 'max-w-none' : 'max-w-7xl')}>
-					<div>
-						<Label htmlFor='docs-title' className='sr-only'>Title</Label>
-						<Input ref={titleRef} id='docs-title' value={draft.title} onChange={e => {
-                const title = e.currentTarget.value;
-                edit?.update({ title });
-                if (!edit?.draft.path)
-                    return;
-                $leafTitle.set({ path: edit.draft.path, title });
-                setDocumentTitle(title);
-            }} placeholder='Leaf title' disabled={!editable} className={cn('mb-2 mt-0 h-fit border-none bg-transparent p-0 font-sans tracking-tight text-4xl shadow-none focus-visible:ring-0 md:text-5xl disabled:cursor-default disabled:opacity-100 dark:bg-transparent', !editable && 'sr-only')} style={!editable ? { width: 1, height: 1 } : undefined} suppressHydrationWarning/>
-						{!editable && <h1 className='mb-2 mt-0 break-words font-sans text-4xl tracking-tight text-primary-12 md:text-5xl' suppressHydrationWarning>{draft.title}</h1>}
-					</div>
-					<div>
-						<Label htmlFor='docs-description' className='sr-only'>
-							Description
-						</Label>
-						<Textarea ref={descRef} id='docs-description' rows={1} value={draft.description} onChange={e => edit?.update({ description: e.currentTarget.value })} placeholder={editable ? 'Add a description...' : undefined} disabled={!editable} className='min-h-0 resize-none overflow-hidden border-none bg-transparent p-0 text-base text-pretty text-primary-11 shadow-none focus-visible:ring-0 disabled:cursor-default disabled:opacity-100 dark:bg-transparent' suppressHydrationWarning/>
-					</div>
-					{(updatedAt || contributors.length > 0) && (<div className='mt-4 flex flex-wrap items-center gap-2 text-sm text-primary-11'>
-							{updatedAt && <span>Last modified {new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(updatedAt))}</span>}
-							{contributors.map(c => <Badge key={c} size='sm' title='Contributing author' variant='secondary-tonal'>{c}</Badge>)}
-						</div>)}
-				</div>
-			</header>);
+    return (
+      <header className="document-header relative z-10 w-full print:!mb-8 print:border-none">
+        <div className={cn('mx-auto w-full px-6 pb-[2.125rem] pt-7 transition-opacity duration-200 md:px-10 print:!pb-3', full ? 'max-w-none' : 'max-w-7xl')}>
+          <MappedFormFields
+            layout="contents"
+            fields={[
+              {
+                id: 'docs-title',
+                label: 'Title',
+                labelClassName: 'sr-only',
+                className: 'gap-0',
+                control: (
+                  <>
+                    <Input
+                      ref={titleRef}
+                      id="docs-title"
+                      value={draft.title}
+                      onChange={(e) => {
+                        const title = e.currentTarget.value;
+                        edit?.update({ title });
+                        if (!edit?.draft.path) return;
+                        $leafTitle.set({ path: edit.draft.path, title });
+                        setDocumentTitle(title);
+                      }}
+                      placeholder="Leaf title"
+                      disabled={!editable}
+                      className={cn(
+                        'mb-2 mt-0 h-fit border-none bg-transparent p-0 font-sans tracking-tight text-4xl shadow-none focus-visible:ring-0 md:text-5xl disabled:cursor-default disabled:opacity-100 dark:bg-transparent',
+                        !editable && 'sr-only',
+                      )}
+                      style={!editable ? { width: 1, height: 1 } : undefined}
+                      suppressHydrationWarning
+                    />
+                    {!editable && (
+                      <h1 className="mb-2 mt-0 break-words font-sans text-4xl tracking-tight text-primary-12 md:text-5xl" suppressHydrationWarning>
+                        {draft.title}
+                      </h1>
+                    )}
+                  </>
+                ),
+              },
+              {
+                id: 'docs-description',
+                label: 'Description',
+                labelClassName: 'sr-only',
+                className: 'gap-0',
+                control: (
+                  <Textarea
+                    ref={descRef}
+                    id="docs-description"
+                    rows={1}
+                    value={draft.description}
+                    onChange={(e) => edit?.update({ description: e.currentTarget.value })}
+                    placeholder={editable ? 'Add a description...' : undefined}
+                    disabled={!editable}
+                    className="min-h-0 resize-none overflow-hidden border-none bg-transparent p-0 text-base text-pretty text-primary-11 shadow-none focus-visible:ring-0 disabled:cursor-default disabled:opacity-100 dark:bg-transparent"
+                    suppressHydrationWarning
+                  />
+                ),
+              },
+            ]}
+          />
+          {(updatedAt || contributors.length > 0) && (
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-primary-11">
+              {updatedAt && (
+                <span>
+                  Last modified{' '}
+                  {new Intl.DateTimeFormat('en-AU', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  }).format(new Date(updatedAt))}
+                </span>
+              )}
+              {contributors.map((c) => (
+                <Badge key={c} size="sm" title="Contributing author" variant="secondary-tonal">
+                  {c}
+                </Badge>
+              ))}
+            </div>
+          )}
+        </div>
+      </header>
+    );
   },
 };
 /**
@@ -2804,14 +2441,13 @@ function DocsWorkspaceScaffold({
   const modeSynced = useRef(false);
   const pendingMode = useRef<Mode | null>(initialMode ?? null);
   const contributors = useMemo(() => initContributors ?? [], [initContributors]);
-  // prettier-ignore
   const [dest, setDest] = useState<{
-        open: boolean;
-        section: string;
-        group: string;
-        title: string;
-        newSection: boolean;
-    }>({ open: false, section: '', group: '', title: 'Untitled', newSection: false, });
+    open: boolean;
+    section: string;
+    group: string;
+    title: string;
+    newSection: boolean;
+  }>({ open: false, section: '', group: '', title: 'Untitled', newSection: false });
   const destRes = useRef<
     | ((
         tgt: {
@@ -2822,45 +2458,23 @@ function DocsWorkspaceScaffold({
       ) => void)
     | null
   >(null);
-  const sects = useMemo(
-    () => tree.filter((n): n is Extract<Tree, { type: 'branch' }> => n.type === 'branch'),
-    [tree],
-  );
+  const sects = useMemo(() => tree.filter((n): n is Extract<Tree, { type: 'branch' }> => n.type === 'branch'), [tree]);
   const destActions = {
     groups: useMemo(() => {
       if (!dest.section) return [];
-      return (
-        sects
-          .find((s) => s.origName === dest.section)
-          ?.children?.filter((c): c is Extract<Tree, { type: 'branch' }> => c.type === 'branch') ??
-        []
-      );
+      return sects.find((s) => s.origName === dest.section)?.children?.filter((c): c is Extract<Tree, { type: 'branch' }> => c.type === 'branch') ?? [];
     }, [sects, dest.section]),
     finish: useCallback(async () => {
       if (!dest.section || !dest.group) return;
-      const section = dest.newSection
-        ? dest.section.trim().toLowerCase().replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-')
-        : dest.section;
-      const group = dest.newSection
-        ? dest.group.trim().toLowerCase().replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-')
-        : dest.group;
-      const sel = sects
-        .find((i) => i.origName === section)
-        ?.children?.find((i) => i.type === 'branch' && i.origName === group);
-      const selPath =
-        sel?.type === 'branch'
-          ? sel.children?.find((i) => i.type === 'leaf' && Boolean(i.path))
-          : undefined;
+      const section = dest.newSection ? dest.section.trim().toLowerCase().replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-') : dest.section;
+      const group = dest.newSection ? dest.group.trim().toLowerCase().replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-') : dest.group;
+      const sel = sects.find((i) => i.origName === section)?.children?.find((i) => i.type === 'branch' && i.origName === group);
+      const selPath = sel?.type === 'branch' ? sel.children?.find((i) => i.type === 'leaf' && Boolean(i.path)) : undefined;
       const leafPath = selPath?.type === 'leaf' ? selPath.path : undefined;
       const selBase = leafPath ? dirname(leafPath) : '';
       const destPath = {
         base: !dest.newSection && selBase && selBase !== '.' ? selBase : `${section}/${group}`,
-        slug:
-          dest.title
-            .trim()
-            .toLowerCase()
-            .replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-')
-            .replace(HygieneRegex.REGEX_G_REGEX_20(), '') || 'untitled',
+        slug: dest.title.trim().toLowerCase().replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-').replace(HygieneRegex.REGEX_G_REGEX_20(), '') || 'untitled',
       };
       destRes.current?.({
         path: `${destPath.base}/${destPath.slug}.mdx`,
@@ -2871,8 +2485,18 @@ function DocsWorkspaceScaffold({
       setDest((p) => ({ ...p, open: false }));
     }, [dest, sects]),
   };
-  // prettier-ignore
-  const [currDoc, setCurrDoc] = useState({ pathname: initPathname, path: initPath, title: initTitle, description: initDesc, contributors, updatedAt: initUpdatedAt, source: initSrc || (typeof initContent === 'string' ? initContent : ''), content: toPortableBody(initContent), compiledMDX: initMdx, versions: [] as DocVer[] });
+  const [currDoc, setCurrDoc] = useState({
+    pathname: initPathname,
+    path: initPath,
+    title: initTitle,
+    description: initDesc,
+    contributors,
+    updatedAt: initUpdatedAt,
+    source: initSrc || (typeof initContent === 'string' ? initContent : ''),
+    content: toPortableBody(initContent),
+    compiledMDX: initMdx,
+    versions: [] as DocVer[],
+  });
   const [tocState, setTocState] = useState<{
     active: string | null;
     headings: {
@@ -2888,11 +2512,7 @@ function DocsWorkspaceScaffold({
   // needing a separately authored index document.
   useEffect(() => {
     if (standalone || staticContent) return;
-    if (
-      ((initPathname || '').replace(DOCS_ROOT_PATH_REGEX, '') || '/') !==
-      (docsRootPath().replace(DOCS_ROOT_PATH_REGEX, '') || '/')
-    )
-      return;
+    if (((initPathname || '').replace(DOCS_ROOT_PATH_REGEX, '') || '/') !== (docsRootPath().replace(DOCS_ROOT_PATH_REGEX, '') || '/')) return;
     for (const section of tree) {
       if (section.type !== 'branch') continue;
       const leaf = (
@@ -2955,17 +2575,7 @@ function DocsWorkspaceScaffold({
         versions: p.versions,
       };
     });
-  }, [
-    initPathname,
-    initPath,
-    initTitle,
-    initDesc,
-    contributors,
-    initUpdatedAt,
-    initSrc,
-    initContent,
-    initMdx,
-  ]);
+  }, [initPathname, initPath, initTitle, initDesc, contributors, initUpdatedAt, initSrc, initContent, initMdx]);
   useEffect(() => {
     /**
      * Updates the visible document title from the active rename event.
@@ -2973,16 +2583,8 @@ function DocsWorkspaceScaffold({
      * @param e Custom rename event whose detail contains the active title.
      */
     const rename = (e: Event) => {
-      if (
-        !(e as CustomEvent<{ isActive?: boolean; title?: string }>).detail.isActive ||
-        typeof (e as CustomEvent<{ isActive?: boolean; title?: string }>).detail.title !== 'string'
-      )
-        return;
-      setCurrDoc(
-        ((title: string) => (p: typeof currDoc) => ({ ...p, title }))(
-          (e as CustomEvent<{ isActive?: boolean; title?: string }>).detail.title!,
-        ),
-      );
+      if (!(e as CustomEvent<{ isActive?: boolean; title?: string }>).detail.isActive || typeof (e as CustomEvent<{ isActive?: boolean; title?: string }>).detail.title !== 'string') return;
+      setCurrDoc(((title: string) => (p: typeof currDoc) => ({ ...p, title }))((e as CustomEvent<{ isActive?: boolean; title?: string }>).detail.title!));
     };
     document.addEventListener('docs:rename', rename);
     return () => {
@@ -3005,15 +2607,8 @@ function DocsWorkspaceScaffold({
     const handleNav = (e: Event) => {
       setCurrDoc((prev) => {
         const detail = ((e as CustomEvent).detail || {}) as Record<string, unknown>;
-        // prettier-ignore
-        const rawPathname =
-          typeof detail.pathname === 'string' ? detail.pathname
-          : typeof detail.url === 'string' ? detail.url
-          : prev.pathname || '';
-        const pathname = keepDeepPath(
-          prev.pathname || '',
-          rawPathname ? rawPathname.split('?')[0] || '' : prev.pathname || '',
-        );
+        const rawPathname = typeof detail.pathname === 'string' ? detail.pathname : typeof detail.url === 'string' ? detail.url : prev.pathname || '';
+        const pathname = keepDeepPath(prev.pathname || '', rawPathname ? rawPathname.split('?')[0] || '' : prev.pathname || '');
         return {
           ...prev,
           ...detail,
@@ -3022,18 +2617,10 @@ function DocsWorkspaceScaffold({
             : pathname === prev.pathname && Array.isArray(prev.contributors)
               ? prev.contributors
               : [],
-          source:
-            Object.prototype.hasOwnProperty.call(detail, 'source') &&
-            typeof detail.source === 'string'
-              ? detail.source
-              : prev.source || '',
+          source: Object.prototype.hasOwnProperty.call(detail, 'source') && typeof detail.source === 'string' ? detail.source : prev.source || '',
           content: isDocBody(detail.content) ? detail.content : prev.content,
           pathname,
-          compiledMDX:
-            Object.prototype.hasOwnProperty.call(detail, 'compiledMDX') &&
-            detail.compiledMDX !== undefined
-              ? String(detail.compiledMDX)
-              : (prev.compiledMDX ?? ''),
+          compiledMDX: Object.prototype.hasOwnProperty.call(detail, 'compiledMDX') && detail.compiledMDX !== undefined ? String(detail.compiledMDX) : (prev.compiledMDX ?? ''),
           versions: prev.versions,
         };
       });
@@ -3050,9 +2637,7 @@ function DocsWorkspaceScaffold({
      */
     const handleErrRedirect = (e: Event) => {
       const type = ((e as CustomEvent).detail || {}).type; // '403' or '404'
-      console.warn(
-        `[Scaffold] Caught docs:error:redirect event (${type}). Performing soft redirect...`,
-      );
+      console.warn(`[Scaffold] Caught docs:error:redirect event (${type}). Performing soft redirect...`);
       toast.error(type === '403' ? 'Permission denied.' : 'Document not found.');
       if (type === '403') {
         const url = new URL(window.location.href);
@@ -3061,7 +2646,7 @@ function DocsWorkspaceScaffold({
         window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
         return;
       }
-      // find first leaf to fall back to securely
+      // Find the first leaf for a secure fallback.
       const cFallback =
         (
           (
@@ -3102,7 +2687,7 @@ function DocsWorkspaceScaffold({
       document.removeEventListener('docs:error:redirect', handleErrRedirect);
     };
   }, [tree]);
-  // keep the selected mode and URL query aligned so reloads preserve the active surface
+  // Keep the selected mode and URL query aligned so reloads preserve the active surface.
   useEffect(() => {
     if (modeSynced.current) return;
     modeSynced.current = true;
@@ -3162,19 +2747,12 @@ function DocsWorkspaceScaffold({
   }, [currDoc.pathname]);
 
   // PROCESS
-  const a: Mode = !hydrated
-    ? (initialMode ?? 'view')
-    : !writable && stored === 'edit'
-      ? 'view'
-      : stored;
-  // unify all loading scenarios into a single boolean
+  const a: Mode = !hydrated ? (initialMode ?? 'view') : !writable && stored === 'edit' ? 'view' : stored;
   const loadingState = {
     isSaving: toolbar?.busy === 'saving' && !toolbar?.optimistic,
     transition: useTransitionState(),
   };
-  const isLoading =
-    !shellState.hydrated ||
-    (!staticContent && (loadingState.isSaving || loadingState.transition !== 'idle'));
+  const isLoading = !shellState.hydrated || (!staticContent && (loadingState.isSaving || loadingState.transition !== 'idle'));
   const tocEnabled = !standalone && hydrated && (staticContent || !loadingState.isSaving);
   const tocHeadings = tocState.path === currDoc.pathname ? tocState.headings : [];
   useEffect(() => {
@@ -3185,21 +2763,13 @@ function DocsWorkspaceScaffold({
      *
      * @returns Nothing; preserves the prior object when the TOC values are unchanged.
      */
-    const setTocStateIfChanged = (
-      update: typeof tocState | ((prev: typeof tocState) => typeof tocState),
-    ): void => {
+    const setTocStateIfChanged = (update: typeof tocState | ((prev: typeof tocState) => typeof tocState)): void => {
       setTocState((prev) => {
         const n = typeof update === 'function' ? update(prev) : update;
         return prev.active === n.active &&
           prev.path === n.path &&
           prev.headings.length === n.headings.length &&
-          prev.headings.every(
-            (heading, i) =>
-              heading.id === n.headings[i]?.id &&
-              heading.text === n.headings[i]?.text &&
-              heading.level === n.headings[i]?.level &&
-              heading.parentId === n.headings[i]?.parentId,
-          )
+          prev.headings.every((h, i) => h.id === n.headings[i]?.id && h.text === n.headings[i]?.text && h.level === n.headings[i]?.level && h.parentId === n.headings[i]?.parentId)
           ? prev
           : n;
       });
@@ -3257,16 +2827,10 @@ function DocsWorkspaceScaffold({
           const seen = new Set<string>();
           let root: HTMLElement | null = null;
           for (const el of document.querySelectorAll<HTMLElement>(
-            docsShellOf()?.dataset.docsMode === 'view'
-              ? '[data-docs-view-root], [data-docs-body-content]'
-              : '[data-docs-body-editor], [data-docs-body-content]',
+            docsShellOf()?.dataset.docsMode === 'view' ? '[data-docs-view-root], [data-docs-body-content]' : '[data-docs-body-editor], [data-docs-body-content]',
           )) {
             const style = window.getComputedStyle(el);
-            if (
-              style.display !== 'none' &&
-              style.visibility !== 'hidden' &&
-              el.getClientRects().length > 0
-            ) {
+            if (style.display !== 'none' && style.visibility !== 'hidden' && el.getClientRects().length > 0) {
               root = el;
               break;
             }
@@ -3286,15 +2850,12 @@ function DocsWorkspaceScaffold({
               el.closest('[hidden]') ||
               // Headings inside rich content belong to that block, not the page outline.
               // Keep the outer ContentEditor section, which contains ordinary page headings.
-              el.closest(
-                'aside, blockquote, details, figure, li, table, section:not([data-content-editor]):not([data-docs-toc-section]), [role="tabpanel"], [role="region"]',
-              )
+              el.closest('aside, blockquote, details, figure, li, table, section:not([data-content-editor]):not([data-docs-toc-section]), [role="tabpanel"], [role="region"]')
             )
               continue;
             let text = '';
             for (const child of Array.from(el.childNodes)) {
-              if (child instanceof Element && child.classList.contains('heading-anchor-icon'))
-                continue;
+              if (child instanceof Element && child.classList.contains('heading-anchor-icon')) continue;
               text += child.textContent || '';
             }
             text = text.trim();
@@ -3334,10 +2895,7 @@ function DocsWorkspaceScaffold({
         syncState.frame = requestAnimationFrame(syncLifecycle.pump);
       },
       navigate: (e: globalThis.MouseEvent): void => {
-        const link =
-          e.target instanceof Element
-            ? e.target.closest<HTMLElement>('[data-docs-toc-heading]')
-            : null;
+        const link = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-docs-toc-heading]') : null;
         const id = link?.dataset.docsTocId;
         const text = link?.dataset.docsTocHeading;
         if (!id || !text) return;
@@ -3346,8 +2904,7 @@ function DocsWorkspaceScaffold({
       },
     };
     syncLifecycle.pump();
-    if (!syncState.observedRoot)
-      bodyObserver.observe(document.body, { childList: true, subtree: true });
+    if (!syncState.observedRoot) bodyObserver.observe(document.body, { childList: true, subtree: true });
     window.addEventListener('click', syncLifecycle.navigate, true);
     document.addEventListener('docs:surface-ready', syncLifecycle.sync);
     document.addEventListener('astro:after-swap', syncLifecycle.sync);
@@ -3391,33 +2948,13 @@ function DocsWorkspaceScaffold({
   // HOSTED CONTENT VIEW
   if (standalone)
     return (
-      <TransitionShell
-        className="size-full min-w-0 max-w-none overflow-visible text-inherit print:m-0 print:h-auto print:min-h-0 print:w-full print:overflow-visible print:p-0"
-        mode="view"
-      >
+      <TransitionShell className="size-full min-w-0 max-w-none overflow-visible text-inherit print:m-0 print:h-auto print:min-h-0 print:w-full print:overflow-visible print:p-0" mode="view">
         <div data-docs-shell data-docs-mode="view" className="w-full">
-          <div className={cn('mx-auto w-full px-6 md:px-10', full ? 'max-w-none' : 'max-w-5xl')}>
-            <div data-docs-body className="relative h-full min-h-[50vh] text-primary-12">
-              <div
-                className="prose !max-w-none overflow-x-auto pb-40 pt-0 transition-opacity duration-200"
-                data-docs-body-content
-                data-docs-view-root="true"
-              >
-                <DocsErrBoundary
-                  name="StandaloneBody"
-                  fallback={() => (
-                    <AlertError
-                      title="Standalone Surface Crashed"
-                      description="The standalone documentation surface crashed during rendering."
-                    />
-                  )}
-                >
-                  <View
-                    body={isDocBody(currDoc.content) ? currDoc.content : []}
-                    resetKey={currDoc.path ?? currDoc.pathname}
-                  />
-                </DocsErrBoundary>
-              </div>
+          <div data-docs-body className={cn('relative mx-auto h-full min-h-[50vh] w-full px-6 text-primary-12 md:px-10', full ? 'max-w-none' : 'max-w-5xl')}>
+            <div className="prose !max-w-none overflow-x-auto pb-40 pt-0 transition-opacity duration-200" data-docs-body-content data-docs-view-root="true">
+              <DocsErrBoundary name="StandaloneBody" fallback={() => <AlertError title="Standalone Surface Crashed" description="The standalone documentation surface crashed during rendering." />}>
+                <View body={isDocBody(currDoc.content) ? currDoc.content : []} resetKey={currDoc.path ?? currDoc.pathname} />
+              </DocsErrBoundary>
             </div>
           </div>
         </div>
@@ -3459,19 +2996,13 @@ function DocsWorkspaceScaffold({
             <span className="font-serif text-lg">{host?.siteTitle ?? 'Terra Symposium'}</span>
           </header>
         </DocsErrBoundary>
-        <div
-          className={cn('relative flex min-h-0 flex-1 flex-col', isLoading && 'overflow-hidden')}
-        >
+        <div className={cn('relative flex min-h-0 flex-1 flex-col', isLoading && 'overflow-hidden')}>
           {/* CONTENT SHELL */}
           {hydrated && (staticContent || !loadingState.isSaving) && (
             <TransitionShell
               className={cn(
                 'size-full min-w-0 max-w-none overflow-visible text-inherit print:m-0 print:h-auto print:min-h-0 print:w-full print:overflow-visible print:p-0',
-                loadingState.isSaving
-                  ? 'hidden'
-                  : isLoading
-                    ? 'pointer-events-none absolute inset-0 overflow-hidden opacity-0'
-                    : 'block',
+                loadingState.isSaving ? 'hidden' : isLoading ? 'pointer-events-none absolute inset-0 overflow-hidden opacity-0' : 'block',
               )}
               mode={a}
               {...(currDoc.path === undefined ? {} : { path: currDoc.path })}
@@ -3487,163 +3018,129 @@ function DocsWorkspaceScaffold({
                 content={isDocBody(currDoc.content) ? currDoc.content : []}
                 source={typeof currDoc.source === 'string' ? currDoc.source : ''}
               >
-                <div className="w-full">
+                <>
                   {/* HEAD */}
                   <EditorSurfaces.Head
                     editable={writable && a !== 'view'}
                     title={currDoc.title}
                     full={full}
-                    {...(currDoc.description !== undefined && {
-                      description: currDoc.description,
-                    })}
-                    {...(currDoc.contributors === undefined
-                      ? {}
-                      : { contributors: currDoc.contributors })}
+                    {...(currDoc.description !== undefined && { description: currDoc.description })}
+                    {...(currDoc.contributors === undefined ? {} : { contributors: currDoc.contributors })}
                     {...(currDoc.updatedAt === undefined ? {} : { updatedAt: currDoc.updatedAt })}
                   />
                   {/* MAIN */}
-                  <div className="w-full">
-                    <div className={cn('mx-auto w-full', full ? 'max-w-none' : 'max-w-7xl')}>
-                      {/* root; must be relative and fill height to constrain absolute overlay */}
-                      <div data-docs-body className="relative h-full min-h-[50vh] text-primary-12">
-                        {/* All modes keep their controls in the same full-width toolbar position. */}
-                        {a === 'edit' ? (
-                          <div
-                            className="toolbar-scroll not-prose pointer-events-auto sticky top-10 isolate z-50 mx-auto mb-5 w-full self-start overflow-visible px-6 text-primary-12 print:hidden md:px-10 xl:mb-[4.25rem]"
-                            data-docs-edit-toolbar-slot
-                            data-docs-toolbar-frame
-                            data-docs-toolbar-scroll
-                          >
-                            <div
-                              aria-hidden="true"
-                              className="toolbar-backdrop pointer-events-none absolute inset-x-0 -bottom-12 -top-16 z-0"
-                            />
-                          </div>
-                        ) : (
-                          <Toolbar toolbar={toolbar} activeMode={a} editable={writable} />
-                        )}
+                  <div className={cn('mx-auto w-full', full ? 'max-w-none' : 'max-w-7xl')}>
+                    {/* root; must be relative and fill height to constrain absolute overlay */}
+                    <div data-docs-body className="relative h-full min-h-[50vh] text-primary-12">
+                      {/* All modes keep their controls in the same full-width toolbar position. */}
+                      {a === 'edit' ? (
                         <div
-                          className={cn(
-                            'mx-auto w-full px-6 md:px-10',
-                            full ? 'max-w-none' : 'max-w-7xl',
-                          )}
+                          className="toolbar-scroll not-prose pointer-events-auto sticky top-10 isolate z-50 mx-auto mb-5 w-full self-start overflow-visible px-6 text-primary-12 print:hidden md:px-10 xl:mb-[4.25rem]"
+                          data-docs-edit-toolbar-slot
+                          data-docs-toolbar-frame
+                          data-docs-toolbar-scroll
                         >
-                          <div className="grid grid-cols-1 gap-y-[5.125rem] xl:grid-cols-[minmax(0,1fr)_16rem] xl:gap-8">
-                            <div className="order-2 min-w-0 xl:order-1">
-                              {/* content */}
-                              <div
-                                className="prose !max-w-none overflow-x-auto pb-40 pt-0"
-                                data-docs-body-content
-                                data-docs-view-root={a === 'view' ? 'true' : undefined}
-                              >
-                                <DocsErrBoundary
-                                  name="EditorBody"
-                                  resetKey={`${a}:${currDoc.path ?? ''}`}
-                                  fallback={() => (
-                                    <div className="p-8">
-                                      <AlertError
-                                        title="Editor Surface Crashed"
-                                        description="The workspace editor canvas encountered a rendering crash. You can safely switch to attachments view to recover."
-                                      />
-                                    </div>
-                                  )}
-                                >
-                                  {hydrated &&
-                                    (a === 'view' ? (
-                                      <>
-                                        {beforeContent}
-                                        {viewContent ?? (
-                                          <View
-                                            body={isDocBody(currDoc.content) ? currDoc.content : []}
-                                            {...(docsBlocks === undefined
-                                              ? {}
-                                              : { blocks: docsBlocks })}
-                                            resetKey={currDoc.path ?? currDoc.pathname}
-                                          />
-                                        )}
-                                        {afterContent}
-                                      </>
-                                    ) : a === 'edit' ? (
-                                      <EditorSurfaces.Edit
-                                        {...(docsBlocks === undefined
-                                          ? {}
-                                          : { blocks: docsBlocks })}
-                                        editable={writable}
-                                      />
-                                    ) : a === 'attachments' ? (
-                                      <Attchs dPath={currDoc.path ?? ''} tree={tree} />
-                                    ) : null)}
-                                </DocsErrBoundary>
-                              </div>
-                            </div>
-                            {tocHeadings.length > 0 && (
-                              <nav
-                                aria-label="On this page"
-                                className="order-1 max-h-[35vh] overflow-y-auto overscroll-contain xl:sticky xl:top-32 xl:order-2 xl:max-h-[calc(100svh-11rem)] xl:self-start xl:pt-16"
-                              >
-                                <div className="max-xl:rounded-md max-xl:border max-xl:border-primary-6 max-xl:p-3 xl:contents">
-                                  <h3 className="my-0 mb-3 max-xl:mb-2 text-[0.625rem] font-semibold uppercase tracking-wide text-primary-11">
-                                    On this page
-                                  </h3>
-                                  <ol className={DOCS_LAYOUT_CLASSES.resetList}>
-                                    {tocHeadings
-                                      .filter((h) => h.level === 2)
-                                      .map((h) => (
-                                        <li key={h.id} className="m-0 list-none">
-                                          <ButtonLink
-                                            data-docs-toc-id={h.id}
-                                            data-docs-toc-heading={h.text}
-                                            href={`#${h.id}`}
-                                            variant="ghost"
-                                            size="xs"
-                                            aria-label={`Jump to ${h.text}`}
-                                            className={cn(
-                                              'relative flex !my-0 !h-fit !min-h-6 w-full justify-start truncate !py-0 !leading-5 pl-4 text-xs',
-                                              'before:absolute before:left-1.5 before:top-1/2 before:size-1 before:-translate-y-1/2 before:rounded-full before:content-[""] hover:!bg-transparent',
-                                              tocState.path === currDoc.pathname &&
-                                                tocState.active === h.id
-                                                ? 'text-primary-12 before:bg-current'
-                                                : 'text-primary-11 before:bg-primary-11 before:opacity-0 hover:before:opacity-100',
-                                            )}
-                                          >
-                                            {h.text}
-                                          </ButtonLink>
-
-                                          <ol className={DOCS_LAYOUT_CLASSES.resetList}>
-                                            {tocHeadings
-                                              .filter((c) => c.parentId === h.id)
-                                              .map((c) => (
-                                                <li key={c.id} className="m-0 list-none">
-                                                  <ButtonLink
-                                                    data-docs-toc-id={c.id}
-                                                    data-docs-toc-heading={c.text}
-                                                    href={`#${c.id}`}
-                                                    variant="ghost"
-                                                    size="xs"
-                                                    aria-label={`Jump to ${c.text}`}
-                                                    className={cn(
-                                                      'flex !my-0 !-mt-2 !h-fit !min-h-6 w-full justify-start truncate !py-0 !leading-5 pl-7 text-[0.7rem] hover:!bg-transparent',
-                                                      // prettier-ignore
-                                                      tocState.path === currDoc.pathname && tocState.active === c.id ? 'text-primary-12' : 'text-primary-11',
-                                                    )}
-                                                  >
-                                                    {c.text}
-                                                  </ButtonLink>
-                                                </li>
-                                              ))}
-                                          </ol>
-                                        </li>
-                                      ))}
-                                  </ol>
-                                </div>
-                              </nav>
-                            )}
-                          </div>
+                          <div aria-hidden="true" className="toolbar-backdrop pointer-events-none absolute inset-x-0 -bottom-12 -top-16 z-0" />
                         </div>
+                      ) : (
+                        <Toolbar toolbar={toolbar} activeMode={a} editable={writable} />
+                      )}
+                      <div className={cn('mx-auto grid w-full grid-cols-1 gap-y-[5.125rem] px-6 md:px-10 xl:grid-cols-[minmax(0,1fr)_16rem] xl:gap-8', full ? 'max-w-none' : 'max-w-7xl')}>
+                        <div className="prose order-2 !max-w-none min-w-0 overflow-x-auto pb-40 pt-0 xl:order-1" data-docs-body-content data-docs-view-root={a === 'view' ? 'true' : undefined}>
+                          <DocsErrBoundary
+                            name="EditorBody"
+                            resetKey={`${a}:${currDoc.path ?? ''}`}
+                            fallback={() => (
+                              <div className="p-8">
+                                <AlertError
+                                  title="Editor Surface Crashed"
+                                  description="The workspace editor canvas encountered a rendering crash. You can safely switch to attachments view to recover."
+                                />
+                              </div>
+                            )}
+                          >
+                            {hydrated &&
+                              (a === 'view' ? (
+                                <>
+                                  {beforeContent}
+                                  {viewContent ?? (
+                                    <View
+                                      body={isDocBody(currDoc.content) ? currDoc.content : []}
+                                      {...(docsBlocks === undefined ? {} : { blocks: docsBlocks })}
+                                      resetKey={currDoc.path ?? currDoc.pathname}
+                                    />
+                                  )}
+                                  {afterContent}
+                                </>
+                              ) : a === 'edit' ? (
+                                <EditorSurfaces.Edit {...(docsBlocks === undefined ? {} : { blocks: docsBlocks })} editable={writable} />
+                              ) : a === 'attachments' ? (
+                                <Attchs dPath={currDoc.path ?? ''} tree={tree} />
+                              ) : null)}
+                          </DocsErrBoundary>
+                        </div>
+                        {tocHeadings.length > 0 && (
+                          <nav
+                            aria-label="On this page"
+                            className="order-1 max-h-[35vh] overflow-y-auto overscroll-contain xl:sticky xl:top-32 xl:order-2 xl:max-h-[calc(100svh-11rem)] xl:self-start xl:pt-16"
+                          >
+                            <div className="max-xl:rounded-md max-xl:border max-xl:border-primary-6 max-xl:p-3 xl:contents">
+                              <h3 className="my-0 mb-3 max-xl:mb-2 text-[0.625rem] font-semibold uppercase tracking-wide text-primary-11">On this page</h3>
+                              <ol className={DOCS_LAYOUT_CLASSES.resetList}>
+                                {tocHeadings
+                                  .filter((h) => h.level === 2)
+                                  .map((h) => (
+                                    <li key={h.id} className="m-0 list-none">
+                                      <ButtonLink
+                                        data-docs-toc-id={h.id}
+                                        data-docs-toc-heading={h.text}
+                                        href={`#${h.id}`}
+                                        variant="ghost"
+                                        size="xs"
+                                        aria-label={`Jump to ${h.text}`}
+                                        className={cn(
+                                          'relative flex !my-0 !h-fit !min-h-6 w-full justify-start truncate !py-0 !leading-5 pl-4 text-xs',
+                                          'before:absolute before:left-1.5 before:top-1/2 before:size-1 before:-translate-y-1/2 before:rounded-full before:content-[""] hover:!bg-transparent',
+                                          tocState.path === currDoc.pathname && tocState.active === h.id
+                                            ? 'text-primary-12 before:bg-current'
+                                            : 'text-primary-11 before:bg-primary-11 before:opacity-0 hover:before:opacity-100',
+                                        )}
+                                      >
+                                        {h.text}
+                                      </ButtonLink>
+
+                                      <ol className={DOCS_LAYOUT_CLASSES.resetList}>
+                                        {tocHeadings
+                                          .filter((c) => c.parentId === h.id)
+                                          .map((c) => (
+                                            <li key={c.id} className="m-0 list-none">
+                                              <ButtonLink
+                                                data-docs-toc-id={c.id}
+                                                data-docs-toc-heading={c.text}
+                                                href={`#${c.id}`}
+                                                variant="ghost"
+                                                size="xs"
+                                                aria-label={`Jump to ${c.text}`}
+                                                className={cn(
+                                                  'flex !my-0 !-mt-2 !h-fit !min-h-6 w-full justify-start truncate !py-0 !leading-5 pl-7 text-[0.7rem] hover:!bg-transparent',
+                                                  tocState.path === currDoc.pathname && tocState.active === c.id ? 'text-primary-12' : 'text-primary-11',
+                                                )}
+                                              >
+                                                {c.text}
+                                              </ButtonLink>
+                                            </li>
+                                          ))}
+                                      </ol>
+                                    </li>
+                                  ))}
+                              </ol>
+                            </div>
+                          </nav>
+                        )}
                       </div>
                     </div>
                   </div>
-                </div>
+                </>
               </EditProvider>
             </TransitionShell>
           )}
@@ -3661,35 +3158,72 @@ function DocsWorkspaceScaffold({
               <DialogTitle>Save document</DialogTitle>
               <DialogDescription>Choose where to save this document.</DialogDescription>
             </DialogHeader>
-            {/* prettier-ignore */}
-            <div className='space-y-4'>
-							<Label>Leaf title</Label>
-							<Input value={dest.title} onChange={e => { setDest(p => ({ ...p, title: e.currentTarget.value })); }}/>
-							<Label>Tree</Label>
-							<Select value={dest.section} onValueChange={v => { setDest(p => ({ ...p, section: v, group: sects.find(s => s.origName === v)?.children?.find(c => c.type === 'branch')?.origName || '' })); }}>
-								<SelectTrigger aria-label='Select tree'><SelectVal placeholder='Select tree'/></SelectTrigger>
-								<SelectContent>{sects.map(s => (<SelectItem key={s.origName} value={s.origName}>{s.title || s.origName}</SelectItem>))}</SelectContent>
-							</Select>
-							<Label>Branch</Label>
-							<Select value={dest.group} onValueChange={g => { setDest(p => ({ ...p, group: g })); }}>
-								<SelectTrigger aria-label='Select branch'><SelectVal placeholder='Select branch'/></SelectTrigger>
-								<SelectContent>{destActions.groups.map(s => (<SelectItem key={s.origName} value={s.origName}>{s.title || s.origName}</SelectItem>))}</SelectContent>
-							</Select>
-							<Button variant='outline' onClick={() => { setDest(p => ({ ...p, newSection: !p.newSection, section: '', group: '' })); }}>
-								{dest.newSection ? 'Use existing tree' : 'Create new tree'}
-							</Button>
-							{dest.newSection && (<>
-									<Label>New tree name</Label>
-									<Input value={dest.section} onChange={e => { setDest(p => ({ ...p, section: e.currentTarget.value })); }}/>
-									<Label>New branch name</Label>
-									<Input value={dest.group} onChange={e => { setDest(p => ({ ...p, group: e.currentTarget.value })); }}/>
-								</>)}
-						</div>
+            <div className="space-y-4">
+              <MappedFormFields
+                fields={[
+                  {
+                    type: 'input',
+                    label: 'Leaf title',
+                    value: dest.title,
+                    onValueChange: (title) => setDest((p) => ({ ...p, title })),
+                  },
+                  ...(!dest.newSection
+                    ? ([
+                        {
+                          type: 'select' as const,
+                          label: 'Tree',
+                          ariaLabel: 'Select tree',
+                          value: dest.section,
+                          placeholder: 'Select tree',
+                          options: sects.map((s) => ({
+                            value: s.origName,
+                            label: s.title || s.origName,
+                          })),
+                          onValueChange: (section: string) =>
+                            setDest((p) => ({
+                              ...p,
+                              section,
+                              group: sects.find((s) => s.origName === section)?.children?.find((c) => c.type === 'branch')?.origName || '',
+                            })),
+                        },
+                        {
+                          type: 'select' as const,
+                          label: 'Branch',
+                          ariaLabel: 'Select branch',
+                          value: dest.group,
+                          placeholder: 'Select branch',
+                          options: destActions.groups.map((s) => ({
+                            value: s.origName,
+                            label: s.title || s.origName,
+                          })),
+                          onValueChange: (group: string) => setDest((p) => ({ ...p, group })),
+                        },
+                      ] satisfies MappedFormField[])
+                    : []),
+                  ...(dest.newSection
+                    ? [
+                        {
+                          type: 'input' as const,
+                          label: 'New tree name',
+                          value: dest.section,
+                          onValueChange: (section: string) => setDest((p) => ({ ...p, section })),
+                        },
+                        {
+                          type: 'input' as const,
+                          label: 'New branch name',
+                          value: dest.group,
+                          onValueChange: (group: string) => setDest((p) => ({ ...p, group })),
+                        },
+                      ]
+                    : []),
+                ]}
+              />
+              <Button variant="outline" onClick={() => setDest((p) => ({ ...p, newSection: !p.newSection, section: '', group: '' }))}>
+                {dest.newSection ? 'Use existing tree' : 'Create new tree'}
+              </Button>
+            </div>
             <DialogFooter>
-              <Button
-                onClick={destActions.finish}
-                disabled={!dest.title.trim() || !dest.section || !dest.group}
-              >
+              <Button onClick={destActions.finish} disabled={!dest.title.trim() || !dest.section || !dest.group}>
                 Save
               </Button>
             </DialogFooter>

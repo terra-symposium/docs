@@ -13,16 +13,9 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { createRequire } from 'node:module';
-import {
-  mergeJUnitFiles,
-  mergePlaywrightJson,
-  pruneDatedReportBundles,
-  readReportState,
-} from '../scripts/reporting.mjs';
+import { mergeJUnitFiles, mergePlaywrightJson, pruneDatedReportBundles, readReportState } from '../scripts/reporting.mjs';
 
-const fromReporting = createRequire(
-  createRequire(import.meta.url).resolve('@terra-symposium/reporting'),
-);
+const fromReporting = createRequire(createRequire(import.meta.url).resolve('@terra-symposium/reporting'));
 
 /**
  * Reads group labels from the canonical workbook's second column.
@@ -34,9 +27,7 @@ const fromReporting = createRequire(
 const workbookGroups = async (file) => {
   const workbook = new (fromReporting('exceljs').Workbook)();
   await workbook.xlsx.readFile(file);
-  return workbook.worksheets.flatMap((sheet) =>
-    sheet.getColumn(2).values.map((value) => String(value || '')),
-  );
+  return workbook.worksheets.flatMap((sheet) => sheet.getColumn(2).values.map((value) => String(value || '')));
 };
 
 const readWorkbook = async (file) => {
@@ -58,12 +49,8 @@ test('workbook groups rows by domain and retains source files through partial up
     assert.equal(await mergeJUnitFiles([input], root), 3);
     const first = await readReportState(path.join(output, 'report.xlsx'));
     assert.equal(first.results.length, 3);
-    assert.ok(
-      first.results.some((result) => result.domain === 'authoring' && result.status === 'passed'),
-    );
-    assert.ok(
-      first.results.some((result) => result.domain === 'workspace' && result.status === 'failed'),
-    );
+    assert.ok(first.results.some((result) => result.domain === 'authoring' && result.status === 'passed'));
+    assert.ok(first.results.some((result) => result.domain === 'workspace' && result.status === 'failed'));
     assert.ok((await fs.stat(path.join(output, 'report.xlsx'))).size > 0);
     assert.ok((await fs.stat(path.join(output, 'report.pptx'))).size > 0);
     await assert.rejects(fs.access(path.join(output, 'run.json')));
@@ -74,49 +61,27 @@ test('workbook groups rows by domain and retains source files through partial up
     assert.equal(firstWorkbook.getWorksheet('_terra_state').state, 'veryHidden');
     assert.equal((await readReportState(path.join(output, 'report.xlsx'))).results.length, 3);
     assert.deepEqual(
-      firstWorkbook.worksheets
-        .map((sheet) => sheet.name)
-        .filter(
-          (name) => !['Summary', 'Projects', 'Run diagnostics', '_terra_state'].includes(name),
-        ),
+      firstWorkbook.worksheets.map((sheet) => sheet.name).filter((name) => !['Summary', 'Projects', 'Run diagnostics', '_terra_state'].includes(name)),
       ['authoring', 'workspace'],
     );
     const authoringRows = firstWorkbook.getWorksheet('authoring');
     assert.equal(authoringRows.rowCount, 3);
-    assert.ok(
-      authoringRows
-        .getRows(2, 2)
-        .some((row) => String(row.getCell(2).value).includes('tests/authoring/blocks.test.mjs')),
-    );
-    assert.ok(
-      authoringRows
-        .getRows(2, 2)
-        .some((row) => String(row.getCell(2).value).includes('tests/authoring/render.test.mjs')),
-    );
+    assert.ok(authoringRows.getRows(2, 2).some((row) => String(row.getCell(2).value).includes('tests/authoring/blocks.test.mjs')));
+    assert.ok(authoringRows.getRows(2, 2).some((row) => String(row.getCell(2).value).includes('tests/authoring/render.test.mjs')));
     assert.deepEqual(
       authoringRows.getRows(2, 2).map((row) => row.getCell(3).value),
       ['blocks parse', 'renderer succeeds'],
     );
 
-    await fs.writeFile(
-      input,
-      '<testsuites><testcase name="renderer succeeds" time="0.03" classname="render" file="/repo/tests/authoring/render.test.mjs"/></testsuites>',
-    );
+    await fs.writeFile(input, '<testsuites><testcase name="renderer succeeds" time="0.03" classname="render" file="/repo/tests/authoring/render.test.mjs"/></testsuites>');
     assert.equal(await mergeJUnitFiles([input], root), 1);
     const second = await readReportState(path.join(output, 'report.xlsx'));
     assert.equal(second.results.length, 3);
-    assert.equal(
-      second.results.find((result) => result.title === 'renderer succeeds').duration,
-      30,
-    );
+    assert.equal(second.results.find((result) => result.title === 'renderer succeeds').duration, 30);
     assert.equal(second.results.find((result) => result.domain === 'workspace').status, 'failed');
     const secondWorkbook = await readWorkbook(path.join(output, 'report.xlsx'));
     assert.deepEqual(
-      secondWorkbook.worksheets
-        .map((sheet) => sheet.name)
-        .filter(
-          (name) => !['Summary', 'Projects', 'Run diagnostics', '_terra_state'].includes(name),
-        ),
+      secondWorkbook.worksheets.map((sheet) => sheet.name).filter((name) => !['Summary', 'Projects', 'Run diagnostics', '_terra_state'].includes(name)),
       ['authoring', 'workspace'],
     );
     const updatedAuthoring = secondWorkbook.getWorksheet('authoring');
@@ -125,14 +90,8 @@ test('workbook groups rows by domain and retains source files through partial up
       updatedAuthoring.getRows(2, 2).map((row) => row.getCell(3).value),
       ['blocks parse', 'renderer succeeds'],
     );
-    assert.equal(
-      updatedAuthoring.getRows(2, 2)[0].getCell(2).value,
-      'tests/authoring/blocks.test.mjs › authoring',
-    );
-    assert.equal(
-      updatedAuthoring.getRows(2, 2)[1].getCell(2).value,
-      'tests/authoring/render.test.mjs › authoring',
-    );
+    assert.equal(updatedAuthoring.getRows(2, 2)[0].getCell(2).value, 'tests/authoring/blocks.test.mjs › authoring');
+    assert.equal(updatedAuthoring.getRows(2, 2)[1].getCell(2).value, 'tests/authoring/render.test.mjs › authoring');
   } finally {
     await fs.rm(root, { recursive: true, force: true });
   }
@@ -147,12 +106,7 @@ test('root unit files map to their owning domains', async () => {
       '<testsuites><testcase name="package API renders content" file="/repo/tests/package/public-api.test.mjs"/><testcase name="DataTable API normalizes rows" file="/repo/tests/datatable/unit/datatable.test.mjs"/><testcase name="site base routes" file="/repo/tests/site/routes.test.mjs"/><testcase name="built site serves a non-root base" file="/repo/tests/site/base-build.test.mjs"/></testsuites>',
     );
     assert.equal(await mergeJUnitFiles([input], root), 4);
-    assert.deepEqual(
-      (await readReportState(path.join(root, 'tests/results/report.xlsx'))).results
-        .map((result) => result.domain)
-        .sort(),
-      ['datatable', 'package', 'site', 'site'],
-    );
+    assert.deepEqual((await readReportState(path.join(root, 'tests/results/report.xlsx'))).results.map((result) => result.domain).sort(), ['datatable', 'package', 'site', 'site']);
   } finally {
     await fs.rm(root, { recursive: true, force: true });
   }
@@ -163,20 +117,12 @@ test('complete unit file reruns retire renamed identities from that file', async
   try {
     const input = path.join(root, 'junit.xml');
     const stale = '/repo/tests/authoring/render.test.mjs';
-    await fs.writeFile(
-      input,
-      `<testsuites><testcase name="renamed test old" file="${stale}"/><testcase name="renamed test new" file="${stale}"/></testsuites>`,
-    );
+    await fs.writeFile(input, `<testsuites><testcase name="renamed test old" file="${stale}"/><testcase name="renamed test new" file="${stale}"/></testsuites>`);
     await mergeJUnitFiles([input], root);
-    await fs.writeFile(
-      input,
-      `<testsuites><testcase name="renamed test new" file="${stale}"/></testsuites>`,
-    );
+    await fs.writeFile(input, `<testsuites><testcase name="renamed test new" file="${stale}"/></testsuites>`);
     assert.equal(await mergeJUnitFiles([input], root, [], { reconcileFiles: true }), 1);
     assert.deepEqual(
-      (await readReportState(path.join(root, 'tests/results/report.xlsx'))).results.map(
-        (result) => result.title,
-      ),
+      (await readReportState(path.join(root, 'tests/results/report.xlsx'))).results.map((result) => result.title),
       ['renamed test new'],
     );
   } finally {
@@ -192,19 +138,13 @@ test('complete unit runs retire identities and ownership paths from moved test f
     const newFile = 'tests/new-domain/new.test.mjs';
     await fs.mkdir(path.join(root, 'tests/old-domain'), { recursive: true });
     await fs.writeFile(path.join(root, oldFile), '');
-    await fs.writeFile(
-      input,
-      `<testsuites><testcase name="old case" file="${oldFile}"/></testsuites>`,
-    );
+    await fs.writeFile(input, `<testsuites><testcase name="old case" file="${oldFile}"/></testsuites>`);
     await mergeJUnitFiles([input], root);
 
     await fs.rm(path.join(root, oldFile));
     await fs.mkdir(path.join(root, 'tests/new-domain'), { recursive: true });
     await fs.writeFile(path.join(root, newFile), '');
-    await fs.writeFile(
-      input,
-      `<testsuites><testcase name="new case" file="${newFile}"/></testsuites>`,
-    );
+    await fs.writeFile(input, `<testsuites><testcase name="new case" file="${newFile}"/></testsuites>`);
     await mergeJUnitFiles([input], root, [], { reconcileFiles: true });
 
     const report = await readReportState(path.join(root, 'tests/results/report.xlsx'));
@@ -213,16 +153,8 @@ test('complete unit runs retire identities and ownership paths from moved test f
       [newFile],
     );
     assert.ok(!report.featureFiles.includes(oldFile));
-    assert.ok(
-      !report.projects
-        .find((project) => project.name === 'docs-unit')
-        .configuredFiles.includes(oldFile),
-    );
-    assert.ok(
-      report.projects
-        .find((project) => project.name === 'docs-unit')
-        .configuredFiles.includes(newFile),
-    );
+    assert.ok(!report.projects.find((project) => project.name === 'docs-unit').configuredFiles.includes(oldFile));
+    assert.ok(report.projects.find((project) => project.name === 'docs-unit').configuredFiles.includes(newFile));
   } finally {
     await fs.rm(root, { recursive: true, force: true });
   }
@@ -269,14 +201,8 @@ test('dated report cleanup removes only generated bundles from the canonical roo
 });
 
 test('browser reporter bundles are configured under temporary staging roots', async () => {
-  const local = await fs.readFile(
-    new URL('../../config/playwright.config.ts', import.meta.url),
-    'utf8',
-  );
-  const published = await fs.readFile(
-    new URL('../../config/playwright.published.config.ts', import.meta.url),
-    'utf8',
-  );
+  const local = await fs.readFile(new URL('../../config/playwright.config.ts', import.meta.url), 'utf8');
+  const published = await fs.readFile(new URL('../../config/playwright.published.config.ts', import.meta.url), 'utf8');
   assert.match(local, /tests\/results\/\.staging\/local-reporter/u);
   assert.match(published, /tests\/results\/\.staging\/published-reporter/u);
   assert.match(local, /outputRoot:\s*reporterOutputRoot/u);
@@ -284,10 +210,7 @@ test('browser reporter bundles are configured under temporary staging roots', as
   assert.match(local, /tests\/results\/\.staging\/local-screenshots/u);
   assert.match(published, /tests\/results\/\.staging\/published-screenshots/u);
   assert.doesNotMatch(local + published, /tests\/results\/images/u);
-  const visual = await fs.readFile(
-    new URL('../workspace/browser/visual.spec.ts', import.meta.url),
-    'utf8',
-  );
+  const visual = await fs.readFile(new URL('../workspace/browser/visual.spec.ts', import.meta.url), 'utf8');
   assert.match(visual, /testInfo\.outputDir/u);
   assert.doesNotMatch(visual, /tests\/results\/images/u);
 });
@@ -298,23 +221,14 @@ test('clean unit imports clear prior run diagnostics and preserve unrelated resu
     const failed = path.join(root, 'failed.xml');
     const clean = path.join(root, 'clean.xml');
     const reportFile = path.join(root, 'tests/results/report.xlsx');
-    await fs.writeFile(
-      failed,
-      '<testsuites><testcase name="earlier case" file="/repo/tests/authoring/earlier.test.mjs"><failure message="failure">old failure</failure></testcase></testsuites>',
-    );
+    await fs.writeFile(failed, '<testsuites><testcase name="earlier case" file="/repo/tests/authoring/earlier.test.mjs"><failure message="failure">old failure</failure></testcase></testsuites>');
     await mergeJUnitFiles([failed], root, ['Docs unit tests exited with 1.']);
-    await fs.writeFile(
-      clean,
-      '<testsuites><testcase name="current case" file="/repo/tests/datatable/unit/datatable.test.mjs"/></testsuites>',
-    );
+    await fs.writeFile(clean, '<testsuites><testcase name="current case" file="/repo/tests/datatable/unit/datatable.test.mjs"/></testsuites>');
 
     assert.equal(await mergeJUnitFiles([clean], root), 1);
     const report = await readReportState(reportFile);
     assert.deepEqual(report.runDiagnostics, []);
-    assert.deepEqual(report.results.map((result) => result.title).sort(), [
-      'current case',
-      'earlier case',
-    ]);
+    assert.deepEqual(report.results.map((result) => result.title).sort(), ['current case', 'earlier case']);
     assert.equal(report.results.find((result) => result.title === 'earlier case').status, 'failed');
   } finally {
     await fs.rm(root, { recursive: true, force: true });
@@ -328,10 +242,7 @@ test('Playwright reports map direct and nested browser specs to product domains'
     const screenshot = path.join(root, 'browser.png');
     const input = path.join(root, 'playwright.json');
     const results = path.join(root, 'tests/results');
-    await fs.writeFile(
-      legacy,
-      '<testsuites><testcase name="old browser case" file="/repo/tests/browser/workspace/navigation.spec.ts"/></testsuites>',
-    );
+    await fs.writeFile(legacy, '<testsuites><testcase name="old browser case" file="/repo/tests/browser/workspace/navigation.spec.ts"/></testsuites>');
     await mergeJUnitFiles([legacy], root);
     await fromReporting('sharp')({
       create: { width: 2, height: 2, channels: 4, background: '#214f77' },
@@ -348,9 +259,7 @@ test('Playwright reports map direct and nested browser specs to product domains'
           duration: 15,
           retry: 0,
           errors: [],
-          attachments: img
-            ? [{ name: 'screenshot', contentType: 'image/png', path: screenshot }]
-            : [],
+          attachments: img ? [{ name: 'screenshot', contentType: 'image/png', path: screenshot }] : [],
         },
       ],
     });
@@ -398,12 +307,7 @@ test('Playwright reports map direct and nested browser specs to product domains'
     );
     assert.equal(await mergePlaywrightJson(input, root, true), 3);
     const report = await readReportState(path.join(results, 'report.xlsx'));
-    assert.deepEqual(report.results.map((result) => result.domain).sort(), [
-      'authoring',
-      'authoring',
-      'workspace',
-      'workspace',
-    ]);
+    assert.deepEqual(report.results.map((result) => result.domain).sort(), ['authoring', 'authoring', 'workspace', 'workspace']);
     assert.deepEqual(report.results.map((result) => result.file).sort(), [
       'tests/authoring/browser/docs/accordion.spec.ts',
       'tests/authoring/browser/markdown-rendering.spec.ts',
@@ -412,19 +316,12 @@ test('Playwright reports map direct and nested browser specs to product domains'
     ]);
     assert.equal(report.results.filter((result) => result.screenshotData).length, 1);
     assert.equal(report.results.filter((result) => result.screenshot).length, 0);
-    assert.equal(
-      Buffer.from(report.results.find((result) => result.screenshotData).screenshotData, 'base64')
-        .length,
-      screenshotBytes.length,
-    );
+    assert.equal(Buffer.from(report.results.find((result) => result.screenshotData).screenshotData, 'base64').length, screenshotBytes.length);
     assert.ok((await fs.stat(path.join(results, 'report.pptx'))).size > 0);
     assert.deepEqual((await fs.readdir(results)).sort(), ['report.pptx', 'report.xlsx']);
     await assert.rejects(fs.access(path.join(results, 'images')));
     const partial = path.join(root, 'partial.xml');
-    await fs.writeFile(
-      partial,
-      '<testsuites><testcase name="later unit case" file="/repo/tests/authoring/later.test.mjs"/></testsuites>',
-    );
+    await fs.writeFile(partial, '<testsuites><testcase name="later unit case" file="/repo/tests/authoring/later.test.mjs"/></testsuites>');
     await mergeJUnitFiles([partial], root);
     const merged = await readReportState(path.join(results, 'report.xlsx'));
     assert.equal(merged.results.filter((result) => result.screenshotData).length, 1);
@@ -467,10 +364,7 @@ test('complete browser file reruns retire renamed test identities in the same pr
     await mergePlaywrightJson(input, root, false, { reconcileFiles: true });
 
     const report = await readReportState(path.join(root, 'tests/results/report.xlsx'));
-    assert.deepEqual(report.results.map((result) => result.title).sort(), [
-      'renamed test title',
-      'retained sibling',
-    ]);
+    assert.deepEqual(report.results.map((result) => result.title).sort(), ['renamed test title', 'retained sibling']);
   } finally {
     await fs.rm(root, { recursive: true, force: true });
   }

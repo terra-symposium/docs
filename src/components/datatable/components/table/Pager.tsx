@@ -12,14 +12,7 @@ import { cn } from '@terra-symposium/styling/ui';
 import { useMemo } from 'react';
 
 // COMPONENTS
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrev,
-} from '@terra-symposium/styling/ui';
+import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrev } from '@terra-symposium/styling/ui';
 
 // TYPES
 import type { JSX } from 'react';
@@ -27,6 +20,10 @@ import type { DataTablePagerProps } from '../../core/types.js';
 
 /*//////////////////////////////////////////////////
 COMPONENT
+//////////////////////////////////////////////////*/
+
+/*//////////////////////////////////////////////////
+COMPONENTS
 //////////////////////////////////////////////////*/
 
 // hygiene-ignore single-use -- Keep the pager exported for the DataTable page composition.

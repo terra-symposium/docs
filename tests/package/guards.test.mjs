@@ -1,14 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  isBoolean,
-  isFn,
-  isNumber,
-  isRecord,
-  isString,
-  trimmed,
-  validType,
-} from '../../src/components/datatable/core/guards.ts';
+import { isBoolean, isFn, isNumber, isRecord, isString, trimmed, validType } from '../../src/components/datatable/core/guards.ts';
 
 // These are implementation-level contracts; public package behavior remains
 // covered through the @terra-symposium/docs/datatable consumer tests.

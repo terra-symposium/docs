@@ -28,9 +28,7 @@ test(
     },
   } as const,
   async ({ page: p }) => {
-    await openEditor(p, [
-      { _key: 'raw-under-test', _type: 'raw', markdown: '# Terra source' },
-    ] satisfies Content);
+    await openEditor(p, [{ _key: 'raw-under-test', _type: 'raw', markdown: '# Terra source' }] satisfies Content);
     const src = p.locator('[data-docs-code-block="view"]');
     await expect(src).toContainText('# Terra source');
     await expect(src.getByRole('button', { name: 'Copy' })).toBeVisible();

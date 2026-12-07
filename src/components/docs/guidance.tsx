@@ -32,8 +32,7 @@ import {
 import type { JSX } from 'react';
 import type { RichBlock } from '../../lib/types.js';
 
-const examplePanelClassName =
-  'docs-block-stack mt-0 rounded-b-sm border border-t-0 border-primary-6 p-4';
+const examplePanelClassName = 'docs-block-stack mt-0 rounded-b-sm border border-t-0 border-primary-6 p-4';
 
 /*//////////////////////////////////////////////////
 TYPES
@@ -116,10 +115,7 @@ export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Ele
       {/* Keep the paired visual and authored forms above the expandable authoring guidance. */}
       <section className="my-3">
         <Tabs defaultValue="rendered">
-          <TabsList
-            variant="line"
-            className="mb-0 w-full justify-start gap-0 border-b border-primary-6"
-          >
+          <TabsList variant="line" className="mb-0 w-full justify-start gap-0 border-b border-primary-6">
             <TabsTrigger value="rendered" variant="primary-underline" selection="line">
               🖥️ Rendered
             </TabsTrigger>
@@ -143,8 +139,7 @@ export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Ele
                   </CardDescription>
                 </CardContent>
               </Card>
-            ) : /* @terra-test-source docs.block-guidance.render-nodes */ entry.renderKind ===
-              'nodes' ? (
+            ) : /* @terra-test-source docs.block-guidance.render-nodes */ entry.renderKind === 'nodes' ? (
               <>
                 <Nodes
                   direction="LR"
@@ -167,8 +162,7 @@ export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Ele
                 />
                 <DocsMd markdown={entry.renderedExample} />
               </>
-            ) : /* @terra-test-source docs.block-guidance.render-embed */ entry.renderKind ===
-              'embed' ? (
+            ) : /* @terra-test-source docs.block-guidance.render-embed */ entry.renderKind === 'embed' ? (
               <>
                 <DocsMd markdown={entry.renderedExample} />
                 <DocsRichBlock
@@ -181,19 +175,15 @@ export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Ele
                   }
                 />
               </>
-            ) : /* @terra-test-source docs.block-guidance.render-quiz */ entry.renderKind ===
-              'quiz' ? (
+            ) : /* @terra-test-source docs.block-guidance.render-quiz */ entry.renderKind === 'quiz' ? (
               <>
                 <DocsMd markdown={entry.renderedExample} />
                 <DocsRichBlock block={{ _type: 'quiz' } as RichBlock} />
               </>
-            ) : /* @terra-test-source docs.block-guidance.render-tsdocs */ entry.renderKind ===
-              'tsdocs' ? (
+            ) : /* @terra-test-source docs.block-guidance.render-tsdocs */ entry.renderKind === 'tsdocs' ? (
               <>
                 <DocsMd markdown={entry.renderedExample} />
-                <DocsRichBlock
-                  block={{ _type: 'tsDocs', scope: '@terra-symposium/docs' } as RichBlock}
-                />
+                <DocsRichBlock block={{ _type: 'tsDocs', scope: '@terra-symposium/docs' } as RichBlock} />
               </>
             ) : (
               <DocsMd markdown={entry.renderedExample} />

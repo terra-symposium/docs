@@ -22,10 +22,7 @@ test('404 fallback selects a visible catalog leaf under its configured base', ()
 
 // @terra-test-id docs.site.routes.not-found-home
 test('404 home uses the same base-aware leaf selection and root fallback', () => {
-  assert.equal(
-    notFoundHomeHref([], [{ slug: 'guide/start', hidden: false }], '/preview/'),
-    '/preview/guide/start/',
-  );
+  assert.equal(notFoundHomeHref([], [{ slug: 'guide/start', hidden: false }], '/preview/'), '/preview/guide/start/');
   assert.equal(notFoundHomeHref([], [], '/preview/'), '/preview/');
 });
 

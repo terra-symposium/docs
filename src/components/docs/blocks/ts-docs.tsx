@@ -31,15 +31,7 @@ import {
 } from '@terra-symposium/styling/ui';
 import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import React from 'react';
-import {
-  Checkmark,
-  ChevronDown,
-  ChevronRight,
-  Close,
-  Doc,
-  Folder,
-  Search,
-} from '@carbon/icons-react';
+import { Checkmark, ChevronDown, ChevronRight, Close, Doc, Folder, Search } from '@carbon/icons-react';
 import { Editor } from './shared.js';
 
 // DATA
@@ -47,6 +39,10 @@ import { DOCS_LAYOUT_CLASSES } from '../../../lib/docs/layout-classes.js';
 
 // TYPES
 import type { Content, DocsBlock, TsDocsItem } from '../../../lib/types.js';
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
 
 /**
  * Loads and renders TypeScript documentation for a selected scope.
@@ -56,13 +52,7 @@ import type { Content, DocsBlock, TsDocsItem } from '../../../lib/types.js';
  *
  * @return The API reference panel, or `null` when no scope is selected.
  */
-function TsDocsRenderer({
-  scope,
-  className,
-}: {
-  scope?: string;
-  className?: string;
-}): React.JSX.Element | null {
+function TsDocsRenderer({ scope, className }: { scope?: string; className?: string }): React.JSX.Element | null {
   const [items, setItems] = useState<TsDocsItem[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
@@ -70,26 +60,18 @@ function TsDocsRenderer({
     let a = true;
     actions.read
       .tsdocs({ scope })
-      .then(
-        async ({
-          data: d,
-          error: e,
-        }: {
-          data?: { docs?: Array<{ slug: string; title: string; body: string }> } | null;
-          error?: unknown;
-        }) => {
-          if (e || !d?.docs) throw e || new Error('Failed to fetch tsdocs');
-          const docs: TsDocsItem[] = [];
-          for (const entry of d.docs) {
-            const { data: body, error: bodyErr } = await actions.read.source.body({
-              source: entry.body,
-            });
-            if (bodyErr || !body) throw bodyErr || new Error(`Failed to parse ${entry.slug}`);
-            docs.push({ slug: entry.slug, title: entry.title, body });
-          }
-          if (a) setItems(docs);
-        },
-      )
+      .then(async ({ data: d, error: e }: { data?: { docs?: Array<{ slug: string; title: string; body: string }> } | null; error?: unknown }) => {
+        if (e || !d?.docs) throw e || new Error('Failed to fetch tsdocs');
+        const docs: TsDocsItem[] = [];
+        for (const entry of d.docs) {
+          const { data: body, error: bodyErr } = await actions.read.source.body({
+            source: entry.body,
+          });
+          if (bodyErr || !body) throw bodyErr || new Error(`Failed to parse ${entry.slug}`);
+          docs.push({ slug: entry.slug, title: entry.title, body });
+        }
+        if (a) setItems(docs);
+      })
       .catch((e: unknown) => {
         if (a) setErr(e instanceof Error ? e.message : 'Failed to fetch tsdocs');
       });
@@ -107,10 +89,7 @@ function TsDocsRenderer({
   if (!items)
     return (
       <ErrBoundary name="TsDocsRenderer">
-        <div
-          className="h-24 w-full animate-pulse rounded-sm bg-primary-3"
-          data-docs-block-skeleton
-        />
+        <div className="h-24 w-full animate-pulse rounded-sm bg-primary-3" data-docs-block-skeleton />
       </ErrBoundary>
     );
   if (items.length === 0)
@@ -129,10 +108,7 @@ function TsDocsRenderer({
             <ul className={DOCS_LAYOUT_CLASSES.resetList}>
               {items.map((d) => (
                 <li key={d.slug}>
-                  <a
-                    href={`#${d.slug.replaceAll('/', '-')}`}
-                    className="text-primary-9 hover:underline"
-                  >
+                  <a href={`#${d.slug.replaceAll('/', '-')}`} className="text-primary-9 hover:underline">
                     {d.title}
                   </a>
                 </li>
@@ -214,12 +190,16 @@ export function TsDocsSelect({
   value: val,
   onChange,
   className,
+  id,
+  ariaLabel,
   variant = 'dialog',
   multiple = false,
 }: {
   value?: string | string[];
   onChange: (val: string | string[]) => void;
   className?: string;
+  id?: string;
+  ariaLabel?: string;
   variant?: 'dialog' | 'inline';
   multiple?: boolean;
 }): React.JSX.Element {
@@ -235,18 +215,10 @@ export function TsDocsSelect({
     let a = true;
     actions.read
       .tsdocs({})
-      .then(
-        ({
-          data: d,
-          error: err,
-        }: {
-          data?: { scopes?: typeof scopes } | null;
-          error?: unknown;
-        }) => {
-          if (err) throw err;
-          if (a && d?.scopes) setScopes(d.scopes);
-        },
-      )
+      .then(({ data: d, error: err }: { data?: { scopes?: typeof scopes } | null; error?: unknown }) => {
+        if (err) throw err;
+        if (a && d?.scopes) setScopes(d.scopes);
+      })
       .catch((e: unknown) => {
         logErr('TsDocsSelect', 'Failed to fetch scopes', e);
       })
@@ -302,11 +274,7 @@ export function TsDocsSelect({
             {!isSearching && (
               <Button
                 variant="ghost"
-                aria-label={
-                  isExpanded
-                    ? `Collapse ${s.path.split('/').pop() ?? 'folder'}`
-                    : `Expand ${s.path.split('/').pop() ?? 'folder'}`
-                }
+                aria-label={isExpanded ? `Collapse ${s.path.split('/').pop() ?? 'folder'}` : `Expand ${s.path.split('/').pop() ?? 'folder'}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   setExpanded((p) => {
@@ -316,17 +284,9 @@ export function TsDocsSelect({
                     return n;
                   });
                 }}
-                className={cn(
-                  'flex size-6 shrink-0 rounded text-primary-10 hover:bg-primary-3 hover:text-primary-12',
-                  !isFolder && 'invisible',
-                )}
+                className={cn('flex size-6 shrink-0 rounded text-primary-10 hover:bg-primary-3 hover:text-primary-12', !isFolder && 'invisible')}
               >
-                {isFolder &&
-                  (isExpanded ? (
-                    <ChevronDown aria-hidden="true" />
-                  ) : (
-                    <ChevronRight aria-hidden="true" />
-                  ))}
+                {isFolder && (isExpanded ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />)}
               </Button>
             )}
             <Button
@@ -342,23 +302,11 @@ export function TsDocsSelect({
                   setDialogOpen(false);
                 }
               }}
-              className={cn(
-                'flex w-full min-w-0 flex-1 px-2 py-1.5 text-left hover:bg-primary-3',
-                isSel ? 'bg-primary-4 font-medium text-primary-12' : 'text-primary-11',
-                isSearching && 'ml-1',
-              )}
+              className={cn('flex w-full min-w-0 flex-1 px-2 py-1.5 text-left hover:bg-primary-3', isSel ? 'bg-primary-4 font-medium text-primary-12' : 'text-primary-11', isSearching && 'ml-1')}
             >
-              {isFolder ? (
-                <Folder className="size-4 shrink-0" aria-hidden="true" />
-              ) : (
-                <Doc className="size-4 shrink-0" aria-hidden="true" />
-              )}
-              <span className="flex-1 truncate">
-                {isSearching ? s.path : s.path.split('/').pop()}
-              </span>
-              {multiple && isSel && (
-                <Checkmark className="size-4 shrink-0 text-primary-12" aria-hidden="true" />
-              )}
+              {isFolder ? <Folder className="size-4 shrink-0" aria-hidden="true" /> : <Doc className="size-4 shrink-0" aria-hidden="true" />}
+              <span className="flex-1 truncate">{isSearching ? s.path : s.path.split('/').pop()}</span>
+              {multiple && isSel && <Checkmark className="size-4 shrink-0 text-primary-12" aria-hidden="true" />}
             </Button>
           </div>
         );
@@ -367,63 +315,61 @@ export function TsDocsSelect({
       {scopes.length > 0 && visibleScopes.length === 0 && <SearchEmpty query={search} />}
     </div>
   );
-  const TriggerDiv = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-    (p, r) => (
-      <div
-        ref={r}
-        role="button"
-        tabIndex={0}
-        aria-haspopup="dialog"
-        aria-expanded={dialogOpen}
-        aria-label="Select TSDocs scope"
-        onKeyDown={(e) => {
-          p.onKeyDown?.(e);
-          if (!e.defaultPrevented && (e.key === 'Enter' || e.key === ' ')) {
-            e.preventDefault();
-            p.onClick?.(e as unknown as React.MouseEvent<HTMLDivElement>);
-          }
-        }}
-        {...p}
-        className={cn(
-          'flex min-h-9 w-full cursor-pointer items-center justify-start rounded-md border border-primary-6 bg-transparent px-3 py-2 text-xs shadow-sm transition-colors hover:bg-primary-3 focus:outline-none focus:ring-1 focus:ring-ring',
-          multiple && selSet.size > 0 ? 'h-auto flex-wrap gap-1.5' : '',
-          p.className,
-        )}
-      >
-        {loading ? (
-          <span className="text-primary-11">Loading scopes...</span>
-        ) : selSet.size > 0 ? (
-          Array.from(selSet).map((s) => (
-            <span
-              key={s}
-              className="flex cursor-default items-center gap-1 rounded bg-primary-5 px-1.5 py-0.5 text-[10px] font-medium text-primary-12"
+  const TriggerDiv = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>((p, r) => (
+    <div
+      ref={r}
+      role="button"
+      tabIndex={0}
+      aria-haspopup="dialog"
+      aria-expanded={dialogOpen}
+      aria-label="Select TSDocs scope"
+      onKeyDown={(e) => {
+        p.onKeyDown?.(e);
+        if (!e.defaultPrevented && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          p.onClick?.(e as unknown as React.MouseEvent<HTMLDivElement>);
+        }
+      }}
+      {...p}
+      className={cn(
+        'flex min-h-9 w-full cursor-pointer items-center justify-start rounded-md border border-primary-6 bg-transparent px-3 py-2 text-xs shadow-sm transition-colors hover:bg-primary-3 focus:outline-none focus:ring-1 focus:ring-ring',
+        multiple && selSet.size > 0 ? 'h-auto flex-wrap gap-1.5' : '',
+        p.className,
+      )}
+    >
+      {loading ? (
+        <span className="text-primary-11">Loading scopes...</span>
+      ) : selSet.size > 0 ? (
+        Array.from(selSet).map((s) => (
+          <span
+            key={s}
+            className="flex cursor-default items-center gap-1 rounded bg-primary-5 px-1.5 py-0.5 text-[10px] font-medium text-primary-12"
+            onClick={(e) => {
+              e.stopPropagation();
+            }}
+          >
+            {s.split('/').pop()}
+            <Button
+              variant="ghost"
+              aria-label={`Remove ${s.split('/').pop() ?? s}`}
               onClick={(e) => {
                 e.stopPropagation();
+                if (multiple) {
+                  const n = new Set(selSet);
+                  n.delete(s);
+                  onChange(Array.from(n));
+                } else onChange('');
               }}
             >
-              {s.split('/').pop()}
-              <Button
-                variant="ghost"
-                aria-label={`Remove ${s.split('/').pop() ?? s}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (multiple) {
-                    const n = new Set(selSet);
-                    n.delete(s);
-                    onChange(Array.from(n));
-                  } else onChange('');
-                }}
-              >
-                <Close className="size-2.5" aria-hidden="true" />
-              </Button>
-            </span>
-          ))
-        ) : (
-          <span className="text-primary-11">Select scope...</span>
-        )}
-      </div>
-    ),
-  );
+              <Close className="size-2.5" aria-hidden="true" />
+            </Button>
+          </span>
+        ))
+      ) : (
+        <span className="text-primary-11">Select scope...</span>
+      )}
+    </div>
+  ));
   TriggerDiv.displayName = 'TriggerDiv';
 
   // RENDER
@@ -438,19 +384,12 @@ export function TsDocsSelect({
           }}
         >
           <PopoverTrigger asChild>
-            <TriggerDiv className={className} />
+            <TriggerDiv id={id} aria-label={ariaLabel ?? 'Select TSDocs scope'} className={className} />
           </PopoverTrigger>
-          <PopoverContent
-            align="start"
-            className="w-[var(--radix-popover-trigger-width)] p-0"
-            style={{ width: 'var(--radix-popover-trigger-width)' }}
-          >
+          <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] p-0" style={{ width: 'var(--radix-popover-trigger-width)' }}>
             <div className="border-b border-primary-6 p-1">
               <div className="relative">
-                <Search
-                  className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-primary-9"
-                  aria-hidden="true"
-                />
+                <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-primary-9" aria-hidden="true" />
                 <Input
                   autoFocus
                   placeholder="Search scopes..."
@@ -490,10 +429,7 @@ export function TsDocsSelect({
             </DialogHeader>
             <div className="px-1 pb-2">
               <div className="relative">
-                <Search
-                  className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-primary-9"
-                  aria-hidden="true"
-                />
+                <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-primary-9" aria-hidden="true" />
                 <Input
                   autoFocus
                   placeholder="Search folders and files..."

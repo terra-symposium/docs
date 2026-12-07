@@ -24,9 +24,7 @@ import * as HygieneRegex from '../regex.mjs';
 // @terra-test-source docs.site.local-markdown.split
 export function splitMdSrc(src: string): { frontmatter: string; body: string } {
   const match = /^(---\r?\n[\s\S]*?\r?\n---\r?\n)(?:\r?\n)?/.exec(src);
-  return match
-    ? { frontmatter: match[1]!, body: src.slice(match[0].length) }
-    : { frontmatter: '', body: src };
+  return match ? { frontmatter: match[1]!, body: src.slice(match[0].length) } : { frontmatter: '', body: src };
 }
 
 /**
@@ -37,22 +35,13 @@ export function splitMdSrc(src: string): { frontmatter: string; body: string } {
  * @returns The complete Markdown source with updated metadata when necessary.
  */
 // @terra-test-source docs.site.local-markdown.edit
-export function editedMdSrc(input: {
-  original: string;
-  body: string;
-  title: string;
-  description?: string;
-  initialTitle: string;
-  initialDescription?: string;
-}): string {
+export function editedMdSrc(input: { original: string; body: string; title: string; description?: string; initialTitle: string; initialDescription?: string }): string {
   const { frontmatter } = splitMdSrc(input.original);
   const titleChanged = input.title !== input.initialTitle;
   const descChanged = (input.description ?? '') !== (input.initialDescription ?? '');
   let header = frontmatter;
   if (titleChanged || descChanged) {
-    const doc = parseDocument(
-      frontmatter ? frontmatter.replace(/^---\r?\n|\r?\n---\r?\n$/g, '') : '',
-    );
+    const doc = parseDocument(frontmatter ? frontmatter.replace(/^---\r?\n|\r?\n---\r?\n$/g, '') : '');
     if (doc.errors.length) throw new Error('The original Markdown frontmatter is invalid.');
     if (titleChanged) doc.set('title', input.title);
     if (descChanged) doc.set('description', input.description ?? '');
@@ -90,10 +79,7 @@ export function mdDownloadName(srcPath: string): string {
 // @terra-test-source docs.site.local-markdown.rewrite-images
 export function siteImageUrls(markdown: string, srcPath: string, base = '/'): string {
   let fence: { character: string; length: number } | null = null;
-  const srcUrl = new URL(
-    srcPath.replace(HygieneRegex.REGEX_DOCS_REGEX_2(), ''),
-    'https://docs.local/',
-  );
+  const srcUrl = new URL(srcPath.replace(HygieneRegex.REGEX_DOCS_REGEX_2(), ''), 'https://docs.local/');
   return markdown
     .split('\n')
     .map(
@@ -111,13 +97,11 @@ export function siteImageUrls(markdown: string, srcPath: string, base = '/'): st
           if (/^(?:[a-z][a-z\d+.-]*:|\/\/|\/|#)/i.test(tgt)) return match;
           return `${opener}${base}_docs/assets/${new URL(tgt, srcUrl).pathname.slice(1)}${closer}`;
         };
-        if (/<img\b/i.test(line))
-          return line.replace(/(<img\b[^>]*\bsrc=["'])([^"']+)(["'])/gi, rewrite);
+        if (/<img\b/i.test(line)) return line.replace(/(<img\b[^>]*\bsrc=["'])([^"']+)(["'])/gi, rewrite);
         if (/^\s*\|/.test(line)) {
           const cells = line.split('|');
           const uiCell = cells.length - 2;
-          if (uiCell >= 0)
-            cells[uiCell] = cells[uiCell]!.replace(/(!\[[^\]]*\]\()([^\s)]+)([^)]*\))/g, rewrite);
+          if (uiCell >= 0) cells[uiCell] = cells[uiCell]!.replace(/(!\[[^\]]*\]\()([^\s)]+)([^)]*\))/g, rewrite);
           return cells.join('|');
         }
         return line.replace(/^(\s*!\[[^\]]*\]\()([^\s)]+)([^)]*\))/, rewrite);

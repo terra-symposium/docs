@@ -81,10 +81,7 @@ const steps = [
       '--test',
       '--test-reporter=spec',
       '--test-reporter-destination=../../tests/results/.staging/skills.xml',
-      ...(await testFiles(
-        path.join(root, 'packages/skills/tests'),
-        path.join(root, 'packages/skills'),
-      )),
+      ...(await testFiles(path.join(root, 'packages/skills/tests'), path.join(root, 'packages/skills'))),
     ],
     path.join(root, 'packages/skills'),
     'Skills package tests',

@@ -57,12 +57,7 @@ test.describe(
       await expect(callout).toHaveAttribute('data-docs-aside', 'example');
       await expect(callout).toContainText('Nested explanation');
       await callout.getByRole('textbox', { name: 'Callout title' }).fill('Updated example');
-      await expect
-        .poll(
-          async () =>
-            JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]')[0]?.title,
-        )
-        .toBe('Updated example');
+      await expect.poll(async () => JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]')[0]?.title).toBe('Updated example');
       await expect(callout).toContainText('Nested explanation');
     });
     // @terra-test-id docs.authoring.editor.lazy-nested-editor
@@ -70,23 +65,12 @@ test.describe(
     // @terra-test-id docs.authoring.callout.edit-content
     test('callout.spec: Emit nested content edits', async ({ page: p }) => {
       await openEditor(p, calloutFixture);
-      await p
-        .locator('[data-block="callout"]')
-        .getByRole('textbox', { name: 'Document editor' })
-        .click();
+      await p.locator('[data-block="callout"]').getByRole('textbox', { name: 'Document editor' }).click();
       await p.keyboard.press('End');
       await p.keyboard.type(' updated');
-      await expect
-        .poll(
-          async () =>
-            JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]')[0]
-              ?.content?.[0]?.children?.[0]?.text,
-        )
-        .toBe('Nested explanation updated');
+      await expect.poll(async () => JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]')[0]?.content?.[0]?.children?.[0]?.text).toBe('Nested explanation updated');
     });
-    test('callout.spec: Imported directives retain rich body while edited content serializes', async ({
-      page: p,
-    }) => {
+    test('callout.spec: Imported directives retain rich body while edited content serializes', async ({ page: p }) => {
       await openEditor(p, mdToDocsVal(':::warning[Check this]\nReview **the source**.\n:::'));
       const callout = p.locator('[data-block="callout"]');
       await expect(callout).toContainText('Review the source.');

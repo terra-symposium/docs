@@ -66,7 +66,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Label,
+  MappedFormFields,
   Input,
   Select,
   SelectContent,
@@ -104,19 +104,7 @@ import { EMPTY_NODES } from '../../lib/runtime/nodes.js';
 import { DOCS_BLOCK_ICONS } from '../docs/blocks/index.js';
 
 // TYPES
-import type {
-  Md,
-  Mode,
-  Tree,
-  DocBody,
-  ToolbarState,
-  AttchType,
-  BlockOpt,
-  DocVer,
-  EditorToolbarAdapter,
-  MenuTree,
-  RepoComponentWithLabel,
-} from '../../lib/types.js';
+import type { Md, Mode, Tree, DocBody, ToolbarState, AttchType, BlockOpt, DocVer, EditorToolbarAdapter, MenuTree, RepoComponentWithLabel } from '../../lib/types.js';
 import type { LexicalEditor, LexicalNode } from 'lexical';
 import type { JSX, ReactNode, MouseEvent, ComponentType } from 'react';
 
@@ -144,12 +132,7 @@ const MENU_WIDTH_CLASS = 'w-56';
  *
  * @returns The icon node, or `null` when the value cannot render an icon.
  */
-const blockIcon = (icon: BlockOpt['icon']): ReactNode =>
-  React.isValidElement(icon)
-    ? icon
-    : typeof icon === 'function'
-      ? React.createElement(icon, { className: ICON_CLASS })
-      : null;
+const blockIcon = (icon: BlockOpt['icon']): ReactNode => (React.isValidElement(icon) ? icon : typeof icon === 'function' ? React.createElement(icon, { className: ICON_CLASS }) : null);
 /**
  * Narrows a host block to entries the toolbar can turn into a source import.
  *
@@ -212,8 +195,14 @@ function parseVerBody(ver: DocVer | undefined): {
  */
 function looksLikeJsonBlob(val: string): boolean {
   const v = val.trim();
-  // prettier-ignore
-  return ([['{', '}'], ['[', ']']] as const).some(([s, e]) => v.startsWith(s) && v.endsWith(e)) && v.length > 80;
+  return (
+    (
+      [
+        ['{', '}'],
+        ['[', ']'],
+      ] as const
+    ).some(([s, e]) => v.startsWith(s) && v.endsWith(e)) && v.length > 80
+  );
 }
 // Toolbar controls
 const ToolbarButton = React.forwardRef<
@@ -234,31 +223,11 @@ const ToolbarButton = React.forwardRef<
    * @return The styled button wrapped in its tooltip.
    */
   function ToolbarButton(x, n): JSX.Element {
-    const {
-      children: c,
-      className: v,
-      disabled: d,
-      lbl: l,
-      shortcut: s,
-      onClick: o,
-      onMouseDown: r,
-      active: a,
-      ...p
-    } = x;
+    const { children: c, className: v, disabled: d, lbl: l, shortcut: s, onClick: o, onMouseDown: r, active: a, ...p } = x;
     void a;
     return (
       <TextTooltip content={s ? `${l} (${s})` : l} side="top" align="center" delayDuration={400}>
-        <Button
-          ref={n}
-          variant="ghost"
-          size="xs"
-          aria-label={l}
-          disabled={d}
-          onClick={o}
-          onMouseDown={r}
-          className={cn('h-6 !p-0.5 shadow-none', v)}
-          {...p}
-        >
+        <Button ref={n} variant="ghost" size="xs" aria-label={l} disabled={d} onClick={o} onMouseDown={r} className={cn('h-6 !p-0.5 shadow-none', v)} {...p}>
           {c}
         </Button>
       </TextTooltip>
@@ -266,6 +235,11 @@ const ToolbarButton = React.forwardRef<
   },
 );
 ToolbarButton.displayName = 'ToolbarButton';
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Mode control for the document viewer, visual editor, and attachment browser.
  *
@@ -305,10 +279,13 @@ function ToolbarModeSelect({
       <SelectTrigger aria-label="Mode" width="fit">
         <SelectVal placeholder="Mode" />
       </SelectTrigger>
-      {/* prettier-ignore */}
-      <SelectContent align='start'>
-        {(editable ? ['view', 'edit', 'attachments'] : ['view', 'attachments']).map(o => <SelectItem key={o} value={o}>{o.charAt(0).toUpperCase() + o.slice(1)}</SelectItem>)}
-			</SelectContent>
+      <SelectContent align="start">
+        {(editable ? ['view', 'edit', 'attachments'] : ['view', 'attachments']).map((o) => (
+          <SelectItem key={o} value={o}>
+            {o.charAt(0).toUpperCase() + o.slice(1)}
+          </SelectItem>
+        ))}
+      </SelectContent>
     </Select>
   );
 }
@@ -332,17 +309,7 @@ export const {
    *
    * @returns The Docs history and save controls, or `null` when no edit actions are available.
    */
-  DocsToolbarActions({
-    activeMode: aMode,
-    editable,
-    size = 'xs',
-    toolbar,
-  }: {
-    activeMode: Mode;
-    editable: boolean;
-    size?: 'sm' | 'xs';
-    toolbar: ToolbarState | null;
-  }): JSX.Element | null {
+  DocsToolbarActions({ activeMode: aMode, editable, size = 'xs', toolbar }: { activeMode: Mode; editable: boolean; size?: 'sm' | 'xs'; toolbar: ToolbarState | null }): JSX.Element | null {
     const edit = useContext(EditStateCtx);
     const [versions, setVersions] = useState<DocVer[]>([]);
     const [historyOpen, setHistoryOpen] = useState(false);
@@ -379,18 +346,17 @@ export const {
       };
     }, [editable, historyEnabled, historyOpen, toolbar?.path]);
     useEffect(() => {
-      if (historyOpen && !selectedVersionId && versions[0])
-        setSelectedVersionId(versions[0].savedAt);
+      if (historyOpen && !selectedVersionId && versions[0]) setSelectedVersionId(versions[0].savedAt);
     }, [historyOpen, selectedVersionId, versions]);
     /**
      * Saves the current document while preventing the toolbar form's default submission.
      *
-     * @param event Form event whose browser submission must be cancelled.
+     * @param e Form event whose browser submission must be cancelled.
      *
      * @return A promise that settles after the save callback finishes or reports an error.
      */
-    const save = async (event: { preventDefault: () => void }): Promise<void> => {
-      event.preventDefault();
+    const save = async (e: { preventDefault: () => void }): Promise<void> => {
+      e.preventDefault();
       if (!toolbar?.save) return;
       try {
         await Promise.resolve(toolbar.save());
@@ -435,23 +401,12 @@ export const {
           {aMode === 'edit' && (
             <ButtonGroup>
               <TextTooltip content="Save (⌘S)" side="top" align="center" delayDuration={400}>
-                <Button
-                  size={size}
-                  disabled={!toolbar || !toolbar.dirty}
-                  loading={toolbar?.busy === 'saving'}
-                  onMouseDown={preserveSel}
-                  onClick={(e) => void save(e)}
-                >
+                <Button size={size} disabled={!toolbar || !toolbar.dirty} loading={toolbar?.busy === 'saving'} onMouseDown={preserveSel} onClick={(e) => void save(e)}>
                   Save
                 </Button>
               </TextTooltip>
               {historyEnabled && (
-                <TextTooltip
-                  content="Version History"
-                  side="top"
-                  align="center"
-                  delayDuration={400}
-                >
+                <TextTooltip content="Version History" side="top" align="center" delayDuration={400}>
                   <Button
                     size={size}
                     className="px-0.5"
@@ -460,8 +415,7 @@ export const {
                     onMouseDown={preserveSel}
                     onClick={() => {
                       const firstVersion = versions[0];
-                      if (firstVersion && !selectedVersionId)
-                        setSelectedVersionId(firstVersion.savedAt);
+                      if (firstVersion && !selectedVersionId) setSelectedVersionId(firstVersion.savedAt);
                       setHistoryOpen(true);
                     }}
                   >
@@ -473,34 +427,36 @@ export const {
                 <DialogContent>
                   <DialogHeader>
                     <DialogTitle>Version History</DialogTitle>
-                    <DialogDescription className="sr-only">
-                      Select a version to preview and restore.
-                    </DialogDescription>
-                    <Select value={selectedVersionId} onValueChange={setSelectedVersionId}>
-                      <SelectTrigger className="h-14" aria-label="Select a version">
-                        <SelectVal placeholder="Select a version" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {versions.map((v) => (
-                          <SelectItem key={v.savedAt} value={v.savedAt}>
-                            <span className="flex flex-col text-left">
-                              <span>
-                                {v.title} ({new Date(v.savedAt).toLocaleString()})
+                    <DialogDescription className="sr-only">Select a version to preview and restore.</DialogDescription>
+                    <MappedFormFields
+                      fields={[
+                        {
+                          type: 'select',
+                          label: 'Version',
+                          labelClassName: 'sr-only',
+                          className: 'gap-0',
+                          ariaLabel: 'Select a version',
+                          value: selectedVersionId,
+                          placeholder: 'Select a version',
+                          options: versions.map((v) => ({
+                            value: v.savedAt,
+                            label: (
+                              <span className="flex flex-col text-left">
+                                <span>
+                                  {v.title} ({new Date(v.savedAt).toLocaleString()})
+                                </span>
+                                <span className={SECONDARY_TEXT_CLASS}>{v.description}</span>
                               </span>
-                              <span className={SECONDARY_TEXT_CLASS}>{v.description}</span>
-                            </span>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                            ),
+                          })),
+                          onValueChange: setSelectedVersionId,
+                          controlClassName: 'h-14',
+                        },
+                      ]}
+                    />
                   </DialogHeader>
                   <div className={DOCS_LAYOUT_CLASSES.flexScrollArea}>
-                    <CodeBlock
-                      tone="view"
-                      language="mdx"
-                      docsSource
-                      code={preview.markdown.trim() || ' '}
-                    />
+                    <CodeBlock tone="view" language="mdx" docsSource code={preview.markdown.trim() || ' '} />
                   </div>
                   <DialogFooter>
                     <Button variant="ghost" onClick={() => setHistoryOpen(false)}>
@@ -544,15 +500,7 @@ export const {
    *
    * @returns The paired undo and redo controls.
    */
-  Undo({
-    onMouseDown,
-    disabled,
-    adapter,
-  }: {
-    onMouseDown: (e: MouseEvent<HTMLElement>) => void;
-    disabled?: boolean;
-    adapter?: EditorToolbarAdapter | undefined;
-  }): JSX.Element {
+  Undo({ onMouseDown, disabled, adapter }: { onMouseDown: (e: MouseEvent<HTMLElement>) => void; disabled?: boolean; adapter?: EditorToolbarAdapter | undefined }): JSX.Element {
     // UNDO REDO STATE
     const [state, setState] = useState<{
       redo: boolean;
@@ -570,9 +518,7 @@ export const {
        */
       const sync = (): void => {
         const view = codeViewOf();
-        const n = view
-          ? { redo: redoDepth(view.state) > 0, undo: undoDepth(view.state) > 0 }
-          : { redo: false, undo: false };
+        const n = view ? { redo: redoDepth(view.state) > 0, undo: undoDepth(view.state) > 0 } : { redo: false, undo: false };
         setState((c) => (c.undo === n.undo && c.redo === n.redo ? c : n));
       };
       sync();
@@ -685,17 +631,11 @@ export const {
               item: unknown,
             ): item is {
               path: string;
-            } =>
-              Boolean(
-                item && typeof item === 'object' && 'path' in item && typeof item.path === 'string',
-              );
+            } => Boolean(item && typeof item === 'object' && 'path' in item && typeof item.path === 'string');
             setAtts(
               d.filter(hasPath).map((a) => ({
                 path: a.path,
-                name:
-                  'name' in a && typeof a.name === 'string'
-                    ? a.name
-                    : a.path.split('/').pop() || 'attachment',
+                name: 'name' in a && typeof a.name === 'string' ? a.name : a.path.split('/').pop() || 'attachment',
               })),
             );
           })
@@ -731,15 +671,11 @@ export const {
               ?.split('.')[0]
               ?.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ')
               .replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase()) || 'attachment';
-          const c = (att.path.startsWith('http') ? att.path : att.name).replace(
-            HygieneRegex.REGEX_G_REGEX(),
-            '%20',
-          );
+          const c = (att.path.startsWith('http') ? att.path : att.name).replace(HygieneRegex.REGEX_G_REGEX(), '%20');
           let fmt = '';
           if (insertMode === 'link') fmt = `[${lbl}](<${c}>)`;
           else {
-            if (HygieneRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(att.name))
-              fmt = `\n![${lbl}](<${c}>)\n`;
+            if (HygieneRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(att.name)) fmt = `\n![${lbl}](<${c}>)\n`;
             else fmt = `\n<Embed src="${c}" title="${lbl}" />\n`;
           }
           insert(fmt);
@@ -767,41 +703,44 @@ export const {
         </PopoverTrigger>
         {/* POPOVER */}
         <PopoverContent align="start" className="w-80 space-y-4">
-          {/* ATTACHMENTS */}
-          <div className={FIELD_GAP_CLASS}>
-            <Label className={SECONDARY_TEXT_CLASS}>Document Attachments</Label>
-            <Select
-              value={cfg.attachment}
-              onValueChange={(p) => {
-                setCfg((v) => ({ ...v, attachment: p }));
-              }}
-            >
-              <SelectTrigger aria-label="Document Attachment">
-                <SelectVal placeholder="Select an attachment" />
-              </SelectTrigger>
-              {/* prettier-ignore */}
-              <SelectContent>
-							{atts.length === 0 ? (<SelectItem value='none' disabled>No attachments found</SelectItem>) : (atts.map(a => (<SelectItem key={a.path} value={a.path}>{a.name}</SelectItem>)))}
-						</SelectContent>
-            </Select>
-          </div>
-          {/* FORMAT (EMBED VS LINK) */}
-          {/* prettier-ignore */}
-          <div className={FIELD_GAP_CLASS}>
-					<Label>Format</Label>
-					<ToggleGroup type='single' value={insertMode} onValueChange={v => v && setInsertMode(v as 'embed' | 'link')} className='justify-start'>
-						{([['embed', 'Visual Embed'], ['link', 'Text Link']] as const).map(([v, l]) => (<ToggleGroupItem key={v} value={v} size='sm' className='h-7 px-3 text-xs'>
-								{l}
-							</ToggleGroupItem>))}
-					</ToggleGroup>
-				</div>
+          <MappedFormFields
+            fields={[
+              {
+                type: 'select',
+                label: 'Document Attachments',
+                labelClassName: SECONDARY_TEXT_CLASS,
+                className: FIELD_GAP_CLASS,
+                ariaLabel: 'Document Attachment',
+                value: cfg.attachment,
+                placeholder: 'Select an attachment',
+                options: atts.length === 0 ? [{ value: 'none', label: 'No attachments found', disabled: true }] : atts.map((a) => ({ value: a.path, label: a.name })),
+                onValueChange: (attachment) => {
+                  setCfg((v) => ({ ...v, attachment }));
+                },
+              },
+              {
+                label: 'Format',
+                labelClassName: SECONDARY_TEXT_CLASS,
+                className: FIELD_GAP_CLASS,
+                control: (
+                  <ToggleGroup aria-label="Format" type="single" value={insertMode} onValueChange={(v) => v && setInsertMode(v as 'embed' | 'link')} className="justify-start">
+                    {(
+                      [
+                        ['embed', 'Visual Embed'],
+                        ['link', 'Text Link'],
+                      ] as const
+                    ).map(([v, l]) => (
+                      <ToggleGroupItem key={v} value={v} size="sm" className="h-7 px-3 text-xs">
+                        {l}
+                      </ToggleGroupItem>
+                    ))}
+                  </ToggleGroup>
+                ),
+              },
+            ]}
+          />
           {/* INSERT */}
-          <Button
-            className="w-full"
-            disabled={!cfg.attachment || cfg.attachment === 'none' || cfg.busy}
-            loading={cfg.busy}
-            onClick={() => void uploaderActions.submit()}
-          >
+          <Button className="w-full" disabled={!cfg.attachment || cfg.attachment === 'none' || cfg.busy} loading={cfg.busy} onClick={() => void uploaderActions.submit()}>
             Insert
           </Button>
         </PopoverContent>
@@ -817,20 +756,10 @@ export const {
    *
    * @returns The nested menu trigger and its component or folder entries.
    */
-  GlobalComponentMenuNode({
-    name,
-    tree,
-    onCopy,
-  }: {
-    name: string;
-    tree: MenuTree;
-    onCopy?: ((comp: RepoComponentWithLabel) => void) | undefined;
-  }): JSX.Element {
+  GlobalComponentMenuNode({ name, tree, onCopy }: { name: string; tree: MenuTree; onCopy?: ((comp: RepoComponentWithLabel) => void) | undefined }): JSX.Element {
     return (
       <DropdownMenuSub>
-        <DropdownMenuSubTrigger className="capitalize">
-          {name.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ')}
-        </DropdownMenuSubTrigger>
+        <DropdownMenuSubTrigger className="capitalize">{name.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ')}</DropdownMenuSubTrigger>
         <DropdownMenuSubContent>
           {tree.components.map((c) => (
             <DropdownMenuItem
@@ -841,9 +770,7 @@ export const {
                 onCopy?.(c);
               }}
             >
-              {(c.displayLabel ?? c.label ?? c.name)
-                .replace(HygieneRegex.REGEX_G_REGEX_7(), ' ')
-                .replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase())}
+              {(c.displayLabel ?? c.label ?? c.name).replace(HygieneRegex.REGEX_G_REGEX_7(), ' ').replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase())}
             </DropdownMenuItem>
           ))}
           {Object.entries(tree.folders).map(([f, s]) => (
@@ -893,24 +820,13 @@ export const {
     // 1. FETCH LOCAL FILES (Allows ALL leaves as valid attachments)
     useEffect(() => {
       if (!ctx) return;
-      const dir = dirname(
-        HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX_2().test(ctx.split('/').pop() || '')
-          ? dirname(ctx)
-          : ctx,
-      );
+      const dir = dirname(HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX_2().test(ctx.split('/').pop() || '') ? dirname(ctx) : ctx);
       actions.read.doc
         .list({ type: 'folderEntries', path: dir })
         .then(({ data: d }) => {
           if (Array.isArray(d))
             setSis(
-              d
-                .filter(
-                  (p: string) =>
-                    p !== ctx &&
-                    dirname(p) === dir &&
-                    /\.(md|mdx|astro|tsx)$/i.test(p.split('/').pop() || ''),
-                )
-                .map((p: string) => ({ path: p, name: p.split('/').pop() || '' })),
+              d.filter((p: string) => p !== ctx && dirname(p) === dir && /\.(md|mdx|astro|tsx)$/i.test(p.split('/').pop() || '')).map((p: string) => ({ path: p, name: p.split('/').pop() || '' })),
             );
         })
         .catch((e) => {
@@ -937,7 +853,6 @@ export const {
         segs.forEach((s) => {
           cur = cur.folders[s] ??= { components: [], folders: {} };
         });
-        // prettier-ignore
         cur.components.push({ ...c, displayLabel: c.name });
       });
       return root;
@@ -992,9 +907,7 @@ export const {
             if (a)
               setSearch((s) => ({
                 ...s,
-                tree: Array.isArray(d)
-                  ? d.filter((n): n is Tree => Boolean(n && typeof n === 'object' && 'type' in n))
-                  : [],
+                tree: Array.isArray(d) ? d.filter((n): n is Tree => Boolean(n && typeof n === 'object' && 'type' in n)) : [],
                 busy: false,
               }));
           })
@@ -1077,14 +990,10 @@ export const {
         if (isNew) {
           // Keep the new page under the current path so its prefix-based `verifyWrite` authorization matches.
           const basePath = ctx ? ctx.replace(HygieneRegex.REGEX_PATTERN_REGEX_2(), '') : '';
-          const sName = search.query.trim()
-            ? search.query.replace(HygieneRegex.REGEX_A_Z0_9_GI_REGEX_2(), '-').toLowerCase()
-            : 'untitled';
-          const nId = basePath
-            ? `${basePath}/${sName}-${Date.now()}.mdx`
-            : `${sName}-${Date.now()}.mdx`;
+          const sName = search.query.trim() ? search.query.replace(HygieneRegex.REGEX_A_Z0_9_GI_REGEX_2(), '-').toLowerCase() : 'untitled';
+          const nId = basePath ? `${basePath}/${sName}-${Date.now()}.mdx` : `${sName}-${Date.now()}.mdx`;
           finalPath = nId;
-          // create the page purely as a stand-alone document without anchoring to the group
+          // Create a stand-alone document without anchoring it to the group.
           const writeRes = await actions.write.doc
             .editor({
               path: nId,
@@ -1113,12 +1022,7 @@ export const {
           if (attRes && attRes.data) {
             // Prefer the reference ID returned by the host when assigning the leaf link target.
             const attch = {
-              leafId:
-                typeof attRes.data === 'object' &&
-                'refId' in attRes.data &&
-                typeof attRes.data.refId === 'string'
-                  ? attRes.data.refId
-                  : leafId,
+              leafId: typeof attRes.data === 'object' && 'refId' in attRes.data && typeof attRes.data.refId === 'string' ? attRes.data.refId : leafId,
               sister: {
                 path: finalPath,
                 name: finalPath.split('/').pop() || finalPath,
@@ -1137,9 +1041,7 @@ export const {
         // 2. Yield to event loop to allow DOM reconciliation
         await new Promise((r) => setTimeout(r, 200));
         // 3. Force focus back into the active editor securely
-        const aEditor = document.querySelector<HTMLElement>(
-          '[contenteditable="true"], .cm-content',
-        );
+        const aEditor = document.querySelector<HTMLElement>('[contenteditable="true"], .cm-content');
         if (aEditor) {
           aEditor.focus({ preventScroll: true });
           const sel = window.getSelection();
@@ -1159,7 +1061,7 @@ export const {
             }
           }
         }
-        // clean up busy state and search query now that injection is ready
+        // Clean up busy state and the search query after injection completes.
         setSearch((s) => ({ ...s, query: '', busy: false }));
         await new Promise((r) => requestAnimationFrame(r));
         // 4. Inject purely as AST text (bypassing the import statement injection)
@@ -1170,8 +1072,7 @@ export const {
           } catch (_err) {
             console.error(`[Toolbar:Embed] Exception thrown during onInsertMd AST mutation:`, _err);
           }
-        } else
-          console.error(`[Toolbar:Embed] onInsertMd callback is MISSING. Aborting AST injection.`);
+        } else console.error(`[Toolbar:Embed] onInsertMd callback is MISSING. Aborting AST injection.`);
       } catch (_err) {
         clearTransition();
         console.error(`[Toolbar:Embed] Critical pipeline failure during leaf embed process:`, _err);
@@ -1207,14 +1108,9 @@ export const {
           onSelect: (s: { name: string }) => {
             const importName = s.name
               .replace(HygieneRegex.REGEX_PATTERN_REGEX(), '')
-              .replace(/(^|[-_\s])([a-z])/g, (_match, _prefix, letter: string) =>
-                letter.toUpperCase(),
-              )
+              .replace(/(^|[-_\s])([a-z])/g, (_match, _prefix, letter: string) => letter.toUpperCase())
               .replace(/[-_\s]/g, '');
-            onInsert?.(
-              `import ${importName} from '${HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX_2().test(ctx?.split('/').pop() || '') ? '../' : './'}${s.name}';`,
-              `<${importName} />\n`,
-            );
+            onInsert?.(`import ${importName} from '${HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX_2().test(ctx?.split('/').pop() || '') ? '../' : './'}${s.name}';`, `<${importName} />\n`);
           },
         },
       ],
@@ -1257,9 +1153,7 @@ export const {
                       void copyComp(c);
                     }}
                   >
-                    {(c.displayLabel ?? c.label ?? c.name)
-                      .replace(HygieneRegex.REGEX_G_REGEX_7(), ' ')
-                      .replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase())}
+                    {(c.displayLabel ?? c.label ?? c.name).replace(HygieneRegex.REGEX_G_REGEX_7(), ' ').replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase())}
                   </DropdownMenuItem>
                 ))}
                 {Object.entries(menuGroups.globalFolders).map(([f, s]) => (
@@ -1302,9 +1196,7 @@ export const {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Embed Document</DialogTitle>
-              <DialogDescription className="sr-only">
-                Browse the document tree or search to embed a page.
-              </DialogDescription>
+              <DialogDescription className="sr-only">Browse the document tree or search to embed a page.</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 pt-2">
               <Input
@@ -1317,34 +1209,16 @@ export const {
                 }}
               />
               <div className="flex max-h-64 min-h-24 flex-col gap-1 overflow-y-auto pr-2">
-                {search.busy && search.tree.length === 0 && (
-                  <p className="py-4 text-center text-sm text-primary-11">Loading...</p>
-                )}
+                {search.busy && search.tree.length === 0 && <p className="py-4 text-center text-sm text-primary-11">Loading...</p>}
                 {search.query.trim() && (
-                  <Button
-                    variant="outline"
-                    className="mb-2 flex-col items-start gap-y-0 border-dashed py-6"
-                    onClick={() => void embed('', true)}
-                    disabled={search.busy}
-                  >
-                    <span className={DOCS_LAYOUT_CLASSES.controlTitle}>
-                      {search.busy ? 'Creating...' : `Create "${search.query}"`}
-                    </span>
-                    <span className={SECONDARY_TEXT_CLASS}>
-                      Create page and embed as attachment
-                    </span>
+                  <Button variant="outline" className="mb-2 flex-col items-start gap-y-0 border-dashed py-6" onClick={() => void embed('', true)} disabled={search.busy}>
+                    <span className={DOCS_LAYOUT_CLASSES.controlTitle}>{search.busy ? 'Creating...' : `Create "${search.query}"`}</span>
+                    <span className={SECONDARY_TEXT_CLASS}>Create page and embed as attachment</span>
                   </Button>
                 )}
-                {search.query.trim() && !search.busy && filteredLeaves.length === 0 && (
-                  <SearchEmpty query={search.query} />
-                )}
+                {search.query.trim() && !search.busy && filteredLeaves.length === 0 && <SearchEmpty query={search.query} />}
                 {filteredLeaves.map((l) => (
-                  <Button
-                    key={l.path}
-                    variant="ghost"
-                    className="flex-col items-start gap-y-0 py-6"
-                    onClick={() => embed(l.path)}
-                  >
+                  <Button key={l.path} variant="ghost" className="flex-col items-start gap-y-0 py-6" onClick={() => embed(l.path)}>
                     <span className="text-sm font-medium capitalize">{l.title}</span>
                     <span className={SECONDARY_TEXT_CLASS}>
                       {l.breadcrumb ? `${l.breadcrumb} / ` : ''}
@@ -1385,7 +1259,7 @@ export const {
   }): JSX.Element {
     // BLOCK SELECTOR STATE
     const [val, setVal] = useState('p');
-    // refs to persist the last known location of the user's cursor
+    // Preserve the cursor's last known location while toolbar controls take focus.
     const savedBlock = useRef<HTMLElement | null>(null);
 
     // BLOCK SELECTOR INIT
@@ -1400,9 +1274,7 @@ export const {
         // 1. Visual Mode (Lexical) - Read from DOM selection safely
         if (!view || view.dom.offsetParent === null) {
           const sel = window.getSelection();
-          const blockCursor = document.querySelector<HTMLElement>(
-            '[data-docs-block-cursor="true"]',
-          );
+          const blockCursor = document.querySelector<HTMLElement>('[data-docs-block-cursor="true"]');
           if (blockCursor && sel?.anchorNode && !blockCursor.contains(sel.anchorNode)) {
             const blockVal = toolbarFocusValue(
               blockCursor,
@@ -1421,14 +1293,13 @@ export const {
             if (el?.closest('.mdxeditor-root, [contenteditable="true"]')) {
               const textBlock = el?.closest('h1, h2, h3, h4, h5, h6, p') as HTMLElement | null;
               if (textBlock) savedBlock.current = textBlock;
-              else if (
-                el
-                  ?.closest('td, th')
-                  ?.closest('[data-docs-editor-block="DocsTable"], [data-block="table"]')
-              )
-                savedBlock.current = null;
-              // prettier-ignore
-              const blockVal = el ? toolbarFocusValue(el, opts.map((o) => o.value),) : null;
+              else if (el?.closest('td, th')?.closest('[data-docs-editor-block="DocsTable"], [data-block="table"]')) savedBlock.current = null;
+              const blockVal = el
+                ? toolbarFocusValue(
+                    el,
+                    opts.map((o) => o.value),
+                  )
+                : null;
               if (blockVal) {
                 setVal((c) => (c === blockVal ? c : blockVal));
                 return;
@@ -1460,18 +1331,19 @@ export const {
        * @param e - Event detail containing a selected block or its decorator element.
        */
       const onBlockSelect = (e: Event): void => {
-        const { block: selBlock, decorator } =
-          (e as CustomEvent<{ block?: unknown; decorator?: unknown }>).detail ?? {};
+        const { block: selBlock, decorator } = (e as CustomEvent<{ block?: unknown; decorator?: unknown }>).detail ?? {};
         const block =
           selBlock instanceof HTMLElement
             ? selBlock
             : decorator instanceof HTMLElement
-              ? decorator.querySelector<HTMLElement>(
-                  '[data-docs-editor-block], .math-wrapper, [data-math-code], [data-docs-view-root="true"]',
-                )
+              ? decorator.querySelector<HTMLElement>('[data-docs-editor-block], .math-wrapper, [data-math-code], [data-docs-view-root="true"]')
               : null;
-        // prettier-ignore
-        const blockVal = block ? toolbarFocusValue(block, opts.map((o) => o.value),) : null;
+        const blockVal = block
+          ? toolbarFocusValue(
+              block,
+              opts.map((o) => o.value),
+            )
+          : null;
         if (!blockVal) return;
         savedBlock.current = null;
         setVal((c) => (c === blockVal ? c : blockVal));
@@ -1546,25 +1418,17 @@ export const {
             }
             try {
               if (savedBlock.current) {
-                const editor = (
-                  savedBlock.current.closest<HTMLElement>('[contenteditable="true"]') as
-                    | (HTMLElement & {
-                        __lexicalEditor?: LexicalEditor;
-                      })
-                    | null
-                )?.__lexicalEditor;
+                const editor = (savedBlock.current.closest<HTMLElement>('[contenteditable="true"]') as (HTMLElement & { __lexicalEditor?: LexicalEditor }) | null)?.__lexicalEditor;
                 if (editor) {
                   editor.update(() => {
                     const lexicalNode = $getNearestNodeFromDOMNode(savedBlock.current!);
                     if (lexicalNode) {
                       let blockNode: LexicalNode | null = lexicalNode;
-                      while (blockNode && !$isElementNode(blockNode))
-                        blockNode = blockNode.getParent();
+                      while (blockNode && !$isElementNode(blockNode)) blockNode = blockNode.getParent();
                       if (blockNode && $isElementNode(blockNode)) {
                         let replacementNode;
                         if (v === 'p') replacementNode = $createParagraphNode();
-                        else if (v === 'h2' || v === 'h3' || v === 'h4')
-                          replacementNode = $createHeadingNode(v);
+                        else if (v === 'h2' || v === 'h3' || v === 'h4') replacementNode = $createHeadingNode(v);
                         if (replacementNode) {
                           blockNode.getChildren().forEach((c) => {
                             replacementNode.append(c);
@@ -1575,14 +1439,8 @@ export const {
                       }
                     }
                   });
-                } else
-                  console.error(
-                    '[BlockType] [VisualMode] ABORTED: Could not locate __lexicalEditor on editorRoot.',
-                  );
-              } else
-                console.error(
-                  '[BlockType] [VisualMode] ABORTED: No saved cursor context. Ensure the cursor was placed inside the editor before selection.',
-                );
+                } else console.error('[BlockType] [VisualMode] ABORTED: Could not locate __lexicalEditor on editorRoot.');
+              } else console.error('[BlockType] [VisualMode] ABORTED: No saved cursor context. Ensure the cursor was placed inside the editor before selection.');
             } catch (_err) {
               console.error('[BlockType] [VisualMode] CRITICAL PIPELINE FAILURE:', _err);
             }
@@ -1597,15 +1455,16 @@ export const {
           <SelectVal />
         </SelectTrigger>
         <SelectContent align="start">
-          {/* prettier-ignore */}
           <SelectGroup>
-              <SelectLabel>Block Type</SelectLabel>
-              {opts
-                .filter((o) => o.group === 'type')
-                .map(({ value: v, label: l, icon: i }) => (<SelectItem key={v} value={v} icon={blockIcon(i)}>
-                    {l}
-                  </SelectItem>))}
-            </SelectGroup>
+            <SelectLabel>Block Type</SelectLabel>
+            {opts
+              .filter((o) => o.group === 'type')
+              .map(({ value: v, label: l, icon: i }) => (
+                <SelectItem key={v} value={v} icon={blockIcon(i)}>
+                  {l}
+                </SelectItem>
+              ))}
+          </SelectGroup>
           <SelectSeparator />
           <SelectGroup>
             <SelectLabel>Insert Block</SelectLabel>
@@ -1701,29 +1560,18 @@ export const {
       open: false,
       replace: '',
     });
-    const [findIndex, setFindIndex] = useState(0);
+    const [findIdx, setFindIndex] = useState(0);
     const [findContent, setFindContent] = useState('');
     const ready = adapter?.ready ?? !!toolbar;
     const saving = toolbar?.busy ?? null;
     const dirty = toolbar?.dirty ?? false;
     const publishDraft = getDocsHostAdapter()?.publishDraft;
     useEffect(() => {
-      if (
-        docs ||
-        (!findCfg.blind &&
-          !findCfg.case &&
-          !findCfg.find &&
-          !findCfg.full &&
-          !findCfg.open &&
-          !findCfg.replace &&
-          !findContent &&
-          findIndex === 0)
-      )
-        return;
+      if (docs || (!findCfg.blind && !findCfg.case && !findCfg.find && !findCfg.full && !findCfg.open && !findCfg.replace && !findContent && findIdx === 0)) return;
       setFindCfg({ blind: false, case: false, find: '', full: false, open: false, replace: '' });
       setFindIndex(0);
       setFindContent('');
-    }, [docs, findCfg, findContent, findIndex]);
+    }, [docs, findCfg, findContent, findIdx]);
     useEffect(() => {
       if (!docs || !findCfg.open || !toolbar) return;
       let live = true;
@@ -1734,32 +1582,15 @@ export const {
         live = false;
       };
     }, [docs, findCfg.open, findCfg.find, toolbar]);
-    const findSearchable = useMemo(
-      () =>
-        findCfg.blind
-          ? BLIND_REGEX.reduce((val, expr) => val.replace(expr, ''), findContent)
-          : findContent,
-      [findCfg.blind, findContent],
-    );
+    const findSearchable = useMemo(() => (findCfg.blind ? BLIND_REGEX.reduce((val, expr) => val.replace(expr, ''), findContent) : findContent), [findCfg.blind, findContent]);
     const findMatcher = useMemo(() => {
       if (!findCfg.find) return null;
-      const val = findCfg.blind
-        ? BLIND_REGEX.reduce((text, expr) => text.replace(expr, ''), findCfg.find)
-        : findCfg.find;
+      const val = findCfg.blind ? BLIND_REGEX.reduce((text, expr) => text.replace(expr, ''), findCfg.find) : findCfg.find;
       if (!val) return null;
       const body = val.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&');
-      return new RegExp(
-        findCfg.full ? `(?<!${FIND_WORD})${body}(?!${FIND_WORD})` : body,
-        `${findCfg.case ? 'g' : 'gi'}u`,
-      );
+      return new RegExp(findCfg.full ? `(?<!${FIND_WORD})${body}(?!${FIND_WORD})` : body, `${findCfg.case ? 'g' : 'gi'}u`);
     }, [findCfg]);
-    const findMatches = useMemo(
-      () =>
-        findMatcher && findSearchable
-          ? Array.from(findSearchable.matchAll(findMatcher), (match) => match.index ?? 0)
-          : [],
-      [findMatcher, findSearchable],
-    );
+    const findMatches = useMemo(() => (findMatcher && findSearchable ? Array.from(findSearchable.matchAll(findMatcher), (match) => match.index ?? 0) : []), [findMatcher, findSearchable]);
     const findJsonBlocked = looksLikeJsonBlob(findCfg.find) || looksLikeJsonBlob(findCfg.replace);
     /**
      * Focuses and selects the search field after the find popover has opened.
@@ -1788,19 +1619,10 @@ export const {
      */
     const navigateFind = (backward = false): void => {
       const browser = window as Window & {
-        find?: (
-          val: string,
-          caseSensitive?: boolean,
-          backward?: boolean,
-          wrapAround?: boolean,
-          wholeWord?: boolean,
-          searchInFrames?: boolean,
-          showDialog?: boolean,
-        ) => boolean;
+        find?: (val: string, caseSensitive?: boolean, backward?: boolean, wrapAround?: boolean, wholeWord?: boolean, searchInFrames?: boolean, showDialog?: boolean) => boolean;
       };
       const finder = typeof browser.find === 'function' ? browser.find.bind(browser) : null;
-      if (findCfg.find && !findCfg.blind && findMatches.length)
-        setFindIndex((p) => (p + (backward ? -1 : 1) + findMatches.length) % findMatches.length);
+      if (findCfg.find && !findCfg.blind && findMatches.length) setFindIndex((p) => (p + (backward ? -1 : 1) + findMatches.length) % findMatches.length);
       if (findCfg.find && !findCfg.blind && finder) {
         finder(findCfg.find, findCfg.case, backward, true, false, true, findCfg.full);
         requestAnimationFrame(() => {
@@ -1808,17 +1630,14 @@ export const {
           if (!sel || !sel.rangeCount) return;
           let rect = sel.getRangeAt(0).getBoundingClientRect();
           if (rect.width === 0 && rect.height === 0) {
-            const codemirrorSel = document.querySelector(
-              '.code-block .cm-selectionBackground, .code-block .cm-search-match',
-            );
+            const codemirrorSel = document.querySelector('.code-block .cm-selectionBackground, .code-block .cm-search-match');
             if (codemirrorSel) rect = codemirrorSel.getBoundingClientRect();
           }
           if (rect.width === 0 && rect.height === 0) return;
           const toolbarEl = document.querySelector('[data-docs-toolbar-frame]');
           const top = toolbarEl ? toolbarEl.getBoundingClientRect().bottom : 60;
           if (rect.top < top + 40) window.scrollBy({ top: rect.top - top - 60, behavior: 'auto' });
-          else if (rect.bottom > window.innerHeight - 40)
-            window.scrollBy({ top: rect.bottom - window.innerHeight + 60, behavior: 'auto' });
+          else if (rect.bottom > window.innerHeight - 40) window.scrollBy({ top: rect.bottom - window.innerHeight + 60, behavior: 'auto' });
         });
       }
     };
@@ -1865,7 +1684,6 @@ export const {
         return;
       }
       const tgtPath = toolbar.path;
-      // prettier-ignore
       const tgtId = tgtPath.split('/').pop()?.replace(HygieneRegex.REGEX_MDX_I_REGEX(), '') || tgtPath;
       (async (): Promise<void> => {
         try {
@@ -1875,8 +1693,7 @@ export const {
           if (Array.isArray(resultData) && resultData.length === 0 && tgtPath !== tgtId) {
             const fallback = await actions.write.doc.versions.get({ path: tgtId });
             if (fallback.error) throw fallback.error;
-            if (Array.isArray(fallback.data) && fallback.data.length > 0)
-              resultData = fallback.data;
+            if (Array.isArray(fallback.data) && fallback.data.length > 0) resultData = fallback.data;
           }
           if (!live || !Array.isArray(resultData)) return;
           setVers(resultData as DocVer[]);
@@ -1963,12 +1780,7 @@ export const {
      *
      * @return `true` after dispatching in edit mode, or `false` when the editor is read-only.
      */
-    const jsonCmd = (
-      detail:
-        | { type: 'decorator'; decorator: string }
-        | { type: 'insert'; block: Record<string, unknown> }
-        | { type: 'list'; list: string },
-    ): boolean => {
+    const jsonCmd = (detail: { type: 'decorator'; decorator: string } | { type: 'insert'; block: Record<string, unknown> } | { type: 'list'; list: string }): boolean => {
       if (mode !== 'edit') return false;
       window.dispatchEvent(new CustomEvent('docs:json-command', { detail }));
       return true;
@@ -2001,11 +1813,7 @@ export const {
       try {
         const view = codeViewOf();
         if (view && view.dom.offsetParent !== null) {
-          if (!view.state.selection.main.empty)
-            text = view.state.sliceDoc(
-              view.state.selection.main.from,
-              view.state.selection.main.to,
-            );
+          if (!view.state.selection.main.empty) text = view.state.sliceDoc(view.state.selection.main.from, view.state.selection.main.to);
         } else {
           const winSel = window.getSelection();
           // Ignore collapsed selections so the entire containing block is not captured.
@@ -2036,42 +1844,225 @@ export const {
       button?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
       button?.click();
     };
-    // prettier-ignore
     const toolbarOpts = {
-            blocks: [
-                { group: 'type', value: 'p', label: 'Text', icon: TextFont, onSelect: () => undefined },
-                { group: 'type', value: 'h2', label: 'Heading 2', icon: DOCS_BLOCK_ICONS.heading, onSelect: () => undefined },
-                { group: 'type', value: 'h3', label: 'Heading 3', icon: DOCS_BLOCK_ICONS.heading, onSelect: () => undefined },
-                { group: 'type', value: 'h4', label: 'Heading 4', icon: DOCS_BLOCK_ICONS.heading, onSelect: () => undefined },
-                { group: 'insert', value: 'table', label: 'Insert table', icon: DOCS_BLOCK_ICONS.table, onSelect: () => jsonCmd({ type: 'insert', block: jsonBlock('table', { header: 'Column 1|Column 2', rows: [jsonBlock('row', { cells: [jsonBlock('cell', { content: [jsonBlock('block', { children: [jsonBlock('span', { marks: [], text: 'Text' })], markDefs: [], style: 'normal' })] }), jsonBlock('cell', { content: [jsonBlock('block', { children: [jsonBlock('span', { marks: [], text: 'Text' })], markDefs: [], style: 'normal' })] })] })] }) }) || insert?.(`\n\n<table>\n\t<thead>\n\t\t<tr>\n\t\t\t<th>Column 1</th>\n\t\t\t<th>Column 2</th>\n\t\t</tr>\n\t</thead>\n\t<tbody>\n\t\t<tr>\n\t\t\t<td>Text</td>\n\t\t\t<td>Text</td>\n\t\t</tr>\n\t</tbody>\n</table>\n\n`) },
-                { group: 'insert', value: 'nodes', label: 'Insert nodes', icon: DOCS_BLOCK_ICONS.nodes, onSelect: () => jsonCmd({ type: 'insert', block: jsonBlock('nodes', { edges: [], nodes: [{ id: 'start', type: 'origin', data: { title: 'Start' } }] }) }) || insert?.(EMPTY_NODES) },
-                { group: 'insert', value: 'code-local', label: 'Insert code block', icon: DOCS_BLOCK_ICONS.code, onSelect: () => insertionActions.insertLocalCode() },
-                { group: 'insert', value: 'code-received', label: 'Receive value', icon: DataShare, onSelect: () => { setEndpointOpen(true); } },
-                { group: 'insert', value: 'math', label: 'Insert math', icon: DOCS_BLOCK_ICONS.math, onSelect: () => jsonCmd({ type: 'insert', block: jsonBlock('math', { code: "f'(x) = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}" }) }) || insert?.(`\n\n<DocsMath code="f'(x) = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}" />\n\n`) },
-                { group: 'insert', value: 'tsdocs', label: 'Insert TypeDoc', icon: DOCS_BLOCK_ICONS.tsDocs, onSelect: () => jsonCmd({ type: 'insert', block: jsonBlock('tsDocs', { scope: '' }) }) || insert?.(`\n\n<TsDocs scope="" />\n\n`) },
-                { group: 'insert', value: 'accordion', label: 'Insert accordion', icon: DOCS_BLOCK_ICONS.accordion, onSelect: () => {
-                        const markdown = '\n\n===[Accordion Item]\n\n' + sSel('Content...') + '\n\n===\n\n';
-                        if (!jsonCmd({ type: 'insert', block: jsonBlock('raw', { markdown }) }))
-                            insert?.(markdown);
-                    } },
-                { group: 'insert', value: 'tabs', label: 'Insert tabs', icon: DOCS_BLOCK_ICONS.tabs, onSelect: () => {
-                        const markdown = '\n\n|||[Tabs Item]\n\n' + sSel('Content...') + '\n\n|||\n\n';
-                        if (!jsonCmd({ type: 'insert', block: jsonBlock('raw', { markdown }) }))
-                            insert?.(markdown);
-                    } },
-                { group: 'insert', value: 'aside', label: 'Insert aside', icon: DOCS_BLOCK_ICONS.callout, onSelect: () => jsonCmd({ type: 'insert', block: jsonBlock('callout', { content: [jsonBlock('block', { children: [jsonBlock('span', { marks: [], text: sSel('Content...') })], markDefs: [], style: 'normal' })], kind: 'note', title: 'Note' }) }) || insert?.(`\n\n:::note[Note]\n\n${sSel('Content...')}\n\n:::\n\n`) },
-                { group: 'insert', value: 'attachment', label: 'Insert image', icon: DOCS_BLOCK_ICONS.docImage, onSelect: () => jsonCmd({ type: 'insert', block: jsonBlock('docImage', { alt: '', url: '' }) }) || clickToolbarButton('Insert attachment') },
-                { group: 'insert', value: 'component', label: 'Insert component', icon: DOCS_BLOCK_ICONS.code, onSelect: () => { clickToolbarButton('Insert component'); } },
-                ...(mode === 'edit' ? [] : (blocks ?? []).map(({ type: v, label: l, icon: i, insert: c }) => ({ group: 'insert' as const, value: v, label: `Insert ${l?.toLowerCase()}`, icon: i, onSelect: () => insert?.(c()) }))),
-            ] as BlockOpt[],
-            formats: [
-                { key: 'bold', lbl: 'Bold', icon: TextBold, shortcut: '⌘B', format: (v: string): string => `**${v}**` },
-                { key: 'italic', lbl: 'Italic', icon: TextItalic, shortcut: '⌘I', format: (v: string): string => `_${v}_` },
-                { key: 'underline', lbl: 'Underline', icon: TextUnderline, shortcut: '⌘U', format: (v: string): string => `<u>${v}</u>` },
-                { key: 'strikethrough', lbl: 'Strikethrough', icon: TextStrikethrough, shortcut: '⌘X', format: (v: string): string => `~~${v}~~` },
-                { key: 'link', lbl: 'Link', icon: AttchsLinkIcon, shortcut: '⌘K', format: (v: string): string => `[${v}](url)` },
-            ],
-        };
+      blocks: [
+        { group: 'type', value: 'p', label: 'Text', icon: TextFont, onSelect: () => undefined },
+        {
+          group: 'type',
+          value: 'h2',
+          label: 'Heading 2',
+          icon: DOCS_BLOCK_ICONS.heading,
+          onSelect: () => undefined,
+        },
+        {
+          group: 'type',
+          value: 'h3',
+          label: 'Heading 3',
+          icon: DOCS_BLOCK_ICONS.heading,
+          onSelect: () => undefined,
+        },
+        {
+          group: 'type',
+          value: 'h4',
+          label: 'Heading 4',
+          icon: DOCS_BLOCK_ICONS.heading,
+          onSelect: () => undefined,
+        },
+        {
+          group: 'insert',
+          value: 'table',
+          label: 'Insert table',
+          icon: DOCS_BLOCK_ICONS.table,
+          onSelect: () =>
+            jsonCmd({
+              type: 'insert',
+              block: jsonBlock('table', {
+                header: 'Column 1|Column 2',
+                rows: [
+                  jsonBlock('row', {
+                    cells: [
+                      jsonBlock('cell', {
+                        content: [
+                          jsonBlock('block', {
+                            children: [jsonBlock('span', { marks: [], text: 'Text' })],
+                            markDefs: [],
+                            style: 'normal',
+                          }),
+                        ],
+                      }),
+                      jsonBlock('cell', {
+                        content: [
+                          jsonBlock('block', {
+                            children: [jsonBlock('span', { marks: [], text: 'Text' })],
+                            markDefs: [],
+                            style: 'normal',
+                          }),
+                        ],
+                      }),
+                    ],
+                  }),
+                ],
+              }),
+            }) ||
+            insert?.(
+              `\n\n<table>\n\t<thead>\n\t\t<tr>\n\t\t\t<th>Column 1</th>\n\t\t\t<th>Column 2</th>\n\t\t</tr>\n\t</thead>\n\t<tbody>\n\t\t<tr>\n\t\t\t<td>Text</td>\n\t\t\t<td>Text</td>\n\t\t</tr>\n\t</tbody>\n</table>\n\n`,
+            ),
+        },
+        {
+          group: 'insert',
+          value: 'nodes',
+          label: 'Insert nodes',
+          icon: DOCS_BLOCK_ICONS.nodes,
+          onSelect: () =>
+            jsonCmd({
+              type: 'insert',
+              block: jsonBlock('nodes', {
+                edges: [],
+                nodes: [{ id: 'start', type: 'origin', data: { title: 'Start' } }],
+              }),
+            }) || insert?.(EMPTY_NODES),
+        },
+        {
+          group: 'insert',
+          value: 'code-local',
+          label: 'Insert code block',
+          icon: DOCS_BLOCK_ICONS.code,
+          onSelect: () => insertionActions.insertLocalCode(),
+        },
+        {
+          group: 'insert',
+          value: 'code-received',
+          label: 'Receive value',
+          icon: DataShare,
+          onSelect: () => {
+            setEndpointOpen(true);
+          },
+        },
+        {
+          group: 'insert',
+          value: 'math',
+          label: 'Insert math',
+          icon: DOCS_BLOCK_ICONS.math,
+          onSelect: () =>
+            jsonCmd({
+              type: 'insert',
+              block: jsonBlock('math', {
+                code: "f'(x) = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}",
+              }),
+            }) || insert?.(`\n\n<DocsMath code="f'(x) = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}" />\n\n`),
+        },
+        {
+          group: 'insert',
+          value: 'tsdocs',
+          label: 'Insert TypeDoc',
+          icon: DOCS_BLOCK_ICONS.tsDocs,
+          onSelect: () => jsonCmd({ type: 'insert', block: jsonBlock('tsDocs', { scope: '' }) }) || insert?.(`\n\n<TsDocs scope="" />\n\n`),
+        },
+        {
+          group: 'insert',
+          value: 'accordion',
+          label: 'Insert accordion',
+          icon: DOCS_BLOCK_ICONS.accordion,
+          onSelect: () => {
+            const md = '\n\n===[Accordion Item]\n\n' + sSel('Content...') + '\n\n===\n\n';
+            if (!jsonCmd({ type: 'insert', block: jsonBlock('raw', { markdown: md }) })) insert?.(md);
+          },
+        },
+        {
+          group: 'insert',
+          value: 'tabs',
+          label: 'Insert tabs',
+          icon: DOCS_BLOCK_ICONS.tabs,
+          onSelect: () => {
+            const md = '\n\n|||[Tabs Item]\n\n' + sSel('Content...') + '\n\n|||\n\n';
+            if (!jsonCmd({ type: 'insert', block: jsonBlock('raw', { markdown: md }) })) insert?.(md);
+          },
+        },
+        {
+          group: 'insert',
+          value: 'aside',
+          label: 'Insert aside',
+          icon: DOCS_BLOCK_ICONS.callout,
+          onSelect: () =>
+            jsonCmd({
+              type: 'insert',
+              block: jsonBlock('callout', {
+                content: [
+                  jsonBlock('block', {
+                    children: [jsonBlock('span', { marks: [], text: sSel('Content...') })],
+                    markDefs: [],
+                    style: 'normal',
+                  }),
+                ],
+                kind: 'note',
+                title: 'Note',
+              }),
+            }) || insert?.(`\n\n:::note[Note]\n\n${sSel('Content...')}\n\n:::\n\n`),
+        },
+        {
+          group: 'insert',
+          value: 'attachment',
+          label: 'Insert image',
+          icon: DOCS_BLOCK_ICONS.docImage,
+          onSelect: () => jsonCmd({ type: 'insert', block: jsonBlock('docImage', { alt: '', url: '' }) }) || clickToolbarButton('Insert attachment'),
+        },
+        {
+          group: 'insert',
+          value: 'component',
+          label: 'Insert component',
+          icon: DOCS_BLOCK_ICONS.code,
+          onSelect: () => {
+            clickToolbarButton('Insert component');
+          },
+        },
+        ...(mode === 'edit'
+          ? []
+          : (blocks ?? []).map(({ type: v, label: l, icon: i, insert: c }) => ({
+              group: 'insert' as const,
+              value: v,
+              label: `Insert ${l?.toLowerCase()}`,
+              icon: i,
+              onSelect: () => insert?.(c()),
+            }))),
+      ] as BlockOpt[],
+      formats: [
+        {
+          key: 'bold',
+          lbl: 'Bold',
+          icon: TextBold,
+          shortcut: '⌘B',
+          format: (v: string): string => `**${v}**`,
+        },
+        {
+          key: 'italic',
+          lbl: 'Italic',
+          icon: TextItalic,
+          shortcut: '⌘I',
+          format: (v: string): string => `_${v}_`,
+        },
+        {
+          key: 'underline',
+          lbl: 'Underline',
+          icon: TextUnderline,
+          shortcut: '⌘U',
+          format: (v: string): string => `<u>${v}</u>`,
+        },
+        {
+          key: 'strikethrough',
+          lbl: 'Strikethrough',
+          icon: TextStrikethrough,
+          shortcut: '⌘X',
+          format: (v: string): string => `~~${v}~~`,
+        },
+        {
+          key: 'link',
+          lbl: 'Link',
+          icon: AttchsLinkIcon,
+          shortcut: '⌘K',
+          format: (v: string): string => `[${v}](url)`,
+        },
+      ],
+    };
 
     const insertionActions = {
       // Inserts a starter text code block in structured or Markdown form.
@@ -2087,42 +2078,24 @@ export const {
       },
       // Inserts the local placeholder or serializes a received endpoint value as a JSON code block.
       insertCode: (s: 'local' | 'received', e = ''): void => {
-        const code =
-          s === 'received'
-            ? `\n\n<Code language="json" source=${JSON.stringify(e)} />\n\n`
-            : '\n\n<Code language="text">\n{`\nCode...\n`}\n</Code>\n\n';
+        const code = s === 'received' ? `\n\n<Code language="json" source=${JSON.stringify(e)} />\n\n` : '\n\n<Code language="text">\n{`\nCode...\n`}\n</Code>\n\n';
         if (
           jsonCmd({
             type: 'insert',
-            block: jsonBlock(
-              'code',
-              s === 'received'
-                ? { language: 'json', source: e, value: '' }
-                : { language: 'text', value: 'Code...' },
-            ),
+            block: jsonBlock('code', s === 'received' ? { language: 'json', source: e, value: '' } : { language: 'text', value: 'Code...' }),
           })
         )
           return;
         if (insert) {
           const srcLength = codeLength.current;
-          insert(
-            code,
-            codeAtEnd.current || (srcLength > 0 && (codeSel.current?.code?.to ?? -1) >= srcLength),
-            codeSel.current,
-          );
+          insert(code, codeAtEnd.current || (srcLength > 0 && (codeSel.current?.code?.to ?? -1) >= srcLength), codeSel.current);
           codeAtEnd.current = false;
           codeSel.current = null;
           return;
         }
         const curr = toolbarCtx.edit?.code ?? toolbarCtx.edit?.source ?? '';
         const sel = codeSel.current?.code;
-        const range =
-          codeAtEnd.current || !sel
-            ? { from: curr.length, to: curr.length }
-            : {
-                from: Math.min(sel.from, curr.length),
-                to: Math.min(sel.to, curr.length),
-              };
+        const range = codeAtEnd.current || !sel ? { from: curr.length, to: curr.length } : { from: Math.min(sel.from, curr.length), to: Math.min(sel.to, curr.length) };
         const n = `${curr.slice(0, range.from)}${code}${curr.slice(range.to)}`;
         toolbarCtx.edit?.update({ source: n });
         toolbarCtx.edit?.setCode(n);
@@ -2133,9 +2106,7 @@ export const {
         }
         const view = codeViewOf();
         if (view) {
-          const range = codeAtEnd.current
-            ? { from: view.state.doc.length, to: view.state.doc.length }
-            : (codeSel.current?.code ?? view.state.selection.main);
+          const range = codeAtEnd.current ? { from: view.state.doc.length, to: view.state.doc.length } : (codeSel.current?.code ?? view.state.selection.main);
           view.dispatch({
             changes: { from: range.from, insert: code, to: range.to },
             scrollIntoView: true,
@@ -2185,25 +2156,17 @@ export const {
         <div
           className={cn(
             'max-w-full w-full px-6 md:px-10 toolbar-scroll not-prose pointer-events-auto sm:sticky sm:top-10 isolate z-50 self-start overflow-visible text-primary-12 print:hidden',
-            mode === 'view'
-              ? 'mb-5 xl:mb-[4.25rem] !w-full'
-              : 'mx-auto mb-5 xl:mb-[4.25rem] !w-full',
+            mode === 'view' ? 'mb-5 xl:mb-[4.25rem] !w-full' : 'mx-auto mb-5 xl:mb-[4.25rem] !w-full',
           )}
           data-docs-toolbar-frame
           data-docs-toolbar-scroll
           data-can-edit={editable ? 'true' : 'false'}
         >
-          <div
-            aria-hidden="true"
-            className="toolbar-backdrop pointer-events-none absolute inset-x-0 -bottom-12 -top-16 z-0"
-          />
+          <div aria-hidden="true" className="toolbar-backdrop pointer-events-none absolute inset-x-0 -bottom-12 -top-16 z-0" />
           <div className="relative z-10 w-full rounded-lg border border-primary-6 bg-primary-3 shadow-lg shadow-primary-12/20">
             <TooltipProvider>
               <div
-                className={cn(
-                  'mdxeditor-toolbar not-prose relative z-10 box-border flex max-w-full w-full min-w-0 flex-wrap items-center justify-between gap-0.5 px-2 py-1 text-primary-12 print:hidden',
-                  '!w-full',
-                )}
+                className="mdxeditor-toolbar not-prose relative z-10 box-border flex max-w-full w-full min-w-0 flex-wrap items-center justify-between gap-0.5 px-2 py-1 text-primary-12 print:hidden"
                 data-docs-main-toolbar
               >
                 {mode === 'view' ? (
@@ -2226,28 +2189,16 @@ export const {
                     )}
                     {docs && quizCtx?.authoredQuiz && (
                       <>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setAuthoredQuizOpen(true)}
-                        >
+                        <Button size="sm" variant="outline" onClick={() => setAuthoredQuizOpen(true)}>
                           Quiz
                         </Button>
                         <Dialog open={authoredQuizOpen} onOpenChange={setAuthoredQuizOpen}>
                           <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
                             <DialogHeader>
                               <DialogTitle>{quizCtx.authoredQuiz.quiz.title}</DialogTitle>
-                              <DialogDescription>
-                                Work through the questions and reveal each answer when ready.
-                              </DialogDescription>
+                              <DialogDescription>Work through the questions and reveal each answer when ready.</DialogDescription>
                             </DialogHeader>
-                            <Quiz
-                              key={quizCtx.markdown}
-                              quiz={quizCtx.authoredQuiz.quiz}
-                              {...(quizCtx.authoredQuiz.renderMd
-                                ? { renderMarkdown: quizCtx.authoredQuiz.renderMd }
-                                : {})}
-                            />
+                            <Quiz key={quizCtx.markdown} quiz={quizCtx.authoredQuiz.quiz} {...(quizCtx.authoredQuiz.renderMd ? { renderMarkdown: quizCtx.authoredQuiz.renderMd } : {})} />
                           </DialogContent>
                         </Dialog>
                       </>
@@ -2261,15 +2212,9 @@ export const {
                           <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
                             <DialogHeader>
                               <DialogTitle>Generate a quiz</DialogTitle>
-                              <DialogDescription>
-                                Build a quiz from the current Docs leaf.
-                              </DialogDescription>
+                              <DialogDescription>Build a quiz from the current Docs leaf.</DialogDescription>
                             </DialogHeader>
-                            <QuizGenerator
-                              title={quizCtx.title}
-                              markdown={quizCtx.markdown}
-                              generate={quizCtx.config.generate}
-                            />
+                            <QuizGenerator title={quizCtx.title} markdown={quizCtx.markdown} generate={quizCtx.config.generate} />
                           </DialogContent>
                         </Dialog>
                       </>
@@ -2306,13 +2251,7 @@ export const {
                       className="ml-auto max-w-full flex-wrap justify-end"
                     >
                       {ATTCH_TYPES.map((f) => (
-                        <ToggleGroupItem
-                          key={f}
-                          value={f}
-                          size="sm"
-                          className="h-6 px-2 text-xs capitalize"
-                          onMouseDown={preserveSel}
-                        >
+                        <ToggleGroupItem key={f} value={f} size="sm" className="h-6 px-2 text-xs capitalize" onMouseDown={preserveSel}>
                           {f}
                         </ToggleGroupItem>
                       ))}
@@ -2322,15 +2261,9 @@ export const {
                   <>
                     {/* BLOCKS */}
                     <ButtonGroup>
-                      {/* block select */}
-                      <BlockType
-                        disabled={!ready}
-                        toolbar={toolbar}
-                        adapter={adapter}
-                        options={toolbarOpts.blocks}
-                        json={mode === 'edit'}
-                      />
-                      {/* format */}
+                      {/* BLOCK SELECT */}
+                      <BlockType disabled={!ready} toolbar={toolbar} adapter={adapter} options={toolbarOpts.blocks} json={mode === 'edit'} />
+                      {/* FORMAT */}
                       {toolbarOpts.formats
                         .map(({ key: k, lbl: l, icon: i, shortcut: s, format: f }) => ({
                           key: k,
@@ -2341,35 +2274,17 @@ export const {
                             jsonCmd({
                               type: 'decorator',
                               decorator: k === 'strikethrough' ? 'strike-through' : k,
-                            }) ||
-                            (adapter?.format
-                              ? adapter.format(
-                                  k === 'strikethrough'
-                                    ? 'strikethrough'
-                                    : (k as 'bold' | 'italic' | 'underline' | 'link'),
-                                )
-                              : insert?.(f(sSel('text', true)))),
+                            }) || (adapter?.format ? adapter.format(k === 'strikethrough' ? 'strikethrough' : (k as 'bold' | 'italic' | 'underline' | 'link')) : insert?.(f(sSel('text', true)))),
                         }))
                         .map(({ key: k, lbl: l, icon: i, shortcut: s, onClick: o }) => (
-                          <ToolbarButton
-                            key={k}
-                            lbl={l}
-                            shortcut={s}
-                            disabled={!ready}
-                            onMouseDown={preserveSel}
-                            onClick={o}
-                          >
+                          <ToolbarButton key={k} lbl={l} shortcut={s} disabled={!ready} onMouseDown={preserveSel} onClick={o}>
                             {React.createElement(i)}
                           </ToolbarButton>
                         ))}
-                      {/* lists */}
+                      {/* LISTS */}
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <ToolbarButton
-                            lbl="Insert list"
-                            disabled={!ready}
-                            onMouseDown={preserveSel}
-                          >
+                          <ToolbarButton lbl="Insert list" disabled={!ready} onMouseDown={preserveSel}>
                             <ListBulleted />
                           </ToolbarButton>
                         </DropdownMenuTrigger>
@@ -2402,15 +2317,8 @@ export const {
                               lbl: l,
                               icon: i,
                               onClick: () =>
-                                jsonCmd({
-                                  type: 'list',
-                                  list: k === 'check' ? 'bullet' : k,
-                                }) ||
-                                (adapter?.toggleList
-                                  ? adapter.toggleList(k)
-                                  : toolbar?.toggleList
-                                    ? toolbar.toggleList(k)
-                                    : insert?.(`${p}${sSel(f)}\n`)),
+                                jsonCmd({ type: 'list', list: k === 'check' ? 'bullet' : k }) ||
+                                (adapter?.toggleList ? adapter.toggleList(k) : toolbar?.toggleList ? toolbar.toggleList(k) : insert?.(`${p}${sSel(f)}\n`)),
                             }))
                             .map(({ key: k, lbl: l, icon: i, onClick: o }) => (
                               <DropdownMenuItem
@@ -2440,26 +2348,16 @@ export const {
                           onModeChange={(v) => {
                             if (!editable || !toolbar) return;
                             toolbar.setMode(v).catch((e) => {
-                              console.error('[Toolbar:mode] change-failed', {
-                                mode: v,
-                                error: e,
-                              });
-                              toast.error(
-                                e instanceof Error ? e.message : 'Failed to change mode.',
-                              );
+                              console.error('[Toolbar:mode] change-failed', { mode: v, error: e });
+                              toast.error(e instanceof Error ? e.message : 'Failed to change mode.');
                               clearTransition();
                             });
                           }}
                         />
                       )}
                       {/* SAVE */}
-                      {/* find/replace */}
-                      <TextTooltip
-                        content="Find (⌘F)"
-                        side="top"
-                        align="center"
-                        delayDuration={400}
-                      >
+                      {/* FIND / REPLACE */}
+                      <TextTooltip content="Find (⌘F)" side="top" align="center" delayDuration={400}>
                         {docs && (
                           <Popover
                             open={findCfg.open}
@@ -2480,64 +2378,57 @@ export const {
                               </Button>
                             </PopoverTrigger>
                             <PopoverContent align="end" className="w-80 space-y-2">
-                              {[
-                                {
-                                  title: 'Find',
-                                  value: findCfg.find,
-                                  key: 'find',
-                                  ref: findRef,
-                                  placeholder: 'Search text',
-                                },
-                                {
-                                  title: 'Replace',
-                                  value: findCfg.replace,
-                                  key: 'replace',
-                                  placeholder: 'Replace',
-                                },
-                              ].map((f) => (
-                                <div key={f.title} className="space-y-1">
-                                  <Label>{f.title}</Label>
-                                  <Textarea
-                                    ref={'ref' in f ? f.ref : undefined}
-                                    value={f.value}
-                                    onChange={(event) => {
-                                      setFindCfg({
-                                        ...findCfg,
-                                        [f.key]: event.currentTarget?.value ?? '',
-                                      });
-                                    }}
-                                    placeholder={f.placeholder}
-                                    rows={Math.max(2, f.value.split('\n').length)}
-                                    onKeyDown={(event) => {
-                                      if (event.key === 'Enter') {
-                                        event.preventDefault();
-                                        navigateFind(event.shiftKey);
-                                      }
-                                    }}
-                                  />
-                                </div>
-                              ))}
+                              <MappedFormFields
+                                data={[
+                                  ...(
+                                    [
+                                      {
+                                        label: 'Find',
+                                        value: findCfg.find,
+                                        key: 'find',
+                                        ref: findRef,
+                                        placeholder: 'Search text',
+                                      },
+                                      {
+                                        label: 'Replace',
+                                        value: findCfg.replace,
+                                        key: 'replace',
+                                        placeholder: 'Replace',
+                                      },
+                                    ] as const
+                                  ).map((f) => ({
+                                    label: f.label,
+                                    control: (
+                                      <Textarea
+                                        ref={'ref' in f ? f.ref : undefined}
+                                        value={f.value}
+                                        onChange={(e) =>
+                                          setFindCfg({
+                                            ...findCfg,
+                                            [f.key]: e.currentTarget?.value ?? '',
+                                          })
+                                        }
+                                        placeholder={f.placeholder}
+                                        rows={Math.max(2, f.value.split('\n').length)}
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter') {
+                                            e.preventDefault();
+                                            navigateFind(e.shiftKey);
+                                          }
+                                        }}
+                                      />
+                                    ),
+                                  })),
+                                ]}
+                              />
                               <div className="flex items-center justify-between text-xs text-primary-11">
-                                <span>
-                                  {findCfg.find &&
-                                    (findMatches.length
-                                      ? `Result ${findIndex + 1}/${findMatches.length}`
-                                      : 'No matches')}
-                                </span>
+                                <span>{findCfg.find && (findMatches.length ? `Result ${findIdx + 1}/${findMatches.length}` : 'No matches')}</span>
                                 {findCfg.blind && <span>Text only</span>}
                               </div>
                               <div className="flex flex-wrap gap-2">
                                 {[
-                                  {
-                                    icon: <ArrowLeft />,
-                                    backward: true,
-                                    label: 'Previous match',
-                                  },
-                                  {
-                                    icon: <ArrowRight />,
-                                    backward: false,
-                                    label: 'Next match',
-                                  },
+                                  { icon: <ArrowLeft />, backward: true, label: 'Previous match' },
+                                  { icon: <ArrowRight />, backward: false, label: 'Next match' },
                                 ].map((b) => (
                                   <Button
                                     key={String(b.backward)}
@@ -2579,49 +2470,34 @@ export const {
                                 ))}
                                 <Button
                                   size="xs"
-                                  disabled={
-                                    !findMatches.length ||
-                                    !toolbar ||
-                                    toolbar.busy === 'saving' ||
-                                    findCfg.blind ||
-                                    findJsonBlocked
-                                  }
+                                  disabled={!findMatches.length || !toolbar || toolbar.busy === 'saving' || findCfg.blind || findJsonBlocked}
                                   onClick={() => {
                                     if (findJsonBlocked) {
-                                      toast.error(
-                                        'Paste markdown, not JSON, into find or replace.',
-                                      );
+                                      toast.error('Paste markdown, not JSON, into find or replace.');
                                       return;
                                     }
-                                    if (findMatcher && toolbar)
-                                      toolbar.applySearchText(
-                                        findContent.replace(findMatcher, findCfg.replace),
-                                      );
+                                    if (findMatcher && toolbar) toolbar.applySearchText(findContent.replace(findMatcher, findCfg.replace));
                                   }}
                                   aria-label="Replace"
                                   title="Replace"
                                 >
                                   <CharacterPatterns />
                                 </Button>
-                                {findJsonBlocked && (
-                                  <span className="text-red-11 text-xs">JSON input blocked</span>
-                                )}
+                                {findJsonBlocked && <span className="text-red-11 text-xs">JSON input blocked</span>}
                               </div>
                             </PopoverContent>
                           </Popover>
                         )}
                       </TextTooltip>
-                      {/* undo/redo */}
+                      {/* UNDO / REDO */}
                       <Undo onMouseDown={preserveSel} disabled={!ready} adapter={adapter} />
                       {docs && (
                         <>
-                          {/* discard */}
+                          {/* DISCARD */}
                           <Button
                             size="xs"
                             variant="tonal"
-                            disabled={
-                              !ready || !dirty || saving !== null || (toolbar?.optimistic ?? false)
-                            }
+                            disabled={!ready || !dirty || saving !== null || (toolbar?.optimistic ?? false)}
                             onMouseDown={(e) => {
                               e.preventDefault();
                             }}
@@ -2629,14 +2505,9 @@ export const {
                           >
                             Discard
                           </Button>
-                          {/* save */}
+                          {/* SAVE */}
                           <ButtonGroup>
-                            <TextTooltip
-                              content="Save (⌘S)"
-                              side="top"
-                              align="center"
-                              delayDuration={400}
-                            >
+                            <TextTooltip content="Save (⌘S)" side="top" align="center" delayDuration={400}>
                               <Button
                                 size="xs"
                                 disabled={!ready || !dirty}
@@ -2649,12 +2520,7 @@ export const {
                                 Save
                               </Button>
                             </TextTooltip>
-                            <TextTooltip
-                              content="Version History"
-                              side="top"
-                              align="center"
-                              delayDuration={400}
-                            >
+                            <TextTooltip content="Version History" side="top" align="center" delayDuration={400}>
                               <Button
                                 size="xs"
                                 className="px-0.5"
@@ -2676,39 +2542,36 @@ export const {
                               <DialogContent>
                                 <DialogHeader>
                                   <DialogTitle>Version History</DialogTitle>
-                                  <DialogDescription className="sr-only">
-                                    Select a version to preview and restore.
-                                  </DialogDescription>
-                                  <Select value={selVerId} onValueChange={setSelVerId}>
-                                    <SelectTrigger
-                                      className="h-14"
-                                      aria-label="Select a version..."
-                                    >
-                                      <SelectVal placeholder="Select a version..." />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      {vers.map((v) => (
-                                        <SelectItem key={v.savedAt} value={v.savedAt}>
-                                          <span className="flex flex-col text-left">
-                                            <span>
-                                              {v.title} ({new Date(v.savedAt).toLocaleString()})
+                                  <DialogDescription className="sr-only">Select a version to preview and restore.</DialogDescription>
+                                  <MappedFormFields
+                                    fields={[
+                                      {
+                                        type: 'select',
+                                        label: 'Version',
+                                        labelClassName: 'sr-only',
+                                        className: 'gap-0',
+                                        ariaLabel: 'Select a version...',
+                                        value: selVerId,
+                                        placeholder: 'Select a version...',
+                                        options: vers.map((v) => ({
+                                          value: v.savedAt,
+                                          label: (
+                                            <span className="flex flex-col text-left">
+                                              <span>
+                                                {v.title} ({new Date(v.savedAt).toLocaleString()})
+                                              </span>
+                                              <span className={SECONDARY_TEXT_CLASS}>{v.description}</span>
                                             </span>
-                                            <span className={SECONDARY_TEXT_CLASS}>
-                                              {v.description}
-                                            </span>
-                                          </span>
-                                        </SelectItem>
-                                      ))}
-                                    </SelectContent>
-                                  </Select>
+                                          ),
+                                        })),
+                                        onValueChange: setSelVerId,
+                                        controlClassName: 'h-14',
+                                      },
+                                    ]}
+                                  />
                                 </DialogHeader>
                                 <div className={DOCS_LAYOUT_CLASSES.flexScrollArea}>
-                                  <CodeBlock
-                                    tone="view"
-                                    language="mdx"
-                                    docsSource
-                                    code={previewPack.markdown.trim() || ' '}
-                                  />
+                                  <CodeBlock tone="view" language="mdx" docsSource code={previewPack.markdown.trim() || ' '} />
                                 </div>
                                 <DialogFooter>
                                   <Button
@@ -2719,10 +2582,7 @@ export const {
                                   >
                                     Cancel
                                   </Button>
-                                  <Button
-                                    disabled={!selVer}
-                                    onClick={toolbarActions.restorePreview}
-                                  >
+                                  <Button disabled={!selVer} onClick={toolbarActions.restorePreview}>
                                     Restore
                                   </Button>
                                 </DialogFooter>
@@ -2744,11 +2604,7 @@ export const {
                                     await publishDraft(path);
                                     toast.success('Published.');
                                   } catch (err) {
-                                    toast.error(
-                                      err instanceof Error
-                                        ? err.message
-                                        : 'Unable to publish document.',
-                                    );
+                                    toast.error(err instanceof Error ? err.message : 'Unable to publish document.');
                                   }
                                 })();
                               }}
@@ -2760,20 +2616,8 @@ export const {
                       )}
                     </div>
                     <div className="flex items-center gap-0.5">
-                      <Uploader
-                        icon={Image}
-                        insert={insert}
-                        onMouseDown={preserveSel}
-                        disabled={!ready}
-                        ctx={toolbar?.path}
-                      />
-                      <Custom
-                        onInsert={(_statement, v) => insert?.(v, true)}
-                        onInsertMd={insert}
-                        onMouseDown={preserveSel}
-                        disabled={!ready}
-                        ctx={toolbar?.path}
-                      />
+                      <Uploader icon={Image} insert={insert} onMouseDown={preserveSel} disabled={!ready} ctx={toolbar?.path} />
+                      <Custom onInsert={(_statement, v) => insert?.(v, true)} onInsertMd={insert} onMouseDown={preserveSel} disabled={!ready} ctx={toolbar?.path} />
                     </div>
                     <Dialog
                       open={endpointOpen}
@@ -2785,18 +2629,19 @@ export const {
                       <DialogContent>
                         <DialogHeader>
                           <DialogTitle>Receive value</DialogTitle>
-                          <DialogDescription className="sr-only">
-                            Enter an API endpoint to receive code value into the editor.
-                          </DialogDescription>
+                          <DialogDescription className="sr-only">Enter an API endpoint to receive code value into the editor.</DialogDescription>
                         </DialogHeader>
-                        <Label htmlFor="docs-received-code-endpoint">API endpoint</Label>
-                        <Input
-                          id="docs-received-code-endpoint"
-                          value={endpoint}
-                          onChange={(e) => {
-                            setEndpoint(e.target.value);
-                          }}
-                          placeholder="/api/docs?action=testimonials"
+                        <MappedFormFields
+                          data={[
+                            {
+                              type: 'input',
+                              id: 'docs-received-code-endpoint',
+                              label: 'API endpoint',
+                              value: endpoint,
+                              onValueChange: setEndpoint,
+                              placeholder: '/api/docs?action=testimonials',
+                            },
+                          ]}
                         />
                         <div className={DOCS_LAYOUT_CLASSES.dialogActions}>
                           <Button
@@ -2807,10 +2652,7 @@ export const {
                           >
                             Cancel
                           </Button>
-                          <Button
-                            disabled={!endpoint.trim()}
-                            onClick={insertionActions.receiveCode}
-                          >
+                          <Button disabled={!endpoint.trim()} onClick={insertionActions.receiveCode}>
                             Receive value
                           </Button>
                         </div>

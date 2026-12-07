@@ -54,12 +54,7 @@
   },
   "frameworkEntryExports": {
     "site/src/components/DocsSiteIsland.tsx": ["DocsSiteIsland"],
-    "src/components/workspace/index.ts": [
-      "DocsLocalWorkspace",
-      "DocsLocalPage",
-      "DocsLocalWorkspaceProps",
-      "findDocsLocalPage"
-    ],
+    "src/components/workspace/index.ts": ["DocsLocalWorkspace", "DocsLocalPage", "DocsLocalWorkspaceProps", "findDocsLocalPage"],
     "src/lib/index.ts": [
       "Docs",
       "DocsSiteLayout",
@@ -116,7 +111,7 @@
       "DocsResolvedRoute",
       "DocsCustomBlock",
       "DocsHostAdapter",
-      "DocsHostAttachment",
+      "DocsHostAttch",
       "DocsHostCapabilities",
       "DocsHostDocument",
       "DocsHostTreeNode",

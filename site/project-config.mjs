@@ -44,15 +44,8 @@ export function createConsumerProject(siteRoot, packageRoot = '.') {
       return {};
     }
   })();
-  const hasDocs = (manifest) =>
-    Boolean(
-      manifest.dependencies?.['@terra-symposium/docs'] ||
-      manifest.devDependencies?.['@terra-symposium/docs'],
-    );
-  const consumerRoot = resolve(
-    siteRoot,
-    packageRoot === '.' && !hasDocs(rootManifest) && hasDocs(cfgManifest) ? 'config' : packageRoot,
-  );
+  const hasDocs = (manifest) => Boolean(manifest.dependencies?.['@terra-symposium/docs'] || manifest.devDependencies?.['@terra-symposium/docs']);
+  const consumerRoot = resolve(siteRoot, packageRoot === '.' && !hasDocs(rootManifest) && hasDocs(cfgManifest) ? 'config' : packageRoot);
   const manifestPath = resolve(consumerRoot, 'package.json');
   return {
     root: consumerRoot,
@@ -98,9 +91,7 @@ export function createProjectExportAliases(manifest, packageRoot) {
         },
       ];
     }
-    return [
-      { find: new RegExp(`^${escapeRegex(prefix)}$`), replacement: resolve(packageRoot, tgt) },
-    ];
+    return [{ find: new RegExp(`^${escapeRegex(prefix)}$`), replacement: resolve(packageRoot, tgt) }];
   });
 }
 

@@ -10,12 +10,7 @@ IMPORTS
 // API
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  document,
-  getCollapsedRange,
-  htmlToMd,
-  pasteMd,
-} from '../../dist/lib/lib/workspace/editor-dom.js';
+import { document, getCollapsedRange, htmlToMd, pasteMd } from '../../dist/lib/lib/workspace/editor-dom.js';
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -33,9 +28,7 @@ test('DOM helpers keep safe server fallbacks when browser globals are absent', (
     const calls = [];
     pasteMd((...args) => calls.push(args), 'inserted');
     assert.deepEqual(calls, [['inserted', false, null]]);
-    assert.deepEqual(warnings, [
-      ['[htmlToMd] Window context unavailable; returning raw markup.', ''],
-    ]);
+    assert.deepEqual(warnings, [['[htmlToMd] Window context unavailable; returning raw markup.', '']]);
   } finally {
     console.warn = originalWarn;
   }

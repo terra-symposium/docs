@@ -10,17 +10,7 @@ IMPORTS
 // API
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  atomicTableHtml,
-  codeJsx,
-  codeSrcJsx,
-  fmtRawTable,
-  mdTableToHtml,
-  quote,
-  renderMd,
-  stringifyCodeValue,
-  TABLE_TAG,
-} from '../../dist/lib/lib/runtime/content/markdown.js';
+import { atomicTableHtml, codeJsx, codeSrcJsx, fmtRawTable, mdTableToHtml, quote, renderMd, stringifyCodeValue, TABLE_TAG } from '../../dist/lib/lib/runtime/content/markdown.js';
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -71,10 +61,7 @@ test('Markdown fallback escapes prose while retaining supported inline and block
     renderMd('A **bold** and _soft_ line with `x&y` and [link](https://e.test/?a=1&b=2).\nNext'),
     'A <strong>bold</strong> and <em>soft</em> line with <code>x&amp;y</code> and <a href="https://e.test/?a=1&amp;b=2">link</a>.<br />Next',
   );
-  assert.equal(
-    renderMd('```<script>\n<&>\n```'),
-    '<pre><code class="language-&lt;script&gt;">&lt;&amp;&gt;</code></pre>',
-  );
+  assert.equal(renderMd('```<script>\n<&>\n```'), '<pre><code class="language-&lt;script&gt;">&lt;&amp;&gt;</code></pre>');
 });
 
 // @terra-test-id docs.content.markdown.format-table
@@ -85,15 +72,8 @@ test('raw table helpers recognize full tables, normalize nesting, and remove sty
   assert.equal(TABLE_TAG.test('<tableau>'), false);
   assert.equal(fmtRawTable('<p>ordinary text</p>'), '<p>ordinary text</p>');
   assert.equal(
-    fmtRawTable(
-      '<table><thead><tr><th>A</th></tr></thead><tbody><tr><td>B</td></tr></tbody></table>',
-    ),
+    fmtRawTable('<table><thead><tr><th>A</th></tr></thead><tbody><tr><td>B</td></tr></tbody></table>'),
     '\t<table>\n\t\t<thead>\n\t\t\t<tr>\n\t\t\t<th>A</th>\n\t\t</tr>\n\t</thead>\n\t\t<tbody>\n\t\t\t<tr>\n\t\t\t<td>B</td>\n\t\t</tr>\n\t</tbody>\n</table>',
   );
-  assert.equal(
-    atomicTableHtml(
-      '  <table style="color:red"><tr><td style="x">A</td></tr><style>.x{}</style></table>  ',
-    ),
-    '<table><tr><td>A</td></tr></table>',
-  );
+  assert.equal(atomicTableHtml('  <table style="color:red"><tr><td style="x">A</td></tr><style>.x{}</style></table>  '), '<table><tr><td>A</td></tr></table>');
 });

@@ -17,18 +17,21 @@ import React from 'react';
 import { Editor } from './shared.js';
 
 // TYPES
-import type {
-  Content,
-  DocsBlock,
-  PortableTextBlockEditorProps,
-  PortableTextBlockRendererProps,
-} from '../../../lib/types.js';
+import type { Content, DocsBlock, PortableTextBlockEditorProps, PortableTextBlockRendererProps } from '../../../lib/types.js';
 import type { JSX } from 'react';
+
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
 
 /**
  * Sanity Portable Text callout data consumed by the docs editor and renderer.
  */
 type CalloutBlock = DocsBlock<'callout'>;
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
 
 /**
  * Renders a Docs callout and its nested rich-text body.
@@ -43,15 +46,8 @@ function Callout({ block }: { block: CalloutBlock }): JSX.Element {
   return (
     <ErrBoundary name="CalloutBlock">
       <aside className="block [&>:first-child]:!mt-0 [&>:last-child]:!mb-0" data-docs-aside={kind}>
-        <h4 className="title">
-          {typeof block.title === 'string' ? block.title : kind === 'note' ? 'Note' : kind}
-        </h4>
-        <Editor
-          content={(block.content ?? []) as unknown as Content}
-          docsAttachments={[]}
-          nested
-          readOnly
-        />
+        <h4 className="title">{typeof block.title === 'string' ? block.title : kind === 'note' ? 'Note' : kind}</h4>
+        <Editor content={(block.content ?? []) as unknown as Content} docsAttachments={[]} nested readOnly />
       </aside>
     </ErrBoundary>
   );
@@ -68,24 +64,13 @@ function Callout({ block }: { block: CalloutBlock }): JSX.Element {
  * @return The editable callout and nested rich-text surface.
  */
 // @terra-test-source docs.authoring.callout.edit
-function CalloutEditor({
-  attributes: attrs,
-  children,
-  node,
-  path,
-}: PortableTextBlockEditorProps<CalloutBlock>): JSX.Element {
+function CalloutEditor({ attributes: attrs, children, node, path }: PortableTextBlockEditorProps<CalloutBlock>): JSX.Element {
   const editor = useEditor();
   const block = node;
   const kind = typeof block.kind === 'string' ? block.kind : 'note';
   return (
     <ErrBoundary name="CalloutEditor">
-      <aside
-        {...attrs}
-        contentEditable={false}
-        className="block rounded-md border border-primary-5 p-4"
-        data-block="callout"
-        data-docs-aside={kind}
-      >
+      <aside {...attrs} contentEditable={false} className="block rounded-md border border-primary-5 p-4" data-block="callout" data-docs-aside={kind}>
         <Input
           aria-label="Callout title"
           className="mb-3 border-0 bg-transparent px-0 text-lg font-bold shadow-none"
@@ -165,18 +150,8 @@ function CalloutEditor({
  * :::
  */
 // @terra-test-source docs.authoring.callout.renderer
-export function renderCallout({
-  attributes: attrs,
-  children,
-  node,
-  path,
-  readOnly,
-}: PortableTextBlockRendererProps<CalloutBlock>): React.JSX.Element {
-  return readOnly ? (
-    <Callout block={node} />
-  ) : (
-    <CalloutEditor attributes={attrs} children={children} node={node} path={path} />
-  );
+export function renderCallout({ attributes: attrs, children, node, path, readOnly }: PortableTextBlockRendererProps<CalloutBlock>): React.JSX.Element {
+  return readOnly ? <Callout block={node} /> : <CalloutEditor attributes={attrs} children={children} node={node} path={path} />;
 }
 
 Object.assign(Callout, { displayName: 'DocsCalloutPreview' });

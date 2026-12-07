@@ -27,20 +27,7 @@ const srcPaths = [
   'site/src/lib/catalog.ts',
   'src/lib/docs/markdown-model.ts',
   'src/components/docs/view.tsx',
-  ...[
-    'text',
-    'rich',
-    'image',
-    'callout',
-    'code',
-    'embed',
-    'math',
-    'nodes',
-    'raw',
-    'table',
-    'ts-docs',
-    'schema',
-  ].map((name) => `src/components/docs/blocks/${name}.tsx`),
+  ...['text', 'rich', 'image', 'callout', 'code', 'embed', 'math', 'nodes', 'raw', 'table', 'ts-docs', 'schema'].map((name) => `src/components/docs/blocks/${name}.tsx`),
   'src/components/docs/quiz.tsx',
 ].map((path) => resolve(root, path));
 // hygiene-ignore single-use -- Resolve TypeDoc from this package before deriving its CLI path.
@@ -51,40 +38,14 @@ const typedocRoot = dirname(typedocManifestPath);
 const typedocCli = resolve(typedocRoot, 'bin/typedoc');
 
 await mkdir(cache, { recursive: true });
-execFileSync(
-  process.execPath,
-  [
-    typedocCli,
-    '--tsconfig',
-    'config/typedoc.tsconfig.json',
-    '--skipErrorChecking',
-    '--logLevel',
-    'Error',
-    '--json',
-    jsonPath,
-    ...srcPaths,
-  ],
-  { cwd: root, stdio: 'inherit' },
-);
+execFileSync(process.execPath, [typedocCli, '--tsconfig', 'config/typedoc.tsconfig.json', '--skipErrorChecking', '--logLevel', 'Error', '--json', jsonPath, ...srcPaths], {
+  cwd: root,
+  stdio: 'inherit',
+});
 
 // hygiene-ignore single-use -- Parse TypeDoc's JSON once before walking its reflection tree.
 const project = JSON.parse(await readFile(jsonPath, 'utf8'));
-const orderedIds = [
-  'frontmatter',
-  'prose',
-  'lists-and-links',
-  'code',
-  'tables',
-  'diagrams',
-  'tabs',
-  'accordions',
-  'asides',
-  'images',
-  'math',
-  'embeds-and-custom-blocks',
-  'quiz',
-  'typescript-docs',
-];
+const orderedIds = ['frontmatter', 'prose', 'lists-and-links', 'code', 'tables', 'diagrams', 'tabs', 'accordions', 'asides', 'images', 'math', 'embeds-and-custom-blocks', 'quiz', 'typescript-docs'];
 
 /**
  * Collects reflections that declare a Docs block identifier.
@@ -158,9 +119,7 @@ for (const reflection of reflections) {
 const missingIds = orderedIds.filter((id) => !byId.has(id));
 const unknownIds = [...byId.keys()].filter((id) => !orderedIds.includes(id));
 if (missingIds.length || unknownIds.length)
-  throw new Error(
-    `Block TSDoc IDs do not match the consolidated reference. Missing: ${missingIds.join(', ') || 'none'}. Unknown: ${unknownIds.join(', ') || 'none'}.`,
-  );
+  throw new Error(`Block TSDoc IDs do not match the consolidated reference. Missing: ${missingIds.join(', ') || 'none'}. Unknown: ${unknownIds.join(', ') || 'none'}.`);
 
 const blocks = orderedIds.map((id) => {
   const reflection = byId.get(id);
@@ -171,8 +130,7 @@ const blocks = orderedIds.map((id) => {
   // hygiene-ignore single-use -- Validate and normalize every editor image before adding it to the public block record.
   const editorImgs = tags(reflection, 'docsEditorImage').map((val) => {
     const [src, ...alt] = val.split('|');
-    if (!src?.trim() || !alt.join('|').trim())
-      throw new Error(`Block "${id}" has an invalid @docsEditorImage; use "path | alt text".`);
+    if (!src?.trim() || !alt.join('|').trim()) throw new Error(`Block "${id}" has an invalid @docsEditorImage; use "path | alt text".`);
     return { src: src.trim(), alt: alt.join('|').trim() };
   });
   const constraints = tags(reflection, 'docsConstraint');
@@ -180,14 +138,9 @@ const blocks = orderedIds.map((id) => {
   const donts = tags(reflection, 'docsDont');
   const tips = tags(reflection, 'docsTip');
   const insertionSteps = tags(reflection, 'docsInsertionStep');
-  if (!renderParts(reflection.comment?.summary ?? []))
-    throw new Error(`Block "${id}" is missing its source TSDoc summary.`);
-  if (!constraints.length || !dos.length || !donts.length || !tips.length)
-    throw new Error(
-      `Block "${id}" needs @docsConstraint, @docsDo, @docsDont, and @docsTip guidance.`,
-    );
-  if (insertionSteps.length < 2)
-    throw new Error(`Block "${id}" needs at least two ordered @docsInsertionStep entries.`);
+  if (!renderParts(reflection.comment?.summary ?? [])) throw new Error(`Block "${id}" is missing its source TSDoc summary.`);
+  if (!constraints.length || !dos.length || !donts.length || !tips.length) throw new Error(`Block "${id}" needs @docsConstraint, @docsDo, @docsDont, and @docsTip guidance.`);
+  if (insertionSteps.length < 2) throw new Error(`Block "${id}" needs at least two ordered @docsInsertionStep entries.`);
   const guidanceLists = [
     [`${id} constraints`, constraints],
     [`${id} Do`, [...dos, ...tips]],
@@ -195,22 +148,17 @@ const blocks = orderedIds.map((id) => {
     [`${id} insertion steps`, insertionSteps],
   ];
   for (const [name, items] of guidanceLists) {
-    if (items.length > 5)
-      throw new Error(`Block "${name}" has ${items.length} items; split or shorten the guidance.`);
+    if (items.length > 5) throw new Error(`Block "${name}" has ${items.length} items; split or shorten the guidance.`);
     const overlong = items.find((item) => item.length > 75);
     if (overlong) throw new Error(`Block "${name}" has an item over 75 characters: ${overlong}`);
   }
   if (!renderedExample) throw new Error(`Block "${id}" is missing @docsRenderedExample.`);
   if (!syntax.trim()) throw new Error(`Block "${id}" @docsSyntax must include a source example.`);
-  if (!['markdown', 'nodes', 'embed', 'quiz', 'tsdocs', 'custom'].includes(renderKind))
-    throw new Error(`Block "${id}" has invalid @docsRenderKind "${renderKind}".`);
+  if (!['markdown', 'nodes', 'embed', 'quiz', 'tsdocs', 'custom'].includes(renderKind)) throw new Error(`Block "${id}" has invalid @docsRenderKind "${renderKind}".`);
   const code = /```/.test(syntax) ? syntax : `\`\`\`mdx\n${syntax}\n\`\`\``;
   // hygiene-ignore single-use -- Extract all fence languages before rejecting unsupported source examples.
-  const fenceLangs = [...code.matchAll(/(?:^|\n)```([A-Za-z][A-Za-z0-9_-]*)/g)].map(
-    (match) => match[1],
-  );
-  if (fenceLangs.some((lang) => lang !== 'mdx'))
-    throw new Error(`Block "${id}" source examples must use the mdx fence language.`);
+  const fenceLangs = [...code.matchAll(/(?:^|\n)```([A-Za-z][A-Za-z0-9_-]*)/g)].map((match) => match[1]);
+  if (fenceLangs.some((lang) => lang !== 'mdx')) throw new Error(`Block "${id}" source examples must use the mdx fence language.`);
   return {
     id,
     symbol: reflection.name,

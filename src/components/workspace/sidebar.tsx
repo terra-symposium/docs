@@ -14,36 +14,12 @@ import { uploadAssetChunked } from '../../lib/workspace/assets.js';
 import { document } from '../../lib/workspace/editor-dom.js';
 import { runMutation } from '../../lib/workspace/mutations.js';
 import { navigateDocs as navDocs } from '../../lib/workspace/navigation.js';
-import {
-  $unsavedDrafts,
-  memoryDrafts,
-  useAtom,
-  $mode,
-  $transition,
-  $leafTitle,
-} from '../../lib/workspace/state.js';
-import {
-  extractAllNodeIds,
-  getStableKey,
-  isIndexFile,
-  sanitizeName,
-  getSiblings,
-  parseDocsRoute,
-} from '../../lib/workspace/tree.js';
+import { $unsavedDrafts, memoryDrafts, useAtom, $mode, $transition, $leafTitle } from '../../lib/workspace/state.js';
+import { extractAllNodeIds, getStableKey, isIndexFile, sanitizeName, getSiblings, parseDocsRoute } from '../../lib/workspace/tree.js';
 import { actions } from '../../lib/runtime/action-proxy.js';
 import { currLeafSrc } from '../../lib/runtime/leaf.js';
 import { cn, notify, createTrace, errorMessage } from '../../lib/runtime/runtime.js';
-import {
-  bName,
-  cTitle,
-  dirname,
-  docsPath,
-  docsRootPath,
-  toNodeLabel,
-  toPaths,
-  isDocsPath,
-  buildRoute,
-} from '../../lib/runtime/shared.js';
+import { bName, cTitle, dirname, docsPath, docsRootPath, toNodeLabel, toPaths, isDocsPath, buildRoute } from '../../lib/runtime/shared.js';
 import { getHue } from '@terra-symposium/styling';
 import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import { toast } from 'sonner';
@@ -62,7 +38,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Label,
+  MappedFormFields,
   Card,
   Input,
   Select,
@@ -85,24 +61,7 @@ import {
   Spinner,
 } from '@terra-symposium/styling/ui';
 import * as HygieneRegex from '../../lib/regex.mjs';
-import {
-  Add,
-  ArrowUpRight,
-  Box,
-  Doc,
-  Download,
-  Edit,
-  Link as AttchsLinkIcon,
-  MagicWand,
-  TrashCan,
-  Catalog,
-  Image,
-  LogoYoutube,
-  Upload,
-  ArrowLeft,
-  Search,
-  ColorPalette,
-} from '@carbon/icons-react';
+import { Add, ArrowUpRight, Box, Doc, Download, Edit, Link as AttchsLinkIcon, MagicWand, TrashCan, Catalog, Image, LogoYoutube, Upload, ArrowLeft, Search, ColorPalette } from '@carbon/icons-react';
 import React from 'react';
 import { TsDocsSelect } from '../docs/blocks/index.js';
 import { ErrBoundary as DocsErrBoundary } from '@terra-symposium/boundaries/react';
@@ -129,6 +88,9 @@ import type {
   Branch,
   DelTgt,
   PromptState,
+  ExportTgt,
+  ManageAttTgt,
+  AssetTgt,
 } from '../../lib/types.js';
 import type { PDFDocument, PDFImage } from 'pdf-lib';
 
@@ -160,17 +122,8 @@ const sidebarLatestContent = (content: Md['content']): string => {
  * Dialog implementations assigned below for the sidebar's typed component registry.
  */
 const SidebarComps = {} as {
-  PromptDialog: (props: {
-    state: PromptState;
-    setState: (v: PromptState) => void;
-    disabled: boolean;
-  }) => JSX.Element | null;
-  DeleteDialog: (props: {
-    tgt: DelTgt;
-    setTgt: (v: DelTgt) => void;
-    onConfirm: () => void;
-    disabled: boolean;
-  }) => JSX.Element | null;
+  PromptDialog: (props: { state: PromptState; setState: (v: PromptState) => void; disabled: boolean }) => JSX.Element | null;
+  DeleteDialog: (props: { tgt: DelTgt; setTgt: (v: DelTgt) => void; onConfirm: () => void; disabled: boolean }) => JSX.Element | null;
 };
 // Sidebar dialogs
 SidebarComps.PromptDialog =
@@ -183,15 +136,7 @@ SidebarComps.PromptDialog =
    *
    * @return The prompt dialog while a prompt is active, or `null` when no prompt is open.
    */
-  function PromptDialog({
-    state: s,
-    setState: setS,
-    disabled,
-  }: {
-    state: PromptState;
-    setState: (v: PromptState) => void;
-    disabled: boolean;
-  }): JSX.Element | null {
+  function PromptDialog({ state: s, setState: setS, disabled }: { state: PromptState; setState: (v: PromptState) => void; disabled: boolean }): JSX.Element | null {
     if (!s) return null;
     return (
       <Dialog
@@ -206,31 +151,41 @@ SidebarComps.PromptDialog =
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{s.title}</DialogTitle>
-            <DialogDescription>
-              {s.description || `Enter a new ${s.label.toLowerCase()}.`}
-            </DialogDescription>
+            <DialogDescription>{s.description || `Enter a new ${s.label.toLowerCase()}.`}</DialogDescription>
           </DialogHeader>
-          <div className="py-4">
-            <Input
-              autoFocus
-              aria-label={s.label}
-              value={s.value}
-              onChange={(e) => {
-                setS({ ...s, value: e.target.value });
-              }}
-              className="w-full focus:ring-0"
-              disabled={disabled}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  if (s.value.trim()) {
-                    s.onSave(s.value.trim());
-                    setS(null);
-                  }
-                }
-              }}
-            />
-          </div>
+          <MappedFormFields
+            className="py-4"
+            fieldClassName="gap-0"
+            fields={[
+              {
+                id: 'sidebar-prompt-input',
+                label: s.label,
+                labelClassName: 'sr-only',
+                control: (
+                  <Input
+                    id="sidebar-prompt-input"
+                    autoFocus
+                    aria-label={s.label}
+                    value={s.value}
+                    onChange={(e) => {
+                      setS({ ...s, value: e.target.value });
+                    }}
+                    className="w-full focus:ring-0"
+                    disabled={disabled}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (s.value.trim()) {
+                          s.onSave(s.value.trim());
+                          setS(null);
+                        }
+                      }
+                    }}
+                  />
+                ),
+              },
+            ]}
+          />
           <DialogFooter>
             <Button
               disabled={disabled || !s.value.trim()}
@@ -259,17 +214,7 @@ SidebarComps.DeleteDialog =
    *
    * @return The confirmation dialog while a target is selected, or `null` otherwise.
    */
-  function DeleteDialog({
-    tgt,
-    setTgt,
-    onConfirm,
-    disabled,
-  }: {
-    tgt: DelTgt;
-    setTgt: (v: DelTgt) => void;
-    onConfirm: () => void;
-    disabled: boolean;
-  }): JSX.Element | null {
+  function DeleteDialog({ tgt, setTgt, onConfirm, disabled }: { tgt: DelTgt; setTgt: (v: DelTgt) => void; onConfirm: () => void; disabled: boolean }): JSX.Element | null {
     if (!tgt) return null;
     return (
       <Dialog
@@ -280,12 +225,9 @@ SidebarComps.DeleteDialog =
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>
-              Delete {tgt.kind === 'leaf' ? 'leaf' : tgt.kind === 'branch' ? 'branch' : 'tree'}?
-            </DialogTitle>
+            <DialogTitle>Delete {tgt.kind === 'leaf' ? 'leaf' : tgt.kind === 'branch' ? 'branch' : 'tree'}?</DialogTitle>
             <DialogDescription>
-              Delete <code>{tgt.title || tgt.path}</code>{' '}
-              {tgt.kind !== 'leaf' ? ' and its nested docs.' : '.'} This action cannot be undone.
+              Delete <code>{tgt.title || tgt.path}</code> {tgt.kind !== 'leaf' ? ' and its nested docs.' : '.'} This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -303,6 +245,11 @@ SidebarComps.DeleteDialog =
       </Dialog>
     );
   };
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Coordinates the Docs sidebar's route selection, navigation tree, dialogs, and user actions.
  *
@@ -350,9 +297,7 @@ export function Nav({
   // Resolve the first route segment as the active section because leaves and groups can have multiple parents.
   const [cPathname, setCPathname] = useState(() => parseDocsRoute(pathname || '').pathname);
   const urlIds = useMemo(() => parseDocsRoute(cPathname), [cPathname]);
-  const [viewedSecId, setViewedSecId] = useState<string | null>(
-    () => parseDocsRoute(pathname || '').sectionId || null,
-  );
+  const [viewedSecId, setViewedSecId] = useState<string | null>(() => parseDocsRoute(pathname || '').sectionId || null);
   const [sectionOpen, setSectionOpen] = useState(false);
   const [tree, setTree] = useState(items);
   const prevTree = useRef(items);
@@ -360,53 +305,19 @@ export function Nav({
   const [lastSel, setLastSel] = useState<string | null>(null);
 
   // DIALOG STATES
-  const [manageAttTgt, setManageAttTgt] = useState<{
-    path: string;
-    title: string;
-    scope: 'section' | 'group' | 'leaf';
-    node: Tree;
-  } | null>(null);
-  const [exportTgt, setExportTgt] = useState<{
-    paths: string[];
-    rootDir: string;
-    filename: string;
-    title: string;
-    nodeIds?: string[];
-  } | null>(null);
-  const [assetTgt, setAssetTgt] = useState<{
-    path: string;
-    title: string;
-  } | null>(null);
+  const [manageAttTgt, setManageAttTgt] = useState<ManageAttTgt>(null);
+  const [exportTgt, setExportTgt] = useState<ExportTgt>(null);
+  const [assetTgt, setAssetTgt] = useState<AssetTgt>(null);
   const [assetDialogOpen, setAssetDialogOpen] = useState(false);
   const [assetBusy, setAssetBusy] = useState(false);
-  const [assetComp, setAssetComp] = useState(
-    components.find((c) => c.name !== 'Leaf' && c.name !== 'Visualize')?.name ??
-      components[0]?.name ??
-      '',
-  );
+  const [assetComp, setAssetComp] = useState(components.find((c) => c.name !== 'Leaf' && c.name !== 'Visualize')?.name ?? components[0]?.name ?? '');
   const [hueDlg, setHueDlg] = useState<{
     open: boolean;
     hue: number;
     section: Tree;
   } | null>(null);
-  const [inputDlg, setInputDlg] = useState<{
-    open: boolean;
-    title: string;
-    description?: string | undefined;
-    label: string;
-    value: string;
-    onSave: (val: string) => void;
-    onCancel?: () => void;
-  } | null>(null);
-  const [delTgt, setDelTgt] = useState<{
-    kind: 'section' | 'branch' | 'leaf';
-    path: string;
-    bPath?: string;
-    slugPath?: string;
-    active?: boolean;
-    title: string;
-    origNode?: Tree;
-  } | null>(null);
+  const [inputDlg, setInputDlg] = useState<PromptState>(null);
+  const [delTgt, setDelTgt] = useState<DelTgt>(null);
 
   // INJECT TRIPWIRE TO CATCH STATE THRASHING
   const navTripwireTrackedVars = {
@@ -448,22 +359,15 @@ export function Nav({
         new: unknown;
       }
     > = {};
-    for (const key of Object.keys(
-      navTripwireTrackedVars,
-    ) as (keyof typeof navTripwireTrackedVars)[])
+    for (const key of Object.keys(navTripwireTrackedVars) as (keyof typeof navTripwireTrackedVars)[])
       if (navTripwireTrackedVars[key] !== navTripwirePrevVars.current[key])
         navTripwireDiff[key] = {
           old: navTripwirePrevVars.current[key],
           new: navTripwireTrackedVars[key],
         };
     console.error(`🚨 [TRIPWIRE TRIGGERED] Infinite Loop in Nav 🚨`);
-    console.error(
-      `Detected 50 renders in rapid succession. Average delta: ${(navTripwireNow - navTripwireWindowStart.current).toFixed(2)}ms`,
-    );
-    console.error(
-      'State Differences (What is causing the thrash):',
-      JSON.stringify(navTripwireDiff),
-    );
+    console.error(`Detected 50 renders in rapid succession. Average delta: ${(navTripwireNow - navTripwireWindowStart.current).toFixed(2)}ms`);
+    console.error('State Differences (What is causing the thrash):', JSON.stringify(navTripwireDiff));
     console.trace(`Trace for Nav infinite loop`);
     throw new Error(`Render Tripwire killed infinite loop in Nav. Check console for state diffs.`);
   }
@@ -509,19 +413,48 @@ export function Nav({
         )(n.children);
     });
     s = s.filter((n) => !nestedBranchIds.has(n.origName));
-    // prettier-ignore
-    if ( /**
-         * SIMULATED SECTION WRAPPER
-         *
-         * If a user accesses a group directly (e.g., via granular permission /docs/{groupId}/{leafId}),
-         * the nav tree will return Groups as the top-level branches instead of Sections.
-         * The sidebar structurally expects Sections at the top level. We intercept this and wrap
-         * the Groups in a simulated "Shared Context" Section to render the tree seamlessly.
-       */(s.length > 0 && s.every(b => b.children?.every(c => c.type === 'leaf'))) && s[0]?.origName !== urlIds.sectionId)
-            s = [{ type: 'branch', origName: urlIds.sectionId, permission: 'read', simulated: true, title: s[0]?.title || 'Shared Context', url: docsPath(urlIds.sectionId), children: s }];
-    // prettier-ignore
+    if (
+      /**
+       * SIMULATED SECTION WRAPPER
+       *
+       * If a user accesses a group directly (e.g., via granular permission /docs/{groupId}/{leafId}),
+       * the nav tree will return Groups as the top-level branches instead of Sections.
+       * The sidebar structurally expects Sections at the top level. We intercept this and wrap
+       * the Groups in a simulated "Shared Context" Section to render the tree seamlessly.
+       */ s.length > 0 &&
+      s.every((b) => b.children?.every((c) => c.type === 'leaf')) &&
+      s[0]?.origName !== urlIds.sectionId
+    )
+      s = [
+        {
+          type: 'branch',
+          origName: urlIds.sectionId,
+          permission: 'read',
+          simulated: true,
+          title: s[0]?.title || 'Shared Context',
+          url: docsPath(urlIds.sectionId),
+          children: s,
+        },
+      ];
     if (s.length === 0 && permission === 'write')
-            s.push({ type: 'branch', origName: 'new-section', permission: 'read', simulated: true, url: docsPath('new-section'), children: [{ type: 'leaf', origName: 'index', path: 'index.mdx', url: docsRootPath(), permission: 'read', title: 'Untitled', fileType: 'mdx' }] });
+      s.push({
+        type: 'branch',
+        origName: 'new-section',
+        permission: 'read',
+        simulated: true,
+        url: docsPath('new-section'),
+        children: [
+          {
+            type: 'leaf',
+            origName: 'index',
+            path: 'index.mdx',
+            url: docsRootPath(),
+            permission: 'read',
+            title: 'Untitled',
+            fileType: 'mdx',
+          },
+        ],
+      });
     return s;
   }, [tree, permission, urlIds.sectionId]);
   const sectsMap = useMemo(() => {
@@ -600,9 +533,7 @@ export function Nav({
         // Many repository documents are named index.md. A basename fallback
         // would rename every such leaf, so only allow it for a unique filename.
         const updated: Tree[] = [];
-        const updateFrames: { source: Tree[]; target: Tree[]; index: number }[] = [
-          { source: nodes, target: updated, index: 0 },
-        ];
+        const updateFrames: { source: Tree[]; target: Tree[]; index: number }[] = [{ source: nodes, target: updated, index: 0 }];
         while (updateFrames.length > 0) {
           const frame = updateFrames[updateFrames.length - 1]!;
           if (frame.index >= frame.source.length) {
@@ -617,10 +548,7 @@ export function Nav({
               nodePath === leafTitle.path ||
               n.origName === leafTitle.path ||
               normNodePath === tgtPath ||
-              (tgtBasename !== 'index' &&
-                tgtBasename !== '' &&
-                basenameCount === 1 &&
-                normNodePath.split('/').at(-1)?.toLowerCase() === tgtBasename)
+              (tgtBasename !== 'index' && tgtBasename !== '' && basenameCount === 1 && normNodePath.split('/').at(-1)?.toLowerCase() === tgtBasename)
             ) {
               frame.target.push({ ...n, title: leafTitle.title });
             } else frame.target.push(n);
@@ -681,12 +609,7 @@ export function Nav({
                   ...n,
                   path: d.nfilepath,
                   title: d.title ?? n.title,
-                  url: docsPath(
-                    d.nfilepath
-                      .replace(HygieneRegex.REGEX_PATTERN_REGEX_6(), '')
-                      .replace(HygieneRegex.REGEX_MD_MDX_I_REGEX_2(), '')
-                      .replace(HygieneRegex.REGEX_INDEX_I_REGEX(), ''),
-                  ),
+                  url: docsPath(d.nfilepath.replace(HygieneRegex.REGEX_PATTERN_REGEX_6(), '').replace(HygieneRegex.REGEX_MD_MDX_I_REGEX_2(), '').replace(HygieneRegex.REGEX_INDEX_I_REGEX(), '')),
                 });
                 continue;
               }
@@ -707,8 +630,7 @@ export function Nav({
       {
         handler: (e: Event): void => {
           const d = eDetail<{ url?: string; pathname?: string }>(e);
-          if (d?.url || d?.pathname)
-            setCPathname(parseDocsRoute(d.url || d.pathname || '').pathname);
+          if (d?.url || d?.pathname) setCPathname(parseDocsRoute(d.url || d.pathname || '').pathname);
         },
         type: 'docs:navigate',
       },
@@ -758,13 +680,7 @@ export function Nav({
             )(tree);
             const i1 = allLeaves.indexOf(anchor);
             const i2 = allLeaves.indexOf(v);
-            if (i1 !== -1 && i2 !== -1)
-              return Array.from(
-                new Set([
-                  ...(i ? s : []),
-                  ...allLeaves.slice(Math.min(i1, i2), Math.max(i1, i2) + 1),
-                ]),
-              );
+            if (i1 !== -1 && i2 !== -1) return Array.from(new Set([...(i ? s : []), ...allLeaves.slice(Math.min(i1, i2), Math.max(i1, i2) + 1)]));
           }
         }
         if (i) {
@@ -802,11 +718,7 @@ export function Nav({
           return order;
         }
       )(tree);
-      const orderedPaths = Array.from(new Set(v)).sort(
-        (a, b) =>
-          (leafOrder.get(a) ?? Number.MAX_SAFE_INTEGER) -
-          (leafOrder.get(b) ?? Number.MAX_SAFE_INTEGER),
-      );
+      const orderedPaths = Array.from(new Set(v)).sort((a, b) => (leafOrder.get(a) ?? Number.MAX_SAFE_INTEGER) - (leafOrder.get(b) ?? Number.MAX_SAFE_INTEGER));
       if (orderedPaths.length < 2) return;
       setInputDlg({
         open: true,
@@ -847,9 +759,7 @@ export function Nav({
                   };
                   return prune(v);
                 });
-                const pages = (
-                  await Promise.all(orderedPaths.map((p) => actions.read.doc.get({ path: p })))
-                )
+                const pages = (await Promise.all(orderedPaths.map((p) => actions.read.doc.get({ path: p }))))
                   .map((r, i) => ({ path: orderedPaths[i]!, doc: r?.data as Md | undefined }))
                   .filter((e): e is { path: string; doc: Md } => Boolean(e.doc));
                 if (pages.length < 2) throw new Error('Not enough valid documents to merge');
@@ -858,23 +768,17 @@ export function Nav({
                   (hoisted.size > 0 ? Array.from(hoisted).join('\n') + '\n\n' : '') +
                   pages
                     .map(({ doc: d }) => {
-                      let raw =
-                        (typeof d.source === 'string' ? d.source : '') ||
-                        sidebarLatestContent(d.content) ||
-                        '';
-                      // extract standard imports securely without collapsing body blocks
+                      let raw = (typeof d.source === 'string' ? d.source : '') || sidebarLatestContent(d.content) || '';
+                      // Extract standard imports securely without collapsing body blocks.
                       raw = raw.replace(/^import\s+[^;]+;/gm, (m) => {
                         hoisted.add(m.trim());
                         return '';
                       });
-                      // extract generated MDX exports targeting typical runtime const outputs
-                      raw = raw.replace(
-                        /^export\s+(const|let|var|type|interface)\s+[^;]+;/gm,
-                        (m) => {
-                          hoisted.add(m.trim());
-                          return '';
-                        },
-                      );
+                      // Extract generated MDX exports targeting typical runtime const outputs.
+                      raw = raw.replace(/^export\s+(const|let|var|type|interface)\s+[^;]+;/gm, (m) => {
+                        hoisted.add(m.trim());
+                        return '';
+                      });
                       return `## ${d.title || 'Untitled'}\n\n${raw.trim()}`;
                     })
                     .join('\n\n');
@@ -895,20 +799,16 @@ export function Nav({
                   targetId: nDoc.path || firstPath,
                 });
                 if (srcErr) throw srcErr;
-                // pass the raw path string straight out of the selection array to the RM action to safely hit Sanity identifiers without verifyWrite injecting `.mdx`
+                // Pass the raw selection path to the RM action so Sanity identifiers are not rewritten with `.mdx` by verifyWrite.
                 for (const p of restPaths) {
-                  if (HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(p))
-                    await actions.write.doc.rm({ path: dirname(p), type: 'folder' });
+                  if (HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(p)) await actions.write.doc.rm({ path: dirname(p), type: 'folder' });
                   else await actions.write.doc.rm({ path: p, assets: false, type: 'doc' });
                 }
                 setSelLeaves([]);
                 setLastSel(null);
                 const tgtRoute = nDoc.pathname || docsPath(dirname(firstPath).toLowerCase());
                 memoryDrafts.set(tgtRoute, {
-                  source:
-                    (typeof nDoc.source === 'string' ? nDoc.source : '') ||
-                    sidebarLatestContent(nDoc.content) ||
-                    '',
+                  source: (typeof nDoc.source === 'string' ? nDoc.source : '') || sidebarLatestContent(nDoc.content) || '',
                   draft: {
                     content: Array.isArray(nDoc.content) ? nDoc.content : [],
                     description: nDoc.description || '',
@@ -978,15 +878,37 @@ export function Nav({
               const sectUrl = docsPath(tSectId);
               setTree((c) => {
                 const nTree = JSON.parse(JSON.stringify(c)) as Tree[];
-                // prettier-ignore
-                if (!nTree.find(n => n.type === 'branch' && 'url' in n && n.url === sectUrl))
+                if (!nTree.find((n) => n.type === 'branch' && 'url' in n && n.url === sectUrl))
                   nTree.push({
-                      type: 'branch', origName: tSectId, permission: 'write', title: name, url: sectUrl,
-                      children: [{
-                              type: 'branch', origName: tGrpId, permission: 'write', title: 'General', url: buildRoute(tSectId, tGrpId),
-                              children: [{ type: 'leaf', fileType: 'mdx', origName: tLeafId, path: dPath, permission: 'write', title: 'Untitled', description: '', url, source: '' }],
-                          }],
-                      firstLeafUrl: url, hue: getHue(name),
+                    type: 'branch',
+                    origName: tSectId,
+                    permission: 'write',
+                    title: name,
+                    url: sectUrl,
+                    children: [
+                      {
+                        type: 'branch',
+                        origName: tGrpId,
+                        permission: 'write',
+                        title: 'General',
+                        url: buildRoute(tSectId, tGrpId),
+                        children: [
+                          {
+                            type: 'leaf',
+                            fileType: 'mdx',
+                            origName: tLeafId,
+                            path: dPath,
+                            permission: 'write',
+                            title: 'Untitled',
+                            description: '',
+                            url,
+                            source: '',
+                          },
+                        ],
+                      },
+                    ],
+                    firstLeafUrl: url,
+                    hue: getHue(name),
                   });
                 return nTree;
               });
@@ -1043,8 +965,7 @@ export function Nav({
               toast.error(`File ${file?.name} must be a Markdown document to be a leaf.`);
               continue;
             }
-            const baseName =
-              sanitizeName(file.name.replace(HygieneRegex.REGEX_I_REGEX(), '')) || 'untitled';
+            const baseName = sanitizeName(file.name.replace(HygieneRegex.REGEX_I_REGEX(), '')) || 'untitled';
             const { error: wErr } = await actions.write.doc.editor({
               path: `${dir && dir !== '.' ? `${dir}/` : ''}${baseName}`,
               title: baseName.replace(HygieneRegex.REGEX_G_REGEX_2(), ' '),
@@ -1167,22 +1088,15 @@ export function Nav({
         prevTree = c;
         const nTree = JSON.parse(JSON.stringify(c)) as Tree[];
         const sibs = getSiblings(nTree, pNorm);
-        const idx = sibs.findIndex(
-          (n) => n.type === 'branch' && [pNorm, n.origName].filter(Boolean).join('/') === f,
-        );
+        const idx = sibs.findIndex((n) => n.type === 'branch' && [pNorm, n.origName].filter(Boolean).join('/') === f);
         if (idx !== -1) sibs.splice(idx, 1);
         return nTree;
       });
       const currPath = cPathname.toLowerCase().replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '');
-      const currPrefix = docsPath(s)
-        .toLowerCase()
-        .replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '');
+      const currPrefix = docsPath(s).toLowerCase().replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '');
       const nPrefix = docsPath(dirname(s));
       const redirect =
-        currPath !== currPrefix && !currPath.startsWith(`${currPrefix}/`)
-          ? null
-          : `${nPrefix.replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '')}${currPath.slice(currPrefix.length)}` ||
-            nPrefix;
+        currPath !== currPrefix && !currPath.startsWith(`${currPrefix}/`) ? null : `${nPrefix.replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '')}${currPath.slice(currPrefix.length)}` || nPrefix;
       try {
         const { error: err } = await actions.write.doc.rm({ path: s, type: 'folder' });
         if (err && !errorMessage(err, '').includes('folder not found')) throw err;
@@ -1210,9 +1124,7 @@ export function Nav({
         return nTree;
       });
       try {
-        const { error: err } = await actions.write.doc.rm(
-          isIdx ? { path: tgtPath, type: tgtType } : { assets: a, path: tgtPath, type: tgtType },
-        );
+        const { error: err } = await actions.write.doc.rm(isIdx ? { path: tgtPath, type: tgtType } : { assets: a, path: tgtPath, type: tgtType });
         if (err && !errorMessage(err, '').includes('folder not found')) throw err;
         await refreshTree();
         if (a) navDocs({ href: docsPath(dirname(p).replace(/^\.\/?/, '')), mode: 'view' });
@@ -1246,12 +1158,9 @@ export function Nav({
               const tLeafId = `temp_l_${Date.now()}`;
               const sectId = urlIds.sectionId;
               let url = '';
-              // safety Fallback for parentId mapping
+              // SAFETY: Preserve the parent ID mapping fallback.
               let aParentId = v;
-              if (
-                typeof window !== 'undefined' &&
-                (!aParentId || aParentId === '.' || aParentId === sectId)
-              ) {
+              if (typeof window !== 'undefined' && (!aParentId || aParentId === '.' || aParentId === sectId)) {
                 try {
                   const curr = parseDocsRoute(window.location.pathname + window.location.search);
                   if (curr.groupId) aParentId = curr.groupId;
@@ -1260,10 +1169,7 @@ export function Nav({
                   // The existing parent remains the safe fallback.
                 }
               }
-              url =
-                aParentId === sectId
-                  ? buildRoute(sectId, undefined, tLeafId)
-                  : buildRoute(sectId, aParentId, tLeafId);
+              url = aParentId === sectId ? buildRoute(sectId, undefined, tLeafId) : buildRoute(sectId, aParentId, tLeafId);
               setTree((v) => {
                 const nTree = JSON.parse(JSON.stringify(v)) as Tree[];
                 /**
@@ -1279,7 +1185,7 @@ export function Nav({
                     if (n.type === 'branch') {
                       if (n.origName === tgtId) {
                         if (!n.children) n.children = [];
-                        // prevent duplicate pushes if it re-renders
+                        // Prevent duplicate pushes when this component re-renders.
                         if (!n.children.find((c) => c.type === 'leaf' && c.url === url))
                           n.children.push({
                             type: 'leaf',
@@ -1389,11 +1295,7 @@ export function Nav({
                     if (n.type === 'branch') {
                       if (n.origName === tgtId) {
                         if (!n.children) n.children = [];
-                        if (
-                          !n.children.find(
-                            (c) => c.type === 'branch' && 'url' in c && c.url === gUrl,
-                          )
-                        )
+                        if (!n.children.find((c) => c.type === 'branch' && 'url' in c && c.url === gUrl))
                           n.children.push({
                             type: 'branch',
                             origName: tGrpId,
@@ -1458,10 +1360,7 @@ export function Nav({
                 description: '',
                 path: dPath,
                 title: 'Untitled',
-                parentId:
-                  typeof gData === 'object' && '_id' in gData && typeof gData._id === 'string'
-                    ? gData._id
-                    : undefined,
+                parentId: typeof gData === 'object' && '_id' in gData && typeof gData._id === 'string' ? gData._id : undefined,
               })) as ActionRes<Md>;
               if (err || !data) throw err || new Error('Failed to create branch leaf.');
               setTimeout(() => {
@@ -1481,17 +1380,7 @@ export function Nav({
     [refreshTree, urlIds.sectionId],
   );
   const mvLeaf = useCallback(
-    async ({
-      path: p,
-      tTarget: t,
-      tpath: v,
-      tPosition: r,
-    }: {
-      path: string;
-      tTarget?: string;
-      tpath: string;
-      tPosition?: 'after' | 'before';
-    }): Promise<void> => {
+    async ({ path: p, tTarget: t, tpath: v, tPosition: r }: { path: string; tTarget?: string; tpath: string; tPosition?: 'after' | 'before' }): Promise<void> => {
       console.warn('[docs:mv-leaf]', {
         path: p,
         tTarget: t,
@@ -1516,11 +1405,7 @@ export function Nav({
               for (const n of nodes) {
                 if (n.type === 'leaf' && n.path === tgtPath) return currPath || '.';
                 if (n.type === 'branch' && n.children) {
-                  const found = findParentPath(
-                    n.children,
-                    tgtPath,
-                    currPath ? `${currPath}/${n.origName}` : n.origName,
-                  );
+                  const found = findParentPath(n.children, tgtPath, currPath ? `${currPath}/${n.origName}` : n.origName);
                   if (found) return found;
                 }
               }
@@ -1536,11 +1421,7 @@ export function Nav({
         const tgtSibs = getSiblings(nTree, v);
         let iIdx = tgtSibs.length;
         if (t) {
-          const tgtIdx = tgtSibs.findIndex((n) =>
-            n.type === 'leaf'
-              ? n.path === t
-              : n.type === 'branch' && [v, n.origName].filter(Boolean).join('/') === t,
-          );
+          const tgtIdx = tgtSibs.findIndex((n) => (n.type === 'leaf' ? n.path === t : n.type === 'branch' && [v, n.origName].filter(Boolean).join('/') === t));
           if (tgtIdx !== -1) iIdx = (r ?? 'before') === 'before' ? tgtIdx : tgtIdx + 1;
         }
         if (movedNode) tgtSibs.splice(iIdx, 0, movedNode);
@@ -1548,25 +1429,15 @@ export function Nav({
         if (isMovingBranch) {
           const tgtNorm = v === '.' ? '' : v;
           const folderBacked = HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(p);
-          const leafDirName = folderBacked
-            ? p.split('/').slice(-2)[0]
-            : bName(p, p.match(HygieneRegex.REGEX_I_REGEX())?.[0]);
+          const leafDirName = folderBacked ? p.split('/').slice(-2)[0] : bName(p, p.match(HygieneRegex.REGEX_I_REGEX())?.[0]);
           const ext = p.match(HygieneRegex.REGEX_I_REGEX())?.[0] ?? '.mdx';
-          const nPath = folderBacked
-            ? `${tgtNorm === '.' ? '' : `${tgtNorm}/`}${leafDirName}/index${ext}`
-            : `${tgtNorm === '.' ? '' : `${tgtNorm}/`}${leafDirName}${ext}`;
+          const nPath = folderBacked ? `${tgtNorm === '.' ? '' : `${tgtNorm}/`}${leafDirName}/index${ext}` : `${tgtNorm === '.' ? '' : `${tgtNorm}/`}${leafDirName}${ext}`;
           if (p !== nPath) {
             const { data: docData } = await actions.read.doc.get({ path: p });
             const { data: movedDoc, error } = await actions.write.doc.commit({
               cur: p,
               next: nPath,
-              source:
-                docData &&
-                typeof docData === 'object' &&
-                'source' in docData &&
-                typeof docData.source === 'string'
-                  ? docData.source
-                  : '',
+              source: docData && typeof docData === 'object' && 'source' in docData && typeof docData.source === 'string' ? docData.source : '',
             });
             _nPath = (movedDoc as Md | undefined)?.path || nPath;
             if (error) {
@@ -1588,9 +1459,7 @@ export function Nav({
               id: parentId,
               /* Identify whether we are patching a branch or tree natively */
               field: parentIds.length > 1 ? 'leaves' : 'groups',
-              items: tgtSibs
-                .filter((s) => s.type === 'leaf')
-                .map((s) => ({ _type: 'reference', _ref: s === movedNode ? _nPath : s.origName })),
+              items: tgtSibs.filter((s) => s.type === 'leaf').map((s) => ({ _type: 'reference', _ref: s === movedNode ? _nPath : s.origName })),
             });
             if (error) throw error;
           }
@@ -1602,9 +1471,7 @@ export function Nav({
             const { error } = await actions.write.doc.reorder({
               id: oldParentId,
               field: oldParentIds.length > 1 ? 'leaves' : 'groups',
-              items: oldSibs
-                .filter((s) => s.type === 'leaf')
-                .map((s) => ({ _type: 'reference', _ref: s.origName })),
+              items: oldSibs.filter((s) => s.type === 'leaf').map((s) => ({ _type: 'reference', _ref: s.origName })),
             });
             if (error) throw error;
           }
@@ -1623,33 +1490,17 @@ export function Nav({
     [tree, refreshTree],
   );
   const mvBranch = useCallback(
-    async ({
-      fPath: f,
-      pPath: p,
-      tpath: t,
-      tPosition: v,
-      tTarget: r,
-    }: {
-      fPath: string;
-      pPath: string;
-      tpath: string;
-      tPosition?: 'after' | 'before';
-      tTarget?: string;
-    }): Promise<void> => {
+    async ({ fPath: f, pPath: p, tpath: t, tPosition: v, tTarget: r }: { fPath: string; pPath: string; tpath: string; tPosition?: 'after' | 'before'; tTarget?: string }): Promise<void> => {
       if (p !== t) return;
       try {
         const nTree = JSON.parse(JSON.stringify(tree)) as Tree[];
         const oldSibs = getSiblings(nTree, p);
-        const srcIdx = oldSibs.findIndex((n) =>
-          n.type === 'branch' ? [p, n.origName].filter(Boolean).join('/') === f : false,
-        );
+        const srcIdx = oldSibs.findIndex((n) => (n.type === 'branch' ? [p, n.origName].filter(Boolean).join('/') === f : false));
         let movedNode = null;
         if (srcIdx !== -1) movedNode = oldSibs.splice(srcIdx, 1)[0];
         const tgtSibs = getSiblings(nTree, t);
         let iIdx = tgtSibs.length;
-        const tIdx = tgtSibs.findIndex(
-          (n) => n.type === 'branch' && [t, n.origName].filter(Boolean).join('/') === r,
-        );
+        const tIdx = tgtSibs.findIndex((n) => n.type === 'branch' && [t, n.origName].filter(Boolean).join('/') === r);
         if (tIdx !== -1) iIdx = (v ?? 'before') === 'before' ? tIdx : tIdx + 1;
         if (movedNode) tgtSibs.splice(iIdx, 0, movedNode);
         setTree(nTree);
@@ -1660,9 +1511,7 @@ export function Nav({
             const { error } = await actions.write.doc.reorder({
               id: parentId,
               field: 'groups',
-              items: tgtSibs
-                .filter((s) => s.type === 'branch')
-                .map((s) => ({ _type: 'reference', _ref: s.origName })),
+              items: tgtSibs.filter((s) => s.type === 'branch').map((s) => ({ _type: 'reference', _ref: s.origName })),
             });
             if (error) throw error;
           }
@@ -1724,8 +1573,7 @@ export function Nav({
   SidebarActions.renderSects = useCallback(
     (t: Tree) => {
       const origName = t.type === 'branch' ? t.origName : '';
-      const slugPath =
-        'url' in t && t.url ? t.url.replace(HygieneRegex.REGEX_DOCS_REGEX(), '') : '';
+      const slugPath = 'url' in t && t.url ? t.url.replace(HygieneRegex.REGEX_DOCS_REGEX(), '') : '';
       const titleStr = cTitle(toNodeLabel(t.title || origName));
       return [
         {
@@ -1733,9 +1581,7 @@ export function Nav({
           label: 'Copy link',
           disabled: actionDisabled,
           onSelect: () => {
-            void navigator.clipboard.writeText(
-              `${window.location.origin}${'url' in t && t.url ? t.url : ''}`,
-            );
+            void navigator.clipboard.writeText(`${window.location.origin}${'url' in t && t.url ? t.url : ''}`);
             toast.success('Link copied');
           },
         },
@@ -1764,10 +1610,7 @@ export function Nav({
               title: `${titleStr} docs`,
               nodeIds,
             });
-          })(
-            Array.from(new Set([...toPaths(t.type === 'branch' ? t.children : [])])),
-            extractAllNodeIds([t]),
-          ),
+          })(Array.from(new Set([...toPaths(t.type === 'branch' ? t.children : [])])), extractAllNodeIds([t])),
         },
         {
           icon: <ArrowUpRight />,
@@ -1800,7 +1643,7 @@ export function Nav({
                 },
               },
               {
-                destructive: true,
+                variant: 'destructive' as const,
                 disabled: actionDisabled,
                 icon: <TrashCan />,
                 label: 'Delete tree',
@@ -1863,8 +1706,30 @@ export function Nav({
       setManageAttTgt,
       setAssetTarget: setAssetTgt,
     }),
-    // prettier-ignore
-    [creating, transitioning, drag, dState, curMode, mvBranch, mvLeaf, cPathname, sidebarTreeMatchesPage, refreshTree, permission, openCreate, addGroup, uploadAsLeaf, rmBranch, rmLeaf, hovered, selLeaves, handleSelect, clearSelection, mergeLeaves, getTree],
+    [
+      creating,
+      transitioning,
+      drag,
+      dState,
+      curMode,
+      mvBranch,
+      mvLeaf,
+      cPathname,
+      sidebarTreeMatchesPage,
+      refreshTree,
+      permission,
+      openCreate,
+      addGroup,
+      uploadAsLeaf,
+      rmBranch,
+      rmLeaf,
+      hovered,
+      selLeaves,
+      handleSelect,
+      clearSelection,
+      mergeLeaves,
+      getTree,
+    ],
   );
   const disabled = loading || transitioning;
   const [atts, setAtts] = useState<Record<string, Sister[]>>({});
@@ -1917,26 +1782,17 @@ export function Nav({
         new: unknown;
       }
     > = {};
-    for (const key of Object.keys(
-      attchTripwireTrackedVars,
-    ) as (keyof typeof attchTripwireTrackedVars)[])
+    for (const key of Object.keys(attchTripwireTrackedVars) as (keyof typeof attchTripwireTrackedVars)[])
       if (attchTripwireTrackedVars[key] !== attchTripwirePrevVars.current[key])
         attchTripwireDiff[key] = {
           old: attchTripwirePrevVars.current[key],
           new: attchTripwireTrackedVars[key],
         };
     console.error(`🚨 [TRIPWIRE TRIGGERED] Infinite Loop in ManageAttachmentsDialog 🚨`);
-    console.error(
-      `Detected 50 renders in rapid succession. Average delta: ${(attchTripwireNow - attchTripwireWindowStart.current).toFixed(2)}ms`,
-    );
-    console.error(
-      'State Differences (What is causing the thrash):',
-      JSON.stringify(attchTripwireDiff),
-    );
+    console.error(`Detected 50 renders in rapid succession. Average delta: ${(attchTripwireNow - attchTripwireWindowStart.current).toFixed(2)}ms`);
+    console.error('State Differences (What is causing the thrash):', JSON.stringify(attchTripwireDiff));
     console.trace(`Trace for ManageAttachmentsDialog infinite loop`);
-    throw new Error(
-      `Render Tripwire killed infinite loop in ManageAttachmentsDialog. Check console for state diffs.`,
-    );
+    throw new Error(`Render Tripwire killed infinite loop in ManageAttachmentsDialog. Check console for state diffs.`);
   }
   attchTripwirePrevVars.current = attchTripwireTrackedVars;
   const nodeGroups = useMemo(() => {
@@ -1999,14 +1855,31 @@ export function Nav({
         }[];
       }[] = [];
       const sectTitle = cTitle(toNodeLabel(manageAttTgt.title));
-      // prettier-ignore
-      groups.push({ groupTitle: 'Tree Root', nodes: [{ title: `${sectTitle} (Index)`, fullTitle: sectTitle, id: (n as Branch).origName, path: 'url' in n && n.url ? n.url.replace(HygieneRegex.REGEX_DOCS_REGEX(), '') : '', type: 'Index' as const, node: n },] });
+      groups.push({
+        groupTitle: 'Tree Root',
+        nodes: [
+          {
+            title: `${sectTitle} (Index)`,
+            fullTitle: sectTitle,
+            id: (n as Branch).origName,
+            path: 'url' in n && n.url ? n.url.replace(HygieneRegex.REGEX_DOCS_REGEX(), '') : '',
+            type: 'Index' as const,
+            node: n,
+          },
+        ],
+      });
       (n as Branch).children?.forEach((c) => {
         if (c.type === 'branch') {
           const gTitle = cTitle(toNodeLabel(c.title || c.origName));
           const gNodes = [];
-          // prettier-ignore
-          gNodes.push({ title: `${gTitle} (Index)`, fullTitle: `${sectTitle} / ${gTitle}`, id: c.origName, path: 'url' in c && c.url ? c.url.replace(HygieneRegex.REGEX_DOCS_REGEX(), '') : '', type: 'Index' as const, node: c });
+          gNodes.push({
+            title: `${gTitle} (Index)`,
+            fullTitle: `${sectTitle} / ${gTitle}`,
+            id: c.origName,
+            path: 'url' in c && c.url ? c.url.replace(HygieneRegex.REGEX_DOCS_REGEX(), '') : '',
+            type: 'Index' as const,
+            node: c,
+          });
           c.children?.forEach((l) => {
             if (l.type === 'leaf') {
               const lTitle = cTitle(toNodeLabel(l.title || l.origName));
@@ -2059,13 +1932,8 @@ export function Nav({
         nodes.forEach((n) => {
           const currTitle = n.title || n.origName;
           if (n.type === 'leaf') {
-            if (
-              currTitle.toLowerCase().includes(lowerQuery) ||
-              (n.path ? n.path.toLowerCase() : '').includes(lowerQuery)
-            )
-              leaves.push({ path: n.path!, title: currTitle, breadcrumb: pathStr });
-          } else if (n.type === 'branch' && n.children)
-            walk(n.children, pathStr ? `${pathStr} / ${currTitle}` : currTitle);
+            if (currTitle.toLowerCase().includes(lowerQuery) || (n.path ? n.path.toLowerCase() : '').includes(lowerQuery)) leaves.push({ path: n.path!, title: currTitle, breadcrumb: pathStr });
+          } else if (n.type === 'branch' && n.children) walk(n.children, pathStr ? `${pathStr} / ${currTitle}` : currTitle);
         });
       }
     )(tree, '');
@@ -2093,32 +1961,24 @@ export function Nav({
     setAtts(
       Object.fromEntries(
         await Promise.all(
-          [
-            ...new Set(
-              (a
-                ? [a.id]
-                : nodeGroups.flatMap((group) => group.nodes.map((node) => node.id))
-              ).filter((path): path is string => typeof path === 'string' && path.length > 0),
-            ),
-          ].map(async (path) => {
-            const { data, error: err } = await actions.read.doc.attachments({
-              path,
-            });
-            // hygiene-ignore single-use -- Normalize attachment metadata before applying the read-error fallback for this path.
-            const attchs = Array.isArray(data)
-              ? data.map((attch): Sister => {
-                  const sister = attch as Sister;
-                  return {
-                    ...attch,
-                    isMd:
-                      typeof sister.isMd === 'boolean'
-                        ? sister.isMd
-                        : HygieneRegex.REGEX_MD_MDX_I_REGEX().test(attch.path),
-                  };
-                })
-              : [];
-            return [path, err ? [] : attchs] as const;
-          }),
+          [...new Set((a ? [a.id] : nodeGroups.flatMap((group) => group.nodes.map((node) => node.id))).filter((path): path is string => typeof path === 'string' && path.length > 0))].map(
+            async (path) => {
+              const { data, error: err } = await actions.read.doc.attachments({
+                path,
+              });
+              // hygiene-ignore single-use -- Normalize attachment metadata before applying the read-error fallback for this path.
+              const attchs = Array.isArray(data)
+                ? data.map((attch): Sister => {
+                    const sister = attch as Sister;
+                    return {
+                      ...attch,
+                      isMd: typeof sister.isMd === 'boolean' ? sister.isMd : HygieneRegex.REGEX_MD_MDX_I_REGEX().test(attch.path),
+                    };
+                  })
+                : [];
+              return [path, err ? [] : attchs] as const;
+            },
+          ),
         ),
       ),
     );
@@ -2143,8 +2003,7 @@ export function Nav({
     e.stopPropagation();
     if (e.metaKey || e.ctrlKey)
       setSelAtts((v) => {
-        if (v.find((p) => (p.a.id || p.a.path) === (a.id || a.path)))
-          return v.filter((p) => (p.a.id || p.a.path) !== (a.id || a.path));
+        if (v.find((p) => (p.a.id || p.a.path) === (a.id || a.path))) return v.filter((p) => (p.a.id || p.a.path) !== (a.id || a.path));
         return [...v, { docPath, a }];
       });
     else {
@@ -2220,20 +2079,9 @@ export function Nav({
    * @param tgtPath - Document path receiving the new attachments.
    * @param titleOverride - Optional title for a newly created Docs leaf.
    */
-  const addRemote = async (
-    v: string,
-    type: AttchType | 'page',
-    tgtPath: string,
-    titleOverride?: string,
-  ) => {
+  const addRemote = async (v: string, type: AttchType | 'page', tgtPath: string, titleOverride?: string) => {
     if (!tgtPath || !v.trim()) return;
-    const urls = v
-      .split(HygieneRegex.REGEX_N_S_REGEX())
-      .filter((u) =>
-        type === 'tsdocs'
-          ? u.trim().length > 0
-          : u.startsWith('http') || isDocsPath(u) || u.startsWith('/tsdocs') || type === 'page',
-      );
+    const urls = v.split(HygieneRegex.REGEX_N_S_REGEX()).filter((u) => (type === 'tsdocs' ? u.trim().length > 0 : u.startsWith('http') || isDocsPath(u) || u.startsWith('/tsdocs') || type === 'page'));
     if (!urls.length) return;
     void runMutation(
       async () => {
@@ -2243,19 +2091,24 @@ export function Nav({
             if (t === 'other')
               t = (u.toLowerCase().split('?')[0] ?? '').endsWith('.pdf')
                 ? 'document'
-                : HygieneRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(
-                      u.toLowerCase().split('?')[0] ?? '',
-                    )
+                : HygieneRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(u.toLowerCase().split('?')[0] ?? '')
                   ? 'image'
                   : t;
             if (t === 'page') {
-              // directly inject a strict Sanity reference to the existing document
-              // prettier-ignore
+              // Directly inject a strict Sanity reference to the existing document.
               await actions.write.attachment.docRef({
-                        path: tgtPath,
-                        refId: u, // u is the pure Sanity path/id
-                        title: titleOverride || u.split('/').filter(Boolean).pop()?.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ').replace(HygieneRegex.REGEX_B_W_G_REGEX(), c => c.toUpperCase()) || 'Leaf',
-                    });
+                path: tgtPath,
+                refId: u, // u is the pure Sanity path/id
+                title:
+                  titleOverride ||
+                  u
+                    .split('/')
+                    .filter(Boolean)
+                    .pop()
+                    ?.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ')
+                    .replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase()) ||
+                  'Leaf',
+              });
             } else if (t === 'youtube') {
               await actions.write.attachment.youtube({ path: tgtPath, url: u });
             } else if (t === 'website') {
@@ -2272,8 +2125,18 @@ export function Nav({
                 sourceUrl: u,
               });
             } else if (t === 'tsdocs') {
-              // prettier-ignore
-              await actions.write.attachment.link({ path: tgtPath, url: u.startsWith('http') ? u : u.startsWith('/') ? `${window.location.origin}${u}` : `${window.location.origin}${docsPath(`tsdocs/${u}`)}`, type: 'tsdocs', title: u.split('/').filter(Boolean).pop()?.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ').replace(HygieneRegex.REGEX_B_W_G_REGEX(), c => c.toUpperCase()) || 'Reference' });
+              await actions.write.attachment.link({
+                path: tgtPath,
+                url: u.startsWith('http') ? u : u.startsWith('/') ? `${window.location.origin}${u}` : `${window.location.origin}${docsPath(`tsdocs/${u}`)}`,
+                type: 'tsdocs',
+                title:
+                  u
+                    .split('/')
+                    .filter(Boolean)
+                    .pop()
+                    ?.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ')
+                    .replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase()) || 'Reference',
+              });
             } else
               await actions.write.attachment.remoteFile({
                 path: tgtPath,
@@ -2344,8 +2207,7 @@ export function Nav({
                     gId = currGroupId;
                     return true;
                   }
-                  if (n.type === 'branch' && n.children)
-                    if (findGroup(n.children, tgtLeafId, n.origName)) return true;
+                  if (n.type === 'branch' && n.children) if (findGroup(n.children, tgtLeafId, n.origName)) return true;
                 }
                 return false;
               }
@@ -2353,17 +2215,9 @@ export function Nav({
           }
           if (gId) parentId = gId;
         }
-        const writeRes = await actions.write.doc
-          .editor({ path: newId, title: query, source: 'This leaf is empty.', parentId })
-          .catch((e) => ({ data: null, error: e }));
+        const writeRes = await actions.write.doc.editor({ path: newId, title: query, source: 'This leaf is empty.', parentId }).catch((e) => ({ data: null, error: e }));
         if (writeRes.error) throw writeRes.error;
-        if (
-          writeRes.data &&
-          typeof writeRes.data === 'object' &&
-          'path' in writeRes.data &&
-          typeof writeRes.data.path === 'string'
-        )
-          finalPath = writeRes.data.path;
+        if (writeRes.data && typeof writeRes.data === 'object' && 'path' in writeRes.data && typeof writeRes.data.path === 'string') finalPath = writeRes.data.path;
         finalTitle = query;
         await new Promise((r) => setTimeout(r, 1500));
       } catch (err) {
@@ -2388,10 +2242,7 @@ export function Nav({
       name="Sidebar"
       fallback={() => (
         <Sidebar className="not-prose z-50 overflow-y-auto p-4">
-          <AlertError
-            description="An unexpected error occurred while rendering the sidebar panel. The remaining workspace continues to function."
-            title="Sidebar render crash"
-          />
+          <AlertError description="An unexpected error occurred while rendering the sidebar panel. The remaining workspace continues to function." title="Sidebar render crash" />
         </Sidebar>
       )}
     >
@@ -2400,14 +2251,17 @@ export function Nav({
         sticky
         className="not-prose bg-primary-2 p-2"
         onClick={() => {
-          // prevent clearing if a dialog is actively open
+          // Prevent clearing while a dialog is open.
           if (inputDlg?.open || hueDlg?.open || delTgt) return;
           if (selLeaves.length > 0) clearSelection();
         }}
       >
         {/* STYLE */}
-        {/* prettier-ignore */}
-        <style dangerouslySetInnerHTML={{ __html: ` [data-sidebar="sidebar"], [data-sidebar="sidebar"][data-mobile="true"], [data-mobile="true"] .bg-sidebar, .bg-sidebar { background-color: rgb(var(--primary-2)) !important; } ` }}/>
+        <style
+          dangerouslySetInnerHTML={{
+            __html: ` [data-sidebar="sidebar"], [data-sidebar="sidebar"][data-mobile="true"], [data-mobile="true"] .bg-sidebar, .bg-sidebar { background-color: rgb(var(--primary-2)) !important; } `,
+          }}
+        />
         {/* DIALOGS */}
         <ExportDialog
           target={exportTgt}
@@ -2438,8 +2292,7 @@ export function Nav({
                     type: 'folderEntries',
                     path: dir === '.' ? '' : dir,
                   });
-                  if (listErr || !entries)
-                    throw listErr || new Error('Failed to fetch structural archive entries.');
+                  if (listErr || !entries) throw listErr || new Error('Failed to fetch structural archive entries.');
                   allPaths = (entries as string[]).filter((p) => p === r || dirname(p) === dir);
                 } else allPaths = [r];
               } else {
@@ -2447,8 +2300,7 @@ export function Nav({
                   type: 'folderEntries',
                   path: r === '.' ? '' : r,
                 });
-                if (listErr || !entries)
-                  throw listErr || new Error('Failed to fetch structural archive entries.');
+                if (listErr || !entries) throw listErr || new Error('Failed to fetch structural archive entries.');
                 allPaths = entries as string[];
               }
             }
@@ -2466,22 +2318,15 @@ export function Nav({
                     });
                     if (!err && Array.isArray(atts)) {
                       for (const att of atts) {
-                        if (
-                          att &&
-                          typeof att === 'object' &&
-                          'path' in att &&
-                          typeof att.path === 'string'
-                        ) {
+                        if (att && typeof att === 'object' && 'path' in att && typeof att.path === 'string') {
                           if ('name' in att && typeof att.name === 'string') {
                             assetNameMap.set(att.path, att.name);
                             assetNameMap.set(att.path.split('?')[0] || att.path, att.name);
                           }
-                          if (!allPaths.includes(att.path) && !attchPaths.includes(att.path))
-                            attchPaths.push(att.path);
+                          if (!allPaths.includes(att.path) && !attchPaths.includes(att.path)) attchPaths.push(att.path);
                         }
                       }
-                    } else if (err)
-                      console.warn(`[archive] Error fetching attachments for ${p}:`, err);
+                    } else if (err) console.warn(`[archive] Error fetching attachments for ${p}:`, err);
                   } catch (e) {
                     console.error(`[archive] Exception fetching attachments for ${p}:`, e);
                   }
@@ -2499,10 +2344,7 @@ export function Nav({
             });
             const zip = new (await import('jszip')).default();
             let mergedPdf: PDFDocument | null = null;
-            const wantsPdfMerge =
-              (o.filters.pdfs && o.merges.pdfs) ||
-              (o.filters.images && o.merges.images) ||
-              (o.filters.pages && o.merges.pages && o.format === 'pdf');
+            const wantsPdfMerge = (o.filters.pdfs && o.merges.pdfs) || (o.filters.images && o.merges.images) || (o.filters.pages && o.merges.pages && o.format === 'pdf');
             console.info('[archive] merge plan', {
               wantsPdfMerge,
               textMerge: o.filters.pages && o.merges.pages && o.format === 'raw',
@@ -2512,10 +2354,7 @@ export function Nav({
               const { PDFDocument } = await import('pdf-lib');
               mergedPdf = await PDFDocument.create();
             }
-            const gJson: Record<
-              string,
-              { title: string; source: string; description?: string; [key: string]: unknown }[]
-            > = {};
+            const gJson: Record<string, { title: string; source: string; description?: string; [key: string]: unknown }[]> = {};
             const textJson: { path: string; filename: string; value: string }[] = [];
             const failures: { filename: string; path: string; reason: string }[] = [];
             // Helper to accurately identify file types, prioritizing Sanity's explicit filename when available
@@ -2545,17 +2384,9 @@ export function Nav({
               const isTsDoc = p.includes(`${docsRootPath()}/tsdocs/`);
               const isHttp = p.startsWith('http');
               const noDot = !assetNameMap.has(p) && !c.includes('.');
-              if (!isHttp && !isTsDoc && (HygieneRegex.REGEX_MD_MDX_I_REGEX().test(c) || noDot))
-                mdPaths.push(p);
+              if (!isHttp && !isTsDoc && (HygieneRegex.REGEX_MD_MDX_I_REGEX().test(c) || noDot)) mdPaths.push(p);
               let matched = false;
-              if (
-                !isHttp &&
-                !isTsDoc &&
-                (/\.(md|mdx|txt|json|cpp|c|h|hpp|js|jsx|ts|tsx|astro|yaml|yml|xml|csv|html|css|scss|sh|py|java|rs|go|rb|swift)$/i.test(
-                  assetNameMap.get(c) || c,
-                ) ||
-                  noDot)
-              ) {
+              if (!isHttp && !isTsDoc && (/\.(md|mdx|txt|json|cpp|c|h|hpp|js|jsx|ts|tsx|astro|yaml|yml|xml|csv|html|css|scss|sh|py|java|rs|go|rb|swift)$/i.test(assetNameMap.get(c) || c) || noDot)) {
                 textPaths.push(p);
                 matched = true;
               }
@@ -2567,11 +2398,7 @@ export function Nav({
                 imgPaths.push(p);
                 matched = true;
               }
-              if (
-                p.endsWith('youtube_transcripts.json') ||
-                p.includes('youtube.com/') ||
-                p.includes('youtu.be/')
-              ) {
+              if (p.endsWith('youtube_transcripts.json') || p.includes('youtube.com/') || p.includes('youtu.be/')) {
                 ytPaths.push(p);
                 matched = true;
               }
@@ -2624,8 +2451,7 @@ export function Nav({
              */
             const resPath = (p: string, forceExt?: string) => {
               let rel = p;
-              if (assetNameMap.has(p.split('?')[0] || p))
-                rel = assetNameMap.get(p.split('?')[0] || p)!;
+              if (assetNameMap.has(p.split('?')[0] || p)) rel = assetNameMap.get(p.split('?')[0] || p)!;
               else if (rel.startsWith('http://') || rel.startsWith('https://')) {
                 try {
                   const urlObj = new URL(rel);
@@ -2656,8 +2482,7 @@ export function Nav({
                 } else rel = p.split('/').pop() || rel;
               }
               if (forceExt) {
-                if (rel.match(HygieneRegex.REGEX_A_Z0_9_I_REGEX_2()))
-                  rel = rel.replace(HygieneRegex.REGEX_A_Z0_9_I_REGEX_2(), forceExt);
+                if (rel.match(HygieneRegex.REGEX_A_Z0_9_I_REGEX_2())) rel = rel.replace(HygieneRegex.REGEX_A_Z0_9_I_REGEX_2(), forceExt);
                 else rel = `${rel}${forceExt}`;
               }
               return rel || 'untitled-file';
@@ -2755,20 +2580,16 @@ export function Nav({
                       if (!error && data && data.pdfBase64) {
                         const byteChars = atob(data.pdfBase64);
                         const byteNums = new Array(byteChars.length);
-                        for (let i = 0; i < byteChars.length; i++)
-                          byteNums[i] = byteChars.charCodeAt(i);
+                        for (let i = 0; i < byteChars.length; i++) byteNums[i] = byteChars.charCodeAt(i);
                         const byteArray = new Uint8Array(byteNums);
                         if (o.merges.pages && mergedPdf) {
                           const { PDFDocument } = await import('pdf-lib');
                           const pdfDoc = await PDFDocument.load(byteArray);
-                          (await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices())).forEach(
-                            (p) => mergedPdf.addPage(p),
-                          );
+                          (await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices())).forEach((p) => mergedPdf.addPage(p));
                         } else {
                           zip.file(resPath(p, '.pdf'), byteArray);
                         }
-                      } else if (error)
-                        console.error(`[archive] PDF Conversion Error for ${url}:`, error);
+                      } else if (error) console.error(`[archive] PDF Conversion Error for ${url}:`, error);
                     }
                   } catch (e) {
                     console.error(`[archive] Pages -> PDF exception for ${p}:`, e);
@@ -2778,14 +2599,8 @@ export function Nav({
                   if (!error && data) {
                     const doc = data as Md;
                     const fm = ['---'];
-                    if (doc.title)
-                      fm.push(
-                        `title: "${doc.title.replace(HygieneRegex.REGEX_G_REGEX_5(), '\\"')}"`,
-                      );
-                    if (doc.description)
-                      fm.push(
-                        `description: "${doc.description.replace(HygieneRegex.REGEX_G_REGEX_5(), '\\"')}"`,
-                      );
+                    if (doc.title) fm.push(`title: "${doc.title.replace(HygieneRegex.REGEX_G_REGEX_5(), '\\"')}"`);
+                    if (doc.description) fm.push(`description: "${doc.description.replace(HygieneRegex.REGEX_G_REGEX_5(), '\\"')}"`);
                     fm.push('---');
                     let localSrc = typeof doc.source === 'string' ? doc.source : '';
                     localSrc = localSrc.replace(/\]\((http[^)]+)\)/g, (m, l) => {
@@ -2800,12 +2615,9 @@ export function Nav({
                       let relPath = p;
                       if (!isMdFile && p.startsWith(`${r}/`)) relPath = p.slice(r.length + 1);
                       else if (isMdFile) relPath = p.split('/').pop() || p;
-                      const dir = relPath.includes('/')
-                        ? relPath.substring(0, relPath.lastIndexOf('/'))
-                        : '.';
+                      const dir = relPath.includes('/') ? relPath.substring(0, relPath.lastIndexOf('/')) : '.';
                       const fname = relPath.split('/').pop() || '';
-                      const key =
-                        dir === '.' ? fname.replace(HygieneRegex.REGEX_PATTERN_REGEX(), '') : dir;
+                      const key = dir === '.' ? fname.replace(HygieneRegex.REGEX_PATTERN_REGEX(), '') : dir;
                       if (!gJson[key]) gJson[key] = [];
                       let src = typeof doc.source === 'string' ? doc.source : '';
                       src = src.replace(/\]\((?!http|#)([^)]+)\)/g, (m, l) => {
@@ -2824,8 +2636,7 @@ export function Nav({
                     } else {
                       zip.file(resPath(p, '.mdx'), `${fm.join('\n')}\n\n${localSrc}`);
                     }
-                  } else if (error)
-                    console.error(`[archive] Error fetching doc content for ${p}:`, error);
+                  } else if (error) console.error(`[archive] Error fetching doc content for ${p}:`, error);
                 }
               } else if (type === 'pdfs') {
                 try {
@@ -2835,10 +2646,7 @@ export function Nav({
                       try {
                         const { PDFDocument } = await import('pdf-lib');
                         const pdfDoc = await PDFDocument.load(res.buffer);
-                        const copiedPages = await mergedPdf.copyPages(
-                          pdfDoc,
-                          pdfDoc.getPageIndices(),
-                        );
+                        const copiedPages = await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices());
                         copiedPages.forEach((p) => mergedPdf.addPage(p));
                         console.info('[archive] PDF merged', {
                           path: p,
@@ -2876,20 +2684,13 @@ export function Nav({
                         if (p.match(/\.(jpe?g)$/i)) img = await mergedPdf.embedJpg(res.buffer);
                         else if (p.match(/\.(png)$/i)) img = await mergedPdf.embedPng(res.buffer);
                         if (img) {
-                          mergedPdf
-                            .addPage([img.width, img.height])
-                            .drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+                          mergedPdf.addPage([img.width, img.height]).drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
                         } else {
-                          console.warn(
-                            `[archive] Unsupported image type for PDF merge, zipping standalone: ${p}`,
-                          );
+                          console.warn(`[archive] Unsupported image type for PDF merge, zipping standalone: ${p}`);
                           zip.file(resPath(p), res.buffer);
                         }
                       } catch (e) {
-                        console.error(
-                          `[archive] Failed to embed image ${p} into PDF, zipping instead:`,
-                          e,
-                        );
+                        console.error(`[archive] Failed to embed image ${p} into PDF, zipping instead:`, e);
                         zip.file(resPath(p), res.buffer);
                       }
                     } else {
@@ -2919,13 +2720,9 @@ export function Nav({
                           source: (ytData.transcript as string) || '',
                         });
                       } else {
-                        zip.file(
-                          resPath(`${sanitizeName(cTitle as string)}.txt`),
-                          (ytData.transcript as string) || '',
-                        );
+                        zip.file(resPath(`${sanitizeName(cTitle as string)}.txt`), (ytData.transcript as string) || '');
                       }
-                    } else if (ytErr)
-                      console.error(`[archive] Error fetching YouTube transcript for ${p}:`, ytErr);
+                    } else if (ytErr) console.error(`[archive] Error fetching YouTube transcript for ${p}:`, ytErr);
                   } else {
                     const res = await fetchAssetData(p);
                     if (res && res.buffer) {
@@ -2936,10 +2733,9 @@ export function Nav({
                       if (Array.isArray(videos)) {
                         for (const video of videos) {
                           if (video.sourceUrl) {
-                            const { data: ytData, error: ytErr } =
-                              await actions.read.external.youtube({
-                                url: video.sourceUrl,
-                              });
+                            const { data: ytData, error: ytErr } = await actions.read.external.youtube({
+                              url: video.sourceUrl,
+                            });
                             if (!ytErr && ytData) {
                               const cTitle = ytData.title || video.title || 'video';
                               if (o.merges.youtube) {
@@ -2949,10 +2745,7 @@ export function Nav({
                                   source: (ytData.transcript as string) || '',
                                 });
                               } else {
-                                zip.file(
-                                  resPath(`${sanitizeName(cTitle as string)}.txt`),
-                                  (ytData.transcript as string) || '',
-                                );
+                                zip.file(resPath(`${sanitizeName(cTitle as string)}.txt`), (ytData.transcript as string) || '');
                               }
                             }
                           }
@@ -2976,16 +2769,18 @@ export function Nav({
                       body: string;
                     }[];
                     if (o.merges.tsdocs) {
-                      gJson['tsdocs'] = [
-                        ...(Array.isArray(gJson['tsdocs']) ? gJson['tsdocs'] : []),
-                        ...items.map((d) => ({ title: d.title, slug: d.slug, source: d.body })),
-                      ];
+                      gJson['tsdocs'] = [...(Array.isArray(gJson['tsdocs']) ? gJson['tsdocs'] : []), ...items.map((d) => ({ title: d.title, slug: d.slug, source: d.body }))];
                     } else {
-                      // prettier-ignore
-                      zip.file(resPath(`${sanitizeName(scope.replace(HygieneRegex.REGEX_G_REGEX_10(), '-'))}.json`), JSON.stringify(items.map(d => ({ title: d.title, slug: d.slug, source: d.body })), null, 2));
+                      zip.file(
+                        resPath(`${sanitizeName(scope.replace(HygieneRegex.REGEX_G_REGEX_10(), '-'))}.json`),
+                        JSON.stringify(
+                          items.map((d) => ({ title: d.title, slug: d.slug, source: d.body })),
+                          null,
+                          2,
+                        ),
+                      );
                     }
-                  } else if (tsErr)
-                    console.error(`[archive] Error fetching TSDocs for scope ${scope}:`, tsErr);
+                  } else if (tsErr) console.error(`[archive] Error fetching TSDocs for scope ${scope}:`, tsErr);
                 } catch (e) {
                   console.error(`[archive] Exception processing TSDocs ${p}:`, e);
                 }
@@ -3003,21 +2798,13 @@ export function Nav({
                       else if (res.contentType.includes('application/json')) forcedExt = '.json';
                       else {
                         const arr = new Uint8Array(res.buffer.slice(0, 4));
-                        if (
-                          arr[0] === 0x25 &&
-                          arr[1] === 0x50 &&
-                          arr[2] === 0x44 &&
-                          arr[3] === 0x44
-                        )
-                          forcedExt = '.pdf';
+                        if (arr[0] === 0x25 && arr[1] === 0x50 && arr[2] === 0x44 && arr[3] === 0x44) forcedExt = '.pdf';
                       }
                       if (forcedExt) tgtPath = resPath(p, forcedExt);
                       if (forcedExt === '.pdf' && o.merges.pdfs && mergedPdf) {
                         const { PDFDocument } = await import('pdf-lib');
                         const pdfDoc = await PDFDocument.load(res.buffer);
-                        (await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices())).forEach((p) =>
-                          mergedPdf.addPage(p),
-                        );
+                        (await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices())).forEach((p) => mergedPdf.addPage(p));
                         updateProgress();
                         continue;
                       }
@@ -3047,10 +2834,8 @@ export function Nav({
               zip.file(`${f}-youtube.json`, JSON.stringify(gJson['youtube'], null, 2));
               delete gJson['youtube'];
             }
-            if (o.merges.pages && o.format === 'raw' && Object.keys(gJson).length > 0)
-              zip.file(`${f}-mdx.json`, JSON.stringify(gJson, null, 2));
-            if (o.merges.pages && textJson.length > 0)
-              zip.file(`${f}-text.json`, JSON.stringify(textJson, null, 2));
+            if (o.merges.pages && o.format === 'raw' && Object.keys(gJson).length > 0) zip.file(`${f}-mdx.json`, JSON.stringify(gJson, null, 2));
+            if (o.merges.pages && textJson.length > 0) zip.file(`${f}-text.json`, JSON.stringify(textJson, null, 2));
             console.info('[archive] merged text summary', {
               count: textJson.length,
               files: textJson.map((i) => i.filename),
@@ -3060,9 +2845,7 @@ export function Nav({
                 count: failures.length,
                 failures,
               });
-              toast.warning(
-                `${failures.length} attachment${failures.length === 1 ? '' : 's'} failed. See the browser console for details.`,
-              );
+              toast.warning(`${failures.length} attachment${failures.length === 1 ? '' : 's'} failed. See the browser console for details.`);
             } else toast.success('Export completed.');
             if (wantsPdfMerge && mergedPdf && mergedPdf.getPageCount() > 0) {
               try {
@@ -3117,24 +2900,14 @@ export function Nav({
                         </Button>
                       )}
                       <span className="truncate">{a.fullTitle || a.title}</span>
-                      {addMode && (
-                        <span className="shrink-0 font-normal text-primary-11">
-                          / {addMode === 'select' ? 'Add Attachment' : `Add ${addMode}`}
-                        </span>
-                      )}
+                      {addMode && <span className="shrink-0 font-normal text-primary-11">/ {addMode === 'select' ? 'Add Attachment' : `Add ${addMode}`}</span>}
                     </DialogTitle>
-                    <DialogDescription className="sr-only">
-                      Manage attachments for {a.fullTitle || a.title}
-                    </DialogDescription>
+                    <DialogDescription className="sr-only">Manage attachments for {a.fullTitle || a.title}</DialogDescription>
                   </>
                 ) : (
                   <>
-                    <DialogTitle>
-                      Manage Attachments — {cTitle(toNodeLabel(manageAttTgt.title))}
-                    </DialogTitle>
-                    <DialogDescription>
-                      Select a target layer or drag and drop attachments to move them between nodes.
-                    </DialogDescription>
+                    <DialogTitle>Manage Attachments — {cTitle(toNodeLabel(manageAttTgt.title))}</DialogTitle>
+                    <DialogDescription>Select a target layer or drag and drop attachments to move them between nodes.</DialogDescription>
                   </>
                 )}
               </DialogHeader>
@@ -3154,11 +2927,7 @@ export function Nav({
                   <div className="flex flex-col gap-6">
                     {nodeGroups.map((g, i) => (
                       <div key={g.groupTitle + i} className="space-y-3">
-                        {nodeGroups.length > 1 && (
-                          <h4 className="text-sm font-semibold uppercase tracking-wider text-primary-11">
-                            {g.groupTitle}
-                          </h4>
-                        )}
+                        {nodeGroups.length > 1 && <h4 className="text-sm font-semibold uppercase tracking-wider text-primary-11">{g.groupTitle}</h4>}
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                           {/* Dropping a chip on a card moves it to that card's document. */}
                           {g.nodes.map((n) => (
@@ -3193,8 +2962,7 @@ export function Nav({
                                       toast.error('Move failed');
                                       notify({
                                         error: new Error(errorMessage(err, 'Move failed')),
-                                        fallback:
-                                          'Failed to relocate attachment relational schema node.',
+                                        fallback: 'Failed to relocate attachment relational schema node.',
                                       });
                                     }
                                   });
@@ -3210,17 +2978,7 @@ export function Nav({
                                 className="flex w-full items-center justify-between border-b border-primary-6 bg-primary-3/30 p-3 text-left transition-colors hover:bg-primary-4/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-8"
                               >
                                 <p className="flex items-center text-sm font-medium">
-                                  {n.type === 'Page' ? (
-                                    <Doc
-                                      className="mr-2 size-4 text-primary-10"
-                                      aria-hidden="true"
-                                    />
-                                  ) : (
-                                    <Catalog
-                                      className="mr-2 size-4 text-primary-10"
-                                      aria-hidden="true"
-                                    />
-                                  )}
+                                  {n.type === 'Page' ? <Doc className="mr-2 size-4 text-primary-10" aria-hidden="true" /> : <Catalog className="mr-2 size-4 text-primary-10" aria-hidden="true" />}
                                   {n.title}
                                 </p>
                               </Button>
@@ -3231,9 +2989,7 @@ export function Nav({
                                   </div>
                                 ) : (
                                   (atts[n.id] || []).map((a) => {
-                                    const isSelected = selAtts.some(
-                                      (s) => (s.a.id || s.a.path) === (a.id || a.path),
-                                    );
+                                    const isSelected = selAtts.some((s) => (s.a.id || s.a.path) === (a.id || a.path));
                                     return (
                                       <Button
                                         variant="ghost"
@@ -3244,10 +3000,7 @@ export function Nav({
                                         draggable
                                         onDragStart={(e) => {
                                           e.dataTransfer.setData('application/source-path', n.id);
-                                          e.dataTransfer.setData(
-                                            'application/attachment-id',
-                                            a.id || '',
-                                          );
+                                          e.dataTransfer.setData('application/attachment-id', a.id || '');
                                           e.dataTransfer.effectAllowed = 'move';
                                         }}
                                         onKeyDown={(e) => {
@@ -3261,15 +3014,10 @@ export function Nav({
                                         }}
                                         className={cn(
                                           'flex cursor-grab border px-2 py-1 text-xs shadow-sm focus-visible:ring-primary-8',
-                                          isSelected
-                                            ? 'border-primary-9 bg-primary-5 ring-1 ring-primary-8'
-                                            : 'border-primary-6 bg-primary-3',
+                                          isSelected ? 'border-primary-9 bg-primary-5 ring-1 ring-primary-8' : 'border-primary-6 bg-primary-3',
                                         )}
                                       >
-                                        <Doc
-                                          className="size-3 shrink-0 text-primary-10"
-                                          aria-hidden="true"
-                                        />
+                                        <Doc className="size-3 shrink-0 text-primary-10" aria-hidden="true" />
                                         <span className="max-w-[100px] truncate">{a.name}</span>
                                       </Button>
                                     );
@@ -3289,7 +3037,6 @@ export function Nav({
                         {addMode === 'select' ? (
                           <>
                             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                              {/* prettier-ignore */}
                               {[
                                 { Icon: Doc, text: 'Leaf', type: 'page' },
                                 { Icon: Doc, text: 'Document', type: 'document' },
@@ -3318,9 +3065,7 @@ export function Nav({
                                       'aria-hidden': 'true',
                                     })}
                                   </React.Fragment>
-                                  <span className="mt-2 text-sm font-medium text-primary-11">
-                                    {t}
-                                  </span>
+                                  <span className="mt-2 text-sm font-medium text-primary-11">{t}</span>
                                 </Button>
                               ))}
                             </div>
@@ -3348,13 +3093,7 @@ export function Nav({
                                     variant="ghost"
                                     size="sm"
                                     className="mt-0.5 h-auto w-full justify-start py-1.5 pl-6 text-left font-normal text-primary-11 hover:text-primary-12"
-                                    onClick={() =>
-                                      void attachPage(
-                                        n.type === 'leaf' ? n.path || '' : '',
-                                        false,
-                                        n.title || n.origName,
-                                      )
-                                    }
+                                    onClick={() => void attachPage(n.type === 'leaf' ? n.path || '' : '', false, n.title || n.origName)}
                                   >
                                     <span className="truncate">{n.title || n.origName}</span>
                                   </Button>
@@ -3368,29 +3107,16 @@ export function Nav({
                                     disabled={isCreating}
                                   >
                                     <div className={DOCS_LAYOUT_CLASSES.column}>
-                                      <span className={DOCS_LAYOUT_CLASSES.controlTitle}>
-                                        {isCreating ? 'Creating...' : `Create "${query}"`}
-                                      </span>
-                                      <span className="text-xs opacity-70">
-                                        Create page and attach
-                                      </span>
+                                      <span className={DOCS_LAYOUT_CLASSES.controlTitle}>{isCreating ? 'Creating...' : `Create "${query}"`}</span>
+                                      <span className="text-xs opacity-70">Create page and attach</span>
                                     </div>
                                   </Button>
                                   {filteredLeaves.length > 0 &&
                                     filteredLeaves.map((r) => (
-                                      <Button
-                                        key={r.path}
-                                        variant="ghost"
-                                        className="h-auto w-full justify-start py-2 text-left"
-                                        onClick={() => void attachPage(r.path, false, r.title)}
-                                      >
+                                      <Button key={r.path} variant="ghost" className="h-auto w-full justify-start py-2 text-left" onClick={() => void attachPage(r.path, false, r.title)}>
                                         <div className={DOCS_LAYOUT_CLASSES.column}>
-                                          <span className={DOCS_LAYOUT_CLASSES.controlTitle}>
-                                            {r.title}
-                                          </span>
-                                          <span className="text-xs text-primary-11 opacity-70">
-                                            {r.breadcrumb ? `${r.breadcrumb} / ${r.path}` : r.path}
-                                          </span>
+                                          <span className={DOCS_LAYOUT_CLASSES.controlTitle}>{r.title}</span>
+                                          <span className="text-xs text-primary-11 opacity-70">{r.breadcrumb ? `${r.breadcrumb} / ${r.path}` : r.path}</span>
                                         </div>
                                       </Button>
                                     ))}
@@ -3406,45 +3132,51 @@ export function Nav({
                             }}
                           >
                             {!['youtube', 'website', 'tsdocs'].includes(addMode) && (
-                              <Button
-                                variant="outline"
-                                className="w-full border-dashed py-8"
-                                onClick={() => fileRef.current?.click()}
-                              >
+                              <Button variant="outline" className="w-full border-dashed py-8" onClick={() => fileRef.current?.click()}>
                                 <Upload className="mr-2 size-5" aria-hidden="true" /> Select Files
                               </Button>
                             )}
-                            <div className="space-y-2">
-                              <Label className="text-xs font-semibold uppercase text-primary-11">
-                                Import via URL
-                              </Label>
-                              {addMode === 'tsdocs' ? (
-                                <TsDocsSelect
-                                  variant="inline"
-                                  multiple
-                                  value={url ? url.split('\n').filter(Boolean) : []}
-                                  onChange={(v) => {
-                                    setUrl(Array.isArray(v) ? v.join('\n') : v);
-                                  }}
-                                />
-                              ) : (
-                                <Textarea
-                                  autoFocus
-                                  placeholder="https://..."
-                                  value={url}
-                                  onChange={(e) => {
-                                    setUrl(e.target.value);
-                                  }}
-                                  rows={3}
-                                  onKeyDown={(e) => {
-                                    if (e.key === 'Enter' && !e.shiftKey) {
-                                      e.preventDefault();
-                                      void addRemote(url, addMode, a.id);
-                                    }
-                                  }}
-                                />
-                              )}
-                            </div>
+                            <MappedFormFields
+                              layout="contents"
+                              fields={[
+                                {
+                                  id: 'sidebar-attachment-import',
+                                  label: addMode === 'tsdocs' ? 'Select Reference' : 'Import via URL',
+                                  labelClassName: 'text-xs font-semibold uppercase text-primary-11',
+                                  className: 'gap-2',
+                                  control:
+                                    addMode === 'tsdocs' ? (
+                                      <TsDocsSelect
+                                        id="sidebar-attachment-import"
+                                        ariaLabel="Select Reference"
+                                        variant="inline"
+                                        multiple
+                                        value={url ? url.split('\n').filter(Boolean) : []}
+                                        onChange={(v) => {
+                                          setUrl(Array.isArray(v) ? v.join('\n') : v);
+                                        }}
+                                      />
+                                    ) : (
+                                      <Textarea
+                                        id="sidebar-attachment-import"
+                                        autoFocus
+                                        placeholder="https://..."
+                                        value={url}
+                                        onChange={(e) => {
+                                          setUrl(e.target.value);
+                                        }}
+                                        rows={3}
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter' && !e.shiftKey) {
+                                            e.preventDefault();
+                                            void addRemote(url, addMode, a.id);
+                                          }
+                                        }}
+                                      />
+                                    ),
+                                },
+                              ]}
+                            />
                           </div>
                         )}
                       </div>
@@ -3459,18 +3191,14 @@ export function Nav({
                                 <CtxMenuTrigger
                                   className={cn(
                                     'flex cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-xs shadow-sm outline-none transition-colors',
-                                    selAtts.some((s) => (s.a.id || s.a.path) === (v.id || v.path))
-                                      ? 'border-primary-9 bg-primary-5 ring-1 ring-primary-8'
-                                      : 'border-primary-6 bg-primary-3',
+                                    selAtts.some((s) => (s.a.id || s.a.path) === (v.id || v.path)) ? 'border-primary-9 bg-primary-5 ring-1 ring-primary-8' : 'border-primary-6 bg-primary-3',
                                   )}
                                   onClick={(e) => {
                                     toggleSel(e, a.id, v);
                                   }}
                                 >
                                   <Doc className="size-3 shrink-0 text-primary-10" />
-                                  <span className="max-w-[200px] truncate font-medium">
-                                    {v.name}
-                                  </span>
+                                  <span className="max-w-[200px] truncate font-medium">{v.name}</span>
                                 </CtxMenuTrigger>
                                 <CtxMenuContent>
                                   <Menu
@@ -3479,9 +3207,7 @@ export function Nav({
                                         label: 'Copy URL',
                                         icon: <AttchsLinkIcon />,
                                         onSelect: () => {
-                                          void navigator.clipboard.writeText(
-                                            `${window.location.origin}${docsPath(v.path)}`,
-                                          );
+                                          void navigator.clipboard.writeText(`${window.location.origin}${docsPath(v.path)}`);
                                           toast.success('URL copied');
                                         },
                                       },
@@ -3551,53 +3277,104 @@ export function Nav({
                 )}
               </div>
               {/* FOOTER */}
-              {/* prettier-ignore */}
-              <DialogFooter className='flex shrink-0 items-center justify-end gap-2 pt-4'>
-					{a && !addMode && <Button onClick={() => { setAddMode('select'); }}><Add className={DOCS_LAYOUT_CLASSES.iconBeforeLabel} aria-hidden='true'/> Add Attachment</Button>}
-					{a && addMode === 'select' && <Button variant='ghost' onClick={() => { setAddMode(null); }}>Cancel</Button>}
-					{a && addMode === 'page' && <Button variant='ghost' onClick={() => { setAddMode('select'); setQuery(''); }}>Back</Button>}
-					{a && addMode && addMode !== 'select' && addMode !== 'page' && (<>
-							<Button variant='ghost' onClick={() => { setAddMode('select'); }}>Back</Button>
-							<Button disabled={!url.trim()} onClick={() => void addRemote(url, addMode, a.id)}>Attach</Button>
-						</>)}
-				</DialogFooter>
+              <DialogFooter className="flex shrink-0 items-center justify-end gap-2 pt-4">
+                {a && !addMode && (
+                  <Button
+                    onClick={() => {
+                      setAddMode('select');
+                    }}
+                  >
+                    <Add className={DOCS_LAYOUT_CLASSES.iconBeforeLabel} aria-hidden="true" /> Add Attachment
+                  </Button>
+                )}
+                {a && addMode === 'select' && (
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setAddMode(null);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                )}
+                {a && addMode === 'page' && (
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setAddMode('select');
+                      setQuery('');
+                    }}
+                  >
+                    Back
+                  </Button>
+                )}
+                {a && addMode && addMode !== 'select' && addMode !== 'page' && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        setAddMode('select');
+                      }}
+                    >
+                      Back
+                    </Button>
+                    <Button disabled={!url.trim()} onClick={() => void addRemote(url, addMode, a.id)}>
+                      Attach
+                    </Button>
+                  </>
+                )}
+              </DialogFooter>
             </DialogContent>
           </Dialog>
         ) : null}
-        {/* prettier-ignore */}
-        <Dialog open={assetDialogOpen} onOpenChange={o => {
-            if (assetBusy)
-                return;
+        <Dialog
+          open={assetDialogOpen}
+          onOpenChange={(o) => {
+            if (assetBusy) return;
             setAssetDialogOpen(o);
-            if (!o)
-                setAssetTgt(null);
-        }}>
-					<DialogContent className='sm:max-w-lg'>
-						<DialogHeader>
-							<DialogTitle>Make Asset</DialogTitle>
-							<DialogDescription>This will replace the page history with one standalone component version.</DialogDescription>
-						</DialogHeader>
-						<div className='space-y-4 py-4'>
-							<div className='space-y-1.5'>
-								<Label>Component</Label>
-								<Select value={assetComp} onValueChange={setAssetComp}>
-									<SelectTrigger aria-label='Select a component...'><SelectVal placeholder='Select a component...'/></SelectTrigger>
-									<SelectContent>{assetChoices.map(c => <SelectItem key={c.name} value={c.name}>{c.label}</SelectItem>)}</SelectContent>
-								</Select>
-							</div>
-							<AlertError title='Warning' description='Converting this leaf to an asset erases every existing version except the selected component.'/>
-						</div>
-						<DialogFooter>
-							<Button variant='ghost' disabled={assetBusy} onClick={() => { setAssetTgt(null); }}>Cancel</Button>
-							<Button disabled={!assetComp || assetBusy} loading={assetBusy} onClick={() => void SidebarActions.makeAsset!()}>Make Asset</Button>
-						</DialogFooter>
-					</DialogContent>
-				</Dialog>
-        <SidebarComps.PromptDialog
-          state={inputDlg}
-          setState={setInputDlg}
-          disabled={loading || transitioning}
-        />
+            if (!o) setAssetTgt(null);
+          }}
+        >
+          <DialogContent className="sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Make Asset</DialogTitle>
+              <DialogDescription>This will replace the page history with one standalone component version.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <MappedFormFields
+                fields={[
+                  {
+                    type: 'select',
+                    label: 'Component',
+                    labelClassName: 'text-xs text-primary-11',
+                    className: 'gap-1.5',
+                    ariaLabel: 'Select a component...',
+                    value: assetComp,
+                    placeholder: 'Select a component...',
+                    options: assetChoices.map((c) => ({ value: c.name, label: c.label })),
+                    onValueChange: setAssetComp,
+                  },
+                ]}
+              />
+              <AlertError title="Warning" description="Converting this leaf to an asset erases every existing version except the selected component." />
+            </div>
+            <DialogFooter>
+              <Button
+                variant="ghost"
+                disabled={assetBusy}
+                onClick={() => {
+                  setAssetTgt(null);
+                }}
+              >
+                Cancel
+              </Button>
+              <Button disabled={!assetComp || assetBusy} loading={assetBusy} onClick={() => void SidebarActions.makeAsset!()}>
+                Make Asset
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        <SidebarComps.PromptDialog state={inputDlg} setState={setInputDlg} disabled={loading || transitioning} />
         <SidebarComps.DeleteDialog
           tgt={delTgt}
           setTgt={setDelTgt}
@@ -3612,9 +3389,7 @@ export function Nav({
                   let prev: Tree[] = [];
                   setTree((c) => {
                     prev = c;
-                    return c.filter(
-                      (n) => !(n.type === 'branch' && n.origName === (origNode as Branch).origName),
-                    );
+                    return c.filter((n) => !(n.type === 'branch' && n.origName === (origNode as Branch).origName));
                   });
                   const { error: err } = await actions.write.doc.rm({
                     path: sectionPath,
@@ -3625,8 +3400,7 @@ export function Nav({
                     throw err;
                   }
                   await refreshTree();
-                  if (cPathname.toLowerCase().startsWith(docsPath(sectionPath).toLowerCase()))
-                    navDocs({ href: docsRootPath(), mode: 'view' });
+                  if (cPathname.toLowerCase().startsWith(docsPath(sectionPath).toLowerCase())) navDocs({ href: docsRootPath(), mode: 'view' });
                 } else if (kind === 'branch') await rmBranch(path, bPath!, slugPath!);
                 else if (kind === 'leaf') await rmLeaf(path, bPath!, !!a);
               },
@@ -3647,26 +3421,37 @@ export function Nav({
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Tree color</DialogTitle>
-              <DialogDescription>
-                Adjust the hue for this section to customize its appearance.
-              </DialogDescription>
+              <DialogDescription>Adjust the hue for this section to customize its appearance.</DialogDescription>
             </DialogHeader>
-            <Slider
-              aria-label="Hue"
-              min={0}
-              max={360}
-              step={1}
-              value={[hueDlg?.hue ?? 0]}
-              onValueChange={([v]) => {
-                setHueDlg((p) => (p ? { ...p, hue: v ?? 0 } : null));
-              }}
-              disabled={loading || transitioning}
-              className="my-6 w-full [&_[data-slot=slider-range]]:bg-[color:var(--slider-color)] [&_[data-slot=slider-thumb]]:border-[color:var(--slider-color)] [&_[data-slot=slider-thumb]]:bg-[color:var(--slider-color)]"
-              style={
+            <MappedFormFields
+              layout="contents"
+              fields={[
                 {
-                  '--slider-color': `hsl(${hueDlg?.hue ?? 0} 65% 55%)`,
-                } as React.CSSProperties
-              }
+                  label: <span id="tree-hue-label">Hue</span>,
+                  labelClassName: 'sr-only',
+                  className: 'my-6 gap-0',
+                  control: (
+                    <Slider
+                      aria-label="Hue"
+                      aria-labelledby="tree-hue-label"
+                      min={0}
+                      max={360}
+                      step={1}
+                      value={[hueDlg?.hue ?? 0]}
+                      onValueChange={([v]) => {
+                        setHueDlg((p) => (p ? { ...p, hue: v ?? 0 } : null));
+                      }}
+                      disabled={loading || transitioning}
+                      className="w-full [&_[data-slot=slider-range]]:bg-[color:var(--slider-color)] [&_[data-slot=slider-thumb]]:border-[color:var(--slider-color)] [&_[data-slot=slider-thumb]]:bg-[color:var(--slider-color)]"
+                      style={
+                        {
+                          '--slider-color': `hsl(${hueDlg?.hue ?? 0} 65% 55%)`,
+                        } as React.CSSProperties
+                      }
+                    />
+                  ),
+                },
+              ]}
             />
             <DialogFooter>
               <Button
@@ -3676,10 +3461,7 @@ export function Nav({
                   if (hueDlg?.section)
                     setHueDlg({
                       ...hueDlg,
-                      hue: getHue(
-                        hueDlg.section.title ||
-                          (hueDlg.section.type === 'branch' ? hueDlg.section.origName : ''),
-                      ),
+                      hue: getHue(hueDlg.section.title || (hueDlg.section.type === 'branch' ? hueDlg.section.origName : '')),
                     });
                 }}
               >
@@ -3734,11 +3516,7 @@ export function Nav({
                         }}
                       >
                         <SelectVal placeholder="Tree">
-                          {aViewed && (
-                            <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>
-                              {cTitle(toNodeLabel(aViewed.title || aViewed.origName))}
-                            </span>
-                          )}
+                          {aViewed && <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>{cTitle(toNodeLabel(aViewed.title || aViewed.origName))}</span>}
                         </SelectVal>
                       </SelectTrigger>
                     </CtxMenuTrigger>
@@ -3766,9 +3544,7 @@ export function Nav({
                             }
                             className="data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
                           >
-                            <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>
-                              {s.title || 'New Tree'}
-                            </span>
+                            <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>{s.title || 'New Tree'}</span>
                           </SelectItem>
                         );
                       return (
@@ -3786,9 +3562,7 @@ export function Nav({
                           }
                           className="data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
                         >
-                          <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>
-                            {cTitle(toNodeLabel(s.title || s.origName))}
-                          </span>
+                          <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>{cTitle(toNodeLabel(s.title || s.origName))}</span>
                         </SelectItem>
                       );
                     })}
@@ -3816,13 +3590,7 @@ export function Nav({
             <SidebarContent className={DOCS_LAYOUT_CLASSES.flexScrollArea}>
               <SidebarMenu>
                 {children.map((n) => (
-                  <TreeComponent
-                    key={getStableKey(n)}
-                    bPath={aViewed?.origName ?? ''}
-                    node={n}
-                    ctx={treeCtx}
-                    siblings={children}
-                  />
+                  <TreeComponent key={getStableKey(n)} bPath={aViewed?.origName ?? ''} node={n} ctx={treeCtx} siblings={children} />
                 ))}
               </SidebarMenu>
             </SidebarContent>
@@ -3851,10 +3619,7 @@ export function Nav({
         </CtxMenu>
         {/* USER */}
         <SidebarFooter className="!flex-row justify-between">
-          <div
-            className="mr-auto flex min-w-0 items-center gap-2 pl-0 text-sm text-primary-11"
-            title={userLabel}
-          >
+          <div className="mr-auto flex min-w-0 items-center gap-2 pl-0 text-sm text-primary-11" title={userLabel}>
             <Avatar size="sm" aria-label={userLabel}>
               {userData?.image ? <AvatarImg src={userData.image} alt={userLabel} /> : null}
               <AvatarFallback>
@@ -3868,12 +3633,7 @@ export function Nav({
                 ) : (
                   <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none">
                     <circle cx="12" cy="8" r="3.25" stroke="currentColor" strokeWidth="1.6" />
-                    <path
-                      d="M5.5 20c.55-3.6 2.9-5.5 6.5-5.5s5.95 1.9 6.5 5.5"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                    />
+                    <path d="M5.5 20c.55-3.6 2.9-5.5 6.5-5.5s5.95 1.9 6.5 5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
                   </svg>
                 )}
               </AvatarFallback>

@@ -12,17 +12,7 @@ import { useState } from 'react';
 
 // COMPONENTS
 import { ErrBoundary as DocsErrBoundary } from '@terra-symposium/boundaries/react';
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  MappedFormFields,
-  Progress,
-} from '@terra-symposium/styling/ui';
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, MappedFormFields, Progress } from '@terra-symposium/styling/ui';
 
 // TYPES
 import type { ReactElement } from 'react';
@@ -32,7 +22,9 @@ import type { DocsExportOpts, ExportTgt } from '../../lib/types.js';
 EXPORT OPTIONS
 //////////////////////////////////////////////////*/
 
-const TEXT_SM_FONT_MEDIUM_TEXT_PRIMARY_12_CLASS = 'text-sm font-medium text-primary-12';
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
 
 /**
  * Displays export format options and reports progress while preparing a document export.
@@ -54,11 +46,7 @@ export function ExportDialog({
   target: ExportTgt;
   setTarget: (val: ExportTgt) => void;
   disabled?: boolean;
-  onExport: (
-    tgt: Exclude<ExportTgt, null>,
-    opts: DocsExportOpts,
-    progress: (val: number) => void,
-  ) => Promise<void>;
+  onExport: (tgt: Exclude<ExportTgt, null>, opts: DocsExportOpts, progress: (val: number) => void) => Promise<void>;
 }): ReactElement | null {
   const [opts, setOpts] = useState<DocsExportOpts>({
     flatten: false,
@@ -82,7 +70,7 @@ export function ExportDialog({
     groups: [
       {
         title: 'Include Content',
-        titleClassName: TEXT_SM_FONT_MEDIUM_TEXT_PRIMARY_12_CLASS,
+        titleClassName: 'text-sm font-medium text-primary-12',
         grid: 'grid-cols-2 gap-3',
         fields: contentTypes.map(
           // @terra-test-source docs.workspace.export-dialog.filter-fields
@@ -107,15 +95,12 @@ export function ExportDialog({
       },
       {
         title: 'Merge',
-        titleClassName: TEXT_SM_FONT_MEDIUM_TEXT_PRIMARY_12_CLASS,
+        titleClassName: 'text-sm font-medium text-primary-12',
         grid: 'grid-cols-2 gap-3',
         fields: contentTypes
           .filter(
             // @terra-test-source docs.workspace.export-dialog.merge-filter
-            (
-              contentType,
-            ): contentType is Exclude<(typeof contentTypes)[number], { key: 'other' }> =>
-              contentType.key !== 'other',
+            (contentType): contentType is Exclude<(typeof contentTypes)[number], { key: 'other' }> => contentType.key !== 'other',
           )
           .map(
             // @terra-test-source docs.workspace.export-dialog.merge-fields
@@ -141,7 +126,7 @@ export function ExportDialog({
       },
       {
         title: 'Processing Options',
-        titleClassName: TEXT_SM_FONT_MEDIUM_TEXT_PRIMARY_12_CLASS,
+        titleClassName: 'text-sm font-medium text-primary-12',
         grid: 'grid-cols-1 gap-3',
         fields: [
           {
@@ -191,9 +176,7 @@ export function ExportDialog({
           {/* HEADER */}
           <DialogHeader>
             <DialogTitle>Export {tgt.title}</DialogTitle>
-            <DialogDescription>
-              Select the content and formats to include in your export.
-            </DialogDescription>
+            <DialogDescription>Select the content and formats to include in your export.</DialogDescription>
           </DialogHeader>
 
           {/* FIELD */}
@@ -213,12 +196,7 @@ export function ExportDialog({
           <DialogFooter>
             {busy ? (
               <div className="flex w-full items-center gap-4" role="status" aria-live="polite">
-                <Progress
-                  value={progress}
-                  className="h-2 flex-1"
-                  aria-label={`Exporting ${tgt.title} progress`}
-                  aria-valuetext={`${progress}%`}
-                />
+                <Progress value={progress} className="h-2 flex-1" aria-label={`Exporting ${tgt.title} progress`} aria-valuetext={`${progress}%`} />
                 <span className="font-mono text-sm">{progress}%</span>
               </div>
             ) : (

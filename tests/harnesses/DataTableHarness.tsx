@@ -9,11 +9,7 @@ IMPORTS
 
 // API
 import { Button } from '@terra-symposium/styling/ui';
-import {
-  DataTable,
-  DataTableDialogCell,
-  DataTableToggleList,
-} from '@terra-symposium/docs/datatable';
+import { DataTable, DataTableDialogCell, DataTableToggleList } from '@terra-symposium/docs/datatable';
 import type { DataRecord, SchemaAttr } from '@terra-symposium/docs/datatable';
 
 // REACT

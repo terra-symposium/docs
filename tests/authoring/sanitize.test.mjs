@@ -47,10 +47,7 @@ test('Docs sanitizer fixes safe syntax and reports unrecoverable diagram data', 
     assert.equal(run('check', path).status, 1);
     assert.equal(run('fix', path).status, 1);
     const fixed = readFileSync(path, 'utf8');
-    assert.match(
-      fixed,
-      /\|\|\|\[TypeScript API\]\n\nUse `scrapeCanvas` for the complete workflow\.\n\n\|\|\|/,
-    );
+    assert.match(fixed, /\|\|\|\[TypeScript API\]\n\nUse `scrapeCanvas` for the complete workflow\.\n\n\|\|\|/);
     assert.match(fixed, /```ts\nconst answer = 42;\n```/);
     assert.match(fixed, /<Nodes nodes=\{frontmatter\.process_nodes\}/);
     assert.match(fixed, /<DocsBlock/);
@@ -69,13 +66,11 @@ test('Docs sanitizer converts supported literal rich blocks without changing fen
     const path = join(dir, 'blocks.md');
     writeFileSync(
       path,
-      `\`\`\`mdx\n<CodeBlock language="ts" code={"example"} />\n\`\`\`\n\n<DocsBlock type="nodes" data={${JSON.stringify(
-        {
-          nodes: [{ id: '1', data: { label: 'Start' } }],
-          edges: [{ id: 'e1', source: '1', target: '2' }],
-          direction: 'LR',
-        },
-      )}} />\n`,
+      `\`\`\`mdx\n<CodeBlock language="ts" code={"example"} />\n\`\`\`\n\n<DocsBlock type="nodes" data={${JSON.stringify({
+        nodes: [{ id: '1', data: { label: 'Start' } }],
+        edges: [{ id: 'e1', source: '1', target: '2' }],
+        direction: 'LR',
+      })}} />\n`,
     );
     assert.equal(run('fix', path).status, 0);
     const fixed = readFileSync(path, 'utf8');
@@ -112,10 +107,7 @@ test('Docs sanitizer flags direct NodesBlock use without removing its required i
   const dir = mkdtempSync(join(tmpdir(), 'docs-sanitize-'));
   try {
     const path = join(dir, 'page.mdx');
-    writeFileSync(
-      path,
-      "import { NodesBlock } from '@terra-symposium/docs';\n\n<NodesBlock block={{ nodes: [], edges: [] }} />\n",
-    );
+    writeFileSync(path, "import { NodesBlock } from '@terra-symposium/docs';\n\n<NodesBlock block={{ nodes: [], edges: [] }} />\n");
     const result = run('fix', path);
     assert.equal(result.status, 1);
     assert.match(result.stdout, /direct <NodesBlock> requires migration/);

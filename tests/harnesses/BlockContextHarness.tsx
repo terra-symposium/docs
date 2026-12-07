@@ -25,10 +25,7 @@ export default function BlockContextHarness(): JSX.Element {
           sub: [{ text: 'Nested action', onSelect: () => setSelected('Nested action') }],
         },
       ];
-    if (child.current)
-      (child.current as ActionTarget).__blockActions = [
-        { text: 'Child action', onSelect: () => setSelected('Child action') },
-      ];
+    if (child.current) (child.current as ActionTarget).__blockActions = [{ text: 'Child action', onSelect: () => setSelected('Child action') }];
     const onBlockSelect = (event: Event) => {
       const detail = (event as CustomEvent<{ block: HTMLElement; decorator: HTMLElement }>).detail;
       setBlockSelection(`${detail.block.dataset.docsEditorBlock}:${detail.decorator.className}`);

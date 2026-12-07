@@ -5,11 +5,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  decodeNodesPayload,
-  encodeNodesPayload,
-  parseNodesMarkup,
-} from '../../dist/lib/lib/runtime/nodes.js';
+import { decodeNodesPayload, encodeNodesPayload, parseNodesMarkup } from '../../dist/lib/lib/runtime/nodes.js';
 
 // @terra-test-id docs.runtime.nodes.encode-payload
 test('docs.runtime.nodes.encode-payload sorts object keys and escapes MDX delimiters', () => {
@@ -56,10 +52,7 @@ test('docs.runtime.nodes.parse-markup converts Nodes JSX tags and resolves metad
   assert.match(result, /proximityConnect/u);
   assert.match(result, /"title": "A > B"/u);
   assert.match(result, /edges=\{`\[\s*\]`\}/u);
-  assert.equal(
-    parseNodesMarkup('<Nodes direction="TB" unknown={value} />'),
-    '<Nodes direction="TB" />',
-  );
+  assert.equal(parseNodesMarkup('<Nodes direction="TB" unknown={value} />'), '<Nodes direction="TB" />');
 });
 
 // @terra-test-id docs.runtime.nodes.parse-markup.block
@@ -67,18 +60,7 @@ test('docs.runtime.nodes.parse-markup converts Nodes JSX tags and resolves metad
 // @terra-test-id docs.runtime.nodes.parse-markup.attribute-entry
 // @terra-test-id docs.runtime.nodes.parse-markup.attribute-key
 test('docs.runtime.nodes.parse-markup parses fenced YAML records and quoted block lines', () => {
-  const source = [
-    '^^^',
-    '> direction: LR',
-    '> height: 300',
-    '> nodes:',
-    '>   - id: start',
-    '>     type: origin',
-    '>     data:',
-    '>       title: Start',
-    '> edges: []',
-    '^^^',
-  ].join('\n');
+  const source = ['^^^', '> direction: LR', '> height: 300', '> nodes:', '>   - id: start', '>     type: origin', '>     data:', '>       title: Start', '> edges: []', '^^^'].join('\n');
   const result = parseNodesMarkup(source);
   assert.match(result, /direction="LR"/u);
   assert.match(result, /height=\{300\}/u);
@@ -88,12 +70,7 @@ test('docs.runtime.nodes.parse-markup parses fenced YAML records and quoted bloc
 
 // @terra-test-id docs.runtime.nodes.parse-markup.assignment-line
 test('docs.runtime.nodes.parse-markup parses JSX-style assignment lines alongside YAML', () => {
-  const source = [
-    '^^^',
-    'direction: TB',
-    'nodes = [{ id: "node-a", type: "origin", data: { title: "Input" } }] edges = [] height = 420 proximityConnect = true',
-    '^^^',
-  ].join('\n');
+  const source = ['^^^', 'direction: TB', 'nodes = [{ id: "node-a", type: "origin", data: { title: "Input" } }] edges = [] height = 420 proximityConnect = true', '^^^'].join('\n');
   const result = parseNodesMarkup(source);
   assert.match(result, /direction="TB"/u);
   assert.match(result, /height=\{420\}/u);
@@ -104,20 +81,11 @@ test('docs.runtime.nodes.parse-markup parses JSX-style assignment lines alongsid
 
 // @terra-test-id docs.runtime.nodes.parse-markup.loose-literal
 test('docs.runtime.nodes.parse-markup quotes bare JS-like values and falls back safely', () => {
-  const looseRecord = [
-    '^^^',
-    'nodes: [{ id: start, type: origin, data: { title: Start } }]',
-    'edges: []',
-    'direction: LR',
-    '^^^',
-  ].join('\n');
+  const looseRecord = ['^^^', 'nodes: [{ id: start, type: origin, data: { title: Start } }]', 'edges: []', 'direction: LR', '^^^'].join('\n');
   const result = parseNodesMarkup(looseRecord);
   assert.match(result, /"id": "start"/u);
   assert.match(result, /"type": "origin"/u);
-  assert.match(
-    parseNodesMarkup('^^^\n\n^^^'),
-    /<Nodes nodes=\{`\[\s*\{ "data": \{ "title": "Start" \}, "id": "start", "type": "terminator" \}\s*\]`\} edges=\{`\[\s*\]`\} \/>/u,
-  );
+  assert.match(parseNodesMarkup('^^^\n\n^^^'), /<Nodes nodes=\{`\[\s*\{ "data": \{ "title": "Start" \}, "id": "start", "type": "terminator" \}\s*\]`\} edges=\{`\[\s*\]`\} \/>/u);
   const malformed = '^^^\nnodes:\n  - id: [invalid\n^^^';
   assert.equal(parseNodesMarkup(malformed), malformed);
   assert.equal(parseNodesMarkup('ordinary text'), 'ordinary text');

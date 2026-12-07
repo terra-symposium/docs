@@ -11,11 +11,7 @@ IMPORTS
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import { basePathRemarkPlugin } from '../base-path-remark-plugin.mjs';
-import {
-  createConsumerProject,
-  createProjectExportAliases,
-  resolveConsumerDependency,
-} from '../project-config.mjs';
+import { createConsumerProject, createProjectExportAliases, resolveConsumerDependency } from '../project-config.mjs';
 import { createRequire } from 'node:module';
 import { defineConfig } from 'astro/config';
 import { dirname, resolve } from 'node:path';
@@ -50,15 +46,9 @@ const consumerProject = createConsumerProject(projectRoot, process.env.DOCS_PACK
 const consumerRoot = consumerProject.root;
 const projectManifest = consumerProject.manifest;
 const requireFromProject = consumerProject.require;
-if (
-  projectManifest.docs?.readmeAsIndex !== undefined &&
-  typeof projectManifest.docs.readmeAsIndex !== 'boolean'
-)
-  throw new Error('package.json docs.readmeAsIndex must be true or false');
+if (projectManifest.docs?.readmeAsIndex !== undefined && typeof projectManifest.docs.readmeAsIndex !== 'boolean') throw new Error('package.json docs.readmeAsIndex must be true or false');
 const readmeAsIndex =
-  projectManifest.docs?.readmeAsIndex !== false &&
-  !['index.md', 'index.mdx'].some((file) => existsSync(resolve(projectRoot, 'docs', file))) &&
-  existsSync(resolve(projectRoot, 'README.md'));
+  projectManifest.docs?.readmeAsIndex !== false && !['index.md', 'index.mdx'].some((file) => existsSync(resolve(projectRoot, 'docs', file))) && existsSync(resolve(projectRoot, 'README.md'));
 // hygiene-ignore single-use -- Capture README contents once while loading the site config.
 const readmeSrc = readmeAsIndex ? readFileSync(resolve(projectRoot, 'README.md'), 'utf8') : null;
 const reporting = projectManifest.docs?.errorReporting;
@@ -124,10 +114,7 @@ const movedDeveloperPagePaths = [
   '5-agent-tooling/2-tree-hygiene',
   '5-agent-tooling/3-tree-hygiene-guide',
 ];
-if (!reportEndpoint || !reportSite)
-  throw new Error(
-    'Docs error reporting requires docs.errorReporting.endpoint and a site name in the consumer package.json.',
-  );
+if (!reportEndpoint || !reportSite) throw new Error('Docs error reporting requires docs.errorReporting.endpoint and a site name in the consumer package.json.');
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -176,15 +163,7 @@ function stylingAlias() {
  * @return Vite aliases for the Docs React runtime and public subpaths.
  */
 function reactAliases() {
-  return [
-    'react',
-    'react/jsx-runtime',
-    'react/jsx-dev-runtime',
-    'react-dom',
-    'react-dom/client',
-    'react-dom/server',
-    'react/compiler-runtime',
-  ].map((specifier) => ({
+  return ['react', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'react-dom', 'react-dom/client', 'react-dom/server', 'react/compiler-runtime'].map((specifier) => ({
     find: new RegExp(`^${specifier.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
     replacement: requireFromPackage.resolve(specifier),
     customResolver(src, importer, opts) {
@@ -342,16 +321,10 @@ function packageDependencyAliases() {
  * @return Alias records for the styling package's non-React peer dependencies.
  */
 function stylingDependencyAliases() {
-  const stylingManifest =
-    projectManifest.name === '@terra-symposium/styling'
-      ? projectManifest
-      : dependencyManifest('@terra-symposium/styling', requireFromProject);
+  const stylingManifest = projectManifest.name === '@terra-symposium/styling' ? projectManifest : dependencyManifest('@terra-symposium/styling', requireFromProject);
   if (!stylingManifest) return [];
   return Object.keys(stylingManifest.dependencies ?? {})
-    .filter(
-      (n) =>
-        n !== 'react' && n !== 'react-dom' && (n.includes('react') || ['cmdk', 'vaul'].includes(n)),
-    )
+    .filter((n) => n !== 'react' && n !== 'react-dom' && (n.includes('react') || ['cmdk', 'vaul'].includes(n)))
     .flatMap((n) => {
       const manifest = dependencyManifest(n, requireFromPackage);
       if (!manifest) return [];
@@ -390,8 +363,7 @@ function docsNotFoundRoute() {
       'astro:config:setup': ({ config: cfg, injectRoute }) => {
         for (const ext of ['astro', 'md', 'mdx']) {
           const override = fileURLToPath(new URL(`pages/404.${ext}`, cfg.srcDir));
-          if (existsSync(override))
-            throw new Error(`Docs owns the 404 route; remove the host override: ${override}`);
+          if (existsSync(override)) throw new Error(`Docs owns the 404 route; remove the host override: ${override}`);
         }
         injectRoute({
           pattern: '/404',
@@ -425,10 +397,7 @@ export default defineConfig({
     ['/developer/agent-tooling/css-compact', '/1-developer/5-agent-tooling/0-css-compact'],
     ['/developer/agent-tooling/skill-authoring', '/1-developer/5-agent-tooling/1-skill-authoring'],
     ['/developer/agent-tooling/tree-hygiene', '/1-developer/5-agent-tooling/2-tree-hygiene'],
-    [
-      '/developer/agent-tooling/tree-hygiene-guide',
-      '/1-developer/5-agent-tooling/3-tree-hygiene-guide',
-    ],
+    ['/developer/agent-tooling/tree-hygiene-guide', '/1-developer/5-agent-tooling/3-tree-hygiene-guide'],
     ['/developer/component/blocks', '/1-developer/3-component/1-api-reference'],
     ['/developer/component/host-integration', '/1-developer/3-component/0-host-integration'],
     ['/developer/component/styling', '/1-developer/3-component/2-styling'],
@@ -440,10 +409,7 @@ export default defineConfig({
     ['/developer/repository/consumers', '/1-developer/0-repository/1-root-files'],
     ['/developer/repository/content-migration', '/1-developer/2-lifecycle/3-content-migration'],
     ['/developer/repository/development', '/1-developer/0-repository/0-overview'],
-    [
-      '/developer/repository/release-and-upgrades',
-      '/1-developer/2-lifecycle/2-release-and-upgrades',
-    ],
+    ['/developer/repository/release-and-upgrades', '/1-developer/2-lifecycle/2-release-and-upgrades'],
     ['/developer/repository/testing', '/1-developer/2-lifecycle/1-tests'],
     ['/developer/scripts', '/1-developer/1-implementation/1-scripts'],
     ['/1-developer/0-agent-tooling', '/1-developer/5-agent-tooling/1-skill-authoring'],
@@ -458,30 +424,18 @@ export default defineConfig({
     ['/1-developer/0-repository/07-site', '/1-developer/1-implementation/2-site'],
     ['/1-developer/0-repository/08-src', '/1-developer/1-implementation/3-src'],
     ['/1-developer/0-repository/09-template', '/1-developer/2-lifecycle/0-template'],
-    [
-      '/1-developer/0-repository/1-foundation/0-root-files',
-      '/1-developer/0-repository/1-root-files',
-    ],
+    ['/1-developer/0-repository/1-foundation/0-root-files', '/1-developer/0-repository/1-root-files'],
     ['/1-developer/0-repository/1-foundation/1-bin', '/1-developer/0-repository/2-bin'],
     ['/1-developer/0-repository/1-foundation/2-config', '/1-developer/0-repository/3-config'],
     ['/1-developer/0-repository/1-foundation/3-docs', '/1-developer/0-repository/4-docs'],
-    [
-      '/1-developer/0-repository/1-foundation/4-packages',
-      '/1-developer/1-implementation/0-packages',
-    ],
+    ['/1-developer/0-repository/1-foundation/4-packages', '/1-developer/1-implementation/0-packages'],
     ['/1-developer/0-repository/2-runtime/0-scripts', '/1-developer/1-implementation/1-scripts'],
     ['/1-developer/0-repository/2-runtime/1-site', '/1-developer/1-implementation/2-site'],
     ['/1-developer/0-repository/2-runtime/2-src', '/1-developer/1-implementation/3-src'],
     ['/1-developer/0-repository/3-lifecycle/0-template', '/1-developer/2-lifecycle/0-template'],
     ['/1-developer/0-repository/3-lifecycle/1-testing', '/1-developer/2-lifecycle/1-tests'],
-    [
-      '/1-developer/0-repository/3-lifecycle/2-release-and-upgrades',
-      '/1-developer/2-lifecycle/2-release-and-upgrades',
-    ],
-    [
-      '/1-developer/0-repository/3-lifecycle/3-content-migration',
-      '/1-developer/2-lifecycle/3-content-migration',
-    ],
+    ['/1-developer/0-repository/3-lifecycle/2-release-and-upgrades', '/1-developer/2-lifecycle/2-release-and-upgrades'],
+    ['/1-developer/0-repository/3-lifecycle/3-content-migration', '/1-developer/2-lifecycle/3-content-migration'],
     ['/1-developer/1-component/0-host-integration', '/1-developer/3-component/0-host-integration'],
     ['/1-developer/1-component/1-api-reference', '/1-developer/3-component/1-api-reference'],
     ['/1-developer/1-component/2-styling', '/1-developer/3-component/2-styling'],
@@ -492,15 +446,9 @@ export default defineConfig({
     ['/1-developer/2-fixture/4-data-table', '/1-developer/4-fixture/4-data-table'],
     ['/1-developer/2-fixture/5-nodes', '/1-developer/4-fixture/5-nodes'],
     ['/1-developer/3-agent-tooling/0-css-compact', '/1-developer/5-agent-tooling/0-css-compact'],
-    [
-      '/1-developer/3-agent-tooling/1-skill-authoring',
-      '/1-developer/5-agent-tooling/1-skill-authoring',
-    ],
+    ['/1-developer/3-agent-tooling/1-skill-authoring', '/1-developer/5-agent-tooling/1-skill-authoring'],
     ['/1-developer/3-agent-tooling/2-tree-hygiene', '/1-developer/5-agent-tooling/2-tree-hygiene'],
-    [
-      '/1-developer/3-agent-tooling/3-tree-hygiene-guide',
-      '/1-developer/5-agent-tooling/3-tree-hygiene-guide',
-    ],
+    ['/1-developer/3-agent-tooling/3-tree-hygiene-guide', '/1-developer/5-agent-tooling/3-tree-hygiene-guide'],
     ['/1-developer/4-repository-map', '/1-developer/0-repository/0-overview'],
     ['/1-developer/4-repository-map/index', '/1-developer/0-repository/0-overview'],
     ['/1-developer/4-repository-map/00-root', '/1-developer/0-repository/0-overview'],
@@ -537,12 +485,7 @@ export default defineConfig({
     ['/consumer/1-usage/4-validation', '/0-consumer/1-authoring/1-leaf'],
     ['/consumer/1-usage/0-syntax', '/0-consumer/1-authoring/2-blocks'],
     ['/consumer/1-usage/1-syntax', '/0-consumer/1-authoring/2-blocks'],
-    ...blockSectionIds.flatMap((id) =>
-      ['0-syntax', '1-syntax', '2-blocks'].map((prefix) => [
-        `/consumer/1-usage/${prefix}/${id}`,
-        `/0-consumer/1-authoring/2-blocks/#${id}`,
-      ]),
-    ),
+    ...blockSectionIds.flatMap((id) => ['0-syntax', '1-syntax', '2-blocks'].map((prefix) => [`/consumer/1-usage/${prefix}/${id}`, `/0-consumer/1-authoring/2-blocks/#${id}`])),
   ]),
   integrations: [
     __terraErrBoundaryIntegration({
@@ -603,46 +546,26 @@ export default defineConfig({
             .replace(/^.*\/node_modules\//, '')
             .replace(/\.js$/, '')
             .replace(/\/index$/, '');
-          if (specifier === 'react-dom/client' && opts?.ssr)
-            return fileURLToPath(new URL('../ssr/react-dom-client.mjs', import.meta.url));
+          if (specifier === 'react-dom/client' && opts?.ssr) return fileURLToPath(new URL('../ssr/react-dom-client.mjs', import.meta.url));
           if (!opts?.ssr) {
             // Let Vite's explicit optimizer entry convert React's CommonJS
             // compiler runtime into the named `c` export used by compiled components.
             if (specifier === 'react/compiler-runtime') return null;
-            if (
-              [
-                'react',
-                'react/jsx-runtime',
-                'react/jsx-dev-runtime',
-                'react-dom',
-                'react-dom/client',
-                'react-dom/server',
-              ].includes(specifier)
-            )
-              return requireFromPackage.resolve(specifier);
+            if (['react', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'react-dom', 'react-dom/client', 'react-dom/server'].includes(specifier)) return requireFromPackage.resolve(specifier);
             return null;
           }
-          if (specifier === 'react')
-            return fileURLToPath(new URL('../ssr/react-runtime.mjs', import.meta.url));
-          if (specifier === 'react-dom')
-            return fileURLToPath(new URL('../ssr/react-dom.mjs', import.meta.url));
-          if (specifier === 'react-dom/server')
-            return fileURLToPath(new URL('../ssr/react-dom-server.mjs', import.meta.url));
-          if (specifier === 'react-dom/client')
-            return fileURLToPath(new URL('../ssr/react-dom-client.mjs', import.meta.url));
-          if (specifier === 'react/jsx-runtime')
-            return fileURLToPath(new URL('../ssr/react-jsx-runtime.mjs', import.meta.url));
-          if (specifier === 'react/jsx-dev-runtime')
-            return fileURLToPath(new URL('../ssr/react-jsx-dev-runtime.mjs', import.meta.url));
-          if (specifier === 'react/compiler-runtime')
-            return fileURLToPath(new URL('../ssr/react-compiler-runtime.mjs', import.meta.url));
+          if (specifier === 'react') return fileURLToPath(new URL('../ssr/react-runtime.mjs', import.meta.url));
+          if (specifier === 'react-dom') return fileURLToPath(new URL('../ssr/react-dom.mjs', import.meta.url));
+          if (specifier === 'react-dom/server') return fileURLToPath(new URL('../ssr/react-dom-server.mjs', import.meta.url));
+          if (specifier === 'react-dom/client') return fileURLToPath(new URL('../ssr/react-dom-client.mjs', import.meta.url));
+          if (specifier === 'react/jsx-runtime') return fileURLToPath(new URL('../ssr/react-jsx-runtime.mjs', import.meta.url));
+          if (specifier === 'react/jsx-dev-runtime') return fileURLToPath(new URL('../ssr/react-jsx-dev-runtime.mjs', import.meta.url));
+          if (specifier === 'react/compiler-runtime') return fileURLToPath(new URL('../ssr/react-compiler-runtime.mjs', import.meta.url));
           return null;
         },
       },
       docsContentPlugin({ root: projectRoot, base, packageRoot }),
-      ...(resolve(consumerRoot) === resolve(packageRoot)
-        ? [localSourceRebuildPlugin({ root: packageRoot })]
-        : []),
+      ...(resolve(consumerRoot) === resolve(packageRoot) ? [localSourceRebuildPlugin({ root: packageRoot })] : []),
     ],
     optimizeDeps: {
       include: [...DOCS_VITE_OPTIMIZE_DEPS, 'react/compiler-runtime'],
@@ -666,12 +589,7 @@ export default defineConfig({
     ssr: {
       // Keep React and its server renderer on one runtime to avoid duplicate dispatchers.
       external: [],
-      noExternal: [
-        '@terra-symposium/styling',
-        '@terra-symposium/boundaries',
-        'react-hook-form',
-        /^@radix-ui\//,
-      ],
+      noExternal: ['@terra-symposium/styling', '@terra-symposium/boundaries', 'react-hook-form', /^@radix-ui\//],
     },
     server: { fs: { allow: [projectRoot, consumerRoot, packageRoot, stylingRoot] } },
   },

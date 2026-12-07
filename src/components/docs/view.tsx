@@ -15,17 +15,7 @@ import { useCallback, useEffect, useMemo } from 'react';
 
 // COMPONENTS
 import { DocsRichBlock } from './blocks/index.js';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-  Checkbox,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@terra-symposium/styling/ui';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Checkbox, Tabs, TabsContent, TabsList, TabsTrigger } from '@terra-symposium/styling/ui';
 
 // TYPES
 import type { DocsBlockOpts, DocsMdProps } from '../../lib/types.js';
@@ -47,6 +37,10 @@ type MdListNode = {
 
 /*//////////////////////////////////////////////////
 HELPERS
+//////////////////////////////////////////////////*/
+
+/*//////////////////////////////////////////////////
+COMPONENTS
 //////////////////////////////////////////////////*/
 
 /**
@@ -124,13 +118,7 @@ export function DocsMd({ markdown, options: opts }: DocsMdProps): JSX.Element {
     if (!quizCtx) return { blocks, pageQuiz: null };
     const quizBlock = blocks.at(-1);
     const heading = blocks.at(-2);
-    if (
-      quizBlock?._type !== 'quiz' ||
-      heading?._type !== 'block' ||
-      heading.style !== 'h2' ||
-      blockText(heading).trim().toLowerCase() !== 'quiz' ||
-      quizBlock.data === undefined
-    )
+    if (quizBlock?._type !== 'quiz' || heading?._type !== 'block' || heading.style !== 'h2' || blockText(heading).trim().toLowerCase() !== 'quiz' || quizBlock.data === undefined)
       return { blocks, pageQuiz: null };
     try {
       return {
@@ -164,13 +152,7 @@ export function DocsMd({ markdown, options: opts }: DocsMdProps): JSX.Element {
  * @return Heading text, or an empty string when the block has no text children.
  */
 function blockText(block: RichBlock): string {
-  return Array.isArray(block.children)
-    ? block.children
-        .map((c) =>
-          c && typeof c === 'object' && 'text' in c && typeof c.text === 'string' ? c.text : '',
-        )
-        .join('')
-    : '';
+  return Array.isArray(block.children) ? block.children.map((c) => (c && typeof c === 'object' && 'text' in c && typeof c.text === 'string' ? c.text : '')).join('') : '';
 }
 
 /**
@@ -182,13 +164,7 @@ function blockText(block: RichBlock): string {
  * @returns React elements for the grouped document blocks.
  *
  */
-export function DocsBlocks({
-  blocks,
-  options: opts,
-}: {
-  blocks: RichBlock[];
-  options?: DocsBlockOpts | undefined;
-}): JSX.Element {
+export function DocsBlocks({ blocks, options: opts }: { blocks: RichBlock[]; options?: DocsBlockOpts | undefined }): JSX.Element {
   const output: JSX.Element[] = [];
   for (let i = 0; i < blocks.length;) {
     const block = blocks[i]!;
@@ -198,8 +174,7 @@ export function DocsBlocks({
       output.push(<MdList key={block._key ?? i} blocks={run} />);
       continue;
     }
-    if (block._type === 'tabs' || block._type === 'accordion')
-      output.push(<MdGroup key={block._key ?? i} block={block} options={opts} />);
+    if (block._type === 'tabs' || block._type === 'accordion') output.push(<MdGroup key={block._key ?? i} block={block} options={opts} />);
     else output.push(<DocsRichBlock key={block._key ?? i} block={block} options={opts} />);
     i += 1;
   }
@@ -241,39 +216,18 @@ function renderListNodes(nodes: MdListNode[]): JSX.Element[] {
     const first = nodes[i]!;
     const marker = first.block.listItem;
     const group = [];
-    while (
-      i < nodes.length &&
-      nodes[i]!.block.listItem === marker &&
-      nodes[i]!.level === first.level
-    )
-      group.push(nodes[i++]!);
+    while (i < nodes.length && nodes[i]!.block.listItem === marker && nodes[i]!.level === first.level) group.push(nodes[i++]!);
     const items = group.map(({ block: b, children: c }, i) => {
       const content = { ...b };
       delete content.listItem;
       delete content.level;
-      const spans = Array.isArray(content.children)
-        ? (content.children as Record<string, unknown>[])
-        : [];
+      const spans = Array.isArray(content.children) ? (content.children as Record<string, unknown>[]) : [];
       const first = spans[0];
-      const task =
-        marker === 'bullet' && typeof first?.text === 'string'
-          ? first.text.match(/^\[( |x)\] /)
-          : null;
-      if (task && first)
-        content.children = [
-          { ...first, text: (first.text as string).slice(task[0].length) },
-          ...spans.slice(1),
-        ];
+      const task = marker === 'bullet' && typeof first?.text === 'string' ? first.text.match(/^\[( |x)\] /) : null;
+      if (task && first) content.children = [{ ...first, text: (first.text as string).slice(task[0].length) }, ...spans.slice(1)];
       return (
         <li key={b._key ?? i} className={task ? 'relative list-none' : undefined}>
-          {task && (
-            <Checkbox
-              checked={task[1] === 'x'}
-              disabled
-              aria-label={task[1] === 'x' ? 'Completed item' : 'Incomplete item'}
-              className="absolute -left-5 top-1"
-            />
-          )}
+          {task && <Checkbox checked={task[1] === 'x'} disabled aria-label={task[1] === 'x' ? 'Completed item' : 'Incomplete item'} className="absolute -left-5 top-1" />}
           <DocsRichBlock block={content} />
           {renderListNodes(c)}
         </li>
@@ -313,13 +267,7 @@ function isMdListItem(block: RichBlock): boolean {
  *
  * @returns An interactive Styling tab group or accordion with Markdown-rendered item bodies.
  */
-function MdGroup({
-  block,
-  options: opts,
-}: {
-  block: Record<string, unknown>;
-  options?: DocsBlockOpts | undefined;
-}): JSX.Element {
+function MdGroup({ block, options: opts }: { block: Record<string, unknown>; options?: DocsBlockOpts | undefined }): JSX.Element {
   const items = Array.isArray(block.items) ? (block.items as Record<string, unknown>[]) : [];
   /**
    * Renders parsed group content directly, or parses its Markdown fallback.
@@ -330,11 +278,7 @@ function MdGroup({
    */
   const body = (item: Record<string, unknown>): JSX.Element => {
     const content = Array.isArray(item.content) ? item.content : [];
-    return content.length ? (
-      <DocsBlocks blocks={content as RichBlock[]} options={opts} />
-    ) : (
-      <DocsMd markdown={typeof item.markdown === 'string' ? item.markdown : ''} options={opts} />
-    );
+    return content.length ? <DocsBlocks blocks={content as RichBlock[]} options={opts} /> : <DocsMd markdown={typeof item.markdown === 'string' ? item.markdown : ''} options={opts} />;
   };
   if (block._type === 'tabs') return <MdTabs items={items} body={body} />;
   return <MdAccordions items={items} body={body} />;
@@ -400,19 +344,10 @@ function MdGroup({
  *
  * |||
  */
-export function MdTabs({
-  items,
-  body,
-}: {
-  items: Record<string, unknown>[];
-  body: (item: Record<string, unknown>) => JSX.Element;
-}): JSX.Element {
+export function MdTabs({ items, body }: { items: Record<string, unknown>[]; body: (item: Record<string, unknown>) => JSX.Element }): JSX.Element {
   return (
     <Tabs defaultValue="tab-0">
-      <TabsList
-        variant="line"
-        className="mb-0 w-full justify-start gap-0 border-b border-primary-6"
-      >
+      <TabsList variant="line" className="mb-0 w-full justify-start gap-0 border-b border-primary-6">
         {items.map((item, i) => (
           <TabsTrigger
             key={i}
@@ -426,11 +361,7 @@ export function MdTabs({
         ))}
       </TabsList>
       {items.map((item, i) => (
-        <TabsContent
-          key={i}
-          value={`tab-${i}`}
-          className="docs-block-stack mt-0 rounded-b-sm border border-t-0 border-primary-6 p-4"
-        >
+        <TabsContent key={i} value={`tab-${i}`} className="docs-block-stack mt-0 rounded-b-sm border border-t-0 border-primary-6 p-4">
           {body(item)}
         </TabsContent>
       ))}
@@ -494,13 +425,7 @@ export function MdTabs({
  *
  * ===
  */
-export function MdAccordions({
-  items,
-  body,
-}: {
-  items: Record<string, unknown>[];
-  body: (item: Record<string, unknown>) => JSX.Element;
-}): JSX.Element {
+export function MdAccordions({ items, body }: { items: Record<string, unknown>[]; body: (item: Record<string, unknown>) => JSX.Element }): JSX.Element {
   return (
     <Accordion type="multiple" variant="sm" className="docs-markdown-accordions">
       {items.map((item, i) => {

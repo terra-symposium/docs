@@ -14,21 +14,7 @@ import { coerceViewCfg, createId, fieldLabel } from '../core/utils.js';
 
 // COMPONENTS
 import { Add as AddIcon, Close as CloseIcon } from '@carbon/icons-react';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  Cmd,
-  CmdGroup,
-  CmdInput,
-  CmdItem,
-  CmdList,
-  Input,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@terra-symposium/styling/ui';
+import { Button, Card, CardContent, CardHeader, Cmd, CmdGroup, CmdInput, CmdItem, CmdList, Input, Popover, PopoverContent, PopoverTrigger } from '@terra-symposium/styling/ui';
 
 // TYPES
 import type { JSX } from 'react';
@@ -36,6 +22,10 @@ import type { FieldOpt, SchemaAttr, SubEditorProps, ViewGroup } from '../core/ty
 
 /*//////////////////////////////////////////////////
 COMPONENT
+//////////////////////////////////////////////////*/
+
+/*//////////////////////////////////////////////////
+COMPONENTS
 //////////////////////////////////////////////////*/
 
 // hygiene-ignore single-use -- Keep view editing as a named tab component within the interface editor.
@@ -91,14 +81,10 @@ export function ViewEditor({ store }: SubEditorProps): JSX.Element {
       }
     });
     const reordered = [...ordered, ...next.filter((f) => byName.has(f.name))];
-    if (!changed)
-      changed =
-        reordered.length !== cfg.fields.length ||
-        reordered.some((f, i) => f.name !== cfg.fields[i]?.name);
+    if (!changed) changed = reordered.length !== cfg.fields.length || reordered.some((f, i) => f.name !== cfg.fields[i]?.name);
     if (changed) store.setKey('fields', reordered);
   };
-  const setGroup = (groupId: string, update: (group: ViewGroup) => ViewGroup): void =>
-    setView(view.groups.map((g) => (g.id === groupId ? update(g) : g)));
+  const setGroup = (groupId: string, update: (group: ViewGroup) => ViewGroup): void => setView(view.groups.map((g) => (g.id === groupId ? update(g) : g)));
   const setLabel = (groupId: string, val: string): void => {
     const trimmed = val.trim();
     if (!trimmed) return;
@@ -141,13 +127,8 @@ export function ViewEditor({ store }: SubEditorProps): JSX.Element {
               {/* existing fields */}
               <div className="flex flex-col gap-1.5">
                 {g.fields.map((n) => (
-                  <div
-                    key={`${g.id}-${n}`}
-                    className="flex items-center justify-between rounded border border-primary-6 px-2 py-1 text-xs"
-                  >
-                    <span className="truncate text-primary-12">
-                      {fields.find((o) => o.name === n)?.label ?? n}
-                    </span>
+                  <div key={`${g.id}-${n}`} className="flex items-center justify-between rounded border border-primary-6 px-2 py-1 text-xs">
+                    <span className="truncate text-primary-12">{fields.find((o) => o.name === n)?.label ?? n}</span>
                     <Button
                       variant="ghost"
                       size="xs"
@@ -165,10 +146,7 @@ export function ViewEditor({ store }: SubEditorProps): JSX.Element {
               </div>
               {/* new fields*/}
               <div className="flex items-center justify-between gap-2">
-                <Popover
-                  open={picker === g.id}
-                  onOpenChange={(open) => setPicker(open ? g.id : null)}
-                >
+                <Popover open={picker === g.id} onOpenChange={(open) => setPicker(open ? g.id : null)}>
                   <PopoverTrigger asChild>
                     <Button variant="tonal" size="sm" className="ml-auto">
                       <AddIcon />
@@ -195,11 +173,7 @@ export function ViewEditor({ store }: SubEditorProps): JSX.Element {
                               }}
                             >
                               <span className="truncate">{o.label}</span>
-                              {g.fields.includes(o.name) ? (
-                                <span className="ml-auto text-[10px] uppercase text-primary-8">
-                                  Added
-                                </span>
-                              ) : null}
+                              {g.fields.includes(o.name) ? <span className="ml-auto text-[10px] uppercase text-primary-8">Added</span> : null}
                             </CmdItem>
                           ))}
                         </CmdGroup>
@@ -215,10 +189,7 @@ export function ViewEditor({ store }: SubEditorProps): JSX.Element {
       {/* NEW GROUP*/}
       <Button
         onClick={() => {
-          setView([
-            ...view.groups,
-            { id: createId(), label: `Group ${view.groups.length + 1}`, fields: [] },
-          ]);
+          setView([...view.groups, { id: createId(), label: `Group ${view.groups.length + 1}`, fields: [] }]);
         }}
       >
         <AddIcon />

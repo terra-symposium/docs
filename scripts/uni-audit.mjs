@@ -26,25 +26,15 @@ CONFIG
 
 const uniRoot = resolve(process.env.UNI_DOCS_ROOT || '/Users/kaimacann/Desktop/uni/notes');
 const baseUrl = process.env.UNI_DOCS_URL || 'http://127.0.0.1:5175';
-const reportPath = resolve(
-  process.env.UNI_RENDER_REPORT || join(uniRoot, 'content/_archive/live-render-audit.json'),
-);
+const reportPath = resolve(process.env.UNI_RENDER_REPORT || join(uniRoot, 'content/_archive/live-render-audit.json'));
 const screenshotDir = resolve(process.env.UNI_RENDER_SCREENSHOTS || '/tmp/uni-render-audit');
-const pkgRoot = dirname(
-  await realpath(join(uniRoot, 'node_modules/@terra-symposium/docs/package.json')),
-);
+const pkgRoot = dirname(await realpath(join(uniRoot, 'node_modules/@terra-symposium/docs/package.json')));
 const docsPkg = await import(pathToFileURL(join(pkgRoot, 'dist/lib/lib/index.js')));
-const manifest = JSON.parse(
-  await readFile(join(uniRoot, 'content/_archive/manifest.json'), 'utf8'),
-);
-const reconciliation = JSON.parse(
-  await readFile(join(uniRoot, 'content/_archive/reconciliation-report.json'), 'utf8'),
-);
+const manifest = JSON.parse(await readFile(join(uniRoot, 'content/_archive/manifest.json'), 'utf8'));
+const reconciliation = JSON.parse(await readFile(join(uniRoot, 'content/_archive/reconciliation-report.json'), 'utf8'));
 const leaves = manifest.leaves;
 const manifestById = new Map(leaves.map((l) => [l.id, l]));
-const toc =
-  (await readOptionalJson(join(uniRoot, 'content/toc.json'))) ??
-  (await discoverToc(uniRoot, manifestById));
+const toc = (await readOptionalJson(join(uniRoot, 'content/toc.json'))) ?? (await discoverToc(uniRoot, manifestById));
 const failures = [];
 const pageErrs = [];
 const consoleErrs = [];
@@ -52,18 +42,10 @@ const pages = [];
 const screenshots = [];
 const srcAnomalies = [];
 const familyTotals = {};
-const sanityLeaves = JSON.parse(
-  await readFile(join(uniRoot, 'content/_archive/sanity-production-tree.json'), 'utf8'),
-).flatMap((s) => (s.groups ?? []).flatMap((group) => group.leaves ?? []));
+const sanityLeaves = JSON.parse(await readFile(join(uniRoot, 'content/_archive/sanity-production-tree.json'), 'utf8')).flatMap((s) => (s.groups ?? []).flatMap((group) => group.leaves ?? []));
 const reconciliationPageById = new Map((reconciliation.pages ?? []).map((l) => [l.id, l]));
-const tocLeaves = toc.flatMap((s) =>
-  (s.groups ?? []).flatMap((group) =>
-    (group.leaves ?? []).map((leaf) => ({ section: s, group, leaf })),
-  ),
-);
-const tocById = new Map(
-  tocLeaves.map(({ section: s, group: g, leaf: l }) => [l.id, { section: s, group: g, leaf: l }]),
-);
+const tocLeaves = toc.flatMap((s) => (s.groups ?? []).flatMap((group) => (group.leaves ?? []).map((leaf) => ({ section: s, group, leaf }))));
+const tocById = new Map(tocLeaves.map(({ section: s, group: g, leaf: l }) => [l.id, { section: s, group: g, leaf: l }]));
 const imgManifest = [...(manifest.inlineImages ?? []), ...(manifest.recoveredInlineImages ?? [])];
 const supportedDecorators = new Set(['strong', 'em', 'underline', 'strike-through', 'code']);
 const srcAudit = {
@@ -101,10 +83,7 @@ const actualTocRoutes = [];
 const expectedTocById = new Map(expectedTocRoutes.map((e) => [e.id, e]));
 const observedCounts = new Map();
 const attchRouteAudit = {
-  expectedItems: tocLeaves.reduce(
-    (s, e) => s + (e.leaf.attachments ?? []).filter((attch) => attch.path).length,
-    0,
-  ),
+  expectedItems: tocLeaves.reduce((s, e) => s + (e.leaf.attachments ?? []).filter((attch) => attch.path).length, 0),
   renderedItems: 0,
   pages: 0,
   routeChecks: 0,
@@ -129,11 +108,7 @@ const aTocIds = new Set(tocLeaves.map(({ leaf: l }) => l.id));
 const textAttchEntry = tocLeaves
   .map(({ leaf: l }) => ({
     leaf: l,
-    attachment: (l.attachments ?? []).find(
-      (item) =>
-        item.type === 'fileAttachment' &&
-        /\.(?:csv|json|log|md|mdx|text|txt|xml|ya?ml)$/i.test(item.name),
-    ),
+    attachment: (l.attachments ?? []).find((item) => item.type === 'fileAttachment' && /\.(?:csv|json|log|md|mdx|text|txt|xml|ya?ml)$/i.test(item.name)),
   }))
   .find((e) => e.attachment);
 // Traverse every tab panel and accordion panel recursively so nested controls in inactive panels are tested too.
@@ -191,11 +166,7 @@ const screenshotSamples = [
     selector: '[aria-label="Document viewer"] img',
   },
 ];
-const fatalConsoleErrs = consoleErrs.filter((e) =>
-  /127\.0\.0\.1:5175|Cannot set properties|Error hydrating|Failed to fetch dynamically imported|net::ERR_ABORTED 500/i.test(
-    e.message,
-  ),
-);
+const fatalConsoleErrs = consoleErrs.filter((e) => /127\.0\.0\.1:5175|Cannot set properties|Error hydrating|Failed to fetch dynamically imported|net::ERR_ABORTED 500/i.test(e.message));
 const report = {
   generatedAt: new Date().toISOString(),
   app: {
@@ -329,11 +300,7 @@ function idFromDir(name, groupId) {
 function dirTitle(name) {
   return (name.split('--')[0] ?? name)
     .split('-')
-    .map((w) =>
-      /^(api|astro|cli|css|html|http|seo|sql|ui|url)$/i.test(w)
-        ? w.toUpperCase()
-        : w.charAt(0).toUpperCase() + w.slice(1),
-    )
+    .map((w) => (/^(api|astro|cli|css|html|http|seo|sql|ui|url)$/i.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)))
     .join(' ');
 }
 
@@ -346,9 +313,7 @@ function dirTitle(name) {
  * @returns The trimmed frontmatter title or the trimmed fallback.
  */
 function markdownTitle(src, fallback) {
-  const match = /^(?:title|label):\s*(?:"([^"]*)"|'([^']*)'|(.+))\s*$/m.exec(
-    /^---\s*\n([\s\S]*?)\n---(?:\n|$)/.exec(src)?.[1] ?? '',
-  );
+  const match = /^(?:title|label):\s*(?:"([^"]*)"|'([^']*)'|(.+))\s*$/m.exec(/^---\s*\n([\s\S]*?)\n---(?:\n|$)/.exec(src)?.[1] ?? '');
   return (match?.[1] ?? match?.[2] ?? match?.[3]?.trim() ?? fallback).trim();
 }
 
@@ -401,10 +366,7 @@ async function discoverToc(root, knownLeaves) {
     for (const groupDir of await dirs(join(contentRoot, sectionDir))) {
       const group = {
         id: idFromDir(groupDir),
-        title: await readTitle(
-          join(contentRoot, sectionDir, groupDir, 'index.md'),
-          dirTitle(groupDir),
-        ),
+        title: await readTitle(join(contentRoot, sectionDir, groupDir, 'index.md'), dirTitle(groupDir)),
         leaves: [],
       };
       for (const leafDir of await dirs(join(contentRoot, sectionDir, groupDir))) {
@@ -429,9 +391,7 @@ async function discoverToc(root, knownLeaves) {
           }
           group.leaves.push({
             id: idFromDir(leafDir, group.id),
-            title:
-              [...knownLeaves.values()].find((l) => l.path === leafPath)?.title ??
-              markdownTitle(src, dirTitle(leafDir)),
+            title: [...knownLeaves.values()].find((l) => l.path === leafPath)?.title ?? markdownTitle(src, dirTitle(leafDir)),
             path: leafPath,
             attachments: attchs,
           });
@@ -585,16 +545,12 @@ function expectedEmbedUrl(src) {
     const host = url.hostname.toLowerCase().replace(HygieneRegex.REGEX_WWW_REGEX(), '');
     let videoId;
     if (['youtube.com', 'm.youtube.com', 'youtube-nocookie.com'].includes(host))
-      videoId =
-        url.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1] ??
-        (url.pathname === '/watch' ? (url.searchParams.get('v') ?? undefined) : undefined);
+      videoId = url.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1] ?? (url.pathname === '/watch' ? (url.searchParams.get('v') ?? undefined) : undefined);
     else if (host === 'youtu.be') {
       videoId = url.pathname.split('/').filter(Boolean)[0];
     }
     if (!videoId || !HygieneRegex.REGEX_W_REGEX().test(videoId)) return src;
-    const player = new URL(
-      `https://${host === 'youtube-nocookie.com' ? 'www.youtube-nocookie.com' : 'www.youtube.com'}/embed/${videoId}`,
-    );
+    const player = new URL(`https://${host === 'youtube-nocookie.com' ? 'www.youtube-nocookie.com' : 'www.youtube.com'}/embed/${videoId}`);
     for (const key of ['list', 'index', 'playsinline', 'rel']) {
       const val = url.searchParams.get(key);
       if (val) player.searchParams.set(key, val);
@@ -605,8 +561,7 @@ function expectedEmbedUrl(src) {
       else {
         const match = time.match(HygieneRegex.REGEX_D_H_D_M_D_S_I_REGEX());
         if (match?.[0]) {
-          const seconds =
-            Number(match[1] ?? 0) * 3600 + Number(match[2] ?? 0) * 60 + Number(match[3] ?? 0);
+          const seconds = Number(match[1] ?? 0) * 3600 + Number(match[2] ?? 0) * 60 + Number(match[3] ?? 0);
           if (seconds > 0) player.searchParams.set('start', String(seconds));
         }
       }
@@ -629,8 +584,7 @@ function canonicalHref(val, pagePath) {
   if (typeof val !== 'string' || !val) return null;
   try {
     const resolved = new URL(val, pagePath ? new URL(`/${pagePath}`, baseUrl) : new URL(baseUrl));
-    if (resolved.pathname.startsWith('/files/'))
-      resolved.pathname = `/content/${resolved.pathname.slice('/files/'.length)}`;
+    if (resolved.pathname.startsWith('/files/')) resolved.pathname = `/content/${resolved.pathname.slice('/files/'.length)}`;
     return resolved.href;
   } catch {
     return val;
@@ -646,11 +600,7 @@ function canonicalHref(val, pagePath) {
  * @returns Adjacent spans with identical decorators, links, and unsupported marks coalesced.
  */
 function srcInlineRuns(block, pagePath) {
-  const linkByKey = new Map(
-    (block.markDefs ?? [])
-      .filter((d) => d?._type === 'link' && d?._key)
-      .map((d) => [d._key, d.href]),
-  );
+  const linkByKey = new Map((block.markDefs ?? []).filter((d) => d?._type === 'link' && d?._key).map((d) => [d._key, d.href]));
   const runs = [];
   let prevSignature = null;
   for (const child of block.children ?? []) {
@@ -739,11 +689,8 @@ async function openLeaf(leaf, parsed) {
   try {
     await page.waitForFunction(
       ({ hash: h, count: c }) => {
-        const roots = [...document.querySelectorAll('[aria-label="Document viewer"]')].filter(
-          (element) => !element.parentElement?.closest('[aria-label="Document viewer"]'),
-        );
-        if (location.hash !== h || roots.length !== 1 || roots[0].children.length !== c)
-          return false;
+        const roots = [...document.querySelectorAll('[aria-label="Document viewer"]')].filter((element) => !element.parentElement?.closest('[aria-label="Document viewer"]'));
+        if (location.hash !== h || roots.length !== 1 || roots[0].children.length !== c) return false;
         return true;
       },
       { hash: `#${encodeURIComponent(leaf.id)}`, count: parsed.length },
@@ -764,13 +711,9 @@ async function openLeaf(leaf, parsed) {
     await page.waitForFunction(
       () => {
         return (
-          [...document.querySelectorAll('[data-docs-shell]')]
-            .find((element) => element.getAttribute('data-docs-mode') === 'view')
-            ?.getAttribute('data-loading') === 'false' &&
+          [...document.querySelectorAll('[data-docs-shell]')].find((element) => element.getAttribute('data-docs-mode') === 'view')?.getAttribute('data-loading') === 'false' &&
           !document.querySelector('[data-docs-loading-overlay]') &&
-          ![...document.querySelectorAll('[data-sonner-toast]')].some((toast) =>
-            toast.textContent?.includes('Document blocks did not finish loading'),
-          )
+          ![...document.querySelectorAll('[data-sonner-toast]')].some((toast) => toast.textContent?.includes('Document blocks did not finish loading'))
         );
       },
       undefined,
@@ -822,13 +765,9 @@ async function capturePageScreenshot(leaf, dir, label) {
     await page.waitForFunction(
       () => {
         return (
-          ![...document.querySelectorAll('[data-docs-shell]')].some(
-            (element) => element.getAttribute('data-loading') === 'true',
-          ) &&
+          ![...document.querySelectorAll('[data-docs-shell]')].some((element) => element.getAttribute('data-loading') === 'true') &&
           !document.querySelector('[data-docs-loading-overlay]') &&
-          ![...document.querySelectorAll('[data-sonner-toast]')].some((toast) =>
-            toast.textContent?.includes('Document blocks did not finish loading'),
-          )
+          ![...document.querySelectorAll('[data-sonner-toast]')].some((toast) => toast.textContent?.includes('Document blocks did not finish loading'))
         );
       },
       undefined,
@@ -848,10 +787,7 @@ async function capturePageScreenshot(leaf, dir, label) {
     return false;
   }
 }
-if (
-  tocLeaves.length !== leaves.length ||
-  new Set(tocLeaves.map(({ leaf: l }) => l.id)).size !== leaves.length
-)
+if (tocLeaves.length !== leaves.length || new Set(tocLeaves.map(({ leaf: l }) => l.id)).size !== leaves.length)
   srcAudit.differences.push({
     issue: 'toc-page-count-or-uniqueness',
     expected: leaves.length,
@@ -864,10 +800,7 @@ for (const srcLeaf of sanityLeaves) {
     continue;
   }
   srcAudit.markdownLeaves++;
-  const parsedImgs = ofType(
-    docsPkg.mdToDocsVal(await readFile(join(uniRoot, leaf.path), 'utf8')),
-    'docImage',
-  );
+  const parsedImgs = ofType(docsPkg.mdToDocsVal(await readFile(join(uniRoot, leaf.path), 'utf8')), 'docImage');
   const reconciliationPage = reconciliationPageById.get(srcLeaf._id);
   if (!reconciliationPage || !Array.isArray(reconciliationPage.canonicalRoundTrip?.comparisons))
     srcAudit.differences.push({
@@ -899,20 +832,13 @@ for (const srcLeaf of sanityLeaves) {
    */
   const localImgPath = (img) => {
     try {
-      return decodeURIComponent(
-        new URL(img.url, new URL(`/${leaf.path}`, baseUrl)).pathname.replace(
-          HygieneRegex.REGEX_PATTERN_REGEX_2(),
-          '',
-        ),
-      );
+      return decodeURIComponent(new URL(img.url, new URL(`/${leaf.path}`, baseUrl)).pathname.replace(HygieneRegex.REGEX_PATTERN_REGEX_2(), ''));
     } catch {
       return img.url;
     }
   };
   for (const asset of expectedAssets) {
-    const renderedSrc = parsedImgs.find(
-      (i) => localImgPath(i) === asset.path && (i.alt ?? '') === (asset.alt ?? ''),
-    );
+    const renderedSrc = parsedImgs.find((i) => localImgPath(i) === asset.path && (i.alt ?? '') === (asset.alt ?? ''));
     if (!renderedSrc || HygieneRegex.REGEX_HTTPS_I_REGEX().test(renderedSrc.url)) {
       imgsMatch = false;
       srcAudit.differences.push({
@@ -982,9 +908,7 @@ await page.route('https://www.youtube.com/embed/**', (r) =>
 );
 await page.emulateMedia({ colorScheme: 'dark' });
 await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded', timeout: 30000 });
-await page
-  .waitForSelector('[aria-label="Document viewer"]', { timeout: 20000 })
-  .catch(() => undefined);
+await page.waitForSelector('[aria-label="Document viewer"]', { timeout: 20000 }).catch(() => undefined);
 for (const section of toc) {
   await page.getByRole('combobox', { name: 'Section' }).click();
   await page.getByRole('option', { name: section.title, exact: true }).click();
@@ -994,9 +918,7 @@ for (const section of toc) {
       .filter((anchor) => anchor.parentElement?.classList.contains('peer/menu-button'))
       .map((anchor) => {
         try {
-          const id = decodeURIComponent(
-            new URL(anchor.getAttribute('href') ?? '', location.href).hash.slice(1),
-          );
+          const id = decodeURIComponent(new URL(anchor.getAttribute('href') ?? '', location.href).hash.slice(1));
           return id ? { id, title: (anchor.textContent ?? '').trim() } : null;
         } catch {
           return null;
@@ -1004,9 +926,7 @@ for (const section of toc) {
       })
       .filter(Boolean),
   );
-  const expectedInSection = section.groups.flatMap((g) =>
-    g.leaves.map((leaf) => ({ id: leaf.id, title: leaf.title })),
-  );
+  const expectedInSection = section.groups.flatMap((g) => g.leaves.map((leaf) => ({ id: leaf.id, title: leaf.title })));
   const expectedIds = new Set(expectedInSection.map((e) => e.id));
   const observedIds = new Map();
   for (const entry of sectionRoutes) {
@@ -1030,12 +950,7 @@ for (const section of toc) {
     const matches = observedIds.get(expected.id) ?? [];
     if (matches.length !== 1 || matches[0]?.title !== expected.title)
       navigationAudit.mismatches.push({
-        issue:
-          matches.length === 0
-            ? 'toc-leaf-missing'
-            : matches.length > 1
-              ? 'toc-leaf-duplicated'
-              : 'toc-leaf-title',
+        issue: matches.length === 0 ? 'toc-leaf-missing' : matches.length > 1 ? 'toc-leaf-duplicated' : 'toc-leaf-title',
         section: section.title,
         id: expected.id,
         expectedTitle: expected.title,
@@ -1052,15 +967,13 @@ if (actualTocRoutes.length !== expectedTocRoutes.length)
     expected: expectedTocRoutes.length,
     actual: actualTocRoutes.length,
   });
-for (const entry of actualTocRoutes)
-  observedCounts.set(entry.id, (observedCounts.get(entry.id) ?? 0) + 1);
+for (const entry of actualTocRoutes) observedCounts.set(entry.id, (observedCounts.get(entry.id) ?? 0) + 1);
 for (const expected of expectedTocRoutes) {
   const count = observedCounts.get(expected.id) ?? 0;
   const matches = actualTocRoutes.filter((e) => e.id === expected.id);
   if (count !== 1 || matches[0]?.title !== expected.title)
     navigationAudit.mismatches.push({
-      issue:
-        count === 0 ? 'toc-leaf-missing' : count > 1 ? 'toc-leaf-duplicated' : 'toc-leaf-title',
+      issue: count === 0 ? 'toc-leaf-missing' : count > 1 ? 'toc-leaf-duplicated' : 'toc-leaf-title',
       id: expected.id,
       expectedTitle: expected.title,
       actualTitles: matches.map((e) => e.title),
@@ -1084,8 +997,7 @@ for (const { leaf } of tocLeaves) {
   for (const attachment of leaf.attachments ?? []) {
     if (attachment.type !== 'fileAttachment' || !attachment.path || !attachment.sha256) continue;
     const url = new URL(attachment.path, new URL(`/${leaf.path}`, baseUrl));
-    if (url.pathname.startsWith('/content/'))
-      url.pathname = `/files/${url.pathname.slice('/content/'.length)}`;
+    if (url.pathname.startsWith('/content/')) url.pathname = `/files/${url.pathname.slice('/content/'.length)}`;
     const route = url.href;
     const existing = localFileRoutes.get(route);
     if (existing && (existing.sha256 !== attachment.sha256 || existing.size !== attachment.size))
@@ -1114,11 +1026,7 @@ for (let start = 0; start < fileRouteEntries.length; start += 4) {
         const response = await page.request.get(a.url, { timeout: 30000 });
         const bytes = await response.body();
         const actualSha256 = createHash('sha256').update(bytes).digest('hex');
-        if (
-          !response.ok() ||
-          (a.size !== undefined && bytes.length !== a.size) ||
-          actualSha256 !== a.sha256
-        )
+        if (!response.ok() || (a.size !== undefined && bytes.length !== a.size) || actualSha256 !== a.sha256)
           attchRouteAudit.routeFailures.push({
             id: a.id,
             name: a.name,
@@ -1169,8 +1077,7 @@ for (let index = 0; index < leaves.length; index++) {
   walk(parsed, (i) => {
     if (typeof i._type === 'string') expectedCounts[i._type] = (expectedCounts[i._type] ?? 0) + 1;
   });
-  for (const [type, count] of Object.entries(expectedCounts))
-    familyTotals[type] = (familyTotals[type] ?? 0) + count;
+  for (const [type, count] of Object.entries(expectedCounts)) familyTotals[type] = (familyTotals[type] ?? 0) + count;
   if (!(await openLeaf(leaf, parsed))) continue;
   const headerData = await page.evaluate((i) => {
     const title = document.querySelector('input[placeholder="Page title"]');
@@ -1181,18 +1088,12 @@ for (let index = 0; index < leaves.length; index++) {
       titleDisabled: title instanceof HTMLInputElement ? title.disabled : null,
       description: desc instanceof HTMLTextAreaElement ? desc.value : null,
       descriptionDisabled: desc instanceof HTMLTextAreaElement ? desc.disabled : null,
-      section:
-        document.querySelector('[role="combobox"][aria-label="Section"]')?.textContent?.trim() ??
-        null,
+      section: document.querySelector('[role="combobox"][aria-label="Section"]')?.textContent?.trim() ?? null,
       selectedLeaf:
         [...document.querySelectorAll('a[href]')]
           .find((anchor) => {
             try {
-              return (
-                decodeURIComponent(
-                  new URL(anchor.getAttribute('href') ?? '', location.href).hash.slice(1),
-                ) === i
-              );
+              return decodeURIComponent(new URL(anchor.getAttribute('href') ?? '', location.href).hash.slice(1)) === i;
             } catch {
               return false;
             }
@@ -1239,9 +1140,7 @@ for (let index = 0; index < leaves.length; index++) {
   await capturePageScreenshot(leaf, allPageScreenshotDirs.light, 'all-pages-light');
   await page.emulateMedia({ colorScheme: 'dark' });
   const dom = await page.evaluate(() => {
-    const roots = [...document.querySelectorAll('[aria-label="Document viewer"]')].filter(
-      (element) => !element.parentElement?.closest('[aria-label="Document viewer"]'),
-    );
+    const roots = [...document.querySelectorAll('[aria-label="Document viewer"]')].filter((element) => !element.parentElement?.closest('[aria-label="Document viewer"]'));
     const root = roots[0];
     if (!root) return { rootCount: roots.length };
     /**
@@ -1263,11 +1162,7 @@ for (let index = 0; index < leaves.length; index++) {
       if (el.matches('aside[data-docs-aside]')) return 'callout';
       if (el.matches('img') || el.querySelector(':scope > img')) return 'docImage';
       if (el.matches('iframe') || el.querySelector(':scope > iframe')) return 'embed';
-      if (
-        el.matches('.math, .math-wrapper') ||
-        el.querySelector(':scope > .math, :scope > .math-wrapper')
-      )
-        return 'math';
+      if (el.matches('.math, .math-wrapper') || el.querySelector(':scope > .math, :scope > .math-wrapper')) return 'math';
       if (el.querySelector('[role="tablist"][aria-label="Tab options"]')) return 'tabs';
       if (el.querySelector('button[aria-label^="Toggle "]')) return 'accordion';
       return 'unknown';
@@ -1287,8 +1182,7 @@ for (let index = 0; index < leaves.length; index++) {
      *
      * @returns The last `_key` value, or an empty string when the path has none.
      */
-    const lastKey = (path) =>
-      [...String(path ?? '').matchAll(/_key=="([^"]+)"/g)].at(-1)?.[1] ?? '';
+    const lastKey = (path) => [...String(path ?? '').matchAll(/_key=="([^"]+)"/g)].at(-1)?.[1] ?? '';
     /**
      * Reads code from an interactive CodeMirror block or its server-rendered fallback.
      *
@@ -1299,9 +1193,7 @@ for (let index = 0; index < leaves.length; index++) {
     const readCode = (block) => {
       const lines = [...block.querySelectorAll('.cm-content .cm-line')];
       if (lines.length) return lines.map((line) => line.textContent ?? '').join('\n');
-      return [...block.querySelectorAll('[data-docs-code-fb] .code-line > span')]
-        .map((line) => line.textContent ?? '')
-        .join('\n');
+      return [...block.querySelectorAll('[data-docs-code-fb] .code-line > span')].map((line) => line.textContent ?? '').join('\n');
     };
     // hygiene-ignore single-use -- Collect table rows before subsequent DOM probes so the audit snapshot represents one ordered pass.
     const tables = all('section[data-docs-editor-block="DocsTable"]').map((section) => {
@@ -1315,9 +1207,7 @@ for (let index = 0; index < leaves.length; index++) {
        */
       const cellText = (cell) => {
         const clone = cell.cloneNode(true);
-        clone
-          .querySelectorAll('.code-block, .math, .math-wrapper, .katex')
-          .forEach((node) => node.remove());
+        clone.querySelectorAll('.code-block, .math, .math-wrapper, .katex').forEach((node) => node.remove());
         // innerText is empty on a detached clone; compare the actual text nodes.
         return clone.textContent ?? '';
       };
@@ -1347,10 +1237,7 @@ for (let index = 0; index < leaves.length; index++) {
         nodes: graph
           ? [...graph.querySelectorAll('.react-flow__node')].map((node) => ({
               id: node.getAttribute('data-id') ?? '',
-              type:
-                [...node.classList]
-                  .find((className) => className.startsWith('react-flow__node-'))
-                  ?.slice('react-flow__node-'.length) ?? '',
+              type: [...node.classList].find((className) => className.startsWith('react-flow__node-'))?.slice('react-flow__node-'.length) ?? '',
               href: node.querySelector('a[href]')?.getAttribute('href') ?? null,
               text: node.innerText?.trim() ?? '',
               attributes: [...node.querySelectorAll('li')].map((item) => {
@@ -1358,17 +1245,10 @@ for (let index = 0; index < leaves.length; index++) {
                 const val = spans[1];
                 return {
                   name: spans[0]?.textContent?.trim() ?? '',
-                  value:
-                    val
-                      ?.querySelector('annotation[encoding="application/x-tex"]')
-                      ?.textContent?.trim() ??
-                    val?.textContent?.trim() ??
-                    '',
+                  value: val?.querySelector('annotation[encoding="application/x-tex"]')?.textContent?.trim() ?? val?.textContent?.trim() ?? '',
                 };
               }),
-              math: [...node.querySelectorAll('annotation[encoding="application/x-tex"]')].map(
-                (annotation) => annotation.textContent ?? '',
-              ),
+              math: [...node.querySelectorAll('annotation[encoding="application/x-tex"]')].map((annotation) => annotation.textContent ?? ''),
             }))
           : [],
         edges: graph
@@ -1376,17 +1256,11 @@ for (let index = 0; index < leaves.length; index++) {
               id: edge.getAttribute('data-id') ?? '',
               aria: edge.getAttribute('aria-label') ?? '',
               arrowHead: Boolean(edge.querySelector('path')?.getAttribute('marker-end')),
-              strokeDasharray:
-                edge
-                  .querySelector('path.react-flow__edge-path')
-                  ?.getAttribute('stroke-dasharray') ??
-                edge.querySelector('path.react-flow__edge-path')?.style.strokeDasharray ??
-                '',
+              strokeDasharray: edge.querySelector('path.react-flow__edge-path')?.getAttribute('stroke-dasharray') ?? edge.querySelector('path.react-flow__edge-path')?.style.strokeDasharray ?? '',
               path: edge.querySelector('path.react-flow__edge-path')?.getAttribute('d') ?? '',
             }))
           : [],
-        errors: wrapper.querySelectorAll('[role="alert"], [data-docs-error], .error-boundary')
-          .length,
+        errors: wrapper.querySelectorAll('[role="alert"], [data-docs-error], .error-boundary').length,
         box: graph?.getBoundingClientRect().toJSON() ?? null,
       };
     });
@@ -1419,9 +1293,7 @@ for (let index = 0; index < leaves.length; index++) {
     const inlineSpans = all('[data-pt-inline="span"][data-pt-path]').map((element) => {
       const path = element.getAttribute('data-pt-path') ?? '';
       // hygiene-ignore single-use -- Capture inline text before computing its decorators for this audit record.
-      const text =
-        element.querySelector('[data-pt-text="true"]')?.textContent ??
-        (element.querySelector('[data-pt-line-break="true"]') ? '\n' : '');
+      const text = element.querySelector('[data-pt-text="true"]')?.textContent ?? (element.querySelector('[data-pt-line-break="true"]') ? '\n' : '');
       const marksRoot = element.querySelector('[data-pt-marks="true"]') ?? element;
       // hygiene-ignore single-use -- Collect decorator names once from this span before returning the audit record.
       const decorators = [
@@ -1463,11 +1335,7 @@ for (let index = 0; index < leaves.length; index++) {
       accordionTriggers: all('button[aria-label^="Toggle "]').map((trigger) => {
         const triggerId = trigger.id;
         // hygiene-ignore single-use -- Resolve the labelled accordion region once for this trigger snapshot.
-        const region = all('[role="region"]').find((element) =>
-          (element.getAttribute('aria-labelledby') ?? '')
-            .split(HygieneRegex.REGEX_S_REGEX())
-            .includes(triggerId),
-        );
+        const region = all('[role="region"]').find((element) => (element.getAttribute('aria-labelledby') ?? '').split(HygieneRegex.REGEX_S_REGEX()).includes(triggerId));
         return {
           label: trigger.getAttribute('aria-label')?.replace(/^Toggle\s*/, '') ?? '',
           id: triggerId,
@@ -1477,9 +1345,7 @@ for (let index = 0; index < leaves.length; index++) {
         };
       }),
       tabs: all('[role="tablist"][aria-label="Tab options"]').map((list) => ({
-        labels: [...list.querySelectorAll('[role="tab"]')].map(
-          (tab) => tab.textContent?.trim() ?? '',
-        ),
+        labels: [...list.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent?.trim() ?? ''),
       })),
       embeds: all('iframe').map((frame) => ({
         src: frame.getAttribute('src') ?? '',
@@ -1495,9 +1361,7 @@ for (let index = 0; index < leaves.length; index++) {
         naturalWidth: img.naturalWidth,
         naturalHeight: img.naturalHeight,
       })),
-      math: all('.math annotation[encoding="application/x-tex"]').map(
-        (annotation) => annotation.textContent ?? '',
-      ),
+      math: all('.math annotation[encoding="application/x-tex"]').map((annotation) => annotation.textContent ?? ''),
       inlineSpans,
       inlineSpanCount: inlineSpans.length,
       tsDocs: all('[data-docs-editor-block="TypeScript docs"]').length,
@@ -1511,12 +1375,8 @@ for (let index = 0; index < leaves.length; index++) {
   walk(parsed, (i) => {
     if (i._type === 'block' || i._type === 'block') srcTextBlocks.push(i);
   });
-  const srcContentTextBlocks = srcTextBlocks.filter((b) =>
-    normText((b.children ?? []).map(plainText).join('')),
-  );
-  const renderedContentTextBlocks = (dom.textBlocks ?? []).filter((b) =>
-    normText(normPageAssetUrls(b.text, leaf.path)),
-  );
+  const srcContentTextBlocks = srcTextBlocks.filter((b) => normText((b.children ?? []).map(plainText).join('')));
+  const renderedContentTextBlocks = (dom.textBlocks ?? []).filter((b) => normText(normPageAssetUrls(b.text, leaf.path)));
   const record = {
     id: leaf.id,
     title: leaf.title,
@@ -1624,10 +1484,7 @@ for (let index = 0; index < leaves.length; index++) {
         });
       const expectedListItem = block.listItem ?? null;
       const expectedLevel = block.listItem ? String(block.level ?? 1) : null;
-      if (
-        actual.listItem !== expectedListItem ||
-        (expectedLevel !== null && actual.level !== expectedLevel)
-      )
+      if (actual.listItem !== expectedListItem || (expectedLevel !== null && actual.level !== expectedLevel))
         record.textBlocks.listMismatch.push({
           key: block._key,
           index: srcIndex,
@@ -1699,10 +1556,7 @@ for (let index = 0; index < leaves.length; index++) {
     if (!normText((block.children ?? []).map(plainText).join(''))) continue;
     const key = String(block._key ?? '');
     const srcRuns = srcInlineRuns(block, leaf.path);
-    let actualRuns = renderedInlineRuns(
-      renderedSpansByBlock.get(renderedTextBlockForSrc[blockIndex]?.key ?? key) ?? [],
-      leaf.path,
-    ).map((r) => ({ ...r, text: normPageAssetUrls(r.text, leaf.path) }));
+    let actualRuns = renderedInlineRuns(renderedSpansByBlock.get(renderedTextBlockForSrc[blockIndex]?.key ?? key) ?? [], leaf.path).map((r) => ({ ...r, text: normPageAssetUrls(r.text, leaf.path) }));
     // The Markdown parser generates fresh keys for synthetic group overviews,
     // and renders empty Portable Text paragraphs as a line break. The text
     // blocks are paired in document order above, so use the paired DOM key and
@@ -1714,12 +1568,7 @@ for (let index = 0; index < leaves.length; index++) {
     for (let runIndex = 0; runIndex < runCount; runIndex++) {
       const expected = srcRuns[runIndex];
       const actual = actualRuns[runIndex];
-      if (
-        !expected ||
-        !actual ||
-        expected.signature !== actual.signature ||
-        normText(expected.text) !== normText(actual.text)
-      )
+      if (!expected || !actual || expected.signature !== actual.signature || normText(expected.text) !== normText(actual.text))
         record.inlineSpans.runMismatch.push({
           block: key,
           run: runIndex,
@@ -1771,15 +1620,8 @@ for (let index = 0; index < leaves.length; index++) {
   };
   const srcTables = ofType(parsed, 'table');
   checkCount('table', srcTables.length, dom.tables?.length ?? 0);
-  for (
-    let tableIndex = 0;
-    tableIndex < Math.min(srcTables.length, dom.tables?.length ?? 0);
-    tableIndex++
-  ) {
-    const expectedHeading =
-      srcTables[tableIndex].header && srcTables[tableIndex].header !== 'Table'
-        ? String(srcTables[tableIndex].header)
-        : '';
+  for (let tableIndex = 0; tableIndex < Math.min(srcTables.length, dom.tables?.length ?? 0); tableIndex++) {
+    const expectedHeading = srcTables[tableIndex].header && srcTables[tableIndex].header !== 'Table' ? String(srcTables[tableIndex].header) : '';
     const actualHeading = dom.tables[tableIndex].heading ?? '';
     if (normText(expectedHeading) !== normText(actualHeading))
       failures.push({
@@ -1834,11 +1676,7 @@ for (let index = 0; index < leaves.length; index++) {
   }
   const srcCode = ofType(parsed, 'code');
   checkCount('code', srcCode.length, dom.codeBlocks?.length ?? 0);
-  for (
-    let codeIndex = 0;
-    codeIndex < Math.min(srcCode.length, dom.codeBlocks?.length ?? 0);
-    codeIndex++
-  ) {
+  for (let codeIndex = 0; codeIndex < Math.min(srcCode.length, dom.codeBlocks?.length ?? 0); codeIndex++) {
     const expected = normCodeForAudit(srcCode[codeIndex].value);
     const actual = normCodeForAudit(dom.codeBlocks[codeIndex].code);
     if (expected !== actual)
@@ -1864,11 +1702,7 @@ for (let index = 0; index < leaves.length; index++) {
   }
   const srcRaw = ofType(parsed, 'raw');
   checkCount('raw', srcRaw.length, dom.rawBlocks?.length ?? 0);
-  for (
-    let rawIndex = 0;
-    rawIndex < Math.min(srcRaw.length, dom.rawBlocks?.length ?? 0);
-    rawIndex++
-  ) {
+  for (let rawIndex = 0; rawIndex < Math.min(srcRaw.length, dom.rawBlocks?.length ?? 0); rawIndex++) {
     const expected = normCodeForAudit(srcRaw[rawIndex].markdown);
     if (isMarkdownThematicBreak(expected)) {
       if (!dom.rawBlocks[rawIndex].divider)
@@ -1893,25 +1727,18 @@ for (let index = 0; index < leaves.length; index++) {
         actual: actual.slice(0, 180),
       });
     else if (expected !== actual) {
-      record.customBlocks.rawBoundaryWhitespace =
-        (record.customBlocks.rawBoundaryWhitespace ?? 0) + 1;
+      record.customBlocks.rawBoundaryWhitespace = (record.customBlocks.rawBoundaryWhitespace ?? 0) + 1;
     }
   }
   const srcGraphs = ofType(parsed, 'nodes');
   checkCount('nodes', srcGraphs.length, dom.graphBlocks?.length ?? 0);
-  for (
-    let graphIndex = 0;
-    graphIndex < Math.min(srcGraphs.length, dom.graphBlocks?.length ?? 0);
-    graphIndex++
-  ) {
+  for (let graphIndex = 0; graphIndex < Math.min(srcGraphs.length, dom.graphBlocks?.length ?? 0); graphIndex++) {
     const srcGraph = srcGraphs[graphIndex];
     const rendered = dom.graphBlocks[graphIndex];
     const srcNodeIds = (srcGraph.nodes ?? []).map((n) => String(n.id ?? '')).sort();
     const renderedNodeIds = (rendered.nodes ?? []).map((n) => n.id).sort();
     const srcNodeIdSet = new Set(srcNodeIds);
-    const invalidEdges = (srcGraph.edges ?? []).filter(
-      (e) => !srcNodeIdSet.has(String(e.source ?? '')) || !srcNodeIdSet.has(String(e.target ?? '')),
-    );
+    const invalidEdges = (srcGraph.edges ?? []).filter((e) => !srcNodeIdSet.has(String(e.source ?? '')) || !srcNodeIdSet.has(String(e.target ?? '')));
     if (invalidEdges.length)
       srcAnomalies.push({
         page: leaf.id,
@@ -1922,15 +1749,11 @@ for (let index = 0; index < leaves.length; index++) {
           id: e.id,
           source: e.source,
           target: e.target,
-          missingEndpoints: [e.source, e.target].filter(
-            (endpoint) => !srcNodeIdSet.has(String(endpoint)),
-          ),
+          missingEndpoints: [e.source, e.target].filter((endpoint) => !srcNodeIdSet.has(String(endpoint))),
         })),
       });
     const srcEdgeIds = (srcGraph.edges ?? [])
-      .filter(
-        (e) => srcNodeIdSet.has(String(e.source ?? '')) && srcNodeIdSet.has(String(e.target ?? '')),
-      )
+      .filter((e) => srcNodeIdSet.has(String(e.source ?? '')) && srcNodeIdSet.has(String(e.target ?? '')))
       .map((e) => String(e.id ?? ''))
       .sort();
     const renderedEdgeIds = (rendered.edges ?? []).map((e) => e.id).sort();
@@ -1945,9 +1768,7 @@ for (let index = 0; index < leaves.length; index++) {
         errorBoundaryCount: rendered.errors,
       });
     const renderedGraphHeight = Number(rendered.box?.height ?? 0);
-    const expectedGraphHeight = Number.isFinite(Number(srcGraph.height))
-      ? Number(srcGraph.height)
-      : 384;
+    const expectedGraphHeight = Number.isFinite(Number(srcGraph.height)) ? Number(srcGraph.height) : 384;
     if (Math.abs(renderedGraphHeight - expectedGraphHeight) > 1)
       failures.push({
         page: leaf.id,
@@ -1986,9 +1807,7 @@ for (let index = 0; index < leaves.length; index++) {
         const rawVal = String(a.type ?? '').trim();
         return {
           name: normText(a.name),
-          value: normText(
-            (rawVal.match(/^\$\$([\s\S]*)\$\$$/) ?? rawVal.match(/^\$([\s\S]*)\$$/))?.[1] ?? rawVal,
-          ),
+          value: normText((rawVal.match(/^\$\$([\s\S]*)\$\$$/) ?? rawVal.match(/^\$([\s\S]*)\$$/))?.[1] ?? rawVal),
         };
       });
       const actualAttrs = (actual.attributes ?? []).map((a) => ({
@@ -2017,11 +1836,7 @@ for (let index = 0; index < leaves.length; index++) {
         errorBoundaryCount: rendered.errors,
       });
     for (const srcEdge of srcGraph.edges ?? []) {
-      if (
-        !srcNodeIdSet.has(String(srcEdge.source ?? '')) ||
-        !srcNodeIdSet.has(String(srcEdge.target ?? ''))
-      )
-        continue;
+      if (!srcNodeIdSet.has(String(srcEdge.source ?? '')) || !srcNodeIdSet.has(String(srcEdge.target ?? ''))) continue;
       const actual = rendered.edges?.find((c) => c.id === String(srcEdge.id ?? ''));
       if (!actual) continue;
       const expectedAria = `Edge from ${srcEdge.source} to ${srcEdge.target}`;
@@ -2047,12 +1862,8 @@ for (let index = 0; index < leaves.length; index++) {
           actual: actual.arrowHead,
         });
       const strokeStyle = srcEdge.data?.strokeStyle ?? 'solid';
-      const expectedDasharray =
-        strokeStyle === 'dashed' ? '5 5' : strokeStyle === 'dotted' ? '2 2' : '';
-      if (
-        actual.strokeDasharray.replace(HygieneRegex.REGEX_S_G_REGEX(), ' ').trim() !==
-        expectedDasharray
-      )
+      const expectedDasharray = strokeStyle === 'dashed' ? '5 5' : strokeStyle === 'dotted' ? '2 2' : '';
+      if (actual.strokeDasharray.replace(HygieneRegex.REGEX_S_G_REGEX(), ' ').trim() !== expectedDasharray)
         failures.push({
           page: leaf.id,
           title: leaf.title,
@@ -2086,9 +1897,7 @@ for (let index = 0; index < leaves.length; index++) {
       )
       .sort((l, r) => `${l.node}:${l.formula}`.localeCompare(`${r.node}:${r.formula}`));
     const renderedGraphMath = (rendered.nodes ?? [])
-      .flatMap((n) =>
-        (n.math ?? []).map((formula) => ({ node: n.id, formula: String(formula).trim() })),
-      )
+      .flatMap((n) => (n.math ?? []).map((formula) => ({ node: n.id, formula: String(formula).trim() })))
       .sort((l, r) => `${l.node}:${l.formula}`.localeCompare(`${r.node}:${r.formula}`));
     if (JSON.stringify(srcGraphMath) !== JSON.stringify(renderedGraphMath))
       failures.push({
@@ -2110,11 +1919,7 @@ for (let index = 0; index < leaves.length; index++) {
   }
   const srcCallouts = ofType(parsed, 'callout');
   checkCount('callout', srcCallouts.length, dom.callouts?.length ?? 0);
-  for (
-    let calloutIndex = 0;
-    calloutIndex < Math.min(srcCallouts.length, dom.callouts?.length ?? 0);
-    calloutIndex++
-  ) {
+  for (let calloutIndex = 0; calloutIndex < Math.min(srcCallouts.length, dom.callouts?.length ?? 0); calloutIndex++) {
     const source = srcCallouts[calloutIndex];
     const actual = dom.callouts[calloutIndex];
     if (String(source.kind ?? 'note') !== actual.kind)
@@ -2136,14 +1941,9 @@ for (let index = 0; index < leaves.length; index++) {
         actual: actual.title,
       });
   }
-  const accordionLabels = ofType(parsed, 'accordion').flatMap((g) =>
-    (g.items ?? []).map((item) => String(item.title ?? '')),
-  );
+  const accordionLabels = ofType(parsed, 'accordion').flatMap((g) => (g.items ?? []).map((item) => String(item.title ?? '')));
   checkCount('accordion-items', accordionLabels.length, dom.accordionTriggers?.length ?? 0);
-  if (
-    JSON.stringify(accordionLabels) !==
-    JSON.stringify((dom.accordionTriggers ?? []).map((i) => i.label))
-  )
+  if (JSON.stringify(accordionLabels) !== JSON.stringify((dom.accordionTriggers ?? []).map((i) => i.label)))
     failures.push({
       page: leaf.id,
       title: leaf.title,
@@ -2151,9 +1951,7 @@ for (let index = 0; index < leaves.length; index++) {
       expected: accordionLabels,
       actual: (dom.accordionTriggers ?? []).map((i) => i.label),
     });
-  const srcTabs = ofType(parsed, 'tabs').map((g) =>
-    (g.items ?? []).map((item) => String(item.title ?? '')),
-  );
+  const srcTabs = ofType(parsed, 'tabs').map((g) => (g.items ?? []).map((item) => String(item.title ?? '')));
   const actualTabs = (dom.tabs ?? []).map((g) => g.labels);
   checkCount('tabs', srcTabs.length, actualTabs.length);
   if (JSON.stringify(srcTabs) !== JSON.stringify(actualTabs))
@@ -2166,11 +1964,7 @@ for (let index = 0; index < leaves.length; index++) {
     });
   const srcEmbeds = ofType(parsed, 'embed');
   checkCount('embed', srcEmbeds.length, dom.embeds?.length ?? 0);
-  for (
-    let embedIndex = 0;
-    embedIndex < Math.min(srcEmbeds.length, dom.embeds?.length ?? 0);
-    embedIndex++
-  ) {
+  for (let embedIndex = 0; embedIndex < Math.min(srcEmbeds.length, dom.embeds?.length ?? 0); embedIndex++) {
     const source = srcEmbeds[embedIndex];
     const actual = dom.embeds[embedIndex];
     if (expectedEmbedUrl(source.src) !== actual.src)
@@ -2201,17 +1995,11 @@ for (let index = 0; index < leaves.length; index++) {
   }
   const sourceImages = ofType(parsed, 'docImage');
   checkCount('docImage', sourceImages.length, dom.images?.length ?? 0);
-  for (
-    let imgIndex = 0;
-    imgIndex < Math.min(sourceImages.length, dom.images?.length ?? 0);
-    imgIndex++
-  ) {
+  for (let imgIndex = 0; imgIndex < Math.min(sourceImages.length, dom.images?.length ?? 0); imgIndex++) {
     const source = sourceImages[imgIndex];
     const actual = dom.images[imgIndex];
     const expectedUrl = new URL(source.url, new URL(`/${leaf.path}`, baseUrl));
-    const expectedPath = expectedUrl.pathname.startsWith('/content/')
-      ? `/files/${expectedUrl.pathname.slice('/content/'.length)}`
-      : expectedUrl.pathname;
+    const expectedPath = expectedUrl.pathname.startsWith('/content/') ? `/files/${expectedUrl.pathname.slice('/content/'.length)}` : expectedUrl.pathname;
     const actualPath = new URL(actual.src, baseUrl).pathname;
     if (expectedPath !== actualPath)
       failures.push({
@@ -2320,8 +2108,7 @@ for (const { leaf } of tocLeaves) {
         const pageTitle = document.querySelector('input[placeholder="Page title"]');
         return (
           location.hash === `#${encodeURIComponent(i)}` &&
-          document.querySelector('[role="combobox"][aria-label="Mode"]')?.textContent?.trim() ===
-            'Attachments' &&
+          document.querySelector('[role="combobox"][aria-label="Mode"]')?.textContent?.trim() === 'Attachments' &&
           pageTitle instanceof HTMLInputElement &&
           pageTitle.value === t
         );
@@ -2329,22 +2116,13 @@ for (const { leaf } of tocLeaves) {
       { id: leaf.id, title: leaf.title },
       { timeout: 20000 },
     );
-    await page.waitForFunction(
-      () =>
-        document.querySelector('[data-docs-attachments]')?.getAttribute('data-loading') === 'false',
-      undefined,
-      { timeout: 20000 },
-    );
+    await page.waitForFunction(() => document.querySelector('[data-docs-attachments]')?.getAttribute('data-loading') === 'false', undefined, { timeout: 20000 });
     await page.waitForFunction(
       () => {
         return (
-          [...document.querySelectorAll('[data-docs-shell]')]
-            .find((element) => element.getAttribute('data-docs-mode') === 'attachments')
-            ?.getAttribute('data-loading') === 'false' &&
+          [...document.querySelectorAll('[data-docs-shell]')].find((element) => element.getAttribute('data-docs-mode') === 'attachments')?.getAttribute('data-loading') === 'false' &&
           !document.querySelector('[data-docs-loading-overlay]') &&
-          ![...document.querySelectorAll('[data-sonner-toast]')].some((toast) =>
-            toast.textContent?.includes('Document blocks did not finish loading'),
-          )
+          ![...document.querySelectorAll('[data-sonner-toast]')].some((toast) => toast.textContent?.includes('Document blocks did not finish loading'))
         );
       },
       undefined,
@@ -2363,9 +2141,7 @@ for (const { leaf } of tocLeaves) {
   }
   attchModeAudit.renderedPages++;
   if (expectedAttchs.length) attchModeAudit.pagesWithAttachments++;
-  const actualLabels = await page
-    .locator('[role="button"][aria-label^="Attachment "]')
-    .evaluateAll((c) => c.map((card) => card.getAttribute('aria-label') ?? ''));
+  const actualLabels = await page.locator('[role="button"][aria-label^="Attachment "]').evaluateAll((c) => c.map((card) => card.getAttribute('aria-label') ?? ''));
   attchModeAudit.renderedItems += actualLabels.length;
   /**
    * Builds a frequency map so attachment labels can be compared with duplicate entries preserved.
@@ -2400,8 +2176,7 @@ for (const { leaf } of tocLeaves) {
   }
   if (expectedAttchs.length) {
     await page.emulateMedia({ colorScheme: 'dark' });
-    if (await capturePageScreenshot(leaf, allPageScreenshotDirs.attachments, 'attachments-dark'))
-      attchModeAudit.screenshotPages++;
+    if (await capturePageScreenshot(leaf, allPageScreenshotDirs.attachments, 'attachments-dark')) attchModeAudit.screenshotPages++;
   }
 }
 if (attchModeAudit.references.failures.length)
@@ -2412,10 +2187,7 @@ if (attchModeAudit.references.failures.length)
   });
 if (textAttchEntry?.attachment) {
   const { leaf, attachment } = textAttchEntry;
-  const expectedText = await readFile(
-    resolve(dirname(join(uniRoot, leaf.path)), attachment.path ?? attachment.name),
-    'utf8',
-  );
+  const expectedText = await readFile(resolve(dirname(join(uniRoot, leaf.path)), attachment.path ?? attachment.name), 'utf8');
   await page.goto(`${baseUrl}/?mode=attachments#${encodeURIComponent(leaf.id)}`, {
     waitUntil: 'domcontentloaded',
     timeout: 30000,
@@ -2488,8 +2260,7 @@ for (const leaf of leaves) {
    *
    * @returns A Playwright locator for the element with that exact ID.
    */
-  const panelLocator = (id) =>
-    page.locator(`[id="${id.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"]`);
+  const panelLocator = (id) => page.locator(`[id="${id.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"]`);
   /**
    * Exercises visible tabs and accordions in a container, then recursively visits their opened panels.
    *
@@ -2508,11 +2279,7 @@ for (const leaf of leaves) {
         const tab = tabs.nth(tabIndex);
         if (!(await tab.isVisible())) continue;
         const panelId = await tab.getAttribute('aria-controls');
-        const identity = await tab.evaluate(
-          (e) =>
-            e.id ||
-            `${e.closest('[data-pt-path]')?.getAttribute('data-pt-path') ?? ''}:${e.textContent ?? ''}`,
-        );
+        const identity = await tab.evaluate((e) => e.id || `${e.closest('[data-pt-path]')?.getAttribute('data-pt-path') ?? ''}:${e.textContent ?? ''}`);
         if (visitedTabs.has(identity)) continue;
         visitedTabs.add(identity);
         interactions++;
@@ -2526,8 +2293,7 @@ for (const leaf of leaves) {
             tabId: identity,
           });
         await tab.click({ timeout: 5000 });
-        if ((await tab.getAttribute('aria-selected')) !== 'true')
-          failures.push({ page: leaf.id, title: leaf.title, category: 'tab-interaction', label });
+        if ((await tab.getAttribute('aria-selected')) !== 'true') failures.push({ page: leaf.id, title: leaf.title, category: 'tab-interaction', label });
         if (panelId) {
           const panel = panelLocator(panelId);
           if (!(await panel.isVisible()))
@@ -2552,11 +2318,8 @@ for (const leaf of leaves) {
         return {
           targetId:
             e.getAttribute('aria-controls') ||
-            [...document.querySelectorAll('[role="region"][aria-labelledby]')].find((region) =>
-              (region.getAttribute('aria-labelledby') ?? '')
-                .split(HygieneRegex.REGEX_S_REGEX())
-                .includes(triggerId),
-            )?.id ||
+            [...document.querySelectorAll('[role="region"][aria-labelledby]')].find((region) => (region.getAttribute('aria-labelledby') ?? '').split(HygieneRegex.REGEX_S_REGEX()).includes(triggerId))
+              ?.id ||
             '',
           triggerId,
         };
@@ -2598,14 +2361,8 @@ for (const leaf of leaves) {
     }
   };
   await exercisePanel(root);
-  const expectedTabControls = ofType(parsed, 'tabs').reduce(
-    (s, g) => s + (g.items?.length ?? 0),
-    0,
-  );
-  const expectedAccordionControls = ofType(parsed, 'accordion').reduce(
-    (s, g) => s + (g.items?.length ?? 0),
-    0,
-  );
+  const expectedTabControls = ofType(parsed, 'tabs').reduce((s, g) => s + (g.items?.length ?? 0), 0);
+  const expectedAccordionControls = ofType(parsed, 'accordion').reduce((s, g) => s + (g.items?.length ?? 0), 0);
   controlsByPage.push({
     id: leaf.id,
     title: leaf.title,
@@ -2652,24 +2409,14 @@ for (const sample of screenshotSamples) {
       for (const item of group.items ?? []) {
         if (!containsMath(item.content)) continue;
         const trigger = root.getByRole('button', { name: `Toggle ${item.title}` }).first();
-        if (
-          (await trigger.count()) &&
-          (await trigger.isVisible()) &&
-          (await trigger.getAttribute('aria-expanded')) !== 'true'
-        )
-          await trigger.click();
+        if ((await trigger.count()) && (await trigger.isVisible()) && (await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click();
       }
     }
     for (const group of ofType(parsed, 'tabs')) {
       for (const item of group.items ?? []) {
         if (!containsMath(item.content)) continue;
         const tab = root.getByRole('tab', { name: String(item.title ?? '') }).first();
-        if (
-          (await tab.count()) &&
-          (await tab.isVisible()) &&
-          (await tab.getAttribute('aria-selected')) !== 'true'
-        )
-          await tab.click();
+        if ((await tab.count()) && (await tab.isVisible()) && (await tab.getAttribute('aria-selected')) !== 'true') await tab.click();
       }
     }
   } else if (sample.family === 'compound-diagram') {
@@ -2677,20 +2424,14 @@ for (const sample of screenshotSamples) {
       for (const item of accordion.items ?? []) {
         if (!ofType(item.content, 'nodes').length) continue;
         const trigger = root.getByRole('button', { name: `Toggle ${item.title}` }).first();
-        if (
-          (await trigger.count()) &&
-          (await trigger.isVisible()) &&
-          (await trigger.getAttribute('aria-expanded')) !== 'true'
-        )
-          await trigger.click();
+        if ((await trigger.count()) && (await trigger.isVisible()) && (await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click();
       }
     }
   }
   try {
     await page.locator(sample.selector).first().scrollIntoViewIfNeeded({ timeout: 10000 });
     const file = join(screenshotDir, `${sample.family}.png`);
-    if (sample.family === 'user-page-dark' || sample.family === 'compound-diagram')
-      await page.screenshot({ path: file, fullPage: true, animations: 'disabled', timeout: 30000 });
+    if (sample.family === 'user-page-dark' || sample.family === 'compound-diagram') await page.screenshot({ path: file, fullPage: true, animations: 'disabled', timeout: 30000 });
     else {
       await root.screenshot({ path: file, animations: 'disabled', timeout: 30000 });
     }
@@ -2708,12 +2449,4 @@ for (const sample of screenshotSamples) {
 await writeFile(reportPath, `${JSON.stringify(report, null, 2)}\n`);
 await browser.close();
 console.log(JSON.stringify(summary, null, 2));
-if (
-  failures.length ||
-  srcAudit.differences.length ||
-  srcAudit.markdownHashFailures.length ||
-  srcAudit.inlineAssets.failures.length ||
-  fatalConsoleErrs.length ||
-  pageErrs.length
-)
-  process.exitCode = 1;
+if (failures.length || srcAudit.differences.length || srcAudit.markdownHashFailures.length || srcAudit.inlineAssets.failures.length || fatalConsoleErrs.length || pageErrs.length) process.exitCode = 1;

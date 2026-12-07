@@ -8,33 +8,12 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // TYPES
-import type {
-  DocsActionOperation,
-  DocsActionResult,
-  DocsHostAttachment,
-  DocsHostDocument,
-  DocsHostTreeNode,
-} from '../types.js';
+import type { DocsActionOperation, DocsActionResult, DocsHostAttch, DocsHostDocument, DocsHostTreeNode } from '../types.js';
 import type { DocBody, DocVer, Md, Sister, Tree } from '../types.js';
 
 /*//////////////////////////////////////////////////
-CONFIG
+TYPES
 //////////////////////////////////////////////////*/
-
-/**
- * Placeholder action handler replaced when a host configures the Docs surface.
- */
-export const actionProxy = {
-  // @terra-test-source docs.runtime.action-proxy.default-invoke
-  invoke: async <T = unknown>(
-    o: DocsActionOperation,
-    i?: unknown,
-  ): Promise<DocsActionResult<T>> => {
-    // Keep the host-operation signature even before a real adapter is configured.
-    void i;
-    return { error: new Error(`Docs host action is not configured: ${o}`) };
-  },
-};
 
 /**
  * Calls one named host operation with its documented request and response shape.
@@ -44,14 +23,12 @@ type ActionCall<TInput, TOutput> = (input: TInput) => Promise<DocsActionResult<T
 /**
  * List modes used by the navigation tree and by attachment inventory.
  */
-type DocListInput =
-  | { type: 'nav'; pathname: string; full?: boolean; edit?: boolean }
-  | { type: 'folderEntries'; path: string };
+type DocListInput = { type: 'nav'; pathname: string; full?: boolean; edit?: boolean } | { type: 'folderEntries'; path: string };
 
 /**
  * Result of creating a reference from another document.
  */
-type AttchResult = Partial<DocsHostAttachment> & {
+type AttchResult = Partial<DocsHostAttch> & {
   id?: string;
   title?: string;
   sourceUrl?: string;
@@ -64,16 +41,33 @@ type AttchResult = Partial<DocsHostAttachment> & {
 type WrittenDoc = DocsHostDocument & { _id?: string; _type?: string };
 
 /**
- * Symbol used by nested action proxies to retain their accumulated path.
- */
-const actionPath: unique symbol = Symbol('docsActionPath');
-/**
  * Function-like proxy whose properties extend the host operation path.
  */
 type ActionProxy = ((...args: unknown[]) => Promise<DocsActionResult<unknown>>) & {
   [key: string]: ActionProxy;
   [actionPath]: string;
 };
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
+/**
+ * Placeholder action handler replaced when a host configures the Docs surface.
+ */
+export const actionProxy = {
+  // @terra-test-source docs.runtime.action-proxy.default-invoke
+  invoke: async <T = unknown>(o: DocsActionOperation, i?: unknown): Promise<DocsActionResult<T>> => {
+    // Keep the host-operation signature even before a real adapter is configured.
+    void i;
+    return { error: new Error(`Docs host action is not configured: ${o}`) };
+  },
+};
+
+/**
+ * Symbol used by nested action proxies to retain their accumulated path.
+ */
+const actionPath: unique symbol = Symbol('docsActionPath');
 
 /**
  * Public nested action paths retained for compatibility with legacy Docs callers.
@@ -130,37 +124,19 @@ export const actions = new Proxy(
   read: {
     asset: { get: ActionCall<{ path: string }, ArrayBuffer> };
     doc: {
-      attachments: ActionCall<
-        { path: string } | { paths: string[] },
-        DocsHostAttachment[] | Sister[] | Record<string, DocsHostAttachment[] | Sister[]>
-      >;
-      get: ActionCall<
-        { access?: unknown; id?: string; path?: string; pathname?: string },
-        WrittenDoc | Md | null
-      >;
+      attachments: ActionCall<{ path: string } | { paths: string[] }, DocsHostAttch[] | Sister[] | Record<string, DocsHostAttch[] | Sister[]>>;
+      get: ActionCall<{ access?: unknown; id?: string; path?: string; pathname?: string }, WrittenDoc | Md | null>;
       list: {
-        (
-          input: Extract<DocListInput, { type: 'nav' }>,
-        ): Promise<DocsActionResult<DocsHostTreeNode[] | Tree[]>>;
-        (
-          input: Extract<DocListInput, { type: 'folderEntries' }>,
-        ): Promise<DocsActionResult<string[]>>;
-        (
-          input: Record<string, unknown>,
-        ): Promise<DocsActionResult<DocsHostTreeNode[] | Tree[] | string[]>>;
+        (input: Extract<DocListInput, { type: 'nav' }>): Promise<DocsActionResult<DocsHostTreeNode[] | Tree[]>>;
+        (input: Extract<DocListInput, { type: 'folderEntries' }>): Promise<DocsActionResult<string[]>>;
+        (input: Record<string, unknown>): Promise<DocsActionResult<DocsHostTreeNode[] | Tree[] | string[]>>;
       };
       resolvePath: ActionCall<{ path: string; title?: string }, { dir: string; path: string }>;
     };
     external: {
       pdf: ActionCall<{ url: string }, { pdfBase64?: string }>;
-      website: ActionCall<
-        { url: string; description?: string; source?: string; text?: string; title?: string },
-        { title: string; text: string }
-      >;
-      youtube: ActionCall<
-        { url: string },
-        { title?: string; transcript?: string; description?: string }
-      >;
+      website: ActionCall<{ url: string; description?: string; source?: string; text?: string; title?: string }, { title: string; text: string }>;
+      youtube: ActionCall<{ url: string }, { title?: string; transcript?: string; description?: string }>;
     };
     source: { body: ActionCall<{ source?: string }, DocBody> };
     tsdocs: ActionCall<
@@ -173,10 +149,7 @@ export const actions = new Proxy(
     util: {
       node: {
         (input: { op: 'name'; val: string }): Promise<DocsActionResult<string>>;
-        (input: {
-          op: 'fmt';
-          val: string;
-        }): Promise<DocsActionResult<{ title?: string; origName?: string; type?: string } | null>>;
+        (input: { op: 'fmt'; val: string }): Promise<DocsActionResult<{ title?: string; origName?: string; type?: string } | null>>;
       };
       pathname: ActionCall<{ path: string }, string>;
     };
@@ -185,35 +158,20 @@ export const actions = new Proxy(
     asset: {
       delete: ActionCall<{ url: string }, boolean>;
       raw: ActionCall<{ bytes: unknown; path: string }, boolean>;
-      upload: ActionCall<
-        FormData,
-        { id?: string; path?: string; src?: string; compressedSize?: number; name?: string }
-      >;
+      upload: ActionCall<FormData, { id?: string; path?: string; src?: string; compressedSize?: number; name?: string }>;
     };
     attachment: {
       add: ActionCall<{ files: Array<{ name: string }>; path: string }, unknown>;
       docRef: ActionCall<{ path: string; refId: string; title?: string }, AttchResult>;
       link: ActionCall<{ path: string; url: string; type: string; title?: string }, AttchResult>;
-      move: ActionCall<
-        { sourceDocPath: string; targetDocPath: string; attachmentKey: string },
-        boolean | AttchResult
-      >;
-      remoteFile: ActionCall<
-        { path: string; url: string; type: string; title?: string },
-        AttchResult
-      >;
-      rename: ActionCall<
-        { docPath: string; attachmentKey: string; newName: string },
-        boolean | AttchResult
-      >;
+      move: ActionCall<{ sourceDocPath: string; targetDocPath: string; attachmentKey: string }, boolean | AttchResult>;
+      remoteFile: ActionCall<{ path: string; url: string; type: string; title?: string }, AttchResult>;
+      rename: ActionCall<{ docPath: string; attachmentKey: string; newName: string }, boolean | AttchResult>;
       rm: ActionCall<{ docPath: string; attachmentKey: string }, boolean>;
       youtube: ActionCall<{ path: string; url: string }, AttchResult>;
     };
     doc: {
-      asset: ActionCall<
-        { component: string; description?: string; path: string; title?: string },
-        WrittenDoc
-      >;
+      asset: ActionCall<{ component: string; description?: string; path: string; title?: string }, WrittenDoc>;
       commit: ActionCall<
         {
           content?: unknown[] | undefined;
@@ -225,15 +183,8 @@ export const actions = new Proxy(
         },
         WrittenDoc | Md | null
       >;
-      createGroup: ActionCall<
-        { title: string; path: string; sectionId: string },
-        (DocsHostTreeNode | Tree) & { _id?: string }
-      >;
-      createSection: ActionCall<
-        { title: string },
-        | { group: WrittenDoc; leaf: WrittenDoc; section: WrittenDoc }
-        | { _id?: string; id?: string; path?: string; title?: string }
-      >;
+      createGroup: ActionCall<{ title: string; path: string; sectionId: string }, (DocsHostTreeNode | Tree) & { _id?: string }>;
+      createSection: ActionCall<{ title: string }, { group: WrittenDoc; leaf: WrittenDoc; section: WrittenDoc } | { _id?: string; id?: string; path?: string; title?: string }>;
       editor: ActionCall<
         {
           source?: string | undefined;
@@ -248,10 +199,7 @@ export const actions = new Proxy(
         WrittenDoc
       >;
       hue: ActionCall<{ id: string; hue: number }, boolean>;
-      reorder: ActionCall<
-        { id: string; field?: string; items: Array<Record<string, unknown>> },
-        DocsHostTreeNode[] | null
-      >;
+      reorder: ActionCall<{ id: string; field?: string; items: Array<Record<string, unknown>> }, DocsHostTreeNode[] | null>;
       retargetSources: ActionCall<{ sourceIds: string[]; targetId: string }, boolean>;
       retitle: ActionCall<{ id: string; title: string }, boolean>;
       rm: ActionCall<{ assets?: boolean; path: string; type: 'asset' | 'doc' | 'folder' }, boolean>;

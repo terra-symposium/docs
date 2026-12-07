@@ -11,41 +11,18 @@ IMPORTS
 import { createContext, useCallback, useContext, useState } from 'react';
 
 // COMPONENTS
-import {
-  Button,
-  Checkbox,
-  Fieldset,
-  Input,
-  Label,
-  Legend,
-  RadioGroup,
-  RadioGroupCard,
-  Textarea,
-} from '@terra-symposium/styling/ui';
+import { Button, Fieldset, Input, Legend, MappedFormFields, RadioGroup, RadioGroupCard } from '@terra-symposium/styling/ui';
 
 // DATA
 import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
 
 // TYPES
 import type { JSX, ReactNode } from 'react';
-import type {
-  QuizDocument,
-  QuizQuestion,
-  DocsPageQuiz,
-  QuizBlockProps,
-  QuizConfig,
-  QuizQuestionType,
-  GeneratedQuizDocument,
-  GeneratedQuizQuestion,
-} from '../../lib/types.js';
+import type { QuizDocument, QuizQuestion, DocsPageQuiz, QuizBlockProps, QuizConfig, QuizQuestionType, GeneratedQuizDocument, GeneratedQuizQuestion } from '../../lib/types.js';
 
 /*//////////////////////////////////////////////////
-CONFIG
+TYPES
 //////////////////////////////////////////////////*/
-
-const TEXT_SM_TEXT_PRIMARY_10_CLASS = 'text-sm text-primary-10';
-const FLEX_COL_GAP_1_CLASS = 'flex-col gap-1';
-const QUIZ_CLASS = 'quiz my-6 rounded-xl border border-primary-6 bg-primary-2 p-5';
 
 /**
  * Current document, authored bank, and generation settings shared with quiz controls.
@@ -57,10 +34,23 @@ type QuizCtxVal = {
   authoredQuiz: DocsPageQuiz | null;
   registerAuthoredQuiz: (quiz: DocsPageQuiz) => void;
 };
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
+const TEXT_SM_TEXT_PRIMARY_10_CLASS = 'text-sm text-primary-10';
+const FLEX_COL_GAP_1_CLASS = 'flex-col gap-1';
+const QUIZ_CLASS = 'quiz my-6 rounded-xl border border-primary-6 bg-primary-2 p-5';
+
 const QuizCtx = createContext<QuizCtxVal | null>(null);
 
 /*//////////////////////////////////////////////////
 HELPERS
+//////////////////////////////////////////////////*/
+
+/*//////////////////////////////////////////////////
+COMPONENTS
 //////////////////////////////////////////////////*/
 
 /**
@@ -87,14 +77,9 @@ export function QuizProvider({
   authoredQuiz?: QuizDocument;
   children: ReactNode;
 }): JSX.Element {
-  const [registered, setRegistered] = useState<{ markdown: string; quiz: DocsPageQuiz } | null>(
-    null,
-  );
+  const [registered, setRegistered] = useState<{ markdown: string; quiz: DocsPageQuiz } | null>(null);
   // hygiene-ignore single-use -- Keep quiz registration named as the boundary between authored data and the live registry.
-  const registerAuthoredQuiz = useCallback(
-    (quiz: DocsPageQuiz) => setRegistered({ markdown: md, quiz }),
-    [md],
-  );
+  const registerAuthoredQuiz = useCallback((quiz: DocsPageQuiz) => setRegistered({ markdown: md, quiz }), [md]);
   return (
     <QuizCtx.Provider
       value={{
@@ -132,22 +117,14 @@ export function useQuizContext(): QuizCtxVal | null {
 export function parseGeneratedQuiz(v: unknown): GeneratedQuizDocument {
   if (!v || typeof v !== 'object') throw new Error('The quiz endpoint returned invalid quiz data.');
   const c = v as Record<string, unknown>;
-  if (
-    typeof c.title !== 'string' ||
-    !c.title.trim() ||
-    !Array.isArray(c.questions) ||
-    c.questions.length === 0 ||
-    c.questions.length > 20
-  )
+  if (typeof c.title !== 'string' || !c.title.trim() || !Array.isArray(c.questions) || c.questions.length === 0 || c.questions.length > 20)
     throw new Error('The quiz endpoint must return a title and between one and twenty questions.');
   return {
     title: c.title,
     questions: c.questions.map((v): GeneratedQuizQuestion => {
-      if (!v || typeof v !== 'object')
-        throw new Error('The quiz endpoint returned an invalid question.');
+      if (!v || typeof v !== 'object') throw new Error('The quiz endpoint returned an invalid question.');
       const q = v as Record<string, unknown>;
-      if (typeof q.prompt !== 'string' || !q.prompt.trim())
-        throw new Error('Each question needs a prompt.');
+      if (typeof q.prompt !== 'string' || !q.prompt.trim()) throw new Error('Each question needs a prompt.');
       if (q.type === 'multipleChoice') {
         if (
           !Array.isArray(q.opts) ||
@@ -157,9 +134,7 @@ export function parseGeneratedQuiz(v: unknown): GeneratedQuizDocument {
           typeof q.answer !== 'string' ||
           !q.opts.includes(q.answer)
         )
-          throw new Error(
-            'Multiple choice questions need options and a correct answer selected from those options.',
-          );
+          throw new Error('Multiple choice questions need options and a correct answer selected from those options.');
         return {
           type: q.type,
           prompt: q.prompt,
@@ -174,8 +149,7 @@ export function parseGeneratedQuiz(v: unknown): GeneratedQuizDocument {
           !Array.isArray(q.answers) ||
           q.answers.length === 0 ||
           !q.answers.every((i) => typeof i === 'string' && i.trim()) ||
-          (q.keywords !== undefined &&
-            (!Array.isArray(q.keywords) || !q.keywords.every((i) => typeof i === 'string')))
+          (q.keywords !== undefined && (!Array.isArray(q.keywords) || !q.keywords.every((i) => typeof i === 'string')))
         )
           throw new Error('Keyword questions need at least one accepted answer.');
         return {
@@ -203,30 +177,15 @@ export function parseGeneratedQuiz(v: unknown): GeneratedQuizDocument {
 export function parseQuiz(v: unknown): QuizDocument {
   if (!v || typeof v !== 'object') throw new Error('The authored quiz data must be a JSON object.');
   const c = v as Record<string, unknown>;
-  if (
-    typeof c.title !== 'string' ||
-    !c.title.trim() ||
-    !Array.isArray(c.questions) ||
-    c.questions.length === 0
-  )
-    throw new Error('Authored quiz data needs a title and at least one question.');
+  if (typeof c.title !== 'string' || !c.title.trim() || !Array.isArray(c.questions) || c.questions.length === 0) throw new Error('Authored quiz data needs a title and at least one question.');
   return {
     title: c.title,
     questions: c.questions.map((item): QuizQuestion => {
-      if (!item || typeof item !== 'object')
-        throw new Error('Each authored quiz question must be a JSON object.');
+      if (!item || typeof item !== 'object') throw new Error('Each authored quiz question must be a JSON object.');
       const q = item as Record<string, unknown>;
-      if (
-        typeof q.title !== 'string' ||
-        !q.title.trim() ||
-        typeof q.prompt !== 'string' ||
-        !q.prompt.trim() ||
-        typeof q.answer !== 'string' ||
-        !q.answer.trim()
-      )
+      if (typeof q.title !== 'string' || !q.title.trim() || typeof q.prompt !== 'string' || !q.prompt.trim() || typeof q.answer !== 'string' || !q.answer.trim())
         throw new Error('Each authored quiz question needs a title, prompt, and answer.');
-      if ([q.prompt, q.answer].some(containsQuizNestedContainer))
-        throw new Error('Quiz prompts and answers cannot contain callouts, tabs, or accordions.');
+      if ([q.prompt, q.answer].some(containsQuizNestedContainer)) throw new Error('Quiz prompts and answers cannot contain callouts, tabs, or accordions.');
       return { title: q.title, prompt: q.prompt, answer: q.answer };
     }),
   };
@@ -240,9 +199,7 @@ export function parseQuiz(v: unknown): QuizDocument {
  * @return Whether the text contains a standalone Docs container delimiter.
  */
 function containsQuizNestedContainer(markdown: string): boolean {
-  return /^(?:\s*:{3,}(?:[\w-]+(?:\[[^\]\n]*\])?)?\s*|\s*\|\|\|(?:\[[^\]\n]*\])?\s*|\s*===(?:\[[^\]\n]*\])?\s*)$/m.test(
-    markdown,
-  );
+  return /^(?:\s*:{3,}(?:[\w-]+(?:\[[^\]\n]*\])?)?\s*|\s*\|\|\|(?:\[[^\]\n]*\])?\s*|\s*===(?:\[[^\]\n]*\])?\s*)$/m.test(markdown);
 }
 
 /**
@@ -257,13 +214,7 @@ function isCorrectAnswer(question: GeneratedQuizQuestion, response: string): boo
   const norm = response.trim().toLowerCase();
   if (!norm) return false;
   if (question.type === 'multipleChoice') return response.trim() === question.answer;
-  return (
-    question.answers.some((a) => norm === a.trim().toLowerCase()) ||
-    Boolean(
-      question.keywords?.length &&
-      question.keywords.every((k) => norm.includes(k.trim().toLowerCase())),
-    )
-  );
+  return question.answers.some((a) => norm === a.trim().toLowerCase()) || Boolean(question.keywords?.length && question.keywords.every((k) => norm.includes(k.trim().toLowerCase())));
 }
 
 /**
@@ -275,15 +226,7 @@ function isCorrectAnswer(question: GeneratedQuizQuestion, response: string): boo
  *
  * @returns The quiz UI for the current page and generation settings.
  */
-export function QuizGenerator({
-  title,
-  markdown,
-  generate: gen,
-}: {
-  title: string;
-  markdown: string;
-  generate?: QuizConfig['generate'];
-}): JSX.Element {
+export function QuizGenerator({ title, markdown, generate: gen }: { title: string; markdown: string; generate?: QuizConfig['generate'] }): JSX.Element {
   const [stage, setStage] = useState<'setup' | 'review' | 'quiz' | 'results'>('setup');
   const [count, setCount] = useState(5);
   const [types, setTypes] = useState<QuizQuestionType[]>(['multipleChoice']);
@@ -296,20 +239,15 @@ export function QuizGenerator({
   /**
    * Replaces one generated question while preserving the rest of the quiz.
    *
-   * @param questionIndex - Position of the question to replace.
+   * @param idx - Position of the question to replace.
    * @param update - Function that returns the revised question data.
    */
-  const updateQuestion = (
-    questionIndex: number,
-    update: (question: GeneratedQuizQuestion) => GeneratedQuizQuestion,
-  ) => {
+  const updateQuestion = (idx: number, update: (question: GeneratedQuizQuestion) => GeneratedQuizQuestion) => {
     setQuiz((c) =>
       c
         ? {
             ...c,
-            questions: c.questions.map((question, i) =>
-              i === questionIndex ? update(question) : question,
-            ),
+            questions: c.questions.map((question, i) => (i === idx ? update(question) : question)),
           }
         : c,
     );
@@ -319,43 +257,38 @@ export function QuizGenerator({
     <section className={QUIZ_CLASS} aria-label="Quiz generator">
       <h2 className="mb-2 text-xl font-semibold">{quiz?.title ?? `Quiz: ${title}`}</h2>
       {err && (
-        <p
-          role="alert"
-          className="mb-3 rounded-md border border-destructive-7 p-3 text-sm text-destructive-11"
-        >
+        <p role="alert" className="mb-3 rounded-md border border-destructive-7 p-3 text-sm text-destructive-11">
           {err}
         </p>
       )}
       {stage === 'setup' && (
         <div className="space-y-4">
-          <p className={TEXT_SM_TEXT_PRIMARY_10_CLASS}>
-            Generate a quiz from this leaf. Your quiz is kept in this page session only.
-          </p>
-          <Label className="max-w-xs flex-col gap-1">
-            Number of questions
-            <Input
-              type="number"
-              min={1}
-              max={20}
-              value={count}
-              onChange={(e) => setCount(Math.max(1, Math.min(20, Number(e.target.value) || 1)))}
-            />
-          </Label>
-          <Fieldset className="flex flex-wrap gap-4 text-sm">
+          <p className={TEXT_SM_TEXT_PRIMARY_10_CLASS}>Generate a quiz from this leaf. Your quiz is kept in this page session only.</p>
+          <MappedFormFields
+            className="max-w-xs"
+            data={[
+              {
+                type: 'input',
+                label: 'Number of questions',
+                inputType: 'number',
+                min: '1',
+                max: '20',
+                value: String(count),
+                onInputChange: (e) => setCount(Math.max(1, Math.min(20, Number(e.target.value) || 1))),
+              },
+            ]}
+          />
+          <Fieldset className="text-sm">
             <Legend className="mb-2">Question types</Legend>
-            {(['multipleChoice', 'keyword'] as const).map((t) => (
-              <Label key={t} className="gap-2">
-                <Checkbox
-                  checked={types.includes(t)}
-                  onCheckedChange={() =>
-                    setTypes((curr) =>
-                      curr.includes(t) ? curr.filter((i) => i !== t) : [...curr, t],
-                    )
-                  }
-                />
-                {t === 'multipleChoice' ? 'Multiple choice' : 'Keyword answer'}
-              </Label>
-            ))}
+            <MappedFormFields
+              data={(['multipleChoice', 'keyword'] as const).map((t) => ({
+                type: 'checkbox' as const,
+                label: t === 'multipleChoice' ? 'Multiple choice' : 'Keyword answer',
+                orientation: 'horizontal' as const,
+                checked: types.includes(t),
+                onCheckedChange: () => setTypes((curr) => (curr.includes(t) ? curr.filter((i) => i !== t) : [...curr, t])),
+              }))}
+            />
           </Fieldset>
           <Button
             disabled={loading}
@@ -372,25 +305,13 @@ export function QuizGenerator({
                 }
                 setLoading(true);
                 try {
-                  const generated = parseGeneratedQuiz(
-                    await gen({ title, markdown, count, types }),
-                  );
-                  if (generated.questions.length !== count)
-                    throw new Error(
-                      `The quiz endpoint returned ${generated.questions.length} questions; ${count} were requested.`,
-                    );
-                  if (generated.questions.some((question) => !types.includes(question.type)))
-                    throw new Error(
-                      'The quiz endpoint returned a question type that was not selected.',
-                    );
+                  const generated = parseGeneratedQuiz(await gen({ title, markdown, count, types }));
+                  if (generated.questions.length !== count) throw new Error(`The quiz endpoint returned ${generated.questions.length} questions; ${count} were requested.`);
+                  if (generated.questions.some((question) => !types.includes(question.type))) throw new Error('The quiz endpoint returned a question type that was not selected.');
                   setQuiz(generated);
                   setStage('review');
                 } catch (cause) {
-                  setErr(
-                    cause instanceof Error
-                      ? cause.message
-                      : 'Quiz generation failed. Please try again.',
-                  );
+                  setErr(cause instanceof Error ? cause.message : 'Quiz generation failed. Please try again.');
                 } finally {
                   setLoading(false);
                 }
@@ -404,95 +325,58 @@ export function QuizGenerator({
       )}
       {stage === 'review' && quiz && (
         <div className="space-y-4">
-          <p className={TEXT_SM_TEXT_PRIMARY_10_CLASS}>
-            Review and edit the questions before starting.
-          </p>
+          <p className={TEXT_SM_TEXT_PRIMARY_10_CLASS}>Review and edit the questions before starting.</p>
           {quiz.questions.map((v, i) => (
             <Fieldset key={i} className="space-y-2 rounded-lg border border-primary-6 p-4">
               <Legend className="px-1">
                 Question {i + 1} · {v.type === 'multipleChoice' ? 'Multiple choice' : 'Keyword'}
               </Legend>
-              <Label className={FLEX_COL_GAP_1_CLASS}>
-                Prompt
-                <Input
-                  value={v.prompt}
-                  onChange={(event) =>
-                    updateQuestion(i, (q) => ({
-                      ...q,
-                      prompt: event.target.value,
-                    }))
-                  }
-                />
-              </Label>
-              {v.type === 'multipleChoice' ? (
-                <>
-                  <Label className={FLEX_COL_GAP_1_CLASS}>
-                    Options (one per line)
-                    <Textarea
-                      value={v.opts.join('\n')}
-                      onChange={(event) =>
-                        updateQuestion(i, (q) =>
-                          q.type === 'multipleChoice'
-                            ? { ...q, opts: event.target.value.split('\n') }
-                            : q,
-                        )
-                      }
-                    />
-                  </Label>
-                  <Label className={FLEX_COL_GAP_1_CLASS}>
-                    Correct answer
-                    <Input
-                      value={v.answer}
-                      onChange={(event) =>
-                        updateQuestion(i, (q) =>
-                          q.type === 'multipleChoice' ? { ...q, answer: event.target.value } : q,
-                        )
-                      }
-                    />
-                  </Label>
-                </>
-              ) : (
-                <div className="space-y-2">
-                  <Label className={FLEX_COL_GAP_1_CLASS}>
-                    Accepted answers (one per line)
-                    <Textarea
-                      value={v.answers.join('\n')}
-                      onChange={(event) =>
-                        updateQuestion(i, (q) =>
-                          q.type === 'keyword'
-                            ? { ...q, answers: event.target.value.split('\n') }
-                            : q,
-                        )
-                      }
-                    />
-                  </Label>
-                  <Label className={FLEX_COL_GAP_1_CLASS}>
-                    Hint keywords (one per line)
-                    <Textarea
-                      value={v.keywords?.join('\n') ?? ''}
-                      onChange={(event) =>
-                        updateQuestion(i, (q) =>
-                          q.type === 'keyword'
-                            ? { ...q, keywords: event.target.value.split('\n') }
-                            : q,
-                        )
-                      }
-                    />
-                  </Label>
-                </div>
-              )}
-              <Label className={FLEX_COL_GAP_1_CLASS}>
-                Explanation
-                <Input
-                  value={v.explanation ?? ''}
-                  onChange={(event) =>
-                    updateQuestion(i, (q) => ({
-                      ...q,
-                      explanation: event.target.value,
-                    }))
-                  }
-                />
-              </Label>
+              <MappedFormFields
+                fieldClassName={FLEX_COL_GAP_1_CLASS}
+                data={[
+                  {
+                    type: 'input',
+                    label: 'Prompt',
+                    value: v.prompt,
+                    onValueChange: (value) => updateQuestion(i, (q) => ({ ...q, prompt: value })),
+                  },
+                  ...(v.type === 'multipleChoice'
+                    ? [
+                        {
+                          type: 'textarea' as const,
+                          label: 'Options (one per line)',
+                          value: v.opts.join('\n'),
+                          onValueChange: (value: string) => updateQuestion(i, (q) => (q.type === 'multipleChoice' ? { ...q, opts: value.split('\n') } : q)),
+                        },
+                        {
+                          type: 'input' as const,
+                          label: 'Correct answer',
+                          value: v.answer,
+                          onValueChange: (value: string) => updateQuestion(i, (q) => (q.type === 'multipleChoice' ? { ...q, answer: value } : q)),
+                        },
+                      ]
+                    : [
+                        {
+                          type: 'textarea' as const,
+                          label: 'Accepted answers (one per line)',
+                          value: v.answers.join('\n'),
+                          onValueChange: (value: string) => updateQuestion(i, (q) => (q.type === 'keyword' ? { ...q, answers: value.split('\n') } : q)),
+                        },
+                        {
+                          type: 'textarea' as const,
+                          label: 'Hint keywords (one per line)',
+                          value: v.keywords?.join('\n') ?? '',
+                          onValueChange: (value: string) => updateQuestion(i, (q) => (q.type === 'keyword' ? { ...q, keywords: value.split('\n') } : q)),
+                        },
+                      ]),
+                  {
+                    type: 'input',
+                    label: 'Explanation',
+                    value: v.explanation ?? '',
+                    onValueChange: (value) => updateQuestion(i, (q) => ({ ...q, explanation: value })),
+                  },
+                ]}
+              />
             </Fieldset>
           ))}
           <div className={DOCS_LAYOUT_CLASSES.controlRow}>
@@ -509,11 +393,7 @@ export function QuizGenerator({
                   setIndex(0);
                   setStage('quiz');
                 } catch (cause) {
-                  setErr(
-                    cause instanceof Error
-                      ? cause.message
-                      : 'Fix invalid quiz questions before starting.',
-                  );
+                  setErr(cause instanceof Error ? cause.message : 'Fix invalid quiz questions before starting.');
                 }
               }}
               variant="primary-saturated"
@@ -551,14 +431,7 @@ export function QuizGenerator({
                 className="space-y-2"
               >
                 {question.opts.map((o, i) => (
-                  <RadioGroupCard
-                    key={`${i}-${o}`}
-                    id={`quiz-${index}-${i}`}
-                    value={o}
-                    variant="primary"
-                    size="sm"
-                    className="flex-row items-center gap-2 space-y-0"
-                  >
+                  <RadioGroupCard key={`${i}-${o}`} id={`quiz-${index}-${i}`} value={o} variant="primary" size="sm" className="flex-row items-center gap-2 space-y-0">
                     {o}
                   </RadioGroupCard>
                 ))}
@@ -566,52 +439,47 @@ export function QuizGenerator({
             </Fieldset>
           ) : (
             <div className="space-y-2">
-              <Input
-                className="bg-background"
-                aria-label="Your answer"
-                value={answers[index] ?? ''}
-                onChange={(e) =>
-                  setAnswers((curr) => {
-                    const n = [...curr];
-                    n[index] = e.target.value;
-                    return n;
-                  })
-                }
-                onChangeCapture={() =>
-                  setCheckedAnswers((curr) => {
-                    const n = [...curr];
-                    n[index] = false;
-                    return n;
-                  })
-                }
+              <MappedFormFields
+                data={[
+                  {
+                    label: 'Your answer',
+                    control: (
+                      <Input
+                        className="bg-background"
+                        aria-label="Your answer"
+                        value={answers[index] ?? ''}
+                        onChange={(e) =>
+                          setAnswers((curr) => {
+                            const n = [...curr];
+                            n[index] = e.target.value;
+                            return n;
+                          })
+                        }
+                        onChangeCapture={() =>
+                          setCheckedAnswers((curr) => {
+                            const n = [...curr];
+                            n[index] = false;
+                            return n;
+                          })
+                        }
+                      />
+                    ),
+                  },
+                ]}
               />
-              {question.keywords?.length ? (
-                <p className={TEXT_SM_TEXT_PRIMARY_10_CLASS}>
-                  Hint: include {question.keywords.join(', ')}.
-                </p>
-              ) : null}
+              {question.keywords?.length ? <p className={TEXT_SM_TEXT_PRIMARY_10_CLASS}>Hint: include {question.keywords.join(', ')}.</p> : null}
             </div>
           )}
           {checkedAnswers[index] && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="rounded-md border border-primary-6 p-3"
-            >
+            <div role="status" aria-live="polite" className="rounded-md border border-primary-6 p-3">
               <p className="font-medium">
-                {isCorrectAnswer(question, answers[index] ?? '')
-                  ? 'Correct.'
-                  : `Not quite. Answer: ${question.type === 'multipleChoice' ? question.answer : question.answers.join(' / ')}`}
+                {isCorrectAnswer(question, answers[index] ?? '') ? 'Correct.' : `Not quite. Answer: ${question.type === 'multipleChoice' ? question.answer : question.answers.join(' / ')}`}
               </p>
               {question.explanation && <p className="mt-1 text-sm">{question.explanation}</p>}
             </div>
           )}
           <div className={DOCS_LAYOUT_CLASSES.controlRow}>
-            <Button
-              disabled={index === 0}
-              onClick={() => setIndex((i) => i - 1)}
-              variant="primary-outline"
-            >
+            <Button disabled={index === 0} onClick={() => setIndex((i) => i - 1)} variant="primary-outline">
               Previous
             </Button>
             {!checkedAnswers[index] ? (
@@ -642,12 +510,7 @@ export function QuizGenerator({
       {stage === 'results' && quiz && (
         <div className="space-y-4">
           <p className="text-lg font-medium">
-            Score:{' '}
-            {quiz.questions.reduce(
-              (s, v, i) => s + Number(isCorrectAnswer(v, (answers[i] ?? '').trim())),
-              0,
-            )}{' '}
-            / {quiz.questions.length}
+            Score: {quiz.questions.reduce((s, v, i) => s + Number(isCorrectAnswer(v, (answers[i] ?? '').trim())), 0)} / {quiz.questions.length}
           </p>
           {quiz.questions.map((v, i) => {
             return (
@@ -655,11 +518,7 @@ export function QuizGenerator({
                 <h3 className="font-medium">
                   {i + 1}. {v.prompt}
                 </h3>
-                <p className="text-sm">
-                  {isCorrectAnswer(v, (answers[i] ?? '').trim())
-                    ? 'Correct'
-                    : `Answer: ${v.type === 'multipleChoice' ? v.answer : v.answers.join(' / ')}`}
-                </p>
+                <p className="text-sm">{isCorrectAnswer(v, (answers[i] ?? '').trim()) ? 'Correct' : `Answer: ${v.type === 'multipleChoice' ? v.answer : v.answers.join(' / ')}`}</p>
                 {v.explanation && <p className="mt-1 text-sm text-primary-10">{v.explanation}</p>}
               </article>
             );
@@ -712,10 +571,7 @@ export function QuizBlock({ data, renderMd }: QuizBlockProps = {}): JSX.Element 
       return <Quiz quiz={parseQuiz(data)} {...(renderMd ? { renderMd } : {})} />;
     } catch (cause) {
       return (
-        <p
-          role="alert"
-          className="rounded-md border border-destructive-7 p-3 text-sm text-destructive-11"
-        >
+        <p role="alert" className="rounded-md border border-destructive-7 p-3 text-sm text-destructive-11">
           {cause instanceof Error ? cause.message : 'Authored quiz JSON is invalid.'}
         </p>
       );
@@ -734,28 +590,22 @@ export function QuizBlock({ data, renderMd }: QuizBlockProps = {}): JSX.Element 
  *
  * @return Interactive quiz content.
  */
-export function Quiz({
-  quiz,
-  renderMd,
-}: {
-  quiz: QuizDocument;
-  renderMd?: (md: string) => ReactNode;
-}): JSX.Element {
+export function Quiz({ quiz, renderMd }: { quiz: QuizDocument; renderMd?: (md: string) => ReactNode }): JSX.Element {
   // STATES
   const questions = quiz.questions;
-  const [index, setIndex] = useState(0);
+  const [idx, setIdx] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
-  const question = questions[index];
+  const q = questions[idx];
   const render = (src: string): ReactNode => (renderMd ? renderMd(src) : <pre>{src}</pre>);
 
   // QUIZ HELPERS
   const moveTo = (next: number): void => {
-    setIndex(next);
+    setIdx(next);
     setShowAnswer(false);
   };
 
   // RENDER
-  if (!question)
+  if (!q)
     return (
       <section className={QUIZ_CLASS} data-docs-quiz>
         <h3 className="mb-2 text-xl font-semibold">Question bank unavailable</h3>
@@ -766,15 +616,15 @@ export function Quiz({
     <section className={QUIZ_CLASS} data-docs-quiz aria-label={quiz.title}>
       {/* progress */}
       <p className="text-sm mb-4" aria-live="polite">
-        Question {index + 1} of {questions.length}
+        Question {idx + 1} of {questions.length}
       </p>
       {/* question */}
-      <h3 className="mb-3 text-xl font-semibold">{question.title}</h3>
-      {render(question.prompt)}
+      <h3 className="mb-3 text-xl font-semibold">{q.title}</h3>
+      {render(q.prompt)}
       {/* answer */}
       {showAnswer ? (
         <div className="mt-4" data-docs-quiz-answer>
-          {render(question.answer)}
+          {render(q.answer)}
         </div>
       ) : (
         <Button variant="primary-outline" onClick={() => setShowAnswer(true)}>
@@ -783,11 +633,11 @@ export function Quiz({
       )}
       {/* controls */}
       <nav className="mt-5 flex items-center justify-between gap-3" aria-label="Quiz questions">
-        <Button variant="primary-outline" disabled={index === 0} onClick={() => moveTo(index - 1)}>
+        <Button variant="primary-outline" disabled={idx === 0} onClick={() => moveTo(idx - 1)}>
           Previous
         </Button>
-        <Button variant="primary-saturated" onClick={() => moveTo((index + 1) % questions.length)}>
-          {index === questions.length - 1 ? 'Restart quiz' : 'Next question'}
+        <Button variant="primary-saturated" onClick={() => moveTo((idx + 1) % questions.length)}>
+          {idx === questions.length - 1 ? 'Restart quiz' : 'Next question'}
         </Button>
       </nav>
     </section>

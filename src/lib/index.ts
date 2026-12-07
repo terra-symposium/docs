@@ -8,38 +8,19 @@ export { DocsSiteLayout } from '../components/SiteLayout.js';
 export { DocsStaticWorkspace } from '../components/workspace/index.js';
 export type { DocsMode, DocsProps, DocsValue } from './types.js';
 export { DocsNavigation } from '../components/workspace/navigation.js';
-export {
-  DocsTextBlock,
-  docsTextBlocks,
-  DocsImage,
-  docsImageRenderer,
-} from '../components/docs/blocks/index.js';
+export { DocsTextBlock, docsTextBlocks, DocsImage, docsImageRenderer } from '../components/docs/blocks/index.js';
 export type { DocsNavNode } from './types.js';
 export { renderMd } from './docs/markdown.js';
 export { DocsMd, MdAccordions, MdTabs } from '../components/docs/view.js';
 export type { DocsMdProps } from './types.js';
 export { mdToDocsVal, docsValToMd } from './docs/markdown-model.js';
-export {
-  DOCS_BLOCK_FIELDS,
-  defaultDocsBlock,
-  DocsRichBlock,
-} from '../components/docs/blocks/index.js';
+export { DOCS_BLOCK_FIELDS, defaultDocsBlock, DocsRichBlock } from '../components/docs/blocks/index.js';
 export { DOCS_BLOCK_TYPES, enabledDocsBlocks, mdHeadingDepthIssues } from './docs/block-types.js';
 export type { DocsBlockOpts, DocsBlockType, DocsEditorBlockType, RichBlock } from './types.js';
 export { QuizBlock, QuizGenerator } from '../components/docs/quiz.js';
 export { parseQuiz, parseGeneratedQuiz } from '../components/docs/quiz.js';
-export type {
-  QuizDocument,
-  QuizQuestion,
-  QuizConfig,
-  QuizBlockProps,
-  QuizGenerationInput,
-  QuizQuestionType,
-} from './types.js';
-export {
-  DocsWorkspace,
-  DocsWorkspace as TerraDocsWorkspace,
-} from '../components/workspace/index.js';
+export type { QuizDocument, QuizQuestion, QuizConfig, QuizBlockProps, QuizGenerationInput, QuizQuestionType } from './types.js';
+export { DocsWorkspace, DocsWorkspace as TerraDocsWorkspace } from '../components/workspace/index.js';
 export { DocsLocalWorkspace } from '../components/workspace/index.js';
 export type { DocsLocalPage, DocsLocalWorkspaceProps } from './types.js';
 export {
@@ -71,7 +52,7 @@ export type {
   DocsResolvedRoute,
   DocsCustomBlock,
   DocsHostAdapter,
-  DocsHostAttachment,
+  DocsHostAttch,
   DocsHostCapabilities,
   DocsHostDocument,
   DocsHostTreeNode,
@@ -79,11 +60,4 @@ export type {
   DocsWorkspaceProps,
   DocsWorkspaceProps as TerraDocsWorkspaceProps,
 } from './types.js';
-export type {
-  DocsAttachment,
-  DocsLeaf,
-  DocsBranch,
-  DocsTree,
-  DocsGroup,
-  DocsSection,
-} from './types.js';
+export type { DocsAttachment, DocsLeaf, DocsBranch, DocsTree, DocsGroup, DocsSection } from './types.js';

@@ -61,21 +61,13 @@ COMPONENTS
  * @returns A ghost button and its dialog.
  */
 // @terra-test-source docs.datatable.dialog-cell
-export function DataTableDialogCell<T>({
-  data,
-  label,
-  children,
-}: DataTableDialogCellProps<T>): JSX.Element {
+export function DataTableDialogCell<T>({ data, label, children }: DataTableDialogCellProps<T>): JSX.Element {
   const [open, setOpen] = useState(false);
   // @terra-test-source docs.datatable.dialog-cell.open
   const openDialog = (): void => setOpen(true);
   return (
     <>
-      <Button
-        variant="ghost"
-        className="size-full rounded-none p-0 font-normal"
-        onClick={openDialog}
-      >
+      <Button variant="ghost" className="size-full rounded-none p-0 font-normal" onClick={openDialog}>
         {label}
       </Button>
       {/* keep dialog state local so column definitions only describe content. */}
@@ -99,14 +91,7 @@ export function DataTableDialogCell<T>({
  * @returns A vertical list of switch rows.
  */
 // @terra-test-source docs.datatable.toggle-list
-export function DataTableToggleList<T>({
-  items,
-  getKey,
-  getLabel,
-  getChecked,
-  getDisabled,
-  onToggle,
-}: DataTableToggleListProps<T>): JSX.Element {
+export function DataTableToggleList<T>({ items, getKey, getLabel, getChecked, getDisabled, onToggle }: DataTableToggleListProps<T>): JSX.Element {
   return (
     <div className="space-y-4">
       {items.map(

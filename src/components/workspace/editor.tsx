@@ -10,18 +10,7 @@ IMPORTS
 // API
 import { getDocsHostAdapter } from '../../lib/workspace/host-runtime.js';
 import { uploadAssetChunked } from '../../lib/workspace/assets.js';
-import {
-  $surfaceReady,
-  useTransitionState,
-  clearTransition,
-  useAtom,
-  $editReadyPath,
-  $editorMounts,
-  $hydrating,
-  $mode,
-  $toolbar,
-  transitionStore,
-} from '../../lib/workspace/state.js';
+import { $surfaceReady, useTransitionState, clearTransition, useAtom, $editReadyPath, $editorMounts, $hydrating, $mode, $toolbar, transitionStore } from '../../lib/workspace/state.js';
 import { actions } from '../../lib/runtime/action-proxy.js';
 import { currLeafSrc } from '../../lib/runtime/leaf.js';
 import { cn } from '../../lib/runtime/runtime.js';
@@ -37,21 +26,15 @@ import { ErrBoundary as DocsErrBoundary } from '@terra-symposium/boundaries/reac
 import { Progress } from '@terra-symposium/styling/ui';
 
 // TYPES
-import type {
-  Mode,
-  DocBody,
-  DocsPermissionLevel,
-  Draft,
-  EditorRefs,
-  EditorSel,
-  EditorSurface,
-  ToolbarState,
-  Sister,
-} from '../../lib/types.js';
+import type { Mode, DocBody, DocsPermissionLevel, Draft, EditorRefs, EditorSel, EditorSurface, ToolbarState, Sister } from '../../lib/types.js';
 import type { ReactNode } from 'react';
 
 /*//////////////////////////////////////////////////
 EDITOR COMPONENTS
+//////////////////////////////////////////////////*/
+
+/*//////////////////////////////////////////////////
+COMPONENTS
 //////////////////////////////////////////////////*/
 
 /**
@@ -68,27 +51,12 @@ export function Loader({ className }: { className?: string }): React.JSX.Element
       <div
         aria-live="polite"
         aria-label="Loading document blocks"
-        className={cn(
-          'flex size-full flex-col items-center justify-center gap-5 bg-primary-1',
-          className,
-        )}
+        className={cn('flex size-full flex-col items-center justify-center gap-5 bg-primary-1', className)}
         data-docs-loading-overlay
         role="status"
       >
-        <img
-          alt=""
-          src={loadingImg}
-          className={cn(
-            'size-40 max-w-full object-contain grayscale contrast-150 mix-blend-color-burn dark:mix-blend-screen dark:invert',
-          )}
-        />
-        <Progress
-          className="h-3 w-56"
-          value={Math.max(
-            8,
-            mounts.expected.length ? (mounts.mounted.length / mounts.expected.length) * 100 : 0,
-          )}
-        />
+        <img alt="" src={loadingImg} className={cn('size-40 max-w-full object-contain grayscale contrast-150 mix-blend-color-burn dark:mix-blend-screen dark:invert')} />
+        <Progress className="h-3 w-56" value={Math.max(8, mounts.expected.length ? (mounts.mounted.length / mounts.expected.length) * 100 : 0)} />
         <span className="sr-only">
           Loading document blocks: {mounts.mounted.length}/{mounts.expected.length}
         </span>
@@ -133,7 +101,7 @@ export function TransitionShell({
   }>(() => ({ armed: staticContent, loading: !staticContent, ready: staticContent }));
 
   // LIFECYCLE
-  // enforces loading guard during cross-page transitions to prevent layout shifts
+  // Enforces the loading guard during cross-page transitions to prevent layout shifts.
   useEffect(() => {
     if (staticContent) {
       reported.current = false;
@@ -168,15 +136,10 @@ export function TransitionShell({
       a = false;
     };
   }, [state.loading, staticContent]);
-  // releases layout lock once the internal editor or viewer confirms mounting
+  // Releases the layout lock once the internal editor or viewer confirms mounting.
   useEffect(() => {
     if (transition === 'idle' || !state.ready || pending.current) return;
-    const tgt =
-      transition === 'local'
-        ? null
-        : transition === 'p'
-          ? '__pending__'
-          : ((typeof transition === 'string' ? transition.slice(3) : '') as Mode | 'transitioning');
+    const tgt = transition === 'local' ? null : transition === 'p' ? '__pending__' : ((typeof transition === 'string' ? transition.slice(3) : '') as Mode | 'transitioning');
     if (tgt && tgt !== '__pending__' && tgt !== mode) return;
     const frames: number[] = [];
     frames.push(
@@ -199,10 +162,7 @@ export function TransitionShell({
      * Reconciles the loading overlay with transition, hydration, and editor-mount readiness.
      */
     const check = () => {
-      const tgt =
-        typeof transition === 'string' && transition.startsWith('to-')
-          ? (transition.slice(3) as Mode)
-          : (mode as Mode);
+      const tgt = typeof transition === 'string' && transition.startsWith('to-') ? (transition.slice(3) as Mode) : (mode as Mode);
       const mounts = $editorMounts.get();
       const ready =
         $surfaceReady.get() === tgt &&
@@ -213,21 +173,14 @@ export function TransitionShell({
             mounts.expected.length === mounts.mounted.length &&
             !!root.querySelector('[data-docs-body-editor][data-docs-editor-initialized="true"]')));
       if (ready) pending.current = false;
-      setState((p) =>
-        p.ready === ready && p.loading === !ready ? p : { ...p, ready, loading: !ready },
-      );
+      setState((p) => (p.ready === ready && p.loading === !ready ? p : { ...p, ready, loading: !ready }));
     };
     // hygiene-ignore single-use -- Subscribe once during effect setup and retain those exact unsubscribers for cleanup.
-    const stop = [
-      $surfaceReady.listen(check),
-      $editReadyPath.listen(check),
-      $editorMounts.listen(check),
-      $hydrating.listen(check),
-    ];
+    const stop = [$surfaceReady.listen(check), $editReadyPath.listen(check), $editorMounts.listen(check), $hydrating.listen(check)];
     check();
     return (): void => stop.forEach((unsubscribe) => unsubscribe());
   }, [mode, path, staticContent, transition]);
-  // restores cursor or scroll position globally once shell unlocks
+  // Restores cursor or scroll position globally once the shell unlocks.
   useEffect(() => {
     transitionStore.restore?.();
   }, [state.loading, state.ready, transition]);
@@ -242,30 +195,18 @@ export function TransitionShell({
   // TRANSITION SHELL VIEW
   return (
     <DocsErrBoundary name="TransitionShell">
-      <TransitionCtx.Provider
-        value={useMemo(
-          () => ({ setLoading, setSourceReady: setSrcReady }),
-          [setLoading, setSrcReady],
-        )}
-      >
+      <TransitionCtx.Provider value={useMemo(() => ({ setLoading, setSourceReady: setSrcReady }), [setLoading, setSrcReady])}>
         <div
           ref={container}
           suppressHydrationWarning
-          className={cn(
-            'visible relative size-full min-w-0 max-w-none overflow-visible text-inherit print:m-0 print:h-auto print:min-h-0 print:w-full print:overflow-visible print:p-0',
-            className,
-          )}
+          className={cn('visible relative size-full min-w-0 max-w-none overflow-visible text-inherit print:m-0 print:h-auto print:min-h-0 print:w-full print:overflow-visible print:p-0', className)}
           data-docs-shell=""
           data-docs-mounted={mounts.mounted.length}
           data-docs-expected={mounts.expected.length}
           data-docs-mode={mode}
           data-loading={loading}
         >
-          <div
-            aria-hidden={loading ? 'true' : 'false'}
-            className={loading ? 'hidden' : 'block'}
-            data-docs-transition-content
-          >
+          <div aria-hidden={loading ? 'true' : 'false'} className={loading ? 'hidden' : 'block'} data-docs-transition-content>
             {children}
           </div>
           {loading && <Loader className="absolute inset-0 z-10" />}
@@ -337,33 +278,28 @@ export function EditProvider({
     bodyInteracted.current = true;
   }, []);
   const [err, setErr] = useState<string | null>(null);
-  // prettier-ignore
   const [state, setState] = useState<{
-        busy: string | null;
-        dirty: boolean;
-        draft: Draft;
-        loaded: boolean;
-        optimistic: boolean;
-        version: number;
-    }>({
-        busy: null,
-        dirty: false,
-        draft: { content, description: desc, path: path || pathname, source: src, title },
-        loaded: Boolean(content.length || !src),
-        optimistic: false,
-        version: 0,
-    });
+    busy: string | null;
+    dirty: boolean;
+    draft: Draft;
+    loaded: boolean;
+    optimistic: boolean;
+    version: number;
+  }>({
+    busy: null,
+    dirty: false,
+    draft: { content, description: desc, path: path || pathname, source: src, title },
+    loaded: Boolean(content.length || !src),
+    optimistic: false,
+    version: 0,
+  });
   const draftContent = isDocBody(state.draft.content) ? state.draft.content : [];
   const dirtyRef = useRef(state.dirty);
   dirtyRef.current = state.dirty;
 
   // INIT
   useEffect(() => {
-    if (
-      !(refs.current.route?.path !== path || refs.current.route?.pathname !== pathname) &&
-      (dirtyRef.current || bodyInteracted.current || srcEdited.current)
-    )
-      return;
+    if (!(refs.current.route?.path !== path || refs.current.route?.pathname !== pathname) && (dirtyRef.current || bodyInteracted.current || srcEdited.current)) return;
     srcEdited.current = false;
     bodyEdited.current = false;
     bodyInteracted.current = false;
@@ -414,9 +350,7 @@ export function EditProvider({
   }, []);
   const setCode = useCallback((c: string): void => {
     srcEdited.current = true;
-    setState((p) =>
-      c === p.draft.source ? p : { ...p, dirty: true, draft: { ...p.draft, source: c } },
-    );
+    setState((p) => (c === p.draft.source ? p : { ...p, dirty: true, draft: { ...p.draft, source: c } }));
   }, []);
   const save = useCallback(async (): Promise<void> => {
     const draft = state.draft;
@@ -427,9 +361,7 @@ export function EditProvider({
       const { data, error: err } = await actions.write.doc.save({
         description: draft.description,
         content: isDocBody(draft.content) ? draft.content : [],
-        ...(srcEdited.current || (!bodyEdited.current && draft.source)
-          ? { source: draft.source }
-          : {}),
+        ...(srcEdited.current || (!bodyEdited.current && draft.source) ? { source: draft.source } : {}),
         path: draft.path,
         title: draft.title,
       });
@@ -460,7 +392,7 @@ export function EditProvider({
     }
   }, [state.draft]);
 
-  // HELPRES
+  // HELPERS
   const setMode = useCallback(
     async (n: Mode): Promise<void> => {
       if (n === 'edit') {
@@ -469,9 +401,7 @@ export function EditProvider({
         if (loadDraft && draftPath) {
           const hostedDraft = await loadDraft(draftPath);
           if (hostedDraft) {
-            const hostedContent = Array.isArray(hostedDraft.content)
-              ? (hostedDraft.content as DocBody)
-              : [];
+            const hostedContent = Array.isArray(hostedDraft.content) ? (hostedDraft.content as DocBody) : [];
             setState((p) => ({
               ...p,
               dirty: false,
@@ -479,9 +409,7 @@ export function EditProvider({
               draft: {
                 ...p.draft,
                 content: hostedContent,
-                ...(hostedDraft.description !== undefined
-                  ? { description: hostedDraft.description }
-                  : {}),
+                ...(hostedDraft.description !== undefined ? { description: hostedDraft.description } : {}),
                 ...(hostedDraft.source !== undefined ? { source: hostedDraft.source } : {}),
                 ...(hostedDraft.title !== undefined ? { title: hostedDraft.title } : {}),
               },
@@ -496,9 +424,7 @@ export function EditProvider({
           source: state.draft.source,
         });
         if (err || !data) {
-          setErr(
-            err instanceof Error ? err.message : 'Unable to convert source to document blocks.',
-          );
+          setErr(err instanceof Error ? err.message : 'Unable to convert source to document blocks.');
           return;
         }
         if (!isDocBody(data)) {
@@ -525,17 +451,10 @@ export function EditProvider({
             return;
           }
           update({
-            content:
-              !r &&
-              Boolean(s?.text?.trim()) &&
-              s?.text?.trim().length === (refs.current.body?.innerText.trim() || '').length
-                ? d
-                : [...draftContent, ...d],
+            content: !r && Boolean(s?.text?.trim()) && s?.text?.trim().length === (refs.current.body?.innerText.trim() || '').length ? d : [...draftContent, ...d],
           });
         })
-        .catch((e) =>
-          toast.error(e instanceof Error ? e.message : 'Unable to convert pasted Markdown.'),
-        );
+        .catch((e) => toast.error(e instanceof Error ? e.message : 'Unable to convert pasted Markdown.'));
     },
     [draftContent, refs, update],
   );
@@ -638,22 +557,7 @@ export function EditProvider({
               attachFiles,
               uploadImage: async () => '',
             }),
-            [
-              attachFiles,
-              controls,
-              err,
-              insert,
-              mode,
-              markBodyInteraction,
-              onBodyChange,
-              path,
-              pathname,
-              refs,
-              save,
-              setCode,
-              setMode,
-              state,
-            ],
+            [attachFiles, controls, err, insert, mode, markBodyInteraction, onBodyChange, path, pathname, refs, save, setCode, setMode, state],
           )}
         >
           {children}
@@ -685,27 +589,12 @@ export const attchPreviewSrc = (content: unknown): string => {
  * @return `true` when the attachment name, title, or path ends in a supported text extension.
  */
 export const textAsset = (sis: Sister): boolean => {
-  return [sis.name, sis.title, sis.path].some(
-    (c) =>
-      typeof c === 'string' &&
-      /\.(?:csv|json|log|md|mdx|text|txt|xml|ya?ml)(?:[?#].*)?$/i.test(c.trim()),
-  );
+  return [sis.name, sis.title, sis.path].some((c) => typeof c === 'string' && /\.(?:csv|json|log|md|mdx|text|txt|xml|ya?ml)(?:[?#].*)?$/i.test(c.trim()));
 };
-/**
- * Renders the document attachment manager for filtering, selecting, uploading, and organizing assets.
- *
- * @param dPath Source path of the document whose attachment list is being managed.
- * @param tree Navigation tree used to resolve document and ancestor attachment scopes.
- *
- * @return The attachment manager and its upload, selection, and organization controls.
- */
-
 /**
  * Loads the shared editor only when Docs mounts its hydrated client surface.
  *
  *
  * @returns The lazily loaded content editor component.
  */
-export const ContentEditor = lazy(() =>
-  import('../docs/editor.js').then((module) => ({ default: module.ContentEditor })),
-);
+export const ContentEditor = lazy(() => import('../docs/editor.js').then((module) => ({ default: module.ContentEditor })));

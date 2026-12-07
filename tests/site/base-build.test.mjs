@@ -27,19 +27,13 @@ test('built Docs consumer serves its routes, bundles, search index, and copied a
       if (error.code !== 'ENOENT') throw error;
     }
 
-    const build = spawnSync(
-      process.execPath,
-      [join(repo, 'bin/docs.mjs'), 'build', '--base', base, '--out', output],
-      { cwd: repo, encoding: 'utf8', timeout: 120_000 },
-    );
+    const build = spawnSync(process.execPath, [join(repo, 'bin/docs.mjs'), 'build', '--base', base, '--out', output], { cwd: repo, encoding: 'utf8', timeout: 120_000 });
     assert.equal(build.status, 0, `${build.stdout}\n${build.stderr}`);
 
     const indexPath = join(output, '0-consumer/1-authoring/2-blocks/index.html');
     const html = await readFile(indexPath, 'utf8');
     assert.match(html, /href="\/preview\/0-consumer\/1-authoring\/2-blocks\/"/);
-    const bundlePaths = [
-      ...new Set([...html.matchAll(/\/preview\/_astro\/[^"&<> ]+/g)].map((match) => match[0])),
-    ];
+    const bundlePaths = [...new Set([...html.matchAll(/\/preview\/_astro\/[^"&<> ]+/g)].map((match) => match[0]))];
     assert.ok(
       bundlePaths.some((path) => path.endsWith('.js')),
       'page emits a base-prefixed script',
@@ -75,16 +69,10 @@ test('built Docs consumer serves its routes, bundles, search index, and copied a
     await new Promise((resolveListen) => server.listen(0, '127.0.0.1', resolveListen));
     try {
       const { port } = server.address();
-      for (const route of [
-        '/preview/0-consumer/1-authoring/2-blocks/',
-        '/preview/_docs/search-index.json',
-        assetPath,
-        ...bundlePaths,
-      ]) {
+      for (const route of ['/preview/0-consumer/1-authoring/2-blocks/', '/preview/_docs/search-index.json', assetPath, ...bundlePaths]) {
         const response = await globalThis.fetch(`http://127.0.0.1:${port}${route}`);
         assert.equal(response.status, 200, `${route} should be served by the mounted consumer`);
-        if (route === assetPath)
-          assert.equal(response.headers.get('content-type'), 'application/octet-stream');
+        if (route === assetPath) assert.equal(response.headers.get('content-type'), 'application/octet-stream');
       }
     } finally {
       await new Promise((resolveClose) => server.close(resolveClose));

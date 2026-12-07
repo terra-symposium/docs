@@ -16,7 +16,17 @@ import DocsSiteLayout from '../../../src/components/SiteLayout.astro';
 
 // DATA
 import { REPOSITORY_MDX_COMPONENTS } from './RepositoryMdxComponents.js';
+
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
 type Props = { slug: string };
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
 const { slug } = Astro.props;
 const title = import.meta.env.PUBLIC_DOCS_TITLE ?? 'Documentation';
 const desc = import.meta.env.PUBLIC_DOCS_DESCRIPTION ?? '';

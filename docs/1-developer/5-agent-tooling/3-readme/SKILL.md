@@ -94,33 +94,13 @@ One sentence describing the project and its audience.
 ## License
 ```
 
-For repository-root READMEs, use `Repo` > `Structure` to map the main top-level
-directories to the responsibilities they actually own. Use a single `docs/`
-entry for documentation; do not enumerate its child folders, page topics, or
-page counts. Prefer a short entry per other directory and omit generated,
-vendor, or incidental folders. Do not use fragments that depend on a previous
-list item. Use the repository's real section label (for example, `Repo`).
+For repository-root READMEs, use `Repo` > `Structure` to map the main top-level directories to the responsibilities they actually own. Use a single `docs/` entry for documentation; do not enumerate its child folders, page topics, or page counts. Prefer a short entry per other directory and omit generated, vendor, or incidental folders. Do not use fragments that depend on a previous list item. Use the repository's real section label (for example, `Repo`).
 
-Use `Documentation` to describe maintenance practice, not as a content index.
-State where authored guides live and how contributors keep them current. For a
-significant architectural choice, agents should add or update a concise,
-source-controlled decision record with context, rationale, trade-offs, and
-consequences, then link it from the relevant implementation or guide. This
-record is shared memory for future contributors and agents. Follow the repo's
-existing decision-record location; do not create competing logs or list
-individual documentation topics in the README.
+Use `Documentation` to describe maintenance practice, not as a content index. State where authored guides live and how contributors keep them current. For a significant architectural choice, agents should add or update a concise, source-controlled decision record with context, rationale, trade-offs, and consequences, then link it from the relevant implementation or guide. This record is shared memory for future contributors and agents. Follow the repo's existing decision-record location; do not create competing logs or list individual documentation topics in the README.
 
 ### Section order and repetition
 
-Keep the reader's path linear: `Overview`, `Configuration`, `Development`,
-`Repo`, then `License` when applicable. Put prerequisites, installation, and
-ordinary use under Configuration; local servers, checks, and contribution steps
-under Development; directory ownership and documentation practices under Repo.
-Avoid repeating facts across sections: summarize capabilities in Features and
-reserve Usage for instructions; put requirements in Prerequisites; describe
-each directory once in Structure; keep release and deployment facts in one
-lifecycle section; state licensing only under License; and keep README
-Documentation sections about practices rather than document inventories.
+Keep the reader's path linear: `Overview`, `Configuration`, `Development`, `Repo`, then `License` when applicable. Put prerequisites, installation, and ordinary use under Configuration; local servers, checks, and contribution steps under Development; directory ownership and documentation practices under Repo. Avoid repeating facts across sections: summarize capabilities in Features and reserve Usage for instructions; put requirements in Prerequisites; describe each directory once in Structure; keep release and deployment facts in one lifecycle section; state licensing only under License; and keep README Documentation sections about practices rather than document inventories.
 
 ## Structure and voice
 
@@ -134,17 +114,7 @@ Use prose for explanations, bullets for independent facts, and numbered steps fo
 
 Keep deployment details together. Record the host, public URL, publish directory, build command, runtime, or secret requirements once where contributors need them. Separate public client settings from secrets.
 
-For repositories with local web servers, give the root README a `Development` >
-`Local servers` section that lists every supported local app, docs, preview, and
-interactive test-harness server. Put each start command in its own one-command
-`sh` block so an editor's Run action starts only that server. For Zed projects,
-add a workspace `.zed/tasks.json` task tagged `bash-script` that runs the selected
-fenced block. Add the task in each repository too when it may be opened as its
-own Zed project. Zed's default Bash runnable can otherwise try to execute the
-README file instead of the block. Keep installation and build commands in
-separate blocks. Configure browser-based servers to open their actual local
-page on startup; name the local URL or port and any setup prerequisite. Do not
-invent a web server for command-line-only projects; state when none exists.
+For repositories with local web servers, give the root README a `Development` > `Local servers` section that lists every supported local app, docs, preview, and interactive test-harness server. Put each start command in its own one-command `sh` block so an editor's Run action starts only that server. For Zed projects, add a workspace `.zed/tasks.json` task tagged `bash-script` that runs the selected fenced block. Add the task in each repository too when it may be opened as its own Zed project. Zed's default Bash runnable can otherwise try to execute the README file instead of the block. Keep installation and build commands in separate blocks. Configure browser-based servers to open their actual local page on startup; name the local URL or port and any setup prerequisite. Do not invent a web server for command-line-only projects; state when none exists.
 
 The root README is the repository entry point. Do not add a `docs/README.md` that only links back to the root or repeats its navigation. Before removing an existing index, check whether the Docs site, links, or tooling rely on it; move useful content and update references first.
 

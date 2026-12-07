@@ -7,20 +7,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { configureDocsHost } from '@terra-symposium/docs';
 import { actionProxy } from '../../dist/lib/lib/runtime/action-proxy.js';
-import {
-  bName,
-  buildRoute,
-  cTitle,
-  dirname,
-  docsPath,
-  docsRootPath,
-  isDocsPath,
-  isEndpointVal,
-  parseRoute,
-  toNodeLabel,
-  toPaths,
-  trimTrailingSlashes,
-} from '../../dist/lib/lib/runtime/shared.js';
+import { bName, buildRoute, cTitle, dirname, docsPath, docsRootPath, isDocsPath, isEndpointVal, parseRoute, toNodeLabel, toPaths, trimTrailingSlashes } from '../../dist/lib/lib/runtime/shared.js';
 
 // @terra-test-id docs.runtime.shared.root-path
 // @terra-test-id docs.runtime.shared.trim-trailing-slashes
@@ -67,10 +54,8 @@ test('runtime.shared.to-paths flattens nested leaves and omits leaves without pa
 
 // @terra-test-id docs.runtime.shared.endpoint-value
 test('runtime.shared.endpoint-value recognizes trimmed API paths and HTTP URLs only', () => {
-  for (const value of ['/api/items', ' /API/items ', 'http://example.test', 'HTTPS://example.test'])
-    assert.equal(isEndpointVal(value), true, value);
-  for (const value of ['', '/api', 'api/items', 'mailto:a@example.test', 'relative/path'])
-    assert.equal(isEndpointVal(value), false, value);
+  for (const value of ['/api/items', ' /API/items ', 'http://example.test', 'HTTPS://example.test']) assert.equal(isEndpointVal(value), true, value);
+  for (const value of ['', '/api', 'api/items', 'mailto:a@example.test', 'relative/path']) assert.equal(isEndpointVal(value), false, value);
 });
 
 // @terra-test-id docs.runtime.shared.node-label
@@ -142,8 +127,7 @@ test('runtime.shared routes defer to the installed host adapters', () => {
     invoke: async () => ({ data: null }),
     rootPath: '/manual',
     routePath: (path) => `/manual/custom/${path}`,
-    buildRoute: (section, group, leaf) =>
-      `/host/${[section, group, leaf].filter(Boolean).join('/')}`,
+    buildRoute: (section, group, leaf) => `/host/${[section, group, leaf].filter(Boolean).join('/')}`,
     resolveRoute: () => ({
       treeId: 'section',
       branchId: 'group',

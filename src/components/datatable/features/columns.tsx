@@ -8,27 +8,11 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import {
-  coerceViewCfg,
-  fieldLabel,
-  get,
-  getAccessorKey,
-  isNamed,
-  res,
-  resPreviewField,
-  toStr,
-} from '../core/utils.js';
+import { coerceViewCfg, fieldLabel, get, getAccessorKey, isNamed, res, resPreviewField, toStr } from '../core/utils.js';
 
 // COMPONENTS
 import { Cell, Field } from '../components/field/Inputs.js';
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@terra-symposium/styling/ui';
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@terra-symposium/styling/ui';
 
 // TYPES
 import type { CellContext } from '@tanstack/react-table';
@@ -36,7 +20,7 @@ import type { JSX } from 'react';
 import type { DataRecord, DataTableProps, SchemaAttr, TableCol } from '../core/types.js';
 
 /*//////////////////////////////////////////////////
-COLUMN TYPES
+TYPES
 //////////////////////////////////////////////////*/
 
 // hygiene-ignore single-use -- Keep this named type because it documents the column builder's multi-source input contract.
@@ -94,23 +78,10 @@ FUNCTIONS
  * @returns Ordered React Table columns.
  */
 // @terra-test-source docs.datatable.columns.create-cols
-export function createCols({
-  custom,
-  data,
-  fields,
-  handleUpdate,
-  loading,
-  options: opts,
-  slots,
-  view,
-}: CreateColsProps): TableCol[] {
+export function createCols({ custom, data, fields, handleUpdate, loading, options: opts, slots, view }: CreateColsProps): TableCol[] {
   if (loading && !data.length) return [];
   // @terra-test-source docs.datatable.columns.position-end
-  const atEnd = (col: TableCol): boolean =>
-    typeof col.meta === 'object' &&
-    col.meta !== null &&
-    'position' in col.meta &&
-    (col.meta as { position?: string }).position === 'end';
+  const atEnd = (col: TableCol): boolean => typeof col.meta === 'object' && col.meta !== null && 'position' in col.meta && (col.meta as { position?: string }).position === 'end';
 
   // VIEW ORDER
   // Apply configured groups first, then add any remaining visible schema fields.
@@ -185,8 +156,7 @@ export function createCols({
             )
             .sort(
               // @terra-test-source docs.datatable.columns.nested-member-order
-              (f, s): number =>
-                active ? (index.get(f.name) ?? 1000) - (index.get(s.name) ?? 1000) : 0,
+              (f, s): number => (active ? (index.get(f.name) ?? 1000) - (index.get(s.name) ?? 1000) : 0),
             );
           const groupField = fields.find(
             // @terra-test-source docs.datatable.columns.parent-field
@@ -203,17 +173,11 @@ export function createCols({
                   // @terra-test-source docs.datatable.columns.nested-accessor
                   accessorFn: (row: DataRecord): unknown => get(row, preview?.name ?? group),
                   // @terra-test-source docs.datatable.columns.nested-cell
-                  cell: ({
-                    row,
-                    column: col,
-                  }: CellContext<DataRecord, unknown>): JSX.Element | null => {
+                  cell: ({ row, column: col }: CellContext<DataRecord, unknown>): JSX.Element | null => {
                     return col.id ? (
                       <Dialog>
                         <DialogTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            className="size-full justify-start truncate rounded-none px-1 py-0 text-xs font-normal"
-                          >
+                          <Button variant="ghost" className="size-full justify-start truncate rounded-none px-1 py-0 text-xs font-normal">
                             {preview ? res(get(row.original, preview.name), preview) : ''}
                           </Button>
                         </DialogTrigger>
@@ -231,9 +195,7 @@ export function createCols({
                                     slots[f.name]!(row.original)
                                   ) : (
                                     <div className="contents">
-                                      <div className="pt-2 font-medium capitalize text-primary-11">
-                                        {f.name.split('.')[1] ?? f.name}
-                                      </div>
+                                      <div className="pt-2 font-medium capitalize text-primary-11">{f.name.split('.')[1] ?? f.name}</div>
                                       <div className="col-span-2">
                                         <Field
                                           value={get(row.original, f.name)}
@@ -243,12 +205,7 @@ export function createCols({
                                           {...(handleUpdate
                                             ? {
                                                 // @terra-test-source docs.datatable.columns.nested-field-update
-                                                update: (val: unknown): void =>
-                                                  handleUpdate(
-                                                    toStr(row.original._id),
-                                                    f.name,
-                                                    val,
-                                                  ),
+                                                update: (val: unknown): void => handleUpdate(toStr(row.original._id), f.name, val),
                                               }
                                             : {})}
                                         />

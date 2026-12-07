@@ -27,12 +27,7 @@ test('save change detection normalizes record counts, mutation ordering, and UI 
     fields: [{ name: 'name', type: 'text' }],
     mergeKey: '_id',
   };
-  const updates = [
-    { _id: '2', name: 'Grace', merge: 'group-b' },
-    { _id: '1', merge: 'group-a', name: 'Ada' },
-    { note: 'second anonymous mutation' },
-    { note: 'first anonymous mutation' },
-  ];
+  const updates = [{ _id: '2', name: 'Grace', merge: 'group-b' }, { _id: '1', merge: 'group-a', name: 'Ada' }, { note: 'second anonymous mutation' }, { note: 'first anonymous mutation' }];
   const ui = {
     filter: 'name:contains:A',
     columns: {
@@ -78,17 +73,11 @@ test('save change detection normalizes record counts, mutation ordering, and UI 
     hasChanges({
       changeContext: {
         ...context,
-        compareMutations: context.compareMutations.map((record) =>
-          record._id === '1' ? { ...record, name: 'Grace' } : record,
-        ),
+        compareMutations: context.compareMutations.map((record) => (record._id === '1' ? { ...record, name: 'Grace' } : record)),
       },
     }),
     true,
     'a changed field in the captured mutation mask remains a save-worthy change',
   );
-  assert.equal(
-    hasChanges({ changeContext: { ...context, compareUi: { ...context.compareUi, filter: '' } } }),
-    true,
-    'a changed filter remains a save-worthy UI change',
-  );
+  assert.equal(hasChanges({ changeContext: { ...context, compareUi: { ...context.compareUi, filter: '' } } }), true, 'a changed filter remains a save-worthy UI change');
 });

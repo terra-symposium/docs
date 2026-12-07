@@ -9,15 +9,7 @@ IMPORTS
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  extractAllNodeIds,
-  getSiblings,
-  getStableKey,
-  isIndexFile,
-  keepDeepPath,
-  parseDocsRoute,
-  sanitizeName,
-} from '../../dist/lib/lib/workspace/tree.js';
+import { extractAllNodeIds, getSiblings, getStableKey, isIndexFile, keepDeepPath, parseDocsRoute, sanitizeName } from '../../dist/lib/lib/workspace/tree.js';
 
 /*//////////////////////////////////////////////////
 FIXTURES
@@ -67,10 +59,8 @@ test('workspace.tree.sanitize-name replaces each unsupported character while ret
 
 // @terra-test-id docs.workspace.tree.index-file
 test('workspace.tree.index-file recognizes index markdown variants only at the path end', () => {
-  for (const path of ['index.md', 'guide/index.mdx', '/a/INDEX.MD'])
-    assert.equal(isIndexFile(path), true);
-  for (const path of ['index.md.bak', 'my-index.md', 'guide/index.html', ''])
-    assert.equal(isIndexFile(path), false);
+  for (const path of ['index.md', 'guide/index.mdx', '/a/INDEX.MD']) assert.equal(isIndexFile(path), true);
+  for (const path of ['index.md.bak', 'my-index.md', 'guide/index.html', '']) assert.equal(isIndexFile(path), false);
 });
 
 // @terra-test-id docs.workspace.tree.stable-key
@@ -99,14 +89,7 @@ test('workspace.tree.keep-deep-path preserves complete matching suffix segments 
 
 // @terra-test-id docs.workspace.tree.extract-node-ids
 test('workspace.tree.extract-node-ids returns unique depth-first names and leaf paths', () => {
-  assert.deepEqual(extractAllNodeIds(tree), [
-    'Guides',
-    'Intro',
-    'guides/index.md',
-    'guides/intro.md',
-    'Reference',
-    'reference/index.mdx',
-  ]);
+  assert.deepEqual(extractAllNodeIds(tree), ['Guides', 'Intro', 'guides/index.md', 'guides/intro.md', 'Reference', 'reference/index.mdx']);
 });
 
 // @terra-test-id docs.workspace.tree.siblings

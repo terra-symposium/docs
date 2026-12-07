@@ -115,8 +115,7 @@ const NODES = {
   } as const,
   rx: {
     block: /(?:^|\n)[ \t\xA0]*\^\^\^[ \t]*\r?\n([\s\S]*?)\r?\n[ \t\xA0]*\^\^\^[ \t]*(?=\n|$)/g,
-    import:
-      /^import\s+Nodes\s+from\s+['"]@(?:src|pages)\/pages\/docs\/(?:_components\/(?:blocks\/nodes|docs\/(?:editor\/nodes|scaffold\/nodes|nodes))|components\/_Nodes)['"];\s*\n?/m,
+    import: /^import\s+Nodes\s+from\s+['"]@(?:src|pages)\/pages\/docs\/(?:_components\/(?:blocks\/nodes|docs\/(?:editor\/nodes|scaffold\/nodes|nodes))|components\/_Nodes)['"];\s*\n?/m,
     tag: /<Nodes\b[\s\S]*?\/>/g,
     meta: /\b(nodes|edges|direction|height|nodeSep|rankSep|proximityConnect)=\{metadata\.([A-Za-z0-9_$]+)\}/g,
   },
@@ -321,10 +320,7 @@ const NODES = {
             if (asgn) parsed = asgn;
             else {
               try {
-                parsed = Function(`"use strict"; return ({\n${loose(src)}\n});`)() as Record<
-                  string,
-                  unknown
-                >;
+                parsed = Function(`"use strict"; return ({\n${loose(src)}\n});`)() as Record<string, unknown>;
               } catch {
                 parsed = null;
               }
@@ -403,12 +399,7 @@ export const decodeNodesPayload = (val: unknown): unknown[] => {
   try {
     const parsed = JSON.parse(
       val.trim().startsWith('`') && val.trim().endsWith('`')
-        ? val
-            .trim()
-            .slice(1, -1)
-            .replace(HygieneRegex.REGEX_G_REGEX_15(), '`')
-            .replace(HygieneRegex.REGEX_G_REGEX_14(), '$')
-            .replace(HygieneRegex.REGEX_G_REGEX_13(), '\\')
+        ? val.trim().slice(1, -1).replace(HygieneRegex.REGEX_G_REGEX_15(), '`').replace(HygieneRegex.REGEX_G_REGEX_14(), '$').replace(HygieneRegex.REGEX_G_REGEX_13(), '\\')
         : val.trim(),
     ) as unknown;
     if (Array.isArray(parsed)) return parsed;
@@ -488,14 +479,8 @@ const scalar = (val: string): unknown => {
   const trimmed = val.trim();
   if (!trimmed) return '';
   try {
-    if (trimmed.startsWith('{') || trimmed.startsWith('['))
-      return Function(`"use strict"; return (${loose(trimmed)});`)() as unknown;
-    if (
-      trimmed.startsWith('"') ||
-      trimmed.startsWith("'") ||
-      trimmed.startsWith('`') ||
-      HygieneRegex.REGEX_TRUE_FALSE_NULL_UNDEFINED_D_D_U_REGEX().test(trimmed)
-    )
+    if (trimmed.startsWith('{') || trimmed.startsWith('[')) return Function(`"use strict"; return (${loose(trimmed)});`)() as unknown;
+    if (trimmed.startsWith('"') || trimmed.startsWith("'") || trimmed.startsWith('`') || HygieneRegex.REGEX_TRUE_FALSE_NULL_UNDEFINED_D_D_U_REGEX().test(trimmed))
       return Function(`"use strict"; return (${trimmed});`)() as unknown;
     return Function(`"use strict"; return (${quote(trimmed)});`)() as unknown;
   } catch {
@@ -521,25 +506,15 @@ const jsx = (vals: Record<string, unknown>): string => {
         const content = vals[NODES.keys[f.key]];
         if (validateType(['undefined'], content) || content === null) return [];
         if (f.kind === 'boolean') return content === true ? [f.key] : [];
-        if (f.kind === 'string')
-          return typeof content === 'string' ? [`${f.key}=${JSON.stringify(content)}`] : [];
+        if (f.kind === 'string') return typeof content === 'string' ? [`${f.key}=${JSON.stringify(content)}`] : [];
         if (f.key === 'nodes' || f.key === 'edges') {
           const decoded = decodeNodesPayload(content);
           void {
             rawType: Array.isArray(content) ? 'array' : typeof content,
-            rawLength: Array.isArray(content)
-              ? content.length
-              : typeof content === 'string'
-                ? content.length
-                : 0,
+            rawLength: Array.isArray(content) ? content.length : typeof content === 'string' ? content.length : 0,
             decodedLength: decoded.length,
             decodedHead: decoded.length > 0 ? JSON.stringify(decoded[0]).slice(0, 200) : '',
-            preview:
-              typeof content === 'string'
-                ? content.slice(0, 160)
-                : Array.isArray(content)
-                  ? JSON.stringify(content.slice(0, 1)).slice(0, 160)
-                  : '',
+            preview: typeof content === 'string' ? content.slice(0, 160) : Array.isArray(content) ? JSON.stringify(content.slice(0, 1)).slice(0, 160) : '',
           };
           return [`${f.key}={${encodeNodesPayload(decoded)}}`];
         }
@@ -562,11 +537,7 @@ const jsx = (vals: Record<string, unknown>): string => {
 const quote = (x: string): string => {
   const y = x.trim();
   if (!y) return '""';
-  if (
-    ['"', "'", '`', '{', '['].includes(y.charAt(0)) ||
-    HygieneRegex.REGEX_TRUE_FALSE_NULL_UNDEFINED_D_D_U_REGEX().test(y)
-  )
-    return y;
+  if (['"', "'", '`', '{', '['].includes(y.charAt(0)) || HygieneRegex.REGEX_TRUE_FALSE_NULL_UNDEFINED_D_D_U_REGEX().test(y)) return y;
   return JSON.stringify(y);
 };
 

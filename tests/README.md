@@ -82,3 +82,5 @@ Runners upsert stable case identities. A focused run updates matching cases and 
 For a source change, run `pnpm run check`, the owning unit tests, and the source-coverage validator when its mapped scope changes. Run the affected browser project for interaction, layout, or hydration changes; run both projects when behavior crosses the local and published sites. Use `pnpm exec playwright test --list --config <config>` to inspect selection, then execute the suite and inspect `tests/results/report.xlsx` and `report.pptx`.
 
 Do not copy historical counts or green status into documentation. Record the command, result, and any remaining limitation from the run that was actually performed.
+
+When validating multiple Terra repositories in one checkout, serialize build-and-browser runs that consume a shared local package output such as Docs `dist/lib/`. A concurrent package build can remove or replace generated modules while another repository's Playwright server is starting; a failure with missing generated modules is not valid evidence until the owning build and browser suite pass in isolation.

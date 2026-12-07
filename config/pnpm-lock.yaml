@@ -136,8 +136,8 @@ importers:
         specifier: ^1.64.1
         version: 1.65.0
       '@terra-symposium/hygiene':
-        specifier: latest
-        version: 2.5.9(eslint@10.13.0(jiti@1.21.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 3.0.2
+        version: 3.0.2(eslint@10.13.0(jiti@1.21.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@terra-symposium/reporting':
         specifier: latest
         version: 0.8.1(@playwright/test@1.65.0)(@types/node@24.19.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(yaml@2.9.1)
@@ -2029,8 +2029,14 @@ packages:
       react: '>=18'
       react-dom: '>=18'
 
-  '@terra-symposium/hygiene@2.5.9':
-    resolution: {integrity: sha512-lTXyKKKIvkKJj2cCcD8DcUElwoYCxIofpn5QsiFnPrgteDSgUeOxGkF84xcTq2r3rjTzXqbiCZZNY9pd9TEibA==}
+  '@terra-symposium/boundaries@0.3.1':
+    resolution: {integrity: sha512-79R+z/yd3cfnHlCs+DofqrpP4fWzH7B/uHLGy5PM+mdFLh+dG6NdItUk+K1BRwMagVvQ68RqrHvLEI8lxye2Pw==}
+    peerDependencies:
+      react: '>=18'
+      react-dom: '>=18'
+
+  '@terra-symposium/hygiene@3.0.2':
+    resolution: {integrity: sha512-+GqGsHjsb37S52eYCd2jyzZ89FEuBJp58rTC67MDg6eNmtn0i8q6VZ8eAtllCIEY3okNKXAmCWAEqJECDu+mlw==}
     engines: {node: '>=18.18'}
     hasBin: true
     peerDependencies:
@@ -6852,9 +6858,14 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@terra-symposium/hygiene@2.5.9(eslint@10.13.0(jiti@1.21.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@terra-symposium/boundaries@0.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@terra-symposium/boundaries': 0.2.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+
+  '@terra-symposium/hygiene@3.0.2(eslint@10.13.0(jiti@1.21.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@terra-symposium/boundaries': 0.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       typescript: 5.9.3
     optionalDependencies:
       eslint: 10.13.0(jiti@1.21.7)

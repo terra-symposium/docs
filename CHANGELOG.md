@@ -215,7 +215,7 @@
 ### Patch Changes
 
 - Resolve the package-owned Astro runtime and dependencies from consumer repositories so content-only Docs builds do not require duplicate Astro installs.
-- Use the shared Standards quality release for the package build boundary check.
+- Use the shared hygiene release for the package build boundary check.
 
 ## 0.1.78
 
@@ -313,7 +313,7 @@
 - 64e302e: Preserve Markdown and HTML images as structured content inside table cells while keeping readable table Markdown.
 - 64e302e: Serialize nested callouts with safe deeper Markdown fences, render nested rich blocks recursively, and ignore visually empty Portable Text paragraphs during semantic round-trip checks.
 - 64e302e: Serialize Sanity tables with readable Markdown cells while preserving rich cell content and avoiding Portable Text source dumps.
-- Route Docs development servers through the shared Terra Quality port-acquisition utility.
+- Route Docs development servers through the shared Hygiene port-acquisition utility.
 
 ## 0.1.58
 

@@ -45,10 +45,7 @@ export function testHarnessRoutes() {
     hooks: {
       'astro:config:setup': ({ injectRoute }) => {
         for (const [pattern, page] of HARNESS_ROUTES) {
-          injectRoute({
-            pattern,
-            entrypoint: fileURLToPath(new URL(`./${page}`, import.meta.url)),
-          });
+          injectRoute({ pattern, entrypoint: fileURLToPath(new URL(`./${page}`, import.meta.url)) });
         }
       },
     },

@@ -20,13 +20,7 @@ TESTS
 // @terra-test-id docs.authoring.editor.renderer.raw
 test(
   'raw.spec: Show read-only source',
-  {
-    tag: '@viewport:xl',
-    annotation: {
-      type: 'viewport-reason',
-      description: 'Rich-block interactions use the standard desktop editor layout.',
-    },
-  } as const,
+  { tag: '@viewport:xl', annotation: { type: 'viewport-reason', description: 'Rich-block interactions use the standard desktop editor layout.' } } as const,
   async ({ page: p }) => {
     await openEditor(p, [{ _key: 'raw-under-test', _type: 'raw', markdown: '# Terra source' }] satisfies Content);
     const src = p.locator('[data-docs-code-block="view"]');

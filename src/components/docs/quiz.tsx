@@ -46,10 +46,6 @@ const QUIZ_CLASS = 'quiz my-6 rounded-xl border border-primary-6 bg-primary-2 p-
 const QuizCtx = createContext<QuizCtxVal | null>(null);
 
 /*//////////////////////////////////////////////////
-HELPERS
-//////////////////////////////////////////////////*/
-
-/*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/
 
@@ -338,7 +334,7 @@ export function QuizGenerator({ title, markdown, generate: gen }: { title: strin
                     type: 'input',
                     label: 'Prompt',
                     value: v.prompt,
-                    onValueChange: (value) => updateQuestion(i, (q) => ({ ...q, prompt: value })),
+                    onValueChange: (val) => updateQuestion(i, (q) => ({ ...q, prompt: val })),
                   },
                   ...(v.type === 'multipleChoice'
                     ? [

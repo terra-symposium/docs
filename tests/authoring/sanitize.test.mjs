@@ -30,10 +30,7 @@ const fixture = (name) => readFileSync(join(root, 'scripts/hygiene/docs/fixtures
  *
  * @returns {import('node:child_process').SpawnSyncReturns<string>} Command result.
  */
-const run = (mode, path) =>
-  spawnSync('python3', [join(root, 'scripts/hygiene/docs/cli.py'), mode, path], {
-    encoding: 'utf8',
-  });
+const run = (mode, path) => spawnSync('python3', [join(root, 'scripts/hygiene/docs/cli.py'), mode, path], { encoding: 'utf8' });
 
 /*//////////////////////////////////////////////////
 TESTS

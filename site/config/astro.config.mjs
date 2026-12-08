@@ -39,7 +39,6 @@ const astroManifest = JSON.parse(readFileSync(astroManifestPath, 'utf8'));
 const requireFromAstro = createRequire(astroManifestPath);
 const docsManifest = JSON.parse(readFileSync(resolve(packageRoot, 'package.json'), 'utf8'));
 const projectRoot = process.env.DOCS_ROOT ?? process.cwd();
-const stylingRoot = resolve(packageRoot, '../styling');
 const site = process.env.DOCS_SITE;
 const base = process.env.DOCS_BASE ?? '/';
 const consumerProject = createConsumerProject(projectRoot, process.env.DOCS_PACKAGE_ROOT ?? '.');
@@ -591,6 +590,6 @@ export default defineConfig({
       external: [],
       noExternal: ['@terra-symposium/styling', '@terra-symposium/boundaries', 'react-hook-form', /^@radix-ui\//],
     },
-    server: { fs: { allow: [projectRoot, consumerRoot, packageRoot, stylingRoot] } },
+    server: { fs: { allow: [projectRoot, consumerRoot, packageRoot, resolve(packageRoot, '../styling')] } },
   },
 });

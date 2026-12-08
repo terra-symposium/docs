@@ -24,32 +24,10 @@ const nodesFixture = [
     direction: 'LR',
     height: 240,
     nodes: [
-      {
-        _key: 'start-node',
-        _type: 'node',
-        id: 'start',
-        type: 'terminator',
-        position: { x: 0, y: 0 },
-        data: { title: 'Start step' },
-      },
-      {
-        _key: 'finish-node',
-        _type: 'node',
-        id: 'finish',
-        type: 'terminator',
-        position: { x: 220, y: 0 },
-        data: { title: 'Finish step' },
-      },
+      { _key: 'start-node', _type: 'node', id: 'start', type: 'terminator', position: { x: 0, y: 0 }, data: { title: 'Start step' } },
+      { _key: 'finish-node', _type: 'node', id: 'finish', type: 'terminator', position: { x: 220, y: 0 }, data: { title: 'Finish step' } },
     ],
-    edges: [
-      {
-        _key: 'start-finish',
-        _type: 'edge',
-        id: 'start-finish',
-        source: 'start',
-        target: 'finish',
-      },
-    ],
+    edges: [{ _key: 'start-finish', _type: 'edge', id: 'start-finish', source: 'start', target: 'finish' }],
   },
 ] satisfies Content;
 

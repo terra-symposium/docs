@@ -17,8 +17,8 @@ TESTS
 test.describe('Docs hue first paint', () => {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`renders calibrated ${colorScheme} colors before JavaScript`, async ({ browser }) => {
-      const context = await browser.newContext({ colorScheme, javaScriptEnabled: false });
-      const page = await context.newPage();
+      const ctx = await browser.newContext({ colorScheme, javaScriptEnabled: false });
+      const page = await ctx.newPage();
       for (const route of ['/hue-first-paint/']) {
         await page.goto(route);
         const palette = await page.locator('[data-docs-site-root]').evaluate((root) => {
@@ -53,7 +53,7 @@ test.describe('Docs hue first paint', () => {
           colorScheme,
         });
       }
-      await context.close();
+      await ctx.close();
     });
   }
 });

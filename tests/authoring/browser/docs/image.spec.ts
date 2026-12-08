@@ -17,13 +17,7 @@ import type { Content } from '../../../harnesses/editor-support.js';
 CONFIG
 //////////////////////////////////////////////////*/
 
-const XL_VIEWPORT_TEST = {
-  tag: '@viewport:xl',
-  annotation: {
-    type: 'viewport-reason',
-    description: 'Rich-block interactions use the standard desktop editor layout.',
-  },
-} as const;
+const XL_VIEWPORT_TEST = { tag: '@viewport:xl', annotation: { type: 'viewport-reason', description: 'Rich-block interactions use the standard desktop editor layout.' } } as const;
 const imgFixture = [
   {
     _key: 'image-under-test',

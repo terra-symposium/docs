@@ -10,16 +10,7 @@ TYPES
 /**
  * Runtime value types recognized by {@link validateType}.
  */
-type ValType = {
-  bigint: bigint;
-  boolean: boolean;
-  function: (...args: never[]) => unknown;
-  number: number;
-  object: object | null;
-  string: string;
-  symbol: symbol;
-  undefined: undefined;
-};
+type ValType = { bigint: bigint; boolean: boolean; function: (...args: never[]) => unknown; number: number; object: object | null; string: string; symbol: symbol; undefined: undefined };
 
 /**
  * Narrows a non-null, non-array object to a string-keyed record.

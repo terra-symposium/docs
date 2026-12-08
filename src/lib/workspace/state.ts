@@ -154,14 +154,7 @@ export const $cursorGhost = atom<EditorSel | null>(null);
 /**
  * Linear caret bookmark used to simulate the visible cursor without relying on DOM focus.
  */
-export const $cursorTrack = atom<
-  | /* Describes a cursor track type. */ (Pick<EditorSel, 'box' | 'collapsed' | 'visible'> & {
-      anchor: number;
-      focus: number;
-      range: [number, number];
-    })
-  | null
->(null);
+export const $cursorTrack = atom</* Describes a cursor track type. */ (Pick<EditorSel, 'box' | 'collapsed' | 'visible'> & { anchor: number; focus: number; range: [number, number] }) | null>(null);
 /**
  * Cursor position snapshot for the docs editor.
  *
@@ -235,11 +228,7 @@ TRANSITION SYSTEM
  *
  * @remarks This is kept as a plain object so listeners can subscribe without extra abstractions.
  */
-export const transitionStore = {
-  transition: 'idle' as Transition,
-  restore: null as (() => void) | null,
-  listeners: new Set<() => void>(),
-};
+export const transitionStore = { transition: 'idle' as Transition, restore: null as (() => void) | null, listeners: new Set<() => void>() };
 
 /**
  * Sets the active docs transition state.
@@ -345,11 +334,7 @@ export const EditStateCtx = createContext<{
  * @remarks This lets nested components reach the active editor surface without prop drilling.
  */
 export const EditorSurfaceCtx = createContext<EditorSurface | null>(null);
-export const $editorMounts = atom<{ expected: string[]; mounted: string[]; path: string | null }>({
-  expected: [],
-  mounted: [],
-  path: null,
-});
+export const $editorMounts = atom<{ expected: string[]; mounted: string[]; path: string | null }>({ expected: [], mounted: [], path: null });
 const assignments = new Map<string, string>();
 
 /**

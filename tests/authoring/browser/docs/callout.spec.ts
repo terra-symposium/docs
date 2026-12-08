@@ -24,15 +24,7 @@ const calloutFixture = [
     _type: 'callout',
     kind: 'example',
     title: 'Original example',
-    content: [
-      {
-        _key: 'callout-paragraph',
-        _type: 'block',
-        style: 'normal',
-        markDefs: [],
-        children: [{ _key: 'callout-text', _type: 'span', marks: [], text: 'Nested explanation' }],
-      },
-    ],
+    content: [{ _key: 'callout-paragraph', _type: 'block', style: 'normal', markDefs: [], children: [{ _key: 'callout-text', _type: 'span', marks: [], text: 'Nested explanation' }] }],
   },
 ] satisfies Content;
 

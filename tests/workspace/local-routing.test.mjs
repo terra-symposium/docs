@@ -17,24 +17,9 @@ CONFIG
 
 const pages = [
   { id: 'index', path: 'content/index.md', pathname: '/', title: 'Home' },
-  {
-    id: 'languages',
-    path: 'content/programming/programming-1/languages/index.md',
-    pathname: '/#languages',
-    title: 'Languages',
-  },
-  {
-    id: 'python',
-    path: 'content/programming/programming-1/python/index.md',
-    pathname: '/#python',
-    title: 'Python',
-  },
-  {
-    id: 'java',
-    path: 'content/programming/programming-1/java/index.md',
-    pathname: '/#java',
-    title: 'Java',
-  },
+  { id: 'languages', path: 'content/programming/programming-1/languages/index.md', pathname: '/#languages', title: 'Languages' },
+  { id: 'python', path: 'content/programming/programming-1/python/index.md', pathname: '/#python', title: 'Python' },
+  { id: 'java', path: 'content/programming/programming-1/java/index.md', pathname: '/#java', title: 'Java' },
 ];
 
 /*//////////////////////////////////////////////////

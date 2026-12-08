@@ -179,6 +179,8 @@ Object.assign(TsDocs, { displayName: 'TsDocs' });
  * @param val Currently selected scope path, or selected paths in multiple mode.
  * @param onChange Receives the newly selected path or path list.
  * @param className Additional classes applied to the selector trigger or inline surface.
+ * @param id Optional identifier applied to the selector trigger.
+ * @param ariaLabel Accessible name for the selector trigger.
  * @param variant Chooses a dialog-based selector or an inline tree.
  * @param multiple Allows selecting a set of TypeDoc scopes.
  *

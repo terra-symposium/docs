@@ -207,9 +207,7 @@ function rewriteTgt(tgt, srcPath, referenceRoot, docsRoot, aliases) {
   if (!replacement) return tgt;
   if (pathname.startsWith('/')) return `/${replacement}${suffix}`;
   const sourceInsideDocs = relative(docsRoot, srcPath);
-  if (sourceInsideDocs === '..' || sourceInsideDocs.startsWith(`..${sep}`)) {
-    return `${relative(referenceRoot, docsRoot).split(sep).join('/')}/${replacement}${suffix}`;
-  }
+  if (sourceInsideDocs === '..' || sourceInsideDocs.startsWith(`..${sep}`)) return `${relative(referenceRoot, docsRoot).split(sep).join('/')}/${replacement}${suffix}`;
   // hygiene-ignore single-use -- Resolve the moved source and absolute destination before computing a relative URL.
   const newSrc = resMovedSrc(srcPath, docsRoot, aliases);
   // hygiene-ignore single-use -- Keep the absolute target explicit so path conversion stays readable.

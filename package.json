@@ -83,10 +83,10 @@
   "scripts": {
     "dev": "mkdir -p dist/cache/vite && pnpm run build:dev && node bin/docs.mjs dev --host 127.0.0.1 --open",
     "docs:dev": "pnpm run dev",
-    "hygiene": "node scripts/hygiene.mjs quality",
-    "hygiene:all": "node scripts/hygiene.mjs quality --all",
+    "hygiene": "node scripts/hygiene.mjs hygiene",
+    "hygiene:all": "node scripts/hygiene.mjs hygiene --all",
     "hygiene:check": "pnpm run hygiene:all",
-    "hygiene:fix": "node scripts/hygiene.mjs quality --all --fix",
+    "hygiene:fix": "node scripts/hygiene.mjs hygiene --all --fix",
     "docs:sanitize": "python3 scripts/hygiene/docs/cli.py check",
     "docs:sanitize:fix": "python3 scripts/hygiene/docs/cli.py fix",
     "docs:tree:check": "node scripts/hygiene/tree/cli.mjs check",

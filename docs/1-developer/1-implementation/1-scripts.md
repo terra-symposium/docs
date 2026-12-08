@@ -12,12 +12,12 @@ Run root `package.json` commands for routine work. They select the repository co
 | `pnpm run build`           | Generate the Blocks API, compile the package, and build its styles. |
 | `pnpm run docs:sanitize`   | Check authored Markdown for migration and syntax issues.            |
 | `pnpm run docs:tree:check` | Show proposed page and attachment renames without writing.          |
-| `pnpm run hygiene:all`     | Run the configured repository quality gate.                         |
+| `pnpm run hygiene:all`     | Run the configured repository hygiene gate.                         |
 | `pnpm run test`            | Run unit and browser suites.                                        |
 
 ## Find the script owner
 
-- `scripts/hygiene.mjs` and `hygiene-runner.mjs` run repository quality checks. `scripts/hygiene/docs/` and `scripts/hygiene/tree/` check or repair Docs source.
+- `scripts/hygiene.mjs` and `hygiene-runner.mjs` run repository hygiene checks. `scripts/hygiene/docs/` and `scripts/hygiene/tree/` check or repair Docs source.
 - `blocks-api.mjs`, `build-styles.mjs`, and `copy-runtime.mjs` create package references and runtime assets.
 - `playwright-port.mjs` supports browser tests; `screenshot-deck.mjs` assembles saved captures; `uni-audit.mjs` compares rendered pages with their source.
 

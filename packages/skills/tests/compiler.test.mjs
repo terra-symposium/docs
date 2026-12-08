@@ -79,18 +79,9 @@ test('prepares a portable skill and detects drift without rewriting it', async (
     await mkdir(join(dir, 'assets'));
     await writeFile(join(dir, 'assets/icon.png'), Buffer.from([1, 2, 3]));
     assert.deepEqual(await prepareSkills(root), { skills: 1, files: 3 });
-    assert.match(
-      await readFile(join(root, '.agents/skills/sample/SKILL.md'), 'utf8'),
-      /name: sample/,
-    );
-    assert.doesNotMatch(
-      await readFile(join(root, '.agents/skills/sample/SKILL.md'), 'utf8'),
-      /skill: true/,
-    );
-    assert.deepEqual(
-      await readFile(join(root, '.agents/skills/sample/assets/icon.png')),
-      Buffer.from([1, 2, 3]),
-    );
+    assert.match(await readFile(join(root, '.agents/skills/sample/SKILL.md'), 'utf8'), /name: sample/);
+    assert.doesNotMatch(await readFile(join(root, '.agents/skills/sample/SKILL.md'), 'utf8'), /skill: true/);
+    assert.deepEqual(await readFile(join(root, '.agents/skills/sample/assets/icon.png')), Buffer.from([1, 2, 3]));
     await checkSkills(root);
     await writeFile(join(root, '.agents/skills/sample/references/details.md'), 'changed\n');
     await assert.rejects(checkSkills(root), /differ/);
@@ -117,16 +108,7 @@ test('refuses to replace hand-authored skill files', async () =>
 test('CLI prepares a repository with no skills and exposes the packaged guide', async () =>
   fixture(async (root) => {
     const cli = new URL('../bin/terra-skills.mjs', import.meta.url).pathname;
-    assert.match(
-      execFileSync(process.execPath, [cli, 'prepare', root], { encoding: 'utf8' }),
-      /0 skills/,
-    );
-    assert.match(
-      execFileSync(process.execPath, [cli, 'check', root], { encoding: 'utf8' }),
-      /0 skills/,
-    );
-    assert.match(
-      await readFile(new URL(import.meta.resolve('@terra-symposium/skills/authoring.md')), 'utf8'),
-      /Agent skill authoring/,
-    );
+    assert.match(execFileSync(process.execPath, [cli, 'prepare', root], { encoding: 'utf8' }), /0 skills/);
+    assert.match(execFileSync(process.execPath, [cli, 'check', root], { encoding: 'utf8' }), /0 skills/);
+    assert.match(await readFile(new URL(import.meta.resolve('@terra-symposium/skills/authoring.md')), 'utf8'), /Agent skill authoring/);
   }));

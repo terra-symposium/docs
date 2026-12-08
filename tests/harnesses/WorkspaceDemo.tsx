@@ -9,13 +9,7 @@ IMPORTS
 
 // API
 import { colors, flattenColors, invert } from '@terra-symposium/styling';
-import {
-  createWorkspaceDemoHost,
-  createWorkspaceDemoSeed,
-  readWorkspaceDemoState,
-  routeForWorkspaceDocument,
-  routedWorkspaceTree,
-} from './workspace-demo-fixture.js';
+import { createWorkspaceDemoHost, createWorkspaceDemoSeed, readWorkspaceDemoState, routeForWorkspaceDocument, routedWorkspaceTree } from './workspace-demo-fixture.js';
 import { useEffect, useMemo, useState } from 'react';
 
 // COMPONENTS
@@ -102,10 +96,7 @@ function currLocation(): string {
  *
  * @returns A tree with leaf URLs rewritten and nested branches recursively copied.
  */
-function withLocalRoute(
-  nodes: DocsHostTreeNode[],
-  routeBase = '/workspace-readonly/',
-): DocsHostTreeNode[] {
+function withLocalRoute(nodes: DocsHostTreeNode[], routeBase = '/workspace-readonly/'): DocsHostTreeNode[] {
   return nodes.map((n) => ({
     ...n,
     ...(n.type === 'leaf' ? { url: routeBase } : {}),
@@ -164,13 +155,7 @@ export default function WorkspaceDemo({
      */
     const syncLocation = (event: Event): void => {
       const detail = (event as CustomEvent<{ pathname?: unknown; url?: unknown }>).detail;
-      setLocation(
-        typeof detail?.pathname === 'string'
-          ? detail.pathname
-          : typeof detail?.url === 'string'
-            ? detail.url
-            : currLocation(),
-      );
+      setLocation(typeof detail?.pathname === 'string' ? detail.pathname : typeof detail?.url === 'string' ? detail.url : currLocation());
       setState(readWorkspaceDemoState());
     };
     syncFixture();
@@ -228,9 +213,7 @@ export default function WorkspaceDemo({
         {
           ...Object.fromEntries(primary.light.map((r, i) => [`--primary-${i + 1}`, r])),
           ...Object.fromEntries((gray ?? baseGray).light.map((r, i) => [`--gray-${i + 1}`, r])),
-          ...Object.fromEntries(
-            (secondary ?? baseGray).light.map((r, i) => [`--secondary-${i + 1}`, r]),
-          ),
+          ...Object.fromEntries((secondary ?? baseGray).light.map((r, i) => [`--secondary-${i + 1}`, r])),
           ...flattenColors('primary', primary),
           ...flattenColors('gray', gray ?? baseGray),
           ...flattenColors('secondary', secondary ?? baseGray),
@@ -252,11 +235,7 @@ export default function WorkspaceDemo({
         <DocsWorkspace
           tree={routedWorkspaceTree(state, false)}
           host={host}
-          pathname={
-            location !== WORKSPACE_DEMO_PATH
-              ? location
-              : routeForWorkspaceDocument(state, selectedDoc.id, host.buildRoute)
-          }
+          pathname={location !== WORKSPACE_DEMO_PATH ? location : routeForWorkspaceDocument(state, selectedDoc.id, host.buildRoute)}
           permission="write"
           path={selectedDoc.path}
           title={selectedDoc.title}

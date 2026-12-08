@@ -52,11 +52,7 @@ for (const name of ['EditorHarness', 'WorkspaceDemo']) {
     await rm(join(root, 'dist', 'lib', 'components', `${name}.${ext}`), { force: true });
   }
 }
-await cp(
-  join(root, 'node_modules', '@terra-symposium', 'styling', 'dist', 'assets', 'fonts'),
-  join(root, 'dist', 'lib', 'assets', 'fonts'),
-  { recursive: true },
-);
+await cp(join(root, 'node_modules', '@terra-symposium', 'styling', 'dist', 'assets', 'fonts'), join(root, 'dist', 'lib', 'assets', 'fonts'), { recursive: true });
 await cp(join(root, 'src', 'assets'), join(root, 'dist', 'lib', 'assets'), {
   recursive: true,
 });

@@ -8,14 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // TYPES
-import type {
-  ComponentType,
-  CSSProperties,
-  FocusEventHandler,
-  MutableRefObject,
-  ReactNode,
-  SVGProps,
-} from 'react';
+import type { ComponentType, CSSProperties, FocusEventHandler, MutableRefObject, ReactNode, SVGProps } from 'react';
 import type { Edge as XYFlowEdge, Node as XYFlowNode, ReactFlowProps } from '@xyflow/react';
 import type { BlockObjectRenderProps, PortableTextBlock } from '@portabletext/editor';
 
@@ -31,9 +24,7 @@ type UnknownRecord = Record<string, unknown>;
 /**
  * Portable Text block with a typed discriminator and optional nested blocks.
  */
-export type PortableBlock<T extends string = string> = T extends string
-  ? { _type: T; _key?: string; children?: PortableBlock[]; [key: string]: unknown }
-  : never;
+export type PortableBlock<T extends string = string> = T extends string ? { _type: T; _key?: string; children?: PortableBlock[]; [key: string]: unknown } : never;
 
 /**
  * Permissions the shared workspace exposes for a document or navigation node.
@@ -284,8 +275,7 @@ export type Tree = Leaf | Branch;
 /**
  * Attachment categories understood by the document export controls.
  */
-export type AttchType =
-  'image' | 'pdf' | 'youtube' | 'tsdocs' | 'website' | 'file' | 'doc' | 'document' | 'other';
+export type AttchType = 'image' | 'pdf' | 'youtube' | 'tsdocs' | 'website' | 'file' | 'doc' | 'document' | 'other';
 
 /**
  * Related document or asset entry shown alongside a leaf in the attachment view.
@@ -307,7 +297,7 @@ export type Sister = {
  * One action or submenu entry in a Docs navigation context menu.
  */
 export type TreeMenuAction = {
-  variant?: 'default' | 'destructive';
+  intent?: 'default' | 'destructive';
   disabled?: boolean;
   icon?: ReactNode;
   label: string;
@@ -417,9 +407,7 @@ export type MenuTree = { components: RepoComponentWithLabel[]; folders: Record<s
 /**
  * Current drag payload for either a leaf node or a branch node.
  */
-export type DragState =
-  | { active: boolean; path: string; kind: 'leaf' }
-  | { fPath: string; kind: 'branch'; pPath: string };
+export type DragState = { active: boolean; path: string; kind: 'leaf' } | { fPath: string; kind: 'branch'; pPath: string };
 
 /**
  * Destination item and insertion position selected during a tree reorder.
@@ -457,8 +445,7 @@ export type NodeData = Record<string, unknown> & {
 /**
  * Supported node variants used by the Docs graph controls.
  */
-export type FlowNodeType =
-  'data' | 'decision' | 'erd' | 'group' | 'note' | 'origin' | 'process' | 'terminal' | 'terminator';
+export type FlowNodeType = 'data' | 'decision' | 'erd' | 'group' | 'note' | 'origin' | 'process' | 'terminal' | 'terminator';
 
 /**
  * React Flow node shape used by the shared Docs diagram canvas.
@@ -512,10 +499,7 @@ export type FlowResizeParams = { x: number; y: number; width: number; height: nu
 /**
  * Diagram input options accepted by the Docs graph block renderer.
  */
-export type NodesProps = Omit<
-  ReactFlowProps<FlowNode, Edge>,
-  'nodes' | 'edges' | 'onNodeClick' | 'onFocus' | 'onBlur'
-> & {
+export type NodesProps = Omit<ReactFlowProps<FlowNode, Edge>, 'nodes' | 'edges' | 'onNodeClick' | 'onFocus' | 'onBlur'> & {
   allowedTypes?: FlowNodeType[];
   arcControls?: boolean;
   clipboardKey?: string;
@@ -640,9 +624,7 @@ export type DocsNestedContent = PortableBlock[];
 /**
  * Blocks supported by the shared problem-content renderer.
  */
-export type ProblemContent = PortableBlock<
-  (typeof import('./runtime/schema.js').PROBLEM_BLOCK_TYPES)[number]
->[];
+export type ProblemContent = PortableBlock<(typeof import('./runtime/schema.js').PROBLEM_BLOCK_TYPES)[number]>[];
 
 /**
  * Arc graph assembled from positioned nodes and source/target connections.
@@ -730,10 +712,7 @@ export type DocsHostCapabilities = {
 /**
  * Legacy host operation names grouped by the read/write permission they require.
  */
-export type DocsActionOperation =
-  | `read.${'asset' | 'doc' | 'external' | 'source' | 'util'}.${string}`
-  | `read.${'tsdocs'}`
-  | `write.${'asset' | 'attachment' | 'doc'}.${string}`;
+export type DocsActionOperation = `read.${'asset' | 'doc' | 'external' | 'source' | 'util'}.${string}` | `read.${'tsdocs'}` | `write.${'asset' | 'attachment' | 'doc'}.${string}`;
 
 /**
  * Result envelope returned by a legacy host operation.
@@ -1101,24 +1080,13 @@ export type QuizBlockProps = {
 };
 
 /** Resolves a Docs block shape for a supported Docs block name. */
-export type DocsBlock<
-  T extends Extract<
-    keyof typeof import('./runtime/schema.js').DOCS_BLOCK_SCHEMAS,
-    DocsContent[number]['_type']
-  >,
-> = Extract<DocsContent[number], { _type: T }>;
+export type DocsBlock<T extends Extract<keyof typeof import('./runtime/schema.js').DOCS_BLOCK_SCHEMAS, DocsContent[number]['_type']>> = Extract<DocsContent[number], { _type: T }>;
 
 /** Props supplied to a read-only renderer for a typed Portable Text block. */
-export type PortableTextBlockRendererProps<TBlock> = Pick<
-  BlockObjectRenderProps,
-  'attributes' | 'children' | 'path' | 'readOnly'
-> & { node: TBlock };
+export type PortableTextBlockRendererProps<TBlock> = Pick<BlockObjectRenderProps, 'attributes' | 'children' | 'path' | 'readOnly'> & { node: TBlock };
 
 /** Props supplied to an editable renderer for a typed Portable Text block. */
-export type PortableTextBlockEditorProps<TBlock> = Omit<
-  PortableTextBlockRendererProps<TBlock>,
-  'readOnly'
->;
+export type PortableTextBlockEditorProps<TBlock> = Omit<PortableTextBlockRendererProps<TBlock>, 'readOnly'>;
 
 /** A local page supplied by a repository or static site build. */
 export type DocsLocalPage = {

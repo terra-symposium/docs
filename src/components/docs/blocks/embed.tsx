@@ -44,9 +44,7 @@ export function Embed({ block }: { block: DocsBlock<'embed'> }): JSX.Element | n
       videoId = url.pathname.split('/').filter(Boolean)[0];
     }
     if (videoId && /^[\w-]+$/.test(videoId)) {
-      const embed = new URL(
-        `https://${host === 'youtube-nocookie.com' ? 'www.youtube-nocookie.com' : 'www.youtube.com'}/embed/${videoId}`,
-      );
+      const embed = new URL(`https://${host === 'youtube-nocookie.com' ? 'www.youtube-nocookie.com' : 'www.youtube.com'}/embed/${videoId}`);
       for (const param of ['list', 'index', 'playsinline', 'rel']) {
         const val = url.searchParams.get(param);
         if (val) embed.searchParams.set(param, val);
@@ -57,8 +55,7 @@ export function Embed({ block }: { block: DocsBlock<'embed'> }): JSX.Element | n
       else if (time) {
         const match = time.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i);
         if (match?.[0]) {
-          const duration =
-            Number(match[1] ?? 0) * 3600 + Number(match[2] ?? 0) * 60 + Number(match[3] ?? 0);
+          const duration = Number(match[1] ?? 0) * 3600 + Number(match[2] ?? 0) * 60 + Number(match[3] ?? 0);
           if (duration > 0) seconds = duration;
         }
       }

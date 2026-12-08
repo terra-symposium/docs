@@ -19,9 +19,7 @@ TESTS
 //////////////////////////////////////////////////*/
 
 test('renders Terra accordion and tab syntax without dropping rich content', () => {
-  const html = renderMd(
-    '===[Details]\nA **bold** answer.\n===\n\n|||[First]\n```ts\nconst x = 1;\n```\n|||',
-  );
+  const html = renderMd('===[Details]\nA **bold** answer.\n===\n\n|||[First]\n```ts\nconst x = 1;\n```\n|||');
   assert.match(html, /class="docs-markdown-accordion"/);
   assert.match(html, /<summary[^>]*>Details/s);
   assert.match(html, /<strong>bold<\/strong>/);
@@ -46,9 +44,7 @@ test('images keep alt text and omit visible captions', () => {
   assert.doesNotMatch(html, /Slide heading|<figcaption/);
 });
 test('renders accordion callouts when Prettier joins the title and directive', () => {
-  const html = renderMd(
-    '===[Worked example] :::tip[Example]\n\nTrace the **packet**.\n\n:::\n\n===',
-  );
+  const html = renderMd('===[Worked example] :::tip[Example]\n\nTrace the **packet**.\n\n:::\n\n===');
   assert.match(html, /class="docs-markdown-accordions"/);
   assert.match(html, /Worked example/);
   assert.match(html, /class="callout tip"/);
@@ -111,10 +107,7 @@ test('renders Docs callout directives as shared rich blocks', () => {
   assert.match(html, /class="callout warning"/);
   assert.match(html, /data-docs-aside="warning"><strong class="title">Check this<\/strong>/);
   assert.match(html, /Review <\/span><span><strong>the source<\/strong>/);
-  assert.doesNotMatch(
-    renderMd(':::warning[Check this]\nBody.\n:::', { callout: false }),
-    /class="callout/,
-  );
+  assert.doesNotMatch(renderMd(':::warning[Check this]\nBody.\n:::', { callout: false }), /class="callout/);
 });
 test('renders Nodes as a default Markdown block without a page import', () => {
   const markdown = [

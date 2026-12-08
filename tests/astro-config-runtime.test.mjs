@@ -35,8 +35,7 @@ const cfgUrl = new URL('../site/config/astro.config.mjs', import.meta.url).href;
  *
  * @returns The matching alias entry, or `undefined` when no alias is configured.
  */
-const findAlias = (aliases, specifier) =>
-  aliases.find(({ find: f }) => (typeof f === 'string' ? f === specifier : f.test(specifier)));
+const findAlias = (aliases, specifier) => aliases.find(({ find: f }) => (typeof f === 'string' ? f === specifier : f.test(specifier)));
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -47,9 +46,7 @@ test('injects the Docs 404 route and rejects host overrides', async () => {
   const fixtureRoot = await mkdtemp(join(tmpdir(), 'terra-docs-404-'));
   try {
     process.env.DOCS_ROOT = packageRoot;
-    const integration = (
-      await import(`${cfgUrl}?not-found=${Date.now()}`)
-    ).default.integrations.find((item) => item.name === 'terra-docs-not-found');
+    const integration = (await import(`${cfgUrl}?not-found=${Date.now()}`)).default.integrations.find((item) => item.name === 'terra-docs-not-found');
     assert.ok(integration);
     const pagesDir = join(fixtureRoot, 'src/pages');
     await mkdir(pagesDir, { recursive: true });
@@ -80,10 +77,7 @@ test('pins browser React to Docs while leaving it external in SSR bundles', asyn
     const aliases = vite.resolve.alias;
     for (const specifier of ['react', 'react-dom']) {
       const alias = findAlias(aliases, specifier);
-      assert.equal(
-        alias?.replacement,
-        createRequire(join(packageRoot, 'package.json')).resolve(specifier),
-      );
+      assert.equal(alias?.replacement, createRequire(join(packageRoot, 'package.json')).resolve(specifier));
       assert.equal(alias?.customResolver(specifier, undefined, { ssr: true }), null);
     }
     assert.equal(vite.ssr.optimizeDeps, undefined);
@@ -121,10 +115,7 @@ test('resolves Styling and Radix while keeping React on the Docs runtime', async
     });
     assert.ok(injected.some((content) => content.includes('"delivery":"email"')));
     for (const specifier of ['react', 'react-dom']) {
-      assert.equal(
-        findAlias(docsOwnedAliases, specifier)?.replacement,
-        createRequire(join(packageRoot, 'package.json')).resolve(specifier),
-      );
+      assert.equal(findAlias(docsOwnedAliases, specifier)?.replacement, createRequire(join(packageRoot, 'package.json')).resolve(specifier));
     }
     assert.equal(findAlias(docsOwnedAliases, '@radix-ui/react-context'), undefined);
     const consumerRoot = join(fixtureRoot, 'consumer-owned');
@@ -209,18 +200,11 @@ test('resolves Styling and Radix while keeping React on the Docs runtime', async
       }
     }
     process.env.DOCS_ROOT = consumerRoot;
-    const consumerAliases = (await import(`${cfgUrl}?consumer-owned=${Date.now()}`)).default.vite
-      .resolve.alias;
+    const consumerAliases = (await import(`${cfgUrl}?consumer-owned=${Date.now()}`)).default.vite.resolve.alias;
     for (const specifier of ['react', 'react-dom']) {
-      assert.equal(
-        findAlias(consumerAliases, specifier)?.replacement,
-        createRequire(join(packageRoot, 'package.json')).resolve(specifier),
-      );
+      assert.equal(findAlias(consumerAliases, specifier)?.replacement, createRequire(join(packageRoot, 'package.json')).resolve(specifier));
     }
-    assert.equal(
-      findAlias(consumerAliases, '@terra-symposium/styling')?.replacement,
-      createRequire(resolve(consumerRoot, 'package.json')).resolve('@terra-symposium/styling'),
-    );
+    assert.equal(findAlias(consumerAliases, '@terra-symposium/styling')?.replacement, createRequire(resolve(consumerRoot, 'package.json')).resolve('@terra-symposium/styling'));
     assert.equal(findAlias(consumerAliases, '@radix-ui/react-context'), undefined);
   } finally {
     if (origDocsRoot === undefined) delete process.env.DOCS_ROOT;

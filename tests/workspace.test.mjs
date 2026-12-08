@@ -19,19 +19,7 @@ import { DocsSiteLayout } from '../dist/lib/components/SiteLayout.js';
 CONFIG
 //////////////////////////////////////////////////*/
 
-const trees = [
-  {
-    title: 'Development',
-    branches: [
-      {
-        title: 'Guides',
-        leaves: [
-          { title: 'Intro', href: '/intro', attachments: [{ title: 'Notes', href: '/notes.pdf' }] },
-        ],
-      },
-    ],
-  },
-];
+const trees = [{ title: 'Development', branches: [{ title: 'Guides', leaves: [{ title: 'Intro', href: '/intro', attachments: [{ title: 'Notes', href: '/notes.pdf' }] }] }] }];
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -39,15 +27,7 @@ TESTS
 
 test('React static adapter forwards host and leaf data to the shared workspace', () => {
   const body = React.createElement('p', null, 'Body text');
-  const el = DocsSiteLayout({
-    title: 'Docs',
-    pageTitle: 'Intro',
-    description: 'Site tagline stays in the sidebar.',
-    nodes: [],
-    trees,
-    currentPath: '/intro',
-    children: body,
-  });
+  const el = DocsSiteLayout({ title: 'Docs', pageTitle: 'Intro', description: 'Site tagline stays in the sidebar.', nodes: [], trees, currentPath: '/intro', children: body });
   assert.equal(typeof el.type, 'function');
   assert.equal(el.type.name, 'DocsStaticWorkspace');
   assert.equal(el.props.title, 'Docs');
@@ -60,8 +40,5 @@ test('React static adapter forwards host and leaf data to the shared workspace',
 });
 test('React static adapter still accepts legacy navigation data', () => {
   const sections = trees.map(({ branches, ...tree }) => ({ ...tree, groups: branches }));
-  assert.equal(
-    DocsSiteLayout({ title: 'Docs', nodes: [], sections, currentPath: '/intro' }).props.sections,
-    sections,
-  );
+  assert.equal(DocsSiteLayout({ title: 'Docs', nodes: [], sections, currentPath: '/intro' }).props.sections, sections);
 });

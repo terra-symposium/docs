@@ -10,12 +10,7 @@ IMPORTS
 // API
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  editedMdSrc,
-  mdDownloadName,
-  siteImageUrls,
-  splitMdSrc,
-} from '../dist/lib/lib/docs/local-markdown.js';
+import { editedMdSrc, mdDownloadName, siteImageUrls, splitMdSrc } from '../dist/lib/lib/docs/local-markdown.js';
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -47,8 +42,5 @@ sidebar:
   assert.match(saved, /label: Short name/);
   assert.match(saved, /!\[Diagram\]\(\.\/start\/diagram\.png\)/);
   assert.equal(mdDownloadName('docs/usage/2-guide.mdx'), '2-guide.mdx');
-  assert.equal(
-    siteImageUrls('![Diagram](./start/diagram.png)', '/docs/usage/guide.md'),
-    '![Diagram](/_docs/assets/usage/start/diagram.png)',
-  );
+  assert.equal(siteImageUrls('![Diagram](./start/diagram.png)', '/docs/usage/guide.md'), '![Diagram](/_docs/assets/usage/start/diagram.png)');
 });

@@ -23,9 +23,7 @@ COMPONENTS
 /**
  * Lazily loads the editor for nested Portable Text content.
  */
-const LazyEditor = lazy(() =>
-  import('../editor.js').then((module) => ({ default: module.ContentEditor })),
-);
+const LazyEditor = lazy(() => import('../editor.js').then((module) => ({ default: module.ContentEditor })));
 
 /**
  * Renders the lazy editor boundary for nested Portable Text content.

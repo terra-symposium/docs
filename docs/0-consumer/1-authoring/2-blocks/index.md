@@ -225,11 +225,7 @@ Keep each value focused on its purpose. The static site validates the sibling JS
 {
   "title": "Queue growth",
   "questions": [
-    {
-      "title": "Growth rate",
-      "prompt": "Arrival is 500 packets/s and service is 350 packets/s. Find the growth rate.",
-      "answer": "The queue grows at 150 packets/s while it is not full."
-    }
+    { "title": "Growth rate", "prompt": "Arrival is 500 packets/s and service is 350 packets/s. Find the growth rate.", "answer": "The queue grows at 150 packets/s while it is not full." }
   ]
 }
 ```

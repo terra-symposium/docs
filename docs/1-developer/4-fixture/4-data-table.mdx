@@ -144,10 +144,5 @@ import DataTable from '@terra-symposium/docs/datatable';
 {frontmatter.dataTable.instructions}
 
 <div style="height: 70vh; min-height: 36rem; overflow: auto;">
-  <DataTable
-    data={frontmatter.dataTable.data}
-    schema={frontmatter.dataTable.schema}
-    config={frontmatter.dataTable.config}
-    client:load
-  />
+  <DataTable data={frontmatter.dataTable.data} schema={frontmatter.dataTable.schema} config={frontmatter.dataTable.config} client:load />
 </div>

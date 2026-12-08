@@ -13,32 +13,12 @@ import { uploadAssetChunked } from '../../lib/workspace/assets.js';
 import { downloadMdFile, mdDownloadName } from '../../lib/docs/local-markdown.js';
 import { document } from '../../lib/workspace/editor-dom.js';
 import { runMutation } from '../../lib/workspace/mutations.js';
-import {
-  $unsavedDrafts,
-  clearTransition,
-  memoryDrafts,
-  resetEditorMounts,
-  setTransition,
-  useAtom,
-} from '../../lib/workspace/state.js';
-import {
-  extractAllNodeIds,
-  getStableKey,
-  isIndexFile,
-  sanitizeName,
-} from '../../lib/workspace/tree.js';
+import { $unsavedDrafts, clearTransition, memoryDrafts, resetEditorMounts, setTransition, useAtom } from '../../lib/workspace/state.js';
+import { extractAllNodeIds, getStableKey, isIndexFile, sanitizeName } from '../../lib/workspace/tree.js';
 import { actions } from '../../lib/runtime/action-proxy.js';
 import { toPortableBody } from '../../lib/runtime/leaf.js';
 import { cn, notify, warn } from '../../lib/runtime/runtime.js';
-import {
-  bName,
-  cTitle,
-  dirname,
-  docsPath,
-  docsRootPath,
-  toNodeLabel,
-  toPaths,
-} from '../../lib/runtime/shared.js';
+import { bName, cTitle, dirname, docsPath, docsRootPath, toNodeLabel, toPaths } from '../../lib/runtime/shared.js';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -63,19 +43,7 @@ import {
 } from '@terra-symposium/styling/ui';
 import * as HygieneRegex from '../../lib/regex.mjs';
 import React, { Fragment } from 'react';
-import {
-  Add,
-  ArrowUpRight,
-  Box,
-  Copy,
-  Doc,
-  Download,
-  Draggable,
-  Edit,
-  Link as AttchsLinkIcon,
-  MagicWand,
-  TrashCan,
-} from '@carbon/icons-react';
+import { Add, ArrowUpRight, Box, Copy, Doc, Download, Draggable, Edit, Link as AttchsLinkIcon, MagicWand, TrashCan } from '@carbon/icons-react';
 import { ErrBoundary } from '@terra-symposium/boundaries/react';
 
 // DATA
@@ -83,54 +51,24 @@ import { REORDER } from '../../lib/runtime/shared.js';
 
 // TYPES
 import type { ReactNode, MouseEvent } from 'react';
-import type {
-  ActionRes,
-  TreeMenuAction,
-  DragState,
-  Leaf,
-  Md,
-  Mode,
-  ReorderDropState,
-  Tree,
-  DelTgt,
-  ExportTgt,
-  PromptState,
-  ManageAttTgt,
-  AssetTgt,
-} from '../../lib/types.js';
+import type { ActionRes, TreeMenuAction, DragState, Leaf, Md, Mode, ReorderDropState, Tree, DelTgt, ExportTgt, PromptState, ManageAttTgt, AssetTgt } from '../../lib/types.js';
 
 /*//////////////////////////////////////////////////
 TYPES
 //////////////////////////////////////////////////*/
 
-// Shared navigation tree
-type MoveLeafInput = {
-  path: string;
-  tTarget?: string;
-  tpath: string;
-  tPosition?: 'after' | 'before';
-};
-
-type SidebarTreeContext = {
+/**
+ * Shared state and operations passed to the sidebar tree renderers.
+ */
+type SidebarTreeCtx = {
   creating: boolean;
   transitioning: boolean;
   drag: DragState | null;
   dState: ReorderDropState | null;
   mode: Mode;
-  mvBranch: (input: {
-    fPath: string;
-    pPath: string;
-    tpath: string;
-    tPosition?: 'after' | 'before';
-    tTarget?: string;
-  }) => Promise<void>;
-  uploadAsLeaf: (
-    files: FileList | File[] | null,
-    tgtPath: string,
-    pos: 'before' | 'after',
-    tgtType: 'file' | 'folder',
-  ) => Promise<void>;
-  mvLeaf: (input: MoveLeafInput) => Promise<void>;
+  mvBranch: (input: { fPath: string; pPath: string; tpath: string; tPosition?: 'after' | 'before'; tTarget?: string }) => Promise<void>;
+  uploadAsLeaf: (files: FileList | File[] | null, tgtPath: string, pos: 'before' | 'after', tgtType: 'file' | 'folder') => Promise<void>;
+  mvLeaf: (input: /* Shared navigation tree */ { path: string; tTarget?: string; tpath: string; tPosition?: 'after' | 'before' }) => Promise<void>;
   pathname: string;
   dimText: boolean;
   refreshTree: () => Promise<void>;
@@ -150,41 +88,11 @@ type SidebarTreeContext = {
   handleSelect: (path: string, isCmd: boolean, isShift: boolean) => void;
   clearSelection: () => void;
   mergeLeaves: (paths: string[]) => void;
-  setDelTarget: (target: DelTgt) => void;
-  setExportTarget: (target: ExportTgt) => void;
-  setManageAttTgt: (target: ManageAttTgt) => void;
-  setAssetTarget: (target: AssetTgt) => void;
+  setDelTarget: (tgt: DelTgt) => void;
+  setExportTarget: (tgt: ExportTgt) => void;
+  setManageAttTgt: (tgt: ManageAttTgt) => void;
+  setAssetTarget: (tgt: AssetTgt) => void;
 };
-
-type LeafTreeContext = Pick<
-  SidebarTreeContext,
-  | 'creating'
-  | 'transitioning'
-  | 'dimText'
-  | 'drag'
-  | 'dState'
-  | 'mode'
-  | 'openCreate'
-  | 'uploadAsLeaf'
-  | 'mvLeaf'
-  | 'shellPermission'
-  | 'setDrag'
-  | 'setDState'
-  | 'setHovered'
-  | 'hovered'
-  | 'setInputDlg'
-  | 'selectedLeaves'
-  | 'handleSelect'
-  | 'clearSelection'
-  | 'mergeLeaves'
-  | 'setDelTarget'
-  | 'setExportTarget'
-  | 'setManageAttTgt'
-  | 'setAssetTarget'
-  | 'setTree'
-  | 'refreshTree'
->;
-
 
 /*//////////////////////////////////////////////////
 NAVIGATION TREE
@@ -219,7 +127,7 @@ export function Menu({ actions }: { actions: TreeMenuAction[] }): React.JSX.Elem
             {separator && <CtxMenuSeparator />}
             {subActions ? (
               <CtxMenuSub>
-                <CtxMenuSubTrigger disabled={a.disabled} variant={a.variant}>
+                <CtxMenuSubTrigger disabled={a.disabled}>
                   {icon} <span>{label}</span>
                 </CtxMenuSubTrigger>
                 <CtxMenuSubContent>
@@ -244,6 +152,7 @@ export function Menu({ actions }: { actions: TreeMenuAction[] }): React.JSX.Elem
  * @param a Whether this row is selected as the current route.
  * @param contexting Whether the row is currently under a context menu.
  * @param dragging Whether a drag operation is moving this row.
+ * @param dimmed Whether this row uses the dimmed text treatment.
  * @param renaming Whether the row is in its inline rename state.
  * @param n Leaf or branch data rendered by the row.
  * @param trailing Optional controls displayed at the row's trailing edge.
@@ -276,34 +185,17 @@ function Link({
   // NAVIGATION LINK STATE
   const unsaved = useAtom($unsavedDrafts);
   const asset = n.type === 'leaf' && n.asset === true;
-  const isDirty =
-    n.type === 'leaf' &&
-    (unsaved[(n.type === 'leaf' ? n.path : '') ?? ''] ||
-      unsaved[(n.type === 'leaf' ? n.url : '') ?? '']);
+  const isDirty = n.type === 'leaf' && (unsaved[(n.type === 'leaf' ? n.path : '') ?? ''] || unsaved[(n.type === 'leaf' ? n.url : '') ?? '']);
 
   // NAVIGATION LINK VIEW
   return (
-    <SidebarMenuButton
-      asChild
-      isActive={a}
-      className={cn(
-        'group h-auto justify-between py-0 transition-colors',
-        contexting && UI.open,
-        renaming && 'ring-1 ring-ring',
-        isDirty && 'pl-1.5',
-      )}
-    >
+    <SidebarMenuButton asChild isActive={a} className={cn('group h-auto justify-between py-0 transition-colors', contexting && UI.open, renaming && 'ring-1 ring-ring', isDirty && 'pl-1.5')}>
       <div className="flex w-full items-center gap-1">
         <a
-          href={
-            asset ? (n.type === 'leaf' && n.url ? n.url : '') : 'url' in n && n.url ? n.url : ''
-          }
+          href={asset ? (n.type === 'leaf' && n.url ? n.url : '') : 'url' in n && n.url ? n.url : ''}
           target={asset || (n.type === 'leaf' && n.fileType === 'pdf') ? '_blank' : '_self'}
           rel={asset || (n.type === 'leaf' && n.fileType === 'pdf') ? 'noreferrer' : undefined}
-          className={cn(
-            'group/tree-leaf flex min-w-0 flex-1 items-center gap-1.5',
-            dragging && 'pointer-events-none',
-          )}
+          className={cn('group/tree-leaf flex min-w-0 flex-1 items-center gap-1.5', dragging && 'pointer-events-none')}
           draggable={false}
           onDragStart={(e) => {
             e.preventDefault();
@@ -366,26 +258,9 @@ function Link({
             );
           }}
         >
-          {isDirty && (
-            <span
-              className="size-1.5 shrink-0 rounded-full bg-yellow-500"
-              title="Unsaved changes"
-            />
-          )}
-          <span
-            className={cn(
-              'line-clamp-1',
-              dimmed && 'opacity-50 transition-opacity group-hover/tree-leaf:opacity-100',
-            )}
-          >
-            {cTitle(toNodeLabel(n.title || n.origName))}
-          </span>
-          {asset && (
-            <ArrowUpRight
-              className="ml-auto size-3.5 shrink-0 text-primary-10"
-              aria-hidden="true"
-            />
-          )}
+          {isDirty && <span className="size-1.5 shrink-0 rounded-full bg-yellow-500" title="Unsaved changes" />}
+          <span className={cn('line-clamp-1', dimmed && 'opacity-50 transition-opacity group-hover/tree-leaf:opacity-100')}>{cTitle(toNodeLabel(n.title || n.origName))}</span>
+          {asset && <ArrowUpRight className="ml-auto size-3.5 shrink-0 text-primary-10" aria-hidden="true" />}
         </a>
         {/* TRAILING CONTROLS */}
         {trailing}
@@ -405,27 +280,14 @@ function Link({
  *
  * @return The draggable reorder button, hidden or disabled when reordering is unavailable.
  */
-function DragHandle({
-  disabled,
-  isVisible,
-  onDragStart,
-  onDragEnd,
-}: {
-  disabled: boolean;
-  isVisible: boolean;
-  onDragStart: (e: React.DragEvent<HTMLButtonElement>) => void;
-  onDragEnd: () => void;
-}) {
+function DragHandle({ disabled, isVisible, onDragStart, onDragEnd }: { disabled: boolean; isVisible: boolean; onDragStart: (e: React.DragEvent<HTMLButtonElement>) => void; onDragEnd: () => void }) {
   return (
     <Button
       variant="ghost"
       size="icon"
       aria-label="Reorder item"
       draggable
-      className={cn(
-        REORDER.handle,
-        isVisible && !disabled ? 'opacity-100' : 'opacity-0 disabled:opacity-0',
-      )}
+      className={cn(REORDER.handle, isVisible && !disabled ? 'opacity-100' : 'opacity-0 disabled:opacity-0')}
       disabled={disabled}
       onClick={(e) => {
         e.preventDefault();
@@ -452,7 +314,7 @@ const TREE_COMPS = {
    *
    * @param a Whether this leaf is selected as the current route.
    * @param bPath Path of the containing branch used to build tree navigation targets.
-   * @param node Leaf metadata and actions rendered by the row.
+   * @param n Leaf metadata and actions rendered by the row.
    * @param ctx Shared sidebar state and operations for creating, uploading, moving, and refreshing entries.
    * @param siblings Neighboring tree entries used to calculate this leaf's reorder position.
    *
@@ -469,7 +331,34 @@ const TREE_COMPS = {
     bPath: string;
     node: Leaf;
     siblings?: Tree[];
-    ctx: LeafTreeContext;
+    ctx: Pick<
+      SidebarTreeCtx,
+      | 'creating'
+      | 'transitioning'
+      | 'dimText'
+      | 'drag'
+      | 'dState'
+      | 'mode'
+      | 'openCreate'
+      | 'uploadAsLeaf'
+      | 'mvLeaf'
+      | 'shellPermission'
+      | 'setDrag'
+      | 'setDState'
+      | 'setHovered'
+      | 'hovered'
+      | 'setInputDlg'
+      | 'selectedLeaves'
+      | 'handleSelect'
+      | 'clearSelection'
+      | 'mergeLeaves'
+      | 'setDelTarget'
+      | 'setExportTarget'
+      | 'setManageAttTgt'
+      | 'setAssetTarget'
+      | 'setTree'
+      | 'refreshTree'
+    >;
   }): React.JSX.Element {
     // LEAF ITEM STATE
     const { creating, drag, dState, mode, shellPermission, hovered } = ctx;
@@ -480,16 +369,13 @@ const TREE_COMPS = {
     const fileRef = useRef<HTMLInputElement | null>(null);
     const leafRef = useRef<HTMLLIElement | null>(null);
     const permission = shellPermission === 'write' ? 'write' : n.permission;
-    const editable =
-      permission === 'write' && !!n.path && (n.fileType === 'md' || n.fileType === 'mdx');
+    const editable = permission === 'write' && !!n.path && (n.fileType === 'md' || n.fileType === 'mdx');
     const path = n.path ?? '';
     const drop = `leaf:${path}`;
     const disabled = creating || renaming || progress !== null;
     const canReorder = getDocsHostAdapter()?.capabilities.reorder === true;
     const isIdx = isIndexFile(path);
-    const [sis, setSis] = useState<
-      { id?: string; path: string; name: string; title?: string; isMd: boolean }[]
-    >([]);
+    const [sis, setSis] = useState<{ id?: string; path: string; name: string; title?: string; isMd: boolean }[]>([]);
     const [sisLoading, setSisLoading] = useState(false);
     const isSimulated = (n as Leaf & { simulated?: boolean }).url === docsRootPath();
     const isMultiSel = ctx.selectedLeaves.includes(path);
@@ -498,9 +384,7 @@ const TREE_COMPS = {
         icon: <AttchsLinkIcon />,
         label: 'Copy link',
         onSelect: () => {
-          void navigator.clipboard.writeText(
-            new URL(n.url || docsPath(path), window.location.origin).href,
-          );
+          void navigator.clipboard.writeText(new URL(n.url || docsPath(path), window.location.origin).href);
           toast.success('Link copied');
         },
       },
@@ -511,21 +395,15 @@ const TREE_COMPS = {
         onSelect: () => {
           void actions.read.doc
             .get({ path })
-            .then(({ data, error }) => {
-              if (error) throw error;
-              const src =
-                data &&
-                typeof data === 'object' &&
-                'source' in data &&
-                typeof data.source === 'string'
-                  ? data.source
-                  : null;
+            .then(({ data, error: err }) => {
+              if (err) throw err;
+              const src = data && typeof data === 'object' && 'source' in data && typeof data.source === 'string' ? data.source : null;
               if (src === null) throw new Error('The Markdown source is unavailable.');
               downloadMdFile(mdDownloadName(path), src);
             })
-            .catch((error: unknown) => {
+            .catch((err: unknown) => {
               notify({
-                error: error instanceof Error ? error : new Error('Failed to download Markdown.'),
+                error: err instanceof Error ? err : new Error('Failed to download Markdown.'),
                 fallback: 'Failed to download Markdown.',
               });
             });
@@ -546,8 +424,7 @@ const TREE_COMPS = {
         if (container) {
           const rects = [container.getBoundingClientRect(), el.getBoundingClientRect()] as const;
           const offset = rects[1].top - rects[0].top;
-          if (Math.abs(offset - 16) > 5)
-            container.scrollBy({ top: offset - 16, behavior: 'smooth' });
+          if (Math.abs(offset - 16) > 5) container.scrollBy({ top: offset - 16, behavior: 'smooth' });
         } else el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       };
       const timers = new Set<ReturnType<typeof setTimeout>>();
@@ -566,8 +443,7 @@ const TREE_COMPS = {
         setSisLoading(true);
         const dir = dirname(path);
         const siblingByPath = new Map<string, Leaf>();
-        for (const sibling of siblings ?? [])
-          if (sibling.type === 'leaf' && sibling.path) siblingByPath.set(sibling.path, sibling);
+        for (const sibling of siblings ?? []) if (sibling.type === 'leaf' && sibling.path) siblingByPath.set(sibling.path, sibling);
         actions.read.doc
           .list({ path: dir, type: 'folderEntries' })
           .then(({ data: d }) => {
@@ -664,13 +540,7 @@ const TREE_COMPS = {
                   cur: n.path!,
                   next: nPath,
                   title: nTitle,
-                  source:
-                    docData &&
-                    typeof docData === 'object' &&
-                    'source' in docData &&
-                    typeof docData.source === 'string'
-                      ? docData.source
-                      : '',
+                  source: docData && typeof docData === 'object' && 'source' in docData && typeof docData.source === 'string' ? docData.source : '',
                 });
                 if (err) throw err;
               } else {
@@ -726,8 +596,7 @@ const TREE_COMPS = {
               const nPath = `${bPath}/${sanitizeName(t)}.mdx`;
               // MDX natively acts as a reference symlink when imported
               let finalSrc = cur.source as string;
-              if (m === 'reference')
-                finalSrc = `import Reference from './${path.split('/').pop()}';\n\n<Reference />`;
+              if (m === 'reference') finalSrc = `import Reference from './${path.split('/').pop()}';\n\n<Reference />`;
               // Find the parent ID from bPath to prevent orphaned documents.
               const parentIds = bPath.split('/').filter(Boolean);
               const { data: doc, error: writeErr } = (await actions.write.doc.save({
@@ -761,10 +630,7 @@ const TREE_COMPS = {
                     frame.nodes.splice(frame.index, 0, {
                       type: 'leaf',
                       fileType: 'mdx',
-                      origName:
-                        typeof doc.origName === 'string'
-                          ? doc.origName
-                          : `temp_l_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                      origName: typeof doc.origName === 'string' ? doc.origName : `temp_l_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
                       path: nLeafPath,
                       permission: 'write',
                       title: t,
@@ -774,8 +640,7 @@ const TREE_COMPS = {
                     });
                     break;
                   }
-                  if (n.type === 'branch' && n.children)
-                    insertionFrames.push({ nodes: n.children, index: 0 });
+                  if (n.type === 'branch' && n.children) insertionFrames.push({ nodes: n.children, index: 0 });
                 }
                 return nTree;
               });
@@ -852,11 +717,8 @@ const TREE_COMPS = {
             const fPath = finalAsset.path || finalAsset.src || tmpId;
             const nName = fPath.split('/').pop() || file.name;
             setSis((p) => {
-              if (p.some((s) => s.name === nName && s.id !== tmpId))
-                return p.filter((s) => s.id !== tmpId);
-              return p.map((s) =>
-                s.id === tmpId ? { ...s, path: fPath, name: nName, isMd: isMdFile } : s,
-              );
+              if (p.some((s) => s.name === nName && s.id !== tmpId)) return p.filter((s) => s.id !== tmpId);
+              return p.map((s) => (s.id === tmpId ? { ...s, path: fPath, name: nName, isMd: isMdFile } : s));
             });
           }
           toast.success('Files attached successfully.');
@@ -895,9 +757,7 @@ const TREE_COMPS = {
               const dir = dirname(s.path);
               const nPath = `${dir && dir !== '.' ? `${dir}/` : ''}${nFilename}`;
 
-              setSis((p) =>
-                p.map((x) => (x.path === s.path ? { ...x, path: nPath, name: nFilename } : x)),
-              );
+              setSis((p) => p.map((x) => (x.path === s.path ? { ...x, path: nPath, name: nFilename } : x)));
               ctx.setInputDlg(null);
               try {
                 if (s.isMd) {
@@ -905,13 +765,7 @@ const TREE_COMPS = {
                   const { error } = await actions.write.doc.commit({
                     cur: s.path,
                     next: nPath,
-                    source:
-                      docData &&
-                      typeof docData === 'object' &&
-                      'source' in docData &&
-                      typeof docData.source === 'string'
-                        ? docData.source
-                        : '',
+                    source: docData && typeof docData === 'object' && 'source' in docData && typeof docData.source === 'string' ? docData.source : '',
                   });
                   if (error) throw error;
                 } else {
@@ -928,9 +782,7 @@ const TREE_COMPS = {
                 }
                 toast.success('Renamed successfully');
               } catch (err) {
-                setSis((p) =>
-                  p.map((x) => (x.path === nPath ? { ...x, path: s.path, name: s.name } : x)),
-                );
+                setSis((p) => p.map((x) => (x.path === nPath ? { ...x, path: s.path, name: s.name } : x)));
                 throw err;
               }
             }, 'Failed to rename attachment.'),
@@ -954,20 +806,12 @@ const TREE_COMPS = {
               const nPath = `${dirname(tgt.path)}/${tgt.stem}.mdx`;
               const { data, error: wErr } = await actions.write.doc.save({
                 path: nPath,
-                source:
-                  typeof docData === 'object' &&
-                  'source' in docData &&
-                  typeof docData.source === 'string'
-                    ? docData.source
-                    : '',
+                source: typeof docData === 'object' && 'source' in docData && typeof docData.source === 'string' ? docData.source : '',
               });
               if (wErr || !data) throw wErr || new Error('Failed to write doc.');
               const sisterDetails = {
                 name: nPath.split('/').pop() || '',
-                title:
-                  typeof data === 'object' && 'title' in data && typeof data.title === 'string'
-                    ? data.title
-                    : undefined,
+                title: typeof data === 'object' && 'title' in data && typeof data.title === 'string' ? data.title : undefined,
               };
               setSis((p) => [
                 ...p,
@@ -1074,12 +918,10 @@ const TREE_COMPS = {
                     const y = e.clientY - rect.top;
                     if (y < rect.height * 0.25) {
                       if (isDragOverFile) setIsDragOverFile(false);
-                      if (dState?.key !== drop || dState.position !== 'before')
-                        ctx.setDState({ key: drop, position: 'before' });
+                      if (dState?.key !== drop || dState.position !== 'before') ctx.setDState({ key: drop, position: 'before' });
                     } else if (y > rect.height * 0.75) {
                       if (isDragOverFile) setIsDragOverFile(false);
-                      if (dState?.key !== drop || dState.position !== 'after')
-                        ctx.setDState({ key: drop, position: 'after' });
+                      if (dState?.key !== drop || dState.position !== 'after') ctx.setDState({ key: drop, position: 'after' });
                     } else {
                       if (!isDragOverFile) setIsDragOverFile(true);
                       if (dState?.key === drop) ctx.setDState(null);
@@ -1092,8 +934,7 @@ const TREE_COMPS = {
                   if (isDragOverFile) setIsDragOverFile(false);
                   const rect = e.currentTarget.getBoundingClientRect();
                   const pos = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
-                  if (dState?.key !== drop || dState.position !== pos)
-                    ctx.setDState({ key: drop, position: pos });
+                  if (dState?.key !== drop || dState.position !== pos) ctx.setDState({ key: drop, position: pos });
                 }}
                 onDragLeave={(e) => {
                   if (isDragOverFile) setIsDragOverFile(false);
@@ -1109,22 +950,13 @@ const TREE_COMPS = {
                       void add(e.dataTransfer.files);
                     } else if (dState?.key === drop) {
                       ctx.setDState(null);
-                      void ctx.uploadAsLeaf(
-                        e.dataTransfer.files,
-                        n.path!,
-                        dState.position === 'inside' ? 'after' : dState.position,
-                        'file',
-                      );
+                      void ctx.uploadAsLeaf(e.dataTransfer.files, n.path!, dState.position === 'inside' ? 'after' : dState.position, 'file');
                     }
                     return;
                   }
                   if (!canReorder) return;
                   const dPath = e.dataTransfer.getData('application/docs-path');
-                  const move =
-                    drag ??
-                    (e.dataTransfer.getData('application/docs-kind') === 'leaf' && dPath
-                      ? { kind: 'leaf' as const, path: dPath }
-                      : null);
+                  const move = drag ?? (e.dataTransfer.getData('application/docs-kind') === 'leaf' && dPath ? { kind: 'leaf' as const, path: dPath } : null);
                   if (!move || move.kind !== 'leaf' || !n.path) return;
                   const rect = e.currentTarget.getBoundingClientRect();
                   void ctx.mvLeaf({
@@ -1146,9 +978,7 @@ const TREE_COMPS = {
                   mode={mode}
                   trailing={
                     <div className="flex items-center gap-2">
-                      {progress !== null && (
-                        <span className="text-xs font-medium text-primary-10">{progress}%</span>
-                      )}
+                      {progress !== null && <span className="text-xs font-medium text-primary-10">{progress}%</span>}
                       {canReorder && (
                         <DragHandle
                           disabled={disabled}
@@ -1233,34 +1063,14 @@ const TREE_COMPS = {
                                         void actions.read.doc
                                           .get({ path: s.path })
                                           .then(({ data: d }) => {
-                                            if (
-                                              typeof window === 'undefined' ||
-                                              typeof document === 'undefined'
-                                            ) {
-                                              warn(
-                                                'download',
-                                                'Bypass requested execution; environment window context is dead.',
-                                              );
+                                            if (typeof window === 'undefined' || typeof document === 'undefined') {
+                                              warn('download', 'Bypass requested execution; environment window context is dead.');
                                               return;
                                             }
                                             let dlName = s.name;
-                                            if (
-                                              !dlName.toLowerCase().endsWith('.md') &&
-                                              !dlName.toLowerCase().endsWith('.mdx')
-                                            )
-                                              dlName += '.mdx';
+                                            if (!dlName.toLowerCase().endsWith('.md') && !dlName.toLowerCase().endsWith('.mdx')) dlName += '.mdx';
                                             const href = URL.createObjectURL(
-                                              new Blob(
-                                                [
-                                                  d &&
-                                                  typeof d === 'object' &&
-                                                  'source' in d &&
-                                                  typeof d.source === 'string'
-                                                    ? d.source
-                                                    : '',
-                                                ],
-                                                { type: 'text/markdown' },
-                                              ),
+                                              new Blob([d && typeof d === 'object' && 'source' in d && typeof d.source === 'string' ? d.source : ''], { type: 'text/markdown' }),
                                             );
                                             const link = document.createElement('a');
                                             link.href = href;
@@ -1278,14 +1088,8 @@ const TREE_COMPS = {
                                         const a = document.createElement('a');
                                         a.href = docsPath(s.path);
                                         let dlName = s.name;
-                                        const extMatch = s.path
-                                          .split('?')[0]
-                                          ?.match(HygieneRegex.REGEX_A_Z0_9_I_REGEX());
-                                        if (
-                                          extMatch &&
-                                          !dlName.toLowerCase().endsWith(extMatch[0].toLowerCase())
-                                        )
-                                          dlName = `${dlName}${extMatch[0]}`;
+                                        const extMatch = s.path.split('?')[0]?.match(HygieneRegex.REGEX_A_Z0_9_I_REGEX());
+                                        if (extMatch && !dlName.toLowerCase().endsWith(extMatch[0].toLowerCase())) dlName = `${dlName}${extMatch[0]}`;
                                         a.download = dlName;
                                         a.target = '_blank';
                                         document.body.appendChild(a);
@@ -1319,7 +1123,7 @@ const TREE_COMPS = {
                                     : []),
                                   {
                                     separator: true,
-                                    variant: 'destructive' as const,
+                                    intent: 'destructive' as const,
                                     icon: <TrashCan />,
                                     label: 'Delete',
                                     onSelect: () => sisterActions.deleteSister(s),
@@ -1358,8 +1162,7 @@ const TREE_COMPS = {
                     {
                       icon: <ArrowUpRight />,
                       label: 'Make asset',
-                      disabled:
-                        disabled || !(permission === 'write' && !n.asset && !isSimulated && !!path),
+                      disabled: disabled || !(permission === 'write' && !n.asset && !isSimulated && !!path),
                       onSelect: () => {
                         ctx.setAssetTarget({
                           path,
@@ -1381,7 +1184,7 @@ const TREE_COMPS = {
                       },
                     },
                     {
-                      variant: 'destructive' as const,
+                      intent: 'destructive' as const,
                       disabled: disabled,
                       icon: <TrashCan />,
                       label: 'Delete leaf',
@@ -1417,20 +1220,9 @@ const TREE_COMPS = {
    *
    * @return {React.JSX.Element} The rendered SidebarGroup bounding nested leaves and child trees.
    */
-  Tree({
-    bPath,
-    node: n,
-    ctx,
-    siblings: sibs,
-  }: {
-    bPath: string;
-    node: Tree;
-    siblings?: Tree[];
-    ctx: SidebarTreeContext;
-  }): React.JSX.Element {
+  Tree({ bPath, node: n, ctx, siblings: sibs }: { bPath: string; node: Tree; siblings?: Tree[]; ctx: SidebarTreeCtx }): React.JSX.Element {
     // TREE NODE STATE
-    const { creating, drag, dState, pathname, shellPermission, setDState, setHovered, hovered } =
-      ctx;
+    const { creating, drag, dState, pathname, shellPermission, setDState, setHovered, hovered } = ctx;
     const nodeUrl = 'url' in n ? n.url : '';
     const permission = shellPermission === 'write' ? 'write' : n.permission;
     const fPath = [bPath, n.type === 'branch' ? n.origName : ''].filter(Boolean).join('/');
@@ -1465,9 +1257,7 @@ const TREE_COMPS = {
             // OPTIMISTIC UI MUTATION: This bypasses the global loading sweep.
             ctx.setTree((c) => {
               const updatedTree = [...c];
-              const titleFrames: { nodes: Tree[]; index: number }[] = [
-                { nodes: updatedTree, index: 0 },
-              ];
+              const titleFrames: { nodes: Tree[]; index: number }[] = [{ nodes: updatedTree, index: 0 }];
               while (titleFrames.length) {
                 const frame = titleFrames[titleFrames.length - 1];
                 if (!frame) break;
@@ -1520,8 +1310,7 @@ const TREE_COMPS = {
           e.stopPropagation();
           const rect = e.currentTarget.getBoundingClientRect();
           const pos = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
-          if (dState?.key !== drop || dState.position !== pos)
-            setDState({ key: drop, position: pos });
+          if (dState?.key !== drop || dState.position !== pos) setDState({ key: drop, position: pos });
           return;
         }
         if (!canReorder || !drag) return;
@@ -1531,8 +1320,7 @@ const TREE_COMPS = {
         e.stopPropagation();
         const rect = e.currentTarget.getBoundingClientRect();
         const pos = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
-        if (dState?.key !== drop || dState.position !== pos)
-          setDState({ key: drop, position: pos });
+        if (dState?.key !== drop || dState.position !== pos) setDState({ key: drop, position: pos });
       },
       /*
        * Clears the drop target after the pointer leaves the branch and its descendants.
@@ -1548,13 +1336,7 @@ const TREE_COMPS = {
     if (n.type === 'leaf')
       return (
         <ErrBoundary name="Tree">
-          <TREE_COMPS.Leaf
-            active={pathname !== '' && pathname === nodeUrl}
-            bPath={bPath}
-            node={n}
-            ctx={ctx}
-            {...(sibs === undefined ? {} : { siblings: sibs })}
-          />
+          <TREE_COMPS.Leaf active={pathname !== '' && pathname === nodeUrl} bPath={bPath} node={n} ctx={ctx} {...(sibs === undefined ? {} : { siblings: sibs })} />
         </ErrBoundary>
       );
 
@@ -1584,12 +1366,7 @@ const TREE_COMPS = {
             if (e.dataTransfer.files?.length && !drag) {
               if (dState?.key === drop) {
                 ctx.setDState(null);
-                void ctx.uploadAsLeaf(
-                  e.dataTransfer.files,
-                  slugPath,
-                  dState.position === 'inside' ? 'after' : dState.position,
-                  'folder',
-                );
+                void ctx.uploadAsLeaf(e.dataTransfer.files, slugPath, dState.position === 'inside' ? 'after' : dState.position, 'folder');
               }
               return;
             }
@@ -1606,8 +1383,7 @@ const TREE_COMPS = {
             if (!move) return;
             const rect = e.currentTarget.getBoundingClientRect();
             const tPos = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
-            if (move.kind === 'leaf')
-              void ctx.mvLeaf({ path: move.path, tPosition: tPos, tTarget: fPath, tpath: bPath });
+            if (move.kind === 'leaf') void ctx.mvLeaf({ path: move.path, tPosition: tPos, tTarget: fPath, tpath: bPath });
             else
               void ctx.mvBranch({
                 fPath: move.fPath,
@@ -1620,9 +1396,7 @@ const TREE_COMPS = {
           }}
         >
           <span className="min-w-0 flex-1 truncate">
-            <span className={cn(ctx.dimText && 'opacity-50')}>
-              {cTitle(toNodeLabel(n.title || n.origName))}
-            </span>
+            <span className={cn(ctx.dimText && 'opacity-50')}>{cTitle(toNodeLabel(n.title || n.origName))}</span>
           </span>
           {permission === 'write' && canReorder && !n.simulated && (
             <DragHandle
@@ -1694,9 +1468,7 @@ const TREE_COMPS = {
                         ctx.setExportTarget({
                           paths: toPaths(n.children),
                           rootDir: slugPath,
-                          filename: sanitizeName(
-                            cTitle(toNodeLabel(n.title || n.origName)) || n.origName,
-                          ),
+                          filename: sanitizeName(cTitle(toNodeLabel(n.title || n.origName)) || n.origName),
                           title: `${cTitle(toNodeLabel(n.title || n.origName))} docs`,
                           nodeIds: extractAllNodeIds([n]),
                         });
@@ -1710,7 +1482,7 @@ const TREE_COMPS = {
                     },
                     {
                       separator: true,
-                      variant: 'destructive' as const,
+                      intent: 'destructive' as const,
                       disabled,
                       icon: <TrashCan />,
                       label: 'Delete branch',
@@ -1734,18 +1506,7 @@ const TREE_COMPS = {
 
           {/* GROUPS */}
           <SidebarGroupContent>
-            <SidebarMenu>
-              {n.type === 'branch' &&
-                n.children?.map((c) => (
-                  <TREE_COMPS.Tree
-                    key={getStableKey(c)}
-                    bPath={fPath}
-                    node={c}
-                    ctx={ctx}
-                    siblings={n.children}
-                  />
-                ))}
-            </SidebarMenu>
+            <SidebarMenu>{n.type === 'branch' && n.children?.map((c) => <TREE_COMPS.Tree key={getStableKey(c)} bPath={fPath} node={c} ctx={ctx} siblings={n.children} />)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </ErrBoundary>

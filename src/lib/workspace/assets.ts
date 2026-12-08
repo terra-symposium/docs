@@ -36,12 +36,7 @@ export async function uploadAssetChunked(
     resize?: boolean;
     grayscale?: boolean;
     previewAssetPath?: string;
-    onProgress?: (data: {
-      bytes: number;
-      currentChunk: number;
-      totalChunks: number;
-      message?: string;
-    }) => void;
+    onProgress?: (data: { bytes: number; currentChunk: number; totalChunks: number; message?: string }) => void;
   },
 ): Promise<{ id?: string; path?: string; src?: string; compressedSize?: number; name?: string }> {
   const totalChunks = Math.ceil(file.size / ASSET_CHUNK_SIZE_BYTES) || 1;
@@ -57,10 +52,7 @@ export async function uploadAssetChunked(
     const formData = new FormData();
     formData.append('file', new File([chunk], file.name, { type: file.type }));
     formData.append('path', dPath);
-    formData.append(
-      'fileId',
-      `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
-    );
+    formData.append('fileId', `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`);
     formData.append('chunkIndex', String(c));
     formData.append('totalChunks', String(totalChunks));
     if (opts?.resize) formData.append('resize', 'true');
@@ -73,10 +65,7 @@ export async function uploadAssetChunked(
         throw new Error(
           error instanceof Error
             ? error.message
-            : typeof error === 'object' &&
-                error !== null &&
-                'message' in error &&
-                typeof error.message === 'string'
+            : typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string'
               ? error.message
               : 'Action rejected the payload',
         );
@@ -88,8 +77,7 @@ export async function uploadAssetChunked(
           compressedSize?: number;
           name?: string;
         };
-      if (opts?.onProgress)
-        opts.onProgress({ bytes: chunk.size, currentChunk: c + 1, totalChunks });
+      if (opts?.onProgress) opts.onProgress({ bytes: chunk.size, currentChunk: c + 1, totalChunks });
     } catch (err) {
       console.error(`[uploadAssetChunked] Error on chunk ${c}:`, err);
       throw err;

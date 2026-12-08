@@ -31,11 +31,7 @@ HELPERS
  *
  * @return The heading's URL fragment.
  */
-export const toHeadingId = (text: string): string =>
-  text
-    .toLowerCase()
-    .replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-')
-    .replace(HygieneRegex.REGEX_G_REGEX_6(), '');
+export const toHeadingId = (text: string): string => text.toLowerCase().replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-').replace(HygieneRegex.REGEX_G_REGEX_6(), '');
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -49,13 +45,7 @@ COMPONENTS
  *
  * @return A heading with a copy-link button.
  */
-export function Heading({
-  children,
-  level,
-}: {
-  children: ReactNode;
-  level: 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
-}): React.JSX.Element {
+export function Heading({ children, level }: { children: ReactNode; level: 'h2' | 'h3' | 'h4' | 'h5' | 'h6' }): React.JSX.Element {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [text, setText] = useState(() => {
     const pending = Children.toArray(children).reverse();
@@ -63,8 +53,7 @@ export function Heading({
     while (pending.length > 0) {
       const child = pending.pop();
       if (typeof child === 'string' || typeof child === 'number') result += String(child);
-      else if (isValidElement<{ children?: ReactNode }>(child))
-        pending.push(...Children.toArray(child.props.children).reverse());
+      else if (isValidElement<{ children?: ReactNode }>(child)) pending.push(...Children.toArray(child.props.children).reverse());
     }
     return result.trim();
   });
@@ -83,9 +72,7 @@ export function Heading({
         title={`Copy link to ${text}`}
         onClick={async () => {
           try {
-            await navigator.clipboard.writeText(
-              `${window.location.origin}${window.location.pathname}#${id}`,
-            );
+            await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}#${id}`);
             toast.success('Link copied', {
               duration: 2800,
               style: {

@@ -10,15 +10,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // TYPES
-import type {
-  Cell as TableInstanceCell,
-  ColumnSizingState,
-  ColumnDef,
-  PaginationState,
-  Row,
-  SortingState,
-  Table as TableInstance,
-} from '@tanstack/react-table';
+import type { Cell as TableInstanceCell, ColumnSizingState, ColumnDef, PaginationState, Row, SortingState, Table as TableInstance } from '@tanstack/react-table';
 import type { Dispatch, HTMLAttributes, ReactNode, SetStateAction } from 'react';
 import type { MapStore } from 'nanostores';
 
@@ -34,8 +26,7 @@ export type MergeMode = 'upsert' | 'patch' | 'append';
 /**
  * Data shape used to validate and render one schema field.
  */
-export type AttrType =
-  'text' | 'number' | 'boolean' | 'date' | 'select' | 'image' | 'phone' | 'url';
+export type AttrType = 'text' | 'number' | 'boolean' | 'date' | 'select' | 'image' | 'phone' | 'url';
 
 /**
  * A label and stored value offered by a select or tag field.
@@ -59,10 +50,7 @@ export interface SchemaAttr {
   hidden?: boolean;
   removable?: boolean;
   transforms?: Record<string, string>;
-  sources?: Record<
-    string,
-    { mode: MergeMode; mergeKey?: boolean; default?: string; override?: string }
-  >;
+  sources?: Record<string, { mode: MergeMode; mergeKey?: boolean; default?: string; override?: string }>;
   options?: string[];
   aliases?: Record<string, string>;
   multiple?: boolean;
@@ -425,12 +413,7 @@ export interface DiscardActionCtx {
   setHasLocalEdits: (val: boolean) => void;
   setFilter: (val: string) => void;
   setUi: Dispatch<SetStateAction<DataTableUiState>>;
-  logger?: (payload: {
-    currentStore: InterfaceCfg;
-    initialStore: InterfaceCfg;
-    currentCache: CacheRecord;
-    initialCache: CacheRecord;
-  }) => void;
+  logger?: (payload: { currentStore: InterfaceCfg; initialStore: InterfaceCfg; currentCache: CacheRecord; initialCache: CacheRecord }) => void;
 }
 
 /**

@@ -114,7 +114,6 @@
     "@types/node": "^24.19.2",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
-    "csstype": "3.2.4",
     "eslint": "10.13.0",
     "globals": "^16.5.0",
     "husky": "^9.1.7",

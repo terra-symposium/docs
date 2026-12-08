@@ -30,13 +30,8 @@ export function Raw({ block }: { block: DocsBlock<'raw'> }): JSX.Element {
   const md = block.markdown ?? '';
   return (
     <ErrBoundary name="Raw">
-      {/^(?:\*(?:[\t ]*\*){2,}|-(?:[\t ]*-){2,}|_(?:[\t ]*_){2,})[\t ]*$/.test(
-        md.replace(/\r\n?/g, '\n').trim(),
-      ) ? (
-        <hr
-          className="my-16 h-px w-full border-0 bg-primary-6 print:hidden"
-          data-docs-raw-divider
-        />
+      {/^(?:\*(?:[\t ]*\*){2,}|-(?:[\t ]*-){2,}|_(?:[\t ]*_){2,})[\t ]*$/.test(md.replace(/\r\n?/g, '\n').trim()) ? (
+        <hr className="my-16 h-px w-full border-0 bg-primary-6 print:hidden" data-docs-raw-divider />
       ) : (
         <CodeBlock docsSource code={md} language="mdx" tone="view" />
       )}

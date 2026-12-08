@@ -18,16 +18,7 @@ import { Save as SaveIcon } from '@carbon/icons-react';
 
 // TYPES
 import type { JSX } from 'react';
-import type {
-  ChangeDetectionCtx,
-  DataRecord,
-  DataTablePersistedUi,
-  DiscardActionCtx,
-  InterfaceCfg,
-  InterfaceExportBundle,
-  SaveActionCtx,
-  SaveControlsProps,
-} from '../core/types.js';
+import type { ChangeDetectionCtx, DataRecord, DataTablePersistedUi, DiscardActionCtx, InterfaceCfg, InterfaceExportBundle, SaveActionCtx, SaveControlsProps } from '../core/types.js';
 
 /*//////////////////////////////////////////////////
 TYPES
@@ -40,9 +31,6 @@ TYPES
 type ComparableInterfaceCfg = Omit<InterfaceCfg, 'sources'> & {
   sources: Array<Omit<InterfaceCfg['sources'][number], 'recordCount'>>;
 };
-
-
-
 
 /*//////////////////////////////////////////////////
 FUNCTIONS
@@ -97,11 +85,7 @@ function createSignature(record: DataRecord): string {
  *
  * @returns Sorted mutation list suitable for deep comparison.
  */
-function normMutations(
-  mutations: DataRecord[],
-  key: string,
-  mask?: Map<string, Set<string>>,
-): DataRecord[] {
+function normMutations(mutations: DataRecord[], key: string, mask?: Map<string, Set<string>>): DataRecord[] {
   const named = new Map<string, DataRecord>();
   const rest: DataRecord[] = [];
   mutations.forEach((m) => {
@@ -167,12 +151,8 @@ function normUi(ui: DataTablePersistedUi): DataTablePersistedUi {
     filter: ui.filter,
     columns: {
       order: [...ui.columns.order],
-      sizing: Object.fromEntries(
-        Object.entries(ui.columns.sizing).sort(([a], [b]) => a.localeCompare(b)),
-      ),
-      visibility: Object.fromEntries(
-        Object.entries(ui.columns.visibility).sort(([a], [b]) => a.localeCompare(b)),
-      ),
+      sizing: Object.fromEntries(Object.entries(ui.columns.sizing).sort(([a], [b]) => a.localeCompare(b))),
+      visibility: Object.fromEntries(Object.entries(ui.columns.visibility).sort(([a], [b]) => a.localeCompare(b))),
     },
   };
 }
@@ -187,10 +167,7 @@ function normUi(ui: DataTablePersistedUi): DataTablePersistedUi {
  *
  * @returns The baseline serialisation and mutation field mask.
  */
-function createBaselineSnapshot(
-  ctx: ChangeDetectionCtx,
-  key: string,
-): { mask: Map<string, Set<string>>; payload: string } {
+function createBaselineSnapshot(ctx: ChangeDetectionCtx, key: string): { mask: Map<string, Set<string>>; payload: string } {
   const baselineMutations = normMutations(ctx.payload.updates, key);
   // Limit comparisons to fields that changed during this editing session.
 
@@ -277,13 +254,7 @@ function runSave(save: NonNullable<SaveActionCtx['onSave']>, payload: InterfaceE
  *
  * @returns True when exportable changes are present.
  */
-export function hasChanges({
-  changed,
-  changeContext: changeCtx,
-}: {
-  changed?: boolean | undefined;
-  changeContext?: ChangeDetectionCtx | undefined;
-}): boolean {
+export function hasChanges({ changed, changeContext: changeCtx }: { changed?: boolean | undefined; changeContext?: ChangeDetectionCtx | undefined }): boolean {
   if (typeof changed === 'boolean') return changed;
   if (!changeCtx) return false;
   const baseline = changeCtx.compareInterface ?? changeCtx.view;
@@ -297,10 +268,6 @@ export function hasChanges({
   });
   return base.payload !== next;
 }
-
-/*//////////////////////////////////////////////////
-SAVE COMPONENT
-//////////////////////////////////////////////////*/
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -340,30 +307,19 @@ export function SaveControls({
   ...rest
 }: SaveControlsProps): JSX.Element | null {
   // hygiene-ignore single-use -- Keep the change result named because it gates the entire controls render.
-  const modified = useMemo(
-    (): boolean => hasChanges({ changed, changeContext: changeCtx }),
-    [changed, changeCtx],
-  );
+  const modified = useMemo((): boolean => hasChanges({ changed, changeContext: changeCtx }), [changed, changeCtx]);
 
   // ACTION RESOLUTION
   if (!modified) return null;
   const discardActionCtx = discard.context ?? discardCtx;
-  const executeDiscard =
-    discard.onClick ??
-    onDiscard ??
-    (discardActionCtx ? createDiscard(discardActionCtx) : undefined);
+  const executeDiscard = discard.onClick ?? onDiscard ?? (discardActionCtx ? createDiscard(discardActionCtx) : undefined);
   const saveActionCtx = save.context ?? saveCtx;
-  const executeSave =
-    save.onClick ?? onSave ?? (saveActionCtx ? createSave(saveActionCtx) : undefined);
+  const executeSave = save.onClick ?? onSave ?? (saveActionCtx ? createSave(saveActionCtx) : undefined);
 
   // RENDER
   return (
     <div className={cn('flex items-center gap-2 print:hidden', className)} {...rest}>
-      <Button
-        variant="tonal"
-        onClick={executeDiscard}
-        disabled={(discard.disabled ?? discardDisabled) || !executeDiscard}
-      >
+      <Button variant="tonal" onClick={executeDiscard} disabled={(discard.disabled ?? discardDisabled) || !executeDiscard}>
         Discard
       </Button>
       <Button onClick={executeSave} disabled={(save.disabled ?? saveDisabled) || !executeSave}>

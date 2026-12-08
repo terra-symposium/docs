@@ -117,30 +117,10 @@ import { DocsSiteLayout } from '@terra-symposium/docs';
 import type { DocsTree } from '@terra-symposium/docs';
 
 const trees: DocsTree[] = [
-  {
-    title: 'Guides',
-    branches: [
-      {
-        title: 'Getting started',
-        leaves: [
-          {
-            title: 'Install',
-            href: '/install/',
-            attachments: [{ title: 'Example PDF', href: '/files/install/example.pdf' }],
-          },
-        ],
-      },
-    ],
-  },
+  { title: 'Guides', branches: [{ title: 'Getting started', leaves: [{ title: 'Install', href: '/install/', attachments: [{ title: 'Example PDF', href: '/files/install/example.pdf' }] }] }] },
 ];
 
-<DocsSiteLayout
-  title="My Docs"
-  nodes={[]}
-  trees={trees}
-  currentPath="/install/"
-  attachments={trees[0].branches[0].leaves[0].attachments}
->
+<DocsSiteLayout title="My Docs" nodes={[]} trees={trees} currentPath="/install/" attachments={trees[0].branches[0].leaves[0].attachments}>
   <article>Document content</article>
 </DocsSiteLayout>;
 ```

@@ -11,16 +11,7 @@ IMPORTS
 import { useRef, useState } from 'react';
 
 // COMPONENTS
-import {
-  CtxMenu,
-  CtxMenuContent,
-  CtxMenuItem,
-  CtxMenuSeparator,
-  CtxMenuSub,
-  CtxMenuSubContent,
-  CtxMenuSubTrigger,
-  CtxMenuTrigger,
-} from '@terra-symposium/styling/ui';
+import { CtxMenu, CtxMenuContent, CtxMenuItem, CtxMenuSeparator, CtxMenuSub, CtxMenuSubContent, CtxMenuSubTrigger, CtxMenuTrigger } from '@terra-symposium/styling/ui';
 import { ErrBoundary } from '@terra-symposium/boundaries/react';
 
 // TYPES
@@ -36,27 +27,19 @@ TYPES
 type BlockActionItem = {
   text: string;
   icon?: ReactNode;
-  variant?: "default" | "destructive";
+  intent?: 'default' | 'destructive';
   onSelect?: () => void;
 };
 
 /**
  * Cmd, separator, or submenu entry collected from the clicked block and its ancestors.
  */
-type BlockAction =
-  BlockActionItem | { sep: true } | { text: string; icon?: ReactNode; sub: BlockActionItem[] };
+type BlockAction = BlockActionItem | { sep: true } | { text: string; icon?: ReactNode; sub: BlockActionItem[] };
 
 /**
  * DOM element carrying optional commands used by the shared block context menu.
  */
 type BlockActionTgt = HTMLElement & { __blockActions?: BlockAction[] };
-
-
-
-
-/*//////////////////////////////////////////////////
-HELPERS
-//////////////////////////////////////////////////*/
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -70,13 +53,7 @@ COMPONENTS
  *
  * @returns The content with block context-menu actions when enabled.
  */
-export function BlockContext({
-  children,
-  enabled = true,
-}: {
-  children: ReactNode;
-  enabled?: boolean;
-}): JSX.Element {
+export function BlockContext({ children, enabled = true }: { children: ReactNode; enabled?: boolean }): JSX.Element {
   const [actions, setActions] = useState<BlockAction[] | null>(null);
   const selectedAction = useRef<Array<(() => void) | null>>([]);
   if (!enabled) return <>{children}</>;
@@ -88,12 +65,7 @@ export function BlockContext({
             <div
               className="relative w-full"
               onContextMenuCapture={(e) => {
-                let curr: BlockActionTgt | null =
-                  e.target instanceof HTMLElement
-                    ? (e.target as BlockActionTgt)
-                    : e.target instanceof Node
-                      ? (e.target.parentElement as BlockActionTgt | null)
-                      : null;
+                let curr: BlockActionTgt | null = e.target instanceof HTMLElement ? (e.target as BlockActionTgt) : e.target instanceof Node ? (e.target.parentElement as BlockActionTgt | null) : null;
                 const nActions: BlockAction[] = [];
                 while (curr && curr !== e.currentTarget) {
                   if (curr.__blockActions?.length) {
@@ -103,9 +75,7 @@ export function BlockContext({
                   curr = curr.parentElement as BlockActionTgt | null;
                 }
                 if (!nActions.length) {
-                  const block = (e.target as HTMLElement).closest<HTMLElement>(
-                    '[data-docs-editor-block], [data-docs-block], [data-block]',
-                  );
+                  const block = (e.target as HTMLElement).closest<HTMLElement>('[data-docs-editor-block], [data-docs-block], [data-block]');
                   if (!block) {
                     e.stopPropagation();
                     return;
@@ -147,7 +117,7 @@ export function BlockContext({
                     {a.sub.map((i) => (
                       <CtxMenuItem
                         key={i.text}
-                        variant={i.variant}
+                        intent={i.intent}
                         onSelect={() => {
                           selectedAction.current[0] = i.onSelect ?? null;
                         }}
@@ -161,7 +131,7 @@ export function BlockContext({
             return (
               <CtxMenuItem
                 key={a.text}
-                variant={a.variant}
+                intent={a.intent}
                 onSelect={() => {
                   selectedAction.current.splice(0, 1, a.onSelect ?? null);
                 }}

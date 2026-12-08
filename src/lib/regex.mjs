@@ -131,8 +131,7 @@ export const REGEX_MD_MDX_PDF_I_REGEX = () => /\.(md|mdx|pdf)$/i;
  * Recognizes supported raster and SVG image extensions at the end of a filename.
  * @returns A case-insensitive expression matching PNG, JPEG, GIF, WebP, SVG, or AVIF suffixes.
  */
-export const REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2 = () =>
-  /\.(png|jpe?g|gif|webp|svg|avif)$/i;
+export const REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2 = () => /\.(png|jpe?g|gif|webp|svg|avif)$/i;
 
 // @terra-hygiene-regex-key "\\.[^.]+$"
 /**
@@ -412,8 +411,7 @@ export const REGEX_G_REGEX_20 = () => /^-|-$/g;
  * Recognizes scalar literals accepted by the Docs content parser.
  * @returns A Unicode-aware expression matching booleans, nullish words, and signed decimal numbers.
  */
-export const REGEX_TRUE_FALSE_NULL_UNDEFINED_D_D_U_REGEX = () =>
-  /^(?:true|false|null|undefined|-?\d+(?:\.\d+)?)$/u;
+export const REGEX_TRUE_FALSE_NULL_UNDEFINED_D_D_U_REGEX = () => /^(?:true|false|null|undefined|-?\d+(?:\.\d+)?)$/u;
 
 // @terra-hygiene-regex-key "^[A-Za-z_$][\\w$]*/u"
 /**
@@ -637,8 +635,7 @@ export const REGEX_N_S_D_S_G_REGEX = () => /([^\n])\s+(?=(?:[*-]|\d+\.)\s)/g;
  * Removes inline whitespace before a heading or supported block delimiter.
  * @returns A fresh global expression capturing the preceding non-newline character.
  */
-export const REGEX_N_S_1_6_S_A_ZA_Z_G_REGEX = () =>
-  /([^\n])\s+(?=(?:#{1,6}\s+|===|\|\|\||:::(?![A-Za-z])))/g;
+export const REGEX_N_S_1_6_S_A_ZA_Z_G_REGEX = () => /([^\n])\s+(?=(?:#{1,6}\s+|===|\|\|\||:::(?![A-Za-z])))/g;
 
 // @terra-hygiene-regex-key "(\\|\\|\\|[ \\t]*\\[[^\\]\\n]*\\])[ \\t]+(?=\\S)/g"
 /**
@@ -659,24 +656,21 @@ export const REGEX_N_T_T_T_GM_REGEX = () => /(^|\n)[ \t]*\|\|\|[ \t]+(?=\|\|\|[ 
  * Trims whitespace after a table cell opening tag before its block content.
  * @returns A case-insensitive global expression capturing the opening `td` or `th` tag.
  */
-export const REGEX_TD_TH_B_S_P_UL_OL_TABLE_PRE_DIV_B_GI_REGEX = () =>
-  /(<(?:td|th)\b[^>]*>)\s+(?=<(?:p|ul|ol|table|pre|div)\b)/gi;
+export const REGEX_TD_TH_B_S_P_UL_OL_TABLE_PRE_DIV_B_GI_REGEX = () => /(<(?:td|th)\b[^>]*>)\s+(?=<(?:p|ul|ol|table|pre|div)\b)/gi;
 
 // @terra-hygiene-regex-key "(<\\/?(?:AccordionGroup|TabsGroup|AccordionItem|TabsItem)\\b[^>]*>)/g"
 /**
  * Isolates legacy tabs and accordion component tags while converting their markup.
  * @returns A fresh global expression matching opening and closing tags for the four supported components.
  */
-export const REGEX_ACCORDIONGROUP_TABSGROUP_ACCORDIONITEM_TABSITEM_B_G_REGEX = () =>
-  /(<\/?(?:AccordionGroup|TabsGroup|AccordionItem|TabsItem)\b[^>]*>)/g;
+export const REGEX_ACCORDIONGROUP_TABSGROUP_ACCORDIONITEM_TABSITEM_B_G_REGEX = () => /(<\/?(?:AccordionGroup|TabsGroup|AccordionItem|TabsItem)\b[^>]*>)/g;
 
 // @terra-hygiene-regex-key "(<\\/?(?:table|thead|tbody|tfoot|tr|ul|ol)\\b[^>]*>)/gi"
 /**
  * Isolates structural table and list tags while transforming rich content.
  * @returns A case-insensitive global expression matching opening or closing structural tags.
  */
-export const REGEX_TABLE_THEAD_TBODY_TFOOT_TR_UL_OL_B_GI_REGEX = () =>
-  /(<\/?(?:table|thead|tbody|tfoot|tr|ul|ol)\b[^>]*>)/gi;
+export const REGEX_TABLE_THEAD_TBODY_TFOOT_TR_UL_OL_B_GI_REGEX = () => /(<\/?(?:table|thead|tbody|tfoot|tr|ul|ol)\b[^>]*>)/gi;
 
 // @terra-hygiene-regex-key "(<\\/(?:p|ul|ol|pre|div)>)\\s*(?=<\\/td>)/gi"
 /**
@@ -718,8 +712,7 @@ export const REGEX_LI_S_LI_B_GI_REGEX = () => /(<\/li>)\s*(?=<li\b)/gi;
  * Finds a Code component with a template-literal body that lacks its closing tag.
  * @returns A fresh global expression capturing the component and its embedded source string.
  */
-export const REGEX_CODE_B_S_S_CODE_G_REGEX_2 = () =>
-  /(<Code\b[^>]*>\s*\{`(?:\\.|[^`])*`\})(?!\s*<\/Code>)/g;
+export const REGEX_CODE_B_S_S_CODE_G_REGEX_2 = () => /(<Code\b[^>]*>\s*\{`(?:\\.|[^`])*`\})(?!\s*<\/Code>)/g;
 
 // @terra-hygiene-regex-key "[?#]"
 /**
@@ -908,8 +901,7 @@ export const REGEX_S_GM_REGEX = () => /^:::\s+(.+)$/gm;
  * Parses a `:::docs table[caption]` block and captures its body through the closing fence.
  * @returns A fresh multiline expression with the caption and table source in separate captures.
  */
-export const REGEX_DOCS_TABLE_R_N_T_R_N_S_S_T_GM_REGEX = () =>
-  /^:::docs table\[([^\]\r\n]*)\][ \t]*\r?\n([\s\S]*?)^:::[ \t]*$/gm;
+export const REGEX_DOCS_TABLE_R_N_T_R_N_S_S_T_GM_REGEX = () => /^:::docs table\[([^\]\r\n]*)\][ \t]*\r?\n([\s\S]*?)^:::[ \t]*$/gm;
 
 // @terra-hygiene-regex-key "^:?-{3,}:?$/u"
 /**
@@ -930,24 +922,21 @@ export const REGEX_A_ZA_Z_W_S_GM_REGEX = () => /^(:::[A-Za-z][\w-]*(?:\[[^\]]*\]
  * Parses a fenced Docs table block using the same colon run for its opening and closing lines.
  * @returns A fresh multiline expression capturing the opening fence and table body.
  */
-export const REGEX_3_DOCS_TABLE_S_N_S_S_1_S_GM_REGEX = () =>
-  /^(:{3,})docs table\s*\n([\s\S]*?)^\1\s*$/gm;
+export const REGEX_3_DOCS_TABLE_S_N_S_S_1_S_GM_REGEX = () => /^(:{3,})docs table\s*\n([\s\S]*?)^\1\s*$/gm;
 
 // @terra-hygiene-regex-key "^(?:===|\\|\\|\\||:::[A-Za-z][\\w-]*)(?:\\[[^\\]]*\\])?\\s+(?=\\S)/gm"
 /**
  * Finds trailing spacing after a labeled tab or named block delimiter.
  * @returns A fresh multiline expression matching supported delimiter lines before their content.
  */
-export const REGEX_A_ZA_Z_W_S_S_GM_REGEX = () =>
-  /^(?:===|\|\|\||:::[A-Za-z][\w-]*)(?:\[[^\]]*\])?\s+(?=\S)/gm;
+export const REGEX_A_ZA_Z_W_S_S_GM_REGEX = () => /^(?:===|\|\|\||:::[A-Za-z][\w-]*)(?:\[[^\]]*\])?\s+(?=\S)/gm;
 
 // @terra-hygiene-regex-key "^(#{1,6})[ \\t]*\\n[ \\t]*(?:\\n[ \\t]*)?(\\d+\\.\\s+\\S[^\\n]*)/gm"
 /**
  * Joins a numbered heading line to the preceding Markdown heading marker.
  * @returns A fresh multiline expression capturing the heading depth and numbered title.
  */
-export const REGEX_1_6_T_N_T_N_T_D_S_S_N_GM_REGEX = () =>
-  /^(#{1,6})[ \t]*\n[ \t]*(?:\n[ \t]*)?(\d+\.\s+\S[^\n]*)/gm;
+export const REGEX_1_6_T_N_T_N_T_D_S_S_N_GM_REGEX = () => /^(#{1,6})[ \t]*\n[ \t]*(?:\n[ \t]*)?(\d+\.\s+\S[^\n]*)/gm;
 
 // @terra-hygiene-regex-key "^(#{1,6}\\s+)(.+)$"
 /**
@@ -1066,8 +1055,7 @@ export const REGEX_N_N_S_S_N_REGEX = () => /^```([^\n`]*)\n([\s\S]*?)\n```$/;
  * Recognizes an opening table, row, cell, or list tag as a complete line.
  * @returns A case-insensitive Unicode expression matching the listed HTML tag names.
  */
-export const REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX = () =>
-  /^<(?:table|thead|tbody|tfoot|tr|th|td|ul|ol)\b[^>]*>$/iu;
+export const REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX = () => /^<(?:table|thead|tbody|tfoot|tr|th|td|ul|ol)\b[^>]*>$/iu;
 
 // @terra-hygiene-regex-key "^<(?:ul|ol|table)\\b[^>]*>$/u"
 /**
@@ -1081,8 +1069,7 @@ export const REGEX_UL_OL_TABLE_B_U_REGEX = () => /^<(?:ul|ol|table)\b[^>]*>$/u;
  * Recognizes a closing table, row, cell, or list tag as a complete line.
  * @returns A case-insensitive Unicode expression matching the listed closing HTML tags.
  */
-export const REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX_2 = () =>
-  /^<\/(?:table|thead|tbody|tfoot|tr|th|td|ul|ol)\b[^>]*>$/iu;
+export const REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX_2 = () => /^<\/(?:table|thead|tbody|tfoot|tr|th|td|ul|ol)\b[^>]*>$/iu;
 
 // @terra-hygiene-regex-key "^<\\//u"
 /**
@@ -1117,24 +1104,21 @@ export const REGEX_GU_REGEX_2 = () => /<[^>]+>/gu;
  * Detects opening or closing structural table markup in an HTML fragment.
  * @returns A case-insensitive expression matching table, row, or cell tags.
  */
-export const REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_B_I_REGEX = () =>
-  /<\/?(?:table|thead|tbody|tfoot|tr|th|td)\b/i;
+export const REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_B_I_REGEX = () => /<\/?(?:table|thead|tbody|tfoot|tr|th|td)\b/i;
 
 // @terra-hygiene-regex-key "<a([^>]*)>\\s*<a[^>]*>([\\s\\S]*?)<\\/a>\\s*<\\/a>/gi"
 /**
  * Captures an anchor nested immediately inside another anchor for link cleanup.
  * @returns A case-insensitive global expression capturing the outer attributes and inner link body.
  */
-export const REGEX_A_S_A_S_S_A_S_A_GI_REGEX = () =>
-  /<a([^>]*)>\s*<a[^>]*>([\s\S]*?)<\/a>\s*<\/a>/gi;
+export const REGEX_A_S_A_S_S_A_S_A_GI_REGEX = () => /<a([^>]*)>\s*<a[^>]*>([\s\S]*?)<\/a>\s*<\/a>/gi;
 
 // @terra-hygiene-regex-key "<Code\\b([\\s\\S]*?)\\s+code=(?:\"([\\s\\S]*?)\"|\\{`((?:\\\\.|[^`])*?)`\\})\\s*\\/>/g"
 /**
  * Parses a self-closing Code component with its source in `code` or a template literal.
  * @returns A fresh global expression capturing component attributes and the source value.
  */
-export const REGEX_CODE_B_S_S_S_CODE_S_S_S_G_REGEX = () =>
-  /<Code\b([\s\S]*?)\s+code=(?:"([\s\S]*?)"|\{`((?:\\.|[^`])*?)`\})\s*\/>/g;
+export const REGEX_CODE_B_S_S_S_CODE_S_S_S_G_REGEX = () => /<Code\b([\s\S]*?)\s+code=(?:"([\s\S]*?)"|\{`((?:\\.|[^`])*?)`\})\s*\/>/g;
 
 // @terra-hygiene-regex-key "<Code\\b[\\s\\S]*?<\\/Code>/g"
 /**
@@ -1156,24 +1140,21 @@ export const REGEX_DOCSMATH_B_S_S_CODE_S_S_S_S_S_S_S_S_S_S_3_S_S_GI_REGEX = () =
  * Captures the HTML template body from a self-closing DocsTable component.
  * @returns A fresh global expression whose first capture contains the table HTML.
  */
-export const REGEX_DOCSTABLE_B_S_S_HTML_S_S_S_G_REGEX = () =>
-  /<DocsTable\b[\s\S]*?html=\{`([\s\S]*?)`\}\s*\/>/g;
+export const REGEX_DOCSTABLE_B_S_S_HTML_S_S_S_G_REGEX = () => /<DocsTable\b[\s\S]*?html=\{`([\s\S]*?)`\}\s*\/>/g;
 
 // @terra-hygiene-regex-key "<DocsTable\\s+html=\\{`(?:\\\\.|[^`])*`\\}\\s*\\/>/g"
 /**
  * Recognizes a self-closing DocsTable whose HTML is supplied as a template literal.
  * @returns A fresh global expression matching the complete DocsTable JSX fragment.
  */
-export const REGEX_DOCSTABLE_S_HTML_S_G_REGEX = () =>
-  /<DocsTable\s+html=\{`(?:\\.|[^`])*`\}\s*\/>/g;
+export const REGEX_DOCSTABLE_S_HTML_S_G_REGEX = () => /<DocsTable\s+html=\{`(?:\\.|[^`])*`\}\s*\/>/g;
 
 // @terra-hygiene-regex-key "<pre><code(?:\\s+class=\"language-([^\"]+)\")?>([\\s\\S]*?)<\\/code><\\/pre>/gi"
 /**
  * Parses HTML preformatted code and extracts its optional language and source text.
  * @returns A case-insensitive global expression capturing language and code body separately.
  */
-export const REGEX_PRE_CODE_S_CLASS_LANGUAGE_S_S_CODE_PRE_GI_REGEX = () =>
-  /<pre><code(?:\s+class="language-([^"]+)")?>([\s\S]*?)<\/code><\/pre>/gi;
+export const REGEX_PRE_CODE_S_CLASS_LANGUAGE_S_S_CODE_PRE_GI_REGEX = () => /<pre><code(?:\s+class="language-([^"]+)")?>([\s\S]*?)<\/code><\/pre>/gi;
 
 // @terra-hygiene-regex-key "<style\\b[^>]*>[\\s\\S]*?<\\/style\\s*>/gi"
 /**

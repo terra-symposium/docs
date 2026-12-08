@@ -60,19 +60,11 @@ COMPONENTS
  *
  * @returns A ghost button and its dialog.
  */
-export function DataTableDialogCell<T>({
-  data,
-  label,
-  children,
-}: DataTableDialogCellProps<T>): JSX.Element {
+export function DataTableDialogCell<T>({ data, label, children }: DataTableDialogCellProps<T>): JSX.Element {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button
-        variant="ghost"
-        className="size-full rounded-none p-0 font-normal"
-        onClick={() => setOpen(true)}
-      >
+      <Button variant="ghost" className="size-full rounded-none p-0 font-normal" onClick={() => setOpen(true)}>
         {label}
       </Button>
       {/* keep dialog state local so column definitions only describe content. */}
@@ -95,24 +87,13 @@ export function DataTableDialogCell<T>({
  *
  * @returns A vertical list of switch rows.
  */
-export function DataTableToggleList<T>({
-  items,
-  getKey,
-  getLabel,
-  getChecked,
-  getDisabled,
-  onToggle,
-}: DataTableToggleListProps<T>): JSX.Element {
+export function DataTableToggleList<T>({ items, getKey, getLabel, getChecked, getDisabled, onToggle }: DataTableToggleListProps<T>): JSX.Element {
   return (
     <div className="space-y-4">
       {items.map((i): JSX.Element => (
         <div key={getKey(i)} className="flex items-center justify-between gap-4">
           <Label>{getLabel(i)}</Label>
-          <Switch
-            checked={getChecked(i)}
-            disabled={getDisabled?.(i) ?? false}
-            onCheckedChange={(checked: boolean): void => onToggle(i, checked)}
-          />
+          <Switch checked={getChecked(i)} disabled={getDisabled?.(i) ?? false} onCheckedChange={(checked: boolean): void => onToggle(i, checked)} />
         </div>
       ))}
     </div>

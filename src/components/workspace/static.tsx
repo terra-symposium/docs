@@ -10,13 +10,7 @@ IMPORTS
 // API
 import { applyHue } from '@terra-symposium/styling';
 import { docsHueStyle } from '../../lib/docs/hue-style.js';
-import {
-  downloadMdFile,
-  editedMdSrc,
-  mdDownloadName,
-  siteImageUrls,
-  splitMdSrc,
-} from '../../lib/docs/local-markdown.js';
+import { downloadMdFile, editedMdSrc, mdDownloadName, siteImageUrls, splitMdSrc } from '../../lib/docs/local-markdown.js';
 import { docsValToMd, mdToDocsVal } from '../../lib/docs/markdown-model.js';
 import { document } from '../../lib/workspace/editor-dom.js';
 import { $surfaceReady, useTransitionState } from '../../lib/workspace/state.js';
@@ -58,12 +52,7 @@ const SHARED_REGEX = HygieneRegex.REGEX_PATTERN_REGEX_3();
  *
  * @return A lowercase hyphenated slug, or `index` when no characters remain.
  */
-const slug = (val: string): string =>
-  val
-    .trim()
-    .toLowerCase()
-    .replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-')
-    .replace(HygieneRegex.REGEX_G_REGEX_20(), '') || 'index';
+const slug = (val: string): string => val.trim().toLowerCase().replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-').replace(HygieneRegex.REGEX_G_REGEX_20(), '') || 'index';
 /**
  * Normalizes a route for comparison while preserving its fragment identifier.
  *
@@ -184,8 +173,7 @@ function hasRenderableChildren(c: ReactNode): boolean {
   if (c === null || c === undefined || typeof c === 'boolean' || c === '') return false;
   if (Array.isArray(c)) return c.some(hasRenderableChildren);
   if (isValidElement(c)) {
-    if (c.type === Fragment || typeof c.type === 'string')
-      return hasRenderableChildren((c.props as { children?: ReactNode }).children);
+    if (c.type === Fragment || typeof c.type === 'string') return hasRenderableChildren((c.props as { children?: ReactNode }).children);
   }
   return true;
 }
@@ -310,9 +298,7 @@ export function DocsStaticWorkspace({
   useEffect(() => setEdited(null), [currPath, srcMd, md]);
   const origSrc = srcMd ?? md;
   const srcBody = splitMdSrc(edited?.markdown ?? origSrc).body;
-  const workspaceSects: DocsSection[] = trees
-    ? trees.map(({ branches, ...tree }) => ({ ...tree, groups: branches }))
-    : (sects ?? sectsFromNav(nodes));
+  const workspaceSects: DocsSection[] = trees ? trees.map(({ branches, ...tree }) => ({ ...tree, groups: branches })) : (sects ?? sectsFromNav(nodes));
   const currKey = routeKey(currPath);
   const allLeaves = workspaceSects.flatMap((s, v) =>
     s.groups.flatMap((group, i) =>
@@ -328,19 +314,13 @@ export function DocsStaticWorkspace({
   );
   const a =
     allLeaves.find((i) => routeKey(i.leaf.href) === currKey) ??
-    allLeaves
-      .filter((i) => routeOwnsPath(i.leaf.href, currPath))
-      .sort((l, r) => routeKey(r.leaf.href).length - routeKey(l.leaf.href).length)[0] ??
+    allLeaves.filter((i) => routeOwnsPath(i.leaf.href, currPath)).sort((l, r) => routeKey(r.leaf.href).length - routeKey(l.leaf.href).length)[0] ??
     allLeaves.find((i) => routeKey(i.leaf.href) === routeKey(rootPath)) ??
     allLeaves[0];
   const docPath = a?.leaf.href ?? currPath;
   let pageHue = hue;
-  for (const node of [a?.section, a?.group, a?.leaf])
-    if (typeof node?.hue === 'number' || node?.hue === null) pageHue = node.hue;
-  const siteRoot =
-    typeof document === 'undefined'
-      ? null
-      : document.querySelector<HTMLElement>('[data-docs-site-root]');
+  for (const node of [a?.section, a?.group, a?.leaf]) if (typeof node?.hue === 'number' || node?.hue === null) pageHue = node.hue;
+  const siteRoot = typeof document === 'undefined' ? null : document.querySelector<HTMLElement>('[data-docs-site-root]');
   useEffect(() => {
     const scope = themeScope.current;
     if (pageHue === undefined || !scope) return;
@@ -358,18 +338,8 @@ export function DocsStaticWorkspace({
   }, [pageHue, siteRoot]);
   const initialTitle = pageTitle ?? a?.leaf.title ?? title;
   const effectivePageDesc = edited?.description ?? pageDesc ?? a?.leaf.description;
-  const docContent = edited
-    ? mdToDocsVal(srcBody)
-    : Array.isArray(content)
-      ? content
-      : mdToDocsVal(srcBody);
-  const mdSrc = edited?.markdown.trim()
-    ? srcBody
-    : md.trim()
-      ? md
-      : Array.isArray(content)
-        ? docsValToMd(content as Parameters<typeof docsValToMd>[0])
-        : '';
+  const docContent = edited ? mdToDocsVal(srcBody) : Array.isArray(content) ? content : mdToDocsVal(srcBody);
+  const mdSrc = edited?.markdown.trim() ? srcBody : md.trim() ? md : Array.isArray(content) ? docsValToMd(content as Parameters<typeof docsValToMd>[0]) : '';
   // hygiene-ignore single-use -- Resolve asset URLs before choosing the render fallback; moving this call into the edited branch would defer source validation.
   const editedPreview = srcPath ? siteImageUrls(srcBody, srcPath, rootPath) : srcBody;
   const markdownOpts = {
@@ -380,10 +350,7 @@ export function DocsStaticWorkspace({
     renderContent ??
     (hasRenderableChildren(children) ? children : undefined) ??
     (mdSrc ? <DocsMd markdown={mdSrc} options={markdownOpts} /> : undefined);
-  const readyContent =
-    contentSlot !== undefined || staticContent ? (
-      <StaticContentSlot key={currPath}>{contentSlot ?? null}</StaticContentSlot>
-    ) : undefined;
+  const readyContent = contentSlot !== undefined || staticContent ? <StaticContentSlot key={currPath}>{contentSlot ?? null}</StaticContentSlot> : undefined;
   const tree: DocsHostTreeNode[] = workspaceSects.map((s) => {
     const sectionId = s.id ?? slug(s.title);
     return {
@@ -427,14 +394,8 @@ export function DocsStaticWorkspace({
     const reqRoute = routeKey(reqPath);
     const reqStoragePath = storageKey(reqPath);
     return (
-      allLeaves.find(
-        (i) =>
-          routeKey(i.leaf.href) === reqRoute ||
-          storageKey(i.leaf.path ?? i.leaf.href) === reqStoragePath,
-      )?.leaf ??
-      allLeaves
-        .filter((i) => routeOwnsPath(i.leaf.href, reqPath))
-        .sort((l, r) => routeKey(r.leaf.href).length - routeKey(l.leaf.href).length)[0]?.leaf
+      allLeaves.find((i) => routeKey(i.leaf.href) === reqRoute || storageKey(i.leaf.path ?? i.leaf.href) === reqStoragePath)?.leaf ??
+      allLeaves.filter((i) => routeOwnsPath(i.leaf.href, reqPath)).sort((l, r) => routeKey(r.leaf.href).length - routeKey(l.leaf.href).length)[0]?.leaf
     );
   };
   // hygiene-ignore single-use -- Materialize attachment records before the host adapter and render branch consume them.
@@ -492,9 +453,7 @@ export function DocsStaticWorkspace({
     resolveRoute(val) {
       const match =
         allLeaves.find((i) => routeKey(i.leaf.href) === routeKey(val)) ??
-        allLeaves
-          .filter((i) => routeOwnsPath(i.leaf.href, val))
-          .sort((l, r) => routeKey(r.leaf.href).length - routeKey(l.leaf.href).length)[0];
+        allLeaves.filter((i) => routeOwnsPath(i.leaf.href, val)).sort((l, r) => routeKey(r.leaf.href).length - routeKey(l.leaf.href).length)[0];
       if (!match)
         return {
           treeId: '',
@@ -541,13 +500,7 @@ export function DocsStaticWorkspace({
         if (req?.type === 'nav') data = tree;
         else if (req?.type === 'folderEntries') {
           const folder = (req.path ?? '').replace(G_REGEX(), '');
-          data = allLeaves
-            .filter(
-              (i) =>
-                !folder ||
-                (i.leaf.path ?? i.leaf.href).replace(/^\/+/, '').startsWith(`${folder}/`),
-            )
-            .map((i) => i.leaf.path ?? i.leaf.href);
+          data = allLeaves.filter((i) => !folder || (i.leaf.path ?? i.leaf.href).replace(/^\/+/, '').startsWith(`${folder}/`)).map((i) => i.leaf.path ?? i.leaf.href);
         } else data = [];
       } else if (op === 'read.doc.get') {
         const sel = leafForPath((input as { path?: string } | undefined)?.path) ?? a?.leaf;
@@ -575,14 +528,9 @@ export function DocsStaticWorkspace({
          * @return Current-page attachments, or an empty list for another page.
          */
         const attchsForPath = (reqPath?: string): DocsHostAttch[] => {
-          return (reqPath ? (reqPath === a?.leaf.id ? a?.leaf : leafForPath(reqPath)) : a?.leaf) ===
-            a?.leaf
-            ? hostAttchs
-            : [];
+          return (reqPath ? (reqPath === a?.leaf.id ? a?.leaf : leafForPath(reqPath)) : a?.leaf) === a?.leaf ? hostAttchs : [];
         };
-        data = Array.isArray(req?.paths)
-          ? Object.fromEntries(req.paths.map((path) => [path, attchsForPath(path)]))
-          : attchsForPath(req?.path);
+        data = Array.isArray(req?.paths) ? Object.fromEntries(req.paths.map((path) => [path, attchsForPath(path)])) : attchsForPath(req?.path);
       } else if (op === 'read.util.pathname') {
         data = currPath;
       } else if (op === 'read.util.node') {
@@ -594,16 +542,8 @@ export function DocsStaticWorkspace({
       else if (op === 'read.asset.get') data = new ArrayBuffer(0);
       else if (op === 'write.doc.save') {
         const req = (input ?? {}) as Record<string, unknown>;
-        const body =
-          typeof req.source === 'string'
-            ? req.source
-            : docsValToMd(
-                (Array.isArray(req.content) ? req.content : []) as Parameters<
-                  typeof docsValToMd
-                >[0],
-              );
-        const savedTitle =
-          typeof req.title === 'string' ? req.title : (edited?.title ?? initialTitle);
+        const body = typeof req.source === 'string' ? req.source : docsValToMd((Array.isArray(req.content) ? req.content : []) as Parameters<typeof docsValToMd>[0]);
+        const savedTitle = typeof req.title === 'string' ? req.title : (edited?.title ?? initialTitle);
         const savedDesc = typeof req.description === 'string' ? req.description : effectivePageDesc;
         const savedMd = editedMdSrc({
           original: edited?.markdown ?? origSrc,
@@ -630,29 +570,18 @@ export function DocsStaticWorkspace({
     },
   };
   return (
-    <div
-      ref={themeScope}
-      className={DOCS_LAYOUT_CLASSES.pageTheme}
-      style={docsHueStyle(pageHue ?? null)}
-      suppressHydrationWarning
-    >
+    <div ref={themeScope} className={DOCS_LAYOUT_CLASSES.pageTheme} style={docsHueStyle(pageHue ?? null)} suppressHydrationWarning>
       <ErrBoundary
         name="Docs workspace"
         resetKey={currPath}
         onError={(e, c) => console.error(`[${c.name}]`, e, c.componentStack)}
         fallback={(e) => (
-          <section
-            aria-labelledby="docs-workspace-error-title"
-            className="mx-auto my-12 max-w-2xl rounded-xl border border-primary-7 bg-primary-2 p-6 text-primary-12"
-            role="alert"
-          >
+          <section aria-labelledby="docs-workspace-error-title" className="mx-auto my-12 max-w-2xl rounded-xl border border-primary-7 bg-primary-2 p-6 text-primary-12" role="alert">
             <h1 className="mb-2 mt-0 text-xl font-semibold" id="docs-workspace-error-title">
               Documentation unavailable
             </h1>
             <p className="mb-4">The Docs workspace could not render this page.</p>
-            <pre className="mb-4 overflow-auto whitespace-pre-wrap break-words rounded-md bg-primary-3 p-3 text-sm">
-              {e.message}
-            </pre>
+            <pre className="mb-4 overflow-auto whitespace-pre-wrap break-words rounded-md bg-primary-3 p-3 text-sm">{e.message}</pre>
             <Button onClick={() => window.location.reload()} variant="primary-tonal">
               Reload page
             </Button>
@@ -667,9 +596,7 @@ export function DocsStaticWorkspace({
           path={a?.leaf.path ?? docPath}
           title={edited?.title ?? initialTitle}
           {...(effectivePageDesc ? { description: effectivePageDesc } : {})}
-          {...((a?.leaf.updatedAt ?? updatedAt)
-            ? { updatedAt: a?.leaf.updatedAt ?? updatedAt }
-            : {})}
+          {...((a?.leaf.updatedAt ?? updatedAt) ? { updatedAt: a?.leaf.updatedAt ?? updatedAt } : {})}
           source={srcBody}
           content={docContent}
           staticContent={staticContent}

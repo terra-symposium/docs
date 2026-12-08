@@ -32,13 +32,5 @@
     "../.agents/**/*.mts",
     "../.agents/**/*.cts"
   ],
-  "exclude": [
-    "../node_modules/**",
-    "../dist/**",
-    "../coverage/**",
-    "../test-results/**",
-    "../playwright-report/**",
-    "../.astro/**",
-    "../.netlify/**"
-  ]
+  "exclude": ["../node_modules/**", "../dist/**", "../coverage/**", "../test-results/**", "../playwright-report/**", "../.astro/**", "../.netlify/**"]
 }

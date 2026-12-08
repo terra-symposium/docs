@@ -24,8 +24,7 @@ CONFIG
  *
  * @return The original array when present, otherwise an empty document body.
  */
-export const toPortableBody = (val: unknown): DocBody =>
-  Array.isArray(val) ? (val as DocBody) : [];
+export const toPortableBody = (val: unknown): DocBody => (Array.isArray(val) ? (val as DocBody) : []);
 /**
  * Produces the editable source for a leaf from Markdown or serialized block content.
  *
@@ -37,11 +36,5 @@ export const currLeafSrc = (val: unknown): string =>
   typeof val === 'string'
     ? val
     : stringifyDocBody(
-        toPortableBody(
-          val && typeof val === 'object'
-            ? Array.isArray((val as { main?: unknown }).main)
-              ? (val as { main?: unknown }).main
-              : (val as { content?: unknown }).content
-            : val,
-        ),
+        toPortableBody(val && typeof val === 'object' ? (Array.isArray((val as { main?: unknown }).main) ? (val as { main?: unknown }).main : (val as { content?: unknown }).content) : val),
       );

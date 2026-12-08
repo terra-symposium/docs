@@ -39,15 +39,7 @@ export function DocsTextBlock({
   if (style === 'normal') {
     // hygiene-ignore single-use -- Keep the child check named because it selects the text block rendering path.
     const hasEmbeddedChild =
-      Array.isArray(val?.children) &&
-      val.children.some(
-        (child) =>
-          child !== null &&
-          typeof child === 'object' &&
-          '_type' in child &&
-          child._type !== 'span' &&
-          child._type !== 'definition',
-      );
+      Array.isArray(val?.children) && val.children.some((child) => child !== null && typeof child === 'object' && '_type' in child && child._type !== 'span' && child._type !== 'definition');
     return hasEmbeddedChild ? (
       <>{children}</>
     ) : (
@@ -76,10 +68,7 @@ export function DocsTextBlock({
     );
   if (style === 'code')
     return (
-      <pre
-        id={id}
-        className="max-w-full overflow-x-auto overflow-y-hidden whitespace-pre break-normal rounded bg-gray-800 p-4 text-white first:mt-0"
-      >
+      <pre id={id} className="max-w-full overflow-x-auto overflow-y-hidden whitespace-pre break-normal rounded bg-gray-800 p-4 text-white first:mt-0">
         {children}
       </pre>
     );

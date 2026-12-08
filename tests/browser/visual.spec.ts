@@ -43,10 +43,7 @@ async function openParityFixture(page: import('@playwright/test').Page): Promise
  * @param page Playwright page whose rendered Docs UI should match the reference image.
  * @param name Viewport label used to select the corresponding screenshot baseline.
  */
-async function expectCurrScreenshot(
-  page: import('@playwright/test').Page,
-  name: string,
-): Promise<void> {
+async function expectCurrScreenshot(page: import('@playwright/test').Page, name: string): Promise<void> {
   await expect(page).toHaveScreenshot(`current-${name}.png`, {
     animations: 'disabled',
     caret: 'hide',
@@ -60,10 +57,7 @@ async function expectCurrScreenshot(
  * @param page Playwright page containing the Docs mode combobox.
  * @param mode Mode option to activate in the editor.
  */
-async function setMode(
-  page: import('@playwright/test').Page,
-  mode: 'View' | 'Edit' | 'Attachments',
-): Promise<void> {
+async function setMode(page: import('@playwright/test').Page, mode: 'View' | 'Edit' | 'Attachments'): Promise<void> {
   await page.getByRole('combobox', { name: 'Mode' }).click();
   await page.getByRole('option', { name: mode, exact: true }).click();
 }
@@ -106,18 +100,8 @@ test.describe(
         await expect(p.locator('.document-header')).toBeVisible();
         await expect(p.locator('[data-docs-toolbar-frame]')).toBeVisible();
         await p.addStyleTag({ content: refStyle });
-        await expect(p.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue(
-          'Salesphere',
-        );
-        await expect
-          .poll(() =>
-            p
-              .locator('body')
-              .evaluate((body) =>
-                getComputedStyle(body).getPropertyValue('-webkit-font-smoothing'),
-              ),
-          )
-          .toBe('antialiased');
+        await expect(p.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue('Salesphere');
+        await expect.poll(() => p.locator('body').evaluate((body) => getComputedStyle(body).getPropertyValue('-webkit-font-smoothing'))).toBe('antialiased');
         await expect(p).toHaveScreenshot(`current-${viewport.name}.png`, {
           animations: 'disabled',
           caret: 'hide',
@@ -128,9 +112,7 @@ test.describe(
         expect(errs, `Browser errors at ${viewport.width}x${viewport.height}`).toEqual([]);
       });
     }
-    test('long document descriptions remain fully visible at responsive widths', async ({
-      page: p,
-    }) => {
+    test('long document descriptions remain fully visible at responsive widths', async ({ page: p }) => {
       const desc =
         'This deliberately long document description wraps onto several lines at narrow viewports. The header must expand to show every line, keep the mode toolbar below it, and never hide the final sentence.';
       await p.goto('/parity-demo/');
@@ -150,13 +132,7 @@ test.describe(
         { name: 'mobile', width: 390, height: 844 },
       ]) {
         await p.setViewportSize({ width: viewport.width, height: viewport.height });
-        await expect
-          .poll(() =>
-            field.evaluate(
-              (element: HTMLTextAreaElement) => element.scrollHeight <= element.clientHeight + 1,
-            ),
-          )
-          .toBe(true);
+        await expect.poll(() => field.evaluate((element: HTMLTextAreaElement) => element.scrollHeight <= element.clientHeight + 1)).toBe(true);
         const layout = await p.evaluate(() => {
           const desc = document.querySelector<HTMLTextAreaElement>('#docs-description');
           const toolbar = document.querySelector<HTMLElement>('[data-docs-toolbar-frame]');
@@ -170,8 +146,7 @@ test.describe(
         });
         expect(layout).not.toBeNull();
         expect(layout!.descriptionHeight).toBeGreaterThanOrEqual(layout!.lineHeight * 2);
-        if (viewport.width < 768)
-          expect(layout!.descriptionHeight).toBeGreaterThan(layout!.lineHeight * 2);
+        if (viewport.width < 768) expect(layout!.descriptionHeight).toBeGreaterThan(layout!.lineHeight * 2);
         expect(layout!.descriptionBottom).toBeLessThanOrEqual(layout!.toolbarTop);
         await p.screenshot({
           path: `tests/results/description-${viewport.name}.png`,
@@ -211,9 +186,7 @@ test.describe(
       await expect(p.getByRole('combobox', { name: 'Block type' })).toBeVisible();
       await expectCurrScreenshot(p, 'edit-mode');
     });
-    test('Docs attachments mode uses a compact selector and preserves the empty state', async ({
-      page: p,
-    }) => {
+    test('Docs attachments mode uses a compact selector and preserves the empty state', async ({ page: p }) => {
       await openParityFixture(p);
       await p.evaluate(() => {
         const key = 'docs-workspace-demo-v1';
@@ -242,9 +215,7 @@ test.describe(
       const menu = p.getByRole('menu');
       await expect(menu.getByRole('menuitem', { name: 'Rename leaf', exact: true })).toBeVisible();
       await expect(menu.getByRole('menuitem', { name: 'Files', exact: true })).toBeVisible();
-      await expect(
-        menu.getByRole('menuitem', { name: 'Duplicate leaf', exact: true }),
-      ).toBeVisible();
+      await expect(menu.getByRole('menuitem', { name: 'Duplicate leaf', exact: true })).toBeVisible();
       await expect(menu.getByRole('menuitem', { name: 'Delete leaf', exact: true })).toBeVisible();
       await expectCurrScreenshot(p, 'leaf-context-menu');
     });
@@ -254,26 +225,16 @@ test.describe(
       await p.locator('[data-docs-drop^="branch:"]').filter({ hasText: 'Start here' }).hover();
       await expect(p.getByRole('button', { name: /Actions for group/ })).toHaveCount(0);
       await p.mouse.move(0, 0);
-      await p
-        .locator('[data-docs-drop^="branch:"]')
-        .filter({ hasText: 'Start here' })
-        .click({ button: 'right' });
+      await p.locator('[data-docs-drop^="branch:"]').filter({ hasText: 'Start here' }).click({ button: 'right' });
       const menu = p.getByRole('menu');
       await expect(menu.getByRole('menuitem', { name: 'Add leaf', exact: true })).toBeVisible();
-      await expect(
-        menu.getByRole('menuitem', { name: 'Manage attachments', exact: true }),
-      ).toBeVisible();
-      await expect(
-        menu.getByRole('menuitem', { name: 'Delete branch', exact: true }),
-      ).toBeVisible();
+      await expect(menu.getByRole('menuitem', { name: 'Manage attachments', exact: true })).toBeVisible();
+      await expect(menu.getByRole('menuitem', { name: 'Delete branch', exact: true })).toBeVisible();
       await expectCurrScreenshot(p, 'group-context-menu');
     });
     test('Docs attachment management dialog stays within the viewport', async ({ page: p }) => {
       await openParityFixture(p);
-      await p
-        .locator('[data-docs-drop^="branch:"]')
-        .filter({ hasText: 'Start here' })
-        .click({ button: 'right' });
+      await p.locator('[data-docs-drop^="branch:"]').filter({ hasText: 'Start here' }).click({ button: 'right' });
       await p.getByRole('menuitem', { name: 'Manage attachments', exact: true }).click();
       const dialog = p.getByRole('dialog', { name: /Manage Attachments — Start here/i });
       await expect(dialog).toBeVisible();

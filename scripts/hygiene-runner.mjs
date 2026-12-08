@@ -19,7 +19,4 @@ import { URL } from 'node:url';
 CONFIG
 //////////////////////////////////////////////////*/
 
-await runQualityFromCfg(
-  fileURLToPath(new URL('../config/quality.json', import.meta.url)),
-  process.argv.slice(2),
-);
+await runQualityFromCfg(fileURLToPath(new URL('../config/quality.json', import.meta.url)), process.argv.slice(2));

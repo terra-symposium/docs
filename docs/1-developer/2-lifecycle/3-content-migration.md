@@ -34,11 +34,11 @@ The deterministic fixes put Docs delimiters on separate lines with blank lines a
 
 Automated fixes do not decide the meaning of obsolete rich blocks. Inspect each source before moving it to native Markdown or current component syntax:
 
-| 🧩 Case                     | Preserve or repair                                                                                                                                                                                  |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🧱 Other obsolete blocks    | Migrate their data; do not use placeholders.                                                                                                                                                        |
+| 🧩 Case | Preserve or repair |
+| --- | --- |
+| 🧱 Other obsolete blocks | Migrate their data; do not use placeholders. |
 | 🪢 Legacy `NodesBlock` shim | Remove the authored import and `export const Nodes = props => <NodesBlock block={props} />` shim so the built-in `Nodes` is used. Keep imports inside code examples and unrelated application code. |
-| 🕸️ Diagram frontmatter      | Resolve `frontmatter.*` references from the original source or archive. Keep the original inline `nodes` and `edges` objects, one per line. An empty array is a finding, not recovered data.        |
+| 🕸️ Diagram frontmatter | Resolve `frontmatter.*` references from the original source or archive. Keep the original inline `nodes` and `edges` objects, one per line. An empty array is a finding, not recovered data. |
 
 If diagram source data is unavailable, report that limit instead of inventing a diagram.
 

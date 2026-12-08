@@ -24,12 +24,7 @@ import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { DOCS_LAYOUT_CLASSES } from '../../../lib/docs/layout-classes.js';
 
 // TYPES
-import type {
-  BlockTgt,
-  DocsBlock,
-  PortableTextBlockEditorProps,
-  PortableTextBlockRendererProps,
-} from '../../../lib/types.js';
+import type { BlockTgt, DocsBlock, PortableTextBlockEditorProps, PortableTextBlockRendererProps } from '../../../lib/types.js';
 import type { JSX } from 'react';
 import type { InlineObjectRenderProps } from '@portabletext/editor';
 
@@ -41,9 +36,6 @@ TYPES
  * Sanity Portable Text math expression block fields.
  */
 type MathBlockData = DocsBlock<'math'>;
-
-
-
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -89,17 +81,7 @@ COMPONENTS
  * \frac{a^2}{b_n}
  * $$
  */
-export function renderMath({
-  code,
-  inline,
-  className,
-  write,
-}: {
-  code: string;
-  inline?: boolean;
-  className?: string;
-  write?: (code: string, inline?: boolean) => void;
-}): JSX.Element {
+export function renderMath({ code, inline, className, write }: { code: string; inline?: boolean; className?: string; write?: (code: string, inline?: boolean) => void }): JSX.Element {
   const [open, setOpen] = useState(false);
   const [val, setVal] = useState(code);
   const ref = useRef<HTMLSpanElement>(null);
@@ -144,43 +126,25 @@ export function renderMath({
       <Popover open={open} onOpenChange={setOpen}>
         <span
           ref={ref}
-          className={cn(
-            'math-wrapper relative cursor-context-menu select-none outline-none ring-0',
-            inline ? 'inline-block' : 'block',
-          )}
+          className={cn('math-wrapper relative cursor-context-menu select-none outline-none ring-0', inline ? 'inline-block' : 'block')}
           contentEditable={false}
           data-docs-editor-block="math"
           data-math-inline={inline ? 'true' : 'false'}
           data-math-code={code}
         >
-          <PopoverPrimitive.Anchor
-            className={cn('pointer-events-none', inline ? 'inline-block' : 'block')}
-          >
-            {math}
-          </PopoverPrimitive.Anchor>
+          <PopoverPrimitive.Anchor className={cn('pointer-events-none', inline ? 'inline-block' : 'block')}>{math}</PopoverPrimitive.Anchor>
         </span>
         <PopoverContent
           align="center"
           className="not-prose z-[120] w-96 space-y-4"
           onClick={(e) => e.stopPropagation()}
           onInteractOutside={(e) => {
-            if (
-              (e.target as HTMLElement).closest(
-                '[data-radix-popper-content-wrapper], [data-radix-menu-content]',
-              )
-            )
-              e.preventDefault();
+            if ((e.target as HTMLElement).closest('[data-radix-popper-content-wrapper], [data-radix-menu-content]')) e.preventDefault();
           }}
         >
           <div className="space-y-2">
             <h4 className="text-sm font-semibold">Edit LaTeX Formula</h4>
-            <Textarea
-              aria-label="LaTeX formula"
-              value={val}
-              onChange={(e) => setVal(e.target.value)}
-              placeholder="f'(x) = ..."
-              className="h-32 font-mono text-xs"
-            />
+            <Textarea aria-label="LaTeX formula" value={val} onChange={(e) => setVal(e.target.value)} placeholder="f'(x) = ..." className="h-32 font-mono text-xs" />
           </div>
           <div className={DOCS_LAYOUT_CLASSES.dialogActions}>
             <Button
@@ -232,18 +196,8 @@ function MathBlock({ block }: { block: MathBlockData }): JSX.Element {
  *
  * @return The math block renderer in editable or read-only mode.
  */
-export function renderMathBlock({
-  attributes: attrs,
-  children,
-  node,
-  path,
-  readOnly,
-}: PortableTextBlockRendererProps<MathBlockData>): JSX.Element {
-  return readOnly ? (
-    <MathBlock block={node} />
-  ) : (
-    <MathEditor attributes={attrs} children={children} node={node} path={path} />
-  );
+export function renderMathBlock({ attributes: attrs, children, node, path, readOnly }: PortableTextBlockRendererProps<MathBlockData>): JSX.Element {
+  return readOnly ? <MathBlock block={node} /> : <MathEditor attributes={attrs} children={children} node={node} path={path} />;
 }
 
 /**
@@ -290,8 +244,7 @@ function MathEditorContent({
       {renderMath({
         code: math.code ?? '',
         ...(math.inline === undefined ? {} : { inline: math.inline }),
-        write: (c, i) =>
-          editor.send({ type: 'block.set', at: path, props: { code: c, inline: i } }),
+        write: (c, i) => editor.send({ type: 'block.set', at: path, props: { code: c, inline: i } }),
       })}
       {children}
     </div>
@@ -312,19 +265,9 @@ Object.assign(MathEditorContent, { displayName: 'DocsMathEditorContent' });
  *
  * @returns The inline formula with its editor attributes and nested content.
  */
-export function MathInline({
-  attributes: attrs,
-  children,
-  node,
-}: InlineObjectRenderProps): React.JSX.Element {
+export function MathInline({ attributes: attrs, children, node }: InlineObjectRenderProps): React.JSX.Element {
   return (
-    <span
-      {...attrs}
-      className="mx-1 inline align-baseline"
-      contentEditable={false}
-      data-terra-inline="math"
-      suppressContentEditableWarning
-    >
+    <span {...attrs} className="mx-1 inline align-baseline" contentEditable={false} data-terra-inline="math" suppressContentEditableWarning>
       {renderMath({
         code: (node as { code?: string }).code || '',
         inline: true,

@@ -12,24 +12,10 @@ import { useStore } from '@nanostores/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { isRecord } from '../core/guards.js';
-import {
-  assignCacheRows,
-  extract,
-  omitRecordKey,
-  renameRecordKey,
-  replaceListVal,
-  replaceMappingVal,
-  resCacheBucket,
-  sortText,
-} from '../core/utils.js';
+import { assignCacheRows, extract, omitRecordKey, renameRecordKey, replaceListVal, replaceMappingVal, resCacheBucket, sortText } from '../core/utils.js';
 
 // COMPONENTS
-import {
-  Add as AddIcon,
-  List as ListIcon,
-  Map as MapIcon,
-  View as VisibleIcon,
-} from '@carbon/icons-react';
+import { Add as AddIcon, List as ListIcon, Map as MapIcon, View as VisibleIcon } from '@carbon/icons-react';
 import { Button } from '@terra-symposium/styling/ui';
 import { SchemaEditor as Schema } from './schema.js';
 import { SrcsEditor as Sources } from './sources.js';
@@ -57,15 +43,7 @@ COMPONENTS
  *
  * @returns The data table interface editor.
  */
-export function DataInterface({
-  store,
-  cache,
-  onLoad,
-}: {
-  store: MapStore<InterfaceCfg>;
-  cache: MapStore<CacheRecord>;
-  onLoad?: (id: string) => void;
-}): JSX.Element {
+export function DataInterface({ store, cache, onLoad }: { store: MapStore<InterfaceCfg>; cache: MapStore<CacheRecord>; onLoad?: (id: string) => void }): JSX.Element {
   /*//////////////////////////////////////////////////
 	DATA
 	//////////////////////////////////////////////////*/
@@ -176,9 +154,7 @@ export function DataInterface({
     [cfg.sources, src, store],
   );
   const withSrcRows = useCallback(
-    (
-      updater: (rows: Record<string, unknown>[]) => Record<string, unknown>[],
-    ): Record<string, unknown>[] => {
+    (updater: (rows: Record<string, unknown>[]) => Record<string, unknown>[]): Record<string, unknown>[] => {
       if (!src) return [];
       const bucket = data[src.id];
       const { rows } = resCacheBucket(bucket);
@@ -232,22 +208,13 @@ export function DataInterface({
         return;
       }
       const rows = withSrcRows((curr) => {
-        if (
-          curr.length &&
-          Object.prototype.hasOwnProperty.call(curr[0] ?? {}, newKey) &&
-          !(src.virtual || []).includes(oldKey)
-        ) {
+        if (curr.length && Object.prototype.hasOwnProperty.call(curr[0] ?? {}, newKey) && !(src.virtual || []).includes(oldKey)) {
           toast.error('Key exists');
           return curr;
         }
         return curr.map((r) => renameRecordKey(r, oldKey, newKey));
       });
-      if (
-        rows.length &&
-        Object.prototype.hasOwnProperty.call(rows[0] ?? {}, newKey) &&
-        !(src.virtual || []).includes(oldKey)
-      )
-        return;
+      if (rows.length && Object.prototype.hasOwnProperty.call(rows[0] ?? {}, newKey) && !(src.virtual || []).includes(oldKey)) return;
       updateSrc({
         mapping: replaceMappingVal(src.mapping, oldKey, newKey),
         virtual: replaceListVal(src.virtual, oldKey, newKey),
@@ -261,10 +228,7 @@ export function DataInterface({
   // hygiene-ignore single-use -- Keep the selected-tab add action separate from its source/schema/view branches.
   const add = (): void => {
     if (section === 'schema') {
-      store.setKey('fields', [
-        ...cfg.fields,
-        { name: 'new.field', type: 'text', options: [], preview: true },
-      ]);
+      store.setKey('fields', [...cfg.fields, { name: 'new.field', type: 'text', options: [], preview: true }]);
       return;
     }
     if (section === 'view') return;
@@ -312,13 +276,7 @@ export function DataInterface({
       </div>
 
       {/* SCHEMA FIELDS */}
-      <div
-        role="tabpanel"
-        id="datatable-editor-panel-schema"
-        aria-labelledby="datatable-editor-tab-schema"
-        hidden={section !== 'schema'}
-        className={MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS}
-      >
+      <div role="tabpanel" id="datatable-editor-panel-schema" aria-labelledby="datatable-editor-tab-schema" hidden={section !== 'schema'} className={MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS}>
         {/* existing fields */}
         <Schema store={store} preview={preview} />
         {/* new field */}
@@ -328,24 +286,12 @@ export function DataInterface({
       </div>
 
       {/* VIEW CONFIGURATION */}
-      <div
-        role="tabpanel"
-        id="datatable-editor-panel-view"
-        aria-labelledby="datatable-editor-tab-view"
-        hidden={section !== 'view'}
-        className={MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS}
-      >
+      <div role="tabpanel" id="datatable-editor-panel-view" aria-labelledby="datatable-editor-tab-view" hidden={section !== 'view'} className={MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS}>
         <View store={store} />
       </div>
 
       {/* DATA SOURCE FIELDS */}
-      <div
-        role="tabpanel"
-        id="datatable-editor-panel-sources"
-        aria-labelledby="datatable-editor-tab-sources"
-        hidden={section !== 'sources'}
-        className={MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS}
-      >
+      <div role="tabpanel" id="datatable-editor-panel-sources" aria-labelledby="datatable-editor-tab-sources" hidden={section !== 'sources'} className={MIN_H_0_FLEX_1_OVERFLOW_Y_AUTO_CLASS}>
         <Sources
           editor={{
             actions: {

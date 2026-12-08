@@ -11,14 +11,7 @@ IMPORTS
 import { get, sortFieldsByName } from '../core/utils.js';
 
 // COMPONENTS
-import {
-  ArrowRight as ArrowRightIcon,
-  InformationSquare as InfoIcon,
-  Json as JsonIcon,
-  Settings as SettingsIcon,
-  TrashCan as TrashIcon,
-  Wikis as GlobeIcon,
-} from '@carbon/icons-react';
+import { ArrowRight as ArrowRightIcon, InformationSquare as InfoIcon, Json as JsonIcon, Settings as SettingsIcon, TrashCan as TrashIcon, Wikis as GlobeIcon } from '@carbon/icons-react';
 import {
   Button,
   Input,
@@ -97,20 +90,13 @@ export function SrcsEditor({ editor }: { editor: SrcEditorProps }): JSX.Element 
         {src && (
           <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
             {['upsert', 'patch'].includes(src.mergeMode) && (
-              <Select
-                value={src.mergeKey || ''}
-                onValueChange={(mergeKey) => updateSrc({ mergeKey })}
-              >
+              <Select value={src.mergeKey || ''} onValueChange={(mergeKey) => updateSrc({ mergeKey })}>
                 <SelectTrigger className="w-40">
                   <SelectVal placeholder="Merge Key" />
                 </SelectTrigger>
                 <SelectContent>
                   {fields
-                    .filter(
-                      (f) =>
-                        src.mapping[f.name] &&
-                        [...groups.native, ...groups.inputs].includes(src.mapping[f.name] ?? ''),
-                    )
+                    .filter((f) => src.mapping[f.name] && [...groups.native, ...groups.inputs].includes(src.mapping[f.name] ?? ''))
                     .map((f) => (
                       <SelectItem key={f.name} value={f.name}>
                         {f.name}
@@ -119,10 +105,7 @@ export function SrcsEditor({ editor }: { editor: SrcEditorProps }): JSX.Element 
                 </SelectContent>
               </Select>
             )}
-            <Select
-              value={src.mergeMode}
-              onValueChange={(mergeMode: MergeMode) => updateSrc({ mergeMode })}
-            >
+            <Select value={src.mergeMode} onValueChange={(mergeMode: MergeMode) => updateSrc({ mergeMode })}>
               <SelectTrigger className="w-40">
                 <SelectVal placeholder="Mode" />
               </SelectTrigger>
@@ -145,29 +128,19 @@ export function SrcsEditor({ editor }: { editor: SrcEditorProps }): JSX.Element 
       {/* FIELDS */}
       {loading ? (
         // loading
-        <div
-          className="flex min-h-60 items-center justify-center"
-          role="status"
-          aria-label="Loading"
-        >
+        <div className="flex min-h-60 items-center justify-center" role="status" aria-label="Loading">
           <Spinner />
         </div>
       ) : (
         // map native and virtual keys in one pass
-        [
-          ...groups.native.map((k) => ({ k, v: false })),
-          ...groups.inputs.map((k) => ({ k, v: true })),
-        ].map(({ k, v }) => {
+        [...groups.native.map((k) => ({ k, v: false })), ...groups.inputs.map((k) => ({ k, v: true }))].map(({ k, v }) => {
           const field = fields.find((i) => src?.mapping[i.name] === k);
           // hygiene-ignore single-use -- Keep the bounded sample distinct from the full preview used for source suggestions.
           const sample = Array.from(new Set(preview.map((i) => get(i, k))))
             .filter(Boolean)
             .slice(0, 5);
           return (
-            <div
-              key={k}
-              className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-4 hover:bg-primary-2"
-            >
+            <div key={k} className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-4 hover:bg-primary-2">
               {/* origin field */}
               <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
                 {v ? (
@@ -179,12 +152,7 @@ export function SrcsEditor({ editor }: { editor: SrcEditorProps }): JSX.Element 
                       onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
                       className="h-7 w-32 font-mono text-xs"
                     />
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      className="h-7 px-2"
-                      onClick={() => removeVirtualField(k)}
-                    >
+                    <Button variant="destructive" size="sm" className="h-7 px-2" onClick={() => removeVirtualField(k)}>
                       <TrashIcon />
                     </Button>
                   </>
@@ -244,17 +212,9 @@ export function SrcsEditor({ editor }: { editor: SrcEditorProps }): JSX.Element 
                   <h4 className="font-medium">Config</h4>
                   {(['overrides', 'defaults'] as const).map((s) => (
                     <div key={s} className="space-y-1">
-                      <p className="text-xs font-medium capitalize text-primary-11">
-                        {s === 'overrides' ? 'Override' : 'Default'} Value
-                      </p>
+                      <p className="text-xs font-medium capitalize text-primary-11">{s === 'overrides' ? 'Override' : 'Default'} Value</p>
                       <Input
-                        value={
-                          !src || !field?.name
-                            ? ''
-                            : s === 'overrides'
-                              ? (src.overrides[field.name] ?? '')
-                              : (src.defaults[field.name] ?? '')
-                        }
+                        value={!src || !field?.name ? '' : s === 'overrides' ? (src.overrides[field.name] ?? '') : (src.defaults[field.name] ?? '')}
                         onChange={(event) => updateSrcCfg(s, field?.name ?? '', event.target.value)}
                         className="font-mono text-xs"
                         placeholder={s === 'overrides' ? 'Fixed Value' : 'Fallback Value'}

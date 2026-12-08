@@ -28,17 +28,11 @@ CONFIG
 //////////////////////////////////////////////////*/
 
 // hygiene-ignore single-use -- Keep the escaped operator list separate from its compiled query matcher.
-const ESCAPED_OPS = [...FILTER_OPS, 'contains'].map((o) =>
-  o.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
-);
+const ESCAPED_OPS = [...FILTER_OPS, 'contains'].map((o) => o.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 // hygiene-ignore single-use -- Keep the compiled pattern named as the filter parser's operator boundary.
 const OP_PATTERN = new RegExp(`^(${ESCAPED_OPS.join('|')})`, 'i');
 const COMP_OPS = FILTER_OPS.filter((o) => o.includes('>') || o.includes('<'));
 const WHITESPACE = /\s/;
-
-/*//////////////////////////////////////////////////
-FILTER COMPONENT
-//////////////////////////////////////////////////*/
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -54,15 +48,7 @@ COMPONENTS
  *
  * @returns JSX fragment containing the filter input and suggestion list.
  */
-export function Filter({
-  data,
-  schema,
-  className,
-}: {
-  data: DataRecord[];
-  schema: SchemaAttr[];
-  className?: string;
-}): JSX.Element | null {
+export function Filter({ data, schema, className }: { data: DataRecord[]; schema: SchemaAttr[]; className?: string }): JSX.Element | null {
   // QUERY STATE
   // Start from the shared filter store before syncing later external changes.
 
@@ -144,14 +130,8 @@ export function Filter({
       if (segments.length === 2) {
         const query = field.toLowerCase();
         // hygiene-ignore single-use -- Keep the distinct field roots named while the filter builds sort suggestions.
-        const cols = Array.from(
-          new Set(schema.map(({ name: n }) => n.split('.')[0] ?? n).filter(Boolean)),
-        );
-        setSuggestions(
-          cols
-            .filter((n) => n.toLowerCase().includes(query))
-            .map((n) => ({ label: `Sort by ${n}`, value: `Sort:${n}` })),
-        );
+        const cols = Array.from(new Set(schema.map(({ name: n }) => n.split('.')[0] ?? n).filter(Boolean)));
+        setSuggestions(cols.filter((n) => n.toLowerCase().includes(query)).map((n) => ({ label: `Sort by ${n}`, value: `Sort:${n}` })));
         return;
       }
       if (segments.length === 3) {
@@ -181,10 +161,9 @@ export function Filter({
       const search = (op ? remainder.slice(op.length) : remainder).replace(/^:/, '');
       // Offer matching operators while the user is still typing one.
       if (!op && !remainder.includes('"')) {
-        const opts = [
-          ...(['text', 'select', 'string'].includes(def.type) ? ['contains'] : []),
-          ...(['number', 'date'].includes(def.type) ? COMP_OPS : []),
-        ].filter((o) => o.toLowerCase().startsWith(remainder.trim().toLowerCase()));
+        const opts = [...(['text', 'select', 'string'].includes(def.type) ? ['contains'] : []), ...(['number', 'date'].includes(def.type) ? COMP_OPS : [])].filter((o) =>
+          o.toLowerCase().startsWith(remainder.trim().toLowerCase()),
+        );
         if (opts.length) {
           setSuggestions(
             opts.map((o) => ({
@@ -195,8 +174,7 @@ export function Filter({
           return;
         }
       }
-      const nameContains =
-        op.toLowerCase() === 'contains' && def.name.split('.').pop()?.toLowerCase() === 'name';
+      const nameContains = op.toLowerCase() === 'contains' && def.name.split('.').pop()?.toLowerCase() === 'name';
       // Suppress completions for an intentional quoted name phrase.
       if (nameContains && search.includes('"')) {
         setSuggestions([]);
@@ -204,20 +182,13 @@ export function Filter({
       }
       // Show more partial matches for name searches, which commonly fan out.
       const limit = nameContains ? 25 : 10;
-      const vals =
-        def.type === 'boolean'
-          ? ['true', 'false', 'Yes', 'No']
-          : def.options?.length
-            ? [...def.options, ...(def.aliases?.['null'] ? [null] : [])]
-            : collectUniqueValues(data, def.name);
+      const vals = def.type === 'boolean' ? ['true', 'false', 'Yes', 'No'] : def.options?.length ? [...def.options, ...(def.aliases?.['null'] ? [null] : [])] : collectUniqueValues(data, def.name);
       const base = `${def.name}:${op ? `${op}:` : ''}`;
       const wrap = (opt: string) => (opt.includes(' ') ? `"${opt}"` : opt);
       if (!remainder.trim()) {
         // Show valid operator shapes before narrowing to concrete values.
         setSuggestions([
-          ...(['text', 'select', 'string'].includes(def.type)
-            ? [{ label: 'contains', value: `${def.name}:contains:` }]
-            : []),
+          ...(['text', 'select', 'string'].includes(def.type) ? [{ label: 'contains', value: `${def.name}:contains:` }] : []),
           ...(['number', 'date'].includes(def.type)
             ? COMP_OPS.map((s) => ({
                 label: `${s} (value)`,
@@ -243,9 +214,7 @@ export function Filter({
     }
     // Keep control tokens and unused fields visible from the empty query state.
     setSuggestions([
-      ...['AND', 'OR', '&&', '||', 'Sort:']
-        .filter((t) => t.toLowerCase().startsWith(lower))
-        .map((t) => ({ label: t, value: `${t} ` })),
+      ...['AND', 'OR', '&&', '||', 'Sort:'].filter((t) => t.toLowerCase().startsWith(lower)).map((t) => ({ label: t, value: `${t} ` })),
       ...schema
         .filter(({ name: n }) => n.toLowerCase().includes(lower))
         .filter(({ name: n }) => !usedKeys.has(n.toLowerCase()))

@@ -41,10 +41,6 @@ interface MapLibs {
   RL: typeof ReactLeaflet;
 }
 
-
-
-
-
 /*//////////////////////////////////////////////////
 CONSTANTS
 //////////////////////////////////////////////////*/
@@ -97,8 +93,7 @@ const MarkerLayer = memo(
                   )}
                 </span>
                 <span className="text-primary-11 opacity-80">
-                  {get(p.data, 'Location.City') as string},{' '}
-                  {get(p.data, 'Location.State') as string}
+                  {get(p.data, 'Location.City') as string}, {get(p.data, 'Location.State') as string}
                 </span>
               </div>
             </Popup>
@@ -120,17 +115,7 @@ const MarkerLayer = memo(
  *
  * @returns Map container element.
  */
-function MapImplementation({
-  data,
-  schema,
-  className,
-  libs,
-}: {
-  data: DataRecord[];
-  schema: SchemaAttr[];
-  className?: string;
-  libs: MapLibs;
-}): JSX.Element {
+function MapImplementation({ data, schema, className, libs }: { data: DataRecord[]; schema: SchemaAttr[]; className?: string; libs: MapLibs }): JSX.Element {
   const { L, RL } = libs;
 
   // Use Marker to support the pixel-based anchor offset.
@@ -174,11 +159,7 @@ function MapImplementation({
   // FIELD RESOLUTION
   const [latField, lonField, titleField] = useMemo(() => {
     const find = (rx: RegExp) => schema.find((s) => rx.test(s.name.split('.').pop() || ''))?.name;
-    return [
-      find(/^lat(itude)?$/i),
-      find(/^lon(gitude|g)?$/i),
-      schema.find((s) => s.name.toLowerCase() === 'name')?.name || schema[0]?.name,
-    ];
+    return [find(/^lat(itude)?$/i), find(/^lon(gitude|g)?$/i), schema.find((s) => s.name.toLowerCase() === 'name')?.name || schema[0]?.name];
   }, [schema]);
 
   // VALID MAP POINTS
@@ -206,8 +187,7 @@ function MapImplementation({
   // hygiene-ignore single-use -- Memoize the Leaflet icon to preserve its identity between renders.
   const icon = useMemo(() => {
     return L.divIcon({
-      className:
-        'bg-primary-9 border-2 border-white rounded-full shadow-sm box-border duration-0 !transition-none !m-0 !p-0',
+      className: 'bg-primary-9 border-2 border-white rounded-full shadow-sm box-border duration-0 !transition-none !m-0 !p-0',
       iconSize: [MARKER_SIZE, MARKER_SIZE],
       iconAnchor: [MARKER_SIZE / 2, MARKER_SIZE / 2 + VERTICAL_OFFSET],
       popupAnchor: [0, -MARKER_SIZE / 2],
@@ -215,16 +195,7 @@ function MapImplementation({
   }, [L]);
 
   if (!points.length)
-    return (
-      <div
-        className={cn(
-          'flex flex-1 flex-col items-center justify-center gap-2 rounded-md border border-primary-6 bg-primary-2 text-primary-10',
-          className,
-        )}
-      >
-        No coordinates found
-      </div>
-    );
+    return <div className={cn('flex flex-1 flex-col items-center justify-center gap-2 rounded-md border border-primary-6 bg-primary-2 text-primary-10', className)}>No coordinates found</div>;
 
   return (
     <>
@@ -244,27 +215,13 @@ function MapImplementation({
         center={[-25.2744, 133.7751]}
         zoom={4}
         scrollWheelZoom={true}
-        className={cn(
-          'z-0 size-full min-h-[50vh]',
-          'relative flex-1 overflow-hidden rounded-md border border-primary-6',
-          className,
-        )}
+        className={cn('z-0 size-full min-h-[50vh]', 'relative flex-1 overflow-hidden rounded-md border border-primary-6', className)}
         attributionControl={false}
       >
-        <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-          attribution="&copy; OpenStreetMap &copy; CARTO"
-        />
+        <TileLayer url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png" attribution="&copy; OpenStreetMap &copy; CARTO" />
         <Controller bounds={bounds} />
         <Resizer />
-        <MarkerLayer
-          points={points}
-          icon={icon}
-          schema={schema}
-          titleField={titleField}
-          Marker={Marker}
-          Popup={Popup}
-        />
+        <MarkerLayer points={points} icon={icon} schema={schema} titleField={titleField} Marker={Marker} Popup={Popup} />
       </MapContainer>
     </>
   );
@@ -277,20 +234,14 @@ function MapImplementation({
  *
  * @returns Interactive map or loading placeholder.
  */
-export function DataMap(props: {
-  data: DataRecord[];
-  schema: SchemaAttr[];
-  className?: string;
-}): JSX.Element {
+export function DataMap(props: { data: DataRecord[]; schema: SchemaAttr[]; className?: string }): JSX.Element {
   // LOAD MAP LIBRARIES
   const [libs, setLibs] = useState<MapLibs | null>(null);
 
   // Load Leaflet only in the browser because it depends on DOM APIs.
 
   useEffect(() => {
-    void Promise.all([import('leaflet'), import('react-leaflet')]).then(([L, RL]) =>
-      setLibs({ L, RL }),
-    );
+    void Promise.all([import('leaflet'), import('react-leaflet')]).then(([L, RL]) => setLibs({ L, RL }));
   }, []);
 
   // RENDER
@@ -299,11 +250,6 @@ export function DataMap(props: {
   return libs ? (
     <MapImplementation {...props} libs={libs} />
   ) : (
-    <div
-      className={cn(
-        'flex flex-1 animate-pulse flex-col items-center justify-center rounded-md border border-primary-6 bg-primary-2',
-        props.className,
-      )}
-    />
+    <div className={cn('flex flex-1 animate-pulse flex-col items-center justify-center rounded-md border border-primary-6 bg-primary-2', props.className)} />
   );
 }

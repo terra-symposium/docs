@@ -21,9 +21,6 @@ TYPES
  */
 export type Content = unknown[];
 
-
-
-
 /*//////////////////////////////////////////////////
 HELPERS
 //////////////////////////////////////////////////*/
@@ -46,20 +43,13 @@ export async function openEditor(
     nested?: boolean;
     persistKey?: string;
     readOnly?: boolean;
-    mockResponses?: Record<
-      string,
-      { data?: unknown; dataByInput?: Record<string, unknown>; error?: string }
-    >;
+    mockResponses?: Record<string, { data?: unknown; dataByInput?: Record<string, unknown>; error?: string }>;
     toolbar?: boolean;
   } = {},
 ): Promise<void> {
   await page.addInitScript(
     ({ fixture: f, settings: s }) => {
-      Object.assign(window, {
-        __contentFixture: f,
-        __contentOptions: s,
-        __docsMockResponses: s.mockResponses,
-      });
+      Object.assign(window, { __contentFixture: f, __contentOptions: s, __docsMockResponses: s.mockResponses });
     },
     { fixture: content, settings: opts },
   );

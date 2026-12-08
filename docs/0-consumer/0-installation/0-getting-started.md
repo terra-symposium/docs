@@ -109,11 +109,7 @@ For a Local site, open `package.json` and add the `scripts` and `docs` objects b
     "port": 3000,
     "includeAgents": false,
     "readmeAsIndex": true,
-    "errorReporting": {
-      "site": "acme-docs",
-      "endpoint": "https://reports.example.com/docs",
-      "delivery": "http"
-    }
+    "errorReporting": { "site": "acme-docs", "endpoint": "https://reports.example.com/docs", "delivery": "http" }
   }
 }
 ```
@@ -165,12 +161,12 @@ Use the [Authoring guide](/0-consumer/1-authoring/1-leaf/) to plan each page and
 
 ===[Optional blocks and navigation]
 
-| Feature                                                   | How to use it                                                                                                                                                   |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Built-in tables, images, asides, tabs, math, and diagrams | Write the form shown in the [Blocks reference](/0-consumer/1-authoring/2-blocks/). They need no separate installation.                                          |
-| Custom blocks                                             | A developer registers a renderer through the hosted workspace's `customBlocks` prop. A `package.json` setting cannot register a React component.                |
-| Quiz and TypeScript reference                             | Authored `<Quiz data={...} />` JSON banks work without a host generator. The self-closing `<Quiz />` needs a host generator; `<TsDocs />` needs reference data. |
-| Manual sidebar in an embedded site                        | A developer passes ordered `trees` to `DocsSiteLayout`. A local site uses the folders and filenames described in [Tree](/0-consumer/1-authoring/0-tree/).       |
+| Feature | How to use it |
+| --- | --- |
+| Built-in tables, images, asides, tabs, math, and diagrams | Write the form shown in the [Blocks reference](/0-consumer/1-authoring/2-blocks/). They need no separate installation. |
+| Custom blocks | A developer registers a renderer through the hosted workspace's `customBlocks` prop. A `package.json` setting cannot register a React component. |
+| Quiz and TypeScript reference | Authored `<Quiz data={...} />` JSON banks work without a host generator. The self-closing `<Quiz />` needs a host generator; `<TsDocs />` needs reference data. |
+| Manual sidebar in an embedded site | A developer passes ordered `trees` to `DocsSiteLayout`. A local site uses the folders and filenames described in [Tree](/0-consumer/1-authoring/0-tree/). |
 
 In a hosted workspace, a developer can also disable a built-in renderer when mounting `DocsWorkspace`:
 

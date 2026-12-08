@@ -38,20 +38,7 @@ import { useEffect, useRef, useState } from 'react';
 
 // COMPONENTS
 import { ErrBoundary } from '@terra-symposium/boundaries/react';
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  AlertError,
-  Label,
-  DialogHeader,
-  DialogTitle,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from '@terra-symposium/styling/ui';
+import { Button, Dialog, DialogContent, AlertError, Label, DialogHeader, DialogTitle, Input, Select, SelectContent, SelectItem, SelectTrigger } from '@terra-symposium/styling/ui';
 import * as HygieneRegex from '../../../lib/regex.mjs';
 import { EditorView } from '@codemirror/view';
 import { Checkmark, Copy } from '@carbon/icons-react';
@@ -61,12 +48,7 @@ import { Compartment, EditorSelection, EditorState } from '@codemirror/state';
 import { DOCS_LAYOUT_CLASSES } from '../../../lib/docs/layout-classes.js';
 
 // TYPES
-import type {
-  BlockTgt,
-  DocsBlock,
-  PortableTextBlockEditorProps,
-  PortableTextBlockRendererProps,
-} from '../../../lib/types.js';
+import type { BlockTgt, DocsBlock, PortableTextBlockEditorProps, PortableTextBlockRendererProps } from '../../../lib/types.js';
 import type { JSX } from 'react';
 import type { Extension } from '@codemirror/state';
 
@@ -79,28 +61,12 @@ TYPES
  */
 type CodeBlockData = DocsBlock<'code'>;
 
-
 /*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
 
 /* Code blocks. */
-const LANGS = [
-  'text',
-  'astro',
-  'bash',
-  'css',
-  'html',
-  'javascript',
-  'json',
-  'jsx',
-  'math',
-  'mdx',
-  'shell',
-  'typescript',
-  'tsx',
-  'yaml',
-] as const;
+const LANGS = ['text', 'astro', 'bash', 'css', 'html', 'javascript', 'json', 'jsx', 'math', 'mdx', 'shell', 'typescript', 'tsx', 'yaml'] as const;
 
 const light = [githubLight] satisfies Extension[];
 const dark = [oneDark] satisfies Extension[];
@@ -118,8 +84,7 @@ HELPERS
 const expand = (v: EditorView | null): void => {
   if (!v) return;
   // Keep the code block editor's measured viewport aligned with its rendered content.
-  if ((v as EditorView & { viewState?: { printing: boolean } }).viewState)
-    (v as EditorView & { viewState?: { printing: boolean } }).viewState!.printing = true;
+  if ((v as EditorView & { viewState?: { printing: boolean } }).viewState) (v as EditorView & { viewState?: { printing: boolean } }).viewState!.printing = true;
   v.requestMeasure({
     read: (v) => Math.ceil(v.contentHeight),
     write: (h, v) => {
@@ -141,13 +106,7 @@ COMPONENTS
  * @return The loading placeholder.
  */
 function BlockSkeleton({ source: src }: { source?: string }): JSX.Element {
-  return (
-    <div
-      className="h-24 w-full animate-pulse rounded-sm bg-primary-3"
-      data-docs-block-skeleton
-      data-docs-code-source={src}
-    />
-  );
+  return <div className="h-24 w-full animate-pulse rounded-sm bg-primary-3" data-docs-block-skeleton data-docs-code-source={src} />;
 }
 
 /**
@@ -247,11 +206,7 @@ export function CodeBlock(
       },
 ): JSX.Element {
   // STATES
-  const src =
-    blockOpts.source?.trim() ||
-    (typeof blockOpts.code === 'string' && isEndpointVal(blockOpts.code)
-      ? blockOpts.code.trim()
-      : '');
+  const src = blockOpts.source?.trim() || (typeof blockOpts.code === 'string' && isEndpointVal(blockOpts.code) ? blockOpts.code.trim() : '');
   const locked = blockOpts.tone === 'view' || blockOpts.readOnly === true;
   const docsSrc = blockOpts.docsSource === true;
   // Keep intentional leading/trailing newlines. Stripping them here causes a
@@ -259,23 +214,15 @@ export function CodeBlock(
   // Portable Text `code.value` is already the authored source. Decoding escape
   // sequences here changes valid code such as `"Hello\\n"` into multiple
   // rendered lines. Only the Docs source serializer needs the legacy unwrapping.
-  const code =
-    typeof blockOpts.code === 'string' && !blockOpts.docsSource
-      ? blockOpts.code
-      : stringifyCodeValue(blockOpts.code);
+  const code = typeof blockOpts.code === 'string' && !blockOpts.docsSource ? blockOpts.code : stringifyCodeValue(blockOpts.code);
   const viewCode = docsSrc
-    ? code.replace(
-        /<Code\b([\s\S]*?)>(?:\s*\{`((?:\\.|[^`])*)`\}\s*|\s*([\s\S]*?)\s*)<\/Code>/g,
-        (_match, p, e, v) => {
-          return `\n<Code${p}>\n${/* prettier-ignore */ e !== undefined ? e.replace(HygieneRegex.REGEX_G_REGEX_11(), '$1').replace(HygieneRegex.REGEX_N_G_REGEX_2(), '\n') : (v || '').trim()}\n</Code>\n`;
-        },
-      )
+    ? code.replace(/<Code\b([\s\S]*?)>(?:\s*\{`((?:\\.|[^`])*)`\}\s*|\s*([\s\S]*?)\s*)<\/Code>/g, (_match, p, e, v) => {
+        return `\n<Code${p}>\n${/* prettier-ignore */ e !== undefined ? e.replace(HygieneRegex.REGEX_G_REGEX_11(), '$1').replace(HygieneRegex.REGEX_N_G_REGEX_2(), '\n') : (v || '').trim()}\n</Code>\n`;
+      })
     : code;
   const [copied, setCopied] = useState(false);
   const [resCode, setResCode] = useState(() => viewCode);
-  const [receivedState, setReceivedState] = useState<'error' | 'loading' | 'received'>(
-    src ? 'loading' : 'received',
-  );
+  const [receivedState, setReceivedState] = useState<'error' | 'loading' | 'received'>(src ? 'loading' : 'received');
   const [receivedErr, setReceivedErr] = useState('');
 
   // REFS
@@ -338,9 +285,7 @@ export function CodeBlock(
                 const val = JSON.parse(text) as {
                   error?: unknown;
                 };
-                return typeof val.error === 'string'
-                  ? val.error
-                  : `Endpoint request failed: ${r.status}`;
+                return typeof val.error === 'string' ? val.error : `Endpoint request failed: ${r.status}`;
               } catch {
                 return text || `Endpoint request failed: ${r.status}`;
               }
@@ -350,8 +295,7 @@ export function CodeBlock(
         return text;
       });
     codeSrcCache.set(src, req);
-    if (codeSrcCache.size > 32 && codeSrcCache.keys().next().value !== undefined)
-      codeSrcCache.delete(codeSrcCache.keys().next().value as string);
+    if (codeSrcCache.size > 32 && codeSrcCache.keys().next().value !== undefined) codeSrcCache.delete(codeSrcCache.keys().next().value as string);
     void req.then(
       (t) => {
         if (!a) return;
@@ -394,10 +338,7 @@ export function CodeBlock(
       let exts: Promise<Extension[]> | Extension[] = (async (): Promise<Extension[]> => {
         const lang = langOf(langRef.current);
         if (lang === 'md' || lang === 'markdown' || lang === 'mdx') return [markdown()];
-        const parser = langs.find(
-          (e) =>
-            e.name.toLowerCase() === lang || e.extensions.some((ext) => ext.toLowerCase() === lang),
-        );
+        const parser = langs.find((e) => e.name.toLowerCase() === lang || e.extensions.some((ext) => ext.toLowerCase() === lang));
         if (!parser) return [];
         try {
           return [await parser.load()];
@@ -439,29 +380,12 @@ export function CodeBlock(
                 run: (view) => {
                   const selectedLines = new Set<number>();
                   for (const range of view.state.selection.ranges) {
-                    for (
-                      let line = view.state.doc.lineAt(range.from).number;
-                      line <=
-                      view.state.doc.lineAt(
-                        range.empty ? range.to : Math.max(range.to - 1, range.from),
-                      ).number;
-                      line++
-                    )
+                    for (let line = view.state.doc.lineAt(range.from).number; line <= view.state.doc.lineAt(range.empty ? range.to : Math.max(range.to - 1, range.from)).number; line++)
                       selectedLines.add(line);
                   }
-                  if (
-                    !selectedLines.size ||
-                    (selectedLines.size === 1 &&
-                      view.state.selection.ranges.length === 1 &&
-                      view.state.selection.main.empty)
-                  )
-                    return false;
+                  if (!selectedLines.size || (selectedLines.size === 1 && view.state.selection.ranges.length === 1 && view.state.selection.main.empty)) return false;
                   view.dispatch({
-                    selection: EditorSelection.create(
-                      Array.from(selectedLines, (line) =>
-                        EditorSelection.cursor(view.state.doc.line(line).to),
-                      ),
-                    ),
+                    selection: EditorSelection.create(Array.from(selectedLines, (line) => EditorSelection.cursor(view.state.doc.line(line).to))),
                     scrollIntoView: true,
                     userEvent: 'select',
                   });
@@ -474,19 +398,12 @@ export function CodeBlock(
               { key: 'Shift-Alt-ArrowDown', run: (view) => copyLineDown(view) },
               indentWithTab,
             ]),
-            ...(locked || src
-              ? [EditorState.readOnly.of(true), EditorView.editable.of(false)]
-              : []),
+            ...(locked || src ? [EditorState.readOnly.of(true), EditorView.editable.of(false)] : []),
             ...(Array.isArray(exts) ? exts : []),
             EditorView.updateListener.of((u) => {
               const lineSet = new Set<number>();
               for (const r of u.state.selection.ranges) {
-                for (
-                  let n = u.state.doc.lineAt(r.from).number - 1;
-                  n <= u.state.doc.lineAt(r.empty ? r.to : Math.max(r.to - 1, r.from)).number - 1;
-                  n++
-                )
-                  lineSet.add(n);
+                for (let n = u.state.doc.lineAt(r.from).number - 1; n <= u.state.doc.lineAt(r.empty ? r.to : Math.max(r.to - 1, r.from)).number - 1; n++) lineSet.add(n);
               }
               if (lineSet.size > 1) {
                 u.view.dom.setAttribute(
@@ -623,8 +540,7 @@ export function CodeBlock(
       a = false;
       hydration.release();
       if (view.current) {
-        if (aEnterHandler)
-          view.current.contentDOM.removeEventListener('keydown', aEnterHandler, true);
+        if (aEnterHandler) view.current.contentDOM.removeEventListener('keydown', aEnterHandler, true);
         delete (
           view.current.dom as HTMLDivElement & {
             cmView?: {
@@ -714,8 +630,7 @@ export function CodeBlock(
           '[&_.cm-line]:!min-h-[16px]',
           '[&_.cm-gutters]:!border-r [&_.cm-gutters]:!border-r-primary-6 [&_.cm-gutters]:!bg-primary-1 [&_.cm-gutters]:!text-primary-10',
           '[&_.cm-gutterElement]:!font-mono [&_.cm-gutterElement]:!text-[13px] [&_.cm-gutterElement]:!tabular-nums',
-          fullHeight &&
-            'flex min-h-[50vh] flex-col [&_.cm-editor]:!min-h-[calc(50vh-1.75rem)] [&_.cm-scroller]:!min-h-[calc(50vh-1.75rem)]',
+          fullHeight && 'flex min-h-[50vh] flex-col [&_.cm-editor]:!min-h-[calc(50vh-1.75rem)] [&_.cm-scroller]:!min-h-[calc(50vh-1.75rem)]',
           'transition-all duration-200',
           blockOpts.className,
         )}
@@ -726,8 +641,7 @@ export function CodeBlock(
         suppressContentEditableWarning
       >
         <div className="code-header flex items-center justify-between gap-2 border-b border-primary-6 bg-primary-2 px-2 py-px">
-          {blockOpts.tone === 'view' ||
-          !(blockOpts.tone === 'edit' ? blockOpts.languageEditable !== false && !src : false) ? (
+          {blockOpts.tone === 'view' || !(blockOpts.tone === 'edit' ? blockOpts.languageEditable !== false && !src : false) ? (
             <p className="!my-0 text-xs font-medium text-primary-11">{langOf(curLang)}</p>
           ) : (
             <Select
@@ -742,10 +656,7 @@ export function CodeBlock(
                 <span aria-label={curLang}>{langOf(curLang)}</span>
               </SelectTrigger>
               <SelectContent align="start">
-                {(LANGS.includes(langOf(blockOpts.language) as (typeof LANGS)[number])
-                  ? LANGS
-                  : [...LANGS, langOf(blockOpts.language)]
-                ).map((v) => (
+                {(LANGS.includes(langOf(blockOpts.language) as (typeof LANGS)[number]) ? LANGS : [...LANGS, langOf(blockOpts.language)]).map((v) => (
                   <SelectItem key={v} value={v}>
                     {langOf(v)}
                   </SelectItem>
@@ -769,19 +680,9 @@ export function CodeBlock(
             {copied ? <Checkmark aria-hidden="true" /> : <Copy aria-hidden="true" />}
           </Button>
         </div>
-        <div
-          {...(!src && { ref: host })}
-          className={cn(
-            'code-body w-full max-w-full overflow-x-auto overflow-y-hidden text-inherit',
-            fullHeight && 'min-h-0 flex-1',
-          )}
-        >
+        <div {...(!src && { ref: host })} className={cn('code-body w-full max-w-full overflow-x-auto overflow-y-hidden text-inherit', fullHeight && 'min-h-0 flex-1')}>
           {src ? (
-            <div
-              className="min-w-0 max-w-full"
-              data-docs-code-source={src}
-              data-state={receivedState}
-            >
+            <div className="min-w-0 max-w-full" data-docs-code-source={src} data-state={receivedState}>
               <div hidden={receivedState !== 'loading'} className="p-3">
                 <BlockSkeleton source={src} />
               </div>
@@ -800,29 +701,16 @@ export function CodeBlock(
           ) : (
             <div className="min-w-0 max-w-full overflow-x-auto overflow-y-hidden">
               {blockOpts.tone === 'view' ? (
-                <div
-                  className="code-fallback m-0 flex max-w-full flex-col overflow-x-auto overflow-y-hidden bg-transparent p-0 text-sm leading-6"
-                  data-docs-code-fb="true"
-                >
-                  {(blockOpts.tone === 'view'
-                    ? resCode.replace(HygieneRegex.REGEX_R_N_G_REGEX(), '\n').split('\n')
-                    : []
-                  ).map((l, i) => (
+                <div className="code-fallback m-0 flex max-w-full flex-col overflow-x-auto overflow-y-hidden bg-transparent p-0 text-sm leading-6" data-docs-code-fb="true">
+                  {(blockOpts.tone === 'view' ? resCode.replace(HygieneRegex.REGEX_R_N_G_REGEX(), '\n').split('\n') : []).map((l, i) => (
                     <div key={i} className="code-line flex min-w-full text-sm leading-6">
-                      <div className="min-w-10 shrink-0 select-none border-r border-primary-6 px-2 text-right font-mono tabular-nums leading-6 text-primary-10">
-                        {i + 1}
-                      </div>
-                      <span className="block whitespace-pre px-1 leading-6 text-inherit">
-                        {l || ' '}
-                      </span>
+                      <div className="min-w-10 shrink-0 select-none border-r border-primary-6 px-2 text-right font-mono tabular-nums leading-6 text-primary-10">{i + 1}</div>
+                      <span className="block whitespace-pre px-1 leading-6 text-inherit">{l || ' '}</span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div
-                  className="code-fallback m-0 max-w-full overflow-x-auto overflow-y-hidden whitespace-pre bg-transparent p-0 text-inherit"
-                  data-docs-code-fb="true"
-                >
+                <div className="code-fallback m-0 max-w-full overflow-x-auto overflow-y-hidden whitespace-pre bg-transparent p-0 text-inherit" data-docs-code-fb="true">
                   {resCode}
                 </div>
               )}
@@ -836,7 +724,6 @@ export function CodeBlock(
 
 Object.assign(BlockSkeleton, { displayName: 'DocsCodeBlockSkeleton' });
 
-
 /**
  * Renders a Docs code block from its authored block.
  *
@@ -847,12 +734,7 @@ Object.assign(BlockSkeleton, { displayName: 'DocsCodeBlockSkeleton' });
 function Code({ block }: { block: CodeBlockData }): JSX.Element {
   return (
     <ErrBoundary name="Code">
-      <CodeBlock
-        code={typeof block.value === 'string' ? block.value : ''}
-        language={block.language ?? 'text'}
-        {...(block.source !== undefined ? { source: block.source } : {})}
-        tone="view"
-      />
+      <CodeBlock code={typeof block.value === 'string' ? block.value : ''} language={block.language ?? 'text'} {...(block.source !== undefined ? { source: block.source } : {})} tone="view" />
     </ErrBoundary>
   );
 }
@@ -868,18 +750,8 @@ function Code({ block }: { block: CodeBlockData }): JSX.Element {
  *
  * @return The code block renderer in editable or read-only mode.
  */
-export function renderCode({
-  attributes: attrs,
-  children,
-  node,
-  path,
-  readOnly,
-}: PortableTextBlockRendererProps<CodeBlockData>): JSX.Element {
-  return readOnly ? (
-    <Code block={node} />
-  ) : (
-    <CodeEditor attributes={attrs} children={children} node={node} path={path} />
-  );
+export function renderCode({ attributes: attrs, children, node, path, readOnly }: PortableTextBlockRendererProps<CodeBlockData>): JSX.Element {
+  return readOnly ? <Code block={node} /> : <CodeEditor attributes={attrs} children={children} node={node} path={path} />;
 }
 
 /**
@@ -892,12 +764,7 @@ export function renderCode({
  *
  * @return The editable code block controls.
  */
-function CodeEditor({
-  attributes: attrs,
-  children,
-  node,
-  path,
-}: PortableTextBlockEditorProps<CodeBlockData>): JSX.Element {
+function CodeEditor({ attributes: attrs, children, node, path }: PortableTextBlockEditorProps<CodeBlockData>): JSX.Element {
   const editor = useEditor();
   const code = node;
   const [endpoint, setEndpoint] = useState(code.source ?? '');
@@ -913,19 +780,7 @@ function CodeEditor({
      * @returns No value; the event is stopped before reaching the parent editor.
      */
     const stop = (e: Event): void => e.stopPropagation();
-    const es = [
-      'beforeinput',
-      'input',
-      'keydown',
-      'keyup',
-      'paste',
-      'copy',
-      'cut',
-      'focusin',
-      'focusout',
-      'pointerdown',
-      'pointerup',
-    ];
+    const es = ['beforeinput', 'input', 'keydown', 'keyup', 'paste', 'copy', 'cut', 'focusin', 'focusout', 'pointerdown', 'pointerup'];
     const el = boundary.current;
     for (const e of es) el.addEventListener(e, stop);
     return () => {
@@ -944,9 +799,7 @@ function CodeEditor({
           {
             text: 'Convert to local definition',
             onSelect: () => {
-              const received = boundary.current?.querySelector<HTMLElement>(
-                '[data-docs-code-received][data-state="received"]',
-              );
+              const received = boundary.current?.querySelector<HTMLElement>('[data-docs-code-received][data-state="received"]');
               if (!received) return;
               const localCode = { ...code };
               delete localCode.source;
@@ -990,13 +843,7 @@ function CodeEditor({
   return (
     <ErrBoundary name="CodeBlock">
       <>
-        <div
-          {...attrs}
-          ref={boundary}
-          contentEditable={false}
-          data-block="code"
-          data-docs-editor-block="code"
-        >
+        <div {...attrs} ref={boundary} contentEditable={false} data-block="code" data-docs-editor-block="code">
           <CodeBlock
             code={typeof code.value === 'string' ? code.value : ''}
             expandAll
@@ -1012,16 +859,10 @@ function CodeEditor({
         <Dialog open={endpointDialog !== null} onOpenChange={(o) => !o && setEndpointDialog(null)}>
           <DialogContent aria-describedby={undefined}>
             <DialogHeader>
-              <DialogTitle>
-                {endpointDialog === 'receive' ? 'Convert to received value' : 'Change API endpoint'}
-              </DialogTitle>
+              <DialogTitle>{endpointDialog === 'receive' ? 'Convert to received value' : 'Change API endpoint'}</DialogTitle>
             </DialogHeader>
             <Label htmlFor="docs-code-endpoint">API endpoint</Label>
-            <Input
-              id="docs-code-endpoint"
-              value={endpoint}
-              onChange={(e) => setEndpoint(e.currentTarget.value)}
-            />
+            <Input id="docs-code-endpoint" value={endpoint} onChange={(e) => setEndpoint(e.currentTarget.value)} />
             <div className={DOCS_LAYOUT_CLASSES.dialogActions}>
               <Button variant="outline" onClick={() => setEndpointDialog(null)}>
                 Cancel

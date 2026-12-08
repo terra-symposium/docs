@@ -12,17 +12,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createId, get, isNamed, normDraft, setDeep } from '../../core/utils.js';
 
 // COMPONENTS
-import {
-  Button,
-  Label,
-  ScrollArea,
-  Sheet,
-  SheetContent,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@terra-symposium/styling/ui';
+import { Button, Label, ScrollArea, Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@terra-symposium/styling/ui';
 import { Field } from '../field/Inputs.js';
 import { Add as AddIcon } from '@carbon/icons-react';
 
@@ -49,10 +39,6 @@ interface AddSheetProps {
 }
 
 /*//////////////////////////////////////////////////
-COMPONENT
-//////////////////////////////////////////////////*/
-
-/*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/
 
@@ -67,12 +53,7 @@ COMPONENTS
  *
  * @returns Sheet element.
  */
-export function AddSheet({
-  schema,
-  options: opts,
-  onConfirm,
-  createDraft,
-}: AddSheetProps): JSX.Element {
+export function AddSheet({ schema, options: opts, onConfirm, createDraft }: AddSheetProps): JSX.Element {
   /*//////////////////////////////////////////////////
 	STATE
 	//////////////////////////////////////////////////*/
@@ -149,13 +130,7 @@ export function AddSheet({
                 {f.map((f) => (
                   <div key={f.name} className={DOCS_LAYOUT_CLASSES.column}>
                     <Label className="mb-1">{f.name.split('.').pop()}</Label>
-                    <Field
-                      value={get(draft, f.name)}
-                      attribute={f}
-                      record={draft}
-                      options={opts}
-                      update={(val) => setDraft((prev) => setDeep(prev, f.name, val))}
-                    />
+                    <Field value={get(draft, f.name)} attribute={f} record={draft} options={opts} update={(val) => setDraft((prev) => setDeep(prev, f.name, val))} />
                   </div>
                 ))}
               </div>

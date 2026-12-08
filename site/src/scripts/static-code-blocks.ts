@@ -11,14 +11,9 @@
  * @return Nothing; matching code blocks are enhanced in place.
  */
 export function enhanceStaticCodeBlocks(root: ParentNode = document): void {
-  for (const pre of root.querySelectorAll<HTMLPreElement>(
-    '.copy pre.astro-code:not([data-docs-code-enhanced])',
-  )) {
+  for (const pre of root.querySelectorAll<HTMLPreElement>('.copy pre.astro-code:not([data-docs-code-enhanced])')) {
     pre.dataset.docsCodeEnhanced = 'true';
-    const lang =
-      pre.dataset.language ||
-      pre.querySelector('code')?.className.match(/language-([\w-]+)/)?.[1] ||
-      'text';
+    const lang = pre.dataset.language || pre.querySelector('code')?.className.match(/language-([\w-]+)/)?.[1] || 'text';
     const wrapper = document.createElement('div');
     wrapper.className = 'code-block';
     const header = document.createElement('div');
@@ -32,9 +27,7 @@ export function enhanceStaticCodeBlocks(root: ParentNode = document): void {
     copy.setAttribute('aria-label', `Copy ${lang} code`);
     copy.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(
-          pre.querySelector('code')?.textContent ?? pre.textContent ?? '',
-        );
+        await navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? pre.textContent ?? '');
         copy.textContent = 'Copied';
         window.setTimeout(() => {
           copy.textContent = 'Copy';

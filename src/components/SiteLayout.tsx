@@ -15,10 +15,6 @@ import type { DocsAttachment, DocsNavNode, DocsSection, DocsTree, QuizConfig } f
 import type { JSX, ReactNode } from 'react';
 
 /*//////////////////////////////////////////////////
-HELPERS
-//////////////////////////////////////////////////*/
-
-/*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/
 
@@ -41,7 +37,7 @@ COMPONENTS
  * @param attchs - Attachments available to the rendered page.
  * @param rootPath - Base route used to build local document links.
  * @param markdown - Markdown source rendered when supplied.
- * @param srcMarkdown - Original Markdown source retained for downloads.
+ * @param srcMd - Original Markdown source retained for downloads.
  * @param srcPath - Original filename used for downloaded Markdown.
  * @param content - Structured document value used when no Markdown body is supplied.
  * @param quiz - Optional quiz configuration for the current page.

@@ -58,7 +58,6 @@ import {
   DialogHeader,
   DialogTitle,
   MappedFormFields,
-  type MappedFormField,
   Input,
   Textarea,
   AlertError,
@@ -85,10 +84,6 @@ import type { JSX, ReactNode } from 'react';
 import type { DocsBlockOpts } from '../../lib/types.js';
 import type { DocsWorkspaceProps, DocsHostAttch } from '../../lib/types.js';
 import type { PortableTextBlock } from '@portabletext/editor';
-
-/*//////////////////////////////////////////////////
-HOSTED WORKSPACE
-//////////////////////////////////////////////////*/
 
 /*//////////////////////////////////////////////////
 COMPONENTS

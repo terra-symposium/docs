@@ -25,13 +25,7 @@ TESTS
 
 test(
   'published code fixture has a language header and copy control',
-  {
-    tag: '@viewport:xl',
-    annotation: {
-      type: 'viewport-reason',
-      description: 'Code controls are verified in the desktop Docs layout.',
-    },
-  },
+  { tag: '@viewport:xl', annotation: { type: 'viewport-reason', description: 'Code controls are verified in the desktop Docs layout.' } },
   async ({ page }) => {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto('/1-developer/4-fixture/2-code/');
@@ -133,13 +127,7 @@ test(
 
 test(
   'the Docs presentation fixture uses the control popover surface in both themes',
-  {
-    tag: '@viewport:xl',
-    annotation: {
-      type: 'viewport-reason',
-      description: 'The shared select panel is inspected in light and dark desktop themes.',
-    },
-  },
+  { tag: '@viewport:xl', annotation: { type: 'viewport-reason', description: 'The shared select panel is inspected in light and dark desktop themes.' } },
   async ({ page }) => {
     test.skip(!(stylingMajor! > 0 || stylingMinor! > 1 || (stylingMinor === 1 && stylingPatch! >= 39)), 'Styling 0.1.39 has not been published yet.');
     await page.goto('/0-consumer/1-authoring/2-blocks/');

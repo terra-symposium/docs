@@ -57,15 +57,10 @@ import type { ActionRes, TreeMenuAction, DragState, Leaf, Md, Mode, ReorderDropS
 TYPES
 //////////////////////////////////////////////////*/
 
-// Shared navigation tree
-type MoveLeafInput = {
-  path: string;
-  tTarget?: string;
-  tpath: string;
-  tPosition?: 'after' | 'before';
-};
-
-type SidebarTreeContext = {
+/**
+ * Shared state and operations passed to the sidebar tree renderers.
+ */
+type SidebarTreeCtx = {
   creating: boolean;
   transitioning: boolean;
   drag: DragState | null;
@@ -93,10 +88,10 @@ type SidebarTreeContext = {
   handleSelect: (path: string, isCmd: boolean, isShift: boolean) => void;
   clearSelection: () => void;
   mergeLeaves: (paths: string[]) => void;
-  setDelTarget: (target: DelTgt) => void;
-  setExportTarget: (target: ExportTgt) => void;
-  setManageAttTgt: (target: ManageAttTgt) => void;
-  setAssetTarget: (target: AssetTgt) => void;
+  setDelTarget: (tgt: DelTgt) => void;
+  setExportTarget: (tgt: ExportTgt) => void;
+  setManageAttTgt: (tgt: ManageAttTgt) => void;
+  setAssetTarget: (tgt: AssetTgt) => void;
 };
 
 type LeafTreeContext = Pick<
@@ -186,6 +181,7 @@ export function Menu({ actions }: { actions: TreeMenuAction[] }): React.JSX.Elem
  * @param a Whether this row is selected as the current route.
  * @param contexting Whether the row is currently under a context menu.
  * @param dragging Whether a drag operation is moving this row.
+ * @param dimmed Whether this row uses the dimmed text treatment.
  * @param renaming Whether the row is in its inline rename state.
  * @param n Leaf or branch data rendered by the row.
  * @param trailing Optional controls displayed at the row's trailing edge.
@@ -347,7 +343,7 @@ const TREE_COMPS = {
    *
    * @param a Whether this leaf is selected as the current route.
    * @param bPath Path of the containing branch used to build tree navigation targets.
-   * @param node Leaf metadata and actions rendered by the row.
+   * @param n Leaf metadata and actions rendered by the row.
    * @param ctx Shared sidebar state and operations for creating, uploading, moving, and refreshing entries.
    * @param siblings Neighboring tree entries used to calculate this leaf's reorder position.
    *
@@ -395,9 +391,9 @@ const TREE_COMPS = {
               if (src === null) throw new Error('The Markdown source is unavailable.');
               downloadMdFile(mdDownloadName(path), src);
             })
-            .catch((error: unknown) => {
+            .catch((err: unknown) => {
               notify({
-                error: error instanceof Error ? error : new Error('Failed to download Markdown.'),
+                error: err instanceof Error ? err : new Error('Failed to download Markdown.'),
                 fallback: 'Failed to download Markdown.',
               });
             });
@@ -1117,7 +1113,7 @@ const TREE_COMPS = {
                                     : []),
                                   {
                                     separator: true,
-                                    variant: 'destructive' as const,
+                                    intent: 'destructive' as const,
                                     icon: <TrashCan />,
                                     label: 'Delete',
                                     onSelect: () => sisterActions.deleteSister(s),
@@ -1178,7 +1174,7 @@ const TREE_COMPS = {
                       },
                     },
                     {
-                      variant: 'destructive' as const,
+                      intent: 'destructive' as const,
                       disabled: disabled,
                       icon: <TrashCan />,
                       label: 'Delete leaf',
@@ -1476,7 +1472,7 @@ const TREE_COMPS = {
                     },
                     {
                       separator: true,
-                      variant: 'destructive' as const,
+                      intent: 'destructive' as const,
                       disabled,
                       icon: <TrashCan />,
                       label: 'Delete branch',

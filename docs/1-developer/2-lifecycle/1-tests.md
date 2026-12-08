@@ -14,7 +14,7 @@ Run from the repository root after `pnpm install --frozen-lockfile`.
 | `pnpm run test:unit`            | Build and run Docs and Skills Node tests.             |
 | `pnpm run test:browser`         | Build fixtures and sites, then run Playwright suites. |
 | `pnpm run test`                 | Run unit and browser suites.                          |
-| `pnpm run hygiene:all`          | Run full repository Quality checks.                   |
+| `pnpm run hygiene:all`          | Run full repository hygiene checks.                   |
 
 `config/tests.json` assigns unit and browser commands to CI. The source map in `config/test-coverage.json` covers selected complete source files; it is not a whole-repository function-coverage claim. A Playwright `--list` result confirms test selection only, not execution.
 

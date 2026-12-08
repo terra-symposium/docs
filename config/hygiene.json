@@ -1,5 +1,5 @@
 {
-  "$schema": "../node_modules/@terra-symposium/hygiene/quality.schema.json",
+  "$schema": "../node_modules/@terra-symposium/hygiene/hygiene.schema.json",
   "tsconfig": "config/tsconfig.json",
   "sourceRoots": ["."],
   "aliases": {
@@ -136,9 +136,9 @@
   },
   "typecheckCommand": {
     "command": "pnpm",
-    "args": ["exec", "tsc", "--noEmit", "-p", "config/tsconfig.quality.json"]
+    "args": ["exec", "tsc", "--noEmit", "-p", "config/tsconfig.hygiene.json"]
   },
-  "qualityCommands": [],
+  "hygieneCommands": [],
   "enabledChecks": {
     "document": true,
     "format": true,

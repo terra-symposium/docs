@@ -28,7 +28,7 @@ The package version lives in `package.json`. Changesets are configured in `.chan
 1. Record the user-visible change in a changeset.
    - Update the affected consumer or developer guide.
 2. Choose relevant commands from [Testing](/1-developer/2-lifecycle/1-tests/).
-   - Read Quality findings even when its command succeeds.
+   - Read Hygiene findings even when its command succeeds.
 3. Review the version and packed files before merging.
    - Only paths in `package.json` `files` ship to npm.
    - `docs/1-developer/` is included by the package allowlist; sanitizer scripts are repository tooling and are not shipped. Confirm the actual archive with `npm pack --dry-run --json`.

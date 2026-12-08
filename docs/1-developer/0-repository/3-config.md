@@ -11,7 +11,7 @@ description: Locate the settings that shape package builds, Docs sites, and repo
 | -------------------- | -------------------------------------------------------------------------- | ----------------------------------------- |
 | Build and site       | `astro.config.mjs`, `tsconfig.json`, `tailwind.*.mjs`                      | Package compilation and Astro output.     |
 | Browser coverage     | `playwright*.ts`, `playwright-selection.mjs`, `tests.json`                 | Local, static, and published-site suites. |
-| Quality              | `quality.json`, `python-quality-requirements.txt`, `tsconfig.quality.json` | Repository hygiene and type checks.       |
+| Hygiene              | `hygiene.json`, `python-hygiene-requirements.txt`, `tsconfig.hygiene.json` | Repository hygiene and type checks.       |
 | Formatting and hooks | `.prettierrc.json`, `.prettierignore`, `husky/pre-commit`                  | Formatting and commit-time validation.    |
 | Workspace install    | `pnpm-lock.yaml`, `.nvmrc`                                                 | Dependency resolution and Node selection. |
 

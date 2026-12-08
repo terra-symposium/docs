@@ -25,7 +25,7 @@ const result = spawnSync(
   [
     'run',
     '--with-requirements',
-    fileURLToPath(new URL('../config/python-quality-requirements.txt', import.meta.url)),
+    fileURLToPath(new URL('../config/python-hygiene-requirements.txt', import.meta.url)),
     '--',
     'node',
     fileURLToPath(new URL('./hygiene-runner.mjs', import.meta.url)),

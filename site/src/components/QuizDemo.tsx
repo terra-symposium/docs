@@ -13,6 +13,9 @@ import { quizDemoLeaf, quizDemoResponse } from './quiz-demo-fixture.js';
 // COMPONENTS
 import { DocsSiteIsland } from './DocsSiteIsland.js';
 
+// TYPES
+import type { QuizGenerationInput } from '../../../src/lib/types.js';
+
 /*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
@@ -61,7 +64,7 @@ export function QuizDemo() {
       renderContent={<p className="leading-7">{markdown.split('\n\n', 1)[0] ?? markdown}</p>}
       quiz={{
         toolbar: true,
-        generate: (v) =>
+        generate: (v: QuizGenerationInput) =>
           Promise.resolve({
             title: `${quizDemoResponse.title} · sample`,
             questions: Array.from({ length: v.count }, (_, i) => ({

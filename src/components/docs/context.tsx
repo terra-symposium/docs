@@ -117,7 +117,7 @@ export function BlockContext({ children, enabled = true }: { children: ReactNode
                     {a.sub.map((i) => (
                       <CtxMenuItem
                         key={i.text}
-                        intent={i.intent}
+                        variant={i.intent}
                         onSelect={() => {
                           selectedAction.current[0] = i.onSelect ?? null;
                         }}
@@ -131,7 +131,7 @@ export function BlockContext({ children, enabled = true }: { children: ReactNode
             return (
               <CtxMenuItem
                 key={a.text}
-                intent={a.intent}
+                variant={a.intent}
                 onSelect={() => {
                   selectedAction.current.splice(0, 1, a.onSelect ?? null);
                 }}

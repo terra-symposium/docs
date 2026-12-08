@@ -939,7 +939,7 @@ const FLOW_COMPS = {
                   <GroupIcon className={MENU_CLASS.icon} /> Create Group
                 </CtxMenuItem>
                 <CtxMenuItem
-                  intent="destructive"
+                  variant="destructive"
                   onClick={() => {
                     onDeleteSelected(selNodes.filter((n) => !locked(n)));
                   }}
@@ -981,7 +981,7 @@ const FLOW_COMPS = {
                   </CtxMenuSubContent>
                 </CtxMenuSub>
                 <CtxMenuSeparator />
-                <CtxMenuItem disabled={isTgtLocked} intent="destructive" onClick={() => tgtNode && onDeleteSelected([tgtNode])}>
+                <CtxMenuItem disabled={isTgtLocked} variant="destructive" onClick={() => tgtNode && onDeleteSelected([tgtNode])}>
                   <TrashIcon className={MENU_CLASS.icon} /> Delete Node
                 </CtxMenuItem>
               </>
@@ -1009,7 +1009,7 @@ const FLOW_COMPS = {
                 </CtxMenuSub>
                 <CtxMenuSeparator />
                 <CtxMenuItem
-                  intent="destructive"
+                  variant="destructive"
                   onClick={() => {
                     onDeleteEdge(menuCtx.id!);
                   }}

@@ -1,5 +1,6 @@
 /**
  * tests/markdown.test.mjs
+ * Checks parsing and serialization of supported Docs Markdown.
  */
 
 /*//////////////////////////////////////////////////
@@ -10,7 +11,7 @@ IMPORTS
 import assert from 'node:assert/strict';
 import { renderMd } from '../dist/lib/lib/docs/markdown.js';
 import { mdToDocsVal } from '../dist/lib/lib/docs/markdown-model.js';
-import { markdownHeadingDepthIssues } from '../dist/lib/lib/index.js';
+import { mdHeadingDepthIssues } from '../dist/lib/lib/index.js';
 import { test } from 'node:test';
 
 /*//////////////////////////////////////////////////
@@ -18,22 +19,20 @@ TESTS
 //////////////////////////////////////////////////*/
 
 test('renders Terra accordion and tab syntax without dropping rich content', () => {
-  const html = renderMd(
-    '===[Details]\nA **bold** answer.\n===\n\n|||[First]\n```ts\nconst x = 1;\n```\n|||',
-  );
-  assert.match(html, /data-orientation="vertical"/);
-  assert.match(html, /<button[^>]*>.*Details/s);
+  const html = renderMd('===[Details]\nA **bold** answer.\n===\n\n|||[First]\n```ts\nconst x = 1;\n```\n|||');
+  assert.match(html, /class="docs-markdown-accordion"/);
+  assert.match(html, /<summary[^>]*>Details/s);
   assert.match(html, /<strong>bold<\/strong>/);
   assert.match(html, /role="tablist"/);
   assert.match(html, /role="tab"[^>]*>First<\/button>/);
-  assert.doesNotMatch(html, /<details|docs-tabs|docs-accordions/);
+  assert.match(html, /<details/);
   assert.match(html, /const x = 1/);
   assert.match(html, /role="tablist"/);
 });
 test('heading depth check ignores code and rejects headings deeper than H3', () => {
-  assert.deepEqual(markdownHeadingDepthIssues('## Topic\n### Part\n#### Too deep'), [3]);
-  assert.deepEqual(markdownHeadingDepthIssues('```md\n#### Example\n```\n## Topic'), []);
-  assert.deepEqual(markdownHeadingDepthIssues('~~~\n##### Example\n~~~'), []);
+  assert.deepEqual(mdHeadingDepthIssues('## Topic\n### Part\n#### Too deep'), [3]);
+  assert.deepEqual(mdHeadingDepthIssues('```md\n#### Example\n```\n## Topic'), []);
+  assert.deepEqual(mdHeadingDepthIssues('~~~\n##### Example\n~~~'), []);
 });
 test('renderer replaces Markdown that contains H4 headings with an error', () => {
   assert.match(renderMd('## Topic\n#### Too deep'), /H2 and H3 headings only/);
@@ -45,9 +44,7 @@ test('images keep alt text and omit visible captions', () => {
   assert.doesNotMatch(html, /Slide heading|<figcaption/);
 });
 test('renders accordion callouts when Prettier joins the title and directive', () => {
-  const html = renderMd(
-    '===[Worked example] :::tip[Example]\n\nTrace the **packet**.\n\n:::\n\n===',
-  );
+  const html = renderMd('===[Worked example] :::tip[Example]\n\nTrace the **packet**.\n\n:::\n\n===');
   assert.match(html, /class="docs-markdown-accordions"/);
   assert.match(html, /Worked example/);
   assert.match(html, /class="callout tip"/);
@@ -71,7 +68,7 @@ test('mismatched group closers leave the malformed source readable', () => {
 });
 test('legacy spaced group delimiters remain readable', () => {
   const html = renderMd('=== [Older syntax]\nBody\n===');
-  assert.match(html, /data-orientation="vertical"/);
+  assert.match(html, /class="docs-markdown-accordion"/);
   assert.match(html, /Older syntax/);
   assert.match(html, /Body/);
 });
@@ -110,10 +107,7 @@ test('renders Docs callout directives as shared rich blocks', () => {
   assert.match(html, /class="callout warning"/);
   assert.match(html, /data-docs-aside="warning"><strong class="title">Check this<\/strong>/);
   assert.match(html, /Review <\/span><span><strong>the source<\/strong>/);
-  assert.doesNotMatch(
-    renderMd(':::warning[Check this]\nBody.\n:::', { callout: false }),
-    /class="callout/,
-  );
+  assert.doesNotMatch(renderMd(':::warning[Check this]\nBody.\n:::', { callout: false }), /class="callout/);
 });
 test('renders Nodes as a default Markdown block without a page import', () => {
   const markdown = [

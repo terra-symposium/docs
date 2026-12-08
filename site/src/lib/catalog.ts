@@ -1,5 +1,6 @@
 /**
  * site/src/lib/catalog.ts
+ * Builds the page catalog and navigation used by the generated Docs site.
  */
 
 /// <reference types="vite/client" />
@@ -11,48 +12,21 @@ IMPORTS
 // API
 import { getHue } from '@terra-symposium/styling';
 import { parse as parseYaml } from 'yaml';
-import { parseDocsAuthoredQuiz } from '../../../dist/lib/components/docs/quiz.js';
+import { parseQuiz } from '../../../dist/lib/components/docs/quiz.js';
+import { siteImageUrls } from '../../../src/lib/docs/local-markdown.js';
+import { isPageHidden } from './visibility.mjs';
 
 // COMPONENTS
-import * as TerraQualityRegex from '../../../src/lib/regex.mjs';
-import { siteImageUrls } from '../../../src/lib/docs/local-markdown.js';
+import * as HygieneRegex from '../../../src/lib/regex.mjs';
 
 // TYPES
+import type { MDXContent } from 'astro';
 import type { DocsNavNode } from '../../../dist/lib/lib/index.js';
-import type { DocsAuthoredQuizDocument } from '../../../dist/lib/lib/index.js';
+import type { QuizDocument } from '../../../dist/lib/lib/index.js';
 
 /*//////////////////////////////////////////////////
-CONFIG
+TYPES
 //////////////////////////////////////////////////*/
-
-/**
- * Matches hyphens and underscores that separate words in route labels.
- *
- * @return A global regular expression for replacing route word separators.
- */
-const G_REGEX = () => TerraQualityRegex.REGEX_G_REGEX_8();
-/**
- * Matches a numeric ordering prefix at the start of a route segment.
- *
- * @return A regular expression for extracting the leading numeric order.
- */
-const ORDER_PREFIX_REGEX = () => /^(\d+)[-_]+/;
-/**
- * Matches the first Unicode letter after a word boundary for title capitalization.
- *
- * @return A global Unicode-aware regular expression for capitalizing word initials.
- */
-const B_P_L_GU_REGEX = () => TerraQualityRegex.REGEX_B_P_L_GU_REGEX();
-/**
- * Matches leading or trailing slashes that should be removed from a path.
- *
- * @return A regular expression that matches leading or trailing slashes.
- */
-const G_CLASS_2 = () => TerraQualityRegex.REGEX_G_REGEX_35();
-/**
- * Matches a leading YAML frontmatter block in a Markdown or MDX page.
- */
-const S_N_S_S_N_S_N_REGEX = /^---\s*\n([\s\S]*?)\n---\s*\n/;
 
 /**
  * Renderable Docs page metadata derived from its Markdown source and frontmatter.
@@ -67,28 +41,81 @@ export type SitePage = {
   hidden: boolean;
   markdown: string;
   sourceMarkdown: string;
-  authoredQuiz?: DocsAuthoredQuizDocument;
+  mdxContent?: MDXContent;
+  authoredQuiz?: QuizDocument;
 };
+
+/**
+ * In-progress navigation node whose children are indexed by route segment.
+ */
+type MutableNode = Omit<DocsNavNode, 'children'> & { children: Map<string, MutableNode> };
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
+/**
+ * Matches hyphens and underscores that separate words in route labels.
+ *
+ * @return A global regular expression for replacing route word separators.
+ */
+const G_REGEX = () => HygieneRegex.REGEX_G_REGEX_8();
+/**
+ * Matches a numeric ordering prefix at the start of a route segment.
+ *
+ * @return A regular expression for extracting the leading numeric order.
+ */
+const ORDER_PREFIX_REGEX = () => /^(\d+)[-_]+/;
+/**
+ * Matches the first Unicode letter after a word boundary for title capitalization.
+ *
+ * @return A global Unicode-aware regular expression for capitalizing word initials.
+ */
+const B_P_L_GU_REGEX = () => HygieneRegex.REGEX_B_P_L_GU_REGEX();
+/**
+ * Matches leading or trailing slashes that should be removed from a path.
+ *
+ * @return A regular expression that matches leading or trailing slashes.
+ */
+const G_CLASS_2 = () => HygieneRegex.REGEX_G_REGEX_35();
+/**
+ * Matches a leading YAML frontmatter block in a Markdown or MDX page.
+ */
+const S_N_S_S_N_S_N_REGEX = /^---\s*\n([\s\S]*?)\n---\s*\n/;
+
 const pageInputs = import.meta.glob<string>('/docs/**/*.{md,mdx}', {
   query: '?raw',
   import: 'default',
   eager: true,
 });
+// Repository-authored MDX is compiled by Astro so imports resolve through Vite's build graph.
+// The parallel raw glob above remains the source of truth for downloads and metadata.
+const mdxContentInputs = import.meta.glob<MDXContent>('/docs/**/*.mdx', {
+  eager: true,
+  import: 'Content',
+});
+declare const __DOCS_README_SOURCE__: string | null;
+const hasReadmeIndex = !Object.keys(pageInputs).some((file) => /\/docs\/index\.mdx?$/i.test(file)) && __DOCS_README_SOURCE__ !== null;
+if (hasReadmeIndex) pageInputs['/docs/index.md'] = __DOCS_README_SOURCE__;
 const quizInputs = import.meta.glob<string>('/docs/**/quiz.json', {
   query: '?raw',
   import: 'default',
   eager: true,
 });
-const leafDir = (file: string): string => file.replace(/(?:index\.mdx?|quiz\.json)$/, '');
-const authoredQuizzes = new Map<string, DocsAuthoredQuizDocument>();
-for (const [file, source] of Object.entries(quizInputs)) {
+/**
+ * Returns the leaf directory key shared by its page and authored quiz file.
+ *
+ * @param file - Imported page or quiz filename.
+ *
+ * @return Path with the leaf filename removed.
+ */
+const leafDir = (file: string): string => file.replace(/(?:index\.mdx|quiz\.json)$/, '');
+const authoredQuizzes = new Map<string, QuizDocument>();
+for (const [file, src] of Object.entries(quizInputs)) {
   try {
-    authoredQuizzes.set(leafDir(file), parseDocsAuthoredQuiz(JSON.parse(source)));
+    authoredQuizzes.set(leafDir(file), parseQuiz(JSON.parse(src)));
   } catch (err) {
-    throw new Error(
-      `Invalid authored quiz in ${file}: ${err instanceof Error ? err.message : String(err)}`,
-      { cause: err },
-    );
+    throw new Error(`Invalid authored quiz in ${file}: ${err instanceof Error ? err.message : String(err)}`, { cause: err });
   }
 }
 const base = import.meta.env.BASE_URL;
@@ -128,29 +155,22 @@ const routes = new Map<string, string>();
  * ## Save edits
  */
 export const sitePages: SitePage[] = Object.entries(pageInputs)
-  .filter(
-    ([f]) =>
-      import.meta.env.PUBLIC_DOCS_INCLUDE_AGENTS !== 'false' || !f.startsWith('/docs/agents/'),
-  )
-  .map(([f, source]) => {
+  .filter(([f]) => import.meta.env.PUBLIC_DOCS_INCLUDE_AGENTS !== 'false' || !f.startsWith('/docs/agents/'))
+  .map(([f, src]) => {
     const relativeFile = f.replace(/^\/docs\//, '');
     const authoredQuiz = authoredQuizzes.get(leafDir(f));
-    if (
-      !['index.md', 'index.mdx'].includes(relativeFile.toLowerCase()) &&
-      !relativeFile.includes('/')
-    )
-      throw new Error(`Markdown pages must be grouped in folders directly under docs/: ${f}`);
+    if (!['index.md', 'index.mdx'].includes(relativeFile.toLowerCase()) && !relativeFile.includes('/')) throw new Error(`Markdown pages must be grouped in folders directly under docs/: ${f}`);
     const slug = f
-      .replace(TerraQualityRegex.REGEX_DOCS_REGEX_2(), '')
-      .replace(TerraQualityRegex.REGEX_MD_MDX_I_REGEX_2(), '')
-      .replace(TerraQualityRegex.REGEX_SKILL_I_REGEX(), '')
-      .replace(TerraQualityRegex.REGEX_INDEX_I_REGEX_2(), '')
+      .replace(HygieneRegex.REGEX_DOCS_REGEX_2(), '')
+      .replace(HygieneRegex.REGEX_MD_MDX_I_REGEX_2(), '')
+      .replace(HygieneRegex.REGEX_SKILL_I_REGEX(), '')
+      .replace(HygieneRegex.REGEX_INDEX_I_REGEX_2(), '')
       .replace(G_CLASS_2(), '');
-    if (routes.has(slug))
-      throw new Error(`Duplicate Docs route "${slug || '/'}": ${routes.get(slug)} and ${f}`);
+    if (routes.has(slug)) throw new Error(`Duplicate Docs route "${slug || '/'}": ${routes.get(slug)} and ${f}`);
     routes.set(slug, f);
-    const markdown = source ?? '';
-    const frontmatterSource = S_N_S_S_N_S_N_REGEX.exec(markdown)?.[1] ?? '';
+    const markdown = src ?? '';
+    // hygiene-ignore single-use -- Keep YAML source extraction separate so parse failures retain page context.
+    const frontmatterSrc = S_N_S_S_N_S_N_REGEX.exec(markdown)?.[1] ?? '';
     let frontmatter: {
       title?: string;
       description?: string;
@@ -162,63 +182,45 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
       order?: number;
     };
     try {
-      frontmatter = (parseYaml(frontmatterSource) ?? {}) as typeof frontmatter;
+      frontmatter = (parseYaml(frontmatterSrc) ?? {}) as typeof frontmatter;
     } catch (err) {
-      throw new Error(
-        `Invalid Docs frontmatter in ${f}: ${err instanceof Error ? err.message : String(err)}`,
-        { cause: err },
-      );
+      throw new Error(`Invalid Docs frontmatter in ${f}: ${err instanceof Error ? err.message : String(err)}`, { cause: err });
     }
     for (const [field, limit] of [
       ['title', 48],
       ['description', 85],
     ] as const) {
-      const value = frontmatter[field];
-      if (value === undefined) continue;
-      if (typeof value !== 'string' || Array.from(value).length > limit)
-        throw new Error(`Docs ${field} must be a string of at most ${limit} characters: ${f}`);
+      const val = frontmatter[field];
+      if (val === undefined) continue;
+      if (typeof val !== 'string' || Array.from(val).length > limit) throw new Error(`Docs ${field} must be a string of at most ${limit} characters: ${f}`);
     }
-    if ('order' in frontmatter || (frontmatter.sidebar && 'order' in frontmatter.sidebar))
-      throw new Error(`Docs page order comes from its filename, not frontmatter: ${f}`);
+    if ('order' in frontmatter || (frontmatter.sidebar && 'order' in frontmatter.sidebar)) throw new Error(`Docs page order comes from its filename, not frontmatter: ${f}`);
     const title =
       frontmatter.title ??
-      (TerraQualityRegex.REGEX_S_S_S_M_REGEX()
-        .exec(markdown.replace(S_N_S_S_N_S_N_REGEX, ''))?.[1]
-        ?.trim() ||
-        (slug.split('/').at(-1) || 'Overview')
-          .replace(G_REGEX(), ' ')
-          .replace(B_P_L_GU_REGEX(), (initial) => initial.toUpperCase()));
-    if (Array.from(title).length > 48)
-      throw new Error(`Docs title must be at most 48 characters: ${f}`);
+      (HygieneRegex.REGEX_S_S_S_M_REGEX().exec(markdown.replace(S_N_S_S_N_S_N_REGEX, ''))?.[1]?.trim() ||
+        (slug.split('/').at(-1) || 'Overview').replace(G_REGEX(), ' ').replace(B_P_L_GU_REGEX(), (initial) => initial.toUpperCase()));
+    if (Array.from(title).length > 48) throw new Error(`Docs title must be at most 48 characters: ${f}`);
     return {
       file: f,
       slug,
       title,
-      ...((frontmatter.sidebar?.label ?? frontmatter.label)
-        ? { sidebarLabel: frontmatter.sidebar?.label ?? frontmatter.label }
-        : {}),
+      ...((frontmatter.sidebar?.label ?? frontmatter.label) ? { sidebarLabel: frontmatter.sidebar?.label ?? frontmatter.label } : {}),
       description: frontmatter.description ?? '',
       ...(frontmatter.hue !== undefined ? { hue: frontmatter.hue } : {}),
-      hidden:
-        frontmatter.sidebar?.hidden ?? frontmatter.hidden ?? frontmatter.visibility === 'hidden',
+      hidden: isPageHidden(relativeFile, frontmatter),
       markdown: siteImageUrls(markdown.replace(S_N_S_S_N_S_N_REGEX, ''), relativeFile, base),
       sourceMarkdown: markdown,
+      ...(mdxContentInputs[f] ? { mdxContent: mdxContentInputs[f] } : {}),
       ...(authoredQuiz ? { authoredQuiz } : {}),
     };
   })
   .sort((l, r) => l.file.localeCompare(r.file, undefined, { numeric: true }));
-/**
- * In-progress navigation node whose children are indexed by route segment.
- */
-type MutableNode = Omit<DocsNavNode, 'children'> & { children: Map<string, MutableNode> };
 const rootNodes = new Map<string, MutableNode>();
 /**
  * Navigation tree built from the visible pages after their routes are registered.
  */
 export const siteNavigation: DocsNavNode[] = [];
-const pending: { source: Map<string, MutableNode>; target: DocsNavNode[] }[] = [
-  { source: rootNodes, target: siteNavigation },
-];
+const pending: { source: Map<string, MutableNode>; target: DocsNavNode[] }[] = [{ source: rootNodes, target: siteNavigation }];
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -227,12 +229,12 @@ HELPERS
 /**
  * Creates a display label from a route segment by replacing separators and capitalizing words.
  *
- * @param value Route segment to display in navigation.
+ * @param val Route segment to display in navigation.
  *
  * @return Human-readable navigation text.
  */
-function label(value: string): string {
-  return value
+function label(val: string): string {
+  return val
     .replace(ORDER_PREFIX_REGEX(), '')
     .replace(G_REGEX(), ' ')
     .replace(B_P_L_GU_REGEX(), (l) => l.toUpperCase());
@@ -277,6 +279,28 @@ export function pageForSlug(slug: string): SitePage | undefined {
 }
 
 /**
+ * Resolves a page's initial hue from its explicit metadata or owning tree.
+ *
+ * @param page - Current page, if the route is backed by a Markdown document.
+ *
+ * @return The page or tree hue, or the established default when no tree exists.
+ */
+export function hueForPage(page: SitePage | undefined): number | null {
+  if (page?.hue !== undefined) return page.hue;
+  const segments = page?.slug.split('/').filter(Boolean) ?? [];
+  let nodes = siteNavigation;
+  let hue: number | null | undefined;
+  for (const segment of segments) {
+    const node = nodes.find((item) => item.id?.split('/').at(-1) === segment);
+    if (!node) break;
+    if (node.hue !== undefined) hue = node.hue;
+    nodes = node.children ?? [];
+  }
+  if (hue !== undefined) return hue;
+  return siteNavigation.find((node) => node.hue !== undefined)?.hue ?? 145;
+}
+
+/**
  * Finds the first visible leaf in the first available navigation tree.
  *
  * @return The public URL for that leaf, or the site root when no tree has a leaf.
@@ -289,7 +313,7 @@ export function firstAvailableLeafHref(): string | undefined {
     if (!node) continue;
     if (node.children?.length) pending.push(...[...node.children].reverse());
     else if (node.href && node.href !== pageHref('', base)) {
-      if (!node.id.startsWith('agents/')) return node.href;
+      if (!node.id?.startsWith('agents/')) return node.href;
       agentLeaf ??= node.href;
     }
   }
@@ -297,15 +321,14 @@ export function firstAvailableLeafHref(): string | undefined {
   const page = sitePages.find((i) => !i.hidden && i.slug && i.slug !== '404');
   return page ? pageHref(page.slug, base) : undefined;
 }
-if (sitePages.length === 0)
-  throw new Error('No Markdown files found in docs/. Add docs/index.md to start a Docs site.');
+if (sitePages.length === 0 && !hasReadmeIndex) throw new Error('No Markdown files found in docs/. Add docs/index.md to start a Docs site.');
 for (const page of sitePages.filter((i) => !i.hidden && i.slug !== '' && i.slug !== '404')) {
-  let currentNodes = rootNodes;
-  let current: MutableNode | undefined;
+  let currNodes = rootNodes;
+  let curr: MutableNode | undefined;
   let prefix = '';
   for (const segment of page.slug.split('/').filter(Boolean)) {
     prefix = prefix ? `${prefix}/${segment}` : segment;
-    let node = currentNodes.get(segment);
+    let node = currNodes.get(segment);
     if (!node) {
       node = {
         id: prefix,
@@ -313,18 +336,15 @@ for (const page of sitePages.filter((i) => !i.hidden && i.slug !== '' && i.slug 
         ...(prefix === segment ? { hue: getHue(label(segment)) } : {}),
         children: new Map(),
       };
-      currentNodes.set(segment, node);
+      currNodes.set(segment, node);
     }
-    current = node;
-    currentNodes = node.children;
+    curr = node;
+    currNodes = node.children;
   }
-  if (current)
-    Object.assign(current, {
+  if (curr)
+    Object.assign(curr, {
       id: page.slug || 'index',
-      title: pageNavigationTitle(
-        page.sidebarLabel ?? page.title,
-        page.slug.split('/').at(-1) ?? '',
-      ),
+      title: pageNavigationTitle(page.sidebarLabel ?? page.title, page.slug.split('/').at(-1) ?? ''),
       href: pageHref(page.slug, base),
       ...(page.description ? { description: page.description } : {}),
       ...(page.hue !== undefined ? { hue: page.hue } : {}),

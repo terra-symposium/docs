@@ -2037,12 +2037,6 @@ packages:
       react: '>=18'
       react-dom: '>=18'
 
-  '@terra-symposium/boundaries@0.3.1':
-    resolution: {integrity: sha512-79R+z/yd3cfnHlCs+DofqrpP4fWzH7B/uHLGy5PM+mdFLh+dG6NdItUk+K1BRwMagVvQ68RqrHvLEI8lxye2Pw==}
-    peerDependencies:
-      react: '>=18'
-      react-dom: '>=18'
-
   '@terra-symposium/hygiene@3.0.2':
     resolution: {integrity: sha512-+GqGsHjsb37S52eYCd2jyzZ89FEuBJp58rTC67MDg6eNmtn0i8q6VZ8eAtllCIEY3okNKXAmCWAEqJECDu+mlw==}
     engines: {node: '>=18.18'}
@@ -6930,11 +6924,6 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@tanstack/table-core@8.21.3': {}
-
-  '@terra-symposium/boundaries@0.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
 
   '@terra-symposium/boundaries@0.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:

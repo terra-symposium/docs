@@ -42,29 +42,15 @@ test('Docs ships generated utilities separately from prose and vendor CSS', asyn
   assert.match(prose, /KaTeX_Main-Regular\.woff2/);
   const hiddenUtility = utilities.indexOf('.hidden{display:none}');
   assert.ok(hiddenUtility >= 0, 'base hidden utility is present');
-  assert.ok(
-    utilities.indexOf('.md\\:block{display:block}') > hiddenUtility,
-    'responsive sidebar variant follows base utility',
-  );
-  assert.doesNotMatch(
-    utilities,
-    /@layer\s+(?:base|utilities)/,
-    'generated utilities must survive consumer Tailwind passes',
-  );
+  assert.ok(utilities.indexOf('.md\\:block{display:block}') > hiddenUtility, 'responsive sidebar variant follows base utility');
+  assert.doesNotMatch(utilities, /@layer\s+(?:base|utilities)/, 'generated utilities must survive consumer Tailwind passes');
   const nestedSelectors = [];
   postcss.parse(utilities).walkRules((rule) => {
     if (/(^|[^\\])&/.test(rule.selector)) nestedSelectors.push(rule.selector);
   });
-  assert.deepEqual(
-    nestedSelectors,
-    [],
-    'Tailwind nesting must be flattened before browser delivery, as it was in the website build',
-  );
+  assert.deepEqual(nestedSelectors, [], 'Tailwind nesting must be flattened before browser delivery, as it was in the website build');
 });
 test('math font URLs in the prose stylesheet resolve inside its published files', async () => {
-  assert.match(
-    await readFile(`${root}/dist/lib/prose.css`, 'utf8'),
-    /fonts\/KaTeX_Main-Regular\.woff2/,
-  );
+  assert.match(await readFile(`${root}/dist/lib/prose.css`, 'utf8'), /fonts\/KaTeX_Main-Regular\.woff2/);
   await stat(`${root}/dist/lib/fonts/KaTeX_Main-Regular.woff2`);
 });

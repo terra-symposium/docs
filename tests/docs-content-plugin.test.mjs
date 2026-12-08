@@ -18,19 +18,7 @@ TESTS
 
 test('repository MDX adapts accordions and tab panels into interactive disclosures', () => {
   // hygiene-ignore single-use -- Keep the source fixture named while assertions compare its transformed output.
-  const src = [
-    '===[Resolve]',
-    'A **useful** procedure.',
-    '===',
-    '',
-    '|||[Local]',
-    'Edit the source.',
-    '|||',
-    '',
-    '|||[Hosted]',
-    'Save through the host.',
-    '|||',
-  ].join('\n');
+  const src = ['===[Resolve]', 'A **useful** procedure.', '===', '', '|||[Local]', 'Edit the source.', '|||', '', '|||[Hosted]', 'Save through the host.', '|||'].join('\n');
 
   const adapted = adaptDocsGroups(src);
   assert.match(adapted, /<DocsAccordion title=\{"Resolve"\}>/);
@@ -42,19 +30,7 @@ test('repository MDX adapts accordions and tab panels into interactive disclosur
 
 test('repository MDX adapts nested groups and leaves fenced delimiter examples alone', () => {
   // hygiene-ignore single-use -- Keep the fixture source named while constructing the multiline input.
-  const src = [
-    '|||[Topic]',
-    '=== [Resolve]',
-    'Nested procedure.',
-    '===',
-    '|||',
-    '',
-    '```md',
-    '===[Example syntax]',
-    '||[not a Docs delimiter]',
-    '===',
-    '```',
-  ].join('\n');
+  const src = ['|||[Topic]', '=== [Resolve]', 'Nested procedure.', '===', '|||', '', '```md', '===[Example syntax]', '||[not a Docs delimiter]', '===', '```'].join('\n');
 
   const adapted = adaptDocsGroups(src);
   assert.match(adapted, /<DocsTab title=\{"Topic"\}>[\s\S]*<DocsAccordion title=\{"Resolve"\}>/);

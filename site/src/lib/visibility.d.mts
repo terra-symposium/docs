@@ -10,11 +10,7 @@ TYPES
 /**
  * Metadata fields that can hide a page from navigation and search.
  */
-export type PageVisibilityMetadata = {
-  hidden?: boolean;
-  visibility?: 'visible' | 'hidden';
-  sidebar?: { hidden?: boolean };
-};
+export type PageVisibilityMetadata = { hidden?: boolean; visibility?: 'visible' | 'hidden'; sidebar?: { hidden?: boolean } };
 
 /**
  * Determines whether a page should be excluded from navigation and search.

@@ -23,12 +23,9 @@ REGEX
 const SHARED_REGEX = /^\/+/;
 export const REORDER = {
   active: 'bg-primary-3 text-primary-12 ring-1 ring-primary-7',
-  after:
-    'after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary-9',
-  before:
-    'before:absolute before:inset-x-2 before:top-0 before:h-0.5 before:rounded-full before:bg-primary-9',
-  handle:
-    'size-6 shrink-0 cursor-grab transition-opacity focus-visible:opacity-100 active:cursor-grabbing',
+  after: 'after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary-9',
+  before: 'before:absolute before:inset-x-2 before:top-0 before:h-0.5 before:rounded-full before:bg-primary-9',
+  handle: 'size-6 shrink-0 cursor-grab transition-opacity focus-visible:opacity-100 active:cursor-grabbing',
 } as const;
 export const IMAGE_TYPES: Record<string, string> = {
   'image/avif': '.avif',
@@ -100,11 +97,7 @@ export function isDocsPath(path: string): boolean {
  * @return Paths for leaves with a defined path, in tree order.
  */
 export function toPaths(nodes: Tree[]): string[] {
-  return Array.isArray(nodes)
-    ? nodes.flatMap((n) =>
-        n.type === 'leaf' ? (n.path ? [n.path] : []) : toPaths(n.children ?? []),
-      )
-    : [];
+  return Array.isArray(nodes) ? nodes.flatMap((n) => (n.type === 'leaf' ? (n.path ? [n.path] : []) : toPaths(n.children ?? []))) : [];
 }
 /**
  * Recognizes API paths and absolute HTTP(S) URLs used by node content.
@@ -171,9 +164,7 @@ export const cTitle = (title?: string): string => (title || '').trim();
 export function buildRoute(sectionId: string, groupId?: string, leafId?: string): string {
   const hostBuilder = getDocsHostAdapter()?.buildRoute;
   if (hostBuilder) return hostBuilder(sectionId, groupId, leafId);
-  return sectionId && sectionId !== 'index'
-    ? docsPath(`${sectionId}${groupId ? `/${groupId}` : ''}${leafId ? `/${leafId}` : ''}`)
-    : docsRootPath();
+  return sectionId && sectionId !== 'index' ? docsPath(`${sectionId}${groupId ? `/${groupId}` : ''}${leafId ? `/${leafId}` : ''}`) : docsRootPath();
 }
 /**
  * Resolves a URL or pathname to Docs navigation identifiers.
@@ -205,15 +196,7 @@ export function parseRoute(val: string): {
   try {
     const root = trimTrailingSlashes(docsRootPath()) || '/';
     const pathname = new URL(val, 'http://localhost').pathname;
-    const parts = (
-      root === '/'
-        ? pathname.replace(/^\//, '')
-        : pathname === root
-          ? ''
-          : pathname.startsWith(`${root}/`)
-            ? pathname.slice(root.length + 1)
-            : pathname.replace(SHARED_REGEX, '')
-    )
+    const parts = (root === '/' ? pathname.replace(/^\//, '') : pathname === root ? '' : pathname.startsWith(`${root}/`) ? pathname.slice(root.length + 1) : pathname.replace(SHARED_REGEX, ''))
       .replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '')
       .split('/')
       .filter(Boolean)

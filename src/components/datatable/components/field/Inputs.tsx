@@ -38,11 +38,7 @@ import {
   SelectVal,
   Switch,
 } from '@terra-symposium/styling/ui';
-import {
-  Checkmark as CheckIcon,
-  ChevronLeft as ChevronLeftIcon,
-  ChevronRight as ChevronRightIcon,
-} from '@carbon/icons-react';
+import { Checkmark as CheckIcon, ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon } from '@carbon/icons-react';
 
 // DATA
 import { FLEX_ITEMS_CENTER_GAP_2_CLASS } from '../../class-names.js';
@@ -50,13 +46,7 @@ import { FLEX_ITEMS_CENTER_GAP_2_CLASS } from '../../class-names.js';
 // TYPES
 import type { JSX } from 'react';
 import type { CellContext, Table as ReactTable } from '@tanstack/react-table';
-import type {
-  DataRecord,
-  SchemaAttr,
-  TableCellState,
-  TableMeta,
-  TagsOpt,
-} from '../../core/types.js';
+import type { DataRecord, SchemaAttr, TableCellState, TableMeta, TagsOpt } from '../../core/types.js';
 
 /*//////////////////////////////////////////////////
 TYPES
@@ -118,9 +108,7 @@ HELPERS
 const EMPTY = '—';
 
 // hygiene-ignore single-use -- Cache locale-derived labels once instead of rebuilding them per picker.
-const DATE_MONTHS = Array.from({ length: 12 }, (_, m) =>
-  new Date(2026, m, 1).toLocaleString('default', { month: 'short' }),
-);
+const DATE_MONTHS = Array.from({ length: 12 }, (_, m) => new Date(2026, m, 1).toLocaleString('default', { month: 'short' }));
 
 // hygiene-ignore single-use -- Cache the shared year range instead of rebuilding it per picker.
 const DATE_YEARS = Array.from({ length: 201 }, (_, i) => 1900 + i);
@@ -162,8 +150,7 @@ const stimulusPreview = (src: string): boolean => src.includes('/api/media/stimu
  *
  * @returns The first day of the selected month.
  */
-const monthDate = (val?: Date | null): Date =>
-  new Date((val ?? new Date()).getFullYear(), (val ?? new Date()).getMonth(), 1);
+const monthDate = (val?: Date | null): Date => new Date((val ?? new Date()).getFullYear(), (val ?? new Date()).getMonth(), 1);
 
 /**
  * Compares a selected-cell reference with a row and column pair.
@@ -174,11 +161,7 @@ const monthDate = (val?: Date | null): Date =>
  *
  * @returns `true` when both identifiers match.
  */
-const matchesCell = (
-  cell: TableCellState | null | undefined,
-  rowId: string,
-  colId: string,
-): boolean => cell?.rowId === rowId && cell?.columnId === colId;
+const matchesCell = (cell: TableCellState | null | undefined, rowId: string, colId: string): boolean => cell?.rowId === rowId && cell?.columnId === colId;
 
 /**
  * Checks whether the multi-selection contains a row and column pair.
@@ -189,11 +172,7 @@ const matchesCell = (
  *
  * @returns `true` when the cell is in the selection.
  */
-const hasSelectedCell = (
-  cells: TableCellState[] | undefined,
-  rowId: string,
-  colId: string,
-): boolean => (cells ?? []).some((c) => c.rowId === rowId && c.columnId === colId);
+const hasSelectedCell = (cells: TableCellState[] | undefined, rowId: string, colId: string): boolean => (cells ?? []).some((c) => c.rowId === rowId && c.columnId === colId);
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -207,16 +186,7 @@ COMPONENTS
  * @returns The table-aware empty value element.
  */
 function Empty({ table = false }: { table?: boolean | undefined }): JSX.Element {
-  return (
-    <span
-      className={cn(
-        'text-xs text-primary-9',
-        table && 'flex min-h-7 w-full items-center truncate px-1',
-      )}
-    >
-      {EMPTY}
-    </span>
-  );
+  return <span className={cn('text-xs text-primary-9', table && 'flex min-h-7 w-full items-center truncate px-1')}>{EMPTY}</span>;
 }
 
 // hygiene-ignore single-use -- Keep value serialization separate from the clipboard event adapter.
@@ -229,13 +199,8 @@ function Empty({ table = false }: { table?: boolean | undefined }): JSX.Element 
  * @returns Clipboard-safe text representation.
  */
 function copyVal(val: unknown, attr: SchemaAttr): string {
-  if (attr.multiple || attr.dynamic)
-    return (Array.isArray(val) ? val : val ? [val] : []).map(toStr).filter(Boolean).join(', ');
-  return val == null || val === ''
-    ? ''
-    : attr.type === 'boolean'
-      ? String(toBoolean(val))
-      : toStr(val);
+  if (attr.multiple || attr.dynamic) return (Array.isArray(val) ? val : val ? [val] : []).map(toStr).filter(Boolean).join(', ');
+  return val == null || val === '' ? '' : attr.type === 'boolean' ? String(toBoolean(val)) : toStr(val);
 }
 
 /**
@@ -270,13 +235,7 @@ function pasteVal(text: string, attr: SchemaAttr): unknown {
  *
  * @returns The clamped destination cell, or `null` if the start is missing.
  */
-function nextCell(
-  table: ReactTable<DataRecord>,
-  rowId: string,
-  colId: string,
-  dr: number,
-  dc: number,
-): TableCellState | null {
+function nextCell(table: ReactTable<DataRecord>, rowId: string, colId: string, dr: number, dc: number): TableCellState | null {
   const rows = table.getRowModel().rows;
   const ids = table.getVisibleLeafColumns().map((c) => c.id);
   const r = rows.findIndex((e) => e.original._id === rowId);
@@ -296,22 +255,13 @@ function nextCell(
  *
  * @returns Cells in the inclusive range, or an empty list across columns.
  */
-function cellRange(
-  table: ReactTable<DataRecord>,
-  anchor: TableCellState,
-  tgt: TableCellState,
-): TableCellState[] {
+function cellRange(table: ReactTable<DataRecord>, anchor: TableCellState, tgt: TableCellState): TableCellState[] {
   if (anchor.columnId !== tgt.columnId) return [];
   const rows = table.getRowModel().rows.map((e) => toStr(e.original._id));
   const s = rows.indexOf(anchor.rowId),
     e = rows.indexOf(tgt.rowId);
-  return s === -1 || e === -1
-    ? []
-    : rows
-        .slice(Math.min(s, e), Math.max(s, e) + 1)
-        .map((r) => ({ rowId: r, columnId: anchor.columnId }));
+  return s === -1 || e === -1 ? [] : rows.slice(Math.min(s, e), Math.max(s, e) + 1).map((r) => ({ rowId: r, columnId: anchor.columnId }));
 }
-
 
 /**
  * Renders a schema-aware table cell.
@@ -346,11 +296,7 @@ export function Cell(ctx: CellContext<DataRecord, unknown>): JSX.Element {
     if (!element) return;
     const rect = element.getBoundingClientRect();
     // hygiene-ignore single-use -- Group the viewport bounds check under the behavior it controls.
-    const visible =
-      rect.top >= 0 &&
-      rect.left >= 0 &&
-      rect.bottom <= window.innerHeight &&
-      rect.right <= window.innerWidth;
+    const visible = rect.top >= 0 && rect.left >= 0 && rect.bottom <= window.innerHeight && rect.right <= window.innerWidth;
     try {
       element.focus({ preventScroll: true });
     } catch {
@@ -359,12 +305,9 @@ export function Cell(ctx: CellContext<DataRecord, unknown>): JSX.Element {
     if (!visible) element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   };
 
-  const patch = (
-    next: Partial<TableMeta['cells']> | ((curr: TableMeta['cells']) => Partial<TableMeta['cells']>),
-  ) =>
+  const patch = (next: Partial<TableMeta['cells']> | ((curr: TableMeta['cells']) => Partial<TableMeta['cells']>)) =>
     meta?.setCells?.((curr) => ({ ...curr, ...(typeof next === 'function' ? next(curr) : next) }));
-  const focus = (s: TableCellState, l: TableCellState[] = [s], a: TableCellState = s) =>
-    patch({ selected: s, list: l, anchor: a, copied: null });
+  const focus = (s: TableCellState, l: TableCellState[] = [s], a: TableCellState = s) => patch({ selected: s, list: l, anchor: a, copied: null });
   const startEdit = () => {
     patch({ selected: cell, list: [cell], anchor: cell, editing: cell, copied: null });
     focusCell();
@@ -381,24 +324,17 @@ export function Cell(ctx: CellContext<DataRecord, unknown>): JSX.Element {
       tabIndex={0}
       className={cn(
         'flex size-full items-center overflow-hidden p-0.5 outline-none',
-        multi &&
-          'relative bg-primary-2 after:pointer-events-none after:absolute after:inset-0 after:border-x-2 after:border-primary-8',
+        multi && 'relative bg-primary-2 after:pointer-events-none after:absolute after:inset-0 after:border-x-2 after:border-primary-8',
         multi && top && 'after:border-t-2',
         multi && bottom && 'after:border-b-2',
         (selected || editing) && !multi && 'bg-primary-3 ring-2 ring-inset ring-primary-8',
-        copied &&
-          !multi &&
-          'relative after:pointer-events-none after:absolute after:inset-[2px] after:border after:border-dashed after:border-primary-8',
+        copied && !multi && 'relative after:pointer-events-none after:absolute after:inset-[2px] after:border after:border-dashed after:border-primary-8',
         !selected && !editing && !copied && !multi && 'hover:bg-primary-3',
       )}
       onClick={(e) => {
-        if (e.shiftKey && cells?.anchor?.columnId === colId)
-          patch({ selected: cell, list: cellRange(table, cells.anchor, cell), copied: null });
+        if (e.shiftKey && cells?.anchor?.columnId === colId) patch({ selected: cell, list: cellRange(table, cells.anchor, cell), copied: null });
         else if ((e.metaKey || e.ctrlKey) && !e.altKey) {
-          const seed =
-            cells?.anchor?.columnId === colId
-              ? (cells?.list.filter((e) => e.columnId === colId) ?? [cells.anchor])
-              : [cell];
+          const seed = cells?.anchor?.columnId === colId ? (cells?.list.filter((e) => e.columnId === colId) ?? [cells.anchor]) : [cell];
           patch({
             anchor: cells?.anchor?.columnId === colId ? cells.anchor : cell,
             list: hasSelectedCell(seed, rowId, colId) ? seed : [...seed, cell],
@@ -444,9 +380,7 @@ export function Cell(ctx: CellContext<DataRecord, unknown>): JSX.Element {
       onPaste={(e) => {
         e.preventDefault();
         const text = e.clipboardData.getData('text/plain');
-        (multi ? (cells?.list ?? [cell]) : [cell]).forEach((c) =>
-          meta.update?.(c.rowId, c.columnId, pasteVal(text, attr)),
-        );
+        (multi ? (cells?.list ?? [cell]) : [cell]).forEach((c) => meta.update?.(c.rowId, c.columnId, pasteVal(text, attr)));
       }}
     >
       <div
@@ -457,16 +391,7 @@ export function Cell(ctx: CellContext<DataRecord, unknown>): JSX.Element {
           focusCell();
         }}
       >
-        <Field
-          value={getVal()}
-          attribute={attr}
-          record={row.original}
-          options={meta?.options}
-          update={write}
-          editing={editing}
-          editingChange={(n) => !n && patch({ editing: null })}
-          table
-        />
+        <Field value={getVal()} attribute={attr} record={row.original} options={meta?.options} update={write} editing={editing} editingChange={(n) => !n && patch({ editing: null })} table />
       </div>
     </div>
   );
@@ -485,14 +410,7 @@ export function Cell(ctx: CellContext<DataRecord, unknown>): JSX.Element {
  *
  * @returns Popover-backed date picker.
  */
-function DateSelect({
-  value: val,
-  onChange,
-  table,
-  clearable = true,
-  openOnMount,
-  editingChange,
-}: DateSelectProps): JSX.Element {
+function DateSelect({ value: val, onChange, table, clearable = true, openOnMount, editingChange }: DateSelectProps): JSX.Element {
   const [open, setOpen] = useState(openOnMount ?? false);
   const navigating = useRef(false);
   const date = useMemo(() => toDate(val), [val]);
@@ -531,21 +449,12 @@ function DateSelect({
         <Button
           variant={table ? 'ghost' : 'outline'}
           size="xs"
-          className={cn(
-            'px-1 font-medium',
-            table && 'h-7 w-full justify-start bg-transparent shadow-none',
-            !table && 'h-8 border-primary-5 bg-white px-3 shadow-none',
-            !date && 'text-primary-9',
-          )}
+          className={cn('px-1 font-medium', table && 'h-7 w-full justify-start bg-transparent shadow-none', !table && 'h-8 border-primary-5 bg-white px-3 shadow-none', !date && 'text-primary-9')}
         >
           {date ? format(date, 'MMM d, yyyy') : EMPTY}
         </Button>
       </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={(event) => event.stopPropagation()}
-      >
+      <PopoverContent align="start" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
         <div className="mb-2 flex items-center gap-1">
           <Button
             variant="ghost"
@@ -559,10 +468,7 @@ function DateSelect({
           >
             <ChevronLeftIcon className="size-4" />
           </Button>
-          <Select
-            value={String(month.getMonth())}
-            onValueChange={(n) => setMonth(new Date(month.getFullYear(), Number(n), 1))}
-          >
+          <Select value={String(month.getMonth())} onValueChange={(n) => setMonth(new Date(month.getFullYear(), Number(n), 1))}>
             <SelectTrigger className="h-7 flex-1">
               <SelectVal />
             </SelectTrigger>
@@ -574,10 +480,7 @@ function DateSelect({
               ))}
             </SelectContent>
           </Select>
-          <Select
-            value={String(month.getFullYear())}
-            onValueChange={(n) => setMonth(new Date(Number(n), month.getMonth(), 1))}
-          >
+          <Select value={String(month.getFullYear())} onValueChange={(n) => setMonth(new Date(Number(n), month.getMonth(), 1))}>
             <SelectTrigger className="h-7 w-24">
               <SelectVal />
             </SelectTrigger>
@@ -678,21 +581,10 @@ function ImgPreview({ source: src, record, table }: ImgPreviewProps): JSX.Elemen
         <DialogContent className="max-w-4xl overflow-hidden p-0">
           <div className="grid gap-0 md:grid-cols-[minmax(0,1.3fr)_minmax(18rem,.7fr)]">
             <div className="bg-primary-12">
-              <video
-                src={previewSrc}
-                controls
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                className="aspect-square w-full object-cover"
-              />
+              <video src={previewSrc} controls autoPlay muted loop playsInline preload="metadata" className="aspect-square w-full object-cover" />
             </div>
             <div className="flex flex-col gap-4 bg-primary-1 p-6">
-              <div className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-10">
-                Transcript
-              </div>
+              <div className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-10">Transcript</div>
               <p className="text-sm/6 text-primary-11">{toStr(record?.Content) || EMPTY}</p>
             </div>
           </div>
@@ -700,36 +592,22 @@ function ImgPreview({ source: src, record, table }: ImgPreviewProps): JSX.Elemen
       </Dialog>
     ) : (
       <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
-        <span className="rounded border border-primary-6 px-2 py-1 text-xs font-medium">
-          Stimulus
-        </span>
+        <span className="rounded border border-primary-6 px-2 py-1 text-xs font-medium">Stimulus</span>
         <span className="truncate text-xs">{src}</span>
       </div>
     );
   return table ? (
     <Dialog>
       <DialogTrigger asChild>
-        <img
-          src={previewSrc}
-          className="h-6 cursor-zoom-in object-cover hover:opacity-80"
-          onLoad={(event) =>
-            setRatio(event.currentTarget.naturalWidth / event.currentTarget.naturalHeight)
-          }
-        />
+        <img src={previewSrc} className="h-6 cursor-zoom-in object-cover hover:opacity-80" onLoad={(event) => setRatio(event.currentTarget.naturalWidth / event.currentTarget.naturalHeight)} />
       </DialogTrigger>
       <DialogContent className="max-w-3xl p-0">
         <div className="flex items-center justify-center bg-primary-1/40 p-2">
-          <div
-            className="relative w-full max-w-[calc(70vh*2)] overflow-hidden rounded-md bg-primary-2/60"
-            style={{ aspectRatio: src.includes('/api/media/testimonial') ? 1 : (ratio ?? 16 / 9) }}
-          >
+          <div className="relative w-full max-w-[calc(70vh*2)] overflow-hidden rounded-md bg-primary-2/60" style={{ aspectRatio: src.includes('/api/media/testimonial') ? 1 : (ratio ?? 16 / 9) }}>
             {!loaded && <div className="absolute inset-0 animate-pulse bg-primary-3/60" />}
             <img
               src={previewSrc}
-              className={cn(
-                'absolute inset-0 size-full object-contain transition-opacity',
-                loaded ? 'opacity-100' : 'opacity-0',
-              )}
+              className={cn('absolute inset-0 size-full object-contain transition-opacity', loaded ? 'opacity-100' : 'opacity-0')}
               onLoad={(event) => {
                 setRatio(event.currentTarget.naturalWidth / event.currentTarget.naturalHeight);
                 setLoaded(true);
@@ -763,28 +641,15 @@ function ImgPreview({ source: src, record, table }: ImgPreviewProps): JSX.Elemen
  *
  * @returns Rendered field element or `null` when unsupported.
  */
-export function Field({
-  value: val,
-  attribute: attr,
-  record,
-  options: opts = {},
-  update,
-  table,
-  editing,
-  editingChange,
-}: FieldProps): JSX.Element | null {
+export function Field({ value: val, attribute: attr, record, options: opts = {}, update, table, editing, editingChange }: FieldProps): JSX.Element | null {
   const editable = !!update;
 
   // TAGS
   if (attr.multiple || attr.dynamic) {
     const vals = (Array.isArray(val) ? val : val ? [val] : []).map(toStr).filter(Boolean);
-    const items = attr.dynamic
-      ? (opts[attr.name] ?? [])
-      : (attr.options ?? []).map((o) => ({ label: res(o, attr), value: String(o) }));
+    const items = attr.dynamic ? (opts[attr.name] ?? []) : (attr.options ?? []).map((o) => ({ label: res(o, attr), value: String(o) }));
     if (!editable) {
-      const labs = vals.map(
-        (v) => items.find((i) => i.value === v)?.label ?? attr.aliases?.[v] ?? v,
-      );
+      const labs = vals.map((v) => items.find((i) => i.value === v)?.label ?? attr.aliases?.[v] ?? v);
       return !labs.length ? (
         <Empty table={table} />
       ) : table ? (
@@ -799,27 +664,13 @@ export function Field({
         <span className="text-xs">{labs.join(', ')}</span>
       );
     }
-    return (
-      <Tags
-        value={vals}
-        options={items}
-        onChange={(v) => update?.(v)}
-        table={table}
-        openOnMount={table && editing}
-        editingChange={(o) => !o && editingChange?.(false)}
-      />
-    );
+    return <Tags value={vals} options={items} onChange={(v) => update?.(v)} table={table} openOnMount={table && editing} editingChange={(o) => !o && editingChange?.(false)} />;
   }
 
   // SELECT
   if (attr.type === 'select') {
     const s = toStr(val);
-    if (!editable)
-      return (
-        <span className={cn('text-xs', table && 'flex min-h-7 items-center px-1')}>
-          {(attr.aliases?.[s] ?? s) || EMPTY}
-        </span>
-      );
+    if (!editable) return <span className={cn('text-xs', table && 'flex min-h-7 items-center px-1')}>{(attr.aliases?.[s] ?? s) || EMPTY}</span>;
     return (
       <Select
         onOpenChange={(o) => !o && editingChange?.(false)}
@@ -829,13 +680,8 @@ export function Field({
         }}
         value={s}
       >
-        <SelectTrigger
-          autoFocus={table && editing}
-          className={cn('h-7 text-xs', table && 'border-0 bg-transparent px-1 shadow-none')}
-        >
-          <span className="min-w-0 flex-1 truncate text-left">
-            {(attr.aliases?.[s] ?? s) || EMPTY}
-          </span>
+        <SelectTrigger autoFocus={table && editing} className={cn('h-7 text-xs', table && 'border-0 bg-transparent px-1 shadow-none')}>
+          <span className="min-w-0 flex-1 truncate text-left">{(attr.aliases?.[s] ?? s) || EMPTY}</span>
         </SelectTrigger>
         <SelectContent>
           {(attr.options ?? []).map((o) => (
@@ -851,17 +697,9 @@ export function Field({
   // DATE
   if (attr.type === 'date')
     return !editable ? (
-      <span className="px-1 text-xs">
-        {val ? format(toDate(val)!, table ? 'MMM d, yyyy' : 'PPP') : EMPTY}
-      </span>
+      <span className="px-1 text-xs">{val ? format(toDate(val)!, table ? 'MMM d, yyyy' : 'PPP') : EMPTY}</span>
     ) : (
-      <DateSelect
-        value={val}
-        onChange={(n) => update?.(n)}
-        table={table}
-        openOnMount={table && editing}
-        editingChange={editingChange}
-      />
+      <DateSelect value={val} onChange={(n) => update?.(n)} table={table} openOnMount={table && editing} editingChange={editingChange} />
     );
 
   // IMAGE
@@ -870,14 +708,8 @@ export function Field({
       <ImgPreview source={toStr(val)} record={record} table={table} />
     ) : (
       <div className="flex gap-2">
-        <Input
-          value={toStr(val)}
-          onChange={(e) => update?.(e.target.value)}
-          className="h-8 border-0 bg-transparent px-1 text-xs shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
-        />
-        {Boolean(val) && !stimulusPreview(toStr(val)) && (
-          <img src={mediaSrc(toStr(val))} className="size-8 rounded border object-cover" />
-        )}
+        <Input value={toStr(val)} onChange={(e) => update?.(e.target.value)} className="h-8 border-0 bg-transparent px-1 text-xs shadow-none focus-visible:ring-0 focus-visible:ring-offset-0" />
+        {Boolean(val) && !stimulusPreview(toStr(val)) && <img src={mediaSrc(toStr(val))} className="size-8 rounded border object-cover" />}
       </div>
     );
 
@@ -885,15 +717,7 @@ export function Field({
   if (attr.type === 'boolean') {
     const b = toBoolean(val);
     return !editable ? (
-      <div className="px-2">
-        {val === '' ? (
-          <Empty />
-        ) : (
-          <span className="text-xs font-medium">
-            {attr.aliases?.[String(b)] ?? (b ? 'Yes' : 'No')}
-          </span>
-        )}
-      </div>
+      <div className="px-2">{val === '' ? <Empty /> : <span className="text-xs font-medium">{attr.aliases?.[String(b)] ?? (b ? 'Yes' : 'No')}</span>}</div>
     ) : (
       <div className="flex items-center px-2">
         {val === '' && <Empty />}
@@ -911,20 +735,10 @@ export function Field({
 
   // REGULAR
   const t = toStr(val);
-  if (!editable)
-    return (
-      <span className={cn('text-xs', table && 'flex min-h-7 items-center truncate px-1')}>
-        {t || EMPTY}
-      </span>
-    );
+  if (!editable) return <span className={cn('text-xs', table && 'flex min-h-7 items-center truncate px-1')}>{t || EMPTY}</span>;
   return (
     <Input
-      className={cn(
-        'h-8 text-xs',
-        table &&
-          'h-7 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0',
-        !valid(val, attr.type) && 'border-red-500 bg-red-50',
-      )}
+      className={cn('h-8 text-xs', table && 'h-7 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0', !valid(val, attr.type) && 'border-red-500 bg-red-50')}
       value={t}
       placeholder={EMPTY}
       type={attr.type}
@@ -975,14 +789,7 @@ function Tags({
       }}
     >
       <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="xs"
-          className={cn(
-            'flex !h-6 w-full px-1 text-xs font-normal',
-            table ? 'justify-start border-0 bg-transparent shadow-none' : 'border',
-          )}
-        >
+        <Button variant="ghost" size="xs" className={cn('flex !h-6 w-full px-1 text-xs font-normal', table ? 'justify-start border-0 bg-transparent shadow-none' : 'border')}>
           {val.length ? (
             val.map((v) => (
               <Badge key={v} variant="secondary-default" className="h-5 text-[10px]">
@@ -1001,20 +808,8 @@ function Tags({
             <CmdEmpty>No results.</CmdEmpty>
             <CmdGroup>
               {opts.map((o) => (
-                <CmdItem
-                  key={o.value}
-                  onSelect={() =>
-                    onChange(
-                      val.includes(o.value) ? val.filter((i) => i !== o.value) : [...val, o.value],
-                    )
-                  }
-                >
-                  <CheckIcon
-                    className={cn(
-                      'mr-2 size-3',
-                      val.includes(o.value) ? 'opacity-100' : 'opacity-0',
-                    )}
-                  />
+                <CmdItem key={o.value} onSelect={() => onChange(val.includes(o.value) ? val.filter((i) => i !== o.value) : [...val, o.value])}>
+                  <CheckIcon className={cn('mr-2 size-3', val.includes(o.value) ? 'opacity-100' : 'opacity-0')} />
                   {o.label}
                 </CmdItem>
               ))}

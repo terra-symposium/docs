@@ -67,6 +67,4 @@ GUARDS
  *
  * @return Whether the value is an array of Docs blocks.
  */
-export const isDocBody = (val: unknown): val is DocBody =>
-  Array.isArray(val) &&
-  val.every((block) => block && typeof block === 'object' && '_type' in block);
+export const isDocBody = (val: unknown): val is DocBody => Array.isArray(val) && val.every((block) => block && typeof block === 'object' && '_type' in block);

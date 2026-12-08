@@ -73,11 +73,6 @@ export type DataTableController = {
   updateSort: (next: SortingState) => void;
 };
 
-
-
-
-
-
 /*//////////////////////////////////////////////////
 HOOKS
 //////////////////////////////////////////////////*/
@@ -99,14 +94,8 @@ export function useDataTableController(props: DataTableProps): DataTableControll
   const { data, schema, loading, filter, onUpdate, onAdd, createDraft, onSave } = props;
   const cfg = props.config;
   const custom = useMemo<TableCol[]>(() => props.columns ?? [], [props.columns]);
-  const slots = useMemo<NonNullable<DataTableProps['slots']>>(
-    () => props.slots ?? {},
-    [props.slots],
-  );
-  const opts = useMemo<NonNullable<DataTableProps['options']>>(
-    () => props.options ?? {},
-    [props.options],
-  );
+  const slots = useMemo<NonNullable<DataTableProps['slots']>>(() => props.slots ?? {}, [props.slots]);
+  const opts = useMemo<NonNullable<DataTableProps['options']>>(() => props.options ?? {}, [props.options]);
 
   /*//////////////////////////////////////////////////
 	BASELINES
@@ -126,12 +115,8 @@ export function useDataTableController(props: DataTableProps): DataTableControll
     };
   }, [cfg?.cache, cfg?.initialUi, cfg?.interface, data, schema]);
   const [baseline, setBaseline] = useState<DataTableBaseline>(() => baselineVal);
-  const [store] = useState<ReturnType<typeof createInterfaceStore>>(() =>
-    createInterfaceStore(deepClone(baselineVal.interface)),
-  );
-  const [cache] = useState<ReturnType<typeof createCacheStore>>(() =>
-    createCacheStore(deepClone(baselineVal.cache)),
-  );
+  const [store] = useState<ReturnType<typeof createInterfaceStore>>(() => createInterfaceStore(deepClone(baselineVal.interface)));
+  const [cache] = useState<ReturnType<typeof createCacheStore>>(() => createCacheStore(deepClone(baselineVal.cache)));
   const [draftData, setDraftData] = useState<DataRecord[]>(() => deepClone(baselineVal.data));
   const [hasLocalEdits, setHasLocalEdits] = useState(false);
 
@@ -142,10 +127,7 @@ export function useDataTableController(props: DataTableProps): DataTableControll
   // read the working interface and shared query so renderers stay in sync with external tooling
   const view: InterfaceCfg = useStore(store);
   const query = useStore($filters).query ?? '';
-  const primarySort = useMemo<SortingState>(
-    () => [{ id: view.mergeKey || baselineVal.interface.mergeKey || '_id', desc: false }],
-    [baselineVal.interface.mergeKey, view.mergeKey],
-  );
+  const primarySort = useMemo<SortingState>(() => [{ id: view.mergeKey || baselineVal.interface.mergeKey || '_id', desc: false }], [baselineVal.interface.mergeKey, view.mergeKey]);
   const [ui, setUi] = useState<DataTableUiState>({
     sort: [{ id: baselineVal.interface.mergeKey || '_id', desc: false }],
     page: { pageIndex: 0, pageSize: 50 },
@@ -171,25 +153,19 @@ export function useDataTableController(props: DataTableProps): DataTableControll
   const setCols = useCallback((next: SetStateAction<DataTableUiState['columns']>): void => {
     setUi((prev) => {
       const cols = functionalUpdate(next, prev.columns);
-      return JSON.stringify(cols) === JSON.stringify(prev.columns)
-        ? prev
-        : { ...prev, columns: cols };
+      return JSON.stringify(cols) === JSON.stringify(prev.columns) ? prev : { ...prev, columns: cols };
     });
   }, []);
   const setCollapsed = useCallback((next: SetStateAction<DataTableUiState['collapsed']>): void => {
     setUi((prev) => {
       const collapsed = functionalUpdate(next, prev.collapsed);
-      return JSON.stringify(collapsed) === JSON.stringify(prev.collapsed)
-        ? prev
-        : { ...prev, collapsed };
+      return JSON.stringify(collapsed) === JSON.stringify(prev.collapsed) ? prev : { ...prev, collapsed };
     });
   }, []);
   const setPage = useCallback((next: SetStateAction<DataTableUiState['page']>): void => {
     setUi((prev) => {
       const page = functionalUpdate(next, prev.page);
-      return page.pageIndex === prev.page.pageIndex && page.pageSize === prev.page.pageSize
-        ? prev
-        : { ...prev, page };
+      return page.pageIndex === prev.page.pageIndex && page.pageSize === prev.page.pageSize ? prev : { ...prev, page };
     });
   }, []);
 
@@ -277,14 +253,7 @@ export function useDataTableController(props: DataTableProps): DataTableControll
         return [...l, val];
       }, []);
       setUi((prev) => ({ ...prev, sort: resolved.length ? resolved : primarySort }));
-      const text = [
-        stripInlineSort(query),
-        resolved
-          .map((i) => `sort:${String(i.id).toLowerCase()}:${i.desc ? 'desc' : 'asc'}`)
-          .join(' '),
-      ]
-        .filter(Boolean)
-        .join(' ');
+      const text = [stripInlineSort(query), resolved.map((i) => `sort:${String(i.id).toLowerCase()}:${i.desc ? 'desc' : 'asc'}`).join(' ')].filter(Boolean).join(' ');
       if (text !== query) $filters.setKey('query', text);
     },
     [primarySort, query],
@@ -373,18 +342,11 @@ export function useDataTableController(props: DataTableProps): DataTableControll
       (baselineVal.data.length > 0 && !draftData.length));
 
   // keep dirty state derived from exportable changes so transient UI noise does not mark the table as edited
-  const modified = useMemo(
-    (): boolean =>
-      !loading && !syncingBaseline ? hasChanges({ changeContext: changeCtx }) : false,
-    [changeCtx, loading, syncingBaseline],
-  );
+  const modified = useMemo((): boolean => (!loading && !syncingBaseline ? hasChanges({ changeContext: changeCtx }) : false), [changeCtx, loading, syncingBaseline]);
 
   // let TanStack own only the visible page while the controller owns filtering, sorting, and persisted UI state
   const table = useReactTable<DataRecord>({
-    data: results.slice(
-      ui.page.pageIndex * ui.page.pageSize,
-      (ui.page.pageIndex + 1) * ui.page.pageSize,
-    ),
+    data: results.slice(ui.page.pageIndex * ui.page.pageSize, (ui.page.pageIndex + 1) * ui.page.pageSize),
     columns: cols,
     defaultColumn: {
       minSize: 32,
@@ -398,12 +360,9 @@ export function useDataTableController(props: DataTableProps): DataTableControll
       columnSizing: ui.columns.sizing,
       columnVisibility: ui.columns.visibility,
     },
-    onColumnOrderChange: (updater) =>
-      setCols((prev) => ({ ...prev, order: functionalUpdate(updater, prev.order) })),
-    onColumnVisibilityChange: (updater) =>
-      setCols((prev) => ({ ...prev, visibility: functionalUpdate(updater, prev.visibility) })),
-    onColumnSizingChange: (updater) =>
-      setCols((prev) => ({ ...prev, sizing: functionalUpdate(updater, prev.sizing) })),
+    onColumnOrderChange: (updater) => setCols((prev) => ({ ...prev, order: functionalUpdate(updater, prev.order) })),
+    onColumnVisibilityChange: (updater) => setCols((prev) => ({ ...prev, visibility: functionalUpdate(updater, prev.visibility) })),
+    onColumnSizingChange: (updater) => setCols((prev) => ({ ...prev, sizing: functionalUpdate(updater, prev.sizing) })),
     onPaginationChange: (updater) => setPage((prev) => functionalUpdate(updater, prev)),
     onSortingChange: (updater) => updateSort(functionalUpdate(updater, ui.sort)),
     columnResizeMode: 'onChange',
@@ -420,19 +379,14 @@ export function useDataTableController(props: DataTableProps): DataTableControll
       ? null
       : Array.from(
           rows
-            .reduce(
-              (m: Map<string, DataTableRow[]>, r: DataTableRow): Map<string, DataTableRow[]> => {
-                // resolve through the schema so grouped labels match the formatted cell text
-                const raw = get(r.original, 'Group');
-                const label = res(raw, field) || toTrimmedString(raw) || 'Uncategorised';
-                return m.set(label, [...(m.get(label) ?? []), r]);
-              },
-              new Map<string, DataTableRow[]>(),
-            )
+            .reduce((m: Map<string, DataTableRow[]>, r: DataTableRow): Map<string, DataTableRow[]> => {
+              // resolve through the schema so grouped labels match the formatted cell text
+              const raw = get(r.original, 'Group');
+              const label = res(raw, field) || toTrimmedString(raw) || 'Uncategorised';
+              return m.set(label, [...(m.get(label) ?? []), r]);
+            }, new Map<string, DataTableRow[]>())
             .entries(),
-        ).sort(([f], [s]) =>
-          String(f).localeCompare(String(s), undefined, { sensitivity: 'base', numeric: true }),
-        );
+        ).sort(([f], [s]) => String(f).localeCompare(String(s), undefined, { sensitivity: 'base', numeric: true }));
   }, [fields, rows]);
   /*//////////////////////////////////////////////////
 	EFFECTS
@@ -471,19 +425,13 @@ export function useDataTableController(props: DataTableProps): DataTableControll
 
   // copied cell references cannot survive row deletion because paste targets would point at missing data
   useEffect(() => {
-    if (
-      !cells.copied ||
-      (hasLocalEdits ? draftData : data).some((r) => r._id === cells.copied?.rowId)
-    )
-      return;
+    if (!cells.copied || (hasLocalEdits ? draftData : data).some((r) => r._id === cells.copied?.rowId)) return;
     setCells((curr) => ({ ...curr, copied: null }));
   }, [cells.copied, data, draftData, hasLocalEdits]);
 
   // derive visible sort from inline filter tokens first so query text remains the source of truth for sorting
   useEffect(() => {
-    const next = extractInlineSorts(
-      [query, filter].filter(Boolean).join(' ').trim(),
-    ).reduce<SortingState>((l, n) => {
+    const next = extractInlineSorts([query, filter].filter(Boolean).join(' ').trim()).reduce<SortingState>((l, n) => {
       const id = fields.find((f) => f.name.toLowerCase() === n.id.toLowerCase())?.name || n.id;
       const index = l.findIndex((i) => String(i.id).toLowerCase() === id.toLowerCase());
       const val = { id, desc: n.desc };
@@ -492,39 +440,23 @@ export function useDataTableController(props: DataTableProps): DataTableControll
       return [...l, val];
     }, []);
     const res = next.length ? next : primarySort;
-    if (
-      res.length !== ui.sort.length ||
-      res.some((t, i) => t.id !== ui.sort[i]?.id || t.desc !== ui.sort[i]?.desc)
-    )
-      setUi((prev) => ({ ...prev, sort: res }));
+    if (res.length !== ui.sort.length || res.some((t, i) => t.id !== ui.sort[i]?.id || t.desc !== ui.sort[i]?.desc)) setUi((prev) => ({ ...prev, sort: res }));
   }, [fields, filter, primarySort, query, ui.sort]);
 
   // prune stale column UI state whenever regenerated columns add, remove, or rename identifiers
   useEffect(() => {
-    const ids = cols
-      .map(getColId)
-      .filter((i): i is string => typeof i === 'string' && i.length > 0);
+    const ids = cols.map(getColId).filter((i): i is string => typeof i === 'string' && i.length > 0);
     if (!ids.length) return;
     setCols((prev) => ({
-      order: [
-        ...prev.order.filter((i) => ids.includes(i)),
-        ...ids.filter((i) => !prev.order.includes(i)),
-      ],
+      order: [...prev.order.filter((i) => ids.includes(i)), ...ids.filter((i) => !prev.order.includes(i))],
       sizing: Object.fromEntries(Object.entries(prev.sizing).filter(([i]) => ids.includes(i))),
-      visibility: Object.fromEntries(
-        Object.entries(prev.visibility).filter(([i]) => ids.includes(i)),
-      ),
+      visibility: Object.fromEntries(Object.entries(prev.visibility).filter(([i]) => ids.includes(i))),
     }));
   }, [cols, setCols]);
 
   // preserve group collapse intent across regrouping instead of reopening every section after each filter change
   useEffect(() => {
-    setCollapsed(
-      !groups
-        ? {}
-        : (prev) =>
-            Object.fromEntries(groups.map(([l]): [string, boolean] => [l, prev[l] ?? false])),
-    );
+    setCollapsed(!groups ? {} : (prev) => Object.fromEntries(groups.map(([l]): [string, boolean] => [l, prev[l] ?? false])));
   }, [groups, setCollapsed]);
 
   // derive draft mode from exportable mutations so save/discard visibility stays consistent with the payload

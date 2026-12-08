@@ -8,27 +8,11 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import {
-  coerceViewCfg,
-  fieldLabel,
-  get,
-  getAccessorKey,
-  isNamed,
-  res,
-  resPreviewField,
-  toStr,
-} from '../core/utils.js';
+import { coerceViewCfg, fieldLabel, get, getAccessorKey, isNamed, res, resPreviewField, toStr } from '../core/utils.js';
 
 // COMPONENTS
 import { Cell, Field } from '../components/field/Inputs.js';
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@terra-symposium/styling/ui';
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@terra-symposium/styling/ui';
 
 // TYPES
 import type { CellContext } from '@tanstack/react-table';
@@ -53,9 +37,6 @@ type CreateColsProps = {
   slots: NonNullable<DataTableProps['slots']>;
   view: unknown;
 };
-
-
-
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -95,45 +76,20 @@ FUNCTIONS
  *
  * @returns Ordered React Table columns.
  */
-export function createCols({
-  custom,
-  data,
-  fields,
-  handleUpdate,
-  loading,
-  options: opts,
-  slots,
-  view,
-}: CreateColsProps): TableCol[] {
+export function createCols({ custom, data, fields, handleUpdate, loading, options: opts, slots, view }: CreateColsProps): TableCol[] {
   if (loading && !data.length) return [];
-  const atEnd = (col: TableCol): boolean =>
-    typeof col.meta === 'object' &&
-    col.meta !== null &&
-    'position' in col.meta &&
-    (col.meta as { position?: string }).position === 'end';
+  const atEnd = (col: TableCol): boolean => typeof col.meta === 'object' && col.meta !== null && 'position' in col.meta && (col.meta as { position?: string }).position === 'end';
 
   // VIEW ORDER
   // Apply configured groups first, then add any remaining visible schema fields.
 
-  const visible: string[] = Array.from(
-    new Set(
-      coerceViewCfg(view).groups.flatMap((g): string[] =>
-        g.fields.map((f): string => f.trim()).filter(Boolean),
-      ),
-    ),
-  );
+  const visible: string[] = Array.from(new Set(coerceViewCfg(view).groups.flatMap((g): string[] => g.fields.map((f): string => f.trim()).filter(Boolean))));
   const active: boolean = visible.length > 0;
-  const index = active
-    ? new Map<string, number>(visible.map((f, p): [string, number] => [f, p]))
-    : new Map<string, number>();
+  const index = active ? new Map<string, number>(visible.map((f, p): [string, number] => [f, p])) : new Map<string, number>();
   const ordered: (SchemaAttr & { name: string })[] = active
-    ? (visible
-        .map((n): SchemaAttr | undefined => fields.find((a): boolean => isNamed(a) && a.name === n))
-        .filter(Boolean) as (SchemaAttr & { name: string })[])
+    ? (visible.map((n): SchemaAttr | undefined => fields.find((a): boolean => isNamed(a) && a.name === n)).filter(Boolean) as (SchemaAttr & { name: string })[])
     : fields.filter((a): a is SchemaAttr & { name: string } => isNamed(a) && !a.hidden);
-  const seen: Set<string> = new Set(
-    custom.map(getColId).filter((i): i is string => typeof i === 'string' && i.length > 0),
-  );
+  const seen: Set<string> = new Set(custom.map(getColId).filter((i): i is string => typeof i === 'string' && i.length > 0));
 
   return [
     ...custom.filter((c) => !atEnd(c)),
@@ -149,15 +105,9 @@ export function createCols({
         // Collapse nested schema members into one dialog column.
 
         const members: (SchemaAttr & { name: string })[] = ordered
-          .filter(
-            (f): boolean => f.name.startsWith(`${group}.`) && (!f.hidden || index.has(f.name)),
-          )
-          .sort((f, s): number =>
-            active ? (index.get(f.name) ?? 1000) - (index.get(s.name) ?? 1000) : 0,
-          );
-        const groupField = fields.find(
-          (f): f is SchemaAttr & { name: string } => isNamed(f) && f.name === group,
-        );
+          .filter((f): boolean => f.name.startsWith(`${group}.`) && (!f.hidden || index.has(f.name)))
+          .sort((f, s): number => (active ? (index.get(f.name) ?? 1000) - (index.get(s.name) ?? 1000) : 0));
+        const groupField = fields.find((f): f is SchemaAttr & { name: string } => isNamed(f) && f.name === group);
         const preview = resPreviewField(members, group);
 
         return members.length
@@ -167,17 +117,11 @@ export function createCols({
                 id: group,
                 header: groupField ? fieldLabel(groupField) : group,
                 accessorFn: (row: DataRecord): unknown => get(row, preview?.name ?? group),
-                cell: ({
-                  row,
-                  column: col,
-                }: CellContext<DataRecord, unknown>): JSX.Element | null => {
+                cell: ({ row, column: col }: CellContext<DataRecord, unknown>): JSX.Element | null => {
                   return col.id ? (
                     <Dialog>
                       <DialogTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          className="size-full justify-start truncate rounded-none px-1 py-0 text-xs font-normal"
-                        >
+                        <Button variant="ghost" className="size-full justify-start truncate rounded-none px-1 py-0 text-xs font-normal">
                           {preview ? res(get(row.original, preview.name), preview) : ''}
                         </Button>
                       </DialogTrigger>
@@ -193,9 +137,7 @@ export function createCols({
                                 slots[f.name]!(row.original)
                               ) : (
                                 <div className="contents">
-                                  <div className="pt-2 font-medium capitalize text-primary-11">
-                                    {f.name.split('.')[1] ?? f.name}
-                                  </div>
+                                  <div className="pt-2 font-medium capitalize text-primary-11">{f.name.split('.')[1] ?? f.name}</div>
                                   <div className="col-span-2">
                                     <Field
                                       value={get(row.original, f.name)}
@@ -204,8 +146,7 @@ export function createCols({
                                       options={opts}
                                       {...(handleUpdate
                                         ? {
-                                            update: (val: unknown): void =>
-                                              handleUpdate(toStr(row.original._id), f.name, val),
+                                            update: (val: unknown): void => handleUpdate(toStr(row.original._id), f.name, val),
                                           }
                                         : {})}
                                     />

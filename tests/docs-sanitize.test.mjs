@@ -36,10 +36,7 @@ const fixture = (name) => readFileSync(join(root, 'scripts/hygiene/docs/fixtures
  *
  * @returns {import('node:child_process').SpawnSyncReturns<string>} Cmd result.
  */
-const run = (mode, path) =>
-  spawnSync('python3', [join(root, 'scripts/hygiene/docs/cli.py'), mode, path], {
-    encoding: 'utf8',
-  });
+const run = (mode, path) => spawnSync('python3', [join(root, 'scripts/hygiene/docs/cli.py'), mode, path], { encoding: 'utf8' });
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -53,10 +50,7 @@ test('Docs sanitizer fixes safe syntax and reports unrecoverable diagram data', 
     assert.equal(run('check', path).status, 1);
     assert.equal(run('fix', path).status, 1);
     const fixed = readFileSync(path, 'utf8');
-    assert.match(
-      fixed,
-      /\|\|\|\[TypeScript API\]\n\nUse `scrapeCanvas` for the complete workflow\.\n\n\|\|\|/,
-    );
+    assert.match(fixed, /\|\|\|\[TypeScript API\]\n\nUse `scrapeCanvas` for the complete workflow\.\n\n\|\|\|/);
     assert.match(fixed, /```ts\nconst answer = 42;\n```/);
     assert.match(fixed, /<Nodes nodes=\{frontmatter\.process_nodes\}/);
     assert.match(fixed, /<DocsBlock/);
@@ -75,13 +69,11 @@ test('Docs sanitizer converts supported literal rich blocks without changing fen
     const path = join(dir, 'blocks.md');
     writeFileSync(
       path,
-      `\`\`\`mdx\n<CodeBlock language="ts" code={"example"} />\n\`\`\`\n\n<DocsBlock type="nodes" data={${JSON.stringify(
-        {
-          nodes: [{ id: '1', data: { label: 'Start' } }],
-          edges: [{ id: 'e1', source: '1', target: '2' }],
-          direction: 'LR',
-        },
-      )}} />\n`,
+      `\`\`\`mdx\n<CodeBlock language="ts" code={"example"} />\n\`\`\`\n\n<DocsBlock type="nodes" data={${JSON.stringify({
+        nodes: [{ id: '1', data: { label: 'Start' } }],
+        edges: [{ id: 'e1', source: '1', target: '2' }],
+        direction: 'LR',
+      })}} />\n`,
     );
     assert.equal(run('fix', path).status, 0);
     const fixed = readFileSync(path, 'utf8');
@@ -118,10 +110,7 @@ test('Docs sanitizer flags direct NodesBlock use without removing its required i
   const dir = mkdtempSync(join(tmpdir(), 'docs-sanitize-'));
   try {
     const path = join(dir, 'page.mdx');
-    writeFileSync(
-      path,
-      "import { NodesBlock } from '@terra-symposium/docs';\n\n<NodesBlock block={{ nodes: [], edges: [] }} />\n",
-    );
+    writeFileSync(path, "import { NodesBlock } from '@terra-symposium/docs';\n\n<NodesBlock block={{ nodes: [], edges: [] }} />\n");
     const result = run('fix', path);
     assert.equal(result.status, 1);
     assert.match(result.stdout, /direct <NodesBlock> requires migration/);
@@ -164,10 +153,7 @@ test('Docs sanitizer removes unused frontmatter diagrams and preserves inline re
     assert.doesNotMatch(readFileSync(path, 'utf8'), /^(nodes|edges):/m);
     assert.match(readFileSync(path, 'utf8'), /title: Target Market/);
 
-    writeFileSync(
-      path,
-      `${orphan}\n<Nodes nodes={[{ id: 'now' }]} edges={[{ id: 'e', source: 'now', target: 'next' }]} />\n`,
-    );
+    writeFileSync(path, `${orphan}\n<Nodes nodes={[{ id: 'now' }]} edges={[{ id: 'e', source: 'now', target: 'next' }]} />\n`);
     assert.match(run('check', path).stdout, /unused frontmatter diagram data/);
     assert.equal(run('fix', path).status, 0);
     assert.match(readFileSync(path, 'utf8'), /<Nodes nodes=/);
@@ -186,10 +172,7 @@ test('Docs sanitizer heals HTML break tags and leaves fenced examples untouched'
   const dir = mkdtempSync(join(tmpdir(), 'docs-sanitize-'));
   try {
     const path = join(dir, 'breaks.mdx');
-    writeFileSync(
-      path,
-      '| Response | Example |\n| --- | --- |\n| Sign-off | "Kind regards,<br/>Kai" |\n\n```html\n<br>\n```\n',
-    );
+    writeFileSync(path, '| Response | Example |\n| --- | --- |\n| Sign-off | "Kind regards,<br/>Kai" |\n\n```html\n<br>\n```\n');
     const check = run('check', path);
     assert.equal(check.status, 1);
     assert.match(check.stdout, /MDX break tags must use <br \/>/);

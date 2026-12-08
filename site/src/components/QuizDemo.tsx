@@ -20,10 +20,6 @@ CONFIG
 const markdown = quizDemoLeaf.markdown;
 
 /*//////////////////////////////////////////////////
-HELPERS
-//////////////////////////////////////////////////*/
-
-/*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/
 
@@ -69,9 +65,7 @@ export function QuizDemo() {
           Promise.resolve({
             title: `${quizDemoResponse.title} · sample`,
             questions: Array.from({ length: v.count }, (_, i) => ({
-              ...(quizDemoResponse.questions.find(
-                (candidate) => candidate.type === v.types[i % v.types.length],
-              ) ?? quizDemoResponse.questions[0]),
+              ...(quizDemoResponse.questions.find((candidate) => candidate.type === v.types[i % v.types.length]) ?? quizDemoResponse.questions[0]),
             })),
           }),
       }}

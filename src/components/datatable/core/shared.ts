@@ -61,7 +61,6 @@ export interface InlineSortDirective {
   mode?: 'value' | 'has';
 }
 
-
 /*//////////////////////////////////////////////////
 TYPE DEFINITIONS
 //////////////////////////////////////////////////*/
@@ -70,12 +69,6 @@ TYPE DEFINITIONS
  * Filter operators accepted by the query parser and evaluator.
  */
 const FILTER_OP_VALS = ['=', '!=', '>', '>=', '<', '<=', '~'] as const;
-
-
-
-
-
-
 
 /*//////////////////////////////////////////////////
 CONSTANTS
@@ -203,10 +196,7 @@ export function setPath<T extends UnknownRecord>(tgt: T, path: string, val: unkn
       return;
     }
     const existing = cursor[s];
-    const next =
-      existing && typeof existing === 'object' && !Array.isArray(existing)
-        ? { ...(existing as UnknownRecord) }
-        : {};
+    const next = existing && typeof existing === 'object' && !Array.isArray(existing) ? { ...(existing as UnknownRecord) } : {};
     cursor[s] = next;
     cursor = next;
   });
@@ -242,12 +232,8 @@ export function parseFilterQuery(input: string): ParsedFilterQuery {
       const trimmed = c.trim();
       if (!trimmed) return;
       const match =
-        trimmed.match(
-          /^(!|-)?([\w.]+):(?:(contains|!=|>=|<=|>|<|=|~):)?(?:"([^"]*)"|'([^']*)'|(.+))$/i,
-        ) ??
-        trimmed.match(
-          /^(!|-)?([\w.]+)\s*(!=|>=|<=|>|<|=|~|contains|:)?\s*(?:"([^"]*)"|'([^']*)'|([^\s]+))?$/i,
-        );
+        trimmed.match(/^(!|-)?([\w.]+):(?:(contains|!=|>=|<=|>|<|=|~):)?(?:"([^"]*)"|'([^']*)'|(.+))$/i) ??
+        trimmed.match(/^(!|-)?([\w.]+)\s*(!=|>=|<=|>|<|=|~|contains|:)?\s*(?:"([^"]*)"|'([^']*)'|([^\s]+))?$/i);
       const list = groupHasOr ? or : and;
       if (!match) {
         list.push({ key: 'name', operator: '~', value: trimmed, negated: false });
@@ -268,11 +254,7 @@ export function parseFilterQuery(input: string): ParsedFilterQuery {
           val = nested[2] ?? '';
         }
       }
-      if (
-        (val.startsWith('"') && !val.endsWith('"')) ||
-        (val.startsWith("'") && !val.endsWith("'"))
-      )
-        val = val.slice(1);
+      if ((val.startsWith('"') && !val.endsWith('"')) || (val.startsWith("'") && !val.endsWith("'"))) val = val.slice(1);
       list.push({
         key,
         operator: op,
@@ -304,8 +286,7 @@ export function evalFilterToken(
   const val = transformVal ? transformVal(raw, token.key) : raw;
   const comparisonTgt = token.value.toLowerCase();
   if (comparisonTgt === 'defined') return token.negated ? val == null : val != null;
-  if (comparisonTgt === 'null' || comparisonTgt === 'undefined')
-    return token.negated ? val != null : val == null;
+  if (comparisonTgt === 'null' || comparisonTgt === 'undefined') return token.negated ? val != null : val == null;
   if (token.operator === '~') {
     // empty contains values show the full set while the user is still authoring a quoted phrase
     const result = comparisonTgt ? fmtVal(val).toLowerCase().includes(comparisonTgt) : true;
@@ -341,16 +322,9 @@ export function evalFilterToken(
  *
  * @returns The original rows matching the query, preserving their order.
  */
-export function applyFilter<T extends UnknownRecord>(
-  records: T[],
-  query: ParsedFilterQuery,
-  resVal?: (record: T, key: string) => unknown,
-  transformVal?: (raw: unknown, key: string) => unknown,
-): T[] {
+export function applyFilter<T extends UnknownRecord>(records: T[], query: ParsedFilterQuery, resVal?: (record: T, key: string) => unknown, transformVal?: (raw: unknown, key: string) => unknown): T[] {
   if (!query.and.length && !query.or.length) return records;
-  const resolver: (record: UnknownRecord, key: string) => unknown = resVal
-    ? (record, key) => resVal(record as T, key)
-    : getPath;
+  const resolver: (record: UnknownRecord, key: string) => unknown = resVal ? (record, key) => resVal(record as T, key) : getPath;
   return records.filter((r) => {
     if (query.or.length) return query.or.some((t) => evalFilterToken(r, t, resolver, transformVal));
     return query.and.every((t) => evalFilterToken(r, t, resolver, transformVal));

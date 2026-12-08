@@ -9,20 +9,8 @@ IMPORTS
 
 // API
 import katex from 'katex';
-import {
-  applyEdgeChanges,
-  applyNodeChanges,
-  useNodesInitialized,
-  useReactFlow,
-} from '@xyflow/react';
-import {
-  cn,
-  createTrace,
-  isRec,
-  logErr,
-  validateType,
-  warn as logWarn,
-} from '../../../../lib/runtime/runtime.js';
+import { applyEdgeChanges, applyNodeChanges, useNodesInitialized, useReactFlow } from '@xyflow/react';
+import { cn, createTrace, isRec, logErr, validateType, warn as logWarn } from '../../../../lib/runtime/runtime.js';
 import { getGroupId, getNodeSize } from './_chrome.js';
 import { toPng } from 'html-to-image';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -64,48 +52,14 @@ import {
   ZoomIn as ZoomInIcon,
   ZoomOut as ZoomOutIcon,
 } from '@carbon/icons-react';
-import {
-  Background,
-  ControlButton,
-  Controls,
-  MarkerType,
-  NodeResizer,
-  ReactFlow,
-  ReactFlowProvider,
-} from '@xyflow/react';
-import {
-  Button,
-  ButtonGroup,
-  CtxMenu,
-  CtxMenuContent,
-  CtxMenuItem,
-  CtxMenuSeparator,
-  CtxMenuSub,
-  CtxMenuSubContent,
-  CtxMenuSubTrigger,
-  CtxMenuTrigger,
-} from '@terra-symposium/styling/ui';
+import { Background, ControlButton, Controls, MarkerType, NodeResizer, ReactFlow, ReactFlowProvider } from '@xyflow/react';
+import { Button, ButtonGroup, CtxMenu, CtxMenuContent, CtxMenuItem, CtxMenuSeparator, CtxMenuSub, CtxMenuSubContent, CtxMenuSubTrigger, CtxMenuTrigger } from '@terra-symposium/styling/ui';
 import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import { Handles, SkeletonCard } from './_chrome.js';
 
 // TYPES
-import type {
-  Connection,
-  EdgeChange,
-  EdgeMarkerType,
-  Node as XyNode,
-  NodeChange,
-  NodeProps,
-  XYPosition,
-} from '@xyflow/react';
-import type {
-  Edge,
-  FlowNode,
-  GroupNodeData,
-  NodeData,
-  NodesProps,
-  Pos,
-} from '../../../../lib/types.js';
+import type { Connection, EdgeChange, EdgeMarkerType, Node as XyNode, NodeChange, NodeProps, XYPosition } from '@xyflow/react';
+import type { Edge, FlowNode, GroupNodeData, NodeData, NodesProps, Pos } from '../../../../lib/types.js';
 
 /*//////////////////////////////////////////////////
 TYPES
@@ -115,7 +69,6 @@ TYPES
  * Supported node keys shared by the node renderer registry and flow controls.
  */
 type FlowNodeType = keyof typeof NODE_TYPES;
-
 
 /*//////////////////////////////////////////////////
 CONFIG
@@ -200,10 +153,7 @@ NODE TYPES
  *
  * @return Flowchart node component.
  */
-function createNode(
-  className: string,
-  inner?: string,
-): (props: NodeProps<XyNode<NodeData>>) => React.JSX.Element {
+function createNode(className: string, inner?: string): (props: NodeProps<XyNode<NodeData>>) => React.JSX.Element {
   // hygiene-ignore single-use -- React Flow registers this node renderer by component identity and supplies its NodeProps contract.
   /**
    * Renders a flow node as a link, action button, or inert container from its data.
@@ -227,11 +177,7 @@ function createNode(
           className,
         )}
       >
-        <Handles
-          editable={data.editable === true}
-          sources={data.requiredHandles?.sources ?? []}
-          tgts={data.requiredHandles?.tgts ?? []}
-        />
+        <Handles editable={data.editable === true} sources={data.requiredHandles?.sources ?? []} tgts={data.requiredHandles?.tgts ?? []} />
         <span className={inner}>{data.title}</span>
       </El>
     );
@@ -263,43 +209,26 @@ export const NODE_TYPES = {
             s && NODE_CLASS.selected,
           )}
         >
-          <div
-            className={cn(
-              'border-b-2 border-primary-6 bg-primary-3 text-center font-bold text-primary-12',
-              compact ? 'px-2 py-0.5 text-sm' : 'px-3 py-2 text-lg',
-            )}
-          >
-            {d.title}
-          </div>
+          <div className={cn('border-b-2 border-primary-6 bg-primary-3 text-center font-bold text-primary-12', compact ? 'px-2 py-0.5 text-sm' : 'px-3 py-2 text-lg')}>{d.title}</div>
           {d.attributes && d.attributes.length > 0 && (
             <ul className={cn('my-0', compact ? 'gap-y-0.5 p-0.5 px-1.5' : 'p-2')}>
               {d.attributes.map((a) => (
-                <li
-                  key={a.name}
-                  className={cn(
-                    'grid grid-cols-[auto,1fr] font-mono',
-                    compact ? 'my-0 gap-x-2 leading-tight' : 'gap-x-3 gap-y-0',
-                  )}
-                >
+                <li key={a.name} className={cn('grid grid-cols-[auto,1fr] font-mono', compact ? 'my-0 gap-x-2 leading-tight' : 'gap-x-3 gap-y-0')}>
                   <span className="shrink-0">{a.name}</span>
                   {(() => {
                     const attrType = a.type ?? '';
                     const inlineMath = attrType.match(/^\$(?!\$)([\s\S]+)\$$/);
                     const displayMath = attrType.match(/^\$\$([\s\S]+)\$\$$/);
-                    if (!inlineMath && !displayMath)
-                      return <span className={NODE_CLASS.attribute}>{a.type}</span>;
+                    if (!inlineMath && !displayMath) return <span className={NODE_CLASS.attribute}>{a.type}</span>;
                     return (
                       <span
                         className={`${NODE_CLASS.attribute} [&_.katex-display]:m-0 [&_.katex]:text-inherit`}
                         dangerouslySetInnerHTML={{
-                          __html: katex.renderToString(
-                            (displayMath?.[1] ?? inlineMath?.[1] ?? '').trim(),
-                            {
-                              displayMode: Boolean(displayMath),
-                              throwOnError: false,
-                              strict: 'ignore',
-                            },
-                          ),
+                          __html: katex.renderToString((displayMath?.[1] ?? inlineMath?.[1] ?? '').trim(), {
+                            displayMode: Boolean(displayMath),
+                            throwOnError: false,
+                            strict: 'ignore',
+                          }),
                         }}
                       />
                     );
@@ -308,11 +237,7 @@ export const NODE_TYPES = {
               ))}
             </ul>
           )}
-          <Handles
-            editable={d.editable === true}
-            sources={d.requiredHandles?.sources ?? []}
-            tgts={d.requiredHandles?.tgts ?? []}
-          />
+          <Handles editable={d.editable === true} sources={d.requiredHandles?.sources ?? []} tgts={d.requiredHandles?.tgts ?? []} />
         </El>
       );
     },
@@ -332,11 +257,7 @@ export const NODE_TYPES = {
      *
      * @returns The note surface, resize control, and connection handles.
      */
-    function NoteNode({
-      id: i,
-      data: v,
-      selected: s,
-    }: NodeProps<XyNode<GroupNodeData>>): React.JSX.Element {
+    function NoteNode({ id: i, data: v, selected: s }: NodeProps<XyNode<GroupNodeData>>): React.JSX.Element {
       return (
         <ErrBoundary name="NoteNode">
           <NodeResizer
@@ -354,11 +275,7 @@ export const NODE_TYPES = {
               s && NODE_CLASS.selected,
             )}
           >
-            <Handles
-              editable={v.editable === true}
-              sources={v.requiredHandles?.sources ?? []}
-              tgts={v.requiredHandles?.tgts ?? []}
-            />
+            <Handles editable={v.editable === true} sources={v.requiredHandles?.sources ?? []} tgts={v.requiredHandles?.tgts ?? []} />
             <svg width="0" height="0" className="absolute">
               <defs>
                 <clipPath id={`sticky-${i}`} clipPathUnits="objectBoundingBox">
@@ -385,10 +302,7 @@ export const NODE_TYPES = {
      *
      * @returns The group container and its connection handles.
      */
-    function GroupNode({
-      data: d,
-      selected: s,
-    }: NodeProps<XyNode<GroupNodeData>>): React.JSX.Element {
+    function GroupNode({ data: d, selected: s }: NodeProps<XyNode<GroupNodeData>>): React.JSX.Element {
       return (
         <ErrBoundary name="GroupNode">
           <NodeResizer
@@ -400,16 +314,8 @@ export const NODE_TYPES = {
               if (d.id) d.onResizeEnd?.(d.id, p);
             }}
           />
-          <div
-            className={cn(
-              'size-full text-primary-11 transition-all',
-              s && `rounded-lg ${NODE_CLASS.selected}`,
-              d.isDragTarget && 'ring-dashed rounded-lg bg-primary-3/20 ring-2 ring-primary-6',
-            )}
-          >
-            <div className="border-b border-primary-6 pb-2 text-lg font-bold text-primary-12">
-              {d.title}
-            </div>
+          <div className={cn('size-full text-primary-11 transition-all', s && `rounded-lg ${NODE_CLASS.selected}`, d.isDragTarget && 'ring-dashed rounded-lg bg-primary-3/20 ring-2 ring-primary-6')}>
+            <div className="border-b border-primary-6 pb-2 text-lg font-bold text-primary-12">{d.title}</div>
             <Handles editable={d.editable === true} {...d.requiredHandles} />
           </div>
         </ErrBoundary>
@@ -464,23 +370,16 @@ function syncGraph(
         const srcOverride = edgeData.srcHandleOverride ?? (l['srcHandleOverride'] as Pos);
         const tgtOverride = edgeData.tgtHandleOverride ?? (l['tgtHandleOverride'] as Pos);
         const strokeStyle = edgeData.strokeStyle ?? 'solid';
-        const markerEnd: EdgeMarkerType | undefined = arrowHead
-          ? { type: MarkerType.ArrowClosed, width: 20, height: 20 }
-          : undefined;
+        const markerEnd: EdgeMarkerType | undefined = arrowHead ? { type: MarkerType.ArrowClosed, width: 20, height: 20 } : undefined;
         let srcHandle: string;
         let tgtHandle: string;
         if (a) {
           // Arc nodes use named ports, not the positional ports used by docs flowcharts.
-          srcHandle =
-            e.sourceHandle && !HANDLES.includes(e.sourceHandle as Pos) ? e.sourceHandle : 'default';
+          srcHandle = e.sourceHandle && !HANDLES.includes(e.sourceHandle as Pos) ? e.sourceHandle : 'default';
           tgtHandle = 'inbound';
         } else if (p) {
-          const dx =
-            (nodesById.get(e.target)!.position?.x ?? 0) -
-            (nodesById.get(e.source)!.position?.x ?? 0);
-          const dy =
-            (nodesById.get(e.target)!.position?.y ?? 0) -
-            (nodesById.get(e.source)!.position?.y ?? 0);
+          const dx = (nodesById.get(e.target)!.position?.x ?? 0) - (nodesById.get(e.source)!.position?.x ?? 0);
+          const dy = (nodesById.get(e.target)!.position?.y ?? 0) - (nodesById.get(e.source)!.position?.y ?? 0);
           const horizontal = Math.abs(dx) > Math.abs(dy);
           srcHandle = horizontal ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'bottom' : 'top';
           tgtHandle = horizontal ? (dx > 0 ? 'left' : 'right') : dy > 0 ? 'top' : 'bottom';
@@ -518,8 +417,7 @@ function syncGraph(
           targetHandle: tgtHandle,
           style: {
             ...e.style,
-            strokeDasharray:
-              strokeStyle === 'dashed' ? '5 5' : strokeStyle === 'dotted' ? '2 2' : undefined,
+            strokeDasharray: strokeStyle === 'dashed' ? '5 5' : strokeStyle === 'dotted' ? '2 2' : undefined,
           },
         };
         if (markerEnd) updatedEdge.markerEnd = markerEnd;
@@ -531,11 +429,8 @@ function syncGraph(
       return {
         ...n,
         className: cn(
-          validateType(['string'], n.className) || Array.isArray(n.className)
-            ? n.className
-            : undefined,
-          n.type === 'group' &&
-            'rounded-lg border !border-primary-6 !bg-primary-2 !text-primary-12',
+          validateType(['string'], n.className) || Array.isArray(n.className) ? n.className : undefined,
+          n.type === 'group' && 'rounded-lg border !border-primary-6 !bg-primary-2 !text-primary-12',
         ),
         zIndex: n.type === 'group' ? -10 : 10,
         nodeOrigin: n.type === 'group' ? ([0, 0] as const) : ([0.5, 0.5] as const),
@@ -554,10 +449,7 @@ function syncGraph(
     }),
   };
   return {
-    nodes: [
-      ...syncedGraph.nodes.filter((n) => n.type === 'group'),
-      ...syncedGraph.nodes.filter((n) => n.type !== 'group'),
-    ],
+    nodes: [...syncedGraph.nodes.filter((n) => n.type === 'group'), ...syncedGraph.nodes.filter((n) => n.type !== 'group')],
     edges: syncedGraph.edges,
   };
 }
@@ -651,10 +543,7 @@ const FLOW_COMPS = {
     onGroupNodes: (groupNode: FlowNode, selectedNodes: FlowNode[], x: number, y: number) => void;
     onUngroupNodes: (nodes: FlowNode[]) => void;
     onDeleteSelected: (nodes: FlowNode[]) => void;
-    onAlignNodes: (
-      nodes: FlowNode[],
-      alignment: 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom',
-    ) => void;
+    onAlignNodes: (nodes: FlowNode[], alignment: 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom') => void;
     onDistributeNodes: (nodes: FlowNode[], type: string) => void;
     onRenameNode: (id: string) => void;
     onChangeNodeType: (id: string, type: keyof typeof NODE_TYPES) => void;
@@ -672,17 +561,7 @@ const FLOW_COMPS = {
     readyWhenEmpty: boolean;
   }): React.JSX.Element {
     // CANVAS STATE
-    const {
-      fitView,
-      getViewport,
-      screenToFlowPosition: screenToFlowPos,
-      getIntersectingNodes,
-      setViewport,
-      updateNodeData,
-      getNodes,
-      zoomIn,
-      zoomOut,
-    } = useReactFlow();
+    const { fitView, getViewport, screenToFlowPosition: screenToFlowPos, getIntersectingNodes, setViewport, updateNodeData, getNodes, zoomIn, zoomOut } = useReactFlow();
     const nodesInit = useNodesInitialized();
     const hasInitialLayout = useRef(false);
     const lastFit = useRef('');
@@ -734,10 +613,7 @@ const FLOW_COMPS = {
     // CANVAS HELPERS
     const selNodes = flow.nodes.filter((n) => n.selected);
     const nodesMap = React.useMemo(() => new Map(flow.nodes.map((n) => [n.id, n])), [flow.nodes]);
-    const tgtNode = React.useMemo(
-      () => (menuCtx.type === '_node' && menuCtx.id ? nodesMap.get(menuCtx.id) : undefined),
-      [nodesMap, menuCtx.type, menuCtx.id],
-    );
+    const tgtNode = React.useMemo(() => (menuCtx.type === '_node' && menuCtx.id ? nodesMap.get(menuCtx.id) : undefined), [nodesMap, menuCtx.type, menuCtx.id]);
 
     /**
      * Returns `true` for a missing node or a node type that cannot be edited.
@@ -796,13 +672,7 @@ const FLOW_COMPS = {
               pixelRatio: 2,
               backgroundColor: '#fff',
               style: { backgroundColor: '#fff', color: '#111827' },
-              filter: (node) =>
-                ![
-                  'react-flow__controls',
-                  'react-flow__background',
-                  'react-flow__attribution',
-                  'react-flow__handle',
-                ].some((className) => node.classList?.contains(className)),
+              filter: (node) => !['react-flow__controls', 'react-flow__background', 'react-flow__attribution', 'react-flow__handle'].some((className) => node.classList?.contains(className)),
             }),
           );
         } catch (err) {
@@ -835,10 +705,7 @@ const FLOW_COMPS = {
         >
           <div className="relative z-20 size-full" ref={reactFlowWrapper}>
             {!ready && (
-              <div
-                className="pointer-events-none absolute inset-0 z-10 rounded-md border border-primary-6 bg-primary-1/95"
-                aria-label="Loading nodes"
-              >
+              <div className="pointer-events-none absolute inset-0 z-10 rounded-md border border-primary-6 bg-primary-1/95" aria-label="Loading nodes">
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="flex flex-col items-center gap-8">
                     <SkeletonCard />
@@ -881,8 +748,7 @@ const FLOW_COMPS = {
                 if (!editable) return;
                 const primaryNode = d[0] || _node;
                 if (primaryNode.type === 'group') return;
-                const groupId =
-                  getIntersectingNodes(primaryNode).find((n) => n.type === 'group')?.id ?? null;
+                const groupId = getIntersectingNodes(primaryNode).find((n) => n.type === 'group')?.id ?? null;
                 if (groupId !== dragTgtGroup.current) {
                   if (dragTgtGroup.current)
                     updateNodeData(dragTgtGroup.current, {
@@ -900,13 +766,7 @@ const FLOW_COMPS = {
                   dragTgtGroup.current = null;
                   const groupNode = getNodes().find((n) => n.id === tgtGroupId);
                   const nodesToGroup = d.filter((n) => n.type !== 'group' && n.id !== tgtGroupId);
-                  if (groupNode && nodesToGroup.length > 0)
-                    onGroupNodes(
-                      groupNode as FlowNode,
-                      nodesToGroup,
-                      groupNode.position.x,
-                      groupNode.position.y,
-                    );
+                  if (groupNode && nodesToGroup.length > 0) onGroupNodes(groupNode as FlowNode, nodesToGroup, groupNode.position.x, groupNode.position.y);
                 } else {
                   const nodesToUngroup = d.filter((n) => getGroupId(n) && n.type !== 'group');
                   if (nodesToUngroup.length > 0) onUngroupNodes(nodesToUngroup);
@@ -930,58 +790,25 @@ const FLOW_COMPS = {
               {showBg && <Background />}
               {showCtrls && arcControls ? (
                 <>
-                  <Controls
-                    position="top-left"
-                    showFitView={false}
-                    showInteractive={false}
-                    showZoom={false}
-                  >
+                  <Controls position="top-left" showFitView={false} showInteractive={false} showZoom={false}>
                     <ButtonGroup>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        disabled
-                        aria-label="Undo"
-                        title="Undo"
-                      >
+                      <Button variant="ghost" size="icon-sm" disabled aria-label="Undo" title="Undo">
                         <UndoIcon aria-hidden="true" />
                       </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        disabled
-                        aria-label="Redo"
-                        title="Redo"
-                      >
+                      <Button variant="ghost" size="icon-sm" disabled aria-label="Redo" title="Redo">
                         <RedoIcon aria-hidden="true" />
                       </Button>
                     </ButtonGroup>
                   </Controls>
-                  <Controls
-                    position="top-right"
-                    showFitView={false}
-                    showInteractive={false}
-                    showZoom={false}
-                  >
+                  <Controls position="top-right" showFitView={false} showInteractive={false} showZoom={false}>
                     <ButtonGroup>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Arrange nodes"
-                        title="Arrange nodes"
-                        onClick={onAutoLayout}
-                      >
+                      <Button variant="ghost" size="icon-sm" aria-label="Arrange nodes" title="Arrange nodes" onClick={onAutoLayout}>
                         <WandIcon aria-hidden="true" />
                       </Button>
                     </ButtonGroup>
                   </Controls>
                   <ErrBoundary name="ZoomControls">
-                    <Controls
-                      position="bottom-right"
-                      showZoom={false}
-                      showFitView={false}
-                      showInteractive={false}
-                    >
+                    <Controls position="bottom-right" showZoom={false} showFitView={false} showInteractive={false}>
                       <ButtonGroup>
                         {(
                           [
@@ -1002,14 +829,7 @@ const FLOW_COMPS = {
                             },
                           ] as const
                         ).map(({ label: l, icon: i, onClick: o }) => (
-                          <Button
-                            key={l}
-                            variant="ghost"
-                            size="icon-sm"
-                            aria-label={l}
-                            title={l}
-                            onClick={() => void o()}
-                          >
+                          <Button key={l} variant="ghost" size="icon-sm" aria-label={l} title={l} onClick={() => void o()}>
                             {i}
                           </Button>
                         ))}
@@ -1019,38 +839,21 @@ const FLOW_COMPS = {
                 </>
               ) : (
                 showCtrls && (
-                  <Controls
-                    position="bottom-left"
-                    showInteractive={false}
-                    className="!m-3 [&_*]:!border-primary-6 [&_*]:!bg-primary-3"
-                  >
+                  <Controls position="bottom-left" showInteractive={false} className="!m-3 [&_*]:!border-primary-6 [&_*]:!bg-primary-3">
                     {editable && (
-                      <ControlButton
-                        aria-label="Auto-layout nodes"
-                        title="Auto-layout nodes"
-                        onClick={onAutoLayout}
-                      >
+                      <ControlButton aria-label="Auto-layout nodes" title="Auto-layout nodes" onClick={onAutoLayout}>
                         <WandIcon aria-hidden="true" />
                       </ControlButton>
                     )}
                     <ControlButton
                       aria-label="Full screen"
                       title="Full screen"
-                      onClick={() =>
-                        document.fullscreenElement
-                          ? void document.exitFullscreen()
-                          : void reactFlowWrapper.current?.requestFullscreen()
-                      }
+                      onClick={() => (document.fullscreenElement ? void document.exitFullscreen() : void reactFlowWrapper.current?.requestFullscreen())}
                     >
                       <MaximizeIcon aria-hidden="true" />
                     </ControlButton>
                     {!editable && (
-                      <ControlButton
-                        aria-label="Export diagram as PNG"
-                        title="Export diagram as PNG"
-                        disabled={exportAction.disabled}
-                        onClick={() => void exportAction.run()}
-                      >
+                      <ControlButton aria-label="Export diagram as PNG" title="Export diagram as PNG" disabled={exportAction.disabled} onClick={() => void exportAction.run()}>
                         <DownloadIcon aria-hidden="true" />
                       </ControlButton>
                     )}
@@ -1074,10 +877,7 @@ const FLOW_COMPS = {
                         <CtxMenuItem
                           key={m.val}
                           onClick={() => {
-                            onAlignNodes(
-                              selNodes,
-                              m.val as 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom',
-                            );
+                            onAlignNodes(selNodes, m.val as 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom');
                           }}
                         >
                           {m.Icon && <m.Icon className={MENU_CLASS.icon} />} {m.label}
@@ -1111,21 +911,11 @@ const FLOW_COMPS = {
                 <CtxMenuItem
                   className="cursor-pointer focus:!bg-primary-3 focus:!text-primary-12"
                   onClick={() => {
-                    const minX = Math.min(
-                      ...selNodes.map((n) => n.position.x - getNodeSize(n).w / 2),
-                    );
-                    const minY = Math.min(
-                      ...selNodes.map((n) => n.position.y - getNodeSize(n).h / 2),
-                    );
+                    const minX = Math.min(...selNodes.map((n) => n.position.x - getNodeSize(n).w / 2));
+                    const minY = Math.min(...selNodes.map((n) => n.position.y - getNodeSize(n).h / 2));
                     const padding = 40;
-                    const gWidth =
-                      Math.max(...selNodes.map((n) => n.position.x + getNodeSize(n).w / 2)) -
-                      minX +
-                      padding * 2;
-                    const gHeight =
-                      Math.max(...selNodes.map((n) => n.position.y + getNodeSize(n).h / 2)) -
-                      minY +
-                      padding * 2;
+                    const gWidth = Math.max(...selNodes.map((n) => n.position.x + getNodeSize(n).w / 2)) - minX + padding * 2;
+                    const gHeight = Math.max(...selNodes.map((n) => n.position.y + getNodeSize(n).h / 2)) - minY + padding * 2;
                     const gX = minX - padding + gWidth / 2;
                     const gY = minY - padding + gHeight / 2;
                     onGroupNodes(
@@ -1149,7 +939,7 @@ const FLOW_COMPS = {
                   <GroupIcon className={MENU_CLASS.icon} /> Create Group
                 </CtxMenuItem>
                 <CtxMenuItem
-                  variant="destructive"
+                  intent="destructive"
                   onClick={() => {
                     onDeleteSelected(selNodes.filter((n) => !locked(n)));
                   }}
@@ -1191,11 +981,7 @@ const FLOW_COMPS = {
                   </CtxMenuSubContent>
                 </CtxMenuSub>
                 <CtxMenuSeparator />
-                <CtxMenuItem
-                  disabled={isTgtLocked}
-                  variant="destructive"
-                  onClick={() => tgtNode && onDeleteSelected([tgtNode])}
-                >
+                <CtxMenuItem disabled={isTgtLocked} intent="destructive" onClick={() => tgtNode && onDeleteSelected([tgtNode])}>
                   <TrashIcon className={MENU_CLASS.icon} /> Delete Node
                 </CtxMenuItem>
               </>
@@ -1213,15 +999,7 @@ const FLOW_COMPS = {
                           onChangeEdgeStyle(menuCtx.id!, m.val);
                         }}
                       >
-                        <svg
-                          className="size-4 shrink-0 text-primary-11"
-                          viewBox="0 0 16 16"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeDasharray={m.dash}
-                          strokeLinecap={m.cap}
-                        >
+                        <svg className="size-4 shrink-0 text-primary-11" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray={m.dash} strokeLinecap={m.cap}>
                           <line x1="0" y1="8" x2="16" y2="8" />
                         </svg>
                         <span>{m.label}</span>
@@ -1231,7 +1009,7 @@ const FLOW_COMPS = {
                 </CtxMenuSub>
                 <CtxMenuSeparator />
                 <CtxMenuItem
-                  variant="destructive"
+                  intent="destructive"
                   onClick={() => {
                     onDeleteEdge(menuCtx.id!);
                   }}
@@ -1281,10 +1059,6 @@ const FLOW_COMPS = {
     );
   },
 };
-
-/*//////////////////////////////////////////////////
-COMPONENT
-//////////////////////////////////////////////////*/
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -1378,20 +1152,12 @@ export default function Nodes({
   }, [flow]);
 
   // GRAPH HELPERS
-  const writeGraph = useCallback(
-    (
-      v:
-        | { nodes: FlowNode[]; edges: Edge[] }
-        | ((curr: { nodes: FlowNode[]; edges: Edge[] }) => { nodes: FlowNode[]; edges: Edge[] }),
-      c = true,
-    ) => {
-      const n = typeof v === 'function' ? v(graphRef.current) : v;
-      graphRef.current = n;
-      setGraph(n);
-      if (c) fns.current.onCommit?.(n);
-    },
-    [],
-  );
+  const writeGraph = useCallback((v: { nodes: FlowNode[]; edges: Edge[] } | ((curr: { nodes: FlowNode[]; edges: Edge[] }) => { nodes: FlowNode[]; edges: Edge[] }), c = true) => {
+    const n = typeof v === 'function' ? v(graphRef.current) : v;
+    graphRef.current = n;
+    setGraph(n);
+    if (c) fns.current.onCommit?.(n);
+  }, []);
   const editorAdapter = {
     ...(clipboardKey ? { clipboardKey } : {}),
     cloneNode: (n: FlowNode, i: string) => ({
@@ -1416,15 +1182,7 @@ export default function Nodes({
           return {
             nodes: n.nodes.map((n) => {
               const data = { ...n.data };
-              for (const key of [
-                'editable',
-                'groupId',
-                'id',
-                'isDragTarget',
-                'onResizeEnd',
-                'requiredHandles',
-              ] as const)
-                Reflect.deleteProperty(data, key);
+              for (const key of ['editable', 'groupId', 'id', 'isDragTarget', 'onResizeEnd', 'requiredHandles'] as const) Reflect.deleteProperty(data, key);
               return {
                 ...(currEntities.nodes.get(n.id) ?? {}),
                 id: n.id,
@@ -1466,10 +1224,7 @@ export default function Nodes({
     },
     [editorAdapter],
   );
-  const editorEditable = useCallback(
-    (n: FlowNode): boolean => editorAdapter.editableNode?.(n) ?? true,
-    [editorAdapter],
-  );
+  const editorEditable = useCallback((n: FlowNode): boolean => editorAdapter.editableNode?.(n) ?? true, [editorAdapter]);
   const editorSelection = useCallback((): {
     version: 1;
     nodes: FlowNode[];
@@ -1491,9 +1246,7 @@ export default function Nodes({
   }, [editorAdapter.clipboardKey, editorSelection]);
   const editorDeleteSelection = useCallback((): void => {
     if (disabled) return;
-    const ids = new Set(
-      editorRef.current.nodes.filter((n) => n.selected && editorEditable(n)).map((n) => n.id),
-    );
+    const ids = new Set(editorRef.current.nodes.filter((n) => n.selected && editorEditable(n)).map((n) => n.id));
     if (!ids.size) return;
     editorWrite({
       nodes: editorRef.current.nodes.filter((n) => !ids.has(n.id)),
@@ -1508,16 +1261,8 @@ export default function Nodes({
   const editorPaste = useCallback((): void => {
     if (disabled || !editorAdapter.clipboardKey || typeof window === 'undefined') return;
     try {
-      const raw: unknown = JSON.parse(
-        window.localStorage.getItem(editorAdapter.clipboardKey) ?? 'null',
-      );
-      if (
-        !isRec(raw) ||
-        raw.version !== 1 ||
-        !Array.isArray(raw.nodes) ||
-        !Array.isArray(raw.edges)
-      )
-        return;
+      const raw: unknown = JSON.parse(window.localStorage.getItem(editorAdapter.clipboardKey) ?? 'null');
+      if (!isRec(raw) || raw.version !== 1 || !Array.isArray(raw.nodes) || !Array.isArray(raw.edges)) return;
       const val = raw as { version: 1; nodes: FlowNode[]; edges: Edge[] };
       const ids = new Map(val.nodes.map((node) => [node.id, `n-${crypto.randomUUID()}`]));
       editorWrite({
@@ -1670,18 +1415,11 @@ export default function Nodes({
     layout.setGraph({ rankdir: dir, nodesep: nodeSep, ranksep: rankSep });
     layout.setDefaultEdgeLabel(() => ({}));
     graph.nodes.forEach((node) => {
-      const size = getNodeSize(
-        node,
-        { width: 175, height: 60, groupWidth: 160, groupHeight: 100, erdWidth: 224, erdHeight: 60 },
-        (n) => {
-          if (n.type !== 'erd') return;
-          const attrs =
-            n.data && validateType(['object'], n.data) && 'attributes' in n.data
-              ? (n.data as { attributes?: unknown[] }).attributes
-              : undefined;
-          return 60 + (Array.isArray(attrs) ? attrs.length : 0) * 20;
-        },
-      );
+      const size = getNodeSize(node, { width: 175, height: 60, groupWidth: 160, groupHeight: 100, erdWidth: 224, erdHeight: 60 }, (n) => {
+        if (n.type !== 'erd') return;
+        const attrs = n.data && validateType(['object'], n.data) && 'attributes' in n.data ? (n.data as { attributes?: unknown[] }).attributes : undefined;
+        return 60 + (Array.isArray(attrs) ? attrs.length : 0) * 20;
+      });
       if (node.type === 'group')
         layout.setNode(node.id, {
           paddingLeft: 40,
@@ -1695,12 +1433,9 @@ export default function Nodes({
       const parentId = getGroupId(node);
       if (parentId && layout.hasNode(parentId)) layout.setParent(node.id, parentId);
     });
-    const groupNodeIds = new Set(
-      graph.nodes.filter((node) => node.type === 'group').map((node) => node.id),
-    );
+    const groupNodeIds = new Set(graph.nodes.filter((node) => node.type === 'group').map((node) => node.id));
     graph.edges.forEach((e) => {
-      if (e.source !== e.target && !groupNodeIds.has(e.source) && !groupNodeIds.has(e.target))
-        layout.setEdge(e.source, e.target);
+      if (e.source !== e.target && !groupNodeIds.has(e.source) && !groupNodeIds.has(e.target)) layout.setEdge(e.source, e.target);
     });
     Dagre.layout(layout);
     const graphHeight = (layout.graph() as { height?: number }).height ?? 0;
@@ -1752,17 +1487,7 @@ export default function Nodes({
       })),
       edges,
     });
-  }, [
-    graph,
-    dir,
-    nodeSep,
-    rankSep,
-    proximityConnect,
-    permitted,
-    arcControls,
-    height,
-    handleResizeEnd,
-  ]);
+  }, [graph, dir, nodeSep, rankSep, proximityConnect, permitted, arcControls, height, handleResizeEnd]);
   useEffect(() => {
     writeGraph({ nodes: initialNodes, edges: initialEdges }, false);
   }, [initialNodes, initialEdges, writeGraph]);
@@ -1774,11 +1499,7 @@ export default function Nodes({
       <div
         ref={flowContainerRef}
         style={{ height: height ?? internalHeight, ...style }}
-        className={cn(
-          'flow size-full overflow-hidden rounded-md border border-primary-6',
-          interactive && 'scrim-primary-1 scrim-20',
-          className,
-        )}
+        className={cn('flow size-full overflow-hidden rounded-md border border-primary-6', interactive && 'scrim-primary-1 scrim-20', className)}
         tabIndex={rest.tabIndex ?? 0}
         onFocus={(e) => {
           setIsFocused(true);
@@ -1806,9 +1527,7 @@ export default function Nodes({
                 const typedChanges = r as NodeChange<FlowNode>[];
                 const nodeChanges = {
                   byId: new Map(flowRef.current.nodes.map((n) => [n.id, n])),
-                  positionIds: new Set(
-                    typedChanges.filter((c) => c.type === 'position').map((c) => c.id),
-                  ),
+                  positionIds: new Set(typedChanges.filter((c) => c.type === 'position').map((c) => c.id)),
                 };
                 const childrenByGroupMap = new Map<string, FlowNode[]>();
                 flowRef.current.nodes.forEach((n) => {
@@ -1834,30 +1553,20 @@ export default function Nodes({
                             };
                           }
                           if (v.dragging !== undefined) childChange.dragging = v.dragging;
-                          if (childChange.position || childChange.dragging !== undefined)
-                            extraChanges.push(childChange);
+                          if (childChange.position || childChange.dragging !== undefined) extraChanges.push(childChange);
                         }
                       });
                     }
                   }
                 });
                 const allChanges = [...typedChanges, ...extraChanges];
-                const isDragFinished =
-                  editable && allChanges.some((c) => c.type === 'position' && c.dragging === false);
+                const isDragFinished = editable && allChanges.some((c) => c.type === 'position' && c.dragging === false);
                 const hasRemoval = editable && allChanges.some((c) => c.type === 'remove');
                 const nNodes = applyNodeChanges<FlowNode>(allChanges, flowRef.current.nodes);
                 let fNodes = nNodes;
                 let fEdges = flowRef.current.edges;
                 if (proximityConnect || isDragFinished) {
-                  const synced = syncGraph(
-                    nNodes,
-                    flowRef.current.edges,
-                    dir,
-                    proximityConnect,
-                    editable,
-                    arcControls,
-                    handleResizeEnd,
-                  );
+                  const synced = syncGraph(nNodes, flowRef.current.edges, dir, proximityConnect, editable, arcControls, handleResizeEnd);
                   fNodes = synced.nodes;
                   fEdges = synced.edges;
                 }
@@ -1867,16 +1576,8 @@ export default function Nodes({
                   writeGraph((v) => {
                     let nNodes = v.nodes;
                     const nodeUpdates = {
-                      removedIds: hasRemoval
-                        ? new Set(
-                            allChanges
-                              .filter((c) => c.type === 'remove')
-                              .map((c) => (c as { id: string }).id),
-                          )
-                        : undefined,
-                      draggedById: isDragFinished
-                        ? new Map(fNodes.map((n) => [n.id, n]))
-                        : undefined,
+                      removedIds: hasRemoval ? new Set(allChanges.filter((c) => c.type === 'remove').map((c) => (c as { id: string }).id)) : undefined,
+                      draggedById: isDragFinished ? new Map(fNodes.map((n) => [n.id, n])) : undefined,
                     };
                     if (hasRemoval) {
                       nNodes = nNodes.filter((n) => !nodeUpdates.removedIds?.has(n.id));
@@ -1887,11 +1588,7 @@ export default function Nodes({
                         if (!dragged) return n;
                         // use gracefully checked positions to avoid TypeErrors when nodes don't have static initial positions
                         const prevPos = n.position;
-                        if (
-                          !prevPos ||
-                          dragged.position.x !== prevPos.x ||
-                          dragged.position.y !== prevPos.y
-                        )
+                        if (!prevPos || dragged.position.x !== prevPos.x || dragged.position.y !== prevPos.y)
                           return {
                             ...n,
                             position: dragged.position,
@@ -1918,9 +1615,7 @@ export default function Nodes({
                   const remEdgeIds = new Set(v.filter((c) => c.type === 'remove').map((c) => c.id));
                   writeGraph((c) => ({
                     ...c,
-                    edges: remEdgeIds.size
-                      ? c.edges.filter((_e) => !remEdgeIds.has(_e.id))
-                      : c.edges,
+                    edges: remEdgeIds.size ? c.edges.filter((_e) => !remEdgeIds.has(_e.id)) : c.edges,
                   }));
                 }
               },
@@ -1994,9 +1689,7 @@ export default function Nodes({
             )}
             lockedTypes={normLockedTypes}
             allowedTypes={allowedTypes.filter((t): t is FlowNodeType => t in NODE_TYPES)}
-            {...(fns.current.onAddContent === undefined
-              ? {}
-              : { onAddContent: fns.current.onAddContent })}
+            {...(fns.current.onAddContent === undefined ? {} : { onAddContent: fns.current.onAddContent })}
             onGroupNodes={useCallback(
               (g: FlowNode, v: FlowNode[]) => {
                 const group = {
@@ -2015,9 +1708,7 @@ export default function Nodes({
                   });
                   return {
                     ...c,
-                    nodes: nNodes.some((n) => n.id === group.node.id)
-                      ? nNodes
-                      : [group.node, ...nNodes],
+                    nodes: nNodes.some((n) => n.id === group.node.id) ? nNodes : [group.node, ...nNodes],
                   };
                 });
               },
@@ -2128,9 +1819,7 @@ export default function Nodes({
                     if (t.endsWith('center')) return basePos;
                     return basePos + size / 2;
                   };
-                  const sorted = [...v.map((n) => ({ n, abs: n.position }))].sort(
-                    (a, b) => getEdge(a) - getEdge(b),
-                  );
+                  const sorted = [...v.map((n) => ({ n, abs: n.position }))].sort((a, b) => getEdge(a) - getEdge(b));
                   const min = getEdge(sorted[0]!);
                   const layoutLookup = {
                     nodes: new Map(v.map((s) => [s.id, s])),
@@ -2140,16 +1829,12 @@ export default function Nodes({
                     ...c,
                     nodes: c.nodes.map((n) => {
                       if (layoutLookup.nodes.has(n.id)) {
-                        const tEdge =
-                          min +
-                          ((getEdge(sorted[sorted.length - 1]!) - min) / (sorted.length - 1)) *
-                            layoutLookup.indices.get(n.id)!;
+                        const tEdge = min + ((getEdge(sorted[sorted.length - 1]!) - min) / (sorted.length - 1)) * layoutLookup.indices.get(n.id)!;
                         const flowNode = layoutLookup.nodes.get(n.id)!;
                         const size = getNodeSize(flowNode)[sizeKey];
                         let nAbsVal = tEdge;
                         if (t.endsWith('left') || t.endsWith('top')) nAbsVal = tEdge + size / 2;
-                        else if (t.endsWith('right') || t.endsWith('bottom'))
-                          nAbsVal = tEdge - size / 2;
+                        else if (t.endsWith('right') || t.endsWith('bottom')) nAbsVal = tEdge - size / 2;
                         const newPos = {
                           x: isHoriz ? nAbsVal : flowNode.position.x,
                           y: isHoriz ? flowNode.position.y : nAbsVal,
@@ -2181,9 +1866,7 @@ export default function Nodes({
                 if (!nTitle) return;
                 writeGraph((c) => ({
                   ...c,
-                  nodes: c.nodes.map((n) =>
-                    n.id === i ? { ...n, data: { ...n.data, title: nTitle } } : n,
-                  ),
+                  nodes: c.nodes.map((n) => (n.id === i ? { ...n, data: { ...n.data, title: nTitle } } : n)),
                 }));
               },
               [writeGraph],
@@ -2201,9 +1884,7 @@ export default function Nodes({
               (i: string, s: 'solid' | 'dashed' | 'dotted') => {
                 writeGraph((c) => ({
                   ...c,
-                  edges: c.edges.map((e) =>
-                    e.id === i ? { ...e, data: { ...e.data, strokeStyle: s } } : e,
-                  ),
+                  edges: c.edges.map((e) => (e.id === i ? { ...e, data: { ...e.data, strokeStyle: s } } : e)),
                 }));
               },
               [writeGraph],
@@ -2225,14 +1906,10 @@ export default function Nodes({
                     Reflect.deleteProperty(rest, 'extent');
                     return {
                       ...rest,
-                      data: Object.fromEntries(
-                        Object.entries(rest.data ?? {}).filter(([k]) => k !== 'customPosition'),
-                      ) as NodeData,
+                      data: Object.fromEntries(Object.entries(rest.data ?? {}).filter(([k]) => k !== 'customPosition')) as NodeData,
                     };
                   }),
-                  edges: c.edges.filter(
-                    (e) => validNodeIds.has(e.source) && validNodeIds.has(e.target),
-                  ),
+                  edges: c.edges.filter((e) => validNodeIds.has(e.source) && validNodeIds.has(e.target)),
                 };
               });
             }, [writeGraph])}

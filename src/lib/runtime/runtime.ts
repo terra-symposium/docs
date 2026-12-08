@@ -25,7 +25,6 @@ type ArcNode = Record<string, unknown> & { _key?: string; hidden?: boolean; type
  */
 type ArcEdge = Record<string, unknown> & { _key?: string; source?: string; target?: string };
 
-
 /*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
@@ -38,8 +37,7 @@ export const cn = stylingCn;
  *
  * @returns Whether it is a non-null, non-array object.
  */
-export const isRec = (val: unknown): val is Record<string, unknown> =>
-  Boolean(val && typeof val === 'object' && !Array.isArray(val));
+export const isRec = (val: unknown): val is Record<string, unknown> => Boolean(val && typeof val === 'object' && !Array.isArray(val));
 /**
  * Narrows unknown input to a string without coercing other values.
  *
@@ -55,8 +53,7 @@ export const isString = (val: unknown): val is string => typeof val === 'string'
  *
  * @returns Whether it is a finite number.
  */
-export const isNumber = (val: unknown): val is number =>
-  typeof val === 'number' && Number.isFinite(val);
+export const isNumber = (val: unknown): val is number => typeof val === 'number' && Number.isFinite(val);
 /**
  * Checks an input's JavaScript type against an allowed list.
  *
@@ -65,8 +62,7 @@ export const isNumber = (val: unknown): val is number =>
  *
  * @returns Whether its type appears in `types`.
  */
-export const validateType = (types: readonly string[], val: unknown): boolean =>
-  types.includes(typeof val);
+export const validateType = (types: readonly string[], val: unknown): boolean => types.includes(typeof val);
 /**
  * Writes a tagged diagnostic to the browser console without changing control flow.
  *
@@ -76,8 +72,7 @@ export const validateType = (types: readonly string[], val: unknown): boolean =>
  *
  * @returns No value; emits the diagnostic through `console.warn`.
  */
-export const warn = (tag: string, msg: string, detail?: unknown): void =>
-  console.warn(`[${tag}] ${msg}`, detail ?? '');
+export const warn = (tag: string, msg: string, detail?: unknown): void => console.warn(`[${tag}] ${msg}`, detail ?? '');
 /**
  * Writes a tagged error diagnostic to the browser console without swallowing the error.
  *
@@ -87,8 +82,7 @@ export const warn = (tag: string, msg: string, detail?: unknown): void =>
  *
  * @returns No value; emits the diagnostic through `console.error`.
  */
-export const logErr = (tag: string, msg: string, detail?: unknown): void =>
-  console.error(`[${tag}] ${msg}`, detail ?? '');
+export const logErr = (tag: string, msg: string, detail?: unknown): void => console.error(`[${tag}] ${msg}`, detail ?? '');
 /**
  * Extracts a useful message from common thrown values or falls back to caller text.
  *
@@ -97,12 +91,7 @@ export const logErr = (tag: string, msg: string, detail?: unknown): void =>
  *
  * @returns The extracted or fallback message.
  */
-export const errorMessage = (reason: unknown, fallback: string): string =>
-  reason instanceof Error
-    ? reason.message
-    : isRec(reason) && typeof reason.message === 'string'
-      ? reason.message
-      : fallback;
+export const errorMessage = (reason: unknown, fallback: string): string => (reason instanceof Error ? reason.message : isRec(reason) && typeof reason.message === 'string' ? reason.message : fallback);
 /**
  * Creates a debug logger scoped to one subsystem and enabled by the caller's trace flag.
  *
@@ -158,8 +147,7 @@ export const normArcGraph = <T>(graph: T): T => graph;
  *
  * @returns `true` when `document.documentElement` has the `dark` class.
  */
-export const isDarkMode = (): boolean =>
-  typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
+export const isDarkMode = (): boolean => typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -174,29 +162,17 @@ HELPERS
  */
 export function resolvedEdges(graph: unknown): ArcEdge[] {
   const record = isRec(graph) ? graph : {};
-  const nodes: ArcNode[] = Array.isArray(record.nodes)
-    ? record.nodes.filter((n): n is ArcNode => isRec(n) && !n.hidden)
-    : [];
+  const nodes: ArcNode[] = Array.isArray(record.nodes) ? record.nodes.filter((n): n is ArcNode => isRec(n) && !n.hidden) : [];
   const keys = new Set(nodes.flatMap((n) => (typeof n._key === 'string' ? [n._key] : [])));
   const edges: ArcEdge[] = (Array.isArray(record.edges) ? record.edges : []).filter(
-    (e): e is ArcEdge =>
-      isRec(e) &&
-      typeof e.source === 'string' &&
-      typeof e.target === 'string' &&
-      keys.has(e.source) &&
-      keys.has(e.target),
+    (e): e is ArcEdge => isRec(e) && typeof e.source === 'string' && typeof e.target === 'string' && keys.has(e.source) && keys.has(e.target),
   );
   const terminalKey = nodes.find((n) => n.type === 'terminal')?._key;
   if (typeof terminalKey !== 'string') return edges;
   return [
     ...edges,
     ...nodes.flatMap((n) => {
-      if (
-        n.type !== 'content' ||
-        typeof n._key !== 'string' ||
-        edges.some((edge) => edge.source === n._key)
-      )
-        return [];
+      if (n.type !== 'content' || typeof n._key !== 'string' || edges.some((edge) => edge.source === n._key)) return [];
       return [
         {
           _key: `terminal:${n._key}`,

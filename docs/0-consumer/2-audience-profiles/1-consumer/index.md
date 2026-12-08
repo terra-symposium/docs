@@ -27,8 +27,8 @@ Wrap equivalent interface and Markdown paths in Docs tabs so readers can select 
 
 |||[User interface]
 
-| Instruction                                                                                                                                                 | Screenshot                                                                                      |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Instruction | Screenshot |
+| --- | --- |
 | In the Docs editor, type **Setup** on an empty line, select it, and choose **Text** > **Heading 2**. Confirm that **Setup** appears as a level-two heading. | ![The Text menu open with Heading 2 available](../../1-authoring/2-blocks/_block-type-menu.png) |
 
 |||

@@ -17,21 +17,7 @@ import process from 'node:process';
 import * as HygieneRegex from '../../../src/lib/regex.mjs';
 
 const markdown = new Set(['.md', '.mdx']);
-const textFiles = new Set([
-  '.md',
-  '.mdx',
-  '.astro',
-  '.html',
-  '.css',
-  '.js',
-  '.jsx',
-  '.mjs',
-  '.ts',
-  '.tsx',
-  '.json',
-  '.yml',
-  '.yaml',
-]);
+const textFiles = new Set(['.md', '.mdx', '.astro', '.html', '.css', '.js', '.jsx', '.mjs', '.ts', '.tsx', '.json', '.yml', '.yaml']);
 const skipped = new Set(['.git', 'node_modules', 'dist', '.astro', '.next', '_audit', 'content']);
 
 /**
@@ -99,20 +85,17 @@ async function makePlan(root) {
     for (const entry of entries) {
       if (entry.name.startsWith('.')) continue;
       if (entry.isDirectory()) {
-        if (entry.name.startsWith('_') || !(await hasNavigation(join(dir, entry.name))))
-          attchs.push(entry);
+        if (entry.name.startsWith('_') || !(await hasNavigation(join(dir, entry.name)))) attchs.push(entry);
         else navigation.push(entry);
       } else if (markdown.has(extname(entry.name).toLowerCase()) && !entry.name.startsWith('_')) {
-        if (!['index.md', 'index.mdx', 'skill.md'].includes(entry.name.toLowerCase()))
-          navigation.push(entry);
+        if (!['index.md', 'index.mdx', 'skill.md'].includes(entry.name.toLowerCase())) navigation.push(entry);
       } else if (entry.name !== 'quiz.json') attchs.push(entry);
     }
 
     navigation.sort((left, right) => {
       const a = splitPrefix(left.name);
       const b = splitPrefix(right.name);
-      if (a.number !== null && b.number !== null && a.number !== b.number)
-        return a.number - b.number;
+      if (a.number !== null && b.number !== null && a.number !== b.number) return a.number - b.number;
       if (a.number !== null && b.number === null) return -1;
       if (a.number === null && b.number !== null) return 1;
       return a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: 'base' });
@@ -122,13 +105,9 @@ async function makePlan(root) {
       const oldName = entry.name;
       const { label } = splitPrefix(oldName);
       // hygiene-ignore single-use -- Remove a Markdown suffix before parsing an existing numeric prefix.
-      const stem = markdown.has(extname(oldName).toLowerCase())
-        ? oldName.slice(0, -extname(oldName).length)
-        : oldName;
+      const stem = markdown.has(extname(oldName).toLowerCase()) ? oldName.slice(0, -extname(oldName).length) : oldName;
       // hygiene-ignore single-use -- Normalize the label before composing the ordered route name.
-      const cleanLabel = slug(
-        markdown.has(extname(oldName).toLowerCase()) ? splitPrefix(stem).label : label,
-      );
+      const cleanLabel = slug(markdown.has(extname(oldName).toLowerCase()) ? splitPrefix(stem).label : label);
       const nextName = `${String(index).padStart(width, '0')}-${cleanLabel}${entry.isFile() ? extname(oldName).toLowerCase() : ''}`;
       if (oldName !== nextName)
         moves.push({
@@ -141,13 +120,10 @@ async function makePlan(root) {
 
     for (const entry of attchs) {
       const path = join(dir, entry.name);
-      let stem = entry.isDirectory()
-        ? entry.name
-        : entry.name.slice(0, entry.name.length - extname(entry.name).length);
+      let stem = entry.isDirectory() ? entry.name : entry.name.slice(0, entry.name.length - extname(entry.name).length);
       stem = stem.replace(HygieneRegex.LEADING_UNDERSCORES_REGEX(), '');
       const nextName = `_${slug(splitPrefix(stem).label)}${entry.isDirectory() ? '' : extname(entry.name).toLowerCase()}`;
-      if (entry.name !== nextName)
-        moves.push({ oldPath: path, newPath: join(dir, nextName), type: 'attachment' });
+      if (entry.name !== nextName) moves.push({ oldPath: path, newPath: join(dir, nextName), type: 'attachment' });
       if (entry.isDirectory()) await visit(path);
     }
   };
@@ -171,9 +147,7 @@ function routeAliases(root, moves) {
   const mapPath = (path) => {
     const exact = moves.find((candidate) => candidate.oldPath === path);
     if (exact) return dest(exact);
-    const ancestor = moves
-      .filter((candidate) => path.startsWith(`${candidate.oldPath}${sep}`))
-      .sort((a, b) => b.oldPath.length - a.oldPath.length)[0];
+    const ancestor = moves.filter((candidate) => path.startsWith(`${candidate.oldPath}${sep}`)).sort((a, b) => b.oldPath.length - a.oldPath.length)[0];
     return ancestor ? join(dest(ancestor), relative(ancestor.oldPath, path)) : path;
   };
   const add = (oldRel, newRel) => {
@@ -185,10 +159,7 @@ function routeAliases(root, moves) {
       const newRoute = newPosix.slice(0, -extname(newPosix).length);
       aliases.set(oldRoute.toLowerCase(), newRoute);
       if (basename(oldRoute).toLowerCase() === 'index')
-        aliases.set(
-          (dirname(oldRoute) === '.' ? '' : dirname(oldRoute)).toLowerCase(),
-          (dirname(newRoute) === '.' ? '' : dirname(newRoute)).toLowerCase(),
-        );
+        aliases.set((dirname(oldRoute) === '.' ? '' : dirname(oldRoute)).toLowerCase(), (dirname(newRoute) === '.' ? '' : dirname(newRoute)).toLowerCase());
     }
   };
   for (const move of moves) {
@@ -214,44 +185,29 @@ function rewriteTgt(tgt, srcPath, referenceRoot, docsRoot, aliases) {
   const pathname = suffixAt < 0 ? tgt : tgt.slice(0, suffixAt);
   const suffix = suffixAt < 0 ? '' : tgt.slice(suffixAt);
   let oldRel;
-  if (pathname.startsWith('/'))
-    oldRel = decodeURIComponent(pathname.slice(1)).replace(/^docs\//, '');
+  if (pathname.startsWith('/')) oldRel = decodeURIComponent(pathname.slice(1)).replace(/^docs\//, '');
   else {
     const sourceInsideDocs = relative(docsRoot, srcPath);
-    const base =
-      sourceInsideDocs === '' ||
-      (!sourceInsideDocs.startsWith(`..${sep}`) && sourceInsideDocs !== '..')
-        ? docsRoot
-        : referenceRoot;
+    const base = sourceInsideDocs === '' || (!sourceInsideDocs.startsWith(`..${sep}`) && sourceInsideDocs !== '..') ? docsRoot : referenceRoot;
     const resolvedTgt = resolve(dirname(srcPath), decodeURIComponent(pathname));
-    const repoTgt =
-      base === referenceRoot ? resolve(referenceRoot, decodeURIComponent(pathname)) : resolvedTgt;
+    const repoTgt = base === referenceRoot ? resolve(referenceRoot, decodeURIComponent(pathname)) : resolvedTgt;
     // hygiene-ignore single-use -- Resolve cross-repository links against the Docs root before applying Docs aliases.
-    const docsTgt =
-      base === referenceRoot && relative(referenceRoot, repoTgt).startsWith(`docs${sep}`)
-        ? resolve(docsRoot, relative(resolve(referenceRoot, 'docs'), repoTgt))
-        : resolvedTgt;
+    const docsTgt = base === referenceRoot && relative(referenceRoot, repoTgt).startsWith(`docs${sep}`) ? resolve(docsRoot, relative(resolve(referenceRoot, 'docs'), repoTgt)) : resolvedTgt;
     oldRel = relative(docsRoot, docsTgt).split(sep).join('/');
   }
   let replacement = aliases.get(oldRel.toLowerCase());
   if (!replacement && !extname(oldRel)) {
     replacement =
-      aliases.get(`${oldRel}/index.md`.toLowerCase()) ??
-      aliases.get(`${oldRel}/index.mdx`.toLowerCase()) ??
-      aliases.get(`${oldRel}.md`.toLowerCase()) ??
-      aliases.get(`${oldRel}.mdx`.toLowerCase());
+      aliases.get(`${oldRel}/index.md`.toLowerCase()) ?? aliases.get(`${oldRel}/index.mdx`.toLowerCase()) ?? aliases.get(`${oldRel}.md`.toLowerCase()) ?? aliases.get(`${oldRel}.mdx`.toLowerCase());
     if (replacement?.endsWith('/index.md')) replacement = replacement.slice(0, -'/index.md'.length);
-    if (replacement?.endsWith('/index.mdx'))
-      replacement = replacement.slice(0, -'/index.mdx'.length);
+    if (replacement?.endsWith('/index.mdx')) replacement = replacement.slice(0, -'/index.mdx'.length);
     if (replacement?.endsWith('.md')) replacement = replacement.slice(0, -3);
     if (replacement?.endsWith('.mdx')) replacement = replacement.slice(0, -4);
   }
   if (!replacement) return tgt;
   if (pathname.startsWith('/')) return `/${replacement}${suffix}`;
   const sourceInsideDocs = relative(docsRoot, srcPath);
-  if (sourceInsideDocs === '..' || sourceInsideDocs.startsWith(`..${sep}`)) {
-    return `${relative(referenceRoot, docsRoot).split(sep).join('/')}/${replacement}${suffix}`;
-  }
+  if (sourceInsideDocs === '..' || sourceInsideDocs.startsWith(`..${sep}`)) return `${relative(referenceRoot, docsRoot).split(sep).join('/')}/${replacement}${suffix}`;
   // hygiene-ignore single-use -- Resolve the moved source and absolute destination before computing a relative URL.
   const newSrc = resMovedSrc(srcPath, docsRoot, aliases);
   // hygiene-ignore single-use -- Keep the absolute target explicit so path conversion stays readable.
@@ -321,8 +277,7 @@ async function textPaths(root) {
  */
 async function updateLinks(referenceRoot, docsRoot, moves) {
   const aliases = routeAliases(docsRoot, moves);
-  const linkPattern =
-    /(!?\[[^\]]*\]\()([^\s)]+)(\)|"|'|\s|$)|\b(href|src)=(['"])([^'"]+)\5|url\((['"]?)([^)'"\s]+)\7\)/g;
+  const linkPattern = /(!?\[[^\]]*\]\()([^\s)]+)(\)|"|'|\s|$)|\b(href|src)=(['"])([^'"]+)\5|url\((['"]?)([^)'"\s]+)\7\)/g;
   let changed = 0;
   for (const file of await textPaths(referenceRoot)) {
     const src = await readFile(file, 'utf8');
@@ -383,8 +338,7 @@ async function applyMoves(moves) {
  */
 async function main(argv) {
   const [mode, ...rest] = argv;
-  if (!['check', 'fix'].includes(mode))
-    throw new Error('Usage: docs-tree-hygiene <check|fix> ROOT [--references REPOSITORY]');
+  if (!['check', 'fix'].includes(mode)) throw new Error('Usage: docs-tree-hygiene <check|fix> ROOT [--references REPOSITORY]');
   let references;
   const roots = [];
   for (let index = 0; index < rest.length; index += 1) {
@@ -394,33 +348,24 @@ async function main(argv) {
   }
   const root = roots[0] ?? resolve('docs');
   if (!(await stat(root)).isDirectory()) throw new Error(`Docs root is not a dir: ${root}`);
-  if (references && !(await stat(references)).isDirectory())
-    throw new Error(`Reference root is not a dir: ${references}`);
-  if (roots.length > 1)
-    throw new Error('Pass one Docs root; use --references for the wider link scan.');
+  if (references && !(await stat(references)).isDirectory()) throw new Error(`Reference root is not a dir: ${references}`);
+  if (roots.length > 1) throw new Error('Pass one Docs root; use --references for the wider link scan.');
   const moves = await makePlan(root);
   const dests = new Map();
   const collisions = [];
   for (const move of moves) {
     const key = resolve(move.newPath).toLocaleLowerCase();
-    if (dests.has(key))
-      collisions.push(`Rename collision: ${move.oldPath} and ${dests.get(key)} -> ${move.newPath}`);
+    if (dests.has(key)) collisions.push(`Rename collision: ${move.oldPath} and ${dests.get(key)} -> ${move.newPath}`);
     dests.set(key, move.oldPath);
     try {
       await stat(move.newPath);
-      if (
-        !moves.some(
-          (candidate) => candidate.oldPath.toLocaleLowerCase() === move.newPath.toLocaleLowerCase(),
-        ) &&
-        !moves.some((candidate) => candidate.oldPath === move.newPath)
-      )
+      if (!moves.some((candidate) => candidate.oldPath.toLocaleLowerCase() === move.newPath.toLocaleLowerCase()) && !moves.some((candidate) => candidate.oldPath === move.newPath))
         collisions.push(`Rename collision with existing path: ${move.newPath}`);
     } catch (err) {
       if (err.code !== 'ENOENT') throw err;
     }
   }
-  for (const move of moves)
-    process.stdout.write(`${relative(root, move.oldPath)} -> ${relative(root, move.newPath)}\n`);
+  for (const move of moves) process.stdout.write(`${relative(root, move.oldPath)} -> ${relative(root, move.newPath)}\n`);
   if (collisions.length) throw new Error(collisions.join('\n'));
   if (!moves.length) {
     process.stdout.write('Docs tree names are already normalised.\n');

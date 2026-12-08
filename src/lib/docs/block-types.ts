@@ -13,20 +13,7 @@ import * as HygieneRegex from '../regex.mjs';
 // TYPES
 import type { DocsBlockOpts, DocsEditorBlockType } from '../types.js';
 
-export const DOCS_BLOCK_TYPES = [
-  'accordion',
-  'tabs',
-  'table',
-  'callout',
-  'code',
-  'docImage',
-  'embed',
-  'math',
-  'nodes',
-  'quiz',
-  'raw',
-  'tsDocs',
-] as const;
+export const DOCS_BLOCK_TYPES = ['accordion', 'tabs', 'table', 'callout', 'code', 'docImage', 'embed', 'math', 'nodes', 'quiz', 'raw', 'tsDocs'] as const;
 /**
  * Reports Markdown or HTML headings deeper than H3, outside code and comments.
  *
@@ -64,7 +51,5 @@ export function mdHeadingDepthIssues(markdown: string): number[] {
  */
 export function enabledDocsBlocks(opts: DocsBlockOpts = {}): DocsEditorBlockType[] {
   // Groups are parsed Markdown syntax, not structured editor blocks.
-  return DOCS_BLOCK_TYPES.filter(
-    (t) => t !== 'accordion' && t !== 'tabs' && opts[t] !== false,
-  ) as DocsEditorBlockType[];
+  return DOCS_BLOCK_TYPES.filter((t) => t !== 'accordion' && t !== 'tabs' && opts[t] !== false) as DocsEditorBlockType[];
 }

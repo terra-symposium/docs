@@ -8,15 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@terra-symposium/styling/ui';
+import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@terra-symposium/styling/ui';
 import { AddSheet } from '../record/Record.js';
 import { DataInterface } from '../../editor/interface.js';
 import { Filter } from '../../features/filter.js';
@@ -63,31 +55,19 @@ export function DataTableToolbar({ toolbar }: { toolbar: DataTableToolbarProps }
       {/* ADD RECORD */}
       {onAdd && (
         <div className="print:hidden">
-          <AddSheet
-            schema={fields}
-            options={opts}
-            {...(createDraft ? { createDraft } : {})}
-            onConfirm={onAdd}
-          />
+          <AddSheet schema={fields} options={opts} {...(createDraft ? { createDraft } : {})} onConfirm={onAdd} />
         </div>
       )}
 
       {/* FILTER */}
-      <Filter
-        data={data}
-        schema={fields}
-        className="mr-auto w-full min-w-[140px] max-w-sm border border-primary-6"
-      />
+      <Filter data={data} schema={fields} className="mr-auto w-full min-w-[140px] max-w-sm border border-primary-6" />
 
       {/* DIALOG */}
       {configurable && (
         <Dialog>
           {/* TRIGGER */}
           <DialogTrigger asChild>
-            <Button
-              variant="ghost"
-              className="gap-2 text-primary-11 hover:text-primary-12 print:hidden"
-            >
+            <Button variant="ghost" className="gap-2 text-primary-11 hover:text-primary-12 print:hidden">
               <SchematicsIcon className="size-4" />
               <span className="hidden sm:inline">Config</span>
             </Button>
@@ -98,11 +78,7 @@ export function DataTableToolbar({ toolbar }: { toolbar: DataTableToolbarProps }
             {/* HEADER */}
             <DialogHeader>
               <DialogTitle>Config</DialogTitle>
-              <DialogDescription>
-                {cfgReadOnly
-                  ? 'Review the table’s saved data interface.'
-                  : "Configure the table's data interface."}
-              </DialogDescription>
+              <DialogDescription>{cfgReadOnly ? 'Review the table’s saved data interface.' : "Configure the table's data interface."}</DialogDescription>
             </DialogHeader>
             {/* BODY */}
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -132,10 +108,7 @@ export function DataTableToolbar({ toolbar }: { toolbar: DataTableToolbarProps }
                     <h3 className="font-semibold">Schema</h3>
                     <div className="divide-y divide-primary-6 rounded border border-primary-6">
                       {store.get().fields.map((f) => (
-                        <div
-                          key={f.name}
-                          className="grid grid-cols-2 gap-2 px-3 py-2 text-sm md:grid-cols-3"
-                        >
+                        <div key={f.name} className="grid grid-cols-2 gap-2 px-3 py-2 text-sm md:grid-cols-3">
                           <span className="font-medium">{f.name}</span>
                           <span>{f.type}</span>
                           <span>{f.hidden ? 'Hidden' : 'Visible'}</span>
@@ -161,9 +134,7 @@ export function DataTableToolbar({ toolbar }: { toolbar: DataTableToolbarProps }
                           <span className="text-primary-9"> — {g.fields.join(', ')}</span>
                         </div>
                       ))}
-                      {!store.get().view?.groups.length && (
-                        <p>All configured fields are shown in the table.</p>
-                      )}
+                      {!store.get().view?.groups.length && <p>All configured fields are shown in the table.</p>}
                     </div>
                   </section>
                 </div>
@@ -176,13 +147,7 @@ export function DataTableToolbar({ toolbar }: { toolbar: DataTableToolbarProps }
       )}
 
       {/* SAVE */}
-      {!autosave && (
-        <SaveControls
-          changeContext={changeCtx}
-          discard={{ context: discardCtx }}
-          save={{ context: saveCtx }}
-        />
-      )}
+      {!autosave && <SaveControls changeContext={changeCtx} discard={{ context: discardCtx }} save={{ context: saveCtx }} />}
     </div>
   );
 }

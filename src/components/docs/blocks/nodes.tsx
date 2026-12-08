@@ -45,25 +45,12 @@ function NodesRenderer(
     className?: string;
   },
 ): JSX.Element {
-  const {
-    className,
-    nodes: rawNodes,
-    edges: rawEdges,
-    direction,
-    height,
-    nodeSep,
-    rankSep,
-    proximityConnect,
-    ...rest
-  } = diagramOpts;
+  const { className, nodes: rawNodes, edges: rawEdges, direction, height, nodeSep, rankSep, proximityConnect, ...rest } = diagramOpts;
   const resolvedHeight = Number.isFinite(Number(height)) ? Number(height) : 384;
   return (
     <ErrBoundary name="Nodes">
       <div
-        className={cn(
-          'block not-prose relative m-0 flow-root transition-all duration-200 [&>:first-child]:!mt-0 [&>:last-child]:!mb-0 [&_.flow-node-handle]:invisible',
-          className,
-        )}
+        className={cn('block not-prose relative m-0 flow-root transition-all duration-200 [&>:first-child]:!mt-0 [&>:last-child]:!mb-0 [&_.flow-node-handle]:invisible', className)}
         data-docs-editor-block="Nodes"
         style={{ height: resolvedHeight, width: '100%' }}
         contentEditable={false}
@@ -84,11 +71,7 @@ function NodesRenderer(
           edges={decodeNodesPayload(rawEdges).filter((e): e is Edge => {
             if (!e || typeof e !== 'object') return false;
             const val = e as Record<string, unknown>;
-            return (
-              typeof val.id === 'string' &&
-              typeof val.source === 'string' &&
-              typeof val.target === 'string'
-            );
+            return typeof val.id === 'string' && typeof val.source === 'string' && typeof val.target === 'string';
           })}
           className={className}
         />

@@ -19,10 +19,6 @@ import type { DocsLocalWorkspaceProps } from '../../src/lib/types.js';
 import type { JSX } from 'react';
 
 /*//////////////////////////////////////////////////
-HELPERS
-//////////////////////////////////////////////////*/
-
-/*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/
 
@@ -32,9 +28,7 @@ COMPONENTS
  * @returns The supplied local fixture rendered through the Docs workspace under StrictMode.
  */
 export default function StrictLocalWorkspaceHarness(): JSX.Element {
-  const [fixture] = useState(() =>
-    typeof window === 'undefined' ? undefined : window.__docsLocalWorkspaceFixture,
-  );
+  const [fixture] = useState(() => (typeof window === 'undefined' ? undefined : window.__docsLocalWorkspaceFixture));
   const quizHarness = typeof window === 'undefined' ? undefined : window.__QuizHarness;
   const quiz =
     fixture?.quiz ??
@@ -48,15 +42,7 @@ export default function StrictLocalWorkspaceHarness(): JSX.Element {
           },
         }
       : undefined);
-  return (
-    <StrictMode>
-      {fixture ? (
-        <DocsLocalWorkspace {...fixture} {...(quiz ? { quiz } : {})} />
-      ) : (
-        <main>Local Docs workspace fixture not provided.</main>
-      )}
-    </StrictMode>
-  );
+  return <StrictMode>{fixture ? <DocsLocalWorkspace {...fixture} {...(quiz ? { quiz } : {})} /> : <main>Local Docs workspace fixture not provided.</main>}</StrictMode>;
 }
 declare global {
   /**

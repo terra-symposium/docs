@@ -15,13 +15,7 @@ import * as HygieneRegex from '../../src/lib/regex.mjs';
 
 // TYPES
 import type { DocVer } from '../../src/lib/types.js';
-import type {
-  DocsActionOperation,
-  DocsActionResult,
-  DocsHostAdapter,
-  DocsHostAttch,
-  DocsHostTreeNode,
-} from '../../src/lib/types.js';
+import type { DocsActionOperation, DocsActionResult, DocsHostAdapter, DocsHostAttch, DocsHostTreeNode } from '../../src/lib/types.js';
 
 /*//////////////////////////////////////////////////
 TYPES
@@ -59,7 +53,6 @@ export type WorkspaceDemoState = {
   assets: Record<string, WorkspaceDemoAsset>;
 };
 
-
 /*//////////////////////////////////////////////////
 REGEX
 //////////////////////////////////////////////////*/
@@ -94,9 +87,7 @@ const initialWorkspaceDemoState: { content: unknown[]; tree: DocsHostTreeNode[] 
       _type: 'block',
       style: 'h2',
       markDefs: [],
-      children: [
-        { _key: 'heading-text', _type: 'span', marks: [], text: 'Start with the product' },
-      ],
+      children: [{ _key: 'heading-text', _type: 'span', marks: [], text: 'Start with the product' }],
     },
     {
       _key: 'product-copy',
@@ -124,9 +115,7 @@ const initialWorkspaceDemoState: { content: unknown[]; tree: DocsHostTreeNode[] 
       _type: 'block',
       style: 'h2',
       markDefs: [],
-      children: [
-        { _key: 'implementation-title', _type: 'span', marks: [], text: 'Find the implementation' },
-      ],
+      children: [{ _key: 'implementation-title', _type: 'span', marks: [], text: 'Find the implementation' }],
     },
     {
       _key: 'runtime',
@@ -209,13 +198,7 @@ const initialWorkspaceDemoState: { content: unknown[]; tree: DocsHostTreeNode[] 
  *
  * @return A fixture document whose initial route selects its section, group, and id.
  */
-function makeDoc(
-  id: string,
-  path: string,
-  title: string,
-  desc: string,
-  content: unknown[],
-): WorkspaceDemoDoc {
+function makeDoc(id: string, path: string, title: string, desc: string, content: unknown[]): WorkspaceDemoDoc {
   return {
     id,
     path,
@@ -236,13 +219,7 @@ function makeDoc(
  * @return Seed state with the overview, runtime-map, and local-files documents.
  */
 export function createWorkspaceDemoSeed(): WorkspaceDemoState {
-  const salesphere = makeDoc(
-    'salesphere',
-    'overview/start-here/salesphere.mdx',
-    'Salesphere',
-    '',
-    initialWorkspaceDemoState.content,
-  );
+  const salesphere = makeDoc('salesphere', 'overview/start-here/salesphere.mdx', 'Salesphere', '', initialWorkspaceDemoState.content);
   salesphere.attachments.push({
     id: 'overview-brief',
     name: 'Product brief.pdf',
@@ -309,14 +286,7 @@ export function readWorkspaceDemoState(): WorkspaceDemoState {
       return seed;
     }
     const val = JSON.parse(raw) as Partial<WorkspaceDemoState>;
-    if (
-      val.schema !== 1 ||
-      !Array.isArray(val.tree) ||
-      !val.documents ||
-      typeof val.documents !== 'object' ||
-      !val.assets ||
-      typeof val.assets !== 'object'
-    ) {
+    if (val.schema !== 1 || !Array.isArray(val.tree) || !val.documents || typeof val.documents !== 'object' || !val.assets || typeof val.assets !== 'object') {
       writeWorkspaceDemoState(seed);
       return seed;
     }
@@ -365,11 +335,7 @@ function buildWorkspaceRoute(sectionId?: string, groupId?: string, leafId?: stri
  *
  * @return The matching node and its ancestors, or `undefined` when the subtree has no match.
  */
-function findNode(
-  nodes: DocsHostTreeNode[],
-  id: string,
-  ancestors: DocsHostTreeNode[] = [],
-): { node: DocsHostTreeNode; ancestors: DocsHostTreeNode[] } | undefined {
+function findNode(nodes: DocsHostTreeNode[], id: string, ancestors: DocsHostTreeNode[] = []): { node: DocsHostTreeNode; ancestors: DocsHostTreeNode[] } | undefined {
   for (const node of nodes) {
     if (node.origName === id || node.path === id) return { node, ancestors };
     const child = node.children ? findNode(node.children, id, [...ancestors, node]) : undefined;
@@ -393,13 +359,7 @@ function findDoc(state: WorkspaceDemoState, val: unknown): WorkspaceDemoDoc | un
   const c = val.split(HygieneRegex.REGEX_PATTERN_REGEX_4(), 1)[0]?.replace(G_REGEX(), '') ?? val;
   const leafName = c.split('/').at(-1)?.replace(MD_MDX_I_REGEX, '') ?? c;
   return Object.values(state.documents).find(
-    (d) =>
-      d.id === val ||
-      d.path === val ||
-      d.pathname === val ||
-      d.path.replace(MD_MDX_I_REGEX, '') === c ||
-      d.id === leafName ||
-      d.path.endsWith(`/${leafName}.mdx`),
+    (d) => d.id === val || d.path === val || d.pathname === val || d.path.replace(MD_MDX_I_REGEX, '') === c || d.id === leafName || d.path.endsWith(`/${leafName}.mdx`),
   );
 }
 /**
@@ -446,12 +406,7 @@ function uniqueId(state: WorkspaceDemoState, proposed: string): string {
  *
  * @return A new navigation subtree with fixture routes and permissions added.
  */
-function withRoutes(
-  nodes: DocsHostTreeNode[],
-  readOnly: boolean,
-  sectionId?: string,
-  groupId?: string,
-): DocsHostTreeNode[] {
+function withRoutes(nodes: DocsHostTreeNode[], readOnly: boolean, sectionId?: string, groupId?: string): DocsHostTreeNode[] {
   return nodes.map((n) => {
     if (n.type === 'branch') {
       const nSection = sectionId ?? n.origName;
@@ -459,12 +414,7 @@ function withRoutes(
         ...n,
         permission: readOnly ? 'read' : 'write',
         url: sectionId ? buildWorkspaceRoute(nSection, n.origName) : buildWorkspaceRoute(nSection),
-        children: withRoutes(
-          n.children ?? [],
-          readOnly,
-          nSection,
-          sectionId ? n.origName : undefined,
-        ),
+        children: withRoutes(n.children ?? [], readOnly, nSection, sectionId ? n.origName : undefined),
       };
     }
     return {
@@ -482,13 +432,8 @@ function withRoutes(
  *
  * @return Its section and optional group ids, falling back to the first section or `overview`.
  */
-function sectionForLeaf(
-  state: WorkspaceDemoState,
-  leafId: string,
-): { sectionId: string; groupId?: string } {
-  const branches = (findNode(state.tree, leafId)?.ancestors ?? []).filter(
-    (n) => n.type === 'branch',
-  );
+function sectionForLeaf(state: WorkspaceDemoState, leafId: string): { sectionId: string; groupId?: string } {
+  const branches = (findNode(state.tree, leafId)?.ancestors ?? []).filter((n) => n.type === 'branch');
   return {
     sectionId: branches[0]?.origName ?? state.tree[0]?.origName ?? 'overview',
     ...(branches[1] ? { groupId: branches[1].origName } : {}),
@@ -522,11 +467,7 @@ function removeNodeById(nodes: DocsHostTreeNode[], id: string): boolean {
  *
  * @return Whether a matching node was found and replaced.
  */
-function updateNodeById(
-  nodes: DocsHostTreeNode[],
-  id: string,
-  update: (node: DocsHostTreeNode) => DocsHostTreeNode,
-): boolean {
+function updateNodeById(nodes: DocsHostTreeNode[], id: string, update: (node: DocsHostTreeNode) => DocsHostTreeNode): boolean {
   for (let index = 0; index < nodes.length; index += 1) {
     const node = nodes[index];
     if (!node) continue;
@@ -579,9 +520,7 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
       const requestedSection = url.searchParams.get('section');
       const requestedGroup = url.searchParams.get('group');
       const requestedDoc = requestedLeaf ? findDoc(state, requestedLeaf) : undefined;
-      const requestedSectionMatch = requestedSection
-        ? findNode(state.tree, requestedSection)
-        : undefined;
+      const requestedSectionMatch = requestedSection ? findNode(state.tree, requestedSection) : undefined;
       const requestedGroupMatch = requestedGroup ? findNode(state.tree, requestedGroup) : undefined;
       /**
        * Selects the first document leaf beneath a navigation node, preserving tree order.
@@ -599,25 +538,15 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
         }
         return undefined;
       };
-      const doc =
-        requestedDoc ??
-        firstLeaf(requestedGroupMatch?.node ?? requestedSectionMatch?.node) ??
-        state.documents.salesphere ??
-        Object.values(state.documents)[0];
+      const doc = requestedDoc ?? firstLeaf(requestedGroupMatch?.node ?? requestedSectionMatch?.node) ?? state.documents.salesphere ?? Object.values(state.documents)[0];
       const position = doc ? sectionForLeaf(state, doc.id) : { sectionId: 'overview' };
-      const requestedGroupAncestors = (requestedGroupMatch?.ancestors ?? []).filter(
-        (n) => n.type === 'branch',
-      );
+      const requestedGroupAncestors = (requestedGroupMatch?.ancestors ?? []).filter((n) => n.type === 'branch');
       const sectionId = requestedDoc
         ? position.sectionId
         : requestedSectionMatch?.node.type === 'branch'
           ? requestedSectionMatch.node.origName
           : (requestedGroupAncestors[0]?.origName ?? position.sectionId);
-      const groupId = requestedDoc
-        ? position.groupId
-        : requestedGroupMatch?.node.type === 'branch' && requestedGroupAncestors.length > 0
-          ? requestedGroupMatch.node.origName
-          : undefined;
+      const groupId = requestedDoc ? position.groupId : requestedGroupMatch?.node.type === 'branch' && requestedGroupAncestors.length > 0 ? requestedGroupMatch.node.origName : undefined;
       const leafId = doc?.id;
       return {
         sectionId,
@@ -642,11 +571,8 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
       if (doc) return routeForWorkspaceDocument(state, doc);
       const branch = findNode(state.tree, requested)?.node;
       if (branch?.type === 'branch') {
-        const parent =
-          findNode(state.tree, branch.origName)?.ancestors.filter((n) => n.type === 'branch') ?? [];
-        return parent.length > 0
-          ? buildWorkspaceRoute(parent[0]?.origName, branch.origName)
-          : buildWorkspaceRoute(branch.origName);
+        const parent = findNode(state.tree, branch.origName)?.ancestors.filter((n) => n.type === 'branch') ?? [];
+        return parent.length > 0 ? buildWorkspaceRoute(parent[0]?.origName, branch.origName) : buildWorkspaceRoute(branch.origName);
       }
       return WORKSPACE_DEMO_PATH;
     },
@@ -660,10 +586,7 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
      *
      * @return Fixture action data, or an error for an invalid source merge.
      */
-    async invoke<T = unknown>(
-      op: DocsActionOperation,
-      input?: unknown,
-    ): Promise<DocsActionResult<T>> {
+    async invoke<T = unknown>(op: DocsActionOperation, input?: unknown): Promise<DocsActionResult<T>> {
       if (typeof window !== 'undefined') {
         const browserWindow = window as Window & {
           __docsActionCalls?: Array<{ operation: string; input?: unknown }>;
@@ -675,8 +598,7 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
       const state = readWorkspaceDemoState();
       let data: unknown = null;
       let changed = false;
-      if (op === 'read.doc.list')
-        data = request.type === 'nav' ? withRoutes(state.tree, readOnly) : [];
+      if (op === 'read.doc.list') data = request.type === 'nav' ? withRoutes(state.tree, readOnly) : [];
       else if (op === 'read.doc.get') {
         data = clone(findDoc(state, request.path ?? request.id) ?? null);
       } else if (op === 'read.doc.attachments') {
@@ -684,10 +606,7 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
           data = Object.fromEntries(
             request.paths
               .filter((candidatePath): candidatePath is string => typeof candidatePath === 'string')
-              .map((candidatePath) => [
-                candidatePath,
-                clone(findDoc(state, candidatePath)?.attachments ?? []),
-              ]),
+              .map((candidatePath) => [candidatePath, clone(findDoc(state, candidatePath)?.attachments ?? [])]),
           );
         } else data = clone(findDoc(state, request.path)?.attachments ?? []);
       } else if (op === 'read.asset.get') {
@@ -728,13 +647,7 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
           path: `${sectionPath}/general`,
           children: [],
         };
-        const newDocument = makeDoc(
-          leafId,
-          `${sectionPath}/general/untitled.mdx`,
-          'Untitled',
-          '',
-          [],
-        );
+        const newDocument = makeDoc(leafId, `${sectionPath}/general/untitled.mdx`, 'Untitled', '', []);
         newDocument.pathname = buildWorkspaceRoute(sectionId, groupId, leafId);
         state.tree.push({
           type: 'branch',
@@ -772,11 +685,7 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
           data = { _id: groupId, title };
           changed = true;
         }
-      } else if (
-        op === 'write.doc.editor' &&
-        typeof request.path === 'string' &&
-        findNode(state.tree, request.path)?.node.type === 'branch'
-      ) {
+      } else if (op === 'write.doc.editor' && typeof request.path === 'string' && findNode(state.tree, request.path)?.node.type === 'branch') {
         const branch = findNode(state.tree, String(request.path))?.node;
         if (branch) {
           branch.title = String(request.title ?? branch.title ?? branch.origName);
@@ -789,11 +698,7 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
         const rawId = docPath.split('/').at(-1)?.replace(MD_MDX_I_REGEX, '') ?? 'untitled';
         const id = existing?.id ?? uniqueId(state, rawId);
         const source = typeof request.source === 'string' ? request.source : undefined;
-        const content = Array.isArray(request.content)
-          ? clone(request.content)
-          : source !== undefined
-            ? mdToDocsVal(source)
-            : clone(existing?.content ?? []);
+        const content = Array.isArray(request.content) ? clone(request.content) : source !== undefined ? mdToDocsVal(source) : clone(existing?.content ?? []);
         if (op === 'write.doc.save' && existing) {
           existing.versions.unshift({
             contentJson: JSON.stringify(existing.content),
@@ -808,17 +713,12 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
           id,
           path: docPath,
           title: typeof request.title === 'string' ? request.title : (existing?.title ?? rawId),
-          description:
-            typeof request.description === 'string'
-              ? request.description
-              : (existing?.description ?? ''),
+          description: typeof request.description === 'string' ? request.description : (existing?.description ?? ''),
           content,
           source: source ?? docsValToMd(content as never),
           updatedAt: new Date().toISOString(),
         };
-        const newPosition = existing
-          ? sectionForLeaf(state, existing.id)
-          : { sectionId: 'overview', groupId: 'start-here' };
+        const newPosition = existing ? sectionForLeaf(state, existing.id) : { sectionId: 'overview', groupId: 'start-here' };
         newDocument.pathname = buildWorkspaceRoute(newPosition.sectionId, newPosition.groupId, id);
         state.documents[id] = newDocument;
         if (!existing) {
@@ -868,11 +768,7 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
         changed = true;
       } else if (op === 'write.doc.reorder') {
         const field = request.field === 'leaves' ? 'leaf' : 'branch';
-        const refs = (Array.isArray(request.items) ? request.items : [])
-          .map((i) =>
-            i && typeof i === 'object' && '_ref' in i && typeof i._ref === 'string' ? i._ref : '',
-          )
-          .filter(Boolean);
+        const refs = (Array.isArray(request.items) ? request.items : []).map((i) => (i && typeof i === 'object' && '_ref' in i && typeof i._ref === 'string' ? i._ref : '')).filter(Boolean);
         const parent = findNode(state.tree, typeof request.id === 'string' ? request.id : '')?.node;
         if (parent?.type === 'branch') {
           const reorderable = parent.children?.filter((n) => n.type === field) ?? [];
@@ -884,18 +780,14 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
           }
           parent.children = [
             ...ordered,
-            ...reorderable.filter(
-              (n) => !ordered.some((orderedNode) => orderedNode.origName === n.origName),
-            ),
+            ...reorderable.filter((n) => !ordered.some((orderedNode) => orderedNode.origName === n.origName)),
             ...(parent.children?.filter((n) => n.type !== field) ?? []),
           ];
         }
         changed = true;
       } else if (op === 'write.doc.retargetSources') {
         const tgt = findDoc(state, request.targetId);
-        const srcIds = Array.isArray(request.sourceIds)
-          ? request.sourceIds.filter((v): v is string => typeof v === 'string')
-          : [];
+        const srcIds = Array.isArray(request.sourceIds) ? request.sourceIds.filter((v): v is string => typeof v === 'string') : [];
         if (!tgt || srcIds.length === 0) {
           return { error: new Error('The merge target or source pages could not be found.') };
         }
@@ -906,8 +798,7 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
          *
          * @return Its host id when available, otherwise a path/name composite key.
          */
-        const attchKey = (attch: DocsHostAttch): string =>
-          attch.id || `${attch.path}\u0000${attch.name}`;
+        const attchKey = (attch: DocsHostAttch): string => attch.id || `${attch.path}\u0000${attch.name}`;
         const seenAttchs = new Set(tgt.attachments.map(attchKey));
         for (const srcId of srcIds) {
           const source = findDoc(state, srcId);
@@ -937,8 +828,7 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
           let found = findNode(state.tree, requestedPath);
           if (!found && requestedPath.includes('?')) {
             const route = new URL(requestedPath, 'http://localhost');
-            const routeNodeId =
-              route.searchParams.get('group') ?? route.searchParams.get('section');
+            const routeNodeId = route.searchParams.get('group') ?? route.searchParams.get('section');
             if (routeNodeId) found = findNode(state.tree, routeNodeId);
           }
           if (found) {
@@ -1033,9 +923,7 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
         changed = true;
       } else if (op === 'write.attachment.rename') {
         const title = String(request.name ?? request.title ?? 'attachment');
-        const attachment = findDoc(state, request.docPath)?.attachments.find(
-          (i) => i.id === String(request.attachmentKey ?? ''),
-        );
+        const attachment = findDoc(state, request.docPath)?.attachments.find((i) => i.id === String(request.attachmentKey ?? ''));
         if (attachment) attachment.name = title;
         const asset = attachment ? state.assets[attachment.path] : undefined;
         if (asset) asset.name = title;
@@ -1064,11 +952,7 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
  *
  * @return A document URL, or the workspace demo root when the document cannot be resolved.
  */
-export function routeForWorkspaceDocument(
-  state: WorkspaceDemoState,
-  val: string | WorkspaceDemoDoc,
-  routeBuilder: DocsHostAdapter['buildRoute'] = buildWorkspaceRoute,
-): string {
+export function routeForWorkspaceDocument(state: WorkspaceDemoState, val: string | WorkspaceDemoDoc, routeBuilder: DocsHostAdapter['buildRoute'] = buildWorkspaceRoute): string {
   const doc = typeof val === 'string' ? findDoc(state, val) : val;
   if (!doc) return WORKSPACE_DEMO_PATH;
   const position = sectionForLeaf(state, doc.id);
@@ -1082,9 +966,6 @@ export function routeForWorkspaceDocument(
  *
  * @return The recursively copied tree with demo routes and permissions applied.
  */
-export function routedWorkspaceTree(
-  state: WorkspaceDemoState,
-  readOnly: boolean,
-): DocsHostTreeNode[] {
+export function routedWorkspaceTree(state: WorkspaceDemoState, readOnly: boolean): DocsHostTreeNode[] {
   return withRoutes(state.tree, readOnly);
 }

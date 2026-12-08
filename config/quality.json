@@ -2,9 +2,7 @@
   "$schema": "../node_modules/@terra-symposium/hygiene/quality.schema.json",
   "tsconfig": "config/tsconfig.json",
   "sourceRoots": ["."],
-  "aliases": {
-    "@terra-symposium/styling/brand-kit": "../styling/dist/components/brand-kit.js"
-  },
+  "aliases": {},
   "languageProfiles": ["c", "java", "python"],
   "extensions": [
     ".astro",
@@ -54,12 +52,7 @@
   },
   "frameworkEntryExports": {
     "site/src/components/DocsSiteIsland.tsx": ["DocsSiteIsland"],
-    "src/components/workspace/index.ts": [
-      "DocsLocalWorkspace",
-      "DocsLocalPage",
-      "DocsLocalWorkspaceProps",
-      "findDocsLocalPage"
-    ],
+    "src/components/workspace/index.ts": ["DocsLocalWorkspace", "DocsLocalPage", "DocsLocalWorkspaceProps", "findDocsLocalPage"],
     "src/lib/index.ts": [
       "Docs",
       "DocsSiteLayout",

@@ -12,25 +12,11 @@ import { useState } from 'react';
 
 // COMPONENTS
 import { ErrBoundary as DocsErrBoundary } from '@terra-symposium/boundaries/react';
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  MappedFormFields,
-  Progress,
-} from '@terra-symposium/styling/ui';
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, MappedFormFields, Progress } from '@terra-symposium/styling/ui';
 
 // TYPES
 import type { ReactElement } from 'react';
 import type { DocsExportOpts, ExportTgt } from '../../lib/types.js';
-
-/*//////////////////////////////////////////////////
-EXPORT OPTIONS
-//////////////////////////////////////////////////*/
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -55,11 +41,7 @@ export function ExportDialog({
   target: ExportTgt;
   setTarget: (val: ExportTgt) => void;
   disabled?: boolean;
-  onExport: (
-    tgt: Exclude<ExportTgt, null>,
-    opts: DocsExportOpts,
-    progress: (val: number) => void,
-  ) => Promise<void>;
+  onExport: (tgt: Exclude<ExportTgt, null>, opts: DocsExportOpts, progress: (val: number) => void) => Promise<void>;
 }): ReactElement | null {
   const [opts, setOpts] = useState<DocsExportOpts>({
     flatten: false,
@@ -92,18 +74,14 @@ export function ExportDialog({
           orientation: 'horizontal' as const,
           checked: opts.filters[key],
           disabled: disabled || busy,
-          onCheckedChange: (checked: boolean) =>
-            setOpts((prev) => ({ ...prev, filters: { ...prev.filters, [key]: checked } })),
+          onCheckedChange: (checked: boolean) => setOpts((prev) => ({ ...prev, filters: { ...prev.filters, [key]: checked } })),
         })),
       },
       {
         title: 'Merge',
         titleClassName: 'text-sm font-medium text-primary-12',
         grid: 'grid-cols-2 gap-3',
-        fields: CONTENT_TYPES.filter(
-          (contentType): contentType is Exclude<(typeof CONTENT_TYPES)[number], { key: 'other' }> =>
-            contentType.key !== 'other',
-        ).map(({ key, label }) => ({
+        fields: CONTENT_TYPES.filter((contentType): contentType is Exclude<(typeof CONTENT_TYPES)[number], { key: 'other' }> => contentType.key !== 'other').map(({ key, label }) => ({
           type: 'checkbox' as const,
           id: `merge-${key}`,
           label,
@@ -111,8 +89,7 @@ export function ExportDialog({
           checked: opts.merges[key] && opts.filters[key],
           disabled: disabled || busy || !opts.filters[key],
           ...(!opts.filters[key] ? { labelClassName: 'opacity-50' } : {}),
-          onCheckedChange: (checked: boolean) =>
-            setOpts((prev) => ({ ...prev, merges: { ...prev.merges, [key]: checked } })),
+          onCheckedChange: (checked: boolean) => setOpts((prev) => ({ ...prev, merges: { ...prev.merges, [key]: checked } })),
         })),
       },
       {
@@ -127,8 +104,7 @@ export function ExportDialog({
             orientation: 'horizontal' as const,
             checked: opts.flatten,
             disabled: disabled || busy,
-            onCheckedChange: (checked: boolean) =>
-              setOpts((prev) => ({ ...prev, flatten: checked })),
+            onCheckedChange: (checked: boolean) => setOpts((prev) => ({ ...prev, flatten: checked })),
           },
           {
             type: 'checkbox' as const,
@@ -137,8 +113,7 @@ export function ExportDialog({
             orientation: 'horizontal' as const,
             checked: opts.format === 'pdf',
             disabled: disabled || busy || !opts.filters.pages,
-            onCheckedChange: (checked: boolean) =>
-              setOpts((prev) => ({ ...prev, format: checked ? 'pdf' : 'raw' })),
+            onCheckedChange: (checked: boolean) => setOpts((prev) => ({ ...prev, format: checked ? 'pdf' : 'raw' })),
           },
         ],
       },
@@ -153,9 +128,7 @@ export function ExportDialog({
           {/* HEADER */}
           <DialogHeader>
             <DialogTitle>Export {tgt.title}</DialogTitle>
-            <DialogDescription>
-              Select the content and formats to include in your export.
-            </DialogDescription>
+            <DialogDescription>Select the content and formats to include in your export.</DialogDescription>
           </DialogHeader>
 
           {/* FIELD */}
@@ -167,12 +140,7 @@ export function ExportDialog({
           <DialogFooter>
             {busy ? (
               <div className="flex w-full items-center gap-4" role="status" aria-live="polite">
-                <Progress
-                  value={progress}
-                  className="h-2 flex-1"
-                  aria-label={`Exporting ${tgt.title} progress`}
-                  aria-valuetext={`${progress}%`}
-                />
+                <Progress value={progress} className="h-2 flex-1" aria-label={`Exporting ${tgt.title} progress`} aria-valuetext={`${progress}%`} />
                 <span className="font-mono text-sm">{progress}%</span>
               </div>
             ) : (

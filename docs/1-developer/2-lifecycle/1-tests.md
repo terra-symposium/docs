@@ -48,14 +48,14 @@ The suites cover navigation, editable blocks, static publication, and visual sta
 
 The six specs under `tests/browser/workspace/` contain 30 tests across the generated site, local workspace, and hosted demo. Their shared fixture in `tests/harnesses/workspace-support.ts` resets the demo's `localStorage` and fails on uncaught page errors, console errors, or failed requests.
 
-| Area                  | Tests | What the browser does                                                                                                                                                                                 |
-| --------------------- | ----: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Static editing        |     3 | Edits a Markdown page and downloads its source; opens Tree handling without an editor crash and preserves rich blocks on download; saves a local embedded workspace as Markdown.                      |
-| Routes and reading    |     6 | Mounts standalone nested navigation; keeps the selected leaf, URL, and document aligned; hides a redundant single-tree selector; renders dividers, numbered lists, and live hue changes.              |
-| Shell and navigation  |     6 | Checks header, toolbar, sidebar, and leaf actions; switches leaves without reload; follows sibling links; uses heading permalinks and the page contents list; opens deletion and attachment controls. |
-| Tree operations       |     6 | Creates, renames, duplicates, downloads, deletes, reorders, and merges trees, branches, and leaves, then checks persisted order, content, and attachments.                                            |
-| Attachments and edits |     4 | Uploads, opens, downloads, and removes files; saves visual title and body edits; restores a revision; selects another leaf after deleting the active one.                                             |
-| Host capabilities     |     5 | Checks tree creation and keyboard menus; tree rename, color, and deletion; remote visual editing; local read-only modes; and host branding versus leaf metadata.                                      |
+| Area | Tests | What the browser does |
+| --- | --: | --- |
+| Static editing | 3 | Edits a Markdown page and downloads its source; opens Tree handling without an editor crash and preserves rich blocks on download; saves a local embedded workspace as Markdown. |
+| Routes and reading | 6 | Mounts standalone nested navigation; keeps the selected leaf, URL, and document aligned; hides a redundant single-tree selector; renders dividers, numbered lists, and live hue changes. |
+| Shell and navigation | 6 | Checks header, toolbar, sidebar, and leaf actions; switches leaves without reload; follows sibling links; uses heading permalinks and the page contents list; opens deletion and attachment controls. |
+| Tree operations | 6 | Creates, renames, duplicates, downloads, deletes, reorders, and merges trees, branches, and leaves, then checks persisted order, content, and attachments. |
+| Attachments and edits | 4 | Uploads, opens, downloads, and removes files; saves visual title and body edits; restores a revision; selects another leaf after deleting the active one. |
+| Host capabilities | 5 | Checks tree creation and keyboard menus; tree rename, color, and deletion; remote visual editing; local read-only modes; and host branding versus leaf metadata. |
 
 The hosted demo uses a browser-local adapter. These tests exercise visible controls and fixture persistence across reloads; they do not prove that a consumer's database, authentication, or server permissions work. [Host integration](/1-developer/3-component/0-host-integration/) describes those responsibilities.
 

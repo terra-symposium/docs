@@ -26,37 +26,19 @@ test('nested Docs render failures use the configured shared reporter', async () 
   const prevFetch = globalThis.fetch;
   const requests = [];
   try {
-    globalThis.window = {
-      __terraBoundaryReporting: {
-        endpoint: 'https://example.test/api/error-report',
-        site: 'docs-fixture',
-      },
-      location: { pathname: '/fixture/nested/' },
-    };
+    globalThis.window = { __terraBoundaryReporting: { endpoint: 'https://example.test/api/error-report', site: 'docs-fixture' }, location: { pathname: '/fixture/nested/' } };
     globalThis.fetch = async (url, opts) => {
       requests.push({ url, options: opts });
       return { ok: true };
     };
 
-    new nestedDocsBoundary({ name: 'NestedDocs' }).componentDidCatch(new Error('nested failure'), {
-      componentStack: '\n at Fixture',
-    });
+    new nestedDocsBoundary({ name: 'NestedDocs' }).componentDidCatch(new Error('nested failure'), { componentStack: '\n at Fixture' });
     await new Promise((res) => globalThis.setImmediate(res));
 
     assert.equal(requests.length, 1);
     assert.equal(requests[0].url, 'https://example.test/api/error-report');
     const report = JSON.parse(requests[0].options.body);
-    assert.deepEqual(
-      { ...report, stack: undefined },
-      {
-        site: 'docs-fixture',
-        category: 'render',
-        component: 'NestedDocs',
-        route: '/fixture/nested/',
-        message: 'nested failure',
-        stack: undefined,
-      },
-    );
+    assert.deepEqual({ ...report, stack: undefined }, { site: 'docs-fixture', category: 'render', component: 'NestedDocs', route: '/fixture/nested/', message: 'nested failure', stack: undefined });
     assert.match(report.stack, /nested failure/);
   } finally {
     globalThis.window = prevWindow;

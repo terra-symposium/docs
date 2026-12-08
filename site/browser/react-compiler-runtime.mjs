@@ -3,6 +3,5 @@
  * Provides the React entry point used by the Docs site runtime.
  */
 
-
 // API
 export { c } from 'react/compiler-runtime';

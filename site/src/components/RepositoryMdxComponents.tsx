@@ -8,11 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import {
-  DocsRichBlock,
-  CodeBlock,
-  NodesBlock,
-} from '../../../dist/lib/components/docs/blocks/index.js';
+import { DocsRichBlock, CodeBlock, NodesBlock } from '../../../dist/lib/components/docs/blocks/index.js';
 
 // TYPES
 import type { ComponentType, ReactNode } from 'react';
@@ -26,11 +22,9 @@ TYPES
  */
 type MdxProps = Record<string, unknown> & { children?: ReactNode };
 
-
 /*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/
-
 
 /**
  * Returns authored MDX values only when they are strings.
@@ -92,10 +86,7 @@ function DocsAccordion({ title, children }: MdxProps) {
     <details className="docs-accordion-item group border-t border-primary-6 [&>*]:!my-0">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-1.5 font-semibold text-primary-12 hover:underline focus-visible:outline-2 focus-visible:outline-primary-9 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
         {asText(title) || 'Details'}
-        <span
-          className="flex-none transition-transform duration-200 group-open:rotate-180"
-          aria-hidden="true"
-        >
+        <span className="flex-none transition-transform duration-200 group-open:rotate-180" aria-hidden="true">
           ⌄
         </span>
       </summary>
@@ -154,8 +145,7 @@ function Nodes({ nodes, edges, ...props }: MdxProps) {
  */
 function Code({ children, language: lang, ...props }: MdxProps) {
   // hygiene-ignore single-use -- Normalize MDX children before passing them to the code block renderer.
-  const code =
-    typeof children === 'string' ? children : Array.isArray(children) ? children.join('') : '';
+  const code = typeof children === 'string' ? children : Array.isArray(children) ? children.join('') : '';
   return <CodeBlock code={code} language={asText(lang) || 'text'} tone="view" {...props} />;
 }
 
@@ -170,16 +160,7 @@ function Code({ children, language: lang, ...props }: MdxProps) {
  */
 function Embed({ src, title }: MdxProps) {
   const href = asText(src);
-  return href ? (
-    <iframe
-      title={asText(title) || 'Embedded content'}
-      src={href}
-      loading="lazy"
-      sandbox="allow-scripts allow-same-origin allow-popups"
-    />
-  ) : (
-    <p>Embed URL unavailable</p>
-  );
+  return href ? <iframe title={asText(title) || 'Embedded content'} src={href} loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups" /> : <p>Embed URL unavailable</p>;
 }
 
 // hygiene-ignore single-use -- Register the serialized-block renderer under the MDX tag name in the exported component map.
@@ -208,11 +189,7 @@ function DocsBlock({ data }: MdxProps) {
  * @return Docs math block renderer.
  */
 function DocsMath({ code, inline }: MdxProps) {
-  return (
-    <DocsRichBlock
-      block={{ _type: 'math', code: asText(code), inline: inline === true } as never}
-    />
-  );
+  return <DocsRichBlock block={{ _type: 'math', code: asText(code), inline: inline === true } as never} />;
 }
 
 /**

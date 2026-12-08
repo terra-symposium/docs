@@ -70,13 +70,7 @@ function rewriteTgt(rawTgt, srcFile, docsRoot, base) {
   if (cPath.startsWith('/')) {
     const basePath = base === '/' ? '' : `/${base.replace(HygieneRegex.REGEX_G_REGEX_35(), '')}`;
     const rootBase = `${basePath}/`;
-    const rewritten = `${
-      base === '/' || cPath.startsWith(rootBase)
-        ? cPath
-        : cPath === basePath
-          ? rootBase
-          : `${basePath}${cPath}`
-    }${query}${fragment}`;
+    const rewritten = `${base === '/' || cPath.startsWith(rootBase) ? cPath : cPath === basePath ? rootBase : `${basePath}${cPath}`}${query}${fragment}`;
     return `${bracketed ? `<${rewritten}>` : rewritten}${suffix}`;
   }
   let resolvedPath;
@@ -86,11 +80,8 @@ function rewriteTgt(rawTgt, srcFile, docsRoot, base) {
     return rawTgt;
   }
   const relativePath = relative(docsRoot, resolvedPath);
-  if (relativePath.startsWith(`..${sep}`) || relativePath === '..' || !existsSync(resolvedPath))
-    return rawTgt;
-  const rewritten = markdownExts.has(extname(resolvedPath).toLowerCase())
-    ? publicRoute(resolvedPath, docsRoot, base)
-    : `${base}_docs/assets/${relativePath.split(sep).join('/')}`;
+  if (relativePath.startsWith(`..${sep}`) || relativePath === '..' || !existsSync(resolvedPath)) return rawTgt;
+  const rewritten = markdownExts.has(extname(resolvedPath).toLowerCase()) ? publicRoute(resolvedPath, docsRoot, base) : `${base}_docs/assets/${relativePath.split(sep).join('/')}`;
   return `${bracketed ? `<${rewritten}${query}${fragment}>` : `${rewritten}${query}${fragment}`}${suffix}`;
 }
 
@@ -132,8 +123,7 @@ function adaptDocsCallouts(src) {
       }
       if (fence) return line;
       const open = /^(\s*):{3,}([A-Za-z][\w-]*)\[(.*?)\]\s*$/.exec(line);
-      if (open)
-        return `${open[1]}<DocsCallout kind="${open[2]}" title={${JSON.stringify(open[3])}}>`;
+      if (open) return `${open[1]}<DocsCallout kind="${open[2]}" title={${JSON.stringify(open[3])}}>`;
       if (/^\s*:{3,}\s*$/.test(line)) return line.replace(/:{3,}/, '</DocsCallout>');
       return line;
     })
@@ -189,8 +179,7 @@ export function adaptDocsGroups(src) {
   const groups = [];
   for (const range of closed) {
     const prev = groups.at(-1)?.at(-1);
-    if (prev?.delimiter === range.delimiter && src.slice(prev.end, range.start).trim() === '')
-      groups.at(-1).push(range);
+    if (prev?.delimiter === range.delimiter && src.slice(prev.end, range.start).trim() === '') groups.at(-1).push(range);
     else groups.push([range]);
   }
   for (const group of groups.reverse()) {
@@ -202,9 +191,7 @@ export function adaptDocsGroups(src) {
       .map((range) => {
         const body = adaptDocsGroups(src.slice(range.bodyStart, range.closeStart).trim());
         const title = `{${JSON.stringify(range.title)}}`;
-        return range.delimiter === '==='
-          ? `<DocsAccordion title=${title}>\n\n${body}\n\n</DocsAccordion>`
-          : `<DocsTab title=${title}>\n\n${body}\n\n</DocsTab>`;
+        return range.delimiter === '===' ? `<DocsAccordion title=${title}>\n\n${body}\n\n</DocsAccordion>` : `<DocsTab title=${title}>\n\n${body}\n\n</DocsTab>`;
       })
       .join('\n\n')}\n${src.slice(last.end)}`;
   }
@@ -244,8 +231,7 @@ function normMdxFences(src) {
       if (marker[2][0] !== fence.character) return line;
       if (HygieneRegex.BLANK_LINE_REGEX().test(marker[3])) {
         // hygiene-ignore single-use -- Compute the closing fence before clearing the open-fence state.
-        const closing =
-          marker[2].length < fence.length ? fence.character.repeat(fence.length) : marker[2];
+        const closing = marker[2].length < fence.length ? fence.character.repeat(fence.length) : marker[2];
         fence = null;
         return `${marker[1]}${closing}${marker[3]}`;
       }
@@ -262,10 +248,7 @@ function normMdxFences(src) {
  * @return Line with brace-containing inline TeX wrapped in `DocsMath`.
  */
 function adaptMdxMath(src) {
-  return src.replace(
-    /(?<!\\)\$([^$\n]*[{}][^$\n]*)\$/g,
-    (_match, code) => `<DocsMath code={${JSON.stringify(code)}} inline />`,
-  );
+  return src.replace(/(?<!\\)\$([^$\n]*[{}][^$\n]*)\$/g, (_match, code) => `<DocsMath code={${JSON.stringify(code)}} inline />`);
 }
 
 // hygiene-ignore single-use -- Keep prose adaptation separate so code fences remain protected from compatibility rewrites.
@@ -285,12 +268,7 @@ function adaptMdxProse(src) {
     const marker = HygieneRegex.CODE_FENCE_LINE_REGEX().exec(line);
     if (marker) {
       if (!fence) fence = { character: marker[2][0], length: marker[2].length };
-      else if (
-        marker[2][0] === fence.character &&
-        marker[2].length >= fence.length &&
-        HygieneRegex.BLANK_LINE_REGEX().test(marker[3])
-      )
-        fence = null;
+      else if (marker[2][0] === fence.character && marker[2].length >= fence.length && HygieneRegex.BLANK_LINE_REGEX().test(marker[3])) fence = null;
       output.push(line);
       continue;
     }
@@ -301,9 +279,7 @@ function adaptMdxProse(src) {
     if (line.trim() === '$$') {
       const end = lines.indexOf('$$', index + 1);
       if (end !== -1) {
-        output.push(
-          `<DocsMath code={${JSON.stringify(lines.slice(index + 1, end).join('\n'))}} />`,
-        );
+        output.push(`<DocsMath code={${JSON.stringify(lines.slice(index + 1, end).join('\n'))}} />`);
         index = end;
         continue;
       }
@@ -359,8 +335,7 @@ export function docsContentPlugin({ root, base, packageRoot }) {
         if (!pathname.startsWith(prefix)) return next();
         const file = resolve(docsRoot, pathname.slice(prefix.length));
         const relativePath = relative(docsRoot, file);
-        if (relativePath.startsWith(`..${sep}`) || relativePath === '..' || !existsSync(file))
-          return next();
+        if (relativePath.startsWith(`..${sep}`) || relativePath === '..' || !existsSync(file)) return next();
         try {
           response.setHeader(
             'Content-Type',
@@ -391,16 +366,8 @@ export function docsContentPlugin({ root, base, packageRoot }) {
       const relativePath = relative(docsRoot, srcFile);
       if (relativePath.startsWith(`..${sep}`) || relativePath === '..') return null;
       const rewritten = mapOutsideCode(
-        src.replace(
-          /(!?\[[^\]]*\]\()([^)]+)(\))/g,
-          (_full, b, t, a) => `${b}${rewriteTgt(t, srcFile, docsRoot, base)}${a}`,
-        ),
-        (s) =>
-          s.replace(
-            /\b(src|href)=(['"])(.*?)\2/g,
-            (full, attr, quote, tgt) =>
-              `${attr}=${quote}${rewriteTgt(tgt, srcFile, docsRoot, base)}${quote}`,
-          ),
+        src.replace(/(!?\[[^\]]*\]\()([^)]+)(\))/g, (_full, b, t, a) => `${b}${rewriteTgt(t, srcFile, docsRoot, base)}${a}`),
+        (s) => s.replace(/\b(src|href)=(['"])(.*?)\2/g, (full, attr, quote, tgt) => `${attr}=${quote}${rewriteTgt(tgt, srcFile, docsRoot, base)}${quote}`),
       );
       if (extname(id).toLowerCase() !== '.mdx') return rewritten;
       // hygiene-ignore single-use -- Keep fence repair first so later MDX transforms cannot mistake code for prose.
@@ -415,10 +382,7 @@ export function docsContentPlugin({ root, base, packageRoot }) {
         const leadingSpace = HygieneRegex.LEADING_WHITESPACE_REGEX().exec(body)?.[0] ?? '';
         const remaining = body.slice(leadingSpace.length);
         if (!remaining.startsWith('import ')) break;
-        const dec =
-          /^(?:import\b[\s\S]*?\bfrom\s*(['"])[^'"\n]+\1|import\s*(['"])[^'"\n]+\2);?[ \t]*(?:\r?\n|$)/.exec(
-            remaining,
-          );
+        const dec = /^(?:import\b[\s\S]*?\bfrom\s*(['"])[^'"\n]+\1|import\s*(['"])[^'"\n]+\2);?[ \t]*(?:\r?\n|$)/.exec(remaining);
         if (!dec) break;
         prefix += `${leadingSpace}${dec[0]}`;
         body = remaining.slice(dec[0].length);

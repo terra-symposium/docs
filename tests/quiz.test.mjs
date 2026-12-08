@@ -30,15 +30,8 @@ test('quiz response validation accepts both supported question types', () => {
 });
 test('quiz response validation rejects malformed question data', () => {
   assert.throws(
-    () =>
-      parseGeneratedQuiz({
-        title: 'Invalid',
-        questions: [{ type: 'multipleChoice', prompt: 'Pick one', opts: ['A', 'B'], answer: 'C' }],
-      }),
+    () => parseGeneratedQuiz({ title: 'Invalid', questions: [{ type: 'multipleChoice', prompt: 'Pick one', opts: ['A', 'B'], answer: 'C' }] }),
     /correct answer selected from those options/,
   );
-  assert.throws(
-    () => parseGeneratedQuiz({ title: 'Empty', questions: [] }),
-    /between one and twenty questions/,
-  );
+  assert.throws(() => parseGeneratedQuiz({ title: 'Empty', questions: [] }), /between one and twenty questions/);
 });

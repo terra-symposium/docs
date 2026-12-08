@@ -75,16 +75,7 @@ export type {
 /**
  * Attribute kinds accepted by the DataTable schema editor.
  */
-export const ATTR_TYPES = [
-  'text',
-  'number',
-  'boolean',
-  'date',
-  'select',
-  'image',
-  'phone',
-  'url',
-] as const;
+export const ATTR_TYPES = ['text', 'number', 'boolean', 'date', 'select', 'image', 'phone', 'url'] as const;
 
 /*//////////////////////////////////////////////////
 CACHE HELPERS
@@ -97,8 +88,7 @@ CACHE HELPERS
  *
  * @returns Whether the value contains an array of record updates.
  */
-export const isPatchBundle = (val: unknown): val is PatchBundle =>
-  isRecord(val) && Array.isArray(val.updates);
+export const isPatchBundle = (val: unknown): val is PatchBundle => isRecord(val) && Array.isArray(val.updates);
 
 /**
  * Extracts row data from a cache bucket.
@@ -107,8 +97,7 @@ export const isPatchBundle = (val: unknown): val is PatchBundle =>
  *
  * @returns Cached rows, patch updates, or an empty array when no rows exist.
  */
-export const extractRows = (bucket: CacheBucket | undefined): unknown[] =>
-  Array.isArray(bucket) ? bucket : isPatchBundle(bucket) ? bucket.updates : [];
+export const extractRows = (bucket: CacheBucket | undefined): unknown[] => (Array.isArray(bucket) ? bucket : isPatchBundle(bucket) ? bucket.updates : []);
 
 /**
  * Resolves cache rows and an optional patch bundle.
@@ -117,9 +106,7 @@ export const extractRows = (bucket: CacheBucket | undefined): unknown[] =>
  *
  * @returns Rows alongside the patch bundle when the entry uses that form.
  */
-export const resCacheBucket = (
-  bucket: CacheBucket | undefined,
-): { rows: unknown[]; bundle: PatchBundle | null } => ({
+export const resCacheBucket = (bucket: CacheBucket | undefined): { rows: unknown[]; bundle: PatchBundle | null } => ({
   rows: extractRows(bucket),
   bundle: isPatchBundle(bucket) ? bucket : null,
 });
@@ -132,8 +119,7 @@ export const resCacheBucket = (
  *
  * @returns The rows in the original array or patch-bundle representation.
  */
-export const assignCacheRows = (bucket: CacheBucket | undefined, rows: unknown[]): CacheBucket =>
-  isPatchBundle(bucket) ? { ...bucket, updates: rows } : rows;
+export const assignCacheRows = (bucket: CacheBucket | undefined, rows: unknown[]): CacheBucket => (isPatchBundle(bucket) ? { ...bucket, updates: rows } : rows);
 
 /**
  * Removes a top-level key from a record.
@@ -158,11 +144,7 @@ export function omitRecordKey<T extends Record<string, unknown>>(record: T, key:
  *
  * @returns A shallow copy with the property stored under its new name.
  */
-export function renameRecordKey(
-  record: Record<string, unknown>,
-  key: string,
-  nextKey: string,
-): Record<string, unknown> {
+export function renameRecordKey(record: Record<string, unknown>, key: string, nextKey: string): Record<string, unknown> {
   return { ...omitRecordKey(record, key), [nextKey]: record[key] };
 }
 
@@ -175,17 +157,9 @@ export function renameRecordKey(
  *
  * @returns The updated mapping, or the original mapping when no match exists.
  */
-export function replaceMappingVal(
-  mapping: Record<string, string>,
-  key: string,
-  nextKey?: string,
-): Record<string, string> {
+export function replaceMappingVal(mapping: Record<string, string>, key: string, nextKey?: string): Record<string, string> {
   const field = Object.keys(mapping).find((n) => mapping[n] === key);
-  return !field
-    ? mapping
-    : nextKey
-      ? { ...mapping, [field]: nextKey }
-      : omitRecordKey(mapping, field);
+  return !field ? mapping : nextKey ? { ...mapping, [field]: nextKey } : omitRecordKey(mapping, field);
 }
 
 /**
@@ -197,11 +171,7 @@ export function replaceMappingVal(
  *
  * @returns A deduplicated list with the requested replacement applied.
  */
-export function replaceListVal(
-  vals: string[] | undefined,
-  val: string,
-  nextVal?: string,
-): string[] {
+export function replaceListVal(vals: string[] | undefined, val: string, nextVal?: string): string[] {
   const next = new Set(vals ?? []);
   next.delete(val);
   if (nextVal) next.add(nextVal);
@@ -224,8 +194,7 @@ export const $filters = map<FilterState>({});
  *
  * @returns A Nanostores store containing the editable interface state.
  */
-export const createInterfaceStore = (cfg: InterfaceCfg): MapStore<InterfaceCfg> =>
-  map<InterfaceCfg>(cfg);
+export const createInterfaceStore = (cfg: InterfaceCfg): MapStore<InterfaceCfg> => map<InterfaceCfg>(cfg);
 
 /**
  * Creates a cache store.
@@ -234,8 +203,7 @@ export const createInterfaceStore = (cfg: InterfaceCfg): MapStore<InterfaceCfg> 
  *
  * @returns A Nanostores store containing cache buckets by source id.
  */
-export const createCacheStore = (cache: CacheRecord = {}): MapStore<CacheRecord> =>
-  map<CacheRecord>(cache);
+export const createCacheStore = (cache: CacheRecord = {}): MapStore<CacheRecord> => map<CacheRecord>(cache);
 
 /*//////////////////////////////////////////////////
 CONSTANTS
@@ -272,11 +240,7 @@ export function download(data: unknown, name: string): void {
  * @returns The converted string, or an empty string for unsupported values.
  */
 export function toTrimmedString(val: unknown, opts: { preserveWhitespace?: boolean } = {}): string {
-  return isString(val) || isNumber(val) || isBoolean(val) || typeof val === 'bigint'
-    ? opts.preserveWhitespace
-      ? String(val)
-      : String(val).trim()
-    : '';
+  return isString(val) || isNumber(val) || isBoolean(val) || typeof val === 'bigint' ? (opts.preserveWhitespace ? String(val) : String(val).trim()) : '';
 }
 
 /**
@@ -298,9 +262,7 @@ export function getAccessorKey(col: TableCol): string | null {
  * @returns Its row accessor, or `null` when no accessor function is configured.
  */
 export function getAccessor(col: TableCol): ((row: DataRecord, index: number) => unknown) | null {
-  return 'accessorFn' in col && isFn(col.accessorFn)
-    ? (col.accessorFn as (row: DataRecord, index: number) => unknown)
-    : null;
+  return 'accessorFn' in col && isFn(col.accessorFn) ? (col.accessorFn as (row: DataRecord, index: number) => unknown) : null;
 }
 
 /**
@@ -310,8 +272,7 @@ export function getAccessor(col: TableCol): ((row: DataRecord, index: number) =>
  *
  * @returns Whether the column has a direct key or computed accessor.
  */
-export const hasAccessor = (col: TableCol): boolean =>
-  Boolean(getAccessor(col) || getAccessorKey(col));
+export const hasAccessor = (col: TableCol): boolean => Boolean(getAccessor(col) || getAccessorKey(col));
 
 /**
  * Combines a draft with its base row while retaining a valid row identifier.
@@ -345,16 +306,8 @@ export function coerceUi(src: unknown): DataTablePersistedUi {
     filter: isString(ui.filter) ? ui.filter : '',
     columns: {
       order: Array.isArray(cols.order) ? cols.order.filter((v): v is string => !!trimmed(v)) : [],
-      sizing: Object.fromEntries(
-        Object.entries(isRecord(cols.sizing) ? cols.sizing : {}).filter(
-          ([, v]) => isNumber(v) && Number.isFinite(v),
-        ),
-      ) as Record<string, number>,
-      visibility: Object.fromEntries(
-        Object.entries(isRecord(cols.visibility) ? cols.visibility : {}).filter(([, v]) =>
-          isBoolean(v),
-        ) as [string, boolean][],
-      ),
+      sizing: Object.fromEntries(Object.entries(isRecord(cols.sizing) ? cols.sizing : {}).filter(([, v]) => isNumber(v) && Number.isFinite(v))) as Record<string, number>,
+      visibility: Object.fromEntries(Object.entries(isRecord(cols.visibility) ? cols.visibility : {}).filter(([, v]) => isBoolean(v)) as [string, boolean][]),
     },
   };
 }
@@ -377,9 +330,7 @@ export function coerceViewCfg(src: unknown): ViewCfg {
         groups: groups.flatMap((g, i) => {
           if (!isRecord(g)) return [];
           // hygiene-ignore single-use -- Sanitize each group's field list before constructing the view config.
-          const fields = Array.isArray(g.fields)
-            ? g.fields.filter((f): f is string => isString(f))
-            : [];
+          const fields = Array.isArray(g.fields) ? g.fields.filter((f): f is string => isString(f)) : [];
           const label = isString(g.label) ? g.label : isString(g.header) ? g.header : '';
           return [
             {
@@ -400,29 +351,20 @@ export function coerceViewCfg(src: unknown): ViewCfg {
  *
  * @returns Visible fields in view order and the names excluded from that view.
  */
-export function extractViewFieldOrder(
-  schema: SchemaAttr[],
-  view?: ViewCfg,
-): { ordered: SchemaAttr[]; hidden: Set<string> } {
+export function extractViewFieldOrder(schema: SchemaAttr[], view?: ViewCfg): { ordered: SchemaAttr[]; hidden: Set<string> } {
   const groups = coerceViewCfg(view).groups;
   if (!groups.length)
     return {
       ordered: schema.filter((a): a is SchemaAttr & { name: string } => isNamed(a) && !a.hidden),
       hidden: new Set(schema.flatMap((a) => (isNamed(a) && a.hidden ? [a.name] : []))),
     };
-  const orderedNames = new Set(
-    groups.flatMap((g) => g.fields.map((f) => f.trim()).filter(Boolean)),
-  );
+  const orderedNames = new Set(groups.flatMap((g) => g.fields.map((f) => f.trim()).filter(Boolean)));
   return {
     ordered: Array.from(orderedNames).flatMap((n) => {
-      const attr = schema.find(
-        (f): f is SchemaAttr & { name: string } => isNamed(f) && f.name === n,
-      );
+      const attr = schema.find((f): f is SchemaAttr & { name: string } => isNamed(f) && f.name === n);
       return attr ? [attr] : [];
     }),
-    hidden: new Set(
-      schema.flatMap((a) => (isNamed(a) && !orderedNames.has(a.name) ? [a.name] : [])),
-    ),
+    hidden: new Set(schema.flatMap((a) => (isNamed(a) && !orderedNames.has(a.name) ? [a.name] : []))),
   };
 }
 
@@ -440,19 +382,7 @@ export function applyViewToSchema(schema: SchemaAttr[], view?: ViewCfg): SchemaA
   const visible = new Set(ordered.flatMap((a) => (isNamed(a) ? [a.name] : [])));
   return [
     ...ordered.map((a) => (isNamed(a) && a.hidden ? { ...a, hidden: false } : a)),
-    ...schema
-      .filter((a) => !isNamed(a) || !visible.has(a.name))
-      .map((a) =>
-        !isNamed(a)
-          ? a
-          : hidden.has(a.name)
-            ? a.hidden
-              ? a
-              : { ...a, hidden: true }
-            : a.hidden
-              ? { ...a, hidden: false }
-              : a,
-      ),
+    ...schema.filter((a) => !isNamed(a) || !visible.has(a.name)).map((a) => (!isNamed(a) ? a : hidden.has(a.name) ? (a.hidden ? a : { ...a, hidden: true }) : a.hidden ? { ...a, hidden: false } : a)),
   ];
 }
 
@@ -461,10 +391,7 @@ export function applyViewToSchema(schema: SchemaAttr[], view?: ViewCfg): SchemaA
  *
  * @returns A UUID when available, otherwise a randomly generated group id.
  */
-export const createId = (): string =>
-  typeof crypto !== 'undefined' && isFn(crypto.randomUUID)
-    ? crypto.randomUUID()
-    : `grp_${Math.random().toString(36).slice(2, 10)}`;
+export const createId = (): string => (typeof crypto !== 'undefined' && isFn(crypto.randomUUID) ? crypto.randomUUID() : `grp_${Math.random().toString(36).slice(2, 10)}`);
 
 /**
  * Applies schema aliases to a value, including aliases for empty values.
@@ -487,8 +414,7 @@ export function res(val: unknown, attr?: SchemaAttr): string {
  *
  * @returns The configured label, final path segment, or full field name.
  */
-export const fieldLabel = (field: SchemaAttr): string =>
-  field.aliases?.__label?.trim() || field.name.split('.').at(-1) || field.name;
+export const fieldLabel = (field: SchemaAttr): string => field.aliases?.__label?.trim() || field.name.split('.').at(-1) || field.name;
 
 /**
  * Compares strings using case-insensitive, numeric-aware locale ordering.
@@ -498,8 +424,7 @@ export const fieldLabel = (field: SchemaAttr): string =>
  *
  * @returns A negative, zero, or positive value according to locale order.
  */
-export const sortText = (first: string, second: string): number =>
-  first.localeCompare(second, undefined, { sensitivity: 'base', numeric: true });
+export const sortText = (first: string, second: string): number => first.localeCompare(second, undefined, { sensitivity: 'base', numeric: true });
 
 /**
  * Sorts schema fields by name without mutating the supplied array.
@@ -508,8 +433,7 @@ export const sortText = (first: string, second: string): number =>
  *
  * @returns A new array sorted by canonical field name.
  */
-export const sortFieldsByName = (fields: SchemaAttr[]): SchemaAttr[] =>
-  [...fields].sort((f, s) => sortText(f.name, s.name));
+export const sortFieldsByName = (fields: SchemaAttr[]): SchemaAttr[] => [...fields].sort((f, s) => sortText(f.name, s.name));
 
 /**
  * Finds the preferred schema field corresponding to a column name.
@@ -519,18 +443,9 @@ export const sortFieldsByName = (fields: SchemaAttr[]): SchemaAttr[] =>
  *
  * @returns The marked preview field, first nested member, or exact match.
  */
-export function resPreviewField(
-  fields: SchemaAttr[],
-  name: string,
-): (SchemaAttr & { name: string }) | undefined {
-  const members = fields.filter(
-    (f): f is SchemaAttr & { name: string } => isNamed(f) && f.name.startsWith(`${name}.`),
-  );
-  return (
-    members.find((f) => f.preview) ??
-    members[0] ??
-    fields.find((f): f is SchemaAttr & { name: string } => isNamed(f) && f.name === name)
-  );
+export function resPreviewField(fields: SchemaAttr[], name: string): (SchemaAttr & { name: string }) | undefined {
+  const members = fields.filter((f): f is SchemaAttr & { name: string } => isNamed(f) && f.name.startsWith(`${name}.`));
+  return members.find((f) => f.preview) ?? members[0] ?? fields.find((f): f is SchemaAttr & { name: string } => isNamed(f) && f.name === name);
 }
 
 /**
@@ -550,11 +465,7 @@ export function coerceRecords(payload: unknown): Record<string, unknown>[] {
   }
   if (Array.isArray(payload)) return payload.filter(isRecord).map((e) => deepClone(e));
   if (!isRecord(payload)) return [];
-  return payload.updates !== undefined
-    ? coerceRecords(payload.updates)
-    : payload.d !== undefined
-      ? coerceRecords(payload.d)
-      : [deepClone(payload)];
+  return payload.updates !== undefined ? coerceRecords(payload.updates) : payload.d !== undefined ? coerceRecords(payload.d) : [deepClone(payload)];
 }
 
 /**
@@ -582,9 +493,7 @@ export function parse(text: string): { and: FilterToken[]; or: FilterToken[] } {
  * @returns The resolved value used by the sort comparator.
  */
 function getSortVal(record: DataRecord, col: string, accessor?: TableCol): unknown {
-  return accessor && getAccessor(accessor)
-    ? getAccessor(accessor)!(record, 0)
-    : getPath(record, col);
+  return accessor && getAccessor(accessor) ? getAccessor(accessor)!(record, 0) : getPath(record, col);
 }
 
 /*//////////////////////////////////////////////////
@@ -602,20 +511,12 @@ HOOKS
  *
  * @returns A filtered and sorted row array without mutating the input data.
  */
-export function useTablePipeline(
-  data: DataRecord[],
-  sort: SortingState,
-  schema: SchemaAttr[],
-  cols: TableCol[] = [],
-  filter = '',
-): DataRecord[] {
+export function useTablePipeline(data: DataRecord[], sort: SortingState, schema: SchemaAttr[], cols: TableCol[] = [], filter = ''): DataRecord[] {
   const query = useStore($filters).query ?? '';
   return useMemo(() => {
     const activeQuery = [query, filter].filter(Boolean).join(' ').trim();
     const parsed = parseFilterQuery(stripInlineSort(activeQuery));
-    const fields = new Map(
-      schema.flatMap((f) => (isNamed(f) ? [[f.name.toLowerCase(), f] as const] : [])),
-    );
+    const fields = new Map(schema.flatMap((f) => (isNamed(f) ? [[f.name.toLowerCase(), f] as const] : [])));
     const filtered =
       parsed.and.length || parsed.or.length
         ? applyFilter(
@@ -623,13 +524,10 @@ export function useTablePipeline(
             parsed,
             (record, key) => {
               const direct = getPath(record, fields.get(key.toLowerCase())?.name ?? key);
-              const fallback = Object.keys(record).find(
-                (n) => n.toLowerCase() === key.toLowerCase(),
-              );
+              const fallback = Object.keys(record).find((n) => n.toLowerCase() === key.toLowerCase());
               return direct !== undefined ? direct : fallback ? record[fallback] : undefined;
             },
-            (val, key) =>
-              fields.get(key.toLowerCase())?.aliases?.[val == null ? 'null' : fmtVal(val)] ?? val,
+            (val, key) => fields.get(key.toLowerCase())?.aliases?.[val == null ? 'null' : fmtVal(val)] ?? val,
           )
         : data;
     const active = extractInlineSorts(activeQuery);
@@ -663,9 +561,7 @@ export function useTablePipeline(
         const result = (() => {
           const x = Number(isNumber(a) ? a : fmtVal(a));
           const y = Number(isNumber(b) ? b : fmtVal(b));
-          return field?.type === 'number' || (!Number.isNaN(x) && !Number.isNaN(y))
-            ? x - y
-            : res(a, field).localeCompare(res(b, field));
+          return field?.type === 'number' || (!Number.isNaN(x) && !Number.isNaN(y)) ? x - y : res(a, field).localeCompare(res(b, field));
         })();
         if (result) return desc ? -result : result;
       }
@@ -733,11 +629,7 @@ export function assignNestedVal(tgt: DataRecord, path: string, val: unknown): vo
   let node: Record<string, unknown> = tgt;
   keys.forEach((k, i) => {
     if (i === keys.length - 1) node[k] = val;
-    else
-      node =
-        typeof node[k] === 'object' && node[k] !== null && !Array.isArray(node[k])
-          ? (node[k] as Record<string, unknown>)
-          : ((node[k] = {}), node[k] as Record<string, unknown>);
+    else node = typeof node[k] === 'object' && node[k] !== null && !Array.isArray(node[k]) ? (node[k] as Record<string, unknown>) : ((node[k] = {}), node[k] as Record<string, unknown>);
   });
 }
 
@@ -751,19 +643,12 @@ export function assignNestedVal(tgt: DataRecord, path: string, val: unknown): vo
 export function buildSchemaSnapshot(configuration: InterfaceCfg): SchemaAttr[] {
   return configuration.fields.map((f) => {
     const transforms = { ...(f.transforms ?? {}) };
-    const srcs: Record<
-      string,
-      { mode: MergeMode; mergeKey?: boolean; default?: string; override?: string }
-    > = {};
+    const srcs: Record<string, { mode: MergeMode; mergeKey?: boolean; default?: string; override?: string }> = {};
     configuration.sources.forEach((s) => {
       const mapping = s.mapping[f.name];
       if (mapping) transforms[s.id] = mapping;
       else delete transforms[s.id];
-      if (
-        (s.mergeKey || configuration.mergeKey) === f.name ||
-        s.defaults?.[f.name] ||
-        s.overrides?.[f.name]
-      )
+      if ((s.mergeKey || configuration.mergeKey) === f.name || s.defaults?.[f.name] || s.overrides?.[f.name])
         srcs[s.id] = {
           mode: s.mergeMode,
           ...((s.mergeKey || configuration.mergeKey) === f.name && { mergeKey: true }),
@@ -789,13 +674,7 @@ export function buildSchemaSnapshot(configuration: InterfaceCfg): SchemaAttr[] {
  *
  * @returns New rows and changed-row patches; unchanged rows are omitted.
  */
-export function computeRecordUpdates({
-  data,
-  original,
-  schema,
-  mergeKey,
-  persist,
-}: RecordDiffOpts): DataRecord[] {
+export function computeRecordUpdates({ data, original, schema, mergeKey, persist }: RecordDiffOpts): DataRecord[] {
   const originalById = new Map(original.map((r) => [r._id, r] as const));
   return data.flatMap((c) => {
     const baseline = originalById.get(c._id);
@@ -844,13 +723,7 @@ export function mergeLocalRecords(local: DataRecord[], updates: DataRecord[]): D
  */
 export function normRecordIds(records: DataRecord[]): DataRecord[] {
   const state = {
-    value: records.reduce(
-      (m, r) =>
-        isString(r._id) && HygieneRegex.DIGITS_ONLY_REGEX().test(r._id)
-          ? Math.max(m, Number(r._id))
-          : m,
-      0,
-    ),
+    value: records.reduce((m, r) => (isString(r._id) && HygieneRegex.DIGITS_ONLY_REGEX().test(r._id) ? Math.max(m, Number(r._id)) : m), 0),
   };
   const used = new Set<string>();
   return records.map((r) => {
@@ -882,15 +755,7 @@ export function normRecordIds(records: DataRecord[]): DataRecord[] {
  *
  * @returns The complete export bundle consumed by callbacks and download controls.
  */
-export function createInterfaceExport({
-  configuration,
-  data,
-  original,
-  local,
-  ui,
-  schema,
-  persist,
-}: InterfaceExportOpts): InterfaceExportBundle {
+export function createInterfaceExport({ configuration, data, original, local, ui, schema, persist }: InterfaceExportOpts): InterfaceExportBundle {
   const snapshot = buildSchemaSnapshot(configuration);
   const updates = computeRecordUpdates({
     data,
@@ -916,9 +781,7 @@ export function createInterfaceExport({
  *
  * @returns Whether the candidate has a callable visible-cell accessor.
  */
-function hasVisibleCells(
-  row: unknown,
-): row is TableRow & { getVisibleCells: () => TableRowCell[] } {
+function hasVisibleCells(row: unknown): row is TableRow & { getVisibleCells: () => TableRowCell[] } {
   return isRecord(row) && isFn(row.getVisibleCells);
 }
 
@@ -944,11 +807,7 @@ export function extractVisibleCells(row: TableRow | null | undefined): TableRowC
 export function extract(tgt: unknown, prefix = ''): string[] {
   if (!tgt || typeof tgt !== 'object') return [];
   if (Array.isArray(tgt)) return tgt.length ? extract(tgt[0], prefix ? `${prefix}.0` : '0') : [];
-  return Object.entries(tgt).flatMap(([k, v]) =>
-    typeof v === 'object' && v
-      ? extract(v, prefix ? `${prefix}.${k}` : k)
-      : [prefix ? `${prefix}.${k}` : k],
-  );
+  return Object.entries(tgt).flatMap(([k, v]) => (typeof v === 'object' && v ? extract(v, prefix ? `${prefix}.${k}` : k) : [prefix ? `${prefix}.${k}` : k]));
 }
 
 /**
@@ -960,11 +819,5 @@ export function extract(tgt: unknown, prefix = ''): string[] {
  * @returns Whether the value satisfies the applicable constraint.
  */
 export function valid(val: unknown, type: SchemaAttr['type']): boolean {
-  return !val
-    ? true
-    : type === 'phone'
-      ? PHONE_PATTERN.test(fmtVal(val))
-      : type === 'url'
-        ? LINK_PATTERN.test(fmtVal(val))
-        : true;
+  return !val ? true : type === 'phone' ? PHONE_PATTERN.test(fmtVal(val)) : type === 'url' ? LINK_PATTERN.test(fmtVal(val)) : true;
 }

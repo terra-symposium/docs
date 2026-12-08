@@ -21,10 +21,7 @@ import type { EditorView } from '@codemirror/view';
 CONFIG
 //////////////////////////////////////////////////*/
 
-export const document: Document =
-  typeof globalThis !== 'undefined' && typeof globalThis.document !== 'undefined'
-    ? globalThis.document
-    : (undefined as unknown as Document);
+export const document: Document = typeof globalThis !== 'undefined' && typeof globalThis.document !== 'undefined' ? globalThis.document : (undefined as unknown as Document);
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -73,18 +70,13 @@ export function captureNodePath(root: Node, tgt: Node | null): number[] | null {
  *
  * @return The character offset from the beginning of the editor, or `null` if the node is absent or outside it.
  */
-export function captureLinearOffset(
-  root: HTMLElement,
-  node: Node | null,
-  offset = 0,
-): number | null {
+export function captureLinearOffset(root: HTMLElement, node: Node | null, offset = 0): number | null {
   if (!node) return null;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let total = 0;
   let cur = walker.nextNode();
   while (cur) {
-    if (cur === (node instanceof Text ? node : (node.childNodes[offset] ?? node)))
-      return total + Math.min(offset, cur.textContent?.length ?? 0);
+    if (cur === (node instanceof Text ? node : (node.childNodes[offset] ?? node))) return total + Math.min(offset, cur.textContent?.length ?? 0);
     total += cur.textContent?.length ?? 0;
     cur = walker.nextNode();
   }
@@ -99,11 +91,7 @@ export function captureLinearOffset(
  * @param md Markdown source to insert.
  * @param selection Saved editor selection to restore before insertion, when available.
  */
-export function pasteMd(
-  insert: (md: string, rootEnd?: boolean, selection?: EditorSel | null) => void,
-  md: string,
-  selection?: EditorSel | null,
-): void {
+export function pasteMd(insert: (md: string, rootEnd?: boolean, selection?: EditorSel | null) => void, md: string, selection?: EditorSel | null): void {
   if (typeof window !== 'undefined') {
     window.requestAnimationFrame(() =>
       window.requestAnimationFrame(() => {
@@ -123,11 +111,8 @@ export function pasteMd(
 export function codeViewOf(): EditorView | null {
   if (typeof document === 'undefined') return null;
   return (
-    (
-      (document.activeElement instanceof Element
-        ? document.activeElement.closest<HTMLElement>('.code-block .cm-editor')
-        : null) as (HTMLElement & { cmView?: { view?: EditorView } }) | null
-    )?.cmView?.view ?? null
+    ((document.activeElement instanceof Element ? document.activeElement.closest<HTMLElement>('.code-block .cm-editor') : null) as (HTMLElement & { cmView?: { view?: EditorView } }) | null)?.cmView
+      ?.view ?? null
   );
 }
 
@@ -225,9 +210,7 @@ export function htmlToMd(html: string): string {
         text = el.closest('pre') ? children : `\`${children}\``;
         break;
       case 'pre': {
-        const match = el
-          .querySelector('code')
-          ?.className.match(HygieneRegex.REGEX_LANGUAGE_A_Z0_9_I_REGEX());
+        const match = el.querySelector('code')?.className.match(HygieneRegex.REGEX_LANGUAGE_A_Z0_9_I_REGEX());
         text = `\n\`\`\`${match ? match[1] : 'text'}\n${children.trim()}\n\`\`\`\n`;
         break;
       }

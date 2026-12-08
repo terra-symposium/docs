@@ -16,11 +16,7 @@ import { resolve } from 'node:path';
 CONFIG
 //////////////////////////////////////////////////*/
 
-const [stylingMajor, stylingMinor, stylingPatch] = (
-  JSON.parse(
-    readFileSync(resolve('node_modules/@terra-symposium/styling/package.json'), 'utf8'),
-  ) as { version: string }
-).version
+const [stylingMajor, stylingMinor, stylingPatch] = (JSON.parse(readFileSync(resolve('node_modules/@terra-symposium/styling/package.json'), 'utf8')) as { version: string }).version
   .split('.')
   .map(Number);
 
@@ -30,13 +26,7 @@ TESTS
 
 test(
   'published code fixture has a language header and copy control',
-  {
-    tag: '@viewport:xl',
-    annotation: {
-      type: 'viewport-reason',
-      description: 'Code controls are verified in the desktop Docs layout.',
-    },
-  },
+  { tag: '@viewport:xl', annotation: { type: 'viewport-reason', description: 'Code controls are verified in the desktop Docs layout.' } },
   async ({ page }) => {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto('/1-developer/2-fixture/1-code/');
@@ -45,24 +35,18 @@ test(
     await expect(block.locator('.code-header')).toHaveCSS('display', 'flex');
     await expect(block.locator('.code-header')).toHaveCSS('border-bottom-width', '1px');
     await expect(block.locator('.code-header p')).toHaveText('sh');
-    await expect(block.locator('.code-body [role="textbox"]')).toContainText(
-      'pnpm list @terra-symposium/docs',
-    );
+    await expect(block.locator('.code-body [role="textbox"]')).toContainText('pnpm list @terra-symposium/docs');
     await block.getByRole('button', { name: 'Copy', exact: true }).click();
     await expect(block.getByRole('button', { name: 'Copied', exact: true })).toBeVisible();
   },
 );
 
-test(
-  'published MDX nodes fixture renders graph data',
-  { tag: '@viewport:xl' },
-  async ({ page }) => {
-    await page.goto('/1-developer/2-fixture/4-nodes/');
-    await expect(page.locator('[data-docs-editor-block="Nodes"]')).toBeVisible();
-    await expect(page.getByText('Start', { exact: true })).toBeVisible();
-    await expect(page.getByText('Finish', { exact: true })).toBeVisible();
-  },
-);
+test('published MDX nodes fixture renders graph data', { tag: '@viewport:xl' }, async ({ page }) => {
+  await page.goto('/1-developer/2-fixture/4-nodes/');
+  await expect(page.locator('[data-docs-editor-block="Nodes"]')).toBeVisible();
+  await expect(page.getByText('Start', { exact: true })).toBeVisible();
+  await expect(page.getByText('Finish', { exact: true })).toBeVisible();
+});
 
 /*//////////////////////////////////////////////////
 HELPERS
@@ -76,11 +60,7 @@ HELPERS
  *
  * @returns Completion after the Local/Hosted tab and accordion respond to input.
  */
-async function verifyPublishedMarkdownControls({
-  page,
-}: {
-  page: import('@playwright/test').Page;
-}): Promise<void> {
+async function verifyPublishedMarkdownControls({ page }: { page: import('@playwright/test').Page }): Promise<void> {
   await page.goto('/1-developer/2-fixture/2-controls/');
   await expect(page.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
@@ -89,45 +69,22 @@ async function verifyPublishedMarkdownControls({
   await expect(hostedTab).toBeVisible();
   await hostedTab.click();
   await expect(hostedTab).toHaveAttribute('aria-selected', 'true');
-  await expect(
-    page
-      .getByRole('tabpanel', { name: 'Hosted' })
-      .getByText('Save through the host adapter and confirm the reader route.', { exact: false }),
-  ).toBeVisible();
+  await expect(page.getByRole('tabpanel', { name: 'Hosted' }).getByText('Save through the host adapter and confirm the reader route.', { exact: false })).toBeVisible();
 
-  const hostedAccordion = page
-    .locator('details')
-    .filter({ has: page.locator('summary').filter({ hasText: 'Hosted' }) });
+  const hostedAccordion = page.locator('details').filter({ has: page.locator('summary').filter({ hasText: 'Hosted' }) });
   await hostedAccordion.locator('summary').click();
-  await expect(
-    hostedAccordion.getByText('Save through the host adapter and confirm the reader route.', {
-      exact: false,
-    }),
-  ).toBeVisible();
+  await expect(hostedAccordion.getByText('Save through the host adapter and confirm the reader route.', { exact: false })).toBeVisible();
 }
 
 test(
   'published Markdown uses interactive Styling controls',
-  {
-    tag: '@viewport:xl',
-    annotation: {
-      type: 'viewport-reason',
-      description: 'Published tab and accordion interaction is checked in the desktop Docs layout.',
-    },
-  } as const,
+  { tag: '@viewport:xl', annotation: { type: 'viewport-reason', description: 'Published tab and accordion interaction is checked in the desktop Docs layout.' } } as const,
   verifyPublishedMarkdownControls,
 );
 
 test(
   'the Blocks reference has readable code and tight toolbar spacing',
-  {
-    tag: '@viewport:xl',
-    annotation: {
-      type: 'viewport-reason',
-      description:
-        'The page checks the desktop document title, toolbar, and published code surface.',
-    },
-  },
+  { tag: '@viewport:xl', annotation: { type: 'viewport-reason', description: 'The page checks the desktop document title, toolbar, and published code surface.' } },
   async ({ page }) => {
     await page.goto('/0-consumer/1-authoring/2-blocks/');
     await expect(page.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
@@ -145,10 +102,7 @@ test(
       const toolbar = document.querySelector('[data-docs-body] [data-docs-toolbar-frame]');
       const content = document.querySelector('[data-docs-body-content]');
       if (!toolbar || !content) return null;
-      return (
-        (content.firstElementChild ?? content).getBoundingClientRect().top -
-        toolbar.getBoundingClientRect().bottom
-      );
+      return (content.firstElementChild ?? content).getBoundingClientRect().top - toolbar.getBoundingClientRect().bottom;
     });
     expect(spacing).not.toBeNull();
     expect(spacing!).toBeGreaterThanOrEqual(0);
@@ -170,18 +124,9 @@ test(
 
 test(
   'the Docs presentation fixture uses the control popover surface in both themes',
-  {
-    tag: '@viewport:xl',
-    annotation: {
-      type: 'viewport-reason',
-      description: 'The shared select panel is inspected in light and dark desktop themes.',
-    },
-  },
+  { tag: '@viewport:xl', annotation: { type: 'viewport-reason', description: 'The shared select panel is inspected in light and dark desktop themes.' } },
   async ({ page }) => {
-    test.skip(
-      !(stylingMajor! > 0 || stylingMinor! > 1 || (stylingMinor === 1 && stylingPatch! >= 39)),
-      'Styling 0.1.39 has not been published yet.',
-    );
+    test.skip(!(stylingMajor! > 0 || stylingMinor! > 1 || (stylingMinor === 1 && stylingPatch! >= 39)), 'Styling 0.1.39 has not been published yet.');
     await page.goto('/0-consumer/1-authoring/2-blocks/');
     await expect(page.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
     await page.getByRole('combobox', { name: 'Mode' }).click();

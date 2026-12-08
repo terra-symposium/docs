@@ -55,24 +55,13 @@ import type { DocsHostAdapter } from '@terra-symposium/docs';
 const host: DocsHostAdapter = {
   capabilities: { read: true, write: canEdit, publish: canPublish },
   async invoke(op, input) {
-    const response = await fetch('/api/docs/actions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ op, input }),
-    });
+    const response = await fetch('/api/docs/actions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op, input }) });
     if (!response.ok) return { error: `Docs request failed: ${response.status}` };
     return response.json();
   },
 };
 
-<DocsWorkspace
-  host={host}
-  tree={tree}
-  pathname={pathname}
-  permission={canEdit ? 'write' : 'read'}
-  title={document.title}
-  content={document.content}
-/>;
+<DocsWorkspace host={host} tree={tree} pathname={pathname} permission={canEdit ? 'write' : 'read'} title={document.title} content={document.content} />;
 ```
 
 The host must supply `tree`, `pathname`, `document`, and access decisions from its own route loader. Add `loadDraft` and `publishDraft` to the adapter only when those server operations exist.

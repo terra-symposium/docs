@@ -104,19 +104,7 @@ import { EMPTY_NODES } from '../../lib/runtime/nodes.js';
 import { DOCS_BLOCK_ICONS } from '../docs/blocks/index.js';
 
 // TYPES
-import type {
-  Md,
-  Mode,
-  Tree,
-  DocBody,
-  ToolbarState,
-  AttchType,
-  BlockOpt,
-  DocVer,
-  EditorToolbarAdapter,
-  MenuTree,
-  RepoComponentWithLabel,
-} from '../../lib/types.js';
+import type { Md, Mode, Tree, DocBody, ToolbarState, AttchType, BlockOpt, DocVer, EditorToolbarAdapter, MenuTree, RepoComponentWithLabel } from '../../lib/types.js';
 import type { LexicalEditor, LexicalNode } from 'lexical';
 import type { JSX, ReactNode, MouseEvent, ComponentType } from 'react';
 
@@ -144,12 +132,7 @@ const MENU_WIDTH_CLASS = 'w-56';
  *
  * @returns The icon node, or `null` when the value cannot render an icon.
  */
-const blockIcon = (icon: BlockOpt['icon']): ReactNode =>
-  React.isValidElement(icon)
-    ? icon
-    : typeof icon === 'function'
-      ? React.createElement(icon, { className: ICON_CLASS })
-      : null;
+const blockIcon = (icon: BlockOpt['icon']): ReactNode => (React.isValidElement(icon) ? icon : typeof icon === 'function' ? React.createElement(icon, { className: ICON_CLASS }) : null);
 /**
  * Narrows a host block to entries the toolbar can turn into a source import.
  *
@@ -240,31 +223,11 @@ const ToolbarButton = React.forwardRef<
    * @return The styled button wrapped in its tooltip.
    */
   function ToolbarButton(x, n): JSX.Element {
-    const {
-      children: c,
-      className: v,
-      disabled: d,
-      lbl: l,
-      shortcut: s,
-      onClick: o,
-      onMouseDown: r,
-      active: a,
-      ...p
-    } = x;
+    const { children: c, className: v, disabled: d, lbl: l, shortcut: s, onClick: o, onMouseDown: r, active: a, ...p } = x;
     void a;
     return (
       <TextTooltip content={s ? `${l} (${s})` : l} side="top" align="center" delayDuration={400}>
-        <Button
-          ref={n}
-          variant="ghost"
-          size="xs"
-          aria-label={l}
-          disabled={d}
-          onClick={o}
-          onMouseDown={r}
-          className={cn('h-6 !p-0.5 shadow-none', v)}
-          {...p}
-        >
+        <Button ref={n} variant="ghost" size="xs" aria-label={l} disabled={d} onClick={o} onMouseDown={r} className={cn('h-6 !p-0.5 shadow-none', v)} {...p}>
           {c}
         </Button>
       </TextTooltip>
@@ -346,17 +309,7 @@ export const {
    *
    * @returns The Docs history and save controls, or `null` when no edit actions are available.
    */
-  DocsToolbarActions({
-    activeMode: aMode,
-    editable,
-    size = 'xs',
-    toolbar,
-  }: {
-    activeMode: Mode;
-    editable: boolean;
-    size?: 'sm' | 'xs';
-    toolbar: ToolbarState | null;
-  }): JSX.Element | null {
+  DocsToolbarActions({ activeMode: aMode, editable, size = 'xs', toolbar }: { activeMode: Mode; editable: boolean; size?: 'sm' | 'xs'; toolbar: ToolbarState | null }): JSX.Element | null {
     const edit = useContext(EditStateCtx);
     const [versions, setVersions] = useState<DocVer[]>([]);
     const [historyOpen, setHistoryOpen] = useState(false);
@@ -393,8 +346,7 @@ export const {
       };
     }, [editable, historyEnabled, historyOpen, toolbar?.path]);
     useEffect(() => {
-      if (historyOpen && !selectedVersionId && versions[0])
-        setSelectedVersionId(versions[0].savedAt);
+      if (historyOpen && !selectedVersionId && versions[0]) setSelectedVersionId(versions[0].savedAt);
     }, [historyOpen, selectedVersionId, versions]);
     /**
      * Saves the current document while preventing the toolbar form's default submission.
@@ -449,23 +401,12 @@ export const {
           {aMode === 'edit' && (
             <ButtonGroup>
               <TextTooltip content="Save (⌘S)" side="top" align="center" delayDuration={400}>
-                <Button
-                  size={size}
-                  disabled={!toolbar || !toolbar.dirty}
-                  loading={toolbar?.busy === 'saving'}
-                  onMouseDown={preserveSel}
-                  onClick={(e) => void save(e)}
-                >
+                <Button size={size} disabled={!toolbar || !toolbar.dirty} loading={toolbar?.busy === 'saving'} onMouseDown={preserveSel} onClick={(e) => void save(e)}>
                   Save
                 </Button>
               </TextTooltip>
               {historyEnabled && (
-                <TextTooltip
-                  content="Version History"
-                  side="top"
-                  align="center"
-                  delayDuration={400}
-                >
+                <TextTooltip content="Version History" side="top" align="center" delayDuration={400}>
                   <Button
                     size={size}
                     className="px-0.5"
@@ -474,8 +415,7 @@ export const {
                     onMouseDown={preserveSel}
                     onClick={() => {
                       const firstVersion = versions[0];
-                      if (firstVersion && !selectedVersionId)
-                        setSelectedVersionId(firstVersion.savedAt);
+                      if (firstVersion && !selectedVersionId) setSelectedVersionId(firstVersion.savedAt);
                       setHistoryOpen(true);
                     }}
                   >
@@ -487,9 +427,7 @@ export const {
                 <DialogContent>
                   <DialogHeader>
                     <DialogTitle>Version History</DialogTitle>
-                    <DialogDescription className="sr-only">
-                      Select a version to preview and restore.
-                    </DialogDescription>
+                    <DialogDescription className="sr-only">Select a version to preview and restore.</DialogDescription>
                     <MappedFormFields
                       fields={[
                         {
@@ -518,12 +456,7 @@ export const {
                     />
                   </DialogHeader>
                   <div className={DOCS_LAYOUT_CLASSES.flexScrollArea}>
-                    <CodeBlock
-                      tone="view"
-                      language="mdx"
-                      docsSource
-                      code={preview.markdown.trim() || ' '}
-                    />
+                    <CodeBlock tone="view" language="mdx" docsSource code={preview.markdown.trim() || ' '} />
                   </div>
                   <DialogFooter>
                     <Button variant="ghost" onClick={() => setHistoryOpen(false)}>
@@ -567,15 +500,7 @@ export const {
    *
    * @returns The paired undo and redo controls.
    */
-  Undo({
-    onMouseDown,
-    disabled,
-    adapter,
-  }: {
-    onMouseDown: (e: MouseEvent<HTMLElement>) => void;
-    disabled?: boolean;
-    adapter?: EditorToolbarAdapter | undefined;
-  }): JSX.Element {
+  Undo({ onMouseDown, disabled, adapter }: { onMouseDown: (e: MouseEvent<HTMLElement>) => void; disabled?: boolean; adapter?: EditorToolbarAdapter | undefined }): JSX.Element {
     // UNDO REDO STATE
     const [state, setState] = useState<{
       redo: boolean;
@@ -593,9 +518,7 @@ export const {
        */
       const sync = (): void => {
         const view = codeViewOf();
-        const n = view
-          ? { redo: redoDepth(view.state) > 0, undo: undoDepth(view.state) > 0 }
-          : { redo: false, undo: false };
+        const n = view ? { redo: redoDepth(view.state) > 0, undo: undoDepth(view.state) > 0 } : { redo: false, undo: false };
         setState((c) => (c.undo === n.undo && c.redo === n.redo ? c : n));
       };
       sync();
@@ -708,17 +631,11 @@ export const {
               item: unknown,
             ): item is {
               path: string;
-            } =>
-              Boolean(
-                item && typeof item === 'object' && 'path' in item && typeof item.path === 'string',
-              );
+            } => Boolean(item && typeof item === 'object' && 'path' in item && typeof item.path === 'string');
             setAtts(
               d.filter(hasPath).map((a) => ({
                 path: a.path,
-                name:
-                  'name' in a && typeof a.name === 'string'
-                    ? a.name
-                    : a.path.split('/').pop() || 'attachment',
+                name: 'name' in a && typeof a.name === 'string' ? a.name : a.path.split('/').pop() || 'attachment',
               })),
             );
           })
@@ -754,15 +671,11 @@ export const {
               ?.split('.')[0]
               ?.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ')
               .replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase()) || 'attachment';
-          const c = (att.path.startsWith('http') ? att.path : att.name).replace(
-            HygieneRegex.REGEX_G_REGEX(),
-            '%20',
-          );
+          const c = (att.path.startsWith('http') ? att.path : att.name).replace(HygieneRegex.REGEX_G_REGEX(), '%20');
           let fmt = '';
           if (insertMode === 'link') fmt = `[${lbl}](<${c}>)`;
           else {
-            if (HygieneRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(att.name))
-              fmt = `\n![${lbl}](<${c}>)\n`;
+            if (HygieneRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(att.name)) fmt = `\n![${lbl}](<${c}>)\n`;
             else fmt = `\n<Embed src="${c}" title="${lbl}" />\n`;
           }
           insert(fmt);
@@ -800,12 +713,9 @@ export const {
                 ariaLabel: 'Document Attachment',
                 value: cfg.attachment,
                 placeholder: 'Select an attachment',
-                options:
-                  atts.length === 0
-                    ? [{ value: 'none', label: 'No attachments found', disabled: true }]
-                    : atts.map((a) => ({ value: a.path, label: a.name })),
-                onValueChange: (attachment) => {
-                  setCfg((v) => ({ ...v, attachment }));
+                options: atts.length === 0 ? [{ value: 'none', label: 'No attachments found', disabled: true }] : atts.map((a) => ({ value: a.path, label: a.name })),
+                onValueChange: (attch) => {
+                  setCfg((v) => ({ ...v, attachment: attch }));
                 },
               },
               {
@@ -813,13 +723,7 @@ export const {
                 labelClassName: SECONDARY_TEXT_CLASS,
                 className: FIELD_GAP_CLASS,
                 control: (
-                  <ToggleGroup
-                    aria-label="Format"
-                    type="single"
-                    value={insertMode}
-                    onValueChange={(v) => v && setInsertMode(v as 'embed' | 'link')}
-                    className="justify-start"
-                  >
+                  <ToggleGroup aria-label="Format" type="single" value={insertMode} onValueChange={(v) => v && setInsertMode(v as 'embed' | 'link')} className="justify-start">
                     {(
                       [
                         ['embed', 'Visual Embed'],
@@ -836,12 +740,7 @@ export const {
             ]}
           />
           {/* INSERT */}
-          <Button
-            className="w-full"
-            disabled={!cfg.attachment || cfg.attachment === 'none' || cfg.busy}
-            loading={cfg.busy}
-            onClick={() => void uploaderActions.submit()}
-          >
+          <Button className="w-full" disabled={!cfg.attachment || cfg.attachment === 'none' || cfg.busy} loading={cfg.busy} onClick={() => void uploaderActions.submit()}>
             Insert
           </Button>
         </PopoverContent>
@@ -857,20 +756,10 @@ export const {
    *
    * @returns The nested menu trigger and its component or folder entries.
    */
-  GlobalComponentMenuNode({
-    name,
-    tree,
-    onCopy,
-  }: {
-    name: string;
-    tree: MenuTree;
-    onCopy?: ((comp: RepoComponentWithLabel) => void) | undefined;
-  }): JSX.Element {
+  GlobalComponentMenuNode({ name, tree, onCopy }: { name: string; tree: MenuTree; onCopy?: ((comp: RepoComponentWithLabel) => void) | undefined }): JSX.Element {
     return (
       <DropdownMenuSub>
-        <DropdownMenuSubTrigger className="capitalize">
-          {name.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ')}
-        </DropdownMenuSubTrigger>
+        <DropdownMenuSubTrigger className="capitalize">{name.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ')}</DropdownMenuSubTrigger>
         <DropdownMenuSubContent>
           {tree.components.map((c) => (
             <DropdownMenuItem
@@ -881,9 +770,7 @@ export const {
                 onCopy?.(c);
               }}
             >
-              {(c.displayLabel ?? c.label ?? c.name)
-                .replace(HygieneRegex.REGEX_G_REGEX_7(), ' ')
-                .replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase())}
+              {(c.displayLabel ?? c.label ?? c.name).replace(HygieneRegex.REGEX_G_REGEX_7(), ' ').replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase())}
             </DropdownMenuItem>
           ))}
           {Object.entries(tree.folders).map(([f, s]) => (
@@ -933,24 +820,13 @@ export const {
     // 1. FETCH LOCAL FILES (Allows ALL leaves as valid attachments)
     useEffect(() => {
       if (!ctx) return;
-      const dir = dirname(
-        HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX_2().test(ctx.split('/').pop() || '')
-          ? dirname(ctx)
-          : ctx,
-      );
+      const dir = dirname(HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX_2().test(ctx.split('/').pop() || '') ? dirname(ctx) : ctx);
       actions.read.doc
         .list({ type: 'folderEntries', path: dir })
         .then(({ data: d }) => {
           if (Array.isArray(d))
             setSis(
-              d
-                .filter(
-                  (p: string) =>
-                    p !== ctx &&
-                    dirname(p) === dir &&
-                    /\.(md|mdx|astro|tsx)$/i.test(p.split('/').pop() || ''),
-                )
-                .map((p: string) => ({ path: p, name: p.split('/').pop() || '' })),
+              d.filter((p: string) => p !== ctx && dirname(p) === dir && /\.(md|mdx|astro|tsx)$/i.test(p.split('/').pop() || '')).map((p: string) => ({ path: p, name: p.split('/').pop() || '' })),
             );
         })
         .catch((e) => {
@@ -1031,9 +907,7 @@ export const {
             if (a)
               setSearch((s) => ({
                 ...s,
-                tree: Array.isArray(d)
-                  ? d.filter((n): n is Tree => Boolean(n && typeof n === 'object' && 'type' in n))
-                  : [],
+                tree: Array.isArray(d) ? d.filter((n): n is Tree => Boolean(n && typeof n === 'object' && 'type' in n)) : [],
                 busy: false,
               }));
           })
@@ -1116,12 +990,8 @@ export const {
         if (isNew) {
           // Keep the new page under the current path so its prefix-based `verifyWrite` authorization matches.
           const basePath = ctx ? ctx.replace(HygieneRegex.REGEX_PATTERN_REGEX_2(), '') : '';
-          const sName = search.query.trim()
-            ? search.query.replace(HygieneRegex.REGEX_A_Z0_9_GI_REGEX_2(), '-').toLowerCase()
-            : 'untitled';
-          const nId = basePath
-            ? `${basePath}/${sName}-${Date.now()}.mdx`
-            : `${sName}-${Date.now()}.mdx`;
+          const sName = search.query.trim() ? search.query.replace(HygieneRegex.REGEX_A_Z0_9_GI_REGEX_2(), '-').toLowerCase() : 'untitled';
+          const nId = basePath ? `${basePath}/${sName}-${Date.now()}.mdx` : `${sName}-${Date.now()}.mdx`;
           finalPath = nId;
           // Create a stand-alone document without anchoring it to the group.
           const writeRes = await actions.write.doc
@@ -1152,12 +1022,7 @@ export const {
           if (attRes && attRes.data) {
             // Prefer the reference ID returned by the host when assigning the leaf link target.
             const attch = {
-              leafId:
-                typeof attRes.data === 'object' &&
-                'refId' in attRes.data &&
-                typeof attRes.data.refId === 'string'
-                  ? attRes.data.refId
-                  : leafId,
+              leafId: typeof attRes.data === 'object' && 'refId' in attRes.data && typeof attRes.data.refId === 'string' ? attRes.data.refId : leafId,
               sister: {
                 path: finalPath,
                 name: finalPath.split('/').pop() || finalPath,
@@ -1176,9 +1041,7 @@ export const {
         // 2. Yield to event loop to allow DOM reconciliation
         await new Promise((r) => setTimeout(r, 200));
         // 3. Force focus back into the active editor securely
-        const aEditor = document.querySelector<HTMLElement>(
-          '[contenteditable="true"], .cm-content',
-        );
+        const aEditor = document.querySelector<HTMLElement>('[contenteditable="true"], .cm-content');
         if (aEditor) {
           aEditor.focus({ preventScroll: true });
           const sel = window.getSelection();
@@ -1209,8 +1072,7 @@ export const {
           } catch (_err) {
             console.error(`[Toolbar:Embed] Exception thrown during onInsertMd AST mutation:`, _err);
           }
-        } else
-          console.error(`[Toolbar:Embed] onInsertMd callback is MISSING. Aborting AST injection.`);
+        } else console.error(`[Toolbar:Embed] onInsertMd callback is MISSING. Aborting AST injection.`);
       } catch (_err) {
         clearTransition();
         console.error(`[Toolbar:Embed] Critical pipeline failure during leaf embed process:`, _err);
@@ -1246,14 +1108,9 @@ export const {
           onSelect: (s: { name: string }) => {
             const importName = s.name
               .replace(HygieneRegex.REGEX_PATTERN_REGEX(), '')
-              .replace(/(^|[-_\s])([a-z])/g, (_match, _prefix, letter: string) =>
-                letter.toUpperCase(),
-              )
+              .replace(/(^|[-_\s])([a-z])/g, (_match, _prefix, letter: string) => letter.toUpperCase())
               .replace(/[-_\s]/g, '');
-            onInsert?.(
-              `import ${importName} from '${HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX_2().test(ctx?.split('/').pop() || '') ? '../' : './'}${s.name}';`,
-              `<${importName} />\n`,
-            );
+            onInsert?.(`import ${importName} from '${HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX_2().test(ctx?.split('/').pop() || '') ? '../' : './'}${s.name}';`, `<${importName} />\n`);
           },
         },
       ],
@@ -1296,9 +1153,7 @@ export const {
                       void copyComp(c);
                     }}
                   >
-                    {(c.displayLabel ?? c.label ?? c.name)
-                      .replace(HygieneRegex.REGEX_G_REGEX_7(), ' ')
-                      .replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase())}
+                    {(c.displayLabel ?? c.label ?? c.name).replace(HygieneRegex.REGEX_G_REGEX_7(), ' ').replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase())}
                   </DropdownMenuItem>
                 ))}
                 {Object.entries(menuGroups.globalFolders).map(([f, s]) => (
@@ -1341,9 +1196,7 @@ export const {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Embed Document</DialogTitle>
-              <DialogDescription className="sr-only">
-                Browse the document tree or search to embed a page.
-              </DialogDescription>
+              <DialogDescription className="sr-only">Browse the document tree or search to embed a page.</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 pt-2">
               <Input
@@ -1356,34 +1209,16 @@ export const {
                 }}
               />
               <div className="flex max-h-64 min-h-24 flex-col gap-1 overflow-y-auto pr-2">
-                {search.busy && search.tree.length === 0 && (
-                  <p className="py-4 text-center text-sm text-primary-11">Loading...</p>
-                )}
+                {search.busy && search.tree.length === 0 && <p className="py-4 text-center text-sm text-primary-11">Loading...</p>}
                 {search.query.trim() && (
-                  <Button
-                    variant="outline"
-                    className="mb-2 flex-col items-start gap-y-0 border-dashed py-6"
-                    onClick={() => void embed('', true)}
-                    disabled={search.busy}
-                  >
-                    <span className={DOCS_LAYOUT_CLASSES.controlTitle}>
-                      {search.busy ? 'Creating...' : `Create "${search.query}"`}
-                    </span>
-                    <span className={SECONDARY_TEXT_CLASS}>
-                      Create page and embed as attachment
-                    </span>
+                  <Button variant="outline" className="mb-2 flex-col items-start gap-y-0 border-dashed py-6" onClick={() => void embed('', true)} disabled={search.busy}>
+                    <span className={DOCS_LAYOUT_CLASSES.controlTitle}>{search.busy ? 'Creating...' : `Create "${search.query}"`}</span>
+                    <span className={SECONDARY_TEXT_CLASS}>Create page and embed as attachment</span>
                   </Button>
                 )}
-                {search.query.trim() && !search.busy && filteredLeaves.length === 0 && (
-                  <SearchEmpty query={search.query} />
-                )}
+                {search.query.trim() && !search.busy && filteredLeaves.length === 0 && <SearchEmpty query={search.query} />}
                 {filteredLeaves.map((l) => (
-                  <Button
-                    key={l.path}
-                    variant="ghost"
-                    className="flex-col items-start gap-y-0 py-6"
-                    onClick={() => embed(l.path)}
-                  >
+                  <Button key={l.path} variant="ghost" className="flex-col items-start gap-y-0 py-6" onClick={() => embed(l.path)}>
                     <span className="text-sm font-medium capitalize">{l.title}</span>
                     <span className={SECONDARY_TEXT_CLASS}>
                       {l.breadcrumb ? `${l.breadcrumb} / ` : ''}
@@ -1439,9 +1274,7 @@ export const {
         // 1. Visual Mode (Lexical) - Read from DOM selection safely
         if (!view || view.dom.offsetParent === null) {
           const sel = window.getSelection();
-          const blockCursor = document.querySelector<HTMLElement>(
-            '[data-docs-block-cursor="true"]',
-          );
+          const blockCursor = document.querySelector<HTMLElement>('[data-docs-block-cursor="true"]');
           if (blockCursor && sel?.anchorNode && !blockCursor.contains(sel.anchorNode)) {
             const blockVal = toolbarFocusValue(
               blockCursor,
@@ -1460,12 +1293,7 @@ export const {
             if (el?.closest('.mdxeditor-root, [contenteditable="true"]')) {
               const textBlock = el?.closest('h1, h2, h3, h4, h5, h6, p') as HTMLElement | null;
               if (textBlock) savedBlock.current = textBlock;
-              else if (
-                el
-                  ?.closest('td, th')
-                  ?.closest('[data-docs-editor-block="DocsTable"], [data-block="table"]')
-              )
-                savedBlock.current = null;
+              else if (el?.closest('td, th')?.closest('[data-docs-editor-block="DocsTable"], [data-block="table"]')) savedBlock.current = null;
               const blockVal = el
                 ? toolbarFocusValue(
                     el,
@@ -1503,15 +1331,12 @@ export const {
        * @param e - Event detail containing a selected block or its decorator element.
        */
       const onBlockSelect = (e: Event): void => {
-        const { block: selBlock, decorator } =
-          (e as CustomEvent<{ block?: unknown; decorator?: unknown }>).detail ?? {};
+        const { block: selBlock, decorator } = (e as CustomEvent<{ block?: unknown; decorator?: unknown }>).detail ?? {};
         const block =
           selBlock instanceof HTMLElement
             ? selBlock
             : decorator instanceof HTMLElement
-              ? decorator.querySelector<HTMLElement>(
-                  '[data-docs-editor-block], .math-wrapper, [data-math-code], [data-docs-view-root="true"]',
-                )
+              ? decorator.querySelector<HTMLElement>('[data-docs-editor-block], .math-wrapper, [data-math-code], [data-docs-view-root="true"]')
               : null;
         const blockVal = block
           ? toolbarFocusValue(
@@ -1593,22 +1418,17 @@ export const {
             }
             try {
               if (savedBlock.current) {
-                const editor = (
-                  savedBlock.current.closest<HTMLElement>('[contenteditable="true"]') as
-                    (HTMLElement & { __lexicalEditor?: LexicalEditor }) | null
-                )?.__lexicalEditor;
+                const editor = (savedBlock.current.closest<HTMLElement>('[contenteditable="true"]') as (HTMLElement & { __lexicalEditor?: LexicalEditor }) | null)?.__lexicalEditor;
                 if (editor) {
                   editor.update(() => {
                     const lexicalNode = $getNearestNodeFromDOMNode(savedBlock.current!);
                     if (lexicalNode) {
                       let blockNode: LexicalNode | null = lexicalNode;
-                      while (blockNode && !$isElementNode(blockNode))
-                        blockNode = blockNode.getParent();
+                      while (blockNode && !$isElementNode(blockNode)) blockNode = blockNode.getParent();
                       if (blockNode && $isElementNode(blockNode)) {
                         let replacementNode;
                         if (v === 'p') replacementNode = $createParagraphNode();
-                        else if (v === 'h2' || v === 'h3' || v === 'h4')
-                          replacementNode = $createHeadingNode(v);
+                        else if (v === 'h2' || v === 'h3' || v === 'h4') replacementNode = $createHeadingNode(v);
                         if (replacementNode) {
                           blockNode.getChildren().forEach((c) => {
                             replacementNode.append(c);
@@ -1619,14 +1439,8 @@ export const {
                       }
                     }
                   });
-                } else
-                  console.error(
-                    '[BlockType] [VisualMode] ABORTED: Could not locate __lexicalEditor on editorRoot.',
-                  );
-              } else
-                console.error(
-                  '[BlockType] [VisualMode] ABORTED: No saved cursor context. Ensure the cursor was placed inside the editor before selection.',
-                );
+                } else console.error('[BlockType] [VisualMode] ABORTED: Could not locate __lexicalEditor on editorRoot.');
+              } else console.error('[BlockType] [VisualMode] ABORTED: No saved cursor context. Ensure the cursor was placed inside the editor before selection.');
             } catch (_err) {
               console.error('[BlockType] [VisualMode] CRITICAL PIPELINE FAILURE:', _err);
             }
@@ -1753,18 +1567,7 @@ export const {
     const dirty = toolbar?.dirty ?? false;
     const publishDraft = getDocsHostAdapter()?.publishDraft;
     useEffect(() => {
-      if (
-        docs ||
-        (!findCfg.blind &&
-          !findCfg.case &&
-          !findCfg.find &&
-          !findCfg.full &&
-          !findCfg.open &&
-          !findCfg.replace &&
-          !findContent &&
-          findIdx === 0)
-      )
-        return;
+      if (docs || (!findCfg.blind && !findCfg.case && !findCfg.find && !findCfg.full && !findCfg.open && !findCfg.replace && !findContent && findIdx === 0)) return;
       setFindCfg({ blind: false, case: false, find: '', full: false, open: false, replace: '' });
       setFindIndex(0);
       setFindContent('');
@@ -1779,32 +1582,15 @@ export const {
         live = false;
       };
     }, [docs, findCfg.open, findCfg.find, toolbar]);
-    const findSearchable = useMemo(
-      () =>
-        findCfg.blind
-          ? BLIND_REGEX.reduce((val, expr) => val.replace(expr, ''), findContent)
-          : findContent,
-      [findCfg.blind, findContent],
-    );
+    const findSearchable = useMemo(() => (findCfg.blind ? BLIND_REGEX.reduce((val, expr) => val.replace(expr, ''), findContent) : findContent), [findCfg.blind, findContent]);
     const findMatcher = useMemo(() => {
       if (!findCfg.find) return null;
-      const val = findCfg.blind
-        ? BLIND_REGEX.reduce((text, expr) => text.replace(expr, ''), findCfg.find)
-        : findCfg.find;
+      const val = findCfg.blind ? BLIND_REGEX.reduce((text, expr) => text.replace(expr, ''), findCfg.find) : findCfg.find;
       if (!val) return null;
       const body = val.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&');
-      return new RegExp(
-        findCfg.full ? `(?<!${FIND_WORD})${body}(?!${FIND_WORD})` : body,
-        `${findCfg.case ? 'g' : 'gi'}u`,
-      );
+      return new RegExp(findCfg.full ? `(?<!${FIND_WORD})${body}(?!${FIND_WORD})` : body, `${findCfg.case ? 'g' : 'gi'}u`);
     }, [findCfg]);
-    const findMatches = useMemo(
-      () =>
-        findMatcher && findSearchable
-          ? Array.from(findSearchable.matchAll(findMatcher), (match) => match.index ?? 0)
-          : [],
-      [findMatcher, findSearchable],
-    );
+    const findMatches = useMemo(() => (findMatcher && findSearchable ? Array.from(findSearchable.matchAll(findMatcher), (match) => match.index ?? 0) : []), [findMatcher, findSearchable]);
     const findJsonBlocked = looksLikeJsonBlob(findCfg.find) || looksLikeJsonBlob(findCfg.replace);
     /**
      * Focuses and selects the search field after the find popover has opened.
@@ -1833,19 +1619,10 @@ export const {
      */
     const navigateFind = (backward = false): void => {
       const browser = window as Window & {
-        find?: (
-          val: string,
-          caseSensitive?: boolean,
-          backward?: boolean,
-          wrapAround?: boolean,
-          wholeWord?: boolean,
-          searchInFrames?: boolean,
-          showDialog?: boolean,
-        ) => boolean;
+        find?: (val: string, caseSensitive?: boolean, backward?: boolean, wrapAround?: boolean, wholeWord?: boolean, searchInFrames?: boolean, showDialog?: boolean) => boolean;
       };
       const finder = typeof browser.find === 'function' ? browser.find.bind(browser) : null;
-      if (findCfg.find && !findCfg.blind && findMatches.length)
-        setFindIndex((p) => (p + (backward ? -1 : 1) + findMatches.length) % findMatches.length);
+      if (findCfg.find && !findCfg.blind && findMatches.length) setFindIndex((p) => (p + (backward ? -1 : 1) + findMatches.length) % findMatches.length);
       if (findCfg.find && !findCfg.blind && finder) {
         finder(findCfg.find, findCfg.case, backward, true, false, true, findCfg.full);
         requestAnimationFrame(() => {
@@ -1853,17 +1630,14 @@ export const {
           if (!sel || !sel.rangeCount) return;
           let rect = sel.getRangeAt(0).getBoundingClientRect();
           if (rect.width === 0 && rect.height === 0) {
-            const codemirrorSel = document.querySelector(
-              '.code-block .cm-selectionBackground, .code-block .cm-search-match',
-            );
+            const codemirrorSel = document.querySelector('.code-block .cm-selectionBackground, .code-block .cm-search-match');
             if (codemirrorSel) rect = codemirrorSel.getBoundingClientRect();
           }
           if (rect.width === 0 && rect.height === 0) return;
           const toolbarEl = document.querySelector('[data-docs-toolbar-frame]');
           const top = toolbarEl ? toolbarEl.getBoundingClientRect().bottom : 60;
           if (rect.top < top + 40) window.scrollBy({ top: rect.top - top - 60, behavior: 'auto' });
-          else if (rect.bottom > window.innerHeight - 40)
-            window.scrollBy({ top: rect.bottom - window.innerHeight + 60, behavior: 'auto' });
+          else if (rect.bottom > window.innerHeight - 40) window.scrollBy({ top: rect.bottom - window.innerHeight + 60, behavior: 'auto' });
         });
       }
     };
@@ -1910,8 +1684,7 @@ export const {
         return;
       }
       const tgtPath = toolbar.path;
-      const tgtId =
-        tgtPath.split('/').pop()?.replace(HygieneRegex.REGEX_MDX_I_REGEX(), '') || tgtPath;
+      const tgtId = tgtPath.split('/').pop()?.replace(HygieneRegex.REGEX_MDX_I_REGEX(), '') || tgtPath;
       (async (): Promise<void> => {
         try {
           const res = await actions.write.doc.versions.get({ path: tgtPath });
@@ -1920,8 +1693,7 @@ export const {
           if (Array.isArray(resultData) && resultData.length === 0 && tgtPath !== tgtId) {
             const fallback = await actions.write.doc.versions.get({ path: tgtId });
             if (fallback.error) throw fallback.error;
-            if (Array.isArray(fallback.data) && fallback.data.length > 0)
-              resultData = fallback.data;
+            if (Array.isArray(fallback.data) && fallback.data.length > 0) resultData = fallback.data;
           }
           if (!live || !Array.isArray(resultData)) return;
           setVers(resultData as DocVer[]);
@@ -2008,12 +1780,7 @@ export const {
      *
      * @return `true` after dispatching in edit mode, or `false` when the editor is read-only.
      */
-    const jsonCmd = (
-      detail:
-        | { type: 'decorator'; decorator: string }
-        | { type: 'insert'; block: Record<string, unknown> }
-        | { type: 'list'; list: string },
-    ): boolean => {
+    const jsonCmd = (detail: { type: 'decorator'; decorator: string } | { type: 'insert'; block: Record<string, unknown> } | { type: 'list'; list: string }): boolean => {
       if (mode !== 'edit') return false;
       window.dispatchEvent(new CustomEvent('docs:json-command', { detail }));
       return true;
@@ -2046,11 +1813,7 @@ export const {
       try {
         const view = codeViewOf();
         if (view && view.dom.offsetParent !== null) {
-          if (!view.state.selection.main.empty)
-            text = view.state.sliceDoc(
-              view.state.selection.main.from,
-              view.state.selection.main.to,
-            );
+          if (!view.state.selection.main.empty) text = view.state.sliceDoc(view.state.selection.main.from, view.state.selection.main.to);
         } else {
           const winSel = window.getSelection();
           // Ignore collapsed selections so the entire containing block is not captured.
@@ -2186,19 +1949,14 @@ export const {
               block: jsonBlock('math', {
                 code: "f'(x) = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}",
               }),
-            }) ||
-            insert?.(
-              `\n\n<DocsMath code="f'(x) = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}" />\n\n`,
-            ),
+            }) || insert?.(`\n\n<DocsMath code="f'(x) = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}" />\n\n`),
         },
         {
           group: 'insert',
           value: 'tsdocs',
           label: 'Insert TypeDoc',
           icon: DOCS_BLOCK_ICONS.tsDocs,
-          onSelect: () =>
-            jsonCmd({ type: 'insert', block: jsonBlock('tsDocs', { scope: '' }) }) ||
-            insert?.(`\n\n<TsDocs scope="" />\n\n`),
+          onSelect: () => jsonCmd({ type: 'insert', block: jsonBlock('tsDocs', { scope: '' }) }) || insert?.(`\n\n<TsDocs scope="" />\n\n`),
         },
         {
           group: 'insert',
@@ -2207,8 +1965,7 @@ export const {
           icon: DOCS_BLOCK_ICONS.accordion,
           onSelect: () => {
             const md = '\n\n===[Accordion Item]\n\n' + sSel('Content...') + '\n\n===\n\n';
-            if (!jsonCmd({ type: 'insert', block: jsonBlock('raw', { markdown: md }) }))
-              insert?.(md);
+            if (!jsonCmd({ type: 'insert', block: jsonBlock('raw', { markdown: md }) })) insert?.(md);
           },
         },
         {
@@ -2218,8 +1975,7 @@ export const {
           icon: DOCS_BLOCK_ICONS.tabs,
           onSelect: () => {
             const md = '\n\n|||[Tabs Item]\n\n' + sSel('Content...') + '\n\n|||\n\n';
-            if (!jsonCmd({ type: 'insert', block: jsonBlock('raw', { markdown: md }) }))
-              insert?.(md);
+            if (!jsonCmd({ type: 'insert', block: jsonBlock('raw', { markdown: md }) })) insert?.(md);
           },
         },
         {
@@ -2248,9 +2004,7 @@ export const {
           value: 'attachment',
           label: 'Insert image',
           icon: DOCS_BLOCK_ICONS.docImage,
-          onSelect: () =>
-            jsonCmd({ type: 'insert', block: jsonBlock('docImage', { alt: '', url: '' }) }) ||
-            clickToolbarButton('Insert attachment'),
+          onSelect: () => jsonCmd({ type: 'insert', block: jsonBlock('docImage', { alt: '', url: '' }) }) || clickToolbarButton('Insert attachment'),
         },
         {
           group: 'insert',
@@ -2324,39 +2078,24 @@ export const {
       },
       // Inserts the local placeholder or serializes a received endpoint value as a JSON code block.
       insertCode: (s: 'local' | 'received', e = ''): void => {
-        const code =
-          s === 'received'
-            ? `\n\n<Code language="json" source=${JSON.stringify(e)} />\n\n`
-            : '\n\n<Code language="text">\n{`\nCode...\n`}\n</Code>\n\n';
+        const code = s === 'received' ? `\n\n<Code language="json" source=${JSON.stringify(e)} />\n\n` : '\n\n<Code language="text">\n{`\nCode...\n`}\n</Code>\n\n';
         if (
           jsonCmd({
             type: 'insert',
-            block: jsonBlock(
-              'code',
-              s === 'received'
-                ? { language: 'json', source: e, value: '' }
-                : { language: 'text', value: 'Code...' },
-            ),
+            block: jsonBlock('code', s === 'received' ? { language: 'json', source: e, value: '' } : { language: 'text', value: 'Code...' }),
           })
         )
           return;
         if (insert) {
           const srcLength = codeLength.current;
-          insert(
-            code,
-            codeAtEnd.current || (srcLength > 0 && (codeSel.current?.code?.to ?? -1) >= srcLength),
-            codeSel.current,
-          );
+          insert(code, codeAtEnd.current || (srcLength > 0 && (codeSel.current?.code?.to ?? -1) >= srcLength), codeSel.current);
           codeAtEnd.current = false;
           codeSel.current = null;
           return;
         }
         const curr = toolbarCtx.edit?.code ?? toolbarCtx.edit?.source ?? '';
         const sel = codeSel.current?.code;
-        const range =
-          codeAtEnd.current || !sel
-            ? { from: curr.length, to: curr.length }
-            : { from: Math.min(sel.from, curr.length), to: Math.min(sel.to, curr.length) };
+        const range = codeAtEnd.current || !sel ? { from: curr.length, to: curr.length } : { from: Math.min(sel.from, curr.length), to: Math.min(sel.to, curr.length) };
         const n = `${curr.slice(0, range.from)}${code}${curr.slice(range.to)}`;
         toolbarCtx.edit?.update({ source: n });
         toolbarCtx.edit?.setCode(n);
@@ -2367,9 +2106,7 @@ export const {
         }
         const view = codeViewOf();
         if (view) {
-          const range = codeAtEnd.current
-            ? { from: view.state.doc.length, to: view.state.doc.length }
-            : (codeSel.current?.code ?? view.state.selection.main);
+          const range = codeAtEnd.current ? { from: view.state.doc.length, to: view.state.doc.length } : (codeSel.current?.code ?? view.state.selection.main);
           view.dispatch({
             changes: { from: range.from, insert: code, to: range.to },
             scrollIntoView: true,
@@ -2419,18 +2156,13 @@ export const {
         <div
           className={cn(
             'max-w-full w-full px-6 md:px-10 toolbar-scroll not-prose pointer-events-auto sm:sticky sm:top-10 isolate z-50 self-start overflow-visible text-primary-12 print:hidden',
-            mode === 'view'
-              ? 'mb-5 xl:mb-[4.25rem] !w-full'
-              : 'mx-auto mb-5 xl:mb-[4.25rem] !w-full',
+            mode === 'view' ? 'mb-5 xl:mb-[4.25rem] !w-full' : 'mx-auto mb-5 xl:mb-[4.25rem] !w-full',
           )}
           data-docs-toolbar-frame
           data-docs-toolbar-scroll
           data-can-edit={editable ? 'true' : 'false'}
         >
-          <div
-            aria-hidden="true"
-            className="toolbar-backdrop pointer-events-none absolute inset-x-0 -bottom-12 -top-16 z-0"
-          />
+          <div aria-hidden="true" className="toolbar-backdrop pointer-events-none absolute inset-x-0 -bottom-12 -top-16 z-0" />
           <div className="relative z-10 w-full rounded-lg border border-primary-6 bg-primary-3 shadow-lg shadow-primary-12/20">
             <TooltipProvider>
               <div
@@ -2457,28 +2189,16 @@ export const {
                     )}
                     {docs && quizCtx?.authoredQuiz && (
                       <>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setAuthoredQuizOpen(true)}
-                        >
+                        <Button size="sm" variant="outline" onClick={() => setAuthoredQuizOpen(true)}>
                           Quiz
                         </Button>
                         <Dialog open={authoredQuizOpen} onOpenChange={setAuthoredQuizOpen}>
                           <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
                             <DialogHeader>
                               <DialogTitle>{quizCtx.authoredQuiz.quiz.title}</DialogTitle>
-                              <DialogDescription>
-                                Work through the questions and reveal each answer when ready.
-                              </DialogDescription>
+                              <DialogDescription>Work through the questions and reveal each answer when ready.</DialogDescription>
                             </DialogHeader>
-                            <Quiz
-                              key={quizCtx.markdown}
-                              quiz={quizCtx.authoredQuiz.quiz}
-                              {...(quizCtx.authoredQuiz.renderMd
-                                ? { renderMarkdown: quizCtx.authoredQuiz.renderMd }
-                                : {})}
-                            />
+                            <Quiz key={quizCtx.markdown} quiz={quizCtx.authoredQuiz.quiz} {...(quizCtx.authoredQuiz.renderMd ? { renderMarkdown: quizCtx.authoredQuiz.renderMd } : {})} />
                           </DialogContent>
                         </Dialog>
                       </>
@@ -2492,15 +2212,9 @@ export const {
                           <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
                             <DialogHeader>
                               <DialogTitle>Generate a quiz</DialogTitle>
-                              <DialogDescription>
-                                Build a quiz from the current Docs leaf.
-                              </DialogDescription>
+                              <DialogDescription>Build a quiz from the current Docs leaf.</DialogDescription>
                             </DialogHeader>
-                            <QuizGenerator
-                              title={quizCtx.title}
-                              markdown={quizCtx.markdown}
-                              generate={quizCtx.config.generate}
-                            />
+                            <QuizGenerator title={quizCtx.title} markdown={quizCtx.markdown} generate={quizCtx.config.generate} />
                           </DialogContent>
                         </Dialog>
                       </>
@@ -2537,13 +2251,7 @@ export const {
                       className="ml-auto max-w-full flex-wrap justify-end"
                     >
                       {ATTCH_TYPES.map((f) => (
-                        <ToggleGroupItem
-                          key={f}
-                          value={f}
-                          size="sm"
-                          className="h-6 px-2 text-xs capitalize"
-                          onMouseDown={preserveSel}
-                        >
+                        <ToggleGroupItem key={f} value={f} size="sm" className="h-6 px-2 text-xs capitalize" onMouseDown={preserveSel}>
                           {f}
                         </ToggleGroupItem>
                       ))}
@@ -2554,13 +2262,7 @@ export const {
                     {/* BLOCKS */}
                     <ButtonGroup>
                       {/* BLOCK SELECT */}
-                      <BlockType
-                        disabled={!ready}
-                        toolbar={toolbar}
-                        adapter={adapter}
-                        options={toolbarOpts.blocks}
-                        json={mode === 'edit'}
-                      />
+                      <BlockType disabled={!ready} toolbar={toolbar} adapter={adapter} options={toolbarOpts.blocks} json={mode === 'edit'} />
                       {/* FORMAT */}
                       {toolbarOpts.formats
                         .map(({ key: k, lbl: l, icon: i, shortcut: s, format: f }) => ({
@@ -2572,35 +2274,17 @@ export const {
                             jsonCmd({
                               type: 'decorator',
                               decorator: k === 'strikethrough' ? 'strike-through' : k,
-                            }) ||
-                            (adapter?.format
-                              ? adapter.format(
-                                  k === 'strikethrough'
-                                    ? 'strikethrough'
-                                    : (k as 'bold' | 'italic' | 'underline' | 'link'),
-                                )
-                              : insert?.(f(sSel('text', true)))),
+                            }) || (adapter?.format ? adapter.format(k === 'strikethrough' ? 'strikethrough' : (k as 'bold' | 'italic' | 'underline' | 'link')) : insert?.(f(sSel('text', true)))),
                         }))
                         .map(({ key: k, lbl: l, icon: i, shortcut: s, onClick: o }) => (
-                          <ToolbarButton
-                            key={k}
-                            lbl={l}
-                            shortcut={s}
-                            disabled={!ready}
-                            onMouseDown={preserveSel}
-                            onClick={o}
-                          >
+                          <ToolbarButton key={k} lbl={l} shortcut={s} disabled={!ready} onMouseDown={preserveSel} onClick={o}>
                             {React.createElement(i)}
                           </ToolbarButton>
                         ))}
                       {/* LISTS */}
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <ToolbarButton
-                            lbl="Insert list"
-                            disabled={!ready}
-                            onMouseDown={preserveSel}
-                          >
+                          <ToolbarButton lbl="Insert list" disabled={!ready} onMouseDown={preserveSel}>
                             <ListBulleted />
                           </ToolbarButton>
                         </DropdownMenuTrigger>
@@ -2634,11 +2318,7 @@ export const {
                               icon: i,
                               onClick: () =>
                                 jsonCmd({ type: 'list', list: k === 'check' ? 'bullet' : k }) ||
-                                (adapter?.toggleList
-                                  ? adapter.toggleList(k)
-                                  : toolbar?.toggleList
-                                    ? toolbar.toggleList(k)
-                                    : insert?.(`${p}${sSel(f)}\n`)),
+                                (adapter?.toggleList ? adapter.toggleList(k) : toolbar?.toggleList ? toolbar.toggleList(k) : insert?.(`${p}${sSel(f)}\n`)),
                             }))
                             .map(({ key: k, lbl: l, icon: i, onClick: o }) => (
                               <DropdownMenuItem
@@ -2669,9 +2349,7 @@ export const {
                             if (!editable || !toolbar) return;
                             toolbar.setMode(v).catch((e) => {
                               console.error('[Toolbar:mode] change-failed', { mode: v, error: e });
-                              toast.error(
-                                e instanceof Error ? e.message : 'Failed to change mode.',
-                              );
+                              toast.error(e instanceof Error ? e.message : 'Failed to change mode.');
                               clearTransition();
                             });
                           }}
@@ -2679,12 +2357,7 @@ export const {
                       )}
                       {/* SAVE */}
                       {/* FIND / REPLACE */}
-                      <TextTooltip
-                        content="Find (⌘F)"
-                        side="top"
-                        align="center"
-                        delayDuration={400}
-                      >
+                      <TextTooltip content="Find (⌘F)" side="top" align="center" delayDuration={400}>
                         {docs && (
                           <Popover
                             open={findCfg.open}
@@ -2749,12 +2422,7 @@ export const {
                                 ]}
                               />
                               <div className="flex items-center justify-between text-xs text-primary-11">
-                                <span>
-                                  {findCfg.find &&
-                                    (findMatches.length
-                                      ? `Result ${findIdx + 1}/${findMatches.length}`
-                                      : 'No matches')}
-                                </span>
+                                <span>{findCfg.find && (findMatches.length ? `Result ${findIdx + 1}/${findMatches.length}` : 'No matches')}</span>
                                 {findCfg.blind && <span>Text only</span>}
                               </div>
                               <div className="flex flex-wrap gap-2">
@@ -2802,33 +2470,20 @@ export const {
                                 ))}
                                 <Button
                                   size="xs"
-                                  disabled={
-                                    !findMatches.length ||
-                                    !toolbar ||
-                                    toolbar.busy === 'saving' ||
-                                    findCfg.blind ||
-                                    findJsonBlocked
-                                  }
+                                  disabled={!findMatches.length || !toolbar || toolbar.busy === 'saving' || findCfg.blind || findJsonBlocked}
                                   onClick={() => {
                                     if (findJsonBlocked) {
-                                      toast.error(
-                                        'Paste markdown, not JSON, into find or replace.',
-                                      );
+                                      toast.error('Paste markdown, not JSON, into find or replace.');
                                       return;
                                     }
-                                    if (findMatcher && toolbar)
-                                      toolbar.applySearchText(
-                                        findContent.replace(findMatcher, findCfg.replace),
-                                      );
+                                    if (findMatcher && toolbar) toolbar.applySearchText(findContent.replace(findMatcher, findCfg.replace));
                                   }}
                                   aria-label="Replace"
                                   title="Replace"
                                 >
                                   <CharacterPatterns />
                                 </Button>
-                                {findJsonBlocked && (
-                                  <span className="text-red-11 text-xs">JSON input blocked</span>
-                                )}
+                                {findJsonBlocked && <span className="text-red-11 text-xs">JSON input blocked</span>}
                               </div>
                             </PopoverContent>
                           </Popover>
@@ -2842,9 +2497,7 @@ export const {
                           <Button
                             size="xs"
                             variant="tonal"
-                            disabled={
-                              !ready || !dirty || saving !== null || (toolbar?.optimistic ?? false)
-                            }
+                            disabled={!ready || !dirty || saving !== null || (toolbar?.optimistic ?? false)}
                             onMouseDown={(e) => {
                               e.preventDefault();
                             }}
@@ -2854,12 +2507,7 @@ export const {
                           </Button>
                           {/* SAVE */}
                           <ButtonGroup>
-                            <TextTooltip
-                              content="Save (⌘S)"
-                              side="top"
-                              align="center"
-                              delayDuration={400}
-                            >
+                            <TextTooltip content="Save (⌘S)" side="top" align="center" delayDuration={400}>
                               <Button
                                 size="xs"
                                 disabled={!ready || !dirty}
@@ -2872,12 +2520,7 @@ export const {
                                 Save
                               </Button>
                             </TextTooltip>
-                            <TextTooltip
-                              content="Version History"
-                              side="top"
-                              align="center"
-                              delayDuration={400}
-                            >
+                            <TextTooltip content="Version History" side="top" align="center" delayDuration={400}>
                               <Button
                                 size="xs"
                                 className="px-0.5"
@@ -2899,9 +2542,7 @@ export const {
                               <DialogContent>
                                 <DialogHeader>
                                   <DialogTitle>Version History</DialogTitle>
-                                  <DialogDescription className="sr-only">
-                                    Select a version to preview and restore.
-                                  </DialogDescription>
+                                  <DialogDescription className="sr-only">Select a version to preview and restore.</DialogDescription>
                                   <MappedFormFields
                                     fields={[
                                       {
@@ -2919,9 +2560,7 @@ export const {
                                               <span>
                                                 {v.title} ({new Date(v.savedAt).toLocaleString()})
                                               </span>
-                                              <span className={SECONDARY_TEXT_CLASS}>
-                                                {v.description}
-                                              </span>
+                                              <span className={SECONDARY_TEXT_CLASS}>{v.description}</span>
                                             </span>
                                           ),
                                         })),
@@ -2932,12 +2571,7 @@ export const {
                                   />
                                 </DialogHeader>
                                 <div className={DOCS_LAYOUT_CLASSES.flexScrollArea}>
-                                  <CodeBlock
-                                    tone="view"
-                                    language="mdx"
-                                    docsSource
-                                    code={previewPack.markdown.trim() || ' '}
-                                  />
+                                  <CodeBlock tone="view" language="mdx" docsSource code={previewPack.markdown.trim() || ' '} />
                                 </div>
                                 <DialogFooter>
                                   <Button
@@ -2948,10 +2582,7 @@ export const {
                                   >
                                     Cancel
                                   </Button>
-                                  <Button
-                                    disabled={!selVer}
-                                    onClick={toolbarActions.restorePreview}
-                                  >
+                                  <Button disabled={!selVer} onClick={toolbarActions.restorePreview}>
                                     Restore
                                   </Button>
                                 </DialogFooter>
@@ -2973,11 +2604,7 @@ export const {
                                     await publishDraft(path);
                                     toast.success('Published.');
                                   } catch (err) {
-                                    toast.error(
-                                      err instanceof Error
-                                        ? err.message
-                                        : 'Unable to publish document.',
-                                    );
+                                    toast.error(err instanceof Error ? err.message : 'Unable to publish document.');
                                   }
                                 })();
                               }}
@@ -2989,20 +2616,8 @@ export const {
                       )}
                     </div>
                     <div className="flex items-center gap-0.5">
-                      <Uploader
-                        icon={Image}
-                        insert={insert}
-                        onMouseDown={preserveSel}
-                        disabled={!ready}
-                        ctx={toolbar?.path}
-                      />
-                      <Custom
-                        onInsert={(_statement, v) => insert?.(v, true)}
-                        onInsertMd={insert}
-                        onMouseDown={preserveSel}
-                        disabled={!ready}
-                        ctx={toolbar?.path}
-                      />
+                      <Uploader icon={Image} insert={insert} onMouseDown={preserveSel} disabled={!ready} ctx={toolbar?.path} />
+                      <Custom onInsert={(_statement, v) => insert?.(v, true)} onInsertMd={insert} onMouseDown={preserveSel} disabled={!ready} ctx={toolbar?.path} />
                     </div>
                     <Dialog
                       open={endpointOpen}
@@ -3014,9 +2629,7 @@ export const {
                       <DialogContent>
                         <DialogHeader>
                           <DialogTitle>Receive value</DialogTitle>
-                          <DialogDescription className="sr-only">
-                            Enter an API endpoint to receive code value into the editor.
-                          </DialogDescription>
+                          <DialogDescription className="sr-only">Enter an API endpoint to receive code value into the editor.</DialogDescription>
                         </DialogHeader>
                         <MappedFormFields
                           data={[
@@ -3039,10 +2652,7 @@ export const {
                           >
                             Cancel
                           </Button>
-                          <Button
-                            disabled={!endpoint.trim()}
-                            onClick={insertionActions.receiveCode}
-                          >
+                          <Button disabled={!endpoint.trim()} onClick={insertionActions.receiveCode}>
                             Receive value
                           </Button>
                         </div>

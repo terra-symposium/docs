@@ -10,16 +10,7 @@ TYPES
 /**
  * Runtime value types recognized by {@link validateType}.
  */
-type ValType = {
-  bigint: bigint;
-  boolean: boolean;
-  function: (...args: never[]) => unknown;
-  number: number;
-  object: object | null;
-  string: string;
-  symbol: symbol;
-  undefined: undefined;
-};
+type ValType = { bigint: bigint; boolean: boolean; function: (...args: never[]) => unknown; number: number; object: object | null; string: string; symbol: symbol; undefined: undefined };
 
 /**
  * Narrows a non-null, non-array object to a string-keyed record.
@@ -28,8 +19,7 @@ type ValType = {
  *
  * @returns Whether it is a non-null object and not an array.
  */
-export const isRecord = (val: unknown): val is Record<string, unknown> =>
-  typeof val === 'object' && val !== null && !Array.isArray(val);
+export const isRecord = (val: unknown): val is Record<string, unknown> => typeof val === 'object' && val !== null && !Array.isArray(val);
 
 /**
  * Narrows a value to a boolean primitive.
@@ -47,8 +37,7 @@ export const isBoolean = (val: unknown): val is boolean => typeof val === 'boole
  *
  * @returns Whether the value is callable.
  */
-export const isFn = (val: unknown): val is (...args: never[]) => unknown =>
-  typeof val === 'function';
+export const isFn = (val: unknown): val is (...args: never[]) => unknown => typeof val === 'function';
 
 /**
  * Narrows a value to a number primitive.
@@ -77,7 +66,6 @@ export const isString = (val: unknown): val is string => typeof val === 'string'
  */
 export const trimmed = (val: unknown): string => (typeof val === 'string' ? val.trim() : '');
 
-
 /**
  * Narrows an unknown value when its runtime type matches any listed type.
  *
@@ -86,9 +74,6 @@ export const trimmed = (val: unknown): string => (typeof val === 'string' ? val.
  *
  * @returns Whether the value matches at least one listed runtime type.
  */
-export function validType<T extends readonly (keyof ValType)[]>(
-  types: T,
-  val: unknown,
-): val is ValType[T[number]] {
+export function validType<T extends readonly (keyof ValType)[]>(types: T, val: unknown): val is ValType[T[number]] {
   return types.some((t) => typeof val === t);
 }

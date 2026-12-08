@@ -48,16 +48,9 @@ export function DocsSiteIsland({
       name="Docs site"
       onError={(e, r) => console.error(`[${r.name}]`, e, r.componentStack)}
       fallback={() => (
-        <main
-          aria-labelledby="docs-site-error-title"
-          className="mx-auto my-12 max-w-2xl p-6"
-          role="alert"
-        >
+        <main aria-labelledby="docs-site-error-title" className="mx-auto my-12 max-w-2xl p-6" role="alert">
           <h1 id="docs-site-error-title">Documentation could not load</h1>
-          <p>
-            The Docs interface encountered a rendering error. The rest of this page remains
-            available.
-          </p>
+          <p>The Docs interface encountered a rendering error. The rest of this page remains available.</p>
           <Button variant="outline" onClick={() => window.location.reload()}>
             Reload Docs
           </Button>

@@ -19,13 +19,7 @@ import { Add, TrashCan } from '@carbon/icons-react';
 import { Editor } from './shared.js';
 
 // TYPES
-import type {
-  Content,
-  DocTableCell,
-  DocsBlock,
-  PortableTextBlockEditorProps,
-  PortableTextBlockRendererProps,
-} from '../../../lib/types.js';
+import type { Content, DocTableCell, DocsBlock, PortableTextBlockEditorProps, PortableTextBlockRendererProps } from '../../../lib/types.js';
 
 /*//////////////////////////////////////////////////
 TYPES
@@ -53,11 +47,6 @@ type TableRow = {
  */
 type TableCell = DocTableCell;
 
-
-
-
-
-
 /*//////////////////////////////////////////////////
 HELPERS
 //////////////////////////////////////////////////*/
@@ -71,8 +60,7 @@ HELPERS
  *
  * @return A string suitable for React's `key` attribute.
  */
-const key = (val: unknown, fallback: string): string =>
-  isRec(val) && typeof val._key === 'string' ? val._key : fallback;
+const key = (val: unknown, fallback: string): string => (isRec(val) && typeof val._key === 'string' ? val._key : fallback);
 
 /**
  * Creates a compact identifier for newly inserted table content.
@@ -125,14 +113,7 @@ function Table({ block }: { block: TableBlock }): React.JSX.Element {
    * @returns A nested read-only editor for populated cells, or `null` for an empty cell.
    */
   const renderCell = (c: DocTableCell | undefined): React.JSX.Element | null =>
-    c ? (
-      <Editor
-        content={(Array.isArray(c.content) ? c.content : []) as unknown as Content}
-        docsAttachments={[]}
-        nested
-        readOnly
-      />
-    ) : null;
+    c ? <Editor content={(Array.isArray(c.content) ? c.content : []) as unknown as Content} docsAttachments={[]} nested readOnly /> : null;
   return (
     <ErrBoundary name="TableBlock">
       <section className="my-6 overflow-x-auto" data-docs-editor-block="DocsTable">
@@ -140,10 +121,7 @@ function Table({ block }: { block: TableBlock }): React.JSX.Element {
         <DataTableContent
           columns={Array.from(
             {
-              length: rows.reduce(
-                (m, r) => Math.max(m, Array.isArray(r.cells) ? r.cells.length : 0),
-                0,
-              ),
+              length: rows.reduce((m, r) => Math.max(m, Array.isArray(r.cells) ? r.cells.length : 0), 0),
             },
             (_, i) => ({
               key: String(i),
@@ -169,12 +147,7 @@ function Table({ block }: { block: TableBlock }): React.JSX.Element {
  *
  * @return The editable table controls and cells.
  */
-function TableEditor({
-  attributes: attrs,
-  children,
-  node,
-  path,
-}: PortableTextBlockEditorProps<TableBlock>): React.JSX.Element {
+function TableEditor({ attributes: attrs, children, node, path }: PortableTextBlockEditorProps<TableBlock>): React.JSX.Element {
   const editor = useEditor();
   const block = node;
   const rows = block.rows ?? [];
@@ -186,16 +159,10 @@ function TableEditor({
    *
    * @returns No value; the editor action writes the new rows to the block.
    */
-  const update = (nRows: NonNullable<TableBlock['rows']>): void =>
-    editor.send({ type: 'block.set', at: path, props: { rows: nRows } });
+  const update = (nRows: NonNullable<TableBlock['rows']>): void => editor.send({ type: 'block.set', at: path, props: { rows: nRows } });
   return (
     <ErrBoundary name="TableEditor">
-      <section
-        {...attrs}
-        contentEditable={false}
-        className="my-6 overflow-x-auto rounded-md border border-primary-5 p-3"
-        data-block="table"
-      >
+      <section {...attrs} contentEditable={false} className="my-6 overflow-x-auto rounded-md border border-primary-5 p-3" data-block="table">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <Input
             aria-label="Table heading"
@@ -248,26 +215,13 @@ function TableEditor({
                 {Array.from({ length: colCount }, (_cell, i) => {
                   const Tag = i === 0 ? 'th' : 'td';
                   return (
-                    <Tag
-                      key={r.cells?.[i]?._key ?? i}
-                      className="border border-primary-5 p-1 align-top"
-                    >
+                    <Tag key={r.cells?.[i]?._key ?? i} className="border border-primary-5 p-1 align-top">
                       <Textarea
                         aria-label={`Table cell ${v + 1}, ${i + 1}`}
                         className="min-h-10 w-full resize-y bg-transparent p-1 outline-none"
                         value={((c: TableCell | undefined) => {
                           return Array.isArray(c?.content)
-                            ? c.content
-                                .map((b) =>
-                                  Array.isArray(b.children)
-                                    ? b.children
-                                        .map((c) =>
-                                          'text' in c && typeof c.text === 'string' ? c.text : '',
-                                        )
-                                        .join('')
-                                    : '',
-                                )
-                                .join('\n')
+                            ? c.content.map((b) => (Array.isArray(b.children) ? b.children.map((c) => ('text' in c && typeof c.text === 'string' ? c.text : '')).join('') : '')).join('\n')
                             : '';
                         })(r.cells?.[i])}
                         onChange={({ currentTarget: { value: text } }) => {
@@ -276,9 +230,7 @@ function TableEditor({
                               ...r,
                               cells: Array.from({ length: colCount }, (_cell, x) => {
                                 const curr = r.cells?.[x] ?? cell();
-                                return c === v && x === i
-                                  ? { ...curr, content: cell(text).content ?? [] }
-                                  : curr;
+                                return c === v && x === i ? { ...curr, content: cell(text).content ?? [] } : curr;
                               }),
                             })),
                           );
@@ -288,12 +240,7 @@ function TableEditor({
                   );
                 })}
                 <td className="w-9 p-1">
-                  <Button
-                    aria-label={`Delete row ${v + 1}`}
-                    size="icon"
-                    variant="ghost"
-                    onClick={() => update(rows.filter((_row, i) => i !== v))}
-                  >
+                  <Button aria-label={`Delete row ${v + 1}`} size="icon" variant="ghost" onClick={() => update(rows.filter((_row, i) => i !== v))}>
                     <TrashCan aria-hidden="true" />
                   </Button>
                 </td>
@@ -372,18 +319,8 @@ function TableEditor({
  * | 🖥️ Render | Docs  |
  * | 💾 Save   | Host  |
  */
-export function renderTable({
-  attributes: attrs,
-  children,
-  node,
-  path,
-  readOnly,
-}: PortableTextBlockRendererProps<TableBlock>): React.JSX.Element {
-  return readOnly ? (
-    <Table block={node} />
-  ) : (
-    <TableEditor attributes={attrs} children={children} node={node} path={path} />
-  );
+export function renderTable({ attributes: attrs, children, node, path, readOnly }: PortableTextBlockRendererProps<TableBlock>): React.JSX.Element {
+  return readOnly ? <Table block={node} /> : <TableEditor attributes={attrs} children={children} node={node} path={path} />;
 }
 
 Object.assign(Table, { displayName: 'DocsTablePreview' });

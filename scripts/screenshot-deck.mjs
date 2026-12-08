@@ -18,8 +18,7 @@ CONFIG
 
 const screenshotsDir = path.resolve('tests/results/visual/screenshots');
 const outputFile = path.resolve('tests/results/visual/combined/report.pptx');
-if (!fs.existsSync(screenshotsDir))
-  throw new Error(`Screenshot folder does not exist: ${screenshotsDir}`);
+if (!fs.existsSync(screenshotsDir)) throw new Error(`Screenshot folder does not exist: ${screenshotsDir}`);
 await fs.promises.mkdir(path.dirname(outputFile), { recursive: true });
 await writeScreenshotSlideshowFromDirectory(screenshotsDir, outputFile, {
   title: 'Docs Playwright screenshots',

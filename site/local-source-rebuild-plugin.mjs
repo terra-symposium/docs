@@ -52,9 +52,7 @@ export function localSourceRebuildPlugin({ root }) {
             server.moduleGraph.invalidateAll();
             server.ws.send({ type: 'full-reload', path: '*' });
           } else {
-            console.error(
-              'Docs source rebuild failed; fix the source and save again to refresh the preview.',
-            );
+            console.error('Docs source rebuild failed; fix the source and save again to refresh the preview.');
           }
         } finally {
           building = false;

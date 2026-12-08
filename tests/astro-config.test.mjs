@@ -11,11 +11,7 @@ IMPORTS
 import assert from 'node:assert/strict';
 import process from 'node:process';
 import test from 'node:test';
-import {
-  createConsumerProject,
-  createProjectExportAliases,
-  resolveConsumerDependency,
-} from '../site/project-config.mjs';
+import { createConsumerProject, createProjectExportAliases, resolveConsumerDependency } from '../site/project-config.mjs';
 import siteAstroConfig from '../site/config/astro.config.mjs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,10 +34,7 @@ test('nested consumer metadata and modules resolve independently from the Docs s
   const dependencyRoot = join(consumerRoot, 'node_modules', 'fixture-runtime');
   try {
     await mkdir(dependencyRoot, { recursive: true });
-    await writeFile(
-      join(siteRoot, 'package.json'),
-      JSON.stringify({ name: 'workspace-root', private: true }),
-    );
+    await writeFile(join(siteRoot, 'package.json'), JSON.stringify({ name: 'workspace-root', private: true }));
     await writeFile(
       join(consumerRoot, 'package.json'),
       JSON.stringify({
@@ -51,28 +44,16 @@ test('nested consumer metadata and modules resolve independently from the Docs s
         exports: { '.': './src/index.js', './docs/*': './src/docs/*.js' },
       }),
     );
-    await writeFile(
-      join(dependencyRoot, 'package.json'),
-      JSON.stringify({ name: 'fixture-runtime', main: 'index.cjs' }),
-    );
+    await writeFile(join(dependencyRoot, 'package.json'), JSON.stringify({ name: 'fixture-runtime', main: 'index.cjs' }));
     await writeFile(join(dependencyRoot, 'index.cjs'), 'module.exports = true;\n');
     const consumer = createConsumerProject(siteRoot, 'config');
     assert.equal(consumer.root, resolve(siteRoot, 'config'));
     assert.equal(consumer.manifest.name, 'nested-consumer');
     assert.equal(consumer.manifest.docs.title, 'Nested consumer docs');
-    assert.equal(
-      await realpath(consumer.require.resolve('fixture-runtime')),
-      await realpath(join(dependencyRoot, 'index.cjs')),
-    );
+    assert.equal(await realpath(consumer.require.resolve('fixture-runtime')), await realpath(join(dependencyRoot, 'index.cjs')));
     const aliases = createProjectExportAliases(consumer.manifest, consumer.root);
-    assert.equal(
-      aliases.find(({ find }) => find.test('nested-consumer'))?.replacement,
-      join(consumerRoot, 'src/index.js'),
-    );
-    assert.equal(
-      aliases.find(({ find }) => find.test('nested-consumer/docs/overview'))?.replacement,
-      join(consumerRoot, 'src/docs/$1.js'),
-    );
+    assert.equal(aliases.find(({ find }) => find.test('nested-consumer'))?.replacement, join(consumerRoot, 'src/index.js'));
+    assert.equal(aliases.find(({ find }) => find.test('nested-consumer/docs/overview'))?.replacement, join(consumerRoot, 'src/docs/$1.js'));
     assert.equal(
       resolveConsumerDependency(
         {
@@ -117,48 +98,24 @@ test('Vite leaves CommonJS Astro dependencies external instead of aliasing requi
 });
 test('published site plugins resolve the shared regex helper from the package root', async () => {
   const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-  assert.ok(
-    JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8')).files.includes(
-      'src/lib/regex.mjs',
-    ),
-  );
+  assert.ok(JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8')).files.includes('src/lib/regex.mjs'));
   for (const file of ['site/base-path-remark-plugin.mjs', 'site/docs-content-plugin.mjs']) {
     const pluginPath = join(packageRoot, file);
-    const match = (await readFile(pluginPath, 'utf8')).match(
-      /from ['"]([^'"]*lib\/regex\.mjs)['"]/,
-    );
+    const match = (await readFile(pluginPath, 'utf8')).match(/from ['"]([^'"]*lib\/regex\.mjs)['"]/);
     assert.ok(match, `${file} must import the shared regex helper`);
-    assert.equal(
-      resolve(dirname(pluginPath), match[1]),
-      resolve(packageRoot, 'src/lib/regex.mjs'),
-      `${file} must resolve it in the packed layout`,
-    );
+    assert.equal(resolve(dirname(pluginPath), match[1]), resolve(packageRoot, 'src/lib/regex.mjs'), `${file} must resolve it in the packed layout`);
   }
 });
 test('Docs CLI validates its mode before starting Astro with the resolved options', () => {
   const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-  const result = spawnSync(
-    process.execPath,
-    [join(packageRoot, 'bin/docs.mjs'), 'unsupported-mode'],
-    { cwd: packageRoot, encoding: 'utf8' },
-  );
+  const result = spawnSync(process.execPath, [join(packageRoot, 'bin/docs.mjs'), 'unsupported-mode'], { cwd: packageRoot, encoding: 'utf8' });
   const output = `${result.stdout}${result.stderr}`;
   assert.equal(result.status, 2);
   assert.match(output, /Usage: docs/);
   assert.doesNotMatch(output, /includeAgents|ReferenceError/);
 });
 test('Docs CLI parses server and content options before resolving their defaults', () => {
-  const { options: opts, passthrough } = parseDocsArguments([
-    '--port',
-    '2050',
-    '--host',
-    '127.0.0.1',
-    '--base',
-    '/standards/',
-    '--agents',
-    'false',
-    '--strictPort',
-  ]);
+  const { options: opts, passthrough } = parseDocsArguments(['--port', '2050', '--host', '127.0.0.1', '--base', '/standards/', '--agents', 'false', '--strictPort']);
   assert.equal(opts.get('--port'), '2050');
   assert.equal(opts.get('--host'), '127.0.0.1');
   assert.equal(opts.get('--base'), '/standards/');
@@ -180,10 +137,7 @@ test('Docs init creates a Markdown site and refuses to overwrite it', async () =
     });
     assert.equal(created.status, 0, created.stderr);
     assert.match(await readFile(join(dest, 'docs/index.md'), 'utf8'), /## Welcome/);
-    assert.equal(
-      JSON.parse(await readFile(join(dest, 'package.json'), 'utf8')).scripts.build,
-      'docs build',
-    );
+    assert.equal(JSON.parse(await readFile(join(dest, 'package.json'), 'utf8')).scripts.build, 'docs build');
     const repeated = spawnSync(process.execPath, cmd, {
       cwd: packageRoot,
       encoding: 'utf8',

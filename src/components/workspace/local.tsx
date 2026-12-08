@@ -8,12 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import {
-  downloadMdFile,
-  editedMdSrc,
-  mdDownloadName,
-  splitMdSrc,
-} from '../../lib/docs/local-markdown.js';
+import { downloadMdFile, editedMdSrc, mdDownloadName, splitMdSrc } from '../../lib/docs/local-markdown.js';
 import { docsValToMd, mdToDocsVal } from '../../lib/docs/markdown-model.js';
 import { document } from '../../lib/workspace/editor-dom.js';
 import { useEffect, useState, useMemo } from 'react';
@@ -25,15 +20,7 @@ import { DocsWorkspace } from './hosted.js';
 
 // TYPES
 import type { JSX } from 'react';
-import type {
-  DocsActionOperation,
-  DocsActionResult,
-  DocsHostAdapter,
-  DocsHostAttch,
-  DocsHostTreeNode,
-  DocsLocalPage,
-  DocsLocalWorkspaceProps,
-} from '../../lib/types.js';
+import type { DocsActionOperation, DocsActionResult, DocsHostAdapter, DocsHostAttch, DocsHostTreeNode, DocsLocalPage, DocsLocalWorkspaceProps } from '../../lib/types.js';
 
 /**
  * Normalizes a page identifier or URL to the pathname and fragment used by local routing.
@@ -103,11 +90,7 @@ export function findDocsLocalPage(pages: DocsLocalPage[], val: unknown): DocsLoc
  *
  * @return Matching node and its parents, or `undefined` if the ID is absent.
  */
-function findTreeNode(
-  nodes: DocsHostTreeNode[],
-  id: string,
-  ancestors: DocsHostTreeNode[] = [],
-): { node: DocsHostTreeNode; ancestors: DocsHostTreeNode[] } | undefined {
+function findTreeNode(nodes: DocsHostTreeNode[], id: string, ancestors: DocsHostTreeNode[] = []): { node: DocsHostTreeNode; ancestors: DocsHostTreeNode[] } | undefined {
   for (const node of nodes) {
     if (node.origName === id) return { node, ancestors };
     const found = node.children ? findTreeNode(node.children, id, [...ancestors, node]) : undefined;
@@ -124,11 +107,7 @@ function findTreeNode(
  *
  * @returns The matching leaf and its parent chain, or `undefined` when absent.
  */
-function findTreeLeaf(
-  nodes: DocsHostTreeNode[],
-  id: string,
-  ancestors: DocsHostTreeNode[] = [],
-): { node: DocsHostTreeNode; ancestors: DocsHostTreeNode[] } | undefined {
+function findTreeLeaf(nodes: DocsHostTreeNode[], id: string, ancestors: DocsHostTreeNode[] = []): { node: DocsHostTreeNode; ancestors: DocsHostTreeNode[] } | undefined {
   for (const n of nodes) {
     if (n.type === 'leaf' && n.origName === id) return { node: n, ancestors };
     const found = n.children ? findTreeLeaf(n.children, id, [...ancestors, n]) : undefined;
@@ -177,27 +156,10 @@ COMPONENTS
  * @return The shared workspace displaying the selected Markdown page and any configured host content or quiz controls.
  */
 export function DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.Element {
-  const {
-    tree,
-    pages,
-    pathname,
-    title,
-    description: desc,
-    beforeContent,
-    hue = 145,
-    rootPath = '/',
-    homePath,
-    afterContent,
-    customBlocks,
-    blocks,
-    quiz,
-  } = workspaceOpts;
+  const { tree, pages, pathname, title, description: desc, beforeContent, hue = 145, rootPath = '/', homePath, afterContent, customBlocks, blocks, quiz } = workspaceOpts;
   const [aPath, setActivePath] = useState(pathname);
   const [editedPages, setEditedPages] = useState<Record<string, DocsLocalPage>>({});
-  const availablePages = useMemo(
-    () => pages.map((p) => editedPages[p.id] ?? p),
-    [editedPages, pages],
-  );
+  const availablePages = useMemo(() => pages.map((p) => editedPages[p.id] ?? p), [editedPages, pages]);
   useEffect(() => setActivePath(pathname), [pathname]);
   useEffect(() => {
     /**
@@ -206,12 +168,9 @@ export function DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.
      * @param event Optional navigation event carrying an explicit pathname or URL.
      */
     const updatePath = (event?: Event): void => {
-      const detail = (event as CustomEvent<{ pathname?: unknown; url?: unknown }> | undefined)
-        ?.detail;
+      const detail = (event as CustomEvent<{ pathname?: unknown; url?: unknown }> | undefined)?.detail;
       setActivePath(
-        [detail?.pathname, detail?.url].find(
-          (val): val is string => typeof val === 'string' && val.length > 0,
-        ) ?? `${window.location.pathname}${window.location.search}${window.location.hash}`,
+        [detail?.pathname, detail?.url].find((val): val is string => typeof val === 'string' && val.length > 0) ?? `${window.location.pathname}${window.location.search}${window.location.hash}`,
       );
     };
     document.addEventListener('docs:navigate', updatePath);
@@ -225,10 +184,7 @@ export function DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.
   }, []);
   const page = findDocsLocalPage(availablePages, aPath) ?? availablePages[0];
   const srcBody = page ? splitMdSrc(page.markdown).body : '';
-  const content = useMemo(
-    () => (page ? mdToDocsVal(srcBody, blocks) : []),
-    [blocks, page, srcBody],
-  );
+  const content = useMemo(() => (page ? mdToDocsVal(srcBody, blocks) : []), [blocks, page, srcBody]);
   return (
     <DocsWorkspace
       host={useMemo<DocsHostAdapter>(() => {
@@ -238,12 +194,7 @@ export function DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.
          * @returns The matching local page, or the parent-selected page during server rendering.
          */
         const aPage = (): DocsLocalPage | undefined =>
-          typeof window === 'undefined'
-            ? page
-            : (findDocsLocalPage(
-                availablePages,
-                `${window.location.pathname}${window.location.search}${window.location.hash}`,
-              ) ?? page);
+          typeof window === 'undefined' ? page : (findDocsLocalPage(availablePages, `${window.location.pathname}${window.location.search}${window.location.hash}`) ?? page);
         /**
          * Resolves action arguments to a local Markdown page without guessing ambiguous basenames.
          *
@@ -260,20 +211,12 @@ export function DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.
             findDocsLocalPage(availablePages, val.pathname) ??
             findDocsLocalPage(availablePages, val.origName);
           if (direct) return direct;
-          const req = [val.path, val.pathname, val.id].find(
-            (c) => typeof c === 'string' && c.length > 0,
-          );
+          const req = [val.path, val.pathname, val.id].find((c) => typeof c === 'string' && c.length > 0);
           if (typeof req !== 'string') return aPage();
-          const basename = req
-            .split(HygieneRegex.REGEX_PATTERN_REGEX_4(), 1)[0]
-            ?.split('/')
-            .filter(Boolean)
-            .at(-1);
+          const basename = req.split(HygieneRegex.REGEX_PATTERN_REGEX_4(), 1)[0]?.split('/').filter(Boolean).at(-1);
           const a = aPage();
           if (basename && a?.path.split('/').at(-1) === basename) return a;
-          const matches = availablePages.filter(
-            (c) => c.path.split('/').at(-1) === basename || c.id === basename,
-          );
+          const matches = availablePages.filter((c) => c.path.split('/').at(-1) === basename || c.id === basename);
           return matches.length === 1 ? matches[0] : undefined;
         };
         return {
@@ -306,10 +249,7 @@ export function DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.
             // Standards `skills` section containing the `skills` landing leaf).
             // Resolve the leaf explicitly so a branch collision cannot redirect
             // the selected section to the first section in the TOC.
-            const branches =
-              (res ? findTreeLeaf(tree, res.id) : undefined)?.ancestors.filter(
-                (n) => n.type === 'branch',
-              ) ?? [];
+            const branches = (res ? findTreeLeaf(tree, res.id) : undefined)?.ancestors.filter((n) => n.type === 'branch') ?? [];
             return {
               treeId: branches[0]?.origName ?? tree[0]?.origName ?? 'index',
               ...(branches[1] ? { branchId: branches[1].origName } : {}),
@@ -330,8 +270,7 @@ export function DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.
           buildRoute(treeId, branchId, leafId) {
             const leaf = leafId ? findTreeNode(tree, leafId)?.node : undefined;
             if (leaf?.url) return leaf.url;
-            return ((gChildren, sectChildren) =>
-              firstLeaf(gChildren ?? sectChildren ?? tree)?.url ?? rootPath)(
+            return ((gChildren, sectChildren) => firstLeaf(gChildren ?? sectChildren ?? tree)?.url ?? rootPath)(
               branchId ? findTreeNode(tree, branchId)?.node.children : undefined,
               findTreeNode(tree, treeId)?.node.children,
             );
@@ -354,10 +293,7 @@ export function DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.
            *
            * @returns The local action result or a capability error for unsupported operations.
            */
-          async invoke<T = unknown>(
-            op: DocsActionOperation,
-            input?: unknown,
-          ): Promise<DocsActionResult<T>> {
+          async invoke<T = unknown>(op: DocsActionOperation, input?: unknown): Promise<DocsActionResult<T>> {
             const args = (input ?? {}) as Record<string, unknown>;
             if (op === 'read.doc.list') return { data: tree as T };
             if (op === 'read.doc.get') {
@@ -384,26 +320,18 @@ export function DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.
                * @return Attachments for the resolved page, with legacy display fields added.
                */
               const attchsForPath = (contentPath?: string): DocsHostAttch[] => {
-                return (
-                  (contentPath ? resPage({ path: contentPath }) : (resPage(args) ?? aPage()))
-                    ?.attachments ?? []
-                ).map((attch) => ({ ...attch, title: attch.name, isMd: false }));
+                return ((contentPath ? resPage({ path: contentPath }) : (resPage(args) ?? aPage()))?.attachments ?? []).map((attch) => ({ ...attch, title: attch.name, isMd: false }));
               };
               if (Array.isArray(args.paths)) {
                 return {
-                  data: Object.fromEntries(
-                    args.paths
-                      .filter((p): p is string => typeof p === 'string')
-                      .map((p) => [p, attchsForPath(p)]),
-                  ) as T,
+                  data: Object.fromEntries(args.paths.filter((p): p is string => typeof p === 'string').map((p) => [p, attchsForPath(p)])) as T,
                 };
               }
               return {
                 data: attchsForPath(typeof args.path === 'string' ? args.path : undefined) as T,
               };
             }
-            if (op === 'read.source.body')
-              return { data: mdToDocsVal(String(args.source ?? '')) as T };
+            if (op === 'read.source.body') return { data: mdToDocsVal(String(args.source ?? '')) as T };
             if (op === 'read.util.pathname') return { data: String(args.path ?? aPath) as T };
             if (op === 'read.util.node') {
               const doc = resPage(args);
@@ -414,21 +342,13 @@ export function DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.
             if (op === 'read.tsdocs') return { data: { scopes: [] } as T };
             if (op === 'read.asset.get') {
               const res = await fetch(String(args.path ?? args.id ?? ''));
-              if (!res.ok)
-                return { error: new Error(`Unable to read local attachment (${res.status}).`) };
+              if (!res.ok) return { error: new Error(`Unable to read local attachment (${res.status}).`) };
               return { data: (await res.arrayBuffer()) as T };
             }
             if (op === 'write.doc.save') {
               const doc = resPage(args);
               if (!doc) return { error: new Error('The edited leaf could not be found.') };
-              const body =
-                typeof args.source === 'string'
-                  ? args.source
-                  : docsValToMd(
-                      (Array.isArray(args.content) ? args.content : []) as Parameters<
-                        typeof docsValToMd
-                      >[0],
-                    );
+              const body = typeof args.source === 'string' ? args.source : docsValToMd((Array.isArray(args.content) ? args.content : []) as Parameters<typeof docsValToMd>[0]);
               const next = {
                 ...doc,
                 title: typeof args.title === 'string' ? args.title : doc.title,
@@ -457,9 +377,7 @@ export function DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.
       {...page}
       title={page?.title ?? title}
       {...(page ? { source: srcBody, content } : { content })}
-      {...(page && !customBlocks
-        ? { renderContent: <DocsMd markdown={srcBody} options={blocks} /> }
-        : {})}
+      {...(page && !customBlocks ? { renderContent: <DocsMd markdown={srcBody} options={blocks} /> } : {})}
       {...(beforeContent !== undefined ? { beforeContent } : {})}
       {...(afterContent !== undefined ? { afterContent } : {})}
       {...(customBlocks ? { customBlocks } : {})}

@@ -16,15 +16,7 @@ import { sanitizeName } from '../../lib/workspace/tree.js';
 import { actions } from '../../lib/runtime/action-proxy.js';
 import { cn, notify, warn, isRec, logErr } from '../../lib/runtime/runtime.js';
 import { dirname, docsPath, isDocsPath } from '../../lib/runtime/shared.js';
-import {
-  useEffect,
-  useRef,
-  useState,
-  useMemo,
-  useCallback,
-  createElement,
-  useLayoutEffect,
-} from 'react';
+import { useEffect, useRef, useState, useMemo, useCallback, createElement, useLayoutEffect } from 'react';
 import { toast } from 'sonner';
 import { textAsset, attchPreviewSrc } from './editor.js';
 
@@ -47,21 +39,7 @@ import {
   Textarea,
 } from '@terra-symposium/styling/ui';
 import * as HygieneRegex from '../../lib/regex.mjs';
-import {
-  ArrowUpRight,
-  Box,
-  Copy,
-  Doc,
-  Download,
-  Edit,
-  Link as AttchsLinkIcon,
-  MagicWand,
-  TrashCan,
-  Catalog,
-  Image,
-  LogoYoutube,
-  Upload,
-} from '@carbon/icons-react';
+import { ArrowUpRight, Box, Copy, Doc, Download, Edit, Link as AttchsLinkIcon, MagicWand, TrashCan, Catalog, Image, LogoYoutube, Upload } from '@carbon/icons-react';
 import { CodeBlock, TsDocsSelect } from '../docs/blocks/index.js';
 import { ErrBoundary as DocsErrBoundary } from '@terra-symposium/boundaries/react';
 
@@ -72,10 +50,6 @@ import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
 // TYPES
 import type { JSX } from 'react';
 import type { TreeMenuAction, Leaf, Md, Tree, AttchType, Sister } from '../../lib/types.js';
-
-/*//////////////////////////////////////////////////
-ATTACHMENT CONTROLS
-//////////////////////////////////////////////////*/
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -129,10 +103,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
     });
     return map;
   }, [sisters]);
-  const selItems = useMemo(
-    () => sel.map((p) => sistersMap.get(p)).filter((s): s is Sister => Boolean(s)),
-    [sel, sistersMap],
-  );
+  const selItems = useMemo(() => sel.map((p) => sistersMap.get(p)).filter((s): s is Sister => Boolean(s)), [sel, sistersMap]);
   useEffect(() => {
     if (!viewDlg) return;
   }, [viewDlg]);
@@ -159,24 +130,11 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
     for (const s of sisters) {
       let cat: AttchType = 'other';
       if (s.type === 'youtube') cat = 'youtube';
-      else if (
-        s.name.toLowerCase().endsWith('.pdf') ||
-        (s.path.toLowerCase().split('?')[0] ?? '').endsWith('.pdf') ||
-        s.isMd ||
-        s.type === 'document'
-      )
-        cat = 'document';
+      else if (s.name.toLowerCase().endsWith('.pdf') || (s.path.toLowerCase().split('?')[0] ?? '').endsWith('.pdf') || s.isMd || s.type === 'document') cat = 'document';
       else if (s.type === 'website') cat = 'website';
       else if (s.type === 'tsdocs') cat = 'tsdocs';
-      else if (HygieneRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(s.name))
-        cat = 'image';
-      else if (
-        s.type &&
-        ((val: string): val is AttchType => (ATTCH_TYPES as readonly string[]).includes(val))(
-          s.type,
-        )
-      )
-        cat = s.type;
+      else if (HygieneRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(s.name)) cat = 'image';
+      else if (s.type && ((val: string): val is AttchType => (ATTCH_TYPES as readonly string[]).includes(val))(s.type)) cat = s.type;
       if (!attchFilter.includes(cat)) continue;
       (groups[cat] ??= []).push(s);
     }
@@ -242,14 +200,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
       return;
     }
     try {
-      const res = await fetch(
-        /^(?:\.\.?(?:\/|$))/.test(sis.path)
-          ? new URL(
-              sis.path,
-              new URL(dPath.startsWith('/') ? dPath : `/${dPath}`, window.location.origin),
-            ).toString()
-          : sis.path,
-      );
+      const res = await fetch(/^(?:\.\.?(?:\/|$))/.test(sis.path) ? new URL(sis.path, new URL(dPath.startsWith('/') ? dPath : `/${dPath}`, window.location.origin)).toString() : sis.path);
       if (!res.ok) throw new Error(`Attachment preview failed (${res.status}).`);
       setViewDlg({ ...sis, content: await res.text() });
     } catch (err) {
@@ -272,10 +223,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
       const finalAsset = await uploadAssetChunked(file, docId, {
         onProgress: ({ currentChunk: c, totalChunks: t, message: m }) => {
           if (m) setSisters((p) => p.map((s) => (s.id === tmpId ? { ...s, name: m } : s)));
-          else if (t > 1)
-            setSisters((p) =>
-              p.map((s) => (s.id === tmpId ? { ...s, name: `Uploading (${c}/${t})...` } : s)),
-            );
+          else if (t > 1) setSisters((p) => p.map((s) => (s.id === tmpId ? { ...s, name: `Uploading (${c}/${t})...` } : s)));
         },
       });
       setSisters((p) =>
@@ -333,13 +281,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
     async (v: string, t: AttchType) => {
       setAddDialogOpen(false);
       if ($transition.get() || !dPath || !v.trim()) return;
-      const urls = v
-        .split(HygieneRegex.REGEX_N_S_REGEX())
-        .filter((u) =>
-          t === 'tsdocs'
-            ? u.trim().length > 0
-            : u.startsWith('http') || isDocsPath(u) || u.startsWith('/tsdocs'),
-        );
+      const urls = v.split(HygieneRegex.REGEX_N_S_REGEX()).filter((u) => (t === 'tsdocs' ? u.trim().length > 0 : u.startsWith('http') || isDocsPath(u) || u.startsWith('/tsdocs')));
       if (!urls.length) return;
       setUploading(true);
       await Promise.allSettled(
@@ -347,12 +289,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
           let aType = t;
           if (t === 'other') {
             if ((u.toLowerCase().split('?')[0] ?? '').endsWith('.pdf')) aType = 'document';
-            else if (
-              HygieneRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(
-                u.toLowerCase().split('?')[0] ?? '',
-              )
-            )
-              aType = 'image';
+            else if (HygieneRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(u.toLowerCase().split('?')[0] ?? '')) aType = 'image';
           }
           const tmpId = `temp-${aType}-${Date.now()}-${i}`;
           setSisters((p) => [
@@ -362,14 +299,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
               path: tmpId,
               name: 'Loading...',
               isMd: aType === 'website',
-              title:
-                aType === 'youtube'
-                  ? 'Extracting Transcript...'
-                  : aType === 'document'
-                    ? 'Downloading Document...'
-                    : aType === 'tsdocs'
-                      ? 'Linking Reference...'
-                      : 'Downloading...',
+              title: aType === 'youtube' ? 'Extracting Transcript...' : aType === 'document' ? 'Downloading Document...' : aType === 'tsdocs' ? 'Linking Reference...' : 'Downloading...',
               type: aType,
               sourceUrl: u,
             },
@@ -419,22 +349,12 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                 ...(text === undefined ? {} : { source: text }),
               };
             } else if (aType === 'tsdocs') {
-              const fmtUrl = u.startsWith('http')
-                ? u
-                : u.startsWith('/')
-                  ? `${window.location.origin}${u}`
-                  : `${window.location.origin}${docsPath(`tsdocs/${u}`)}`;
+              const fmtUrl = u.startsWith('http') ? u : u.startsWith('/') ? `${window.location.origin}${u}` : `${window.location.origin}${docsPath(`tsdocs/${u}`)}`;
               const { data: linkData, error: linkErr } = await actions.write.attachment.link({
                 path: docId,
                 url: fmtUrl,
                 type: 'tsdocs',
-                title: (
-                  u
-                    .split('/')
-                    .filter(Boolean)
-                    .pop()
-                    ?.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ') || 'TsDocs Reference'
-                ).replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase()),
+                title: (u.split('/').filter(Boolean).pop()?.replace(HygieneRegex.REGEX_G_REGEX_7(), ' ') || 'TsDocs Reference').replace(HygieneRegex.REGEX_B_W_G_REGEX(), (c) => c.toUpperCase()),
               });
               if (linkErr || !linkData) throw linkErr;
               const { title } = linkData as {
@@ -457,12 +377,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                 type: aType,
               });
               if (error || !data) throw error;
-              const {
-                title,
-                id,
-                path: assetPath,
-                name,
-              } = data as { title: string; id: string; path: string; name: string };
+              const { title, id, path: assetPath, name } = data as { title: string; id: string; path: string; name: string };
               item = {
                 id,
                 path: assetPath,
@@ -473,9 +388,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                 sourceUrl: u,
               };
             }
-            setSisters((p) =>
-              item ? p.map((s) => (s.id === tmpId ? item : s)) : p.filter((s) => s.id !== tmpId),
-            );
+            setSisters((p) => (item ? p.map((s) => (s.id === tmpId ? item : s)) : p.filter((s) => s.id !== tmpId)));
           } catch {
             setSisters((p) => p.filter((s) => s.id !== tmpId));
             toast.error(`Failed to process ${u}`);
@@ -497,29 +410,14 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       const text = e.clipboardData?.getData('text');
       if (text) {
-        const urls = text
-          .split(HygieneRegex.REGEX_N_S_REGEX())
-          .filter((u) => u.startsWith('http') || isDocsPath(u) || u.startsWith('/tsdocs'));
+        const urls = text.split(HygieneRegex.REGEX_N_S_REGEX()).filter((u) => u.startsWith('http') || isDocsPath(u) || u.startsWith('/tsdocs'));
         if (urls.length > 0) {
           e.preventDefault();
           const ytUrls = urls.filter((u) => u.includes('youtube.com') || u.includes('youtu.be'));
           const refUrls = urls.filter((u) => u.includes('/tsdocs/'));
-          const imgUrls = urls.filter((u) =>
-            HygieneRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(
-              u.toLowerCase().split('?')[0] ?? '',
-            ),
-          );
-          const docUrls = [
-            ...urls.filter((u) => (u.toLowerCase().split('?')[0] ?? '').endsWith('.pdf')),
-            ...urls.filter((u) => (u.toLowerCase().split('?')[0] ?? '').endsWith('.json')),
-          ];
-          const webUrls = urls.filter(
-            (u) =>
-              !ytUrls.includes(u) &&
-              !refUrls.includes(u) &&
-              !docUrls.includes(u) &&
-              !imgUrls.includes(u),
-          );
+          const imgUrls = urls.filter((u) => HygieneRegex.REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2().test(u.toLowerCase().split('?')[0] ?? ''));
+          const docUrls = [...urls.filter((u) => (u.toLowerCase().split('?')[0] ?? '').endsWith('.pdf')), ...urls.filter((u) => (u.toLowerCase().split('?')[0] ?? '').endsWith('.json'))];
+          const webUrls = urls.filter((u) => !ytUrls.includes(u) && !refUrls.includes(u) && !docUrls.includes(u) && !imgUrls.includes(u));
           if (ytUrls.length > 0) void addRemote(ytUrls.join('\n'), 'youtube');
           if (refUrls.length > 0) void addRemote(refUrls.join('\n'), 'tsdocs');
           if (docUrls.length > 0) void addRemote(docUrls.join('\n'), 'document');
@@ -548,9 +446,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
       const { path, name, isMd, id } = renameDlg;
       const nFilename = `${sanitizeName(nName)}${name.match(HygieneRegex.REGEX_I_REGEX())?.[0] ?? ''}`;
       const nPath = `${dirname(path) === '.' ? '' : `${dirname(path)}/`}${nFilename}`;
-      setSisters((p) =>
-        p.map((s) => (s.path === path ? { ...s, path: nPath, name: nFilename } : s)),
-      );
+      setSisters((p) => p.map((s) => (s.path === path ? { ...s, path: nPath, name: nFilename } : s)));
       if (isMd) {
         const { error: err } = await actions.write.doc.commit({
           cur: path,
@@ -566,11 +462,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
       toast.success('Renamed successfully');
     } catch (_err) {
       logErr('Attachments:Rename', 'Rename failed', _err);
-      setSisters((p) =>
-        p.map((s) =>
-          s.path === renameDlg.path ? { ...s, path: renameDlg.path, name: renameDlg.name } : s,
-        ),
-      );
+      setSisters((p) => p.map((s) => (s.path === renameDlg.path ? { ...s, path: renameDlg.path, name: renameDlg.name } : s)));
       toast.error('Failed to rename attachment');
     } finally {
       setRenameDlg(null);
@@ -585,9 +477,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
   const remove = async (items: Sister[]) => {
     if (!window.confirm(`Are you sure you want to delete ${items.length} items?`)) return;
     const itemKeys = new Set(items.flatMap((i) => [i.id, i.path].filter(Boolean)));
-    setSisters((p) =>
-      p.filter((s) => !(s.id && itemKeys.has(s.id)) && !(s.path && itemKeys.has(s.path))),
-    );
+    setSisters((p) => p.filter((s) => !(s.id && itemKeys.has(s.id)) && !(s.path && itemKeys.has(s.path))));
     try {
       await Promise.allSettled(
         items.map(async (i) => {
@@ -607,12 +497,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
       });
     }
   };
-  const isDialogOpen =
-    !!mergePdfState ||
-    !!viewDlg ||
-    (renameDlg?.open ?? false) ||
-    (transferDlg?.open ?? false) ||
-    addDialogOpen;
+  const isDialogOpen = !!mergePdfState || !!viewDlg || (renameDlg?.open ?? false) || (transferDlg?.open ?? false) || addDialogOpen;
 
   // GLOBAL KEYBOARD SHORTCUTS
   useEffect(() => {
@@ -657,10 +542,8 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
       menu.style.left = `${Math.max(inset, Math.min(ctxAttch.x, window.innerWidth - width - inset))}px`;
       menu.style.top = `${Math.max(inset, Math.min(ctxAttch.y, window.innerHeight - height - inset))}px`;
       const bounds = menu.getBoundingClientRect();
-      if (bounds.right > window.innerWidth - inset)
-        menu.style.left = `${parseFloat(menu.style.left) - (bounds.right - window.innerWidth + inset)}px`;
-      if (bounds.bottom > window.innerHeight - inset)
-        menu.style.top = `${parseFloat(menu.style.top) - (bounds.bottom - window.innerHeight + inset)}px`;
+      if (bounds.right > window.innerWidth - inset) menu.style.left = `${parseFloat(menu.style.left) - (bounds.right - window.innerWidth + inset)}px`;
+      if (bounds.bottom > window.innerHeight - inset) menu.style.top = `${parseFloat(menu.style.top) - (bounds.bottom - window.innerHeight + inset)}px`;
     };
     clamp();
     const obs = new ResizeObserver(clamp);
@@ -678,18 +561,9 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
      * @param e - Mouse event used to identify the attachment item and menu position.
      */
     const open = (e: globalThis.MouseEvent) => {
-      const id = (
-        e.target instanceof Element
-          ? e.target.closest<HTMLElement>('[data-docs-attachment-id]')
-          : null
-      )?.dataset.docsAttachmentId;
+      const id = (e.target instanceof Element ? e.target.closest<HTMLElement>('[data-docs-attachment-id]') : null)?.dataset.docsAttachmentId;
       const item = id ? sistersMap.get(id) : undefined;
-      if (
-        !(e.target instanceof Element
-          ? e.target.closest<HTMLElement>('[data-docs-attachments]')
-          : null)
-      )
-        return;
+      if (!(e.target instanceof Element ? e.target.closest<HTMLElement>('[data-docs-attachments]') : null)) return;
       e.preventDefault();
       if (item) setCtxAttch({ item, x: e.clientX, y: e.clientY });
       else setAddDialogOpen(true);
@@ -783,20 +657,9 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                           if (e.shiftKey && sel.length > 0) {
                             const i1 = sisters.findIndex((s) => s.path === sel[sel.length - 1]);
                             const i2 = sisters.findIndex((s) => s.path === v.path);
-                            setSel((p) =>
-                              Array.from(
-                                new Set([
-                                  ...(e.metaKey || e.ctrlKey ? p : []),
-                                  ...sisters
-                                    .slice(Math.min(i1, i2), Math.max(i1, i2) + 1)
-                                    .map((s) => s.path),
-                                ]),
-                              ),
-                            );
+                            setSel((p) => Array.from(new Set([...(e.metaKey || e.ctrlKey ? p : []), ...sisters.slice(Math.min(i1, i2), Math.max(i1, i2) + 1).map((s) => s.path)])));
                           } else if (e.metaKey || e.ctrlKey) {
-                            setSel((p) =>
-                              p.includes(v.path) ? p.filter((x) => x !== v.path) : [...p, v.path],
-                            );
+                            setSel((p) => (p.includes(v.path) ? p.filter((x) => x !== v.path) : [...p, v.path]));
                           } else {
                             if (v.type === 'youtube')
                               setViewDlg({
@@ -814,26 +677,14 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                       >
                         <CardHeader>
                           {createElement(
-                            v.type === 'youtube'
-                              ? LogoYoutube
-                              : v.type === 'website'
-                                ? AttchsLinkIcon
-                                : v.type === 'image'
-                                  ? Image
-                                  : v.type === 'tsdocs'
-                                    ? Catalog
-                                    : v.type === 'other'
-                                      ? Box
-                                      : Doc,
+                            v.type === 'youtube' ? LogoYoutube : v.type === 'website' ? AttchsLinkIcon : v.type === 'image' ? Image : v.type === 'tsdocs' ? Catalog : v.type === 'other' ? Box : Doc,
                             {
                               className: 'size-6 text-primary-10',
                               'aria-hidden': 'true',
                             },
                           )}
                           <CardTitle className="truncate text-base">{v.title || v.name}</CardTitle>
-                          <CardDescription className="truncate">
-                            {v.sourceUrl || v.path}
-                          </CardDescription>
+                          <CardDescription className="truncate">{v.sourceUrl || v.path}</CardDescription>
                         </CardHeader>
                       </Card>
                     );
@@ -876,11 +727,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                     label: `Move ${sel.length} items`,
                     onSelect: () => setTransferDlg({ open: true, action: 'cut', items: selItems }),
                   },
-                  ...(selItems.every(
-                    (s) =>
-                      (s.path.toLowerCase().split('?')[0] ?? '').endsWith('.pdf') ||
-                      s.name.toLowerCase().endsWith('.pdf'),
-                  )
+                  ...(selItems.every((s) => (s.path.toLowerCase().split('?')[0] ?? '').endsWith('.pdf') || s.name.toLowerCase().endsWith('.pdf'))
                     ? [
                         {
                           icon: <Doc />,
@@ -891,15 +738,9 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                               if (!window.confirm(`Merge ${selItems.length} PDFs into a single file?`))return;
                               setUploading(true);
                               const tmpId = `temp-merge-${Date.now()}`;
-                              const itemKeys = new Set(
-                                selItems.flatMap((i) => [i.id, i.path].filter(Boolean)),
-                              );
+                              const itemKeys = new Set(selItems.flatMap((i) => [i.id, i.path].filter(Boolean)));
                               setSisters((p) => [
-                                ...p.filter(
-                                  (s) =>
-                                    !(s.id && itemKeys.has(s.id)) &&
-                                    !(s.path && itemKeys.has(s.path)),
-                                ),
+                                ...p.filter((s) => !(s.id && itemKeys.has(s.id)) && !(s.path && itemKeys.has(s.path))),
                                 {
                                   id: tmpId,
                                   path: tmpId,
@@ -923,26 +764,12 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                                     buf = data;
                                   }
                                   const pdfDoc = await PDFDoc.load(buf);
-                                  (
-                                    await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices())
-                                  ).forEach((p) => mergedPdf.addPage(p));
+                                  (await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices())).forEach((p) => mergedPdf.addPage(p));
                                 }
-                                const mergedFile = new File(
-                                  [(await mergedPdf.save()).buffer as ArrayBuffer],
-                                  'Merged-Document.pdf',
-                                  { type: 'application/pdf' },
-                                );
-                                setSisters((p) =>
-                                  p.map((s) =>
-                                    s.id === tmpId ? { ...s, name: 'Uploading Merged PDF...' } : s,
-                                  ),
-                                );
+                                const mergedFile = new File([(await mergedPdf.save()).buffer as ArrayBuffer], 'Merged-Document.pdf', { type: 'application/pdf' });
+                                setSisters((p) => p.map((s) => (s.id === tmpId ? { ...s, name: 'Uploading Merged PDF...' } : s)));
                                 const finalAsset = await uploadAssetChunked(mergedFile, docId, {
-                                  onProgress: ({
-                                    currentChunk: currChunk,
-                                    totalChunks,
-                                    message: msg,
-                                  }) => {
+                                  onProgress: ({ currentChunk: currChunk, totalChunks, message: msg }) => {
                                     if (msg)
                                       setSisters((p) =>
                                         p.map((s) => (s.id === tmpId ? { ...s, name: msg } : s)),
@@ -979,11 +806,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                                 );
                                 toast.success('PDFs merged successfully.');
                               } catch (_err) {
-                                logErr(
-                                  'Attachments:Merge',
-                                  'Fatal exception caught during PDF merge',
-                                  _err,
-                                );
+                                logErr('Attachments:Merge', 'Fatal exception caught during PDF merge', _err);
                                 toast.error('Failed to merge PDFs.');
                                 setSisters([...sisters]);
                               } finally {
@@ -1007,9 +830,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                     ? [
                         {
                           onSelect: () => {
-                            setRenameInput(
-                              ctxAttch.item.name.replace(HygieneRegex.REGEX_I_REGEX(), ''),
-                            );
+                            setRenameInput(ctxAttch.item.name.replace(HygieneRegex.REGEX_I_REGEX(), ''));
                             setRenameDlg({
                               open: true,
                               path: ctxAttch.item.path,
@@ -1026,14 +847,12 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                   {
                     icon: <Copy />,
                     label: 'Copy to...',
-                    onSelect: () =>
-                      setTransferDlg({ open: true, action: 'copy', items: [ctxAttch.item] }),
+                    onSelect: () => setTransferDlg({ open: true, action: 'copy', items: [ctxAttch.item] }),
                   },
                   {
                     icon: <ArrowUpRight />,
                     label: 'Move to...',
-                    onSelect: () =>
-                      setTransferDlg({ open: true, action: 'cut', items: [ctxAttch.item] }),
+                    onSelect: () => setTransferDlg({ open: true, action: 'cut', items: [ctxAttch.item] }),
                   },
                   ...(ctxAttch.item.isMd
                     ? [
@@ -1059,25 +878,17 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                                   void (async () => {
                                     const path = ctxAttch.item.path;
                                     if (!path) return;
-                                    const name = window.prompt(
-                                      'Duplicate file name',
-                                      `${path.split('/').at(-1)?.replace(HygieneRegex.REGEX_MD_MDX_I_REGEX(), '') ?? ''}-copy`,
-                                    );
+                                    const name = window.prompt('Duplicate file name', `${path.split('/').at(-1)?.replace(HygieneRegex.REGEX_MD_MDX_I_REGEX(), '') ?? ''}-copy`);
                                     if (!name) return;
                                     try {
-                                      const { data: docData, error: readErr } =
-                                        await actions.read.doc.get({ path });
-                                      if (readErr || !docData)
-                                        throw readErr || new Error('Failed to read doc.');
+                                      const { data: docData, error: readErr } = await actions.read.doc.get({ path });
+                                      if (readErr || !docData) throw readErr || new Error('Failed to read doc.');
                                       const nPath = `${dirname(path)}/${sanitizeName(name)}.mdx`;
-                                      const { data, error: writeErr } =
-                                        await actions.write.doc.save({
-                                          path: nPath,
-                                          source: (docData as Record<string, unknown>)
-                                            .source as string,
-                                        });
-                                      if (writeErr || !data)
-                                        throw writeErr || new Error('Failed to duplicate.');
+                                      const { data, error: writeErr } = await actions.write.doc.save({
+                                        path: nPath,
+                                        source: (docData as Record<string, unknown>).source as string,
+                                      });
+                                      if (writeErr || !data) throw writeErr || new Error('Failed to duplicate.');
                                       const duplicateData = data as Record<string, unknown>;
                                       setSisters((p) => [
                                         ...p,
@@ -1116,11 +927,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                 ]) as TreeMenuAction[]
           ).map((a, i) =>
             a.separator ? (
-              <div
-                key={`separator-${i}`}
-                role="separator"
-                className="mx-1.5 my-1 h-px bg-primary-6/50"
-              />
+              <div key={`separator-${i}`} role="separator" className="mx-1.5 my-1 h-px bg-primary-6/50" />
             ) : (
               <Button
                 variant="primary-ghost"
@@ -1162,10 +969,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Multiple PDFs Selected</DialogTitle>
-              <DialogDescription>
-                Would you like to merge these {mergePdfState.pdfs.length} PDFs into a single file,
-                or upload them separately?
-              </DialogDescription>
+              <DialogDescription>Would you like to merge these {mergePdfState.pdfs.length} PDFs into a single file, or upload them separately?</DialogDescription>
             </DialogHeader>
             <DialogFooter className="flex gap-2 sm:justify-between">
               <Button
@@ -1174,10 +978,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                   [...mergePdfState.pdfs, ...mergePdfState.others].forEach((f, i) => {
                     const isMdFile = HygieneRegex.REGEX_MD_MDX_I_REGEX().test(f.name);
                     const tmpId = `temp-${Date.now()}-${i}`;
-                    setSisters((p) => [
-                      ...p,
-                      { id: tmpId, path: tmpId, name: f.name, isMd: isMdFile, type: 'document' },
-                    ]);
+                    setSisters((p) => [...p, { id: tmpId, path: tmpId, name: f.name, isMd: isMdFile, type: 'document' }]);
                     void processUpload(f, tmpId, isMdFile);
                   });
                   setMergePdfState(null);
@@ -1196,18 +997,9 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                     const mergedPdf = await PDFDoc.create();
                     for (const pdf of mergePdfState.pdfs) {
                       const pdfDoc = await PDFDoc.load(await pdf.arrayBuffer());
-                      (await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices())).forEach((p) =>
-                        mergedPdf.addPage(p),
-                      );
+                      (await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices())).forEach((p) => mergedPdf.addPage(p));
                     }
-                    [
-                      new File(
-                        [(await mergedPdf.save()).buffer as ArrayBuffer],
-                        'Merged-Document.pdf',
-                        { type: 'application/pdf' },
-                      ),
-                      ...mergePdfState.others,
-                    ].forEach((f, i) => {
+                    [new File([(await mergedPdf.save()).buffer as ArrayBuffer], 'Merged-Document.pdf', { type: 'application/pdf' }), ...mergePdfState.others].forEach((f, i) => {
                       const isMdFile = HygieneRegex.REGEX_MD_MDX_I_REGEX().test(f.name);
                       const tmpId = `temp-${Date.now()}-${i}`;
                       setSisters((p) => [
@@ -1223,11 +1015,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                       void processUpload(f, tmpId, isMdFile);
                     });
                   } catch (_err) {
-                    logErr(
-                      'Attachments:UploadMerge',
-                      'Fatal exception caught during PDF merge',
-                      _err,
-                    );
+                    logErr('Attachments:UploadMerge', 'Fatal exception caught during PDF merge', _err);
                     toast.error('Failed to merge PDFs.');
                   } finally {
                     setUploading(false);
@@ -1243,30 +1031,13 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
           <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-4xl">
             <DialogHeader>
               <DialogTitle>{viewDlg.title || viewDlg.name}</DialogTitle>
-              <DialogDescription className="truncate">
-                {viewDlg.sourceUrl || viewDlg.path}
-              </DialogDescription>
+              <DialogDescription className="truncate">{viewDlg.sourceUrl || viewDlg.path}</DialogDescription>
             </DialogHeader>
             <div className="min-h-0 flex-1 overflow-y-auto py-4">
               {viewDlg.isMd ? (
-                <CodeBlock
-                  docsSource
-                  code={
-                    typeof viewDlg.content === 'string'
-                      ? viewDlg.content
-                      : attchPreviewSrc(viewDlg.content) || ''
-                  }
-                  language="mdx"
-                  tone="view"
-                  className="my-0 text-xs"
-                />
+                <CodeBlock docsSource code={typeof viewDlg.content === 'string' ? viewDlg.content : attchPreviewSrc(viewDlg.content) || ''} language="mdx" tone="view" className="my-0 text-xs" />
               ) : textAsset(viewDlg) ? (
-                <CodeBlock
-                  code={typeof viewDlg.content === 'string' ? viewDlg.content : ''}
-                  language="text"
-                  tone="view"
-                  className="my-0 text-xs"
-                />
+                <CodeBlock code={typeof viewDlg.content === 'string' ? viewDlg.content : ''} language="text" tone="view" className="my-0 text-xs" />
               ) : (
                 <div className="flex flex-col items-center justify-center gap-4 py-12 text-primary-11">
                   <Doc className="size-16 opacity-50" aria-hidden="true" />
@@ -1280,22 +1051,18 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                           if (!viewDlg) return;
                           try {
                             if (viewDlg.type === 'tsdocs') {
-                              const scope =
-                                viewDlg.path.match(HygieneRegex.REGEX_DOCS_TSDOCS_REGEX())?.[1] ??
-                                viewDlg.path;
+                              const scope = viewDlg.path.match(HygieneRegex.REGEX_DOCS_TSDOCS_REGEX())?.[1] ?? viewDlg.path;
                               const { data, error } = await actions.read.tsdocs({ scope });
                               if (!error && data?.docs) {
                                 const url = URL.createObjectURL(
                                   new Blob(
                                     [
                                       JSON.stringify(
-                                        (Array.isArray(data.docs) ? data.docs : [])
-                                          .filter(isRec)
-                                          .map((d) => ({
-                                            title: d.title,
-                                            slug: d.slug,
-                                            source: d.body,
-                                          })),
+                                        (Array.isArray(data.docs) ? data.docs : []).filter(isRec).map((d) => ({
+                                          title: d.title,
+                                          slug: d.slug,
+                                          source: d.body,
+                                        })),
                                         null,
                                         2,
                                       ),
@@ -1318,29 +1085,16 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                               return;
                             }
                             let dlName = viewDlg.title || viewDlg.name;
-                            const extMatch = viewDlg.path
-                              .split('?')[0]
-                              ?.match(HygieneRegex.REGEX_A_Z0_9_I_REGEX());
-                            if (
-                              extMatch &&
-                              !dlName.toLowerCase().endsWith(extMatch[0].toLowerCase())
-                            )
-                              dlName = `${dlName}${extMatch[0]}`;
-                            else if (
-                              viewDlg.type === 'document' &&
-                              !dlName.toLowerCase().endsWith('.pdf')
-                            )
-                              dlName = `${dlName}.pdf`;
+                            const extMatch = viewDlg.path.split('?')[0]?.match(HygieneRegex.REGEX_A_Z0_9_I_REGEX());
+                            if (extMatch && !dlName.toLowerCase().endsWith(extMatch[0].toLowerCase())) dlName = `${dlName}${extMatch[0]}`;
+                            else if (viewDlg.type === 'document' && !dlName.toLowerCase().endsWith('.pdf')) dlName = `${dlName}.pdf`;
                             const { data, error } = await actions.read.asset.get({
                               path: viewDlg.path,
                             });
                             if (error || !data) throw error;
                             const url = URL.createObjectURL(
                               new Blob([data], {
-                                type:
-                                  viewDlg.type === 'document'
-                                    ? 'application/pdf'
-                                    : 'application/octet-stream',
+                                type: viewDlg.type === 'document' ? 'application/pdf' : 'application/octet-stream',
                               }),
                             );
                             const a = document.createElement('a');
@@ -1378,9 +1132,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Rename Attachment</DialogTitle>
-              <DialogDescription>
-                Assign folder-compliant file identity token string parameters.
-              </DialogDescription>
+              <DialogDescription>Assign folder-compliant file identity token string parameters.</DialogDescription>
             </DialogHeader>
             <div className="py-4">
               <MappedFormFields
@@ -1423,9 +1175,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                 {transferDlg.action === 'copy' ? 'Copy' : 'Move'} Asset
                 {transferDlg.items.length > 1 ? 's' : ''}
               </DialogTitle>
-              <DialogDescription>
-                Shift structural components between system documents.
-              </DialogDescription>
+              <DialogDescription>Shift structural components between system documents.</DialogDescription>
             </DialogHeader>
             <MappedFormFields
               className="py-4"
@@ -1470,13 +1220,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                 loading={transferring}
                 onClick={() => {
                   void (async () => {
-                    if (
-                      !transferDlg ||
-                      !transferTgt ||
-                      transferTgt === 'none' ||
-                      transferDlg.items.length === 0
-                    )
-                      return;
+                    if (!transferDlg || !transferTgt || transferTgt === 'none' || transferDlg.items.length === 0) return;
                     setTransferring(true);
                     try {
                       let destPath = transferTgt;
@@ -1493,8 +1237,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                           title,
                           source: '',
                         });
-                        if (createErr || !nDoc)
-                          throw createErr || new Error('Failed to create new page.');
+                        if (createErr || !nDoc) throw createErr || new Error('Failed to create new page.');
                         destPath = nPath;
                       }
                       if (transferDlg.action === 'copy')
@@ -1541,20 +1284,11 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                               });
                           }),
                         );
-                        const itemKeys = new Set(
-                          transferDlg.items.flatMap((i) => [i.id, i.path].filter(Boolean)),
-                        );
-                        setSisters((p) =>
-                          p.filter(
-                            (s) =>
-                              !(s.id && itemKeys.has(s.id)) && !(s.path && itemKeys.has(s.path)),
-                          ),
-                        );
+                        const itemKeys = new Set(transferDlg.items.flatMap((i) => [i.id, i.path].filter(Boolean)));
+                        setSisters((p) => p.filter((s) => !(s.id && itemKeys.has(s.id)) && !(s.path && itemKeys.has(s.path))));
                       }
                       setSel([]);
-                      toast.success(
-                        `Successfully ${transferDlg.action === 'copy' ? 'copied' : 'moved'} attachments.`,
-                      );
+                      toast.success(`Successfully ${transferDlg.action === 'copy' ? 'copied' : 'moved'} attachments.`);
                     } catch (_err) {
                       logErr('Attachments:Transfer', 'Transfer failed', _err);
                       toast.error(`Failed to ${transferDlg.action} attachments.`);
@@ -1636,12 +1370,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                     fields={[
                       {
                         id: 'attachment-import-value',
-                        label:
-                          dialogMode === 'tsdocs'
-                            ? 'Select Reference'
-                            : !['youtube', 'website'].includes(dialogMode)
-                              ? 'Or Import via URL'
-                              : 'Import via URL',
+                        label: dialogMode === 'tsdocs' ? 'Select Reference' : !['youtube', 'website'].includes(dialogMode) ? 'Or Import via URL' : 'Import via URL',
                         control:
                           dialogMode === 'tsdocs' ? (
                             <TsDocsSelect
@@ -1698,11 +1427,7 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
                   >
                     Back
                   </Button>
-                  <Button
-                    disabled={!urlInput.trim() || uploading}
-                    loading={uploading}
-                    onClick={() => void addRemote(urlInput, dialogMode)}
-                  >
+                  <Button disabled={!urlInput.trim() || uploading} loading={uploading} onClick={() => void addRemote(urlInput, dialogMode)}>
                     {dialogMode === 'tsdocs' ? 'Attach Reference' : 'Attach URL'}
                   </Button>
                 </>

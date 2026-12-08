@@ -49,10 +49,7 @@ const args = [
   '--root',
   root,
   '--config',
-  relative(
-    root,
-    resolve(dirname(fileURLToPath(import.meta.url)), '..', 'site/config/astro.config.mjs'),
-  ),
+  relative(root, resolve(dirname(fileURLToPath(import.meta.url)), '..', 'site/config/astro.config.mjs')),
 ];
 const docsRoot = resolve(root, 'docs');
 const publicRoot = resolve(consumerProject.root, 'dist/public');
@@ -79,10 +76,7 @@ function stripMdxImports(src) {
     .split(HygieneRegex.FENCED_CODE_BLOCK_G_REGEX())
     .map((part, i) => {
       if (i % 2) return part;
-      return part.replace(
-        /^[ \t]*import\b[^\n]*(?:\n[ \t]+[^\n]*)*?\bfrom\s*(['"])[^'"\n]+\1;?[ \t]*$/gm,
-        ' ',
-      );
+      return part.replace(/^[ \t]*import\b[^\n]*(?:\n[ \t]+[^\n]*)*?\bfrom\s*(['"])[^'"\n]+\1;?[ \t]*$/gm, ' ');
     })
     .join('');
 }
@@ -91,8 +85,7 @@ const configuredAgents = docsCfg.includeAgents ?? docsCfg.includeSkills ?? true;
 const agentsOpt = opts.get('--agents') ?? opts.get('--skills');
 const requestedBase = (opts.get('--base') ?? docsCfg.base ?? '/').trim();
 const base = requestedBase.endsWith('/') ? requestedBase : `${requestedBase}/`;
-const port =
-  opts.get('--port') ?? (mode === 'dev' ? process.env.DOCS_DEV_PORT : undefined) ?? docsCfg.port;
+const port = opts.get('--port') ?? (mode === 'dev' ? process.env.DOCS_DEV_PORT : undefined) ?? docsCfg.port;
 const host = opts.get('--host') ?? docsCfg.host;
 
 /*//////////////////////////////////////////////////
@@ -105,9 +98,7 @@ HELPERS
  */
 async function buildSearchIndex() {
   const files = [];
-  const dirs = [
-    { path: docsRoot, entries: await readdir(docsRoot, { withFileTypes: true }), index: 0 },
-  ];
+  const dirs = [{ path: docsRoot, entries: await readdir(docsRoot, { withFileTypes: true }), index: 0 }];
   while (dirs.length > 0) {
     const directory = dirs.at(-1);
     if (directory.index >= directory.entries.length) {
@@ -115,38 +106,22 @@ async function buildSearchIndex() {
       continue;
     }
     const entry = directory.entries[directory.index++];
-    if (entry.name.startsWith('.') || (entry.isDirectory() && excludedDirs.has(entry.name)))
-      continue;
+    if (entry.name.startsWith('.') || (entry.isDirectory() && excludedDirs.has(entry.name))) continue;
     const path = join(directory.path, entry.name);
-    if (entry.isDirectory())
-      dirs.push({ path, entries: await readdir(path, { withFileTypes: true }), index: 0 });
+    if (entry.isDirectory()) dirs.push({ path, entries: await readdir(path, { withFileTypes: true }), index: 0 });
     else if (['.md', '.mdx'].includes(extname(entry.name).toLowerCase())) {
       files.push({ path, relativePath: relative(docsRoot, path) });
     }
   }
   const visibleFiles = files.filter((f) => includeAgents || !isAgentsContent(f.relativePath));
-  if (
-    !visibleFiles.some((file) =>
-      ['index.md', 'index.mdx'].includes(file.relativePath.toLowerCase()),
-    ) &&
-    docsCfg.readmeAsIndex !== false
-  ) {
+  if (!visibleFiles.some((file) => ['index.md', 'index.mdx'].includes(file.relativePath.toLowerCase())) && docsCfg.readmeAsIndex !== false) {
     const readmePath = resolve(root, 'README.md');
     if (existsSync(readmePath)) visibleFiles.push({ path: readmePath, relativePath: 'index.md' });
   }
-  if (visibleFiles.length === 0)
-    throw new Error(
-      'No Markdown files found in docs/ and no README.md is available for the home page.',
-    );
-  const misplaced = visibleFiles.filter(
-    (f) =>
-      !['index.md', 'index.mdx'].includes(f.relativePath.toLowerCase()) &&
-      !f.relativePath.includes('/'),
-  );
+  if (visibleFiles.length === 0) throw new Error('No Markdown files found in docs/ and no README.md is available for the home page.');
+  const misplaced = visibleFiles.filter((f) => !['index.md', 'index.mdx'].includes(f.relativePath.toLowerCase()) && !f.relativePath.includes('/'));
   if (misplaced.length)
-    throw new Error(
-      `Markdown pages must be grouped in folders directly under docs/ (keep only docs/index.md at the root): ${misplaced.map((f) => `docs/${f.relativePath}`).join(', ')}`,
-    );
+    throw new Error(`Markdown pages must be grouped in folders directly under docs/ (keep only docs/index.md at the root): ${misplaced.map((f) => `docs/${f.relativePath}`).join(', ')}`);
   const routeFiles = new Map();
   const records = [];
   for (const file of visibleFiles) {
@@ -156,13 +131,9 @@ async function buildSearchIndex() {
       .replace(HygieneRegex.REGEX_INDEX_I_REGEX_2(), '')
       .replace(HygieneRegex.REGEX_G_REGEX_35(), '');
     const prev = routeFiles.get(route);
-    if (prev)
-      throw new Error(
-        `Duplicate Docs route "${route || '/'}": docs/${prev} and docs/${file.relativePath}`,
-      );
+    if (prev) throw new Error(`Duplicate Docs route "${route || '/'}": docs/${prev} and docs/${file.relativePath}`);
     routeFiles.set(route, file.relativePath);
-    if (route.toLowerCase() === '404')
-      throw new Error(`Docs owns the 404 route; remove docs/${file.relativePath}.`);
+    if (route.toLowerCase() === '404') throw new Error(`Docs owns the 404 route; remove docs/${file.relativePath}.`);
     const source = await readFile(file.path, 'utf8');
     const match = /^---\s*\n([\s\S]*?)\n---\s*\n?/.exec(source);
     let body = source;
@@ -181,10 +152,7 @@ async function buildSearchIndex() {
     ]) {
       const val = frontmatter[field];
       if (val === undefined) continue;
-      if (typeof val !== 'string' || Array.from(val).length > limit)
-        throw new Error(
-          `Docs ${field} must be a string of at most ${limit} characters: docs/${file.relativePath}`,
-        );
+      if (typeof val !== 'string' || Array.from(val).length > limit) throw new Error(`Docs ${field} must be a string of at most ${limit} characters: docs/${file.relativePath}`);
     }
     const title =
       frontmatter.title ??
@@ -193,8 +161,7 @@ async function buildSearchIndex() {
         .replace(/^\d+[-_]+/, '')
         .replace(HygieneRegex.REGEX_G_REGEX_8(), ' ')
         .replace(HygieneRegex.REGEX_B_P_L_GU_REGEX(), (l) => l.toUpperCase());
-    if (Array.from(title).length > 48)
-      throw new Error(`Docs title must be at most 48 characters: docs/${file.relativePath}`);
+    if (Array.from(title).length > 48) throw new Error(`Docs title must be at most 48 characters: docs/${file.relativePath}`);
     if (!isPageHidden(file.relativePath, frontmatter))
       records.push({
         title,
@@ -218,12 +185,9 @@ async function buildSearchIndex() {
     const directory = assetDirs.pop();
     if (!includeAgents && isAgentsContent(directory.relativePath)) continue;
     for (const entry of await readdir(directory.path, { withFileTypes: true })) {
-      if (entry.name.startsWith('.') || (entry.isDirectory() && excludedDirs.has(entry.name)))
-        continue;
+      if (entry.name.startsWith('.') || (entry.isDirectory() && excludedDirs.has(entry.name))) continue;
       const source = join(directory.path, entry.name);
-      const relativePath = directory.relativePath
-        ? join(directory.relativePath, entry.name)
-        : entry.name;
+      const relativePath = directory.relativePath ? join(directory.relativePath, entry.name) : entry.name;
       if (entry.isDirectory()) {
         assetDirs.push({ path: source, relativePath });
         continue;
@@ -249,21 +213,16 @@ function isAgentsContent(relativePath) {
   const norm = relativePath.split(sep).join('/');
   return norm === 'agents' || norm.startsWith('agents/');
 }
-if (typeof configuredAgents !== 'boolean')
-  throw new Error('package.json docs.includeAgents must be true or false');
-if (docsCfg.readmeAsIndex !== undefined && typeof docsCfg.readmeAsIndex !== 'boolean')
-  throw new Error('package.json docs.readmeAsIndex must be true or false');
-if (opts.has('--agents') && opts.has('--skills'))
-  throw new Error('Use only one of --agents or --skills');
+if (typeof configuredAgents !== 'boolean') throw new Error('package.json docs.includeAgents must be true or false');
+if (docsCfg.readmeAsIndex !== undefined && typeof docsCfg.readmeAsIndex !== 'boolean') throw new Error('package.json docs.readmeAsIndex must be true or false');
+if (opts.has('--agents') && opts.has('--skills')) throw new Error('Use only one of --agents or --skills');
 let includeAgents = configuredAgents;
 if (agentsOpt === 'true') includeAgents = true;
 else if (agentsOpt === 'false') includeAgents = false;
 else if (agentsOpt !== undefined) throw new Error('--skills must be true or false');
 if (!requestedBase.startsWith('/')) throw new Error('--base must begin with /');
 if (!['dev', 'build', 'preview'].includes(mode)) {
-  console.error(
-    'Usage: docs <init|docs|dev|build|preview> [--title title] [--description text] [--site url] [--base /path/] [--out directory] [--agents true|false]',
-  );
+  console.error('Usage: docs <init|docs|dev|build|preview> [--title title] [--description text] [--site url] [--base /path/] [--out directory] [--agents true|false]');
   process.exit(2);
 }
 if (mode !== 'preview') await buildSearchIndex();
@@ -285,9 +244,7 @@ const child = spawn(process.execPath, args, {
   stdio: 'inherit',
 });
 child.on('error', (e) => {
-  console.error(
-    `Could not start Astro: ${e.message}. Install @terra-symposium/docs in this repository first.`,
-  );
+  console.error(`Could not start Astro: ${e.message}. Install @terra-symposium/docs in this repository first.`);
   process.exitCode = 1;
 });
 child.on('exit', (c, s) => {
@@ -306,20 +263,13 @@ if (mode === 'dev') {
   } catch (err) {
     console.warn(`Search index updates are disabled: ${err.message}`);
   }
-  if (
-    !['index.md', 'index.mdx'].some((file) => existsSync(resolve(docsRoot, file))) &&
-    docsCfg.readmeAsIndex !== false &&
-    existsSync(resolve(root, 'README.md'))
-  ) {
+  if (!['index.md', 'index.mdx'].some((file) => existsSync(resolve(docsRoot, file))) && docsCfg.readmeAsIndex !== false && existsSync(resolve(root, 'README.md'))) {
     let readmeTimer;
     try {
       const readmeWatcher = watch(root, (eventType, filename) => {
         if (filename?.toString() !== 'README.md') return;
         clearTimeout(readmeTimer);
-        readmeTimer = setTimeout(
-          () => buildSearchIndex().catch((err) => console.error(err.message)),
-          100,
-        );
+        readmeTimer = setTimeout(() => buildSearchIndex().catch((err) => console.error(err.message)), 100);
       });
       process.on('SIGINT', () => readmeWatcher.close());
       process.on('SIGTERM', () => readmeWatcher.close());

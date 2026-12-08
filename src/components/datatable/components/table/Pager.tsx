@@ -12,22 +12,11 @@ import { cn } from '@terra-symposium/styling/ui';
 import { useMemo } from 'react';
 
 // COMPONENTS
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrev,
-} from '@terra-symposium/styling/ui';
+import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrev } from '@terra-symposium/styling/ui';
 
 // TYPES
 import type { JSX } from 'react';
 import type { DataTablePagerProps } from '../../core/types.js';
-
-/*//////////////////////////////////////////////////
-COMPONENT
-//////////////////////////////////////////////////*/
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -69,12 +58,7 @@ export function Pager({ pager }: { pager: DataTablePagerProps }): JSX.Element | 
       <PaginationContent>
         {/* PREVIOUS */}
         <PaginationItem>
-          <PaginationPrev
-            onClick={() =>
-              change((prev) => ({ ...prev, pageIndex: Math.max(0, prev.pageIndex - 1) }))
-            }
-            className={cn(state.pageIndex === 0 && 'pointer-events-none opacity-50')}
-          />
+          <PaginationPrev onClick={() => change((prev) => ({ ...prev, pageIndex: Math.max(0, prev.pageIndex - 1) }))} className={cn(state.pageIndex === 0 && 'pointer-events-none opacity-50')} />
         </PaginationItem>
         {/* PAGES */}
         {pages.map((p, i) =>
@@ -84,10 +68,7 @@ export function Pager({ pager }: { pager: DataTablePagerProps }): JSX.Element | 
             </PaginationItem>
           ) : (
             <PaginationItem key={`page-${p}`}>
-              <PaginationLink
-                isActive={state.pageIndex === p - 1}
-                onClick={() => change((prev) => ({ ...prev, pageIndex: p - 1 }))}
-              >
+              <PaginationLink isActive={state.pageIndex === p - 1} onClick={() => change((prev) => ({ ...prev, pageIndex: p - 1 }))}>
                 {p}
               </PaginationLink>
             </PaginationItem>
@@ -96,9 +77,7 @@ export function Pager({ pager }: { pager: DataTablePagerProps }): JSX.Element | 
         {/* NEXT */}
         <PaginationItem>
           <PaginationNext
-            onClick={() =>
-              change((prev) => ({ ...prev, pageIndex: Math.min(total - 1, prev.pageIndex + 1) }))
-            }
+            onClick={() => change((prev) => ({ ...prev, pageIndex: Math.min(total - 1, prev.pageIndex + 1) }))}
             className={cn(state.pageIndex >= total - 1 && 'pointer-events-none opacity-50')}
           />
         </PaginationItem>

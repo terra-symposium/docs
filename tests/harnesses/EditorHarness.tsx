@@ -36,9 +36,7 @@ function mapContent(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(mapContent);
   if (!v || typeof v !== 'object') return v;
   const node = v as Record<string, unknown>;
-  return Object.fromEntries(
-    Object.entries(node).map(([k, e]) => [k, k === '_type' ? node._type : mapContent(e)]),
-  );
+  return Object.fromEntries(Object.entries(node).map(([k, e]) => [k, k === '_type' ? node._type : mapContent(e)]));
 }
 
 /*//////////////////////////////////////////////////
@@ -71,37 +69,21 @@ export default function EditorHarness(): JSX.Element {
      *
      * @returns The cloned response data or the configured error as an `Error` instance.
      */
-    async invoke<T = unknown>(
-      op: DocsActionOperation,
-      input?: unknown,
-    ): Promise<{ data?: T; error?: unknown }> {
+    async invoke<T = unknown>(op: DocsActionOperation, input?: unknown): Promise<{ data?: T; error?: unknown }> {
       const mock = typeof window === 'undefined' ? undefined : window.__docsMockResponses?.[op];
       if (mock?.error) return { error: new Error(mock.error) };
-      const inputKey =
-        input && typeof input === 'object' && 'source' in input
-          ? String((input as { source: unknown }).source)
-          : '';
+      const inputKey = input && typeof input === 'object' && 'source' in input ? String((input as { source: unknown }).source) : '';
       return {
-        data: mapContent(
-          inputKey ? (mock?.dataByInput?.[inputKey] ?? mock?.data) : mock?.data,
-        ) as T,
+        data: mapContent(inputKey ? (mock?.dataByInput?.[inputKey] ?? mock?.data) : mock?.data) as T,
       };
     },
   });
-  const [readOnly] = useState(() =>
-    typeof window === 'undefined' ? false : (window.__contentOptions?.readOnly ?? false),
-  );
-  const [opts] = useState(() =>
-    typeof window === 'undefined' ? {} : (window.__contentOptions ?? {}),
-  );
+  const [readOnly] = useState(() => (typeof window === 'undefined' ? false : (window.__contentOptions?.readOnly ?? false)));
+  const [opts] = useState(() => (typeof window === 'undefined' ? {} : (window.__contentOptions ?? {})));
   const [content, setContent] = useState(() => {
     const saved = opts.persistKey ? sessionStorage.getItem(opts.persistKey) : null;
     if (saved) return JSON.parse(saved) as unknown[];
-    return (
-      (mapContent(
-        typeof window === 'undefined' ? [] : (window.__contentFixture ?? []),
-      ) as unknown[]) ?? []
-    );
+    return (mapContent(typeof window === 'undefined' ? [] : (window.__contentFixture ?? [])) as unknown[]) ?? [];
   });
   return (
     <StrictMode>
@@ -141,9 +123,6 @@ declare global {
       readOnly?: boolean;
       toolbar?: boolean;
     };
-    __docsMockResponses?: Record<
-      string,
-      { data?: unknown; dataByInput?: Record<string, unknown>; error?: string }
-    >;
+    __docsMockResponses?: Record<string, { data?: unknown; dataByInput?: Record<string, unknown>; error?: string }>;
   }
 }

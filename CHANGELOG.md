@@ -1,5 +1,11 @@
 # @terra-symposium/docs
 
+## 0.6.15
+
+### Patch Changes
+
+- Include the source module imported by the published Astro site layout so consumer sites can load without local cache workarounds.
+
 ## 0.6.14
 
 ### Patch Changes

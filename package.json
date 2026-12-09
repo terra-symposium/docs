@@ -1,6 +1,6 @@
 {
   "name": "@terra-symposium/docs",
-  "version": "0.6.14",
+  "version": "0.6.15",
   "description": "Docs workspace and Markdown site generator.",
   "repository": {
     "type": "git",
@@ -27,6 +27,7 @@
     "site",
     "src/components/workspace/navigation.tsx",
     "src/lib/docs/local-markdown.ts",
+    "src/lib/docs/hue-style.ts",
     "src/components/SiteLayout.astro",
     "src/components/NotFound.astro",
     "src/lib/regex.mjs"

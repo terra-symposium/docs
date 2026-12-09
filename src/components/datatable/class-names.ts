@@ -11,7 +11,7 @@ CONSTANTS
  * Aligns compact controls in a horizontal row.
  */
 // @terra-test-source docs.datatable.class-names.flex-items-center-gap-2
-export const FLEX_ITEMS_CENTER_GAP_2_CLASS = 'flex items-center gap-2';
+export const CLASS_FLEX_ITEMS_CENTER_GAP_2 = 'flex items-center gap-2';
 
 /**
  * Gives editor panels a scrollable, shrinkable flex layout.

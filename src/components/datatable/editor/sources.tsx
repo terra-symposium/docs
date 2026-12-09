@@ -31,7 +31,7 @@ import {
 } from '@terra-symposium/styling/ui';
 
 // DATA
-import { FLEX_ITEMS_CENTER_GAP_2_CLASS } from '../class-names.js';
+import { CLASS_FLEX_ITEMS_CENTER_GAP_2 } from '../class-names.js';
 
 // TYPES
 import type { JSX } from 'react';
@@ -73,7 +73,7 @@ export function SrcsEditor({ editor }: { editor: SrcEditorProps }): JSX.Element 
           <SelectContent>
             {srcs.map((s) => (
               <SelectItem key={s.id} value={s.id}>
-                <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
+                <div className={CLASS_FLEX_ITEMS_CENTER_GAP_2}>
                   {s.source === 'local' ? <JsonIcon /> : <GlobeIcon />} {s.name}
                 </div>
               </SelectItem>
@@ -88,7 +88,7 @@ export function SrcsEditor({ editor }: { editor: SrcEditorProps }): JSX.Element 
         )}
         {/* source merge type */}
         {src && (
-          <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
+          <div className={CLASS_FLEX_ITEMS_CENTER_GAP_2}>
             {['upsert', 'patch'].includes(src.mergeMode) && (
               <Select value={src.mergeKey || ''} onValueChange={(mergeKey) => updateSrc({ mergeKey })}>
                 <SelectTrigger className="w-40">
@@ -142,7 +142,7 @@ export function SrcsEditor({ editor }: { editor: SrcEditorProps }): JSX.Element 
           return (
             <div key={k} className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-4 hover:bg-primary-2">
               {/* origin field */}
-              <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
+              <div className={CLASS_FLEX_ITEMS_CENTER_GAP_2}>
                 {v ? (
                   // virtual
                   <>

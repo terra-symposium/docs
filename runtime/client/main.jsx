@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { DocsWorkspace, mdToDocsVal } from '../../dist/lib/lib/index.js';
 import { AUTH_SUBMIT_CLASS, AuthCodeField, AuthField, AuthForm, AuthLinkButton, AuthMessage, AuthSocialButtons, AuthSubmitButton } from '@terra-symposium/auth/ui';
 import { Button } from '@terra-symposium/styling/ui';
+import { normalizeWarrantTarget, warrantAccess } from '../warrants.mjs';
 import '@terra-symposium/styling/global.css';
 import '@terra-symposium/styling/effects.css';
 import '../../dist/lib/utilities.css';
@@ -490,36 +491,29 @@ function AuthDialog({ open, user, onClose, onChange }) {
   );
 }
 
-function warrantAccess(warrants, permission, resource) {
-  const grants = Array.isArray(warrants) ? warrants : [];
-  const globalWrite = grants.some((grant) => ['docs:admin', 'docs:write', 'docs/*', 'docs/write/*'].includes(grant));
-  const globalRead = grants.includes('docs/read/*');
-  const direct = grants.includes(`docs/${permission}/${resource}`);
-  const inherited = grants.some((grant) => {
-    const prefix = `docs/${permission}/`;
-    if (!grant.startsWith(prefix) || grant === `${prefix}*`) return false;
-    const parent = grant.slice(prefix.length).replace(/\/$/u, '');
-    return parent !== resource && resource.startsWith(`${parent}/`);
-  });
-  const writeAccess = permission === 'write' && (globalWrite || direct || inherited);
-  const readAccess =
-    permission === 'read' &&
-    (globalWrite ||
-      globalRead ||
-      grants.includes(`docs/write/${resource}`) ||
-      grants.some((grant) => grant.startsWith('docs/write/') && grant !== 'docs/write/*' && resource.startsWith(`${grant.slice('docs/write/'.length).replace(/\/$/u, '')}/`)) ||
-      direct ||
-      inherited);
-  return {
-    granted: permission === 'write' ? writeAccess : readAccess,
-    managedHere: permission === 'write' ? direct || (!globalWrite && !inherited) : direct || (!globalRead && !globalWrite && !inherited && !readAccess),
-  };
-}
-
 function AdminDashboard({ onBack, onAccount, user }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [busyKey, setBusyKey] = useState('');
+  const sections = useMemo(() => {
+    const sectionMap = new Map();
+    for (const document of data?.documents ?? []) {
+      const [sectionPath, groupPath] = normalizeWarrantTarget(document.path).split('/');
+      const section = sectionMap.get(sectionPath) ?? {
+        path: sectionPath,
+        label: formatWarrantLabel(sectionPath),
+        groups: new Map(),
+      };
+      if (groupPath) {
+        section.groups.set(groupPath, {
+          path: `${sectionPath}/${groupPath}`,
+          label: formatWarrantLabel(groupPath),
+        });
+      }
+      sectionMap.set(sectionPath, section);
+    }
+    return [...sectionMap.values()].map((section) => ({ ...section, groups: [...section.groups.values()] }));
+  }, [data?.documents]);
 
   const load = useCallback(async () => {
     try {
@@ -583,81 +577,131 @@ function AdminDashboard({ onBack, onAccount, user }) {
               </tr>
             </thead>
             <tbody>
-              {data.users.map((user) => (
-                <tr key={user.id}>
-                  <td>
-                    <strong>{user.name || user.email}</strong>
-                    <span>{user.email}</span>
-                  </td>
-                  <td>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={user.warrants.some((w) => w === 'docs:write' || w === 'docs/*' || w === 'docs/write/*')}
-                        disabled={busyKey.startsWith(`${user.id}:`)}
-                        onChange={(event) => change(user.id, 'docs:write', event.target.checked)}
-                      />{' '}
-                      Write all documents
-                    </label>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={user.warrants.includes('docs/read/*')}
-                        disabled={busyKey.startsWith(`${user.id}:`)}
-                        onChange={(event) => change(user.id, 'docs/read/*', event.target.checked)}
-                      />{' '}
-                      Read all documents
-                    </label>
-                    {data.documents.map((document) => {
-                      const resource = document.path.replace(/(?:\/index)?\.mdx?$/u, '').replace(/\.mdx?$/u, '') || 'index';
-                      const readWarrant = `docs/read/${resource}`;
-                      const writeWarrant = `docs/write/${resource}`;
-                      const read = warrantAccess(user.warrants, 'read', resource);
-                      const write = warrantAccess(user.warrants, 'write', resource);
-                      return (
-                        <div className="document-grant" key={writeWarrant}>
-                          <strong>{document.title}</strong>
-                          <label>
-                            <input
-                              type="checkbox"
-                              checked={read.granted}
-                              disabled={!read.managedHere || busyKey === `${user.id}:${readWarrant}`}
-                              onChange={(event) => change(user.id, readWarrant, event.target.checked)}
-                            />{' '}
-                            Read
-                          </label>
-                          <label>
-                            <input
-                              type="checkbox"
-                              checked={write.granted}
-                              disabled={!write.managedHere || busyKey === `${user.id}:${writeWarrant}`}
-                              onChange={(event) => change(user.id, writeWarrant, event.target.checked)}
-                            />{' '}
-                            Write
-                          </label>
-                        </div>
-                      );
-                    })}
-                  </td>
-                  <td>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={user.warrants.includes('docs:admin')}
-                        disabled={busyKey === `${user.id}:docs:admin`}
-                        onChange={(event) => change(user.id, 'docs:admin', event.target.checked)}
-                      />{' '}
-                      docs:admin
-                    </label>
-                  </td>
-                </tr>
-              ))}
+              {data.users.map((user) => {
+                const hasGlobalWrite = user.isAdmin || user.warrants.some((w) => ['docs:admin', 'docs:write', 'docs/*', 'docs/write/*'].includes(w));
+                return (
+                  <tr key={user.id}>
+                    <td>
+                      <strong>{user.name || user.email}</strong>
+                      <span>{user.email}</span>
+                    </td>
+                    <td>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={hasGlobalWrite}
+                          disabled={busyKey.startsWith(`${user.id}:`) || user.isAdmin}
+                          onChange={(event) => change(user.id, 'docs:write', event.target.checked)}
+                        />{' '}
+                        Write all documents
+                      </label>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={user.warrants.includes('docs/read/*') || hasGlobalWrite}
+                          disabled={busyKey.startsWith(`${user.id}:`) || hasGlobalWrite}
+                          onChange={(event) => change(user.id, 'docs/read/*', event.target.checked)}
+                        />{' '}
+                        Read all documents
+                      </label>
+                      <details className="admin-scope-list">
+                        <summary>Sections and groups</summary>
+                        {sections.map((section) => (
+                          <div className="admin-scope-section" key={section.path}>
+                            {[{ ...section, kind: 'Section' }, ...section.groups.map((group) => ({ ...group, kind: 'Group' }))].map((scope) => {
+                              const readWarrant = `docs/read/${scope.path}`;
+                              const writeWarrant = `docs/write/${scope.path}`;
+                              const read = warrantAccess(user.warrants, 'read', scope.path);
+                              const write = warrantAccess(user.warrants, 'write', scope.path);
+                              return (
+                                <div className={`document-grant scope-grant${scope.kind === 'Group' ? ' scope-grant-nested' : ''}`} key={scope.path}>
+                                  <strong>
+                                    {scope.kind}: {scope.label}
+                                  </strong>
+                                  <label>
+                                    <input
+                                      type="checkbox"
+                                      checked={read.granted}
+                                      disabled={!read.managedHere || busyKey === `${user.id}:${readWarrant}`}
+                                      onChange={(event) => change(user.id, readWarrant, event.target.checked)}
+                                    />{' '}
+                                    Read
+                                  </label>
+                                  <label>
+                                    <input
+                                      type="checkbox"
+                                      checked={write.granted}
+                                      disabled={!write.managedHere || busyKey === `${user.id}:${writeWarrant}`}
+                                      onChange={(event) => change(user.id, writeWarrant, event.target.checked)}
+                                    />{' '}
+                                    Write
+                                  </label>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ))}
+                      </details>
+                      {data.documents.map((document) => {
+                        const resource = normalizeWarrantTarget(document.path);
+                        if (resource.split('/').length <= 2) return null;
+                        const readWarrant = `docs/read/${resource}`;
+                        const writeWarrant = `docs/write/${resource}`;
+                        const read = warrantAccess(user.warrants, 'read', resource);
+                        const write = warrantAccess(user.warrants, 'write', resource);
+                        return (
+                          <div className="document-grant" key={writeWarrant}>
+                            <strong>{document.title}</strong>
+                            <label>
+                              <input
+                                type="checkbox"
+                                checked={read.granted}
+                                disabled={!read.managedHere || busyKey === `${user.id}:${readWarrant}`}
+                                onChange={(event) => change(user.id, readWarrant, event.target.checked)}
+                              />{' '}
+                              Read
+                            </label>
+                            <label>
+                              <input
+                                type="checkbox"
+                                checked={write.granted}
+                                disabled={!write.managedHere || busyKey === `${user.id}:${writeWarrant}`}
+                                onChange={(event) => change(user.id, writeWarrant, event.target.checked)}
+                              />{' '}
+                              Write
+                            </label>
+                          </div>
+                        );
+                      })}
+                    </td>
+                    <td>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={user.isAdmin}
+                          disabled={busyKey === `${user.id}:docs:admin` || user.configuredAdmin}
+                          onChange={(event) => change(user.id, 'docs:admin', event.target.checked)}
+                        />{' '}
+                        docs:admin
+                      </label>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       )}
     </main>
   );
+}
+
+function formatWarrantLabel(value) {
+  return value
+    .replace(/^\d+-/u, '')
+    .split('-')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
 }
 
 function App() {

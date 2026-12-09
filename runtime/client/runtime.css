@@ -21,3 +21,9 @@
 .admin-table td:first-child span{display:block;color:rgb(var(--primary-10));font-size:.9rem}
 .admin-table td label{display:flex;align-items:center;gap:.5rem;margin:.25rem 0}
 .admin-table .document-grant{margin-left:1.4rem;color:rgb(var(--primary-10))}
+.admin-scope-list{margin:.7rem 0;padding:.55rem .7rem;border:1px solid rgb(var(--primary-6));border-radius:.5rem}
+.admin-scope-list summary{cursor:pointer;font-weight:600;color:rgb(var(--primary-12))}
+.admin-scope-section{margin-top:.5rem;padding-top:.4rem;border-top:1px solid rgb(var(--primary-5))}
+.admin-table .scope-grant{margin:.45rem 0 0;padding:.45rem .6rem;border-radius:.4rem;background:rgb(var(--primary-2))}
+.admin-table .scope-grant-nested{margin-left:1rem}
+.admin-table .scope-grant strong{display:block;margin-bottom:.25rem;color:rgb(var(--primary-12))}

@@ -1,5 +1,6 @@
 import { checkTerraAuthEmail, createTerraAuth } from '@terra-symposium/auth/server';
 import { mdToDocsVal } from '../dist/lib/lib/docs/markdown-model.js';
+import { hasWarrant, normalizeWarrantTarget, parseWarrant } from './warrants.mjs';
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,34 +35,7 @@ function parseOrigin(request, config) {
   return new URL(request.url).origin;
 }
 
-/**
- * Checks whether a user warrant grants the requested access to a document path.
- *
- * @param {string[]} warrants - Warrant strings stored on the user.
- * @param {string} path - Markdown document path.
- * @param {'read'|'write'} [permission='write'] - Access level to check.
- * @returns {boolean} Whether a matching global or path warrant grants access.
- */
-export function hasWarrant(warrants, path, permission = 'write') {
-  const subject =
-    path
-      .replace(/(?:\/index)?\.mdx?$/u, '')
-      .replace(/\.mdx?$/u, '')
-      .toLowerCase() || 'index';
-  return warrants.some((warrant) => {
-    const value = String(warrant)
-      .trim()
-      .toLowerCase()
-      .replace(/^drafts\./u, '');
-    const globalWrite = value === 'docs:admin' || value === 'docs:write' || value === 'docs/*' || value === 'docs/write/*';
-    const globalRead = value === 'docs/read/*';
-    if (globalWrite || (permission === 'read' && globalRead)) return true;
-    const type = value.startsWith('docs/write/') ? 'write' : value.startsWith('docs/read/') ? 'read' : '';
-    if (!type || (permission === 'write' && type !== 'write')) return false;
-    const resource = value.slice(`docs/${type}/`.length).replace(/\/$/u, '');
-    return resource !== '*' && (resource === subject || subject.startsWith(`${resource}/`));
-  });
-}
+export { hasWarrant };
 
 function canRead(runtime, user, path) {
   return runtime.config.auth?.readAccess !== 'warrants' || Boolean(user && (isAdmin(user, runtime.adminEmails) || hasWarrant(user.warrants ?? [], path, 'read')));
@@ -279,7 +253,15 @@ async function handleAdmin(runtime, request) {
   if (admin.response) return admin.response;
   if (request.method === 'GET') {
     const [users, documents] = await Promise.all([runtime.pool.query('SELECT id, name, email, image, warrants FROM "user" ORDER BY lower(email)'), pages(runtime)]);
-    return json({ users: users.rows, documents: documents.map(({ path, title }) => ({ path, title })) });
+    const configuredAdmins = new Set(runtime.adminEmails);
+    return json({
+      users: users.rows.map((user) => ({
+        ...user,
+        isAdmin: isAdmin(user, runtime.adminEmails),
+        configuredAdmin: configuredAdmins.has(String(user.email ?? '').toLowerCase()),
+      })),
+      documents: documents.map(({ path, title }) => ({ path, title })),
+    });
   }
   if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
   const input = await request.json();
@@ -307,7 +289,19 @@ async function handleAdmin(runtime, request) {
     action === 'grant'
       ? 'UPDATE "user" SET warrants = CASE WHEN $2 = ANY(warrants) THEN warrants ELSE array_append(warrants, $2) END, "updatedAt" = now() WHERE id = $1 RETURNING id, warrants'
       : 'UPDATE "user" SET warrants = array_remove(warrants, $2), "updatedAt" = now() WHERE id = $1 RETURNING id, warrants';
-  const updated = await runtime.pool.query(value, [subjectId, warrant]);
+  let updated;
+  if (action === 'revoke' && warrant.startsWith('docs/write/')) {
+    const current = await runtime.pool.query('SELECT warrants FROM "user" WHERE id = $1', [subjectId]);
+    if (!current.rows[0]) return json({ error: 'User not found.' }, 404);
+    const target = normalizeWarrantTarget(warrant.slice('docs/write/'.length));
+    const warrants = (current.rows[0].warrants ?? []).filter((existing) => {
+      const rule = parseWarrant(existing);
+      return !(rule?.permission === 'write' && !rule.global && rule.target === target);
+    });
+    updated = await runtime.pool.query('UPDATE "user" SET warrants = $2, "updatedAt" = now() WHERE id = $1 RETURNING id, warrants', [subjectId, warrants]);
+  } else {
+    updated = await runtime.pool.query(value, [subjectId, warrant]);
+  }
   return updated.rows[0] ? json({ user: updated.rows[0] }) : json({ error: 'User not found.' }, 404);
 }
 

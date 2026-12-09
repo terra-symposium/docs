@@ -111,8 +111,10 @@ export function pasteMd(insert: (md: string, rootEnd?: boolean, selection?: Edit
 export function codeViewOf(): EditorView | null {
   if (typeof document === 'undefined') return null;
   return (
-    ((document.activeElement instanceof Element ? document.activeElement.closest<HTMLElement>('.code-block .cm-editor') : null) as (HTMLElement & { cmView?: { view?: EditorView } }) | null)?.cmView
-      ?.view ?? null
+    (
+      (document.activeElement instanceof Element ? document.activeElement.closest<HTMLElement>('[data-docs-code-editor] .cm-editor') : null) as
+        (HTMLElement & { cmView?: { view?: EditorView } }) | null
+    )?.cmView?.view ?? null
   );
 }
 

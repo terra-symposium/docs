@@ -1630,7 +1630,7 @@ export const {
           if (!sel || !sel.rangeCount) return;
           let rect = sel.getRangeAt(0).getBoundingClientRect();
           if (rect.width === 0 && rect.height === 0) {
-            const codemirrorSel = document.querySelector('.code-block .cm-selectionBackground, .code-block .cm-search-match');
+            const codemirrorSel = document.querySelector('[data-docs-code-editor] .cm-selectionBackground, [data-docs-code-editor] .cm-search-match');
             if (codemirrorSel) rect = codemirrorSel.getBoundingClientRect();
           }
           if (rect.width === 0 && rect.height === 0) return;

@@ -63,7 +63,7 @@ function asJson(val: unknown): unknown {
  *
  * @return Accessible aside containing the title and body.
  */
-function DocsCallout({ kind, title, children }: MdxProps) {
+export function DocsCallout({ kind, title, children }: MdxProps) {
   const safeKind = asText(kind).replace(/[^a-z0-9-]/gi, '') || 'note';
   return (
     <aside className={`callout ${safeKind}`} data-docs-aside={safeKind}>
@@ -81,7 +81,7 @@ function DocsCallout({ kind, title, children }: MdxProps) {
  *
  * @return Native details element containing the expandable content.
  */
-function DocsAccordion({ title, children }: MdxProps) {
+export function DocsAccordion({ title, children }: MdxProps) {
   return (
     <details className="docs-accordion-item group border-t border-primary-6 [&>*]:!my-0">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-1.5 font-semibold text-primary-12 hover:underline focus-visible:outline-2 focus-visible:outline-primary-9 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
@@ -104,7 +104,7 @@ function DocsAccordion({ title, children }: MdxProps) {
  *
  * @return Disclosure section representing the tab.
  */
-function DocsTab({ title, children }: MdxProps) {
+export function DocsTab({ title, children }: MdxProps) {
   return <DocsAccordion title={title}>{children}</DocsAccordion>;
 }
 
@@ -118,7 +118,7 @@ function DocsTab({ title, children }: MdxProps) {
  *
  * @return Docs node block renderer.
  */
-function Nodes({ nodes, edges, ...props }: MdxProps) {
+export function Nodes({ nodes, edges, ...props }: MdxProps) {
   return (
     <NodesBlock
       block={
@@ -143,7 +143,7 @@ function Nodes({ nodes, edges, ...props }: MdxProps) {
  *
  * @return Docs code block renderer.
  */
-function Code({ children, language: lang, ...props }: MdxProps) {
+export function Code({ children, language: lang, ...props }: MdxProps) {
   // hygiene-ignore single-use -- Normalize MDX children before passing them to the code block renderer.
   const code = typeof children === 'string' ? children : Array.isArray(children) ? children.join('') : '';
   return <CodeBlock code={code} language={asText(lang) || 'text'} tone="view" {...props} />;
@@ -158,7 +158,7 @@ function Code({ children, language: lang, ...props }: MdxProps) {
  *
  * @return Sandboxed iframe or a message when the URL is missing.
  */
-function Embed({ src, title }: MdxProps) {
+export function Embed({ src, title }: MdxProps) {
   const href = asText(src);
   return href ? <iframe title={asText(title) || 'Embedded content'} src={href} loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups" /> : <p>Embed URL unavailable</p>;
 }
@@ -171,7 +171,7 @@ function Embed({ src, title }: MdxProps) {
  *
  * @return Rendered block or an alert when the payload is invalid.
  */
-function DocsBlock({ data }: MdxProps) {
+export function DocsBlock({ data }: MdxProps) {
   try {
     return <DocsRichBlock block={JSON.parse(asText(data)) as never} />;
   } catch {
@@ -188,7 +188,7 @@ function DocsBlock({ data }: MdxProps) {
  *
  * @return Docs math block renderer.
  */
-function DocsMath({ code, inline }: MdxProps) {
+export function DocsMath({ code, inline }: MdxProps) {
   return <DocsRichBlock block={{ _type: 'math', code: asText(code), inline: inline === true } as never} />;
 }
 
@@ -209,7 +209,7 @@ function UnsupportedDocsComponent({ name }: { name: string }) {
  *
  * @return Code block showing the unsupported Form component.
  */
-function Form() {
+export function Form() {
   return <UnsupportedDocsComponent name="Form" />;
 }
 
@@ -219,7 +219,7 @@ function Form() {
  *
  * @return Code block showing the unsupported Emails component.
  */
-function Emails() {
+export function Emails() {
   return <UnsupportedDocsComponent name="Emails" />;
 }
 

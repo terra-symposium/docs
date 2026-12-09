@@ -18,6 +18,7 @@ import * as HygieneRegex from '../../regex.mjs';
  *
  * @return JSON-quoted string literal suitable for embedding in an attribute.
  */
+// @terra-test-source docs.content.markdown.quote
 export const quote = (val: string): string => JSON.stringify(val);
 
 /**
@@ -27,6 +28,7 @@ export const quote = (val: string): string => JSON.stringify(val);
  *
  * @return Text with ampersands, angle brackets, quotes, and apostrophes replaced by HTML entities.
  */
+// @terra-test-source docs.content.markdown.escape-html
 const escHtml = (val: string): string =>
   val
     .replace(HygieneRegex.REGEX_G_REGEX_17(), '&amp;')
@@ -46,6 +48,7 @@ CODE SYNTAX
  *
  * @return A quoted `language` attribute for a non-empty label, or an empty string.
  */
+// @terra-test-source docs.content.markdown.code-attrs
 const codeAttrs = (lang?: string): string => (lang?.trim() ? ` language=${JSON.stringify(lang.trim())}` : '');
 
 /**
@@ -58,6 +61,7 @@ const codeAttrs = (lang?: string): string => (lang?.trim() ? ` language=${JSON.s
  * @remarks
  * Prefers compact primitives and pretty-prints structured values.
  */
+// @terra-test-source docs.content.markdown.stringify-code
 export function stringifyCodeValue(val: unknown): string {
   if (typeof val === 'string') {
     let n = val;
@@ -68,7 +72,11 @@ export function stringifyCodeValue(val: unknown): string {
       if (unwrapped === n) break;
       n = unwrapped;
     }
-    return n.replace(HygieneRegex.REGEX_R_N_N_R_G_REGEX(), (m) => (m === '\\r' ? '\r' : '\n'));
+    return n.replace(
+      HygieneRegex.REGEX_R_N_N_R_G_REGEX(),
+      // @terra-test-source docs.content.markdown.stringify-code.escaped-newline-callback
+      (m) => (m === '\\r' ? '\r' : '\n'),
+    );
   }
   if (typeof val === 'number' || typeof val === 'boolean' || typeof val === 'bigint') return String(val);
   if (val == null) return '';
@@ -90,6 +98,7 @@ export function stringifyCodeValue(val: unknown): string {
  * @remarks
  * The code payload is HTML-escaped so it can round-trip through MDX safely.
  */
+// @terra-test-source docs.content.markdown.code-jsx
 export function codeJsx(lang: string | undefined, val: string): string {
   return `\n<Code${codeAttrs(lang)}>\n{\`
 ${val.replace(HygieneRegex.REGEX_G_REGEX_12(), '\\\\').replace(HygieneRegex.REGEX_G_REGEX_18(), '\\`').replace(HygieneRegex.REGEX_G_REGEX_16(), '\\$')}
@@ -104,6 +113,7 @@ ${val.replace(HygieneRegex.REGEX_G_REGEX_12(), '\\\\').replace(HygieneRegex.REGE
  *
  * @return Canonical self-closing `Code` JSX with `language` and `source` attributes.
  */
+// @terra-test-source docs.content.markdown.code-source-jsx
 export const codeSrcJsx = (lang: string | undefined, src: string): string => `\n<Code${codeAttrs(lang)} source=${quote(src)} />\n`;
 
 /*//////////////////////////////////////////////////
@@ -118,6 +128,7 @@ TABLE HTML
  *
  * @return Row with the requested outer pipe removed when present; an escaped trailing pipe is retained.
  */
+// @terra-test-source docs.content.markdown.trim-pipe
 const trimPipe = (val: string, side: 'start' | 'end'): string => {
   if (side === 'start' && val.startsWith('|')) return val.slice(1);
   if (side === 'end' && val.endsWith('|')) {
@@ -139,39 +150,82 @@ const trimPipe = (val: string, side: 'start' | 'end'): string => {
  * @remarks
  * Callers can supply a custom cell renderer to preserve nested markdown or JSX.
  */
+// @terra-test-source docs.content.markdown.table-to-html
 export const mdTableToHtml = (md: string, renderCell: (val: string) => string = escHtml): string | null => {
   const lines = md.replace(HygieneRegex.REGEX_R_N_G_REGEX(), '\n').trim().split('\n');
-  if (lines.length < 2 || lines.some((l) => !l.trim())) return null;
-  const rows = lines.map((l) => {
-    const cells: string[] = [];
-    let cell = '';
-    let esc = false;
-    for (const ch of trimPipe(trimPipe(l.trim(), 'start'), 'end')) {
-      if (esc) {
+  if (
+    lines.length < 2 ||
+    lines.some(
+      // @terra-test-source docs.content.markdown.table-empty-line-callback
+      (l) => !l.trim(),
+    )
+  )
+    return null;
+  const rows = lines.map(
+    // @terra-test-source docs.content.markdown.table-row-callback
+    (l) => {
+      const cells: string[] = [];
+      let cell = '';
+      let esc = false;
+      for (const ch of trimPipe(trimPipe(l.trim(), 'start'), 'end')) {
+        if (esc) {
+          cell += ch;
+          esc = false;
+          continue;
+        }
+        if (ch === '\\') {
+          esc = true;
+          continue;
+        }
+        if (ch === '|') {
+          cells.push(cell.trim());
+          cell = '';
+          continue;
+        }
         cell += ch;
-        esc = false;
-        continue;
       }
-      if (ch === '\\') {
-        esc = true;
-        continue;
-      }
-      if (ch === '|') {
-        cells.push(cell.trim());
-        cell = '';
-        continue;
-      }
-      cell += ch;
-    }
-    cells.push(cell.trim());
-    return cells;
-  });
+      cells.push(cell.trim());
+      return cells;
+    },
+  );
   const width = rows[0]?.length || 0;
-  if (!width || rows.some((r) => r.length !== width) || !rows[1]?.every((v) => HygieneRegex.REGEX_3_U_REGEX().test(v.trim()))) return null;
+  if (
+    !width ||
+    rows.some(
+      // @terra-test-source docs.content.markdown.table-width-callback
+      (r) => r.length !== width,
+    ) ||
+    !rows[1]?.every(
+      // @terra-test-source docs.content.markdown.table-separator-cells-callback
+      (v) => HygieneRegex.REGEX_3_U_REGEX().test(v.trim()),
+    )
+  )
+    return null;
 
   // prettier-ignore
-  const body = rows.slice(2).map(r => `<tr>${r.map(c => `<td>${renderCell(c)}</td>`).join('')}</tr>`).join('');
-  return `<table><thead><tr>${/* prettier-ignore */ (rows[0] ?? []).map(renderCell).map(c => `<th>${c}</th>`).join('')}</tr></thead>${body ? `<tbody>${body}</tbody>` : ''}</table>`;
+  // @terra-test-source docs.content.markdown.table-separator-callback
+  const body = rows
+    .slice(2)
+    .map(
+      // @terra-test-source docs.content.markdown.table-body-row-callback
+      (r) =>
+        `<tr>${r
+          .map(
+            // @terra-test-source docs.content.markdown.table-body-cell-callback
+            (c) => `<td>${renderCell(c)}</td>`,
+          )
+          .join('')}</tr>`,
+    )
+    .join('');
+  const header = (rows[0] ?? [])
+    // @terra-test-source docs.content.markdown.table-header-cell-callback
+    .map(renderCell)
+    .map(
+      // @terra-test-source docs.content.markdown.table-header-html-cell-callback
+      (c) => `<th>${c}</th>`,
+    )
+    .join('');
+  return `<table><thead><tr>${header}</tr></thead>${body ? `<tbody>${body}</tbody>` : ''}</table>`;
 };
 
 /*//////////////////////////////////////////////////
@@ -185,6 +239,7 @@ CONTENT SERIALIZATION
  *
  * @return HTML for supported code fences, inline code, links, emphasis, and line breaks; an empty string for blank input.
  */
+// @terra-test-source docs.content.markdown.render-markdown
 export const renderMd = (val: string): string => {
   const text = val.trim();
   if (!text) return '';
@@ -196,19 +251,41 @@ export const renderMd = (val: string): string => {
   // apostrophe into `&#39;`, then escaping the code span again turns it into
   // visible `&amp;#39;` text in table cells.
   let html = escHtml(
-    text.replace(HygieneRegex.REGEX_G_REGEX_34(), (_, c: string) => {
-      codes.push(`<code>${escHtml(c)}</code>`);
-      return `__CODE_${codes.length - 1}__`;
-    }),
+    text.replace(
+      HygieneRegex.REGEX_G_REGEX_34(),
+      // @terra-test-source docs.content.markdown.inline-code-callback
+      (_, c: string) => {
+        codes.push(`<code>${escHtml(c)}</code>`);
+        return `__CODE_${codes.length - 1}__`;
+      },
+    ),
   )
-    .replace(HygieneRegex.REGEX_G_REGEX_25(), (_, l: string, h: string) => `<a href="${escHtml(h)}">${l}</a>`)
+    .replace(
+      HygieneRegex.REGEX_G_REGEX_25(),
+      // The source was already escaped before matching, including query-string ampersands.
+      // @terra-test-source docs.content.markdown.link-callback
+      (_, l: string, h: string) => `<a href="${h}">${l}</a>`,
+    )
     .replace(HygieneRegex.REGEX_S_S_G_REGEX(), '<strong>$1</strong>')
-    .replace(HygieneRegex.REGEX_N_G_REGEX(), (_, a: string, b: string, v: string) => `${a}<em>${b}</em>${v}`)
+    .replace(
+      HygieneRegex.REGEX_N_G_REGEX(),
+      // @terra-test-source docs.content.markdown.emphasis-callback
+      (_, a: string, b: string, v: string) => `${a}<em>${b}</em>${v}`,
+    )
     .replace(HygieneRegex.REGEX_N_G_REGEX_3(), '<br />');
-  codes.forEach((c, i) => {
-    html = html.replace(`__CODE_${i}__`, c);
-  });
-  if (lines.length > 1) return lines.map((l) => `<p>${renderMd(l)}</p>`).join('');
+  codes.forEach(
+    // @terra-test-source docs.content.markdown.inline-code-restore-callback
+    (c, i) => {
+      html = html.replace(`__CODE_${i}__`, c);
+    },
+  );
+  if (lines.length > 1)
+    return lines
+      .map(
+        // @terra-test-source docs.content.markdown.paragraph-callback
+        (l) => `<p>${renderMd(l)}</p>`,
+      )
+      .join('');
   return html;
 };
 
@@ -219,6 +296,7 @@ export const renderMd = (val: string): string => {
  *
  * @return Line-normalized and indented table markup, or the original input when it contains no table.
  */
+// @terra-test-source docs.content.markdown.format-table
 export const fmtRawTable = (val: string): string => {
   if (!HygieneRegex.REGEX_TABLE_B_I_REGEX().test(val)) return val;
   let depth = 0;
@@ -230,19 +308,26 @@ export const fmtRawTable = (val: string): string => {
     .replace(HygieneRegex.REGEX_LI_S_LI_B_GI_REGEX(), '$1\n')
     .replace(HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_UL_OL_B_GI_REGEX(), '\n$1\n')
     .split('\n')
-    .map((l) => l.trim())
+    .map(
+      // @terra-test-source docs.content.markdown.format-table-trim-callback
+      (l) => l.trim(),
+    )
     .filter(Boolean)
-    .map((l) => {
-      if (HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX_2().test(l)) depth = Math.max(0, depth - 1);
-      if (HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX().test(l)) depth++;
-      return `${'\t'.repeat(depth)}${l}`;
-    })
+    .map(
+      // @terra-test-source docs.content.markdown.format-table-indent-callback
+      (l) => {
+        if (HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX_2().test(l)) depth = Math.max(0, depth - 1);
+        if (HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX().test(l)) depth++;
+        return `${'\t'.repeat(depth)}${l}`;
+      },
+    )
     .join('\n');
 };
 
 /**
  * Identifies complete canonical HTML table markup.
  */
+// @terra-test-source docs.content.markdown.table-tag
 export const TABLE_TAG = HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_B_I_REGEX();
 
 /**
@@ -252,6 +337,7 @@ export const TABLE_TAG = HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_B_I
  *
  * @return Trimmed table markup without style elements or style attributes.
  */
+// @terra-test-source docs.content.markdown.atomic-table-html
 export const atomicTableHtml = (val: string): string => {
   return val.replace(HygieneRegex.REGEX_STYLE_B_S_S_STYLE_S_GI_REGEX(), '').replace(HygieneRegex.REGEX_SSTYLE_S_S_S_GI_REGEX(), '').trim();
 };

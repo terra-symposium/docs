@@ -29,6 +29,7 @@ LAYOUT
  *
  * @return The resolved group id when present, otherwise `undefined`.
  */
+// @terra-test-source docs.flow.chrome.group-id
 export function getGroupId(n: { parentId?: string | null; data?: unknown }): string | undefined {
   return n.parentId || (isRec(n.data) && typeof n.data.groupId === 'string' ? n.data.groupId : undefined);
 }
@@ -42,6 +43,7 @@ export function getGroupId(n: { parentId?: string | null; data?: unknown }): str
  *
  * @return The computed width and height used by layout.
  */
+// @terra-test-source docs.flow.chrome.node-size
 export function getNodeSize(
   n: FlowNodeLike,
   defaults: {
@@ -83,40 +85,46 @@ COMPONENTS
  *
  * @return The full handle set for a node.
  */
+// @terra-test-source docs.flow.chrome.handles
 export function Handles({ editable = false, sources: srcs = [], tgts = [] }: { editable?: boolean; sources?: Pos[]; tgts?: Pos[] }): JSX.Element {
   return (
     <ErrBoundary name="Handles">
-      {(['target', 'source'] as const).map((t) =>
-        (
-          [
-            { id: 'top', pos: HandlePos.Top },
-            { id: 'right', pos: HandlePos.Right },
-            { id: 'bottom', pos: HandlePos.Bottom },
-            { id: 'left', pos: HandlePos.Left },
-          ] satisfies { id: Pos; pos: HandlePos }[]
-        ).map((p) => (
-          <Handle
-            key={`${t}-${p.id}`}
-            id={p.id}
-            type={t}
-            position={p.pos}
-            className={cn('flow-node-handle shadow-sm')}
-            style={{
-              opacity: editable || (t === 'target' ? tgts : srcs).includes(p.id) ? 1 : 0,
-              pointerEvents: editable ? 'auto' : 'none',
-              boxSizing: 'border-box',
-              width: 8,
-              height: 8,
-              minWidth: 8,
-              minHeight: 8,
-              maxWidth: 8,
-              maxHeight: 8,
-              border: '2px solid #000',
-              borderRadius: 0,
-              background: '#000',
-            }}
-          />
-        )),
+      {(['target', 'source'] as const).map(
+        // @terra-test-source docs.flow.chrome.handle-types
+        (t) =>
+          (
+            [
+              { id: 'top', pos: HandlePos.Top },
+              { id: 'right', pos: HandlePos.Right },
+              { id: 'bottom', pos: HandlePos.Bottom },
+              { id: 'left', pos: HandlePos.Left },
+            ] satisfies { id: Pos; pos: HandlePos }[]
+          ).map(
+            // @terra-test-source docs.flow.chrome.handle-positions
+            (p) => (
+              <Handle
+                key={`${t}-${p.id}`}
+                id={p.id}
+                type={t}
+                position={p.pos}
+                className={cn('flow-node-handle shadow-sm')}
+                style={{
+                  opacity: editable || (t === 'target' ? tgts : srcs).includes(p.id) ? 1 : 0,
+                  pointerEvents: editable ? 'auto' : 'none',
+                  boxSizing: 'border-box',
+                  width: 8,
+                  height: 8,
+                  minWidth: 8,
+                  minHeight: 8,
+                  maxWidth: 8,
+                  maxHeight: 8,
+                  border: '2px solid #000',
+                  borderRadius: 0,
+                  background: '#000',
+                }}
+              />
+            ),
+          ),
       )}
     </ErrBoundary>
   );
@@ -132,6 +140,7 @@ export function Handles({ editable = false, sources: srcs = [], tgts = [] }: { e
  *
  * @return The loading skeleton card.
  */
+// @terra-test-source docs.flow.chrome.skeleton-card
 export function SkeletonCard<T extends ElementType = 'div'>({
   as = 'div' as T,
   className,

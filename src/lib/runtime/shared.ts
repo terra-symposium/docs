@@ -49,6 +49,7 @@ export const TESTIMONIALS_EXPORT = '';
  *
  * @return Host-configured root path or the `/docs` fallback.
  */
+// @terra-test-source docs.runtime.shared.root-path
 export function docsRootPath(): string {
   return getDocsHostAdapter()?.rootPath ?? '/docs';
 }
@@ -59,6 +60,7 @@ export function docsRootPath(): string {
  *
  * @return The path without trailing slashes.
  */
+// @terra-test-source docs.runtime.shared.trim-trailing-slashes
 export function trimTrailingSlashes(path: string): string {
   return path.replace(HygieneRegex.REGEX_PATTERN_REGEX_7(), '');
 }
@@ -69,6 +71,7 @@ export function trimTrailingSlashes(path: string): string {
  *
  * @return A route that contains the root exactly once.
  */
+// @terra-test-source docs.runtime.shared.docs-path
 export function docsPath(path = ''): string {
   const host = getDocsHostAdapter();
   if (host?.routePath) return host.routePath(path);
@@ -85,6 +88,7 @@ export function docsPath(path = ''): string {
  *
  * @return Whether the path is the Docs root or a descendant route.
  */
+// @terra-test-source docs.runtime.shared.is-docs-path
 export function isDocsPath(path: string): boolean {
   const root = trimTrailingSlashes(docsRootPath()) || '/';
   return root === '/' ? path.startsWith('/') : path === root || path.startsWith(`${root}/`);
@@ -96,8 +100,14 @@ export function isDocsPath(path: string): boolean {
  *
  * @return Paths for leaves with a defined path, in tree order.
  */
+// @terra-test-source docs.runtime.shared.to-paths
 export function toPaths(nodes: Tree[]): string[] {
-  return Array.isArray(nodes) ? nodes.flatMap((n) => (n.type === 'leaf' ? (n.path ? [n.path] : []) : toPaths(n.children ?? []))) : [];
+  return Array.isArray(nodes)
+    ? nodes.flatMap(
+        // @terra-test-source docs.runtime.shared.to-paths.node-callback
+        (n) => (n.type === 'leaf' ? (n.path ? [n.path] : []) : toPaths(n.children ?? [])),
+      )
+    : [];
 }
 /**
  * Recognizes API paths and absolute HTTP(S) URLs used by node content.
@@ -106,6 +116,7 @@ export function toPaths(nodes: Tree[]): string[] {
  *
  * @return Whether the trimmed value begins with `/api/`, `http://`, or `https://`.
  */
+// @terra-test-source docs.runtime.shared.is-endpoint-value
 export function isEndpointVal(val: string): boolean {
   return /^(?:\/api\/|https?:\/\/)/i.test(val.trim());
 }
@@ -116,6 +127,7 @@ export function isEndpointVal(val: string): boolean {
  *
  * @return Display label with leading underscores omitted.
  */
+// @terra-test-source docs.runtime.shared.node-label
 export function toNodeLabel(title: string): string {
   return title?.replace(HygieneRegex.LEADING_UNDERSCORES_REGEX(), '') ?? '';
 }
@@ -126,6 +138,7 @@ export function toNodeLabel(title: string): string {
  *
  * @return Parent pathname or `.` when the input has no directory separator.
  */
+// @terra-test-source docs.runtime.shared.dirname
 export function dirname(path: string): string {
   const val = trimTrailingSlashes(path);
   const index = val.lastIndexOf('/');
@@ -139,6 +152,7 @@ export function dirname(path: string): string {
  *
  * @return Final path segment without the requested suffix.
  */
+// @terra-test-source docs.runtime.shared.basename
 export function bName(path: string, ext?: string): string {
   let name = trimTrailingSlashes(path).split('/').pop() || '';
   if (ext && name.endsWith(ext)) name = name.slice(0, -ext.length);
@@ -151,6 +165,7 @@ export function bName(path: string, ext?: string): string {
  *
  * @return Trimmed title or an empty string when no title was supplied.
  */
+// @terra-test-source docs.runtime.shared.title
 export const cTitle = (title?: string): string => (title || '').trim();
 /**
  * Builds a route through the host adapter or the default tree/branch/leaf scheme.
@@ -161,6 +176,7 @@ export const cTitle = (title?: string): string => (title || '').trim();
  *
  * @return The host's canonical route for those identifiers.
  */
+// @terra-test-source docs.runtime.shared.build-route
 export function buildRoute(sectionId: string, groupId?: string, leafId?: string): string {
   const hostBuilder = getDocsHostAdapter()?.buildRoute;
   if (hostBuilder) return hostBuilder(sectionId, groupId, leafId);
@@ -173,6 +189,7 @@ export function buildRoute(sectionId: string, groupId?: string, leafId?: string)
  *
  * @return Tree, optional branch and leaf, target id, and canonical pathname.
  */
+// @terra-test-source docs.runtime.shared.parse-route
 export function parseRoute(val: string): {
   sectionId: string;
   groupId?: string;
@@ -200,11 +217,13 @@ export function parseRoute(val: string): {
       .replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '')
       .split('/')
       .filter(Boolean)
-      .map((p) =>
-        p
-          .replace(/\.draft$/i, '')
-          .replace(/index\.(?:html|htm)$/i, '')
-          .replace(/\.(?:html|htm)$/i, ''),
+      .map(
+        // @terra-test-source docs.runtime.shared.parse-route.segment-callback
+        (p) =>
+          p
+            .replace(/\.draft$/i, '')
+            .replace(/index\.(?:html|htm)$/i, '')
+            .replace(/\.(?:html|htm)$/i, ''),
       );
     const sectionId = parts[0] || 'index';
     const groupId = parts.length > 2 ? parts[1] : undefined;

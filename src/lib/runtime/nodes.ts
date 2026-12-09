@@ -119,121 +119,145 @@ const NODES = {
     tag: /<Nodes\b[\s\S]*?\/>/g,
     meta: /\b(nodes|edges|direction|height|nodeSep|rankSep|proximityConnect)=\{metadata\.([A-Za-z0-9_$]+)\}/g,
   },
+  // @terra-test-source docs.runtime.nodes.parse-markup.inline
   inline: (r: string, m: Md = {}): string => {
     trace('inline.start', { length: r.length });
     const n = r
       ?.replace(NODES.rx.import, '')
-      ?.replace(NODES.rx.tag, (c) => {
-        const vals: Record<string, boolean | string | undefined> = {};
-        let i = c.indexOf('Nodes') + 5;
-        while (i < c.length) {
-          while (HygieneRegex.REGEX_S_U_REGEX().test(c[i] ?? '')) i++;
-          if (c.slice(i).startsWith('/>') || c[i] === '>') break;
-          const name = c.slice(i).match(HygieneRegex.REGEX_A_ZA_Z_W_U_REGEX())?.[0];
-          if (!name) {
+      ?.replace(
+        NODES.rx.tag,
+        // @terra-test-source docs.runtime.nodes.parse-markup.tag-callback
+        (c) => {
+          const vals: Record<string, boolean | string | undefined> = {};
+          let i = c.indexOf('Nodes') + 5;
+          while (i < c.length) {
+            while (HygieneRegex.REGEX_S_U_REGEX().test(c[i] ?? '')) i++;
+            if (c.slice(i).startsWith('/>') || c[i] === '>') break;
+            const name = c.slice(i).match(HygieneRegex.REGEX_A_ZA_Z_W_U_REGEX())?.[0];
+            if (!name) {
+              i++;
+              continue;
+            }
+            i += name.length;
+            const field = FIELDS.get(name);
+            while (HygieneRegex.REGEX_S_U_REGEX().test(c[i] ?? '')) i++;
+            if (c[i] !== '=') {
+              if (field?.kind === 'boolean') vals[field.key] = true;
+              continue;
+            }
             i++;
-            continue;
-          }
-          i += name.length;
-          const field = FIELDS.get(name);
-          while (HygieneRegex.REGEX_S_U_REGEX().test(c[i] ?? '')) i++;
-          if (c[i] !== '=') {
-            if (field?.kind === 'boolean') vals[field.key] = true;
-            continue;
-          }
-          i++;
-          while (HygieneRegex.REGEX_S_U_REGEX().test(c[i] ?? '')) i++;
-          if (!field) continue;
-          if (c[i] === '{') {
-            i++;
-            let depth = 1;
-            let val = '';
-            let quote: '"' | "'" | '`' | null = null;
-            for (; i < c.length; i++) {
-              const char = c[i];
-              if (!char) break;
-              if (quote) {
-                val += char;
-                if (char === '\\') {
-                  val += c[i + 1] ?? '';
-                  i++;
+            while (HygieneRegex.REGEX_S_U_REGEX().test(c[i] ?? '')) i++;
+            if (!field) continue;
+            if (c[i] === '{') {
+              i++;
+              let depth = 1;
+              let val = '';
+              let quote: '"' | "'" | '`' | null = null;
+              for (; i < c.length; i++) {
+                const char = c[i];
+                if (!char) break;
+                if (quote) {
+                  val += char;
+                  if (char === '\\') {
+                    val += c[i + 1] ?? '';
+                    i++;
+                    continue;
+                  }
+                  if (char === quote) quote = null;
                   continue;
                 }
-                if (char === quote) quote = null;
-                continue;
-              }
-              if (char === '"' || char === "'" || char === '`') {
-                quote = char;
+                if (char === '"' || char === "'" || char === '`') {
+                  quote = char;
+                  val += char;
+                  continue;
+                }
+                if (char === '{') {
+                  depth++;
+                  val += char;
+                  continue;
+                }
+                if (char === '}') {
+                  depth--;
+                  if (!depth) break;
+                  val += char;
+                  continue;
+                }
                 val += char;
-                continue;
               }
-              if (char === '{') {
-                depth++;
-                val += char;
-                continue;
-              }
-              if (char === '}') {
-                depth--;
-                if (!depth) break;
-                val += char;
-                continue;
-              }
-              val += char;
+              vals[field.key] = val.trim();
+              i++;
+              continue;
             }
-            vals[field.key] = val.trim();
+            const marker = c[i];
+            if (marker !== '"' && marker !== "'") continue;
             i++;
-            continue;
+            const end = c.indexOf(marker, i);
+            if (end === -1) break;
+            vals[field.key] = c.slice(i, end);
+            i = end + 1;
           }
-          const marker = c[i];
-          if (marker !== '"' && marker !== "'") continue;
-          i++;
-          const end = c.indexOf(marker, i);
-          if (end === -1) break;
-          vals[field.key] = c.slice(i, end);
-          i = end + 1;
-        }
-        const result: Record<string, unknown> = {};
-        for (const field of NODES.fields) {
-          const content = Object.hasOwn(vals, field.key) ? vals[field.key] : undefined;
-          if (field.kind === 'boolean') {
-            if (content) result[NODES.keys[field.key]] = true;
-            continue;
+          const result: Record<string, unknown> = {};
+          for (const field of NODES.fields) {
+            const content = Object.hasOwn(vals, field.key) ? vals[field.key] : undefined;
+            if (field.kind === 'boolean') {
+              if (content) result[NODES.keys[field.key]] = true;
+              continue;
+            }
+            if (typeof content === 'string' && content.trim()) {
+              const trimmed = content.trim();
+              const key = trimmed.match(/^metadata\.([A-Za-z0-9_$]+)$/)?.[1];
+              if (key) {
+                result[NODES.keys[field.key]] = m[key];
+              } else result[NODES.keys[field.key]] = scalar(trimmed);
+            }
           }
-          if (typeof content === 'string' && content.trim()) {
-            const trimmed = content.trim();
-            const key = trimmed.match(/^metadata\.([A-Za-z0-9_$]+)$/)?.[1];
-            if (key) {
-              result[NODES.keys[field.key]] = m[key];
-            } else result[NODES.keys[field.key]] = scalar(trimmed);
-          }
-        }
-        return jsx(result);
-      })
-      ?.replace(NODES.rx.block, (_, p: string) => {
-        // prettier-ignore
-        const src = p.replace(/^\s*```[a-z]*\r?\n/i, '').replace(/\r?\n\s*```\s*$/i, '').split('\n').map(l => l.replace(/^[ \t]*(?:>\s*)+/u, '')).join('\n').trim();
-        if (!src)
-          return jsx({
-            node_data: [{ id: 'start', type: 'terminator', data: { title: 'Start' } }],
-            edges_data: [],
-          });
-        const recs: string[] = [];
-        const statements: string[] = [];
-        for (const line of src.split('\n')) {
-          if (!line.trim()) {
+          return jsx(result);
+        },
+      )
+      ?.replace(
+        NODES.rx.block,
+        // @terra-test-source docs.runtime.nodes.parse-markup.block-callback
+        (_, p: string) => {
+          // prettier-ignore
+          const src = p
+          .replace(/^\s*```[a-z]*\r?\n/i, '')
+          .replace(/\r?\n\s*```\s*$/i, '')
+          .split('\n')
+          .map(
+            // @terra-test-source docs.runtime.nodes.parse-markup.strip-quote-prefix
+            (line) => line.replace(/^[ \t]*(?:>\s*)+/u, ''),
+          )
+          .join('\n')
+          .trim();
+          if (!src)
+            return jsx({
+              node_data: [{ id: 'start', type: 'terminator', data: { title: 'Start' } }],
+              edges_data: [],
+            });
+          const recs: string[] = [];
+          const statements: string[] = [];
+          for (const line of src.split('\n')) {
+            if (!line.trim()) {
+              recs.push(line);
+              continue;
+            }
+            if (HygieneRegex.REGEX_A_ZA_Z_W_S_U_REGEX().test(line.trim())) {
+              statements.push(line);
+              continue;
+            }
             recs.push(line);
-            continue;
           }
-          if (HygieneRegex.REGEX_A_ZA_Z_W_S_U_REGEX().test(line.trim())) {
-            statements.push(line);
-            continue;
-          }
-          recs.push(line);
-        }
-        const san = recs.join('\n').trim();
-        const assignmentVals: Record<string, unknown> = {};
-        // prettier-ignore
-        for (const line of statements.join('\n').split('\n').map(x => x.trim()).filter(Boolean)) {
+          const san = recs.join('\n').trim();
+          const assignmentVals: Record<string, unknown> = {};
+          // prettier-ignore
+          for (const line of statements
+          .join('\n')
+          .split('\n')
+          .map(
+            // @terra-test-source docs.runtime.nodes.parse-markup.assignment-line
+            (x) => x.trim(),
+          )
+          .filter(Boolean)) {
 				let i = 0;
 				while (i < line.length) {
 					const el = line.slice(i).match(/^([A-Za-z_$][\w$]*)\s*=\s*/u);
@@ -283,36 +307,46 @@ const NODES = {
 						while (i < line.length && HygieneRegex.REGEX_S_U_REGEX().test(line[i] ?? '')) i++;
 				}
 			}
-        const asgn = Object.keys(assignmentVals).length ? assignmentVals : null;
-        let parsed: Record<string, unknown> | null = null;
-        if (san) {
-          try {
-            parsed = fromYaml(san) as Record<string, unknown>;
-          } catch {
-            parsed = null;
-          }
-        }
-        if (!parsed) {
-          if (asgn) parsed = asgn;
-          else {
+          const asgn = Object.keys(assignmentVals).length ? assignmentVals : null;
+          let parsed: Record<string, unknown> | null = null;
+          if (san) {
             try {
-              parsed = Function(`"use strict"; return ({\n${loose(src)}\n});`)() as Record<string, unknown>;
+              parsed = fromYaml(san) as Record<string, unknown>;
             } catch {
               parsed = null;
             }
           }
-        } else if (asgn && validateType(['object'], parsed)) parsed = { ...parsed, ...asgn };
-        if (!parsed || !validateType(['object'], parsed) || Array.isArray(parsed)) return _;
-        return jsx(
-          Object.fromEntries(
-            Object.entries(parsed).flatMap(([k, c]) => {
-              const field = new Map<string, Field['key']>(Object.entries(NODES.keys).map(([f, s]) => [s, f as Field['key']])).get(k) ?? (FIELDS.has(k) ? (k as Field['key']) : null);
-              if (!field) return [];
-              return [[NODES.keys[field as keyof typeof NODES.keys], c]];
-            }),
-          ),
-        );
-      });
+          if (!parsed) {
+            if (asgn) parsed = asgn;
+            else {
+              try {
+                parsed = Function(`"use strict"; return ({\n${loose(src)}\n});`)() as Record<string, unknown>;
+              } catch {
+                parsed = null;
+              }
+            }
+          } else if (asgn && validateType(['object'], parsed)) parsed = { ...parsed, ...asgn };
+          if (!parsed || !validateType(['object'], parsed) || Array.isArray(parsed)) return _;
+          return jsx(
+            Object.fromEntries(
+              Object.entries(parsed).flatMap(
+                // @terra-test-source docs.runtime.nodes.parse-markup.attribute-entry
+                ([k, c]) => {
+                  const field =
+                    new Map<string, Field['key']>(
+                      Object.entries(NODES.keys).map(
+                        // @terra-test-source docs.runtime.nodes.parse-markup.attribute-key
+                        ([f, s]) => [s, f as Field['key']],
+                      ),
+                    ).get(k) ?? (FIELDS.has(k) ? (k as Field['key']) : null);
+                  if (!field) return [];
+                  return [[NODES.keys[field as keyof typeof NODES.keys], c]];
+                },
+              ),
+            ),
+          );
+        },
+      );
     trace('inline.complete', {
       inputLength: r.length,
       outputLength: n?.length ?? 0,
@@ -333,8 +367,17 @@ const NODES = {
  * A template literal keeps the payload readable while preventing mdxeditor from compacting the
  * payload back into a raw array expression during code/edit round-trips.
  */
+// @terra-test-source docs.runtime.nodes.encode-payload
 export const encodeNodesPayload = (val: unknown): string =>
-  `\`${(Array.isArray(val) ? `[\n${val.map((i) => `    ${literal(i)}`).join(',\n')}\n  ]` : '[]')
+  `\`${(Array.isArray(val)
+    ? `[\n${val
+        .map(
+          // @terra-test-source docs.runtime.nodes.encode-payload.item
+          (i) => `    ${literal(i)}`,
+        )
+        .join(',\n')}\n  ]`
+    : '[]'
+  )
     .replace(HygieneRegex.REGEX_G_REGEX_12(), '\\\\')
     .replace(HygieneRegex.REGEX_G_REGEX_18(), '\\`')
     .replace(HygieneRegex.REGEX_G_REGEX_16(), '\\$')}\``;
@@ -349,6 +392,7 @@ export const encodeNodesPayload = (val: unknown): string =>
  * @remarks
  * Accepts raw arrays, JSON strings, backtick-wrapped literals, and the newer quoted payload.
  */
+// @terra-test-source docs.runtime.nodes.decode-payload
 export const decodeNodesPayload = (val: unknown): unknown[] => {
   if (Array.isArray(val)) return val;
   if (typeof val !== 'string' || !val.trim()) return [];
@@ -368,7 +412,24 @@ export const decodeNodesPayload = (val: unknown): unknown[] => {
     return [];
   }
 };
-const FIELDS = new Map<string, Field>(NODES.fields.map((f) => [f.key, f]));
+const FIELDS = new Map<string, Field>(
+  NODES.fields.map(
+    // @terra-test-source docs.runtime.nodes.field-index
+    (f) => [f.key, f],
+  ),
+);
+
+/**
+ * Parses the legacy `Nodes` Markdown and JSX syntax into the canonical component form.
+ *
+ * @param source Legacy block source.
+ * @param metadata Values referenced by inline `metadata.*` expressions.
+ * @returns Canonical `Nodes` JSX or the original source when it cannot be parsed.
+ */
+// @terra-test-source docs.runtime.nodes.parse-markup
+export function parseNodesMarkup(source: string, metadata: Md = {}): string {
+  return NODES.inline(source, metadata);
+}
 
 /*//////////////////////////////////////////////////
 FUNCTIONS
@@ -383,12 +444,20 @@ FUNCTIONS
  *
  * @remarks Keeps serialized node metadata compact enough to embed inside MDX attributes.
  */
+// @terra-test-source docs.runtime.nodes.literal
 const literal = (v: unknown): string => {
+  // @terra-test-source docs.runtime.nodes.literal.array-item
   if (Array.isArray(v)) return `[${v.map(literal).join(', ')}]`;
   if (v && typeof v === 'object')
     return `{ ${Object.entries(v as Record<string, unknown>)
-      .sort(([l], [r]) => l.localeCompare(r))
-      .map(([k, e]) => `${JSON.stringify(k)}: ${literal(e)}`)
+      .sort(
+        // @terra-test-source docs.runtime.nodes.literal.sort-keys
+        ([l], [r]) => l.localeCompare(r),
+      )
+      .map(
+        // @terra-test-source docs.runtime.nodes.literal.object-entry
+        ([k, e]) => `${JSON.stringify(k)}: ${literal(e)}`,
+      )
       .join(', ')} }`;
   if (typeof v === 'string') return JSON.stringify(v);
   if (typeof v === 'number' || typeof v === 'boolean') return `${v}`;
@@ -405,6 +474,7 @@ const literal = (v: unknown): string => {
  *
  * @remarks Bracketed and braced values use the loose-literal parser; quoted and reserved literals are parsed directly.
  */
+// @terra-test-source docs.runtime.nodes.scalar
 const scalar = (val: string): unknown => {
   const trimmed = val.trim();
   if (!trimmed) return '';
@@ -427,26 +497,30 @@ const scalar = (val: string): unknown => {
  *
  * @remarks The rendered tag shape matches the editor-side `Nodes` component contract.
  */
+// @terra-test-source docs.runtime.nodes.jsx
 const jsx = (vals: Record<string, unknown>): string => {
   return `<Nodes ${NODES.fields
-    .flatMap((f) => {
-      const content = vals[NODES.keys[f.key]];
-      if (validateType(['undefined'], content) || content === null) return [];
-      if (f.kind === 'boolean') return content === true ? [f.key] : [];
-      if (f.kind === 'string') return typeof content === 'string' ? [`${f.key}=${JSON.stringify(content)}`] : [];
-      if (f.key === 'nodes' || f.key === 'edges') {
-        const decoded = decodeNodesPayload(content);
-        void {
-          rawType: Array.isArray(content) ? 'array' : typeof content,
-          rawLength: Array.isArray(content) ? content.length : typeof content === 'string' ? content.length : 0,
-          decodedLength: decoded.length,
-          decodedHead: decoded.length > 0 ? JSON.stringify(decoded[0]).slice(0, 200) : '',
-          preview: typeof content === 'string' ? content.slice(0, 160) : Array.isArray(content) ? JSON.stringify(content.slice(0, 1)).slice(0, 160) : '',
-        };
-        return [`${f.key}={${encodeNodesPayload(decoded)}}`];
-      }
-      return [`${f.key}={${literal(content)}}`];
-    })
+    .flatMap(
+      // @terra-test-source docs.runtime.nodes.jsx.field
+      (f) => {
+        const content = vals[NODES.keys[f.key]];
+        if (validateType(['undefined'], content) || content === null) return [];
+        if (f.kind === 'boolean') return content === true ? [f.key] : [];
+        if (f.kind === 'string') return typeof content === 'string' ? [`${f.key}=${JSON.stringify(content)}`] : [];
+        if (f.key === 'nodes' || f.key === 'edges') {
+          const decoded = decodeNodesPayload(content);
+          void {
+            rawType: Array.isArray(content) ? 'array' : typeof content,
+            rawLength: Array.isArray(content) ? content.length : typeof content === 'string' ? content.length : 0,
+            decodedLength: decoded.length,
+            decodedHead: decoded.length > 0 ? JSON.stringify(decoded[0]).slice(0, 200) : '',
+            preview: typeof content === 'string' ? content.slice(0, 160) : Array.isArray(content) ? JSON.stringify(content.slice(0, 1)).slice(0, 160) : '',
+          };
+          return [`${f.key}={${encodeNodesPayload(decoded)}}`];
+        }
+        return [`${f.key}={${literal(content)}}`];
+      },
+    )
     .join(' ')} />`;
 };
 
@@ -459,6 +533,7 @@ const jsx = (vals: Record<string, unknown>): string => {
  *
  * @remarks Plain identifiers are preserved so the generated YAML stays readable.
  */
+// @terra-test-source docs.runtime.nodes.quote
 const quote = (x: string): string => {
   const y = x.trim();
   if (!y) return '""';
@@ -475,6 +550,7 @@ const quote = (x: string): string => {
  *
  * @remarks This pass quotes bare values that would otherwise be misread as JS expressions.
  */
+// @terra-test-source docs.runtime.nodes.loose-literal
 const loose = (body: string): string => {
   let name = '';
   let i = 0;

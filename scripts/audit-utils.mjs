@@ -10,12 +10,16 @@
  *
  * @return Text with CR/CRLF converted to LF, trailing horizontal space removed, and final line breaks dropped.
  */
+// @terra-test-source docs.tooling.render-audit.normalize
 export function normCodeForAudit(val) {
   const lines = String(val ?? '')
     .replaceAll('\r\n', '\n')
     .replaceAll('\r', '\n')
     .split('\n')
-    .map((l) => l.replace(/[\t ]+$/, ''));
+    .map(
+      // @terra-test-source docs.tooling.render-audit.trim-line
+      (l) => l.replace(/[\t ]+$/, ''),
+    );
   while (lines.at(-1) === '') lines.pop();
   return lines.join('\n');
 }

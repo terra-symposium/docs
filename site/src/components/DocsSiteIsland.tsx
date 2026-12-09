@@ -37,6 +37,7 @@ COMPONENTS
  *
  * @return The lazy Docs workspace and search dialog inside a recoverable error boundary.
  */
+// @terra-test-source docs.site.island.compose
 export function DocsSiteIsland({
   searchBase = '/',
   ...workspaceProps
@@ -46,16 +47,28 @@ export function DocsSiteIsland({
   return (
     <ErrBoundary
       name="Docs site"
-      onError={(e, r) => console.error(`[${r.name}]`, e, r.componentStack)}
-      fallback={() => (
-        <main aria-labelledby="docs-site-error-title" className="mx-auto my-12 max-w-2xl p-6" role="alert">
-          <h1 id="docs-site-error-title">Documentation could not load</h1>
-          <p>The Docs interface encountered a rendering error. The rest of this page remains available.</p>
-          <Button variant="outline" onClick={() => window.location.reload()}>
-            Reload Docs
-          </Button>
-        </main>
-      )}
+      onError={
+        // @terra-test-source docs.site.island.report-error
+        (e, r) => console.error(`[${r.name}]`, e, r.componentStack)
+      }
+      fallback={
+        // @terra-test-source docs.site.island.fallback
+        () => (
+          <main aria-labelledby="docs-site-error-title" className="mx-auto my-12 max-w-2xl p-6" role="alert">
+            <h1 id="docs-site-error-title">Documentation could not load</h1>
+            <p>The Docs interface encountered a rendering error. The rest of this page remains available.</p>
+            <Button
+              variant="outline"
+              onClick={
+                // @terra-test-source docs.site.island.reload
+                () => window.location.reload()
+              }
+            >
+              Reload Docs
+            </Button>
+          </main>
+        )
+      }
     >
       <DOCS_SITE_COMPS.Workspace {...workspaceProps} />
       <DOCS_SITE_COMPS.Search base={searchBase} />

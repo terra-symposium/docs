@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  quality:
+  hygiene:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

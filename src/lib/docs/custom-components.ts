@@ -17,4 +17,5 @@ CONFIG
 /**
  * Mutated in place by a host before the workspace renders.
  */
+// @terra-test-source docs.workspace.custom-components.registry
 export const components: DocsCustomBlock[] = [];

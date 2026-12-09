@@ -33,6 +33,7 @@ HELPERS
  *
  * @returns The normalized pathname, or `/` when the input contains no path.
  */
+// @terra-test-source docs.workspace.navigation-component.path-key
 const pathKey = (val: string): string => {
   try {
     return new URL(val, 'http://docs.local').pathname.replace(HygieneRegex.REGEX_PATTERN_REGEX_7(), '') || '/';
@@ -50,6 +51,7 @@ const pathKey = (val: string): string => {
  *
  * @returns Whether the current route is the link target or a descendant route.
  */
+// @terra-test-source docs.workspace.navigation-component.active-path
 const isActivePath = (href: string, currPath: string): boolean => {
   const tgt = pathKey(href);
   const curr = pathKey(currPath);
@@ -70,6 +72,7 @@ COMPONENTS
  *
  * @returns An accessible navigation landmark with a nested list of links and labels.
  */
+// @terra-test-source docs.workspace.navigation-component.render
 export function DocsNavigation({ nodes, currentPath: currPath, hue = 210 }: { nodes: DocsNavNode[]; currentPath: string; hue?: number | null }): JSX.Element {
   const [accent] = colors(hue);
   const rootItems: JSX.Element[] = [];

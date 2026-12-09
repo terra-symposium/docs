@@ -23,12 +23,12 @@ The repository root is the Docs package. `src/` provides its public library and 
 
 ## Prepare a release
 
-The package version lives in `package.json`. Changesets are configured in `.changeset/config.json` with `development` as their base branch. The `.github/workflows/publish.yml` release workflow runs on `main`: it skips a version already on npm, otherwise installs dependencies, builds, and publishes the current package version. Pull request CI runs the full Quality gate before merge.
+The package version lives in `package.json`. Changesets are configured in `.changeset/config.json` with `development` as their base branch. The `.github/workflows/publish.yml` release workflow runs on `main`: it skips a version already on npm, otherwise installs dependencies, builds, and publishes the current package version. Pull request CI runs the full hygiene gate before merge.
 
 1. Record the user-visible change in a changeset.
    - Update the affected consumer or developer guide.
 2. Choose relevant commands from [Testing](/1-developer/2-lifecycle/1-tests/).
-   - Read Quality findings even when its command succeeds.
+   - Read Hygiene findings even when its command succeeds.
 3. Review the version and packed files before merging.
    - Only paths in `package.json` `files` ship to npm.
    - `docs/1-developer/` is included by the package allowlist; sanitizer scripts are repository tooling and are not shipped. Confirm the actual archive with `npm pack --dry-run --json`.

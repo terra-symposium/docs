@@ -3486,48 +3486,67 @@ export function Nav({
             {siteTitle}
           </a>
           {siteDesc && <p className="m-0 mt-1 line-clamp-1 text-sm text-primary-11">{siteDesc}</p>}
-          {(sects.length > 0 || permission === 'write') && (
-            <div className="mt-2 flex min-w-0 flex-1 items-center rounded-md transition-opacity">
-              <Select
-                disabled={transitioning}
-                open={sectionOpen}
-                onOpenChange={setSectionOpen}
-                value={aViewed ? aViewed.origName : ''}
-                onValueChange={async (v) => {
-                  if (v === '__add_section__') {
-                    setTimeout(() => {
-                      addSection();
-                    }, 0);
-                    return;
-                  }
-                  if (aViewed?.origName === v) return;
-                  setViewedSecId(v);
-                }}
-              >
-                <CtxMenu>
-                  <CtxMenuTrigger asChild>
-                    <SelectTrigger
-                      className="w-full"
-                      aria-label="Tree"
-                      data-docs-navigation="true"
-                      onPointerDown={(e) => {
-                        if (e.button === 0) setSectionOpen(true);
-                      }}
-                    >
-                      <SelectVal placeholder="Tree">
-                        {aViewed && <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>{cTitle(toNodeLabel(aViewed.title || aViewed.origName))}</span>}
-                      </SelectVal>
-                    </SelectTrigger>
-                  </CtxMenuTrigger>
-                  {aViewed && (
-                    <CtxMenuContent>
-                      <Menu actions={SidebarActions.renderSects!(aViewed)} />
-                    </CtxMenuContent>
-                  )}
-                </CtxMenu>
-                <SelectContent className="w-[var(--radix-select-trigger-width)] shadow-lg">
-                  {sects.map((s) => {
-                    if (s.simulated)
+          {(sects.length > 1 || permission === 'write') && (
+            <div className="mt-2 flex items-center">
+              <div className={cn('block min-w-0 flex-1 rounded-md transition-opacity')}>
+                <Select
+                  disabled={transitioning}
+                  open={sectionOpen}
+                  onOpenChange={setSectionOpen}
+                  value={aViewed ? aViewed.origName : ''}
+                  onValueChange={async (v) => {
+                    if (v === '__add_section__') {
+                      setTimeout(() => {
+                        addSection();
+                      }, 0);
+                      return;
+                    }
+                    if (aViewed?.origName === v) return;
+                    setViewedSecId(v);
+                  }}
+                >
+                  <CtxMenu>
+                    <CtxMenuTrigger asChild>
+                      <SelectTrigger
+                        className="w-full"
+                        aria-label="Tree"
+                        data-docs-navigation="true"
+                        onPointerDown={(e) => {
+                          if (e.button === 0) setSectionOpen(true);
+                        }}
+                      >
+                        <SelectVal placeholder="Tree">
+                          {aViewed && <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>{cTitle(toNodeLabel(aViewed.title || aViewed.origName))}</span>}
+                        </SelectVal>
+                      </SelectTrigger>
+                    </CtxMenuTrigger>
+                    {aViewed && (
+                      <CtxMenuContent>
+                        <Menu actions={SidebarActions.renderSects!(aViewed)} />
+                      </CtxMenuContent>
+                    )}
+                  </CtxMenu>
+                  <SelectContent className="w-[var(--radix-select-trigger-width)] shadow-lg">
+                    {sects.map((s) => {
+                      if (s.simulated)
+                        return (
+                          <SelectItem
+                            key={s.origName}
+                            value={s.origName}
+                            icon={
+                              <span
+                                aria-hidden="true"
+                                className="size-3.5 rounded-[3px]"
+                                style={{
+                                  backgroundColor: `hsl(${getHue(s.title || 'New Tree')} 65% 55%)`,
+                                }}
+                              />
+                            }
+                            className="data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
+                          >
+                            <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>{s.title || 'New Tree'}</span>
+                          </SelectItem>
+                        );
                       return (
                         <SelectItem
                           key={s.origName}
@@ -3537,48 +3556,31 @@ export function Nav({
                               aria-hidden="true"
                               className="size-3.5 rounded-[3px]"
                               style={{
-                                backgroundColor: `hsl(${getHue(s.title || 'New Tree')} 65% 55%)`,
+                                backgroundColor: `hsl(${hueDlg?.open && hueDlg.section.origName === s.origName ? hueDlg.hue : getHue(s.title || s.origName, s.hue)} 65% 55%)`,
                               }}
                             />
                           }
                           className="data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
                         >
-                          <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>{s.title || 'New Tree'}</span>
+                          <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>{cTitle(toNodeLabel(s.title || s.origName))}</span>
                         </SelectItem>
                       );
-                    return (
-                      <SelectItem
-                        key={s.origName}
-                        value={s.origName}
-                        icon={
-                          <span
-                            aria-hidden="true"
-                            className="size-3.5 rounded-[3px]"
-                            style={{
-                              backgroundColor: `hsl(${hueDlg?.open && hueDlg.section.origName === s.origName ? hueDlg.hue : getHue(s.title || s.origName, s.hue)} 65% 55%)`,
-                            }}
-                          />
-                        }
-                        className="data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
-                      >
-                        <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>{cTitle(toNodeLabel(s.title || s.origName))}</span>
-                      </SelectItem>
-                    );
-                  })}
-                  {permission === 'write' && (
-                    <>
-                      {sects.length > 0 && !sects[0]?.simulated && <Separator className="my-1" />}
-                      <SelectItem
-                        value="__add_section__"
-                        icon={<Add className="size-4" />}
-                        className="font-medium text-primary-11 data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
-                      >
-                        <span>Add tree</span>
-                      </SelectItem>
-                    </>
-                  )}
-                </SelectContent>
-              </Select>
+                    })}
+                    {permission === 'write' && (
+                      <>
+                        {sects.length > 0 && !sects[0]?.simulated && <Separator className="my-1" />}
+                        <SelectItem
+                          value="__add_section__"
+                          icon={<Add className="size-4" />}
+                          className="font-medium text-primary-11 data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
+                        >
+                          <span>Add tree</span>
+                        </SelectItem>
+                      </>
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           )}
         </SidebarHeader>

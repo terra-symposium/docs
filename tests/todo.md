@@ -2,166 +2,153 @@
 
 The task bullets below are preserved verbatim from the Website inventory. Their old line numbers and candidate-test links refer to the historical Website snapshot. Each block names the current Docs source owner; recheck line numbers and candidate paths before executing a task. Host-action and server sections map to the host contract because Docs deliberately does not implement a consumer’s Sanity persistence backend.
 
-## Current owner: `src/lib/types.ts and src/lib/runtime/action-proxy.ts`
+## Current verification and DataTable ownership
 
-### Migrated task text from Website `astro/src/actions/docs/read.ts`
+- Latest full `CI=true pnpm test` passed on 2026-12-07: unit 269/269, local browser 127/127, published browser 14/14. The canonical workbook contains 409 passed identities and 0 failures, timeouts, skips, or interruptions. Timing grades are separate from assertion status: local 84 pass, 38 warning, 5 fail; published 6 pass, 5 warning, 3 fail. The shared reporting package grades test durations at 2,000 ms (warning) and 5,000 ms (fail) by default. These timing grades did not fail the test command.
+- `pnpm run check`, `pnpm run docs:sanitize`, `pnpm run docs:tree:check`, and `CI=true pnpm run test:source-coverage` pass. The broad `pnpm run hygiene:all` check still reports repository-wide single-use/TSDoc/naming findings and cannot read GitHub alert APIs (Dependabot, malware, code scanning, secret scanning; 403). Keep this baseline separate from test assertions and the required source coverage result.
+- Latest `pnpm run test:source-coverage` validates 638 rows across 56 bounded source files. A fresh extension-based inventory found 122 TypeScript/JavaScript files under `bin/`, `scripts/`, `site/`, and `src/`; 66 are outside the curated map and are not thereby proven untested. The complete inventory and deliberate exclusions are documented in their owner sections below. The broader source inventory remains open.
+- `pnpm run test:source-coverage` validates 418 rows across 53 bounded scopes. The current map covers 53 of 102 TypeScript/JavaScript source files under `bin/`, `scripts/`, `site/`, and `src/`; 49 remain unmapped. Astro and Python source are outside this validator's parser. The whole-file mapping for `src/components/docs/_editor.tsx` links its lazy nested editor wrapper and both loader callbacks to the callout browser assertion in `tests/authoring/browser/docs/callout.spec.ts`. The full `src/components/docs/BlockContext.tsx` file is also mapped: browser cases cover nested action aggregation, submenu execution after close, default block-selection event details, and the disabled path. `src/components/docs/BlockGuidance.tsx` links its shared layout and all six `renderKind` branches to browser assertions: Markdown and code tabs, custom Card, Nodes diagram, embed iframe, quiz no-host fallback, and TypeScript-doc scope. The specialized cases share one fixture and browser case because they all change only the fixture's requested renderer and assert distinct visible output. The complete `src/lib/workspace/editor-dom.ts` scope maps selection capture, caret offsets, delayed paste, focused CodeMirror lookup, HTML-to-Markdown conversion, and server fallbacks. Four browser cases exercise DOM helpers; one Node case checks the no-window branch. This does not establish browser clipboard permissions, editing persistence, or workspace rendering. The broader source inventory remains open.
+- Prettier checks for the changed Markdown and tests plus scoped `git diff --check` pass.
+- `tests/workspace/theme.test.mjs` adds two focused cases for `docsHueTheme`: all 12 primary and complementary secondary steps for an accent hue, and all 12 neutral primary, secondary, and gray steps for `null`. The focused Node run passed 2/2. This is a direct helper contract; it does not verify rendered theme behavior in a browser. Historical count before the Markdown serializer scope was mapped: 108 rows across 26 files (93 behavior links, 15 owner-covered exclusions). Current count is recorded in the verification summary.
+- `tests/datatable/browser/datatable.spec.ts` now exercises `AddSheet` through a deterministic route fixture: visible and hidden fields, defaults, nested field updates, submit payload, and dialog close. All 12 declarations/callbacks in `src/components/datatable/components/record/Record.tsx` map to that owner assertion; the user-visible output is checked, but server persistence is outside this component contract. Focused browser case passed 1/1 at XL, and the Standards coverage validator passed 334 rows across 50 files.
+- `tests/datatable/unit/datatable.test.mjs` now imports the built column builder directly and asserts its public column contract: explicit IDs and accessor fallback, custom placement, configured order, nested grouping, preview access, and edit callback arguments. All 19 runtime declarations/callbacks in `src/components/datatable/features/columns.tsx` map to this assertion-bearing case. The focused DataTable unit file passed 25/25; layout remains covered separately by the browser suite.
+- `tests/datatable/unit/datatable.test.mjs` imports the public `@terra-symposium/docs/datatable` subpath and covers cache/store setup, persisted UI/view sanitization, field accessors and validation, schema snapshots and source mappings, record merge/ID normalization/export, filters, inline sort, nested path/list/mapping helpers, preview-field priority, and JSON download URI/name/click behavior. Export cases assert new-record passthrough, nested merge-key retention on changed records, unchanged-input preservation, and transient-field exclusion. `resPreviewField` chooses a marked nested member first, otherwise the first nested member, then an exact field match, and returns `undefined` for a miss; selection does not mutate schema order. `tests/datatable/browser/datatable.spec.ts` covers a local two-record render, context-menu sorting, dialog-cell data/close callback, `DataTable.onSave` receiving the edited row with its hidden merge key, and `DataTableToggleList` disabling a locked item while forwarding an enabled item and checked state. The download assertion stubs `document.createElement`; it proves the helper contract, not an actual browser download. The source-plan validator scans complete listed files, so these focused DataTable cases are not partial entries in `config/test-coverage.json`.
+- Remaining DataTable work: map every exported helper to assertions; exercise other component editors, external persistence/network adapters, and save failure/retry, discard, and auto-save behavior. The dialog-cell test does not assert value persistence. The table save case proves only the local callback payload, not a server write. Public helper tests do not establish complete export or branch coverage.
+- The local `config/test-coverage.json` contract is checked by `pnpm run test:source-coverage` against the sibling Standards source. This bounded local validator does not establish package-wide or repository-wide coverage enforcement; keep the broader inventory evidence-based.
+- A one-off AST screening pass on 2026-12-04 found 417 exported runtime function-like declarations across 96 TypeScript/JavaScript source files under `src/`, `site/src/`, `bin/`, and `scripts/`. At that time, 38 declarations had source markers and 379 did not. This dated screening is not a current count; use the coverage map for current scope. Its unmarked declarations are candidates, not confirmed missing tests, because the scan did not classify framework routes/components, re-exports, callback ownership, `.astro` code, or non-exported helpers. The validator now covers 51 complete-file scopes and remains a subset. Continue auditing remaining source against its public owner and actual assertions.
 
-- [ ] `handler` (line 39): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `handler` (line 47): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `handler` (line 55): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `handler` (line 63): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `handler` (line 92): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+## Current owner: `src/lib/astro.ts`
 
-## Current owner: `src/lib/types.ts and src/lib/runtime/action-proxy.ts`
+- [x] `DOCS_VITE_OPTIMIZE_DEPS`: [`tests/site/astro-config.test.mjs`](site/astro-config.test.mjs) verifies every public JavaScript export is optimized, key styling/React/CommonJS transitive dependencies are explicit, and no optimizer entry is duplicated.
+- [x] `resolvablePrebundle`: the same suite checks a valid `file:` package URL and rejects a `node:` resolution with the dependency named in the error.
 
-### Migrated task text from Website `astro/src/actions/docs/write.ts`
+## Current owner: `site/src/lib/routes.ts`
 
-- [ ] `renderPathSafely` (line 61): Render each state; check interactions, accessibility, loading, and error behavior. No direct test file is linked yet.
-- [ ] `isRec` (line 76): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `depthProbe` (line 87): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@93` (line 93): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@97` (line 97): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `pruneVer` (line 107): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `cDocPath` (line 121): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `cDocId` (line 128): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `toAssetSrc` (line 136): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `verifyWrite` (line 145): Test successful mutation, duplicate/conflict, validation, and failed-write behavior. No direct test file is linked yet.
-- [ ] `callback@157` (line 157): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@158` (line 158): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@159` (line 159): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@165` (line 165): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `hasIdWarrant` (line 188): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `upload` (line 210): Test found, missing, unauthorized, and upstream-failure results. No direct test file is linked yet.
-- [ ] `callback@211` (line 211): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@241` (line 241): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@254` (line 254): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@256` (line 256): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `delete` (line 272): Test successful mutation, duplicate/conflict, validation, and failed-write behavior. No direct test file is linked yet.
-- [ ] `callback@273` (line 273): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@275` (line 275): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@283` (line 283): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@287` (line 287): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `ext` (line 292): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@293` (line 293): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `raw` (line 298): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@299` (line 299): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `add` (line 307): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@308` (line 308): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `rm` (line 320): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@321` (line 321): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `rename` (line 333): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@334` (line 334): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `move` (line 343): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@344` (line 344): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@349` (line 349): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@349` (line 349): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@349` (line 349): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@352` (line 352): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `link` (line 363): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@364` (line 364): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `docRef` (line 386): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@387` (line 387): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `remoteFile` (line 402): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@403` (line 403): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `youtube` (line 445): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@446` (line 446): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@449` (line 449): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `asset` (line 467): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@468` (line 468): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@470` (line 470): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@483` (line 483): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `patch` (line 509): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@510` (line 510): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@516` (line 516): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@519` (line 519): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `save` (line 531): Test successful mutation, duplicate/conflict, validation, and failed-write behavior. No direct test file is linked yet.
-- [ ] `callback@546` (line 546): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@556` (line 556): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@599` (line 599): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@605` (line 605): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@612` (line 612): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@639` (line 639): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `findMarkdownKeys` (line 646): Test found, missing, unauthorized, and upstream-failure results. No direct test file is linked yet.
-- [ ] `callback@647` (line 647): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@650` (line 650): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@653` (line 653): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `visit` (line 665): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `commit` (line 719): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@720` (line 720): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@726` (line 726): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `warrantKey` (line 735): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `processWarrants` (line 742): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@747` (line 747): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `updateWarrants` (line 793): Test successful mutation, duplicate/conflict, validation, and failed-write behavior. No direct test file is linked yet.
-- [ ] `retargetSources` (line 808): Test found, missing, unauthorized, and upstream-failure results. No direct test file is linked yet.
-- [ ] `callback@809` (line 809): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@816` (line 816): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@821` (line 821): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@822` (line 822): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@826` (line 826): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@827` (line 827): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@828` (line 828): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@829` (line 829): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@831` (line 831): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@846` (line 846): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@847` (line 847): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@853` (line 853): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `handler` (line 866): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@867` (line 867): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@870` (line 870): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@880` (line 880): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@887` (line 887): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@917` (line 917): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `handler` (line 926): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@927` (line 927): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@930` (line 930): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@944` (line 944): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@961` (line 961): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@961` (line 961): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@962` (line 962): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@962` (line 962): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `createGroup` (line 975): Test successful mutation, duplicate/conflict, validation, and failed-write behavior. No direct test file is linked yet.
-- [ ] `callback@976` (line 976): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `createSection` (line 987): Test successful mutation, duplicate/conflict, validation, and failed-write behavior. No direct test file is linked yet.
-- [ ] `callback@988` (line 988): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `duplicate` (line 1007): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1008` (line 1008): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1013` (line 1013): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1016` (line 1016): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `editor` (line 1020): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1021` (line 1021): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `fromAttachments` (line 1037): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1038` (line 1038): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1041` (line 1041): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `remove` (line 1051): Test successful mutation, duplicate/conflict, validation, and failed-write behavior. No direct test file is linked yet.
-- [ ] `callback@1052` (line 1052): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1059` (line 1059): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1060` (line 1060): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1065` (line 1065): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1074` (line 1074): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1078` (line 1078): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1082` (line 1082): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1085` (line 1085): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1093` (line 1093): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1094` (line 1094): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `reorder` (line 1100): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1101` (line 1101): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1108` (line 1108): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1111` (line 1111): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `hue` (line 1121): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1122` (line 1122): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `retitle` (line 1129): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1130` (line 1130): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `assert` (line 1139): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1140` (line 1140): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `ensure` (line 1144): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1145` (line 1145): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `render` (line 1150): Render each state; check interactions, accessibility, loading, and error behavior. No direct test file is linked yet.
-- [ ] `callback@1151` (line 1151): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1160` (line 1160): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `handler` (line 1189): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `pruneVers` (line 1228): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@1230` (line 1230): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- [`tests/site/routes.test.mjs`](./site/routes.test.mjs) covers base-aware page URLs and 404 leaf selection. The agent fallback case supplies two agent leaves and asserts the first is retained; navigation leaf precedence, catalog fallback, hidden/404 exclusions, and empty-catalog root fallback are separate assertions in the same focused suite.
+- Evidence limit: these are direct helper tests. The published 404 browser case verifies a rendered link and load; it does not exercise non-root deployment bases or agent-only navigation.
+
+## Current owner: `site/base-path-remark-plugin.mjs`
+
+- [`tests/site/routes.test.mjs`](./site/routes.test.mjs) applies the exported transformer to a nested Markdown/MDX tree and checks root and already-prefixed routes, authored resource links, HTML `href`/`src` attributes with query and fragment suffixes, and unchanged protocol-relative, external, fragment-only, relative, and non-string URL values.
+- The coverage map links the URL helpers, HTML replacement callback, exported plugin, returned transformer, and recursive visitor to this public boundary test. These mappings prove URL rewriting behavior; they do not test Astro's deployed server or browser navigation, which are owned by the site build and browser suites.
+
+## Current owner: `src/lib/docs/local-markdown.ts`
+
+- Covered by [`tests/site/markdown.test.mjs`](./site/markdown.test.mjs): `splitMdSrc` for frontmatter/body separation; `editedMdSrc` for preserved metadata, title/description changes, and invalid-frontmatter rejection; `mdDownloadName` for extension-preserving names; `siteImageUrls` for relative Markdown, HTML, and final-table-cell images, deployment-base prefixes, and untouched remote/fenced references; `downloadMdFile` for Markdown Blob type/content, anchor URL/filename/click/removal, and deferred URL revocation.
+- Remaining module gap: none of the five exported functions lacks a direct assertion. This focused DOM-stub test proves the helper's anchor and URL lifecycle contract; it does not claim end-to-end browser download behavior or complete branch coverage.
+- Lesson: test image rewriting in each syntax context because the helper intentionally treats standalone Markdown images, the final table cell, HTML `img` tags, fenced code, and external URLs differently. Test frontmatter failure only when an edit requires YAML parsing; unchanged metadata bypasses reserialization. For browser APIs that expose a small deterministic contract, stub the globals and assert the Blob and DOM calls, then state clearly whether navigation/download behavior was exercised in a real browser.
+
+## Current owner: `src/lib/workspace/navigation.ts`
+
+- Covered by [`tests/workspace/navigation.test.mjs`](./workspace/navigation.test.mjs): the module's sole runtime function, `navigateDocs`, is asserted for query merging and target-value precedence, setting/removing `mode`, matching history and `docs:navigate` URLs including hashes, transition activation, delayed transition cleanup, and leaving transition state idle when URL parsing fails. [`tests/workspace/browser/navigation.spec.ts`](./workspace/browser/navigation.spec.ts) owns page-level navigation and hot-swap behavior.
+- Audit finding: malformed target URLs throw during parsing. Transition state now becomes local only after URL parsing and `pushState` succeed, preventing a failed parse or history update from leaving the shell marked as navigating. The new unit case links this failure contract to `docs.workspace.navigation.navigate`; this adds one test case but no source row.
+- Audit finding: history received `url.hash`, but the dispatched `docs:navigate` event omitted it. The unit case exposed this mismatch; the event detail now includes the hash so listeners receive the same route that history displays.
+- Coverage map increment: added `navigateDocs` and its query-reconciliation callback to `config/test-coverage.json`, linked to the existing IDs `docs.workspace.navigation.query-mode` and `docs.workspace.navigation.view-mode`. Historical note: the plan had 65 mapped rows across 16 source files at that point in the migration; the current plan count is recorded in the verification summary above. The later malformed-URL regression added one test case linked to this existing source row.
+- Scope boundary: this entry covers `navigation.ts` only. `src/lib/workspace/tree.ts` path and tree helpers remain separate; do not infer their coverage from this navigation test.
+- Lesson: assert the URL at every handoff in a navigation chain. A correct `pushState` alone can conceal stale consumers if the accompanying custom event drops query or fragment data.
+
+## Current owner: `src/components/workspace/navigation.tsx`
+
+- Covered by [`tests/workspace/navigation.test.mjs`](./workspace/navigation.test.mjs): the rendered Docs navigation is checked for its accessible landmark, nested linked and label-only groups, active ancestor, exact current page, and query/fragment-insensitive path matching. The test links `pathKey`, `isActivePath`, and `DocsNavigation` separately in `config/test-coverage.json`.
+- Scope boundary: the server-rendered tree proves markup and route-state selection; browser behavior, keyboard navigation, and styling geometry remain outside this case.
+
+## Current owner: `src/lib/workspace/tree.ts`
+
+- Covered by [`tests/workspace/tree.test.mjs`](./workspace/tree.test.mjs): all seven runtime declarations have direct assertions for route parsing, filename sanitization, index detection, branch/leaf identity, deep-path retention, unique depth-first IDs, and sibling selection/misses.
+- Test observations: `parseDocsRoute` strips query/hash before segment parsing and treats `index.html` as the containing route; empty input resolves to the configured `/docs` root. `keepDeepPath` compares complete suffix segments. `getSiblings` returns the input roots for `''`/`.` and an empty list for missing branches or leaf targets.
+- Compatibility note: `sanitizeName` currently replaces each unsupported character separately and preserves existing hyphens, so punctuation can yield repeated hyphens. The test records this actual behavior; do not silently change generated route/file names as part of a test-only cleanup.
+- `getStableKey` also has a deterministic assertion for its runtime-only fallback by stubbing and restoring `Math.random`; the fallback input remains outside the declared `Tree` union. Browser coverage for sidebar navigation remains in `tests/workspace/browser/`.
+- Lesson: probe normalization helpers with punctuation, Unicode, query/hash, root, and suffix-boundary inputs. Compare the implementation with its TSDoc before deciding whether a surprising result is a compatibility contract or a product bug; a test should not disguise the mismatch.
+- The tree module is included in the opt-in local `config/test-coverage.json` contract. The inline `getSiblings` predicate is classified as owner-covered by the branch-match/missing-segment case, not as an independently meaningful behavior.
+
+## Current owner: `src/lib/workspace/state.ts`
+
+- The existing browser case covers malformed JSON and values rejected by the mode/sidebar validators. Added a separate `localStorage.getItem()` security-error case linked to `docs.workspace.state.read-storage-unavailable`; both persisted atoms must fall back to `view` and `true` when browser storage cannot be read.
+- Lesson: simulate storage denial before the page's module scripts run. Replacing `Storage.prototype.getItem` in `addInitScript` exercises the guarded initialization path without conflating it with later write behavior.
+- Scope boundary: this case checks read-failure initialization in Chromium; it does not exercise write denial or storage policy across browser engines.
+
+## Current owner: `src/lib/workspace/assets.ts`
+
+- `uploadAssetChunked` is linked in [`config/test-coverage.json`](../config/test-coverage.json) to six direct test IDs in [`tests/workspace/assets.test.mjs`](./workspace/assets.test.mjs): single empty chunk, multi-chunk order/options/progress, action rejection/stop, and missing final response.
+- The chunk width is `0.9 * 1024 * 1024` (943,718.4 bytes). `Blob.slice` truncates fractional boundaries; a file of `ceil(width)+3` bytes yields 943,718 and 4 byte chunks. The progress callback receives actual chunk byte lengths, not a nominal fixed size.
+- Action payloads use `write.asset.upload`, repeat destination/options per chunk, and identify the final response only from the last action result. An error stops later chunks and is logged/rethrown; a missing final result fails after the loop without the per-chunk error log.
+- Scope boundary: these tests stub `actionProxy.invoke`; they do not verify host-side chunk assembly, concurrent uploads, browser picker behavior, or a real upload transport. `workspace.ts` contains a duplicate legacy uploader and is not covered by this module plan.
+- Lesson: test the multipart request at the host-action boundary, inspect actual `Blob.slice` lengths at fractional boundaries, and distinguish per-chunk failures from a missing final response raised after the loop.
+- The source-coverage map links all five exports and accounts for the three nested callbacks: line iteration and reference rewriting are exercised by Markdown, HTML, table, remote, and fenced examples; scheduled URL revocation is asserted by capturing and invoking the timer callback. The current 638-row, 56-file source contract runs automatically at the start of `pnpm run test:unit`; `pnpm run test:source-coverage` runs it on its own against the sibling local Standards API.
+
+## Current owner: `src/lib/docs/layout-classes.ts`
+
+- [`tests/workspace/layout-classes.test.mjs`](./workspace/layout-classes.test.mjs) asserts the complete shared class map used by editor, quiz, toolbar, and sidebar controls. This catches accidental token drift at the production owner.
+- Scope boundary: the test is a static class-token contract. The component browser suites own rendered layout, responsive behavior, and accessibility.
+
+## Current owner: `src/lib/runtime/runtime.ts`
+
+- [`tests/workspace/runtime.test.mjs`](./workspace/runtime.test.mjs) covers every runtime declaration and nested graph callback: class merging and primitive guards, tagged diagnostics, error extraction, scoped traces, browser notification dispatch, ID normalization, graph reference preservation, dark-mode detection, visible/dangling graph-edge filtering with terminal completion, and host-branded document titles. All 22 source markers link to assertion-bearing cases in `config/test-coverage.json`.
+- Scope boundary: browser globals and the host adapter are stubbed. These tests prove the shared module contract, not browser rendering, real host notifications, or network behavior.
+
+## Current owner: `src/lib/workspace/editor-dom.ts`
+
+- [`tests/workspace/browser/editor-dom.spec.ts`](./workspace/browser/editor-dom.spec.ts) calls the production helpers through a test-only Astro page, covering collapsed/expanded selection, nested/detached DOM paths, text and element offsets, offset clamping, two-frame insertion, focused CodeMirror discovery, and HTML conversion for headings, inline formatting, links, lists, code, tables, images, and leaf separators. [`tests/workspace/editor-dom.test.mjs`](./workspace/editor-dom.test.mjs) verifies server behavior when browser globals are absent: raw HTML fallback, synchronous paste, no selection range, and the warning diagnostic.
+- `config/test-coverage.json` maps all 13 declarations and nested callbacks to these assertions. The browser fixture is infrastructure for the test only; it is not a product route.
+- Scope boundary: this proves DOM helper contracts in Chromium and SSR fallback contracts in Node, not real clipboard permissions, editor persistence, or workspace rendering.
+
+## Current owner: `src/lib/runtime/content/markdown.ts`
+
+- [`tests/authoring/content-markdown.test.mjs`](./authoring/content-markdown.test.mjs) directly tests code serialization, Markdown fallback conversion, pipe-table parsing, and raw table cleanup. It covers empty/malformed input, escaped delimiters, custom cell renderers, nested template-string unwrapping, cyclic JSON fallback, language attributes, HTML escaping, multiline text, indentation, and style removal. All 27 declarations/callbacks are mapped in `config/test-coverage.json`; private callbacks are tied to their exported transformation assertions.
+- The query-link case exposed a bug: `renderMd` escaped prose, then escaped a matched URL a second time. It now reuses the escaped URL and the test checks a single HTML entity for a query ampersand.
+- Scope boundary: these are direct Node serializer tests. They do not prove browser DOM rendering, Markdown model round-trips, React rendering, or live clipboard behavior.
+
+## Current owner: `src/lib/workspace/host-runtime.ts`
+
+- [`tests/workspace/workspace.test.mjs`](./workspace/workspace.test.mjs) verifies `getDocsHostAdapter()` returns `undefined` before configuration and the installed adapter afterward, enabled reads/writes, denials for disabled write/attachment/reorder/history capabilities, pass-through when attachment/reorder/history are enabled, and custom-block registry replacement/clearing while preserving shared array identity. Both public declarations are mapped in `config/test-coverage.json`.
+- Lesson: authorization tests need both sides of each capability branch. A denial-only fixture can miss an adapter that also rejects authorized operations; assert the exact forwarded operation and input when capabilities are enabled.
+- Scope boundary: this proves dispatch and capability policy at the host boundary, not persistence, network behavior, or a consumer database.
+
+## Current owner: `src/lib/workspace/toolbar.ts`
+
+- [`tests/workspace/toolbar.test.mjs`](./workspace/toolbar.test.mjs) checks heading and table precedence, known Docs block aliases, allowed custom kinds, math/editor roots, and unsupported selections. All three cases are linked to the file's single declaration in `config/test-coverage.json`.
+- Lesson: a pure DOM reader can use small doubles for `closest`, `matches`, and attributes; reserve browser tests for behavior that depends on a live selection or layout.
+- Scope boundary: this verifies mapping from a supplied element to a toolbar kind, not how a browser editor updates its selection.
+
+## Current owner: `src/lib/docs/block-types.ts`
+
+- [`tests/authoring/block-types.test.mjs`](./authoring/block-types.test.mjs) checks H4-H6 Markdown and HTML detection with exact source lines, while ignoring inline code, HTML comments, and fenced Markdown/HTML. The registry case asserts default registration order, permanent exclusion of Markdown-only tabs/accordions, selective host disabling, and that the exported registry stays unchanged.
+- All two exported functions and their three callbacks are accounted for in `config/test-coverage.json`. The comment callback preserves line offsets; the line callback identifies issue positions through compatible fence open/close lengths; the registry callback filters by host capability without reordering the canonical list.
+- Lesson: test source-to-output positions as well as inclusion/exclusion cases. A heading validator must not report examples hidden in comments, inline code, or fenced code, and must keep later line numbers stable after stripping comment text.
+- Scope boundary: these cases verify the pure validation/registry helpers, not an editor DOM or persisted Sanity schema.
+
+## Current owner: `src/lib/runtime/shared.ts`
+
+- [`tests/workspace/runtime-shared.test.mjs`](./workspace/runtime-shared.test.mjs) covers all 12 runtime declarations: root/path normalization, Docs path membership, nested leaf extraction, endpoint detection, display labels, dirname/basename/title helpers, route construction, and route parsing. The two inline callbacks are separately linked to tests that assert their returned paths and parsed segments.
+- Host-routing coverage installs a minimal adapter and asserts its route path, route builder, and route resolver are used. URL tests include a root index page, a draft leaf, and malformed absolute URL fallback.
+- Lesson: retain the exact path contract at boundary shapes. An `index.html` final segment resolves its containing branch; a two-segment route is a branch, while a three-segment route contains a leaf. The function-level source plan does not cover other runtime modules.
+
+## Current owner: `site/src/scripts/static-code-blocks.ts`
+
+- [x] All five runtime declarations are mapped to assertion-bearing published browser cases in `tests/site/browser/static-code-blocks.spec.ts`: clipboard success and exact copied text, clipboard failure feedback and reset, plus MutationObserver enhancement for inserted nodes. `pnpm run test:source-coverage` validates the complete file scope.
+- Lesson: the published route loaded the enhancer but did not contain its legacy `.copy pre.astro-code` selector shape. Inject a minimal code block after navigation to exercise the real MutationObserver and clipboard boundary; do not mistake an unrelated rich editor code block for this static renderer.
+
+## Current owner: `src/lib/runtime/action-proxy.ts`
+
+- The four runtime declarations in scope are linked in [`config/test-coverage.json`](../config/test-coverage.json) to direct assertion tests in [`tests/workspace/action-proxy.test.mjs`](./workspace/action-proxy.test.mjs): default unconfigured invocation, root invocation, nested property lookup, and nested callable dispatch.
+- `actionProxy.invoke` returns `{ error: Error }` when no host is configured and includes the requested operation in its message. Root `actions(payload, extra)` dispatches the empty operation path and forwards only `payload`.
+- Nested lookup appends property segments with dots (`actions.read.doc.list` becomes `read.doc.list`) and returns `undefined` for symbol keys on both root and nested proxies. The nested call forwards its first input and returns the host result unchanged.
+- Scope boundary: proxy dispatch tests replace and restore `actionProxy.invoke`; they do not prove capability enforcement, authorization, persistence, or real transport. `tests/workspace/workspace.test.mjs` separately verifies host capability denials through `configureDocsHost`.
+- Lesson: test the actual public proxy call path, not only direct calls to the backing invoker. For mutable adapters, restore the original function in `finally`; assert both the returned host result and the exact operation/input pair.
+- The local source plan checks these four declarations, but Docs still lacks published/CI function-coverage enforcement. Do not interpret the 84-row partial plan as a complete Docs inventory.
+
+## Current owner: `src/lib/runtime/action-proxy.ts`
+
+- [x] The imported Website task block for `astro/src/actions/docs/read.ts` is retired: that source path is absent from the current Website checkout, and the Docs package deliberately delegates reads to its host adapter. The live proxy dispatch and read-capability contracts are covered in `tests/workspace/action-proxy.test.mjs` and `tests/workspace/workspace.test.mjs`; those tests do not claim Website server-action coverage.
+
+## Current owner: `src/lib/runtime/action-proxy.ts`
+
+- [x] The imported Website task block for `astro/src/actions/docs/write.ts` is retired: that module and its listed helpers are absent from the current Website and Docs sources. Docs delegates writes to the host adapter; its allowed and denied write capabilities are asserted in `tests/workspace/workspace.test.mjs`. This does not claim coverage for a Website server action that no longer exists.
+
+## Current owner: `src/components/docs/Docs.tsx`
+
+- [x] `loadContentEditor` and `Docs`: [`tests/authoring/browser/docs/public-docs.spec.ts`](authoring/browser/docs/public-docs.spec.ts) exercises lazy read-only rendering and checks the wrapper class, `aria-readonly`, and supplied content. The edit case checks the named editable textbox and controlled value propagation through `handleChange`.
+- Lesson: the responsive Playwright configuration uses declared viewport tags to select tests. An untagged new case can be omitted from all viewport projects without a failing result; add `@viewport:xl` (and its reason annotation) and confirm discovery with `playwright --list` before trusting green totals.
 
 ## Current owner: `src/components/workspace/`
 
@@ -401,7 +388,8 @@ The task bullets below are preserved verbatim from the Website inventory. Their 
 
 ### Migrated task text from Website `astro/src/lib/docs-path.ts`
 
-- [ ] `resolveInside` (line 27): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- The migrated `resolveInside` helper is absent from the current Docs source. The current path owner is `parseDocsRoute`; it and the other navigation-tree exports are mapped in `config/test-coverage.json` and asserted in [`tests/workspace/tree.test.mjs`](./workspace/tree.test.mjs).
+- Added a direct empty-branch case for `getSiblings`: a matching branch without a `children` array returns `[]`. This complements the existing leaf, missing segment, and populated-branch assertions; it does not imply coverage of the removed path-containment helper.
 
 ## Current owner: `src/lib/types.ts`
 
@@ -555,19 +543,12 @@ The task bullets below are preserved verbatim from the Website inventory. Their 
 
 ## Current owner: `src/components/datatable/features/filter.tsx`
 
-### Migrated task text from Website `astro/src/lib/workspace/data-table/filters.ts`
+The old Website task list described a filter parser that no longer lives in this component. The current file is the interactive query builder; parser and evaluator helpers are owned by `src/components/datatable/core/shared.ts` and the DataTable utility suite.
 
-- [ ] `isFilterToken` (line 47): Test valid, malformed, empty, and boundary input; assert exact output or error. No direct test file is linked yet.
-- [ ] `parseFilterQuery` (line 59): Test valid, malformed, empty, and boundary input; assert exact output or error. No direct test file is linked yet.
-- [ ] `callback@65` (line 65): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@66` (line 66): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `compPrimitive` (line 103): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `evaluateFilterToken` (line 132): Test valid, malformed, empty, and boundary input; assert exact output or error. No direct test file is linked yet.
-- [ ] `extractInlineSorts` (line 169): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@171` (line 171): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `stripInlineSort` (line 181): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `collectUniqueVals` (line 192): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@194` (line 194): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- [x] The component's 35 runtime declarations and callbacks are linked to assertion-bearing browser cases in `config/test-coverage.json`. The public DataTable case proves selecting a text operator/value changes visible rows. A private-component harness proves quoted-value insertion, field suggestions, comparator and sort suggestions, token replacement, duplicate-field suppression, blur closing, and external query-store reset.
+- [x] Keyboard selection is tested in [`tests/datatable/browser/datatable.spec.ts`](./datatable/browser/datatable.spec.ts): ArrowDown changes the active option, `aria-activedescendant` points to the selected option, and Enter commits the query.
+- Remaining accessibility gap: no assistive-technology run verifies how the active-option announcement is spoken. The case checks the browser accessibility semantics only.
+- Lesson: keyboard behavior needs an assertion on both the committed value and the active-option relationship; Enter alone can pass even when the list never exposed an active option. Comparison suggestions intentionally commit a trailing colon so the user can enter the value next.
 
 ## Current owner: `src/components/datatable/features/save.tsx`
 
@@ -581,43 +562,43 @@ The task bullets below are preserved verbatim from the Website inventory. Their 
 ### Migrated task text from Website `astro/src/lib/workspace/data-table/records.ts`
 
 - [ ] `deepClone` (line 27): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `isPatchBundle` (line 39): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `extractRows` (line 46): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `resolveCacheBucket` (line 53): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- [x] `isPatchBundle`: [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) asserts patch-bundle recognition, malformed `updates`, an empty object, and `null` through the public DataTable export.
+- [x] `extractRows`: the same test checks array passthrough, bundle row extraction, absent buckets, and malformed bucket fallback through the public DataTable export.
+- [x] `resCacheBucket` and `assignCacheRows`: the same test checks array and bundle results, metadata preservation, and array fallback for an absent bucket. Their helpers were moved into `src/components/datatable/core/cache.ts` so the complete source file can be mapped and validated.
 - [ ] `mapSourceRecord` (line 67): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `get` (line 84): Test found, missing, unauthorized, and upstream-failure results. No direct test file is linked yet.
 - [ ] `setDeep` (line 108): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `omitRecKey` (line 135): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `replaceMappingVal` (line 149): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- [x] `replaceMappingVal` (line 149): [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) verifies replacing/removing a matched mapping and that an unmatched source key returns the original mapping object unchanged through the public DataTable export.
 - [ ] `callback@150` (line 150): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `coerceRecs` (line 162): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- [x] `coerceRecs` (line 162): [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) verifies legacy `{d}` row envelopes, skips invalid rows, and prefers `updates` when both wrapper properties are present through the public DataTable export.
 - [ ] `callback@172` (line 172): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `assignNestedVal` (line 184): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `extract` (line 203): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- [x] `assignNestedVal` (line 184): [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) verifies that empty path segments are ignored and scalar/array intermediate values are replaced with objects before assigning the leaf through the public package export.
+- [x] `extract` (line 203): [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) verifies nested leaf paths, a caller prefix, empty-array omission, and scalar-root omission through the public package export.
 - [ ] `callback@206` (line 206): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 
 ## Current owner: `src/components/datatable/editor/schema.tsx`
 
 ### Migrated task text from Website `astro/src/lib/workspace/data-table/schema.ts`
 
-- [ ] `getAccessorKey` (line 29): Test found, missing, unauthorized, and upstream-failure results. No direct test file is linked yet.
-- [ ] `getAccessor` (line 37): Test found, missing, unauthorized, and upstream-failure results. No direct test file is linked yet.
-- [ ] `normDraft` (line 46): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `createId` (line 52): Test successful mutation, duplicate/conflict, validation, and failed-write behavior. No direct test file is linked yet.
-- [ ] `fieldLabel` (line 60): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `sortText` (line 69): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `sortFieldsByName` (line 77): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- [x] `getAccessorKey` (line 29): [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) asserts dotted-key access, empty-string behavior, computed-column `null`, and nonstring-key rejection through the public export.
+- [x] `getAccessor` (line 37): [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) asserts computed callback invocation, missing callback `null`, and nonfunction callback rejection.
+- [x] `normDraft` (line 46): [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) verifies an absent draft returns the identical base-row reference; existing assertions cover field merging and fallback to the base `_id` when a draft ID is blank.
+- [x] `createId` (line 52): [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) verifies passthrough of the native UUID branch and the `grp_` fallback when `crypto.randomUUID` is unavailable, with deterministic random input and restored globals.
+- [x] `fieldLabel` (line 60): [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) verifies trimmed `__label` aliases take priority, whitespace-only aliases fall back to the last path segment, simple names pass through, and empty names remain empty through the public DataTable export.
+- [x] `sortText` (line 69): [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) asserts numeric-aware ordering (`field2` before `field10`), case-insensitive equality, and empty-string equality through the public DataTable subpath.
+- [x] `sortFieldsByName` (line 77): [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) asserts numeric-aware field ordering and that the helper returns a sorted copy without mutating the schema array.
 - [ ] `callback@77` (line 77): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `getSortVal` (line 87): Test found, missing, unauthorized, and upstream-failure results. No direct test file is linked yet.
 - [ ] `isNamed` (line 95): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `coerceUi` (line 108): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- [x] `coerceUi` (line 108): [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) verifies legacy `cols` fallback, type filtering, finite zero sizing, false visibility, and input preservation through the public DataTable export.
 - [ ] `callback@114` (line 114): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@115` (line 115): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@116` (line 116): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `coerceViewCfg` (line 128): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- [x] `coerceViewCfg` (line 128): [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) verifies `{groups}` envelopes, skips malformed entries, de-duplicates fields, and retains original positions in fallback IDs through the public DataTable export.
 - [ ] `callback@132` (line 132): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@139` (line 139): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `resPreviewField` (line 154): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- [x] `resPreviewField` (line 154): [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) asserts marked nested-field priority, first nested fallback, exact-name fallback, missing-field `undefined`, and unchanged schema order through the public DataTable export.
 - [ ] `callback@156` (line 156): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@157` (line 157): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@157` (line 157): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
@@ -632,12 +613,12 @@ The task bullets below are preserved verbatim from the Website inventory. Their 
 
 ### Migrated task text from Website `astro/src/lib/workspace/data-table/values.ts`
 
-- [ ] `toBoolean` (line 27): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `toTrimmedString` (line 36): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- [x] `toBoolean`: [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) covers trimmed affirmative and negative string forms.
+- [x] `toTrimmedString`: [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) covers number conversion, optional whitespace preservation, and unsupported object input.
 - [ ] `resolve` (line 46): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `toStr` (line 58): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- [x] `toStr`: [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) covers undefined and deterministic object serialization.
 - [ ] `formatVal` (line 74): Render each state; check interactions, accessibility, loading, and error behavior. No direct test file is linked yet.
-- [ ] `toDate` (line 96): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- [x] `toDate`: [`tests/datatable/unit/datatable.test.mjs`](./datatable/unit/datatable.test.mjs) asserts epoch number and bigint conversion plus invalid text, empty values, unsupported boolean/object inputs, and invalid `Date` rejection.
 
 ## Current owner: `src/lib/workspace/local-markdown.ts`
 
@@ -649,60 +630,26 @@ The task bullets below are preserved verbatim from the Website inventory. Their 
 
 ### Migrated task text from Website `astro/src/lib/workspace/file-types.ts`
 
-- [ ] File behavior: execute or compile this source, including expected output and failure handling. No direct test file is linked yet.
+- Covered by [`tests/workspace/attachments.test.mjs`](workspace/attachments.test.mjs): asserts the exact category list, default filter value, independent initial state, and that atom updates do not mutate the exported category list.
+- Scope limit: the module defines a shared category list and nanostores filter only. Upload, persistence, and rendered filtering are covered at their respective workspace/UI boundaries.
 
 ## Current owner: `src/lib/runtime/leaf.ts`
 
-### Migrated task text from Website `astro/src/lib/workspace/leaf-content.ts`
-
-- [ ] `toPortableBody` (line 29): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `currLeafBody` (line 38): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `currLeafSrc` (line 57): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `isVerEntry` (line 65): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `verBody` (line 74): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `leafHistory` (line 91): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@96` (line 96): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@114` (line 114): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `callback@115` (line 115): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- Covered by [`tests/workspace/leaf.test.mjs`](workspace/leaf.test.mjs): `toPortableBody` preserves an array reference and normalizes non-arrays to `[]`; `currLeafSrc` preserves Markdown strings verbatim, selects `main` arrays before `content`, falls back to `content` when `main` is not an array, serializes blocks, and returns an empty string for unsupported shapes.
+- Scope limit: the current module has only these two exports. It does not read a host `source` field or implement version-history helpers listed in the migrated Website inventory; those old names are not current Docs behavior. The test exercises deterministic serialization through the built package output, not browser editor integration.
+- Lesson: recheck migrated inventory names against the current source before opening coverage tasks. Host data fields that the Docs package does not consume should be recorded as limits, not turned into speculative tests.
 
 ## Current owner: `src/lib/runtime/nodes.ts`
 
-### Migrated task text from Website `astro/src/lib/workspace/nodes.ts`
-
-- [ ] `inline` (line 70): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `callback@74` (line 74): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `callback@75` (line 75): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `callback@93` (line 93): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `callback@95` (line 95): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `callback@113` (line 113): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `callback@184` (line 184): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `callback@185` (line 185): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `encodeNodesPayload` (line 208): Test valid, malformed, empty, and boundary input; assert exact output or error. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `callback@209` (line 209): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `decodeNodesPayload` (line 224): Test valid, malformed, empty, and boundary input; assert exact output or error. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `fmtNodesSrc` (line 254): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `callback@256` (line 256): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `callback@258` (line 258): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `callback@267` (line 267): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `callback@273` (line 273): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `literal` (line 288): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `callback@292` (line 292): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `callback@293` (line 293): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `scalar` (line 310): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `properties` (line 332): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `jsx` (line 413): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `callback@415` (line 415): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `quote` (line 434): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `loose` (line 450): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
-- [ ] `nodesPayload` (line 505): Test found, missing, unauthorized, and upstream-failure results. Candidate coverage: [`tests/astro/content/terra-content/problem/problem-nodes.spec.ts`](../tests/astro/content/terra-content/problem/problem-nodes.spec.ts).
+- [x] Current source inventory: `parseNodesMarkup` is the public adapter over the existing inline parser; both exported payload helpers and every nested executable declaration in this module are mapped in `config/test-coverage.json` (21 source rows).
+- [x] [`tests/workspace/nodes.test.mjs`](workspace/nodes.test.mjs) directly asserts JSX attribute parsing and metadata resolution, import removal, fenced YAML records with quote-prefix stripping, assignment syntax, JS-like bare scalar quoting, empty-graph fallback, malformed input passthrough, unrecognized text passthrough, payload key ordering/escaping, encode/decode round trips, and decoder failure/non-array handling.
+- Scope limit: these deterministic Node tests exercise the parser and serializer contracts through the built module. They do not prove the rendered Nodes component, editor persistence, or browser interactions. Historical Website names `fmtNodesSrc` and `nodesPayload` are absent from this current module and are not treated as current Docs behavior.
 
 ## Current owner: `src/lib/workspace/navigation.ts and src/lib/workspace/tree.ts`
 
 ### Migrated task text from Website `astro/src/lib/workspace/routes.ts`
 
-- [ ] `buildRoute` (line 29): Run on clean input; verify deterministic output and a useful failure on invalid input. No direct test file is linked yet.
-- [ ] `parseRoute` (line 47): Test valid, malformed, empty, and boundary input; assert exact output or error. No direct test file is linked yet.
-- [ ] `c` (line 58): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- [x] `buildRoute` and `parseRoute`: [`tests/workspace/runtime-shared.test.mjs`](./workspace/runtime-shared.test.mjs) covers default routes, host delegation, URL normalization, branch/leaf boundaries, and invalid-URL fallback. The historical `c` helper has no current declaration in the Docs source tree.
 
 ## Current owner: `src/lib/runtime/runtime.ts and src/lib/runtime/shared.ts`
 
@@ -714,9 +661,7 @@ The task bullets below are preserved verbatim from the Website inventory. Their 
 
 ### Migrated task text from Website `astro/src/lib/workspace/text.ts`
 
-- [ ] `isEndpointVal` (line 32): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `fmtNodeTitle` (line 47): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `escProps` (line 65): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- [x] `isEndpointVal`: [`tests/workspace/runtime-shared.test.mjs`](./workspace/runtime-shared.test.mjs) checks API endpoints, HTTP(S) URLs, case, whitespace, and negative forms. The migrated `fmtNodeTitle` and `escProps` names do not exist in the current Docs source tree. The separate current helper `toNodeLabel` has its own test.
 
 ## Current owner: `src/lib/types.ts and src/lib/types.ts`
 
@@ -1227,9 +1172,9 @@ The task bullets below are preserved verbatim from the Website inventory. Their 
 - [ ] `callback@1033` (line 1033): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@1036` (line 1036): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@1037` (line 1037): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `DialogCell` (line 1063): Render each state; check interactions, accessibility, loading, and error behavior. No direct test file is linked yet.
-- [ ] `callback@1071` (line 1071): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `ToggleList` (line 1097): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+- [x] `DialogCell` (line 1063): Current public equivalent `DataTableDialogCell` opens from its button, renders the supplied data through its child callback, and closes through `setOpen(false)`; see `tests/datatable/browser/datatable.spec.ts`. This verifies interaction and callback wiring, not persistence.
+- [x] `callback@1071` (line 1071): Current browser case asserts child callback data and closes the dialog through the supplied setter; see `tests/datatable/browser/datatable.spec.ts`.
+- [x] `ToggleList` (line 1097): The public `DataTableToggleList` test asserts a locked item is disabled and an enabled item invokes `onToggle` with the same item and `checked: true`; see [`tests/datatable/browser/datatable.spec.ts`](./datatable/browser/datatable.spec.ts). Consumer persistence remains a separate boundary.
 - [ ] `callback@1115` (line 1115): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@1121` (line 1121): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `AddSheet` (line 1143): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
@@ -1423,14 +1368,14 @@ The task bullets below are preserved verbatim from the Website inventory. Their 
 - [ ] `callback@370` (line 370): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@380` (line 380): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@384` (line 384): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `SaveControls` (line 456): Test successful mutation, duplicate/conflict, validation, and failed-write behavior. No direct test file is linked yet.
+- [x] `SaveControls` discard and save routing: [`tests/datatable/browser/datatable.spec.ts`](./datatable/browser/datatable.spec.ts) exercises the registered test route and asserts baseline restoration for draft data, filter, columns, interface, and cache; preserved sort/page/collapsed state; pre-reset logging; deep-clone isolation; and the exact export payload. [`tests/datatable/unit/save.test.mjs`](./datatable/unit/save.test.mjs) covers normalized change detection. This does not cover remote persistence success/failure, conflicts, validation, retries, or auto-save.
 - [ ] `callback@482` (line 482): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@488` (line 488): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@489` (line 489): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@500` (line 500): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@510` (line 510): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@534` (line 534): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
-- [ ] `Pager` (line 558): Render each state; check interactions, accessibility, loading, and error behavior. No direct test file is linked yet.
+- [x] `Pager` (line 558): [`tests/datatable/browser/datatable.spec.ts`](./datatable/browser/datatable.spec.ts) uses 201 rows to assert first/middle/last page links, visible ellipsis, row changes, and disabled Previous/Next boundaries. All 12 nested callbacks have individual source markers and owner-covered map rows linked to this rendered test. This covers pagination output/state transitions; consumer persistence is a separate boundary.
 - [ ] `callback@572` (line 572): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@573` (line 573): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@574` (line 574): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
@@ -1690,6 +1635,8 @@ The task bullets below are preserved verbatim from the Website inventory. Their 
 - [ ] `cell` (line 941): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 
 ## Current owner: `src/components/datatable/DataTable.tsx and src/components/datatable/index.ts`
+
+- [x] `DataTable`: [`tests/datatable/browser/datatable.spec.ts`](./datatable/browser/datatable.spec.ts) asserts the public component renders toolbar/grid/pager content, shows fixture records, and sorts through the column menu. This covers composition and interaction, not consumer persistence. The component source and browser case are linked as `docs.datatable.component.compose` in `config/test-coverage.json`.
 
 ### Migrated task text from Website `astro/src/pages/docs/_custom/datatable/index.tsx`
 
@@ -1958,3 +1905,78 @@ The task bullets below are preserved verbatim from the Website inventory. Their 
 - [ ] `callback@509` (line 509): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@514` (line 514): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
 - [ ] `callback@517` (line 517): Test expected input/output, empty and boundary cases, and a relevant failure path. No direct test file is linked yet.
+
+## Current owner: `src/components/workspace/export.tsx`
+
+- [x] `ExportDialog`: [`tests/workspace/browser/export.spec.ts`](./workspace/browser/export.spec.ts) verifies format/filter selection, merge disabling when its content type is excluded, the exact effective options and target passed to `onExport`, progress reporting, and control disabling while the async export is pending. The source marker maps this transaction to an executable browser assertion.
+- Lesson: keep the export callback pending during the busy-state assertions; immediately resolving it would close the dialog before progress and disabled controls can be observed.
+- Lesson: a disabled checkbox can retain internal state. Normalize option dependencies at the callback boundary so hidden selections cannot alter the produced export.
+- Scope boundary: this checks dialog state and callback payload, not ZIP creation, host persistence, or download delivery.
+
+## Current owner: `src/components/docs/heading.tsx`
+
+- `tests/package/public-api.test.mjs` checks canonical Unicode normalization, non-Latin letters/numbers, and nested child text in the accessible label. The prior ASCII-only expression dropped meaningful characters from international headings; `toHeadingId` now uses NFC and Unicode letter/number classes.
+- `tests/workspace/browser/navigation.spec.ts` checks the rendered permalink, clipboard success, table-of-contents navigation, and a rejected clipboard write with a visible error.
+- Scope boundary: duplicate heading IDs and screen-reader behavior remain open. The helper normalizes each heading independently and does not allocate unique IDs for duplicates.
+
+## Current owner: `site/src/components/DocsSiteSearch.tsx`
+
+- All 20 runtime declarations are mapped to two published browser assertions in [`tests/site/browser/search.spec.ts`](./site/browser/search.spec.ts): clicking the Docs toolbar opens the dialog and ranks the Testing page; a 503 search-index response shows the unavailable state while keeping the dialog dismissible.
+- The browser case caught a production wiring bug: the toolbar dispatches `docs:open-search` on `window`, so the search island must subscribe and clean up on `window` too.
+- The failure test waits for `astro-island[component-export="DocsSiteIsland"]` to complete hydration before using the toolbar; SSR visibility alone can race the search listener. It verifies the exact 503 response, error state, dismissal, and reopening.
+- Scope boundary: these cases cover the published desktop search surface and request failure. Other viewport layouts, keyboard shortcuts, and navigation after selecting a result remain unverified.
+
+## Current owner: `src/components/datatable/components/field/DialogCells.tsx`
+
+- All five runtime declarations are mapped in `config/test-coverage.json`: `DataTableDialogCell`, its open callback, `DataTableToggleList`, its row mapper, and its change callback.
+- [`tests/datatable/browser/datatable.spec.ts`](./datatable/browser/datatable.spec.ts) checks dialog data handoff and child close, plus locked, explicitly enabled, and default-enabled toggle rows with exact `onToggle` payloads. The fixture omits `disabled` on one row to exercise `getDisabled?.(item) ?? false`.
+- Scope boundary: the tests assert the public component contract and callback payload; they do not prove consumer persistence or server behavior.
+
+## Current owner: `site/src/components/QuizDemo.tsx`
+
+- All four runtime declarations are mapped: the page component, deterministic generator, question-count mapper, and sample question selector.
+- [`tests/site/browser/quiz-demo.spec.ts`](./site/browser/quiz-demo.spec.ts) waits for the client island to hydrate, runs the real `/quiz-demo/` route, requests three questions with multiple-choice and keyword types, and asserts the deterministic result cycles Multiple choice, Keyword, Multiple choice.
+- Lesson: a reusable quiz-workspace harness does not prove a demo route is composed and configured correctly. Keep one real-route assertion for the route adapter and its local fixture response.
+- Scope boundary: this checks the demo's generated preview and deterministic local response; quiz execution and scoring remain owned by the shared quiz suite.
+
+## Current owner: `src/components/datatable/components/table/Toolbar.tsx`
+
+- All seven runtime declarations are mapped: the toolbar component, source and field row renderers, mapping formatter, visible-field filter and names, and view-group renderer.
+- [`tests/datatable/browser/datatable.spec.ts`](./datatable/browser/datatable.spec.ts) opens the public Config dialog and asserts source name/type/count/merge policy/mapping, every schema field's visibility, hidden-field exclusion from visible columns, and the configured view group.
+- The harness supplies a real read-only interface snapshot with one mapped source, one hidden field, and one group. This matters because clicking Config alone would miss the conditional branch and all of the projection logic.
+- Scope boundary: editable DataInterface behavior, Add, and the empty-groups fallback remain separate Toolbar branches. SaveControls has explicit discard/change-detection/save-routing coverage; persistence outcomes and auto-save remain untested.
+
+# Current source coverage slice: `bin/init.mjs`
+
+- [x] `initDocsProject` copies the starter, validates destinations, preserves existing files, and handles install success/failure. [`tests/tooling/cli.test.mjs`](./tooling/cli.test.mjs) uses an isolated executable shim to assert the installer working directory, exact arguments, and reported exit failure.
+- [x] The Promise executor callback has its own source marker and links only to install success/failure cases; this verifies that function-like callbacks are accounted for separately from the exported function.
+- The targeted slice passes in the shared source-coverage validator. It does not close the broader CLI or repository source inventory.
+
+# Current source coverage slice: `src/components/datatable/class-names.ts`
+
+- [x] Exact compact row and shrinkable scroll-area tokens are asserted independently in [`tests/datatable/unit/class-names.test.mjs`](./datatable/unit/class-names.test.mjs) and linked in `config/test-coverage.json`.
+- Evidence is limited to the exported class-string contract. These assertions do not prove every consuming component renders those classes; retain rendered component checks for actual UI wiring.
+
+## Current source coverage slice: workspace toolbar fallback
+
+- [x] `toolbarFocusValue` now has an assertion for the legacy `data-block="table"` path when `data-docs-editor-block` is absent, linked as `docs.workspace.toolbar.data-attribute-fallback` in `config/test-coverage.json`.
+- The test covers attribute fallback and normalization only; it does not verify selection updates in a mounted editor or browser focus behavior. The existing mapped row remains one function contract, with a fourth direct test identity.
+
+# Current source coverage slice: `src/lib/flow/powerSource.ts`
+
+- [x] `withPowerSrcPositions` uses the last question title when duplicate `_id` values occur, and treats a missing question title as trailing content. The regression case in [`tests/flow/power-source.test.mjs`](./flow/power-source.test.mjs) asserts both positions and confirms the input graph remains unchanged; the source contract links the case under the existing function row.
+- Scope boundary: this verifies deterministic row placement from question metadata, not graph editing or persisted layout.
+
+# Current source coverage slice: `src/components/flow/_chrome.tsx`
+
+- [x] `getGroupId` covers parent precedence, embedded IDs, invalid data, and missing IDs; `getNodeSize` covers type defaults, measured/style precedence, invalid dimensions, custom defaults, and dynamic height.
+- [x] `Handles` is rendered under `ReactFlowProvider`; assertions check all eight source/target positions, read-only visibility and pointer behavior, and editable handles. Both nested map callbacks have direct linked IDs because they independently generate handle types and positions.
+- [x] `SkeletonCard` checks its selected element, forwarded accessible label, merged class, default presentation, and caller style overrides.
+- Focused evidence: `node --test tests/flow/chrome.test.mjs tests/flow/power-source.test.mjs` passed 8/8; `pnpm run test:source-coverage` validated 318 rows across 48 scopes; `pnpm exec tsc --noEmit -p config/tsconfig.json` passed.
+- Scope boundary: static React rendering checks the component output contract, not browser layout, React Flow interaction, or error-boundary reporting. The bounded source map remains partial; adding this file does not imply repository-wide coverage.
+
+# Current source coverage slice: `site/src/components/DocsSiteIsland.tsx`
+
+- [x] `DocsSiteIsland` is mapped to [`tests/site/island.test.mjs`](./site/island.test.mjs): Vite SSR loads the TSX source; assertions check workspace prop forwarding, search base forwarding, boundary name, error reporter arguments, fallback role/label/copy, and reload action.
+- [x] The four source declarations (composition, reporter callback, fallback callback, reload callback) have individual markers and behavior rows in `config/test-coverage.json`. Published tests in [`tests/site/browser/search.spec.ts`](./site/browser/search.spec.ts) continue to own hydrated search behavior.
+- Scope boundary: this contract test directly invokes the reporter and fallback functions; it does not cause a React render exception or prove `@terra-symposium/boundaries` capture/reset mechanics. Those belong to the boundaries package. Docs coverage remains a bounded subset, not a claim that every repository source function has a test.

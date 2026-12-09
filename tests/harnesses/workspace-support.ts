@@ -17,11 +17,17 @@ import type { Page } from '@playwright/test';
 export { expect };
 export const XL_VIEWPORT_TEST = {
   tag: '@viewport:xl',
-  annotation: { type: 'viewport-reason', description: 'Layout-independent workspace behavior runs once at the canonical desktop width; breakpoint cases set and verify their own widths.' },
+  annotation: {
+    type: 'viewport-reason',
+    description: 'Layout-independent workspace behavior runs once at the canonical desktop width; breakpoint cases set and verify their own widths.',
+  },
 } as const;
 export const DESKTOP_BREAKPOINT_TEST = {
   tag: '@viewport:xl',
-  annotation: { type: 'viewport-reason', description: 'The scenario checks the desktop header at 768 px and the mobile header at 767 px around the md breakpoint.' },
+  annotation: {
+    type: 'viewport-reason',
+    description: 'The scenario checks the desktop header at 768 px and the mobile header at 767 px around the md breakpoint.',
+  },
 } as const;
 
 /**
@@ -30,14 +36,15 @@ export const DESKTOP_BREAKPOINT_TEST = {
  * @param page - Browser page containing the Docs workspace.
  */
 export async function waitForWorkspaceReady(page: Page): Promise<void> {
-  await expect(page.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false', { timeout: 30_000 });
+  const shell = page.locator('[data-docs-shell]').first();
+  await expect(shell).toHaveAttribute('data-loading', 'false', { timeout: 30_000 });
 }
 
 export const test = base.extend<{ workspaceSetup: void }>({
   workspaceSetup: [
     async ({ page }, use) => {
       const errs: string[] = [];
-      page.on('pageerror', (err) => errs.push(err.message));
+      page.on('pageerror', (err) => errs.push(err.stack || err.message || String(err)));
       page.on('console', (msg) => {
         if (msg.type() === 'error') errs.push(msg.text());
       });

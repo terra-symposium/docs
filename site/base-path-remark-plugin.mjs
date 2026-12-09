@@ -22,6 +22,7 @@ HELPERS
  *
  * @return The base-prefixed URL, or the original value when no rewrite applies.
  */
+// @terra-test-source docs.site.base-path.add-url
 function addBasePath(val, base) {
   if (typeof val !== 'string' || !val.startsWith('/') || val.startsWith('//') || base === '/') return val;
   const basePath = `/${base.replace(HygieneRegex.REGEX_G_REGEX_35(), '')}`;
@@ -38,8 +39,13 @@ function addBasePath(val, base) {
  *
  * @return HTML with eligible attribute URLs routed through the deployed base path.
  */
+// @terra-test-source docs.site.base-path.html-url
 function addBaseToHtml(src, base) {
-  return src.replace(/\b(href|src)=(['"])(\/[^'"#?]*)([^'"]*)\2/gi, (_match, a, q, p, s) => `${a}=${q}${addBasePath(`${p}${s}`, base)}${q}`);
+  return src.replace(
+    /\b(href|src)=(['"])(\/[^'"#?]*)([^'"]*)\2/gi,
+    // @terra-test-source docs.site.base-path.html-replace
+    (_match, a, q, p, s) => `${a}=${q}${addBasePath(`${p}${s}`, base)}${q}`,
+  );
 }
 
 // hygiene-ignore single-use -- This exported remark transformer is installed by the Astro config as a plugin boundary.
@@ -50,19 +56,24 @@ function addBaseToHtml(src, base) {
  *
  * @return Transformer that updates root-relative Markdown, HTML, and MDX JSX URLs in place.
  */
+// @terra-test-source docs.site.base-path.plugin
 export function basePathRemarkPlugin({ base }) {
-  return (tree) => {
-    /**
-     * Walks a Markdown/MDX node tree and rewrites URL-bearing nodes recursively.
-     *
-     * @param node - Current syntax-tree node and any nested children.
-     */
-    const visit = (node) => {
-      if (['link', 'image', 'definition'].includes(node.type) && typeof node.url === 'string') node.url = addBasePath(node.url, base);
-      if (node.type === 'html' && typeof node.value === 'string') node.value = addBaseToHtml(node.value, base);
-      if (node.type === 'mdxJsxAttribute' && ['href', 'src'].includes(node.name) && typeof node.value === 'string') node.value = addBasePath(node.value, base);
-      for (const child of node.children ?? []) visit(child);
-    };
-    visit(tree);
-  };
+  return (
+    // @terra-test-source docs.site.base-path.transform
+    (tree) => {
+      /**
+       * Walks a Markdown/MDX node tree and rewrites URL-bearing nodes recursively.
+       *
+       * @param node - Current syntax-tree node and any nested children.
+       */
+      // @terra-test-source docs.site.base-path.visit
+      const visit = (node) => {
+        if (['link', 'image', 'definition'].includes(node.type) && typeof node.url === 'string') node.url = addBasePath(node.url, base);
+        if (node.type === 'html' && typeof node.value === 'string') node.value = addBaseToHtml(node.value, base);
+        if (node.type === 'mdxJsxAttribute' && ['href', 'src'].includes(node.name) && typeof node.value === 'string') node.value = addBasePath(node.value, base);
+        for (const child of node.children ?? []) visit(child);
+      };
+      visit(tree);
+    }
+  );
 }

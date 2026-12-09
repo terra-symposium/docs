@@ -16,11 +16,13 @@
  *
  * @throws Error when the dependency does not resolve to a local package file.
  */
-const resolvablePrebundle = (specifier: string, resolvedImport: string): string => {
+// @terra-test-source docs.site.astro.resolvable-prebundle
+export const resolvablePrebundle = (specifier: string, resolvedImport: string): string => {
   if (!resolvedImport.startsWith('file:')) throw new Error(`Vite prebundle dependency did not resolve to a package file: ${specifier}`);
   return specifier;
 };
 
+// @terra-test-source docs.site.astro.optimize-deps
 export const DOCS_VITE_OPTIMIZE_DEPS = [
   '@terra-symposium/docs',
   '@terra-symposium/docs/astro',

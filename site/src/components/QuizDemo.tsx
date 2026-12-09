@@ -13,9 +13,6 @@ import { quizDemoLeaf, quizDemoResponse } from './quiz-demo-fixture.js';
 // COMPONENTS
 import { DocsSiteIsland } from './DocsSiteIsland.js';
 
-// TYPES
-import type { QuizGenerationInput } from '../../../src/lib/types.js';
-
 /*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
@@ -31,6 +28,7 @@ COMPONENTS
  *
  * @return The published Docs workspace showing the deterministic, host-configured interactive quiz demo.
  */
+// @terra-test-source docs.site.quiz-demo.component
 export function QuizDemo() {
   return (
     <DocsSiteIsland
@@ -64,12 +62,20 @@ export function QuizDemo() {
       renderContent={<p className="leading-7">{markdown.split('\n\n', 1)[0] ?? markdown}</p>}
       quiz={{
         toolbar: true,
-        generate: (v: QuizGenerationInput) =>
+        // @terra-test-source docs.site.quiz-demo.generate
+        generate: (v) =>
           Promise.resolve({
             title: `${quizDemoResponse.title} · sample`,
-            questions: Array.from({ length: v.count }, (_, i) => ({
-              ...(quizDemoResponse.questions.find((candidate) => candidate.type === v.types[i % v.types.length]) ?? quizDemoResponse.questions[0]),
-            })),
+            questions: Array.from(
+              { length: v.count },
+              // @terra-test-source docs.site.quiz-demo.questions
+              (_, i) => ({
+                ...(quizDemoResponse.questions.find(
+                  // @terra-test-source docs.site.quiz-demo.question-type
+                  (candidate) => candidate.type === v.types[i % v.types.length],
+                ) ?? quizDemoResponse.questions[0]),
+              }),
+            ),
           }),
       }}
       searchBase="/"

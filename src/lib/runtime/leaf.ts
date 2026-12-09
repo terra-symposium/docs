@@ -24,6 +24,7 @@ CONFIG
  *
  * @return The original array when present, otherwise an empty document body.
  */
+// @terra-test-source docs.runtime.leaf.portable-body
 export const toPortableBody = (val: unknown): DocBody => (Array.isArray(val) ? (val as DocBody) : []);
 /**
  * Produces the editable source for a leaf from Markdown or serialized block content.
@@ -32,6 +33,7 @@ export const toPortableBody = (val: unknown): DocBody => (Array.isArray(val) ? (
  *
  * @return Original Markdown text or a Markdown serialization of its Portable Text body.
  */
+// @terra-test-source docs.runtime.leaf.current-source
 export const currLeafSrc = (val: unknown): string =>
   typeof val === 'string'
     ? val

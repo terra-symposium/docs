@@ -68,7 +68,7 @@ jobs:
           fi
       - run: pnpm install --frozen-lockfile
         if: steps.version.outputs.published != 'true'
-      - name: Run full repository quality
+      - name: Run full repository hygiene
         run: pnpm run hygiene:all
         if: steps.version.outputs.published != 'true'
       - run: pnpm run build

@@ -15,6 +15,8 @@ import { parse as parseYaml } from 'yaml';
 import { parseQuiz } from '../../../dist/lib/components/docs/quiz.js';
 import { siteImageUrls } from '../../../src/lib/docs/local-markdown.js';
 import { isPageHidden } from './visibility.mjs';
+import { pageHref } from './routes.js';
+export { pageHref } from './routes.js';
 
 // COMPONENTS
 import * as HygieneRegex from '../../../src/lib/regex.mjs';
@@ -59,24 +61,28 @@ CONFIG
  *
  * @return A global regular expression for replacing route word separators.
  */
+// @terra-test-source docs.site.catalog.general-separator-regex
 const G_REGEX = () => HygieneRegex.REGEX_G_REGEX_8();
 /**
  * Matches a numeric ordering prefix at the start of a route segment.
  *
  * @return A regular expression for extracting the leading numeric order.
  */
+// @terra-test-source docs.site.catalog.order-prefix-regex
 const ORDER_PREFIX_REGEX = () => /^(\d+)[-_]+/;
 /**
  * Matches the first Unicode letter after a word boundary for title capitalization.
  *
  * @return A global Unicode-aware regular expression for capitalizing word initials.
  */
+// @terra-test-source docs.site.catalog.word-initial-regex
 const B_P_L_GU_REGEX = () => HygieneRegex.REGEX_B_P_L_GU_REGEX();
 /**
  * Matches leading or trailing slashes that should be removed from a path.
  *
  * @return A regular expression that matches leading or trailing slashes.
  */
+// @terra-test-source docs.site.catalog.route-slash-regex
 const G_CLASS_2 = () => HygieneRegex.REGEX_G_REGEX_35();
 /**
  * Matches a leading YAML frontmatter block in a Markdown or MDX page.
@@ -95,7 +101,11 @@ const mdxContentInputs = import.meta.glob<MDXContent>('/docs/**/*.mdx', {
   import: 'Content',
 });
 declare const __DOCS_README_SOURCE__: string | null;
-const hasReadmeIndex = !Object.keys(pageInputs).some((file) => /\/docs\/index\.mdx?$/i.test(file)) && __DOCS_README_SOURCE__ !== null;
+const hasReadmeIndex =
+  !Object.keys(pageInputs).some(
+    // @terra-test-source docs.site.catalog.readme-index-detection
+    (file) => /\/docs\/index\.mdx?$/i.test(file),
+  ) && __DOCS_README_SOURCE__ !== null;
 if (hasReadmeIndex) pageInputs['/docs/index.md'] = __DOCS_README_SOURCE__;
 const quizInputs = import.meta.glob<string>('/docs/**/quiz.json', {
   query: '?raw',
@@ -109,6 +119,7 @@ const quizInputs = import.meta.glob<string>('/docs/**/quiz.json', {
  *
  * @return Path with the leaf filename removed.
  */
+// @terra-test-source docs.site.catalog.quiz-leaf-directory
 const leafDir = (file: string): string => file.replace(/(?:index\.mdx|quiz\.json)$/, '');
 const authoredQuizzes = new Map<string, QuizDocument>();
 for (const [file, src] of Object.entries(quizInputs)) {
@@ -155,66 +166,83 @@ const routes = new Map<string, string>();
  * ## Save edits
  */
 export const sitePages: SitePage[] = Object.entries(pageInputs)
-  .filter(([f]) => import.meta.env.PUBLIC_DOCS_INCLUDE_AGENTS !== 'false' || !f.startsWith('/docs/agents/'))
-  .map(([f, src]) => {
-    const relativeFile = f.replace(/^\/docs\//, '');
-    const authoredQuiz = authoredQuizzes.get(leafDir(f));
-    if (!['index.md', 'index.mdx'].includes(relativeFile.toLowerCase()) && !relativeFile.includes('/')) throw new Error(`Markdown pages must be grouped in folders directly under docs/: ${f}`);
-    const slug = f
-      .replace(HygieneRegex.REGEX_DOCS_REGEX_2(), '')
-      .replace(HygieneRegex.REGEX_MD_MDX_I_REGEX_2(), '')
-      .replace(HygieneRegex.REGEX_SKILL_I_REGEX(), '')
-      .replace(HygieneRegex.REGEX_INDEX_I_REGEX_2(), '')
-      .replace(G_CLASS_2(), '');
-    if (routes.has(slug)) throw new Error(`Duplicate Docs route "${slug || '/'}": ${routes.get(slug)} and ${f}`);
-    routes.set(slug, f);
-    const markdown = src ?? '';
-    // hygiene-ignore single-use -- Keep YAML source extraction separate so parse failures retain page context.
-    const frontmatterSrc = S_N_S_S_N_S_N_REGEX.exec(markdown)?.[1] ?? '';
-    let frontmatter: {
-      title?: string;
-      description?: string;
-      hue?: number | null;
-      label?: string;
-      hidden?: boolean;
-      visibility?: 'visible' | 'hidden';
-      sidebar?: { label?: string; hidden?: boolean; order?: number };
-      order?: number;
-    };
-    try {
-      frontmatter = (parseYaml(frontmatterSrc) ?? {}) as typeof frontmatter;
-    } catch (err) {
-      throw new Error(`Invalid Docs frontmatter in ${f}: ${err instanceof Error ? err.message : String(err)}`, { cause: err });
-    }
-    for (const [field, limit] of [
-      ['title', 48],
-      ['description', 85],
-    ] as const) {
-      const val = frontmatter[field];
-      if (val === undefined) continue;
-      if (typeof val !== 'string' || Array.from(val).length > limit) throw new Error(`Docs ${field} must be a string of at most ${limit} characters: ${f}`);
-    }
-    if ('order' in frontmatter || (frontmatter.sidebar && 'order' in frontmatter.sidebar)) throw new Error(`Docs page order comes from its filename, not frontmatter: ${f}`);
-    const title =
-      frontmatter.title ??
-      (HygieneRegex.REGEX_S_S_S_M_REGEX().exec(markdown.replace(S_N_S_S_N_S_N_REGEX, ''))?.[1]?.trim() ||
-        (slug.split('/').at(-1) || 'Overview').replace(G_REGEX(), ' ').replace(B_P_L_GU_REGEX(), (initial) => initial.toUpperCase()));
-    if (Array.from(title).length > 48) throw new Error(`Docs title must be at most 48 characters: ${f}`);
-    return {
-      file: f,
-      slug,
-      title,
-      ...((frontmatter.sidebar?.label ?? frontmatter.label) ? { sidebarLabel: frontmatter.sidebar?.label ?? frontmatter.label } : {}),
-      description: frontmatter.description ?? '',
-      ...(frontmatter.hue !== undefined ? { hue: frontmatter.hue } : {}),
-      hidden: isPageHidden(relativeFile, frontmatter),
-      markdown: siteImageUrls(markdown.replace(S_N_S_S_N_S_N_REGEX, ''), relativeFile, base),
-      sourceMarkdown: markdown,
-      ...(mdxContentInputs[f] ? { mdxContent: mdxContentInputs[f] } : {}),
-      ...(authoredQuiz ? { authoredQuiz } : {}),
-    };
-  })
-  .sort((l, r) => l.file.localeCompare(r.file, undefined, { numeric: true }));
+  .filter(
+    // @terra-test-source docs.site.catalog.exclude-agent-pages
+    ([f]) => import.meta.env.PUBLIC_DOCS_INCLUDE_AGENTS !== 'false' || !f.startsWith('/docs/agents/'),
+  )
+  .map(
+    // @terra-test-source docs.site.catalog.build-page
+    ([f, src]) => {
+      const relativeFile = f.replace(/^\/docs\//, '');
+      const authoredQuiz = authoredQuizzes.get(leafDir(f));
+      if (!['index.md', 'index.mdx'].includes(relativeFile.toLowerCase()) && !relativeFile.includes('/')) throw new Error(`Markdown pages must be grouped in folders directly under docs/: ${f}`);
+      const slug = f
+        .replace(HygieneRegex.REGEX_DOCS_REGEX_2(), '')
+        .replace(HygieneRegex.REGEX_MD_MDX_I_REGEX_2(), '')
+        .replace(HygieneRegex.REGEX_SKILL_I_REGEX(), '')
+        .replace(HygieneRegex.REGEX_INDEX_I_REGEX_2(), '')
+        .replace(G_CLASS_2(), '');
+      if (routes.has(slug)) throw new Error(`Duplicate Docs route "${slug || '/'}": ${routes.get(slug)} and ${f}`);
+      routes.set(slug, f);
+      const markdown = src ?? '';
+      // hygiene-ignore single-use -- Keep YAML source extraction separate so parse failures retain page context.
+      const frontmatterSrc = S_N_S_S_N_S_N_REGEX.exec(markdown)?.[1] ?? '';
+      let frontmatter: {
+        title?: string;
+        description?: string;
+        hue?: number | null;
+        label?: string;
+        hidden?: boolean;
+        visibility?: 'visible' | 'hidden';
+        sidebar?: { label?: string; hidden?: boolean; order?: number };
+        order?: number;
+      };
+      try {
+        frontmatter = (parseYaml(frontmatterSrc) ?? {}) as typeof frontmatter;
+      } catch (err) {
+        throw new Error(`Invalid Docs frontmatter in ${f}: ${err instanceof Error ? err.message : String(err)}`, { cause: err });
+      }
+      for (const [field, limit] of [
+        ['title', 48],
+        ['description', 85],
+      ] as const) {
+        const val = frontmatter[field];
+        if (val === undefined) continue;
+        if (typeof val !== 'string' || Array.from(val).length > limit) throw new Error(`Docs ${field} must be a string of at most ${limit} characters: ${f}`);
+      }
+      if ('order' in frontmatter || (frontmatter.sidebar && 'order' in frontmatter.sidebar)) throw new Error(`Docs page order comes from its filename, not frontmatter: ${f}`);
+      const title =
+        frontmatter.title ??
+        (HygieneRegex.REGEX_S_S_S_M_REGEX().exec(markdown.replace(S_N_S_S_N_S_N_REGEX, ''))?.[1]?.trim() ||
+          (slug.split('/').at(-1) || 'Overview').replace(G_REGEX(), ' ').replace(
+            B_P_L_GU_REGEX(),
+            // @terra-test-source docs.site.catalog.capitalize-title
+            (initial) => initial.toUpperCase(),
+          ));
+      if (Array.from(title).length > 48) throw new Error(`Docs title must be at most 48 characters: ${f}`);
+      return {
+        file: f,
+        slug,
+        title,
+        ...((frontmatter.sidebar?.label ?? frontmatter.label) ? { sidebarLabel: frontmatter.sidebar?.label ?? frontmatter.label } : {}),
+        description: frontmatter.description ?? '',
+        ...(frontmatter.hue !== undefined ? { hue: frontmatter.hue } : {}),
+        hidden: isPageHidden(relativeFile, frontmatter),
+        markdown: siteImageUrls(markdown.replace(S_N_S_S_N_S_N_REGEX, ''), relativeFile, base),
+        sourceMarkdown: markdown,
+        ...(mdxContentInputs[f] ? { mdxContent: mdxContentInputs[f] } : {}),
+        ...(authoredQuiz ? { authoredQuiz } : {}),
+      };
+    },
+  )
+  .sort(
+    // @terra-test-source docs.site.catalog.sort-pages
+    (l, r) => l.file.localeCompare(r.file, undefined, { numeric: true }),
+  );
+/**
+ * In-progress navigation node whose children are indexed by route segment.
+ */
+type MutableNode = Omit<DocsNavNode, 'children'> & { children: Map<string, MutableNode> };
 const rootNodes = new Map<string, MutableNode>();
 /**
  * Navigation tree built from the visible pages after their routes are registered.
@@ -233,11 +261,16 @@ HELPERS
  *
  * @return Human-readable navigation text.
  */
+// @terra-test-source docs.site.catalog.navigation-label
 function label(val: string): string {
   return val
     .replace(ORDER_PREFIX_REGEX(), '')
     .replace(G_REGEX(), ' ')
-    .replace(B_P_L_GU_REGEX(), (l) => l.toUpperCase());
+    .replace(
+      B_P_L_GU_REGEX(),
+      // @terra-test-source docs.site.catalog.capitalize-navigation-label
+      (l) => l.toUpperCase(),
+    );
 }
 
 /**
@@ -248,23 +281,11 @@ function label(val: string): string {
  *
  * @return The title without the route's ordering prefix when present.
  */
+// @terra-test-source docs.site.catalog.navigation-title
 function pageNavigationTitle(title: string, routeSegment: string): string {
   const prefix = ORDER_PREFIX_REGEX().exec(routeSegment)?.[1];
   if (!prefix) return title;
   return title.replace(new RegExp(`^\\s*${prefix}[-_\\s]+`), '').trim();
-}
-
-/**
- * Builds the public URL for a page, respecting a configured deployment base path.
- *
- * @param slug Page route without a leading or trailing slash.
- * @param base Public base path, with or without its surrounding slashes.
- *
- * @return A route with a trailing slash for the Docs site.
- */
-export function pageHref(slug: string, base = '/'): string {
-  const prefix = base === '/' ? '' : `/${base.replace(G_CLASS_2(), '')}`;
-  return slug ? `${prefix}/${slug}/` : `${prefix}/`;
 }
 
 /**
@@ -274,8 +295,12 @@ export function pageHref(slug: string, base = '/'): string {
  *
  * @return The matching page, or `undefined` when the catalog has no such route.
  */
+// @terra-test-source docs.site.catalog.page-for-slug
 export function pageForSlug(slug: string): SitePage | undefined {
-  return sitePages.find((p) => p.slug === slug);
+  return sitePages.find(
+    // @terra-test-source docs.site.catalog.find-page
+    (p) => p.slug === slug,
+  );
 }
 
 /**
@@ -285,44 +310,35 @@ export function pageForSlug(slug: string): SitePage | undefined {
  *
  * @return The page or tree hue, or the established default when no tree exists.
  */
+// @terra-test-source docs.site.catalog.hue-for-page
 export function hueForPage(page: SitePage | undefined): number | null {
   if (page?.hue !== undefined) return page.hue;
   const segments = page?.slug.split('/').filter(Boolean) ?? [];
   let nodes = siteNavigation;
   let hue: number | null | undefined;
   for (const segment of segments) {
-    const node = nodes.find((item) => item.id?.split('/').at(-1) === segment);
+    const node = nodes.find(
+      // @terra-test-source docs.site.catalog.find-navigation-node
+      (item) => item.id?.split('/').at(-1) === segment,
+    );
     if (!node) break;
     if (node.hue !== undefined) hue = node.hue;
     nodes = node.children ?? [];
   }
   if (hue !== undefined) return hue;
-  return siteNavigation.find((node) => node.hue !== undefined)?.hue ?? 145;
+  return (
+    siteNavigation.find(
+      // @terra-test-source docs.site.catalog.find-default-hue
+      (node) => node.hue !== undefined,
+    )?.hue ?? 145
+  );
 }
 
-/**
- * Finds the first visible leaf in the first available navigation tree.
- *
- * @return The public URL for that leaf, or the site root when no tree has a leaf.
- */
-export function firstAvailableLeafHref(): string | undefined {
-  const pending = [...siteNavigation].reverse();
-  let agentLeaf: string | undefined;
-  while (pending.length) {
-    const node = pending.pop();
-    if (!node) continue;
-    if (node.children?.length) pending.push(...[...node.children].reverse());
-    else if (node.href && node.href !== pageHref('', base)) {
-      if (!node.id?.startsWith('agents/')) return node.href;
-      agentLeaf ??= node.href;
-    }
-  }
-  if (agentLeaf) return agentLeaf;
-  const page = sitePages.find((i) => !i.hidden && i.slug && i.slug !== '404');
-  return page ? pageHref(page.slug, base) : undefined;
-}
 if (sitePages.length === 0 && !hasReadmeIndex) throw new Error('No Markdown files found in docs/. Add docs/index.md to start a Docs site.');
-for (const page of sitePages.filter((i) => !i.hidden && i.slug !== '' && i.slug !== '404')) {
+for (const page of sitePages.filter(
+  // @terra-test-source docs.site.catalog.visible-navigation-pages
+  (i) => !i.hidden && i.slug !== '' && i.slug !== '404',
+)) {
   let currNodes = rootNodes;
   let curr: MutableNode | undefined;
   let prefix = '';

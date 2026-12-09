@@ -53,6 +53,7 @@ COMPONENTS
  *
  * @returns Sheet element.
  */
+// @terra-test-source docs.datatable.record.add-sheet
 export function AddSheet({ schema, options: opts, onConfirm, createDraft }: AddSheetProps): JSX.Element {
   /*//////////////////////////////////////////////////
 	STATE
@@ -60,16 +61,27 @@ export function AddSheet({ schema, options: opts, onConfirm, createDraft }: AddS
 
   // STATE
   const [open, setOpen] = useState(false);
-  const buildDraft = useCallback((): DataRecord => {
-    const draft = normDraft({ _id: createId() }, createDraft?.());
-    schema.forEach((f) => {
-      if (!isNamed(f) || f.hidden || f.name.includes('.')) return;
-      if (Object.prototype.hasOwnProperty.call(draft, f.name)) return;
-      draft[f.name] = f.type === 'boolean' ? false : '';
-    });
-    return draft;
-  }, [createDraft, schema]);
-  const [draft, setDraft] = useState<DataRecord>(() => buildDraft());
+  // @terra-test-source docs.datatable.record.build-draft
+  const buildDraft = useCallback(
+    // @terra-test-source docs.datatable.record.build-draft-callback
+    (): DataRecord => {
+      const draft = normDraft({ _id: createId() }, createDraft?.());
+      schema.forEach(
+        // @terra-test-source docs.datatable.record.schema-defaults
+        (f) => {
+          if (!isNamed(f) || f.hidden || f.name.includes('.')) return;
+          if (Object.prototype.hasOwnProperty.call(draft, f.name)) return;
+          draft[f.name] = f.type === 'boolean' ? false : '';
+        },
+      );
+      return draft;
+    },
+    [createDraft, schema],
+  );
+  const [draft, setDraft] = useState<DataRecord>(
+    // @terra-test-source docs.datatable.record.initial-draft
+    () => buildDraft(),
+  );
 
   /*//////////////////////////////////////////////////
 	GROUPING
@@ -78,15 +90,20 @@ export function AddSheet({ schema, options: opts, onConfirm, createDraft }: AddS
   // GROUPS
   // hygiene-ignore single-use -- Memoize schema grouping so unrelated state changes do not regroup fields.
   const groups = useMemo(
+    // @terra-test-source docs.datatable.record.visible-fields
     () =>
       Array.from(
         schema
-          .reduce((m, f) => {
-            if (!isNamed(f) || f.hidden) return m;
-            const name = f.name.includes('.') ? String(f.name.split('.')[0]) : 'General';
-            (m.get(name) ?? (m.set(name, []), m.get(name)!)).push(f);
-            return m;
-          }, new Map<string, (SchemaAttr & { name: string })[]>())
+          .reduce(
+            // @terra-test-source docs.datatable.record.group-schema
+            (m, f) => {
+              if (!isNamed(f) || f.hidden) return m;
+              const name = f.name.includes('.') ? String(f.name.split('.')[0]) : 'General';
+              (m.get(name) ?? (m.set(name, []), m.get(name)!)).push(f);
+              return m;
+            },
+            new Map<string, (SchemaAttr & { name: string })[]>(),
+          )
           .entries(),
       ),
     [schema],
@@ -97,10 +114,14 @@ export function AddSheet({ schema, options: opts, onConfirm, createDraft }: AddS
 	//////////////////////////////////////////////////*/
 
   // CREATE DRAFT
-  useEffect(() => {
-    if (!open) return;
-    setDraft(buildDraft());
-  }, [open, buildDraft]);
+  useEffect(
+    // @terra-test-source docs.datatable.record.reset-on-open-effect
+    () => {
+      if (!open) return;
+      setDraft(buildDraft());
+    },
+    [open, buildDraft],
+  );
 
   /*//////////////////////////////////////////////////
 	RENDER
@@ -111,7 +132,7 @@ export function AddSheet({ schema, options: opts, onConfirm, createDraft }: AddS
     <Sheet open={open} onOpenChange={setOpen}>
       {/* TRIGGER */}
       <SheetTrigger asChild>
-        <Button variant="tonal" className="h-9 gap-2 px-4 shadow-sm active:scale-95">
+        <Button variant="tonal" aria-label="Add record" className="h-9 gap-2 px-4 shadow-sm active:scale-95">
           <AddIcon />
         </Button>
       </SheetTrigger>
@@ -124,26 +145,48 @@ export function AddSheet({ schema, options: opts, onConfirm, createDraft }: AddS
         {/* FORM */}
         <ScrollArea className="flex-1">
           <div className="flex flex-col gap-8 py-6">
-            {groups.map(([n, f]) => (
-              <div key={n} className="flex flex-col gap-4">
-                <h4 className="text-sm font-semibold text-primary-12">{n}</h4>
-                {f.map((f) => (
-                  <div key={f.name} className={DOCS_LAYOUT_CLASSES.column}>
-                    <Label className="mb-1">{f.name.split('.').pop()}</Label>
-                    <Field value={get(draft, f.name)} attribute={f} record={draft} options={opts} update={(val) => setDraft((prev) => setDeep(prev, f.name, val))} />
-                  </div>
-                ))}
-              </div>
-            ))}
+            {groups.map(
+              // @terra-test-source docs.datatable.record.render-groups
+              ([n, f]) => (
+                <div key={n} className="flex flex-col gap-4">
+                  <h4 className="text-sm font-semibold text-primary-12">{n}</h4>
+                  {f.map(
+                    // @terra-test-source docs.datatable.record.render-fields
+                    (f) => (
+                      <div key={f.name} className={DOCS_LAYOUT_CLASSES.column}>
+                        <Label className="mb-1">{f.name.split('.').pop()}</Label>
+                        <Field
+                          value={get(draft, f.name)}
+                          attribute={f}
+                          record={draft}
+                          options={opts}
+                          update={
+                            // @terra-test-source docs.datatable.record.update-field
+                            (val) =>
+                              setDraft(
+                                // @terra-test-source docs.datatable.record.apply-field-update
+                                (prev) => setDeep(prev, f.name, val),
+                              )
+                          }
+                        />
+                      </div>
+                    ),
+                  )}
+                </div>
+              ),
+            )}
           </div>
         </ScrollArea>
         {/* ACTION */}
         <SheetFooter>
           <Button
-            onClick={() => {
-              onConfirm(draft);
-              setOpen(false);
-            }}
+            onClick={
+              // @terra-test-source docs.datatable.record.confirm
+              () => {
+                onConfirm(draft);
+                setOpen(false);
+              }
+            }
           >
             Create
           </Button>

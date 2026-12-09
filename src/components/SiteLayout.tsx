@@ -44,6 +44,7 @@ COMPONENTS
  *
  * @returns The shared static workspace configured for the supplied host page.
  */
+// @terra-test-source docs.workspace.site-layout
 export function DocsSiteLayout({
   title,
   homeHref = '/',

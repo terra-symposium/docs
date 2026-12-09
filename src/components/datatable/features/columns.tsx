@@ -52,6 +52,7 @@ HELPERS
  *
  * @returns Stable identifier or `null` when unavailable.
  */
+// @terra-test-source docs.datatable.columns.get-col-id
 export const getColId = (col: TableCol): string | null => {
   if (typeof col.id === 'string') return col.id;
   return getAccessorKey(col);
@@ -76,108 +77,169 @@ FUNCTIONS
  *
  * @returns Ordered React Table columns.
  */
+// @terra-test-source docs.datatable.columns.create-cols
 export function createCols({ custom, data, fields, handleUpdate, loading, options: opts, slots, view }: CreateColsProps): TableCol[] {
   if (loading && !data.length) return [];
+  // @terra-test-source docs.datatable.columns.position-end
   const atEnd = (col: TableCol): boolean => typeof col.meta === 'object' && col.meta !== null && 'position' in col.meta && (col.meta as { position?: string }).position === 'end';
 
   // VIEW ORDER
   // Apply configured groups first, then add any remaining visible schema fields.
 
-  const visible: string[] = Array.from(new Set(coerceViewCfg(view).groups.flatMap((g): string[] => g.fields.map((f): string => f.trim()).filter(Boolean))));
+  const visible: string[] = Array.from(
+    new Set(
+      coerceViewCfg(view).groups.flatMap(
+        // @terra-test-source docs.datatable.columns.view-groups
+        (g): string[] =>
+          g.fields
+            .map(
+              // @terra-test-source docs.datatable.columns.trim-view-fields
+              (f): string => f.trim(),
+            )
+            .filter(Boolean),
+      ),
+    ),
+  );
   const active: boolean = visible.length > 0;
-  const index = active ? new Map<string, number>(visible.map((f, p): [string, number] => [f, p])) : new Map<string, number>();
+  const index = active
+    ? new Map<string, number>(
+        visible.map(
+          // @terra-test-source docs.datatable.columns.view-index
+          (f, p): [string, number] => [f, p],
+        ),
+      )
+    : new Map<string, number>();
   const ordered: (SchemaAttr & { name: string })[] = active
-    ? (visible.map((n): SchemaAttr | undefined => fields.find((a): boolean => isNamed(a) && a.name === n)).filter(Boolean) as (SchemaAttr & { name: string })[])
-    : fields.filter((a): a is SchemaAttr & { name: string } => isNamed(a) && !a.hidden);
-  const seen: Set<string> = new Set(custom.map(getColId).filter((i): i is string => typeof i === 'string' && i.length > 0));
+    ? (visible
+        .map(
+          // @terra-test-source docs.datatable.columns.resolve-view-field
+          (n): SchemaAttr | undefined =>
+            fields.find(
+              // @terra-test-source docs.datatable.columns.match-view-field
+              (a): boolean => isNamed(a) && a.name === n,
+            ),
+        )
+        .filter(Boolean) as (SchemaAttr & { name: string })[])
+    : fields.filter(
+        // @terra-test-source docs.datatable.columns.visible-schema-fields
+        (a): a is SchemaAttr & { name: string } => isNamed(a) && !a.hidden,
+      );
+  const seen: Set<string> = new Set(
+    custom.map(getColId).filter(
+      // @terra-test-source docs.datatable.columns.custom-column-ids
+      (i): i is string => typeof i === 'string' && i.length > 0,
+    ),
+  );
 
   return [
-    ...custom.filter((c) => !atEnd(c)),
-    ...ordered.reduce((g: TableCol[], a: SchemaAttr & { name: string }): TableCol[] => {
-      if (seen.has(a.name) || (!(active && index.has(a.name)) && a.hidden)) return g;
+    ...custom.filter(
+      // @terra-test-source docs.datatable.columns.custom-start-columns
+      (c) => !atEnd(c),
+    ),
+    ...ordered.reduce(
+      // @terra-test-source docs.datatable.columns.append-schema-fields
+      (g: TableCol[], a: SchemaAttr & { name: string }): TableCol[] => {
+        if (seen.has(a.name) || (!(active && index.has(a.name)) && a.hidden)) return g;
 
-      if (a.name.includes('.')) {
-        const group: string = a.name.split('.')[0] ?? a.name;
-        if (seen.has(group)) return g;
-        seen.add(group);
+        if (a.name.includes('.')) {
+          const group: string = a.name.split('.')[0] ?? a.name;
+          if (seen.has(group)) return g;
+          seen.add(group);
 
-        // NESTED FIELD GROUP
-        // Collapse nested schema members into one dialog column.
+          // NESTED FIELD GROUP
+          // Collapse nested schema members into one dialog column.
 
-        const members: (SchemaAttr & { name: string })[] = ordered
-          .filter((f): boolean => f.name.startsWith(`${group}.`) && (!f.hidden || index.has(f.name)))
-          .sort((f, s): number => (active ? (index.get(f.name) ?? 1000) - (index.get(s.name) ?? 1000) : 0));
-        const groupField = fields.find((f): f is SchemaAttr & { name: string } => isNamed(f) && f.name === group);
-        const preview = resPreviewField(members, group);
+          const members: (SchemaAttr & { name: string })[] = ordered
+            .filter(
+              // @terra-test-source docs.datatable.columns.nested-members
+              (f): boolean => f.name.startsWith(`${group}.`) && (!f.hidden || index.has(f.name)),
+            )
+            .sort(
+              // @terra-test-source docs.datatable.columns.nested-member-order
+              (f, s): number => (active ? (index.get(f.name) ?? 1000) - (index.get(s.name) ?? 1000) : 0),
+            );
+          const groupField = fields.find(
+            // @terra-test-source docs.datatable.columns.parent-field
+            (f): f is SchemaAttr & { name: string } => isNamed(f) && f.name === group,
+          );
+          const preview = resPreviewField(members, group);
 
-        return members.length
-          ? [
-              ...g,
-              {
-                id: group,
-                header: groupField ? fieldLabel(groupField) : group,
-                accessorFn: (row: DataRecord): unknown => get(row, preview?.name ?? group),
-                cell: ({ row, column: col }: CellContext<DataRecord, unknown>): JSX.Element | null => {
-                  return col.id ? (
-                    <Dialog>
-                      <DialogTrigger asChild>
-                        <Button variant="ghost" className="size-full justify-start truncate rounded-none px-1 py-0 text-xs font-normal">
-                          {preview ? res(get(row.original, preview.name), preview) : ''}
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent size="xl">
-                        <DialogHeader>
-                          <DialogTitle>{col.id}</DialogTitle>
-                        </DialogHeader>
+          return members.length
+            ? [
+                ...g,
+                {
+                  id: group,
+                  header: groupField ? fieldLabel(groupField) : group,
+                  // @terra-test-source docs.datatable.columns.nested-accessor
+                  accessorFn: (row: DataRecord): unknown => get(row, preview?.name ?? group),
+                  // @terra-test-source docs.datatable.columns.nested-cell
+                  cell: ({ row, column: col }: CellContext<DataRecord, unknown>): JSX.Element | null => {
+                    return col.id ? (
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <Button variant="ghost" className="size-full justify-start truncate rounded-none px-1 py-0 text-xs font-normal">
+                            {preview ? res(get(row.original, preview.name), preview) : ''}
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent size="xl">
+                          <DialogHeader>
+                            <DialogTitle>{col.id}</DialogTitle>
+                          </DialogHeader>
 
-                        <div className="grid grid-cols-3 gap-6 pt-4">
-                          {members.map((f): JSX.Element => (
-                            <div key={f.name} className="col-span-3">
-                              {slots[f.name] ? (
-                                slots[f.name]!(row.original)
-                              ) : (
-                                <div className="contents">
-                                  <div className="pt-2 font-medium capitalize text-primary-11">{f.name.split('.')[1] ?? f.name}</div>
-                                  <div className="col-span-2">
-                                    <Field
-                                      value={get(row.original, f.name)}
-                                      attribute={f}
-                                      record={row.original}
-                                      options={opts}
-                                      {...(handleUpdate
-                                        ? {
-                                            update: (val: unknown): void => handleUpdate(toStr(row.original._id), f.name, val),
-                                          }
-                                        : {})}
-                                    />
-                                  </div>
+                          <div className="grid grid-cols-3 gap-6 pt-4">
+                            {members.map(
+                              // @terra-test-source docs.datatable.columns.nested-member-cell
+                              (f): JSX.Element => (
+                                <div key={f.name} className="col-span-3">
+                                  {slots[f.name] ? (
+                                    slots[f.name]!(row.original)
+                                  ) : (
+                                    <div className="contents">
+                                      <div className="pt-2 font-medium capitalize text-primary-11">{f.name.split('.')[1] ?? f.name}</div>
+                                      <div className="col-span-2">
+                                        <Field
+                                          value={get(row.original, f.name)}
+                                          attribute={f}
+                                          record={row.original}
+                                          options={opts}
+                                          {...(handleUpdate
+                                            ? {
+                                                // @terra-test-source docs.datatable.columns.nested-field-update
+                                                update: (val: unknown): void => handleUpdate(toStr(row.original._id), f.name, val),
+                                              }
+                                            : {})}
+                                        />
+                                      </div>
+                                    </div>
+                                  )}
                                 </div>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      </DialogContent>
-                    </Dialog>
-                  ) : null;
+                              ),
+                            )}
+                          </div>
+                        </DialogContent>
+                      </Dialog>
+                    ) : null;
+                  },
                 },
-              },
-            ]
-          : g;
-      }
+              ]
+            : g;
+        }
 
-      seen.add(a.name);
+        seen.add(a.name);
 
-      return [
-        ...g,
-        {
-          id: a.name,
-          accessorKey: a.name,
-          header: fieldLabel(a),
-          cell: Cell,
-          meta: a,
-        },
-      ];
-    }, []),
+        return [
+          ...g,
+          {
+            id: a.name,
+            accessorKey: a.name,
+            header: fieldLabel(a),
+            cell: Cell,
+            meta: a,
+          },
+        ];
+      },
+      [],
+    ),
     ...custom.filter(atEnd),
   ];
 }

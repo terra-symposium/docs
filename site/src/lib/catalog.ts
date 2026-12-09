@@ -106,6 +106,7 @@ const hasReadmeIndex =
     // @terra-test-source docs.site.catalog.readme-index-detection
     (file) => /\/docs\/index\.mdx?$/i.test(file),
   ) && __DOCS_README_SOURCE__ !== null;
+export const readmeAsIndex = hasReadmeIndex;
 if (hasReadmeIndex) pageInputs['/docs/index.md'] = __DOCS_README_SOURCE__;
 const quizInputs = import.meta.glob<string>('/docs/**/quiz.json', {
   query: '?raw',
@@ -170,6 +171,13 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
     // @terra-test-source docs.site.catalog.exclude-agent-pages
     ([f]) => import.meta.env.PUBLIC_DOCS_INCLUDE_AGENTS !== 'false' || !f.startsWith('/docs/agents/'),
   )
+  .filter(([file]) => {
+    // Explicit folder indexes are reader-facing pages; a colocated SKILL.md
+    // remains source material for its skill and must not claim the same route.
+    if (!/\/SKILL\.md$/i.test(file)) return true;
+    const directory = file.replace(/SKILL\.md$/i, '');
+    return !Object.keys(pageInputs).some((candidate) => candidate === `${directory}index.md` || candidate === `${directory}index.mdx`);
+  })
   .map(
     // @terra-test-source docs.site.catalog.build-page
     ([f, src]) => {
@@ -239,10 +247,6 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
     // @terra-test-source docs.site.catalog.sort-pages
     (l, r) => l.file.localeCompare(r.file, undefined, { numeric: true }),
   );
-/**
- * In-progress navigation node whose children are indexed by route segment.
- */
-type MutableNode = Omit<DocsNavNode, 'children'> & { children: Map<string, MutableNode> };
 const rootNodes = new Map<string, MutableNode>();
 /**
  * Navigation tree built from the visible pages after their routes are registered.

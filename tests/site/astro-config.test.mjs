@@ -70,6 +70,7 @@ test('nested consumer metadata and modules resolve independently from the Docs s
     await rm(siteRoot, { recursive: true, force: true });
   }
 });
+
 // @terra-test-id docs.site.astro.optimize-deps
 test('Vite pre-optimizes public Docs exports and their shared runtime dependencies', async () => {
   const manifest = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'));
@@ -100,6 +101,7 @@ test('Vite pre-optimizes public Docs exports and their shared runtime dependenci
     assert.equal(alias.replacement.startsWith(packageRoot), true);
   }
 });
+
 test('Vite leaves CommonJS Astro dependencies external instead of aliasing require entries', () => {
   const aliases = siteAstroConfig.vite.resolve.alias;
   for (const dependency of ['picomatch', 'yaml'])
@@ -115,6 +117,7 @@ test('Vite prebundle resolver accepts package files and rejects unresolved impor
   assert.equal(resolvablePrebundle('bezier-easing', 'file:///repo/node_modules/bezier-easing/index.js'), 'bezier-easing');
   assert.throws(() => resolvablePrebundle('missing-runtime', 'node:missing-runtime'), /did not resolve to a package file: missing-runtime/);
 });
+
 test('published site plugins resolve the shared regex helper from the package root', async () => {
   const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
   assert.ok(JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8')).files.includes('src/lib/regex.mjs'));
@@ -125,6 +128,7 @@ test('published site plugins resolve the shared regex helper from the package ro
     assert.equal(resolve(dirname(pluginPath), match[1]), resolve(packageRoot, 'src/lib/regex.mjs'), `${file} must resolve it in the packed layout`);
   }
 });
+
 test('Docs CLI validates its mode before starting Astro with the resolved options', () => {
   const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
   const result = spawnSync(process.execPath, [join(packageRoot, 'bin/docs.mjs'), 'unsupported-mode'], { cwd: packageRoot, encoding: 'utf8' });
@@ -133,6 +137,7 @@ test('Docs CLI validates its mode before starting Astro with the resolved option
   assert.match(output, /Usage: docs/);
   assert.doesNotMatch(output, /includeAgents|ReferenceError/);
 });
+
 test('Docs CLI rejects two Markdown files that resolve to the same route', async () => {
   const parent = await mkdtemp(join(tmpdir(), 'terra-docs-duplicate-route-'));
   try {
@@ -140,9 +145,7 @@ test('Docs CLI rejects two Markdown files that resolve to the same route', async
     await writeFile(join(parent, 'package.json'), JSON.stringify({ docs: { errorReporting: { endpoint: '/api/errors', site: 'test' } } }));
     await writeFile(join(parent, 'docs', 'guide', 'index.md'), '# Markdown guide');
     await writeFile(join(parent, 'docs', 'guide', 'index.mdx'), '# MDX guide');
-
     const result = spawnSync(process.execPath, [join(resolve(dirname(fileURLToPath(import.meta.url)), '../..'), 'bin/docs.mjs'), 'build'], { cwd: parent, encoding: 'utf8' });
-
     assert.notEqual(result.status, 0);
     assert.match(`${result.stdout}${result.stderr}`, /Duplicate Docs route "guide": docs\/guide\/index\.md and docs\/guide\/index\.mdx/);
     assert.doesNotMatch(`${result.stdout}${result.stderr}`, /Could not start Astro/);
@@ -150,16 +153,15 @@ test('Docs CLI rejects two Markdown files that resolve to the same route', async
     await rm(parent, { recursive: true, force: true });
   }
 });
+
 test('Docs CLI rejects malformed YAML frontmatter before starting Astro', async () => {
   const parent = await mkdtemp(join(tmpdir(), 'terra-docs-invalid-frontmatter-'));
   try {
     await mkdir(join(parent, 'docs', 'guide'), { recursive: true });
     await writeFile(join(parent, 'package.json'), JSON.stringify({ docs: {} }));
     await writeFile(join(parent, 'docs', 'guide', 'index.md'), '---\ntitle: [broken\n---\n# Guide');
-
     const result = spawnSync(process.execPath, [join(resolve(dirname(fileURLToPath(import.meta.url)), '../..'), 'bin/docs.mjs'), 'build'], { cwd: parent, encoding: 'utf8' });
     const output = `${result.stdout}${result.stderr}`;
-
     assert.notEqual(result.status, 0);
     assert.match(output, /Invalid YAML frontmatter:/);
     assert.doesNotMatch(output, /Could not start Astro/);
@@ -167,6 +169,7 @@ test('Docs CLI rejects malformed YAML frontmatter before starting Astro', async 
     await rm(parent, { recursive: true, force: true });
   }
 });
+
 test('Docs CLI includes or excludes agent pages and assets from its generated index', async () => {
   const parent = await mkdtemp(join(tmpdir(), 'terra-docs-agent-content-'));
   try {
@@ -175,10 +178,10 @@ test('Docs CLI includes or excludes agent pages and assets from its generated in
     await writeFile(join(parent, 'package.json'), JSON.stringify({ docs: { errorReporting: { endpoint: '/api/errors', site: 'test' } } }));
     await writeFile(join(parent, 'docs', 'index.md'), '# Home');
     await writeFile(join(parent, 'docs', 'guide', 'index.md'), '# Guide');
+    await writeFile(join(parent, 'docs', 'guide', 'SKILL.md'), '# Guide maintenance skill');
     await writeFile(join(parent, 'docs', 'guide', 'assets', 'diagram.svg'), '<svg/>');
     await writeFile(join(parent, 'docs', 'agents', 'review', 'index.md'), '# Review skill');
     await writeFile(join(parent, 'docs', 'agents', 'review', 'example.json'), '{"sample":true}');
-
     const cli = join(resolve(dirname(fileURLToPath(import.meta.url)), '../..'), 'bin/docs.mjs');
     for (const [option, expected] of [
       [undefined, true],
@@ -192,14 +195,12 @@ test('Docs CLI includes or excludes agent pages and assets from its generated in
       const astroOutput = `${result.stdout}${result.stderr}`;
       const resolvedOutput = `${await realpath(parent)}/${output}/`;
       assert.ok(astroOutput.includes(`directory: ${resolvedOutput}`), `Astro should resolve --out to ${resolvedOutput}; output was:\n${astroOutput}`);
-
       const index = JSON.parse(await readFile(join(parent, 'dist/public/_docs/search-index.json'), 'utf8'));
       assert.ok(index.some((record) => record.href.includes('/guide/')));
+      assert.equal(index.filter((record) => record.href.includes('/guide/')).length, 1, 'the explicit index and SKILL.md must share one route');
       const indexedAgent = index.some((record) => record.href.includes('/agents/review/'));
       assert.equal(indexedAgent, expected);
-
       assert.equal(await readFile(join(parent, 'dist/public/_docs/assets/guide/assets/diagram.svg'), 'utf8'), '<svg/>');
-
       const assetPath = join(parent, 'dist/public/_docs/assets/agents/review/example.json');
       if (expected) assert.equal(await readFile(assetPath, 'utf8'), '{"sample":true}');
       else await assert.rejects(readFile(assetPath), { code: 'ENOENT' });
@@ -208,6 +209,7 @@ test('Docs CLI includes or excludes agent pages and assets from its generated in
     await rm(parent, { recursive: true, force: true });
   }
 });
+
 test('Docs CLI parses server and content options before resolving their defaults', () => {
   const { options, passthrough } = parseDocsArguments(['--port', '2050', '--host', '127.0.0.1', '--base', '/standards/', '--agents', 'false', '--strictPort']);
   assert.equal(options.get('--port'), '2050');
@@ -216,26 +218,22 @@ test('Docs CLI parses server and content options before resolving their defaults
   assert.equal(options.get('--agents'), 'false');
   assert.deepEqual(passthrough, ['--strictPort']);
 });
+
 test('Docs CLI reports missing option values without producing a stack trace', () => {
   assert.throws(() => parseDocsArguments(['--port']), /Missing value for --port/);
 });
+
 test('Docs init creates a Markdown site and refuses to overwrite it', async () => {
   const parent = await mkdtemp(join(tmpdir(), 'terra-docs-init-'));
   const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
   const dest = join(parent, 'my-docs');
   try {
     const cmd = [join(packageRoot, 'bin/docs.mjs'), 'init', dest, '--no-install'];
-    const created = spawnSync(process.execPath, cmd, {
-      cwd: packageRoot,
-      encoding: 'utf8',
-    });
+    const created = spawnSync(process.execPath, cmd, { cwd: packageRoot, encoding: 'utf8' });
     assert.equal(created.status, 0, created.stderr);
     assert.match(await readFile(join(dest, 'docs/index.md'), 'utf8'), /## Welcome/);
     assert.equal(JSON.parse(await readFile(join(dest, 'package.json'), 'utf8')).scripts.build, 'docs build');
-    const repeated = spawnSync(process.execPath, cmd, {
-      cwd: packageRoot,
-      encoding: 'utf8',
-    });
+    const repeated = spawnSync(process.execPath, cmd, { cwd: packageRoot, encoding: 'utf8' });
     assert.equal(repeated.status, 1);
     assert.match(repeated.stderr, /EEXIST/);
   } finally {

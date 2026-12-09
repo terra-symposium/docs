@@ -29,7 +29,13 @@ pnpm install --frozen-lockfile
 
 The local Docs site renders checked-out Markdown and lets editors download an updated Markdown file with Save; replace the source file and commit it to publish the edit. It refreshes its search index when Markdown changes, and rebuilds the package and reloads the page when Docs UI source changes. Live rebuilds keep the current `dist/lib` output in place while compiling, so an in-progress build cannot remove a stylesheet that Astro is serving.
 
-To build the package and a static copy of its Docs site, run this separately:
+To start the live Docs site and open it in your browser, run:
+
+```sh
+pnpm run dev
+```
+
+To build the package and a static copy of its Docs site without starting a server, run this separately:
 
 ```sh
 pnpm run docs

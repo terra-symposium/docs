@@ -1677,7 +1677,7 @@ export function Nav({
       mvBranch,
       mvLeaf,
       pathname: cPathname,
-      dimText: !sidebarTreeMatchesPage,
+      dimText: false,
       refreshTree,
       shellPermission: permission,
       openCreate,
@@ -3515,9 +3515,7 @@ export function Nav({
                           if (e.button === 0) setSectionOpen(true);
                         }}
                       >
-                        <SelectVal placeholder="Tree">
-                          {aViewed && <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>{cTitle(toNodeLabel(aViewed.title || aViewed.origName))}</span>}
-                        </SelectVal>
+                        <SelectVal placeholder="Tree">{aViewed && <span>{cTitle(toNodeLabel(aViewed.title || aViewed.origName))}</span>}</SelectVal>
                       </SelectTrigger>
                     </CtxMenuTrigger>
                     {aViewed && (
@@ -3544,7 +3542,7 @@ export function Nav({
                             }
                             className="data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
                           >
-                            <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>{s.title || 'New Tree'}</span>
+                            <span>{s.title || 'New Tree'}</span>
                           </SelectItem>
                         );
                       return (
@@ -3562,7 +3560,7 @@ export function Nav({
                           }
                           className="data-[state=checked]:text-primary-10 dark:data-[state=checked]:text-primary-12"
                         >
-                          <span className={cn(!sidebarTreeMatchesPage && 'opacity-50')}>{cTitle(toNodeLabel(s.title || s.origName))}</span>
+                          <span>{cTitle(toNodeLabel(s.title || s.origName))}</span>
                         </SelectItem>
                       );
                     })}

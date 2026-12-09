@@ -51,6 +51,9 @@ const args = [
   '--config',
   relative(root, resolve(dirname(fileURLToPath(import.meta.url)), '..', 'site/config/astro.config.mjs')),
 ];
+// Refresh optimized dependencies on every Docs dev-server start so a stale
+// Vite bundle cannot keep exposing an older Terra package API.
+if (mode === 'dev') args.push('--force');
 const docsRoot = resolve(root, 'docs');
 const publicRoot = resolve(consumerProject.root, 'dist/public');
 const publicAssetsRoot = resolve(publicRoot, '_docs/assets');
@@ -119,12 +122,19 @@ async function buildSearchIndex() {
     if (existsSync(readmePath)) visibleFiles.push({ path: readmePath, relativePath: 'index.md' });
   }
   if (visibleFiles.length === 0) throw new Error('No Markdown files found in docs/ and no README.md is available for the home page.');
-  const misplaced = visibleFiles.filter((f) => !['index.md', 'index.mdx'].includes(f.relativePath.toLowerCase()) && !f.relativePath.includes('/'));
+  // A colocated SKILL.md describes the folder's agent workflow. An explicit
+  // index page is the reader-facing route and takes precedence over that alias.
+  const indexedDirectories = new Set(visibleFiles.filter((file) => /^index\.mdx?$/i.test(file.relativePath.split(sep).at(-1) ?? '')).map((file) => dirname(file.relativePath)));
+  const routeFilesToIndex = visibleFiles.filter((file) => {
+    const basename = file.relativePath.split(sep).at(-1) ?? '';
+    return !/^SKILL\.md$/i.test(basename) || !indexedDirectories.has(dirname(file.relativePath));
+  });
+  const misplaced = routeFilesToIndex.filter((f) => !['index.md', 'index.mdx'].includes(f.relativePath.toLowerCase()) && !f.relativePath.includes('/'));
   if (misplaced.length)
     throw new Error(`Markdown pages must be grouped in folders directly under docs/ (keep only docs/index.md at the root): ${misplaced.map((f) => `docs/${f.relativePath}`).join(', ')}`);
   const routeFiles = new Map();
   const records = [];
-  for (const file of visibleFiles) {
+  for (const file of routeFilesToIndex) {
     const route = file.relativePath
       .replace(MD_MDX_I_REGEX, '')
       .replace(HygieneRegex.REGEX_SKILL_I_REGEX(), '')

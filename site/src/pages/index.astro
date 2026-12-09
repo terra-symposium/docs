@@ -5,7 +5,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { hueForPage, pageForSlug, pageHref, siteNavigation, sitePages } from '../lib/catalog.js';
+import { hueForPage, pageForSlug, pageHref, readmeAsIndex, siteNavigation, sitePages } from '../lib/catalog.js';
 
 // COMPONENTS
 /** The Docs consumer root renders an index instead of redirecting to a leaf. */
@@ -41,6 +41,7 @@ const hue = hueForPage(page);
         homeHref={pageHref('', base)}
         description={description}
         pageTitle={page?.title ?? title}
+        readmeAsIndex={readmeAsIndex}
         hue={hue}
         nodes={siteNavigation}
         currPath={pageHref('', base)}
@@ -58,6 +59,7 @@ const hue = hueForPage(page);
         homeHref={pageHref('', base)}
         description={description}
         pageTitle={page?.title ?? title}
+        readmeAsIndex={readmeAsIndex}
         hue={hue}
         nodes={siteNavigation}
         currPath={pageHref('', base)}

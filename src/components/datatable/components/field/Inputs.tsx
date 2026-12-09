@@ -41,7 +41,7 @@ import {
 import { Checkmark as CheckIcon, ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon } from '@carbon/icons-react';
 
 // DATA
-import { FLEX_ITEMS_CENTER_GAP_2_CLASS } from '../../class-names.js';
+import { CLASS_FLEX_ITEMS_CENTER_GAP_2 } from '../../class-names.js';
 
 // TYPES
 import type { JSX } from 'react';
@@ -591,7 +591,7 @@ function ImgPreview({ source: src, record, table }: ImgPreviewProps): JSX.Elemen
         </DialogContent>
       </Dialog>
     ) : (
-      <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
+      <div className={CLASS_FLEX_ITEMS_CENTER_GAP_2}>
         <span className="rounded border border-primary-6 px-2 py-1 text-xs font-medium">Stimulus</span>
         <span className="truncate text-xs">{src}</span>
       </div>
@@ -618,7 +618,7 @@ function ImgPreview({ source: src, record, table }: ImgPreviewProps): JSX.Elemen
       </DialogContent>
     </Dialog>
   ) : (
-    <div className={FLEX_ITEMS_CENTER_GAP_2_CLASS}>
+    <div className={CLASS_FLEX_ITEMS_CENTER_GAP_2}>
       <div className="size-10 rounded border">
         <img src={previewSrc} className="size-full object-cover" />
       </div>

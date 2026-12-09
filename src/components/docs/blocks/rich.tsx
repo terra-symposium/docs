@@ -13,12 +13,14 @@ import katex from 'katex';
 
 // COMPONENTS
 import * as HygieneRegex from '../../../lib/regex.mjs';
-import { QuizBlock } from '../quiz.js';
+import { Alert, AlertTitle } from '@terra-symposium/styling/ui';
+import { CalloutIcon, calloutVariant } from './callout.js';
 import { BlockGuidance } from '../guidance.js';
-import { DocsBlocks, DocsMd } from '../view.js';
-import { DataTableContent } from '@terra-symposium/styling/ui';
 import { CodeBlock } from './code.js';
+import { DataTableContent } from '@terra-symposium/styling/ui';
+import { DocsBlocks, DocsMd } from '../view.js';
 import { NodesBlock } from './nodes.js';
+import { QuizBlock } from '../quiz.js';
 
 // DATA
 import { DOCS_BLOCK_TYPES } from '../../../lib/docs/block-types.js';
@@ -223,12 +225,13 @@ export function DocsRichBlock({ block: b, options: opts }: { block: RichBlock; o
       const content = Array.isArray(b.content) ? (b.content as RichBlock[]) : [];
       const kind = text(b.kind).toLowerCase().replace(HygieneRegex.REGEX_A_Z0_9_GI_REGEX(), '') || 'note';
       return (
-        <aside className={`callout ${kind}`} data-docs-aside={kind}>
-          <strong className="title">{text(b.title)}</strong>
+        <Alert className="my-0 flow-root" data-docs-aside={kind} role="note" variant={calloutVariant(kind)}>
+          <CalloutIcon kind={kind} />
+          <AlertTitle>{text(b.title) || (kind === 'note' ? 'Note' : kind)}</AlertTitle>
           <div className="flow copy">
             <NestedContent value={content.length ? content : typeof b.markdown === 'string' ? b.markdown : ''} options={opts} />
           </div>
-        </aside>
+        </Alert>
       );
     }
     case 'code':

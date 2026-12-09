@@ -45,7 +45,7 @@ A page must include the useful content from its sources. Use [Leaf: Sources](/0-
 
 In local repositories, prefix attachments with `_` and do not number them. Put leaf-specific files beside its `index.md`; put shared files at the owning tree or branch. The recognised `quiz.json` question bank is leaf data, not an attachment, and sits beside `index.md` without the prefix. Keep names and paths with the page when moving or exporting it.
 
-Agent skills use `SKILL.md` as the index leaf inside their skill folder. Keep that filename unchanged so the skill compiler can discover it; the Docs site routes it as the folder's index page.
+Agent skills use `SKILL.md` as the folder's index leaf when no `index.md` or `index.mdx` exists. Keep that filename unchanged so the skill compiler can discover it. When a reader-facing index exists beside it, the index owns the Docs route and `SKILL.md` remains skill source.
 
 Choose an attachment owner by scope:
 

@@ -567,6 +567,7 @@ export default defineConfig({
       ...(resolve(consumerRoot) === resolve(packageRoot) ? [localSourceRebuildPlugin({ root: packageRoot })] : []),
     ],
     optimizeDeps: {
+      force: true,
       include: [...DOCS_VITE_OPTIMIZE_DEPS, 'react/compiler-runtime'],
       exclude: ['react', 'react-dom'],
     },

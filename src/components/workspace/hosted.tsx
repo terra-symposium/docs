@@ -2266,6 +2266,7 @@ const EditorSurfaces = {
     return (
       <header className="document-header relative z-10 w-full print:!mb-8 print:border-none">
         <div className={cn('mx-auto w-full px-6 pb-[2.125rem] pt-7 transition-opacity duration-200 md:px-10 print:!pb-3', full ? 'max-w-none' : 'max-w-7xl')}>
+          {!editable && <h1 className="mb-2 mt-0 break-words font-sans text-4xl tracking-tight text-primary-12 md:text-5xl">{draft.title}</h1>}
           <MappedFormFields
             layout="contents"
             fields={[
@@ -2296,11 +2297,6 @@ const EditorSurfaces = {
                       style={!editable ? { width: 1, height: 1 } : undefined}
                       suppressHydrationWarning
                     />
-                    {!editable && (
-                      <h1 className="mb-2 mt-0 break-words font-sans text-4xl tracking-tight text-primary-12 md:text-5xl" suppressHydrationWarning>
-                        {draft.title}
-                      </h1>
-                    )}
                   </>
                 ),
               },

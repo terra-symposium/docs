@@ -1,5 +1,31 @@
 # @terra-symposium/docs
 
+## 0.6.14
+
+### Patch Changes
+
+- Restore the page title H1 in the document header in view mode; keep duplicate H1 filtering limited to README-backed main content.
+
+## 0.6.13
+
+### Patch Changes
+
+- Show the README-backed home title in the main reading column and omit only its duplicate opening H1 from body content.
+- Keep sidebar labels fully opaque when a different tree is selected.
+
+## 0.6.12
+
+### Patch Changes
+
+- Hide the document title heading in view mode.
+- Keep the development library output in place during rebuilds so a running Astro server cannot race with output deletion.
+
+## 0.6.11
+
+### Patch Changes
+
+- Hide the document title heading in view mode.
+
 ## 0.6.5
 
 ### Patch Changes

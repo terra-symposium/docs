@@ -25,6 +25,6 @@ export default defineConfig({
     // React through this app. Otherwise Radix's portal providers load a second
     // React instance and fail during Astro SSR/hydration with invalid hooks.
     resolve: { dedupe: ['react', 'react-dom'] },
-    optimizeDeps: { include: [...DOCS_VITE_OPTIMIZE_DEPS] },
+    optimizeDeps: { force: true, include: [...DOCS_VITE_OPTIMIZE_DEPS] },
   },
 });

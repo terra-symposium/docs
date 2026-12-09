@@ -251,6 +251,7 @@ export function DocsStaticWorkspace({
   staticContent = false,
   quiz,
   authoredQuiz,
+  readmeAsIndex = false,
 }: {
   title: string;
   homeHref?: string;
@@ -284,6 +285,7 @@ export function DocsStaticWorkspace({
   renderContent?: ReactNode;
   children?: ReactNode;
   staticContent?: boolean;
+  readmeAsIndex?: boolean;
   /**
    * Optional ephemeral quiz flow backed by the static host's server endpoint.
    */
@@ -340,16 +342,17 @@ export function DocsStaticWorkspace({
   const effectivePageDesc = edited?.description ?? pageDesc ?? a?.leaf.description;
   const docContent = edited ? mdToDocsVal(srcBody) : Array.isArray(content) ? content : mdToDocsVal(srcBody);
   const mdSrc = edited?.markdown.trim() ? srcBody : md.trim() ? md : Array.isArray(content) ? docsValToMd(content as Parameters<typeof docsValToMd>[0]) : '';
+  const viewMarkdown = readmeAsIndex ? withoutLeadingDuplicateTitle(mdSrc, initialTitle) : mdSrc;
   // hygiene-ignore single-use -- Resolve asset URLs before choosing the render fallback; moving this call into the edited branch would defer source validation.
   const editedPreview = srcPath ? siteImageUrls(srcBody, srcPath, rootPath) : srcBody;
   const markdownOpts = {
     ...(blockGuidanceEntries ? { blockGuidanceEntries } : {}),
   };
   const contentSlot =
-    (edited ? <DocsMd markdown={editedPreview} options={markdownOpts} /> : undefined) ??
+    (edited ? <DocsMd markdown={readmeAsIndex ? withoutLeadingDuplicateTitle(editedPreview, initialTitle) : editedPreview} options={markdownOpts} /> : undefined) ??
     renderContent ??
     (hasRenderableChildren(children) ? children : undefined) ??
-    (mdSrc ? <DocsMd markdown={mdSrc} options={markdownOpts} /> : undefined);
+    (mdSrc ? <DocsMd markdown={viewMarkdown} options={markdownOpts} /> : undefined);
   const readyContent = contentSlot !== undefined || staticContent ? <StaticContentSlot key={currPath}>{contentSlot ?? null}</StaticContentSlot> : undefined;
   const tree: DocsHostTreeNode[] = workspaceSects.map((s) => {
     const sectionId = s.id ?? slug(s.title);
@@ -609,4 +612,24 @@ export function DocsStaticWorkspace({
       </ErrBoundary>
     </div>
   );
+}
+
+/**
+ * Removes an opening Markdown H1 when the README-backed home page renders its title separately.
+ * The source remains unchanged for editing and export; only the rendered view is adjusted.
+ *
+ * @param markdown Markdown body to render.
+ * @param title Title already presented by the workspace.
+ *
+ * @returns Markdown with a matching first H1 omitted.
+ */
+function withoutLeadingDuplicateTitle(markdown: string, title: string): string {
+  const lines = markdown.split('\n');
+  const firstContent = lines.findIndex((line) => line.trim().length > 0);
+  if (firstContent < 0) return markdown;
+  const heading = /^#\s+(.+?)\s*#*\s*$/.exec(lines[firstContent]!.trim());
+  if (!heading || heading[1]!.trim() !== title.trim()) return markdown;
+  lines.splice(firstContent, 1);
+  while (firstContent < lines.length && lines[firstContent]!.trim().length === 0) lines.splice(firstContent, 1);
+  return lines.join('\n');
 }

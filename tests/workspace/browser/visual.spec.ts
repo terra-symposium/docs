@@ -76,6 +76,13 @@ test.describe(
     },
   },
   () => {
+    test('view mode renders the leaf title in its page header', async ({ page: p }) => {
+      await p.goto('/parity-demo/');
+      await expect(p.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
+      await expect(p.locator('h1')).toHaveText('Salesphere');
+      await expect(p.getByRole('heading', { name: 'Start with the product' })).toBeVisible();
+    });
+
     for (const viewport of [
       { name: 'desktop', width: 1440, height: 1000 },
       { name: 'breakpoint', width: 768, height: 900 },

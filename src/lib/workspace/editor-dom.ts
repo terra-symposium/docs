@@ -21,7 +21,6 @@ import type { EditorView } from '@codemirror/view';
 CONFIG
 //////////////////////////////////////////////////*/
 
-// @terra-test-source docs.workspace.editor-dom.document
 export const document: Document = typeof globalThis !== 'undefined' && typeof globalThis.document !== 'undefined' ? globalThis.document : (undefined as unknown as Document);
 
 /*//////////////////////////////////////////////////
@@ -33,7 +32,6 @@ HELPERS
  *
  * @return The active zero-width selection range, or `null` when there is no browser selection or it spans text.
  */
-// @terra-test-source docs.workspace.editor-dom.get-collapsed-range
 export function getCollapsedRange(): Range | null {
   if (typeof window === 'undefined') return null;
   const sel = window.getSelection();
@@ -49,17 +47,13 @@ export function getCollapsedRange(): Range | null {
  *
  * @return The sequence of child indexes from the root, or `null` when the target is not inside it.
  */
-// @terra-test-source docs.workspace.editor-dom.capture-node-path
 export function captureNodePath(root: Node, tgt: Node | null): number[] | null {
   if (!tgt) return null;
   const path: number[] = [];
   let cur: Node | null = tgt;
   while (cur && cur !== root) {
     if (!cur.parentNode) return null;
-    const i = Array.from(cur.parentNode.childNodes).findIndex(
-      // @terra-test-source docs.workspace.editor-dom.capture-node-path.find-index-callback
-      (c) => c === cur,
-    );
+    const i = Array.from(cur.parentNode.childNodes).findIndex((c) => c === cur);
     if (i === -1) return null;
     path.unshift(i);
     cur = cur.parentNode;
@@ -76,7 +70,6 @@ export function captureNodePath(root: Node, tgt: Node | null): number[] | null {
  *
  * @return The character offset from the beginning of the editor, or `null` if the node is absent or outside it.
  */
-// @terra-test-source docs.workspace.editor-dom.capture-linear-offset
 export function captureLinearOffset(root: HTMLElement, node: Node | null, offset = 0): number | null {
   if (!node) return null;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -98,18 +91,12 @@ export function captureLinearOffset(root: HTMLElement, node: Node | null, offset
  * @param md Markdown source to insert.
  * @param selection Saved editor selection to restore before insertion, when available.
  */
-// @terra-test-source docs.workspace.editor-dom.paste-md
 export function pasteMd(insert: (md: string, rootEnd?: boolean, selection?: EditorSel | null) => void, md: string, selection?: EditorSel | null): void {
   if (typeof window !== 'undefined') {
-    window.requestAnimationFrame(
-      // @terra-test-source docs.workspace.editor-dom.paste-md.first-frame-callback
-      () =>
-        window.requestAnimationFrame(
-          // @terra-test-source docs.workspace.editor-dom.paste-md.second-frame-callback
-          () => {
-            insert(md, false, selection ?? null);
-          },
-        ),
+    window.requestAnimationFrame(() =>
+      window.requestAnimationFrame(() => {
+        insert(md, false, selection ?? null);
+      }),
     );
     return;
   }
@@ -121,12 +108,13 @@ export function pasteMd(insert: (md: string, rootEnd?: boolean, selection?: Edit
  *
  * @return The active embedded CodeMirror view, or `null` when focus is elsewhere or the editor is not mounted.
  */
-// @terra-test-source docs.workspace.editor-dom.code-view
 export function codeViewOf(): EditorView | null {
   if (typeof document === 'undefined') return null;
   return (
-    ((document.activeElement instanceof Element ? document.activeElement.closest<HTMLElement>('.code-block .cm-editor') : null) as (HTMLElement & { cmView?: { view?: EditorView } }) | null)?.cmView
-      ?.view ?? null
+    (
+      (document.activeElement instanceof Element ? document.activeElement.closest<HTMLElement>('[data-docs-code-editor] .cm-editor') : null) as
+        (HTMLElement & { cmView?: { view?: EditorView } }) | null
+    )?.cmView?.view ?? null
   );
 }
 
@@ -137,7 +125,6 @@ export function codeViewOf(): EditorView | null {
  *
  * @return Markdown text with supported block and inline formatting preserved.
  */
-// @terra-test-source docs.workspace.editor-dom.html-to-md
 export function htmlToMd(html: string): string {
   if (typeof window === 'undefined') {
     warn('htmlToMd', 'Window context unavailable; returning raw markup.');
@@ -170,10 +157,7 @@ export function htmlToMd(html: string): string {
     }
     const tag = el.tagName.toLowerCase();
     const children = Array.from(el.childNodes)
-      .map(
-        // @terra-test-source docs.workspace.editor-dom.html-to-md.children-callback
-        (c) => rendered.get(c) || '',
-      )
+      .map((c) => rendered.get(c) || '')
       .join('');
     let text = children;
     switch (tag) {
@@ -183,19 +167,13 @@ export function htmlToMd(html: string): string {
       case 'tfoot':
       case 'tr':
         text = `<${tag}${Array.from(el.attributes)
-          .map(
-            // @terra-test-source docs.workspace.editor-dom.html-to-md.table-attribute-callback
-            (a) => ` ${a.name}="${a.value}"`,
-          )
+          .map((a) => ` ${a.name}="${a.value}"`)
           .join('')}>\n${children}\n</${tag}>`;
         break;
       case 'th':
       case 'td':
         text = `<${tag}${Array.from(el.attributes)
-          .map(
-            // @terra-test-source docs.workspace.editor-dom.html-to-md.cell-attribute-callback
-            (a) => ` ${a.name}="${a.value}"`,
-          )
+          .map((a) => ` ${a.name}="${a.value}"`)
           .join('')}>\n${children.trim()}\n</${tag}>`;
         break;
       case 'h1':

@@ -1035,9 +1035,9 @@ export function Attchs({ dPath, tree }: { dPath: string; tree: Tree[] }): JSX.El
             </DialogHeader>
             <div className="min-h-0 flex-1 overflow-y-auto py-4">
               {viewDlg.isMd ? (
-                <CodeBlock docsSource code={typeof viewDlg.content === 'string' ? viewDlg.content : attchPreviewSrc(viewDlg.content) || ''} language="mdx" tone="view" className="my-0 text-xs" />
+                <CodeBlock docsSource code={typeof viewDlg.content === 'string' ? viewDlg.content : attchPreviewSrc(viewDlg.content) || ''} language="mdx" tone="view" />
               ) : textAsset(viewDlg) ? (
-                <CodeBlock code={typeof viewDlg.content === 'string' ? viewDlg.content : ''} language="text" tone="view" className="my-0 text-xs" />
+                <CodeBlock code={typeof viewDlg.content === 'string' ? viewDlg.content : ''} language="text" tone="view" />
               ) : (
                 <div className="flex flex-col items-center justify-center gap-4 py-12 text-primary-11">
                   <Doc className="size-16 opacity-50" aria-hidden="true" />

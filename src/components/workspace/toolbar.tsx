@@ -714,8 +714,8 @@ export const {
                 value: cfg.attachment,
                 placeholder: 'Select an attachment',
                 options: atts.length === 0 ? [{ value: 'none', label: 'No attachments found', disabled: true }] : atts.map((a) => ({ value: a.path, label: a.name })),
-                onValueChange: (attachment) => {
-                  setCfg((v) => ({ ...v, attachment }));
+                onValueChange: (attch) => {
+                  setCfg((v) => ({ ...v, attachment: attch }));
                 },
               },
               {
@@ -1630,7 +1630,7 @@ export const {
           if (!sel || !sel.rangeCount) return;
           let rect = sel.getRangeAt(0).getBoundingClientRect();
           if (rect.width === 0 && rect.height === 0) {
-            const codemirrorSel = document.querySelector('.code-block .cm-selectionBackground, .code-block .cm-search-match');
+            const codemirrorSel = document.querySelector('[data-docs-code-editor] .cm-selectionBackground, [data-docs-code-editor] .cm-search-match');
             if (codemirrorSel) rect = codemirrorSel.getBoundingClientRect();
           }
           if (rect.width === 0 && rect.height === 0) return;

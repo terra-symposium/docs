@@ -9,6 +9,7 @@ IMPORTS
 
 // COMPONENTS
 import React from 'react';
+import { CodeBlock, CodeBlockContent } from '@terra-symposium/styling/ui';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -68,9 +69,9 @@ export function DocsTextBlock({
     );
   if (style === 'code')
     return (
-      <pre id={id} className="max-w-full overflow-x-auto overflow-y-hidden whitespace-pre break-normal rounded bg-gray-800 p-4 text-white first:mt-0">
-        {children}
-      </pre>
+      <CodeBlock id={id}>
+        <CodeBlockContent>{children}</CodeBlockContent>
+      </CodeBlock>
     );
   if (style === 'blockquote') return <blockquote id={id}>{children}</blockquote>;
   if (style === 'h4') return <h4 id={id}>{children}</h4>;

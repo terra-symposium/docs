@@ -146,7 +146,7 @@
     "@radix-ui/react-popover": "^1.1.15",
     "@tanstack/react-table": "^8.21.3",
     "@terra-symposium/boundaries": "latest",
-    "@terra-symposium/styling": "latest",
+    "@terra-symposium/styling": "0.4.0",
     "@uiw/codemirror-theme-github": "^4.25.9",
     "@xstate/react": "6.1.0",
     "@xyflow/react": "^12.3.6",

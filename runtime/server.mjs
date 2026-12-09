@@ -34,7 +34,15 @@ function parseOrigin(request, config) {
   return new URL(request.url).origin;
 }
 
-function hasWarrant(warrants, path, permission = 'write') {
+/**
+ * Checks whether a user warrant grants the requested access to a document path.
+ *
+ * @param {string[]} warrants - Warrant strings stored on the user.
+ * @param {string} path - Markdown document path.
+ * @param {'read'|'write'} [permission='write'] - Access level to check.
+ * @returns {boolean} Whether a matching global or path warrant grants access.
+ */
+export function hasWarrant(warrants, path, permission = 'write') {
   const subject =
     path
       .replace(/(?:\/index)?\.mdx?$/u, '')

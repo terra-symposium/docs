@@ -1,5 +1,15 @@
 # @terra-symposium/docs
 
+## 0.7.0
+
+### Minor Changes
+
+- d047ccf: Use shared Styling alerts for Docs callouts and shared code blocks for published Markdown.
+
+### Patch Changes
+
+- Publish the current shared styling alert callouts with the complete Astro site layout dependencies.
+
 ## 0.6.15
 
 ### Patch Changes

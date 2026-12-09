@@ -1,0 +1,443 @@
+/**
+ * src/components/docs/view.tsx
+ * Renders read-only Docs values through the configured block registry.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
+import { mdToDocsVal } from '../../lib/docs/markdown-model.js';
+import { mdHeadingDepthIssues } from '../../lib/docs/block-types.js';
+import { useQuizContext, parseQuiz } from './quiz.js';
+import { useCallback, useEffect, useMemo } from 'react';
+
+// COMPONENTS
+import { DocsRichBlock } from './blocks/index.js';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Checkbox, Tabs, TabsContent, TabsList, TabsTrigger } from '@terra-symposium/styling/ui';
+
+// TYPES
+import type { DocsBlockOpts, DocsMdProps } from '../../lib/types.js';
+import type { JSX } from 'react';
+import type { RichBlock } from '../../lib/types.js';
+
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
+/**
+ * One parsed list item plus its normalized descendants and nesting depth.
+ */
+type MdListNode = {
+  block: RichBlock;
+  children: MdListNode[];
+  level: number;
+};
+
+/*//////////////////////////////////////////////////
+HELPERS
+//////////////////////////////////////////////////*/
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
+/**
+ * Renders Docs Markdown through the shared view and editor block components.
+ *
+ * @param markdown - Source Markdown whose block syntax is converted to Docs values.
+ * @param opts - Host-specific block renderers available to the conversion.
+ *
+ * @returns React elements for converted rich blocks, including shared tabs and accordions.
+ *
+ * @docsId lists-and-links
+ * @docsUseWhen Group related points, ordered actions, or destinations a reader may need next.
+ * @docsConstraint Keep each list item at or below 75 characters.
+ * @docsConstraint Use bullets for facts and numbers for ordered actions.
+ * @docsConstraint Turn parallel points in prose into a Markdown list.
+ * @docsConstraint Give each list one purpose.
+ * @docsDo Keep one idea per item and preserve order when actions depend on it.
+ * @docsDo Put short supporting details under their owning point.
+ * @docsDo Use descriptive links whose labels name the destination or reader outcome.
+ * @docsDo Mark a checklist complete only after verifying it.
+ * @docsDont Do not number unordered facts or use “click here” as a link label.
+ * @docsTip Use a table only when list items share comparable attributes.
+ * @docsEditorImage /_docs/assets/0-consumer/1-authoring/2-blocks/_formatting.png | Docs editor toolbar with the Link button
+ * @docsInsertionStep Enter `-`, `1.`, or checklist markers in Markdown source.
+ * @docsInsertionStep For a link, select its label, choose Link, and enter the destination.
+ * @docsInsertionStep Preview list nesting, order, checklist state, and destination.
+ * @docsSyntax
+ * ```mdx
+ * - Save the updated value.
+ *   - Docs reports edits through `onChange`.
+ *   - The host chooses when and where to persist them.
+ *
+ * 1. Make an edit.
+ * 2. Save the result.
+ *
+ * - [ ] Check the rendered route.
+ *
+ * [Read Docs setup](/0-consumer/0-installation/0-getting-started/)
+ * ```
+ * @docsRenderedExample
+ * - The host receives the value.
+ * - The host chooses when to save it.
+ *
+ * 1. Pass `onChange` to Docs.
+ * 2. Save the updated value.
+ *
+ * - [ ] Check the rendered route.
+ *
+ * [Read Docs setup](/0-consumer/0-installation/0-getting-started/)
+ */
+export function DocsMd({ markdown, options: opts }: DocsMdProps): JSX.Element {
+  const quizCtx = useQuizContext();
+  const parsed = useMemo(() => {
+    if (mdHeadingDepthIssues(markdown).length)
+      return {
+        blocks: [
+          {
+            _type: 'block',
+            _key: 'learning-heading-error',
+            style: 'normal',
+            markDefs: [],
+            children: [
+              {
+                _type: 'span',
+                _key: 'learning-heading-error-text',
+                text: 'Invalid page: use H2 and H3 headings only.',
+                marks: [],
+              },
+            ],
+          },
+        ] as RichBlock[],
+        pageQuiz: null,
+      };
+    const blocks = mdToDocsVal(markdown, opts) as RichBlock[];
+    if (!quizCtx) return { blocks, pageQuiz: null };
+    const quizBlock = blocks.at(-1);
+    const heading = blocks.at(-2);
+    if (quizBlock?._type !== 'quiz' || heading?._type !== 'block' || heading.style !== 'h2' || blockText(heading).trim().toLowerCase() !== 'quiz' || quizBlock.data === undefined)
+      return { blocks, pageQuiz: null };
+    try {
+      return {
+        blocks: blocks.slice(0, -2),
+        pageQuiz: { quiz: parseQuiz(quizBlock.data) },
+      };
+    } catch {
+      return { blocks, pageQuiz: null };
+    }
+  }, [markdown, opts, Boolean(quizCtx)]);
+  const renderMd = useCallback((src: string) => <DocsMd markdown={src} />, []);
+  const registerAuthoredQuiz = quizCtx?.registerAuthoredQuiz;
+  useEffect(() => {
+    if (!registerAuthoredQuiz || !parsed.pageQuiz) return;
+    registerAuthoredQuiz({ quiz: parsed.pageQuiz.quiz, renderMd });
+  }, [parsed.pageQuiz, registerAuthoredQuiz, renderMd]);
+  useEffect(() => {
+    const authoredQuiz = quizCtx?.authoredQuiz;
+    if (!registerAuthoredQuiz || !authoredQuiz || authoredQuiz.renderMd) return;
+    registerAuthoredQuiz({ quiz: authoredQuiz.quiz, renderMd });
+  }, [quizCtx?.authoredQuiz, registerAuthoredQuiz, renderMd]);
+  return <DocsBlocks blocks={parsed.blocks} options={opts} />;
+}
+
+// hygiene-ignore single-use -- Keep block text extraction named because multiple render branches use the same normalization rule.
+/**
+ * Extracts visible text from a Portable Text heading to detect the final Quiz section.
+ *
+ * @param block - Rich block whose visible child text should be joined.
+ *
+ * @return Heading text, or an empty string when the block has no text children.
+ */
+function blockText(block: RichBlock): string {
+  return Array.isArray(block.children) ? block.children.map((c) => (c && typeof c === 'object' && 'text' in c && typeof c.text === 'string' ? c.text : '')).join('') : '';
+}
+
+/**
+ * Render structured Docs blocks with the same list grouping used for Markdown.
+ *
+ * @param blocks - Rich blocks in document order.
+ * @param opts - Optional renderer and block configuration.
+ *
+ * @returns React elements for the grouped document blocks.
+ *
+ */
+export function DocsBlocks({ blocks, options: opts }: { blocks: RichBlock[]; options?: DocsBlockOpts | undefined }): JSX.Element {
+  const output: JSX.Element[] = [];
+  for (let i = 0; i < blocks.length;) {
+    const block = blocks[i]!;
+    if (isMdListItem(block)) {
+      const run: RichBlock[] = [];
+      while (i < blocks.length && isMdListItem(blocks[i]!)) run.push(blocks[i++]!);
+      output.push(<MdList key={block._key ?? i} blocks={run} />);
+      continue;
+    }
+    if (block._type === 'tabs' || block._type === 'accordion') output.push(<MdGroup key={block._key ?? i} block={block} options={opts} />);
+    else output.push(<DocsRichBlock key={block._key ?? i} block={block} options={opts} />);
+    i += 1;
+  }
+  return <>{output}</>;
+}
+
+/**
+ * Renders adjacent Markdown list blocks as one semantic list with nested items.
+ *
+ * @param blocks Consecutive list blocks produced from the Markdown source.
+ *
+ * @returns Nested ordered or unordered lists that retain the items' marker and depth.
+ */
+function MdList({ blocks }: { blocks: RichBlock[] }): JSX.Element {
+  const roots: MdListNode[] = [];
+  const parents: MdListNode[] = [];
+  for (const block of blocks) {
+    const level = Math.max(1, Number(block.level) || 1);
+    while (parents.length && parents.at(-1)!.level >= level) parents.pop();
+    const node: MdListNode = { block, children: [], level };
+    const parent = parents.at(-1);
+    if (level > 1 && parent) parent.children.push(node);
+    else roots.push(node);
+    parents.push(node);
+  }
+  return <>{renderListNodes(roots)}</>;
+}
+
+/**
+ * Builds list elements for sibling items with matching marker type and depth.
+ *
+ * @param nodes List items at one depth in their original order.
+ *
+ * @returns One or more nested list elements grouped by bullet or ordered markers.
+ */
+function renderListNodes(nodes: MdListNode[]): JSX.Element[] {
+  const output: JSX.Element[] = [];
+  for (let i = 0; i < nodes.length;) {
+    const first = nodes[i]!;
+    const marker = first.block.listItem;
+    const group = [];
+    while (i < nodes.length && nodes[i]!.block.listItem === marker && nodes[i]!.level === first.level) group.push(nodes[i++]!);
+    const items = group.map(({ block: b, children: c }, i) => {
+      const content = { ...b };
+      delete content.listItem;
+      delete content.level;
+      const spans = Array.isArray(content.children) ? (content.children as Record<string, unknown>[]) : [];
+      const first = spans[0];
+      const task = marker === 'bullet' && typeof first?.text === 'string' ? first.text.match(/^\[( |x)\] /) : null;
+      if (task && first) content.children = [{ ...first, text: (first.text as string).slice(task[0].length) }, ...spans.slice(1)];
+      return (
+        <li key={b._key ?? i} className={task ? 'relative list-none' : undefined}>
+          {task && <Checkbox checked={task[1] === 'x'} disabled aria-label={task[1] === 'x' ? 'Completed item' : 'Incomplete item'} className="absolute -left-5 top-1" />}
+          <DocsRichBlock block={content} />
+          {renderListNodes(c)}
+        </li>
+      );
+    });
+    output.push(
+      marker === 'number' ? (
+        <ol key={`${first.block._key ?? i}-list`} data-docs-list-level={first.level}>
+          {items}
+        </ol>
+      ) : (
+        <ul key={`${first.block._key ?? i}-list`} data-docs-list-level={first.level}>
+          {items}
+        </ul>
+      ),
+    );
+  }
+  return output;
+}
+
+/**
+ * Checks whether a parsed Portable Text block represents a Markdown list item.
+ *
+ * @param block Parsed Docs value to inspect.
+ *
+ * @returns `true` when the block carries a bullet or ordered-list marker.
+ */
+function isMdListItem(block: RichBlock): boolean {
+  return block._type === 'block' && (block.listItem === 'bullet' || block.listItem === 'number');
+}
+
+/**
+ * Renders a parsed Markdown tab or accordion group with the shared Styling controls.
+ *
+ * @param block Group type and ordered items emitted by the Markdown parser.
+ * @param opts Rich-block capabilities passed to nested Markdown bodies.
+ *
+ * @returns An interactive Styling tab group or accordion with Markdown-rendered item bodies.
+ */
+function MdGroup({ block, options: opts }: { block: Record<string, unknown>; options?: DocsBlockOpts | undefined }): JSX.Element {
+  const items = Array.isArray(block.items) ? (block.items as Record<string, unknown>[]) : [];
+  /**
+   * Renders parsed group content directly, or parses its Markdown fallback.
+   *
+   * @param item Tab or accordion item with either parsed child content or a Markdown fallback.
+   *
+   * @returns The item's rendered content.
+   */
+  const body = (item: Record<string, unknown>): JSX.Element => {
+    const content = Array.isArray(item.content) ? item.content : [];
+    return content.length ? <DocsBlocks blocks={content as RichBlock[]} options={opts} /> : <DocsMd markdown={typeof item.markdown === 'string' ? item.markdown : ''} options={opts} />;
+  };
+  if (block._type === 'tabs') return <MdTabs items={items} body={body} />;
+  return <MdAccordions items={items} body={body} />;
+}
+
+/**
+ * Renders related, parallel methods, versions, or modes for one shared reader question.
+ *
+ * @param items Ordered alternatives with reader-facing tab titles.
+ * @param body Renders the parsed Markdown body for one alternative.
+ *
+ * @returns A tab list with one complete route visible at a time.
+ *
+ * @docsId tabs
+ * @docsUseWhen Compare related, parallel alternatives that perform the same task or answer the same question.
+ * @docsConstraint Use tabs for alternatives that answer the same question.
+ * @docsConstraint Keep shared facts before the tabs.
+ * @docsConstraint Give each alternative a complete explanation and concise title.
+ * @docsConstraint Align the order of parallel explanations when useful.
+ * @docsConstraint Use titled tabs for Local and Hosted alternatives.
+ * @docsDo Put each full alternative inside its tab.
+ * @docsDo Keep tab directives adjacent.
+ * @docsDont Do not put alternatives in side-by-side table columns.
+ * @docsDont Do not tab steps or mechanisms used together.
+ * @docsDont Keep facts shared by all options outside the tabs.
+ * @docsTip Check that every tab answers the same question.
+ * @docsEditorImage /_docs/assets/0-consumer/1-authoring/2-blocks/_editor-toolbar.png | Docs editor toolbar; it has no Tabs insertion button
+ * @docsInsertionStep Add adjacent titled `|||[Title]` directives in Markdown.
+ * @docsInsertionStep Put each alternative's full explanation inside its tab.
+ * @docsInsertionStep Switch through every tab in View mode.
+ * @docsSyntax
+ * ```mdx
+ * Choose the workflow that matches your project:
+ *
+ * |||[Local]
+ *
+ * 1. Edit the Markdown file.
+ * 2. Rebuild the site.
+ *
+ * |||
+ *
+ * |||[Hosted]
+ *
+ * 1. Save through the host adapter.
+ * 2. Confirm the reader route.
+ *
+ * |||
+ * ```
+ * @docsRenderedExample
+ * Choose the workflow that matches your project:
+ *
+ * |||[Local]
+ *
+ * 1. Edit the Markdown file.
+ * 2. Rebuild the site.
+ *
+ * |||
+ *
+ * |||[Hosted]
+ *
+ * 1. Save through the host adapter.
+ * 2. Confirm the reader route.
+ *
+ * |||
+ */
+export function MdTabs({ items, body }: { items: Record<string, unknown>[]; body: (item: Record<string, unknown>) => JSX.Element }): JSX.Element {
+  return (
+    <Tabs defaultValue="tab-0">
+      <TabsList variant="line" className="mb-0 w-full justify-start gap-0 border-b border-primary-6">
+        {items.map((item, i) => (
+          <TabsTrigger
+            key={i}
+            value={`tab-${i}`}
+            variant="primary-underline"
+            selection="line"
+            className="-mb-px rounded-none border-0 bg-transparent px-4 py-2 font-normal text-primary-11 shadow-none hover:bg-transparent hover:text-primary-12 enabled:hover:no-underline after:bg-primary-9 data-[state=active]:font-semibold data-[state=active]:text-primary-12"
+          >
+            {typeof item.title === 'string' && item.title ? item.title : `Tab ${i + 1}`}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {items.map((item, i) => (
+        <TabsContent key={i} value={`tab-${i}`} className="docs-block-stack mt-0 rounded-b-sm border border-t-0 border-primary-6 p-4">
+          {body(item)}
+        </TabsContent>
+      ))}
+    </Tabs>
+  );
+}
+
+/**
+ * Renders independent cases that readers may inspect in any order.
+ *
+ * @param items Independent entries with reader-facing accordion labels.
+ * @param body Renders the parsed Markdown body for one entry.
+ *
+ * @returns A group of expandable items, one per independent case.
+ *
+ * @docsId accordions
+ * @docsUseWhen Let readers inspect parallel details without forcing every detail into the main reading path.
+ * @docsConstraint Keep accordion items independent and in one category.
+ * @docsConstraint Keep required actions and shared context outside collapsed content.
+ * @docsConstraint Group same-purpose callouts in titled accordion items.
+ * @docsDo Give each item a label naming its case and its own supporting detail.
+ * @docsDo Put each example inside the item it illustrates.
+ * @docsDo Put each delimiter on its own line with blank lines around the body.
+ * @docsDont Do not combine unrelated details in one item.
+ * @docsDont Do not split one ordered procedure across items.
+ * @docsDont Do not hide a required action or warning in a closed panel.
+ * @docsDont Use an accordion when there are no independent items.
+ * @docsTip Open every panel in View mode.
+ * @docsEditorImage /_docs/assets/0-consumer/1-authoring/2-blocks/_editor-toolbar.png | Docs editor toolbar; it has no Accordion insertion button
+ * @docsInsertionStep Add adjacent titled `===[Title]` directives in Markdown.
+ * @docsInsertionStep Keep required actions outside closed panels.
+ * @docsInsertionStep Open every panel in View mode and check nested examples.
+ * @docsSyntax
+ * ```mdx
+ * Optional cases can be inspected independently:
+ *
+ * ===[Local]
+ *
+ * Edit the Markdown file and rebuild the site.
+ *
+ * ===
+ *
+ * ===[Hosted]
+ *
+ * Save through the host adapter and confirm the reader route.
+ *
+ * ===
+ * ```
+ * @docsRenderedExample
+ * Optional cases can be inspected independently:
+ *
+ * ===[Local]
+ *
+ * Edit the Markdown file and rebuild the site.
+ *
+ * ===
+ *
+ * ===[Hosted]
+ *
+ * Save through the host adapter and confirm the reader route.
+ *
+ * ===
+ */
+export function MdAccordions({ items, body }: { items: Record<string, unknown>[]; body: (item: Record<string, unknown>) => JSX.Element }): JSX.Element {
+  return (
+    <Accordion type="multiple" variant="sm" className="docs-markdown-accordions">
+      {items.map((item, i) => {
+        // hygiene-ignore single-use -- Keep the fallback title named to distinguish authored and generated headings.
+        const title = typeof item.title === 'string' && item.title ? item.title : `Item ${i + 1}`;
+        return (
+          <AccordionItem key={i} value={String(i)} className="docs-accordion-item">
+            <AccordionTrigger>{title}</AccordionTrigger>
+            <AccordionContent className="docs-block-stack">{body(item)}</AccordionContent>
+          </AccordionItem>
+        );
+      })}
+    </Accordion>
+  );
+}

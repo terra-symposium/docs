@@ -1,6 +1,85 @@
 ---
-import { DocsNotFound } from './NotFound.tsx';
-import '../../dist/lib/style.css';
+/**
+ * src/components/NotFound.astro
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
+import '@terra-symposium/styling/global.css';
+import '@terra-symposium/styling/effects.css';
+import '../../dist/lib/utilities.css';
+import '../../dist/lib/prose.css';
+
+// COMPONENTS
+import {
+  Badge,
+  ButtonLink,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardHeading,
+} from '@terra-symposium/styling/ui';
+
+// DATA
+import { DOCS_LAYOUT_CLASSES } from '../../dist/lib/lib/docs/layout-classes.js';
+
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
+type Props = {
+  appName?: string;
+  homeHref?: string;
+  description?: string;
+};
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
+const {
+  appName = 'Docs',
+  homeHref = '/',
+  description = 'The page may have moved, or the link may be out of date.',
+} = Astro.props;
 ---
 
-<DocsNotFound {...Astro.props} />
+<div class={DOCS_LAYOUT_CLASSES.pageTheme}>
+  <main class="workspace flex min-h-screen items-center justify-center bg-background px-5 py-12 text-primary-12">
+    <Card variant="primary-outline" size="sm" className="w-full text-center sm:max-w-lg">
+      <CardHeader className="items-center text-center">
+        <Badge variant="destructive-default" size="sm" rounded="md" aria-label="Error 404">
+          404
+        </Badge>
+        <CardHeading as="h1" className="font-serif text-4xl italic tracking-tight">
+          Page not found
+        </CardHeading>
+      </CardHeader>
+      <CardContent className="text-center">
+        <CardDescription className="text-base leading-relaxed">{description}</CardDescription>
+      </CardContent>
+      <CardFooter className="justify-center">
+        <ButtonLink href={homeHref} variant="primary-tonal" size="sm">
+          Return to {appName}
+        </ButtonLink>
+      </CardFooter>
+    </Card>
+  </main>
+</div>
+
+<script>
+  import { applyHue } from '@terra-symposium/styling';
+
+  const scope = document.querySelector<HTMLElement>('.theme-scope');
+  if (scope) {
+    const updateTheme = () => applyHue(145, scope);
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    media.addEventListener('change', updateTheme);
+    updateTheme();
+  }
+</script>

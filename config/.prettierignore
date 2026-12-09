@@ -1,4 +1,14 @@
 node_modules/
 dist/
+demo-dist/
+lib-dist/
+site-dist/
+test-results/
+tests/results/
 .astro/
 pnpm-lock.yaml
+../tests/results/
+
+# Keep authored CSS outside Prettier.
+**/*.css
+../**/*.css

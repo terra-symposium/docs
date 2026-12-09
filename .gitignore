@@ -1,20 +1,32 @@
+# Dependencies
 node_modules/
+
+# Build and generated output
 dist/
+/.agents/skills/
+dist/.docs/
+lib-dist/
+site-dist/
 .astro/
+
+# Test artifacts
+coverage/
+tests/results/
+config/tests/results/
+test-results/
+config/test-results/
+__pycache__/
+*.py[cod]
+
+# Local environment
 .env
 .env.*
-.DS_Store
+!.env.example
+
+# TypeScript build cache
 *.tsbuildinfo
 
-tests/results/*
+# Vendored dependencies
+vendor/
 
-# Local generated caches and dependency links
-.astro
-
-# Legacy generated outputs
-/config/test-results/
-/demo-dist/
-/error.log
-/lib-dist/
-/site-dist/
-/test-results/
+error.log

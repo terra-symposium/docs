@@ -1,0 +1,30 @@
+---
+/**
+ * tests/harnesses/strict-local-workspace-harness.astro
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
+import '@terra-symposium/styling/global.css';
+import '@terra-symposium/styling/effects.css';
+import '@terra-symposium/docs/utilities.css';
+import '@terra-symposium/docs/prose.css';
+
+// COMPONENTS
+import StrictLocalWorkspaceHarness from './StrictLocalWorkspaceHarness';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Docs local workspace StrictMode harness</title>
+  </head>
+  <body>
+    <StrictLocalWorkspaceHarness client:only="react" />
+  </body>
+</html>

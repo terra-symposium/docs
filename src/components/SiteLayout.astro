@@ -1,40 +1,133 @@
 ---
-import { DocsStaticWorkspace } from '../../dist/lib/components/StaticWorkspace.js';
-import '../../dist/lib/style.css';
-import type { DocsAttachment, DocsSection, DocsNavNode } from '../../dist/lib/lib/index.js';
+/**
+ * src/components/SiteLayout.astro
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
+import '@terra-symposium/styling/global.css';
+import '@terra-symposium/styling/effects.css';
+import { docsHueStyle } from '../lib/docs/hue-style.js';
+import '../../dist/lib/utilities.css';
+import '../../dist/lib/prose.css';
+
+// COMPONENTS
+import { DocsSiteIsland } from '../../site/src/components/DocsSiteIsland.js';
+import AstroErrorBoundary from '@terra-symposium/boundaries/astro-boundary';
+
+// TYPES
+import type {
+  DocsAttachment,
+  DocsSection,
+  DocsTree,
+  DocsNavNode,
+} from '../../dist/lib/lib/index.js';
+import type { QuizDocument } from '../../dist/lib/lib/index.js';
+
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
 
 type Props = {
-	title: string;
-	homeHref?: string;
-	description?: string;
-	pageTitle?: string;
-	hue?: number | null;
-	nodes?: DocsNavNode[];
-	sections?: DocsSection[];
-	currentPath: string;
-	rootPath?: string;
-	markdown?: string;
-	content?: unknown;
-	attachments?: DocsAttachment[];
-	updatedAt?: string;
+  title: string;
+  homeHref?: string;
+  description?: string;
+  pageTitle?: string;
+  pageDescription?: string;
+  hue?: number | null;
+  nodes?: DocsNavNode[];
+  trees?: DocsTree[];
+  /**
+   * @deprecated Use trees.
+   */
+  sections?: DocsSection[];
+  currPath: string;
+  rootPath?: string;
+  markdown?: string;
+  sourceMarkdown?: string;
+  sourcePath?: string;
+  content?: unknown;
+  blockGuidanceEntries?: Record<string, unknown>;
+  attachments?: DocsAttachment[];
+  updatedAt?: string;
+  authoredQuiz?: QuizDocument;
+  searchBase?: string;
 };
 
-const { title, homeHref = '/', description: desc, pageTitle, hue = 145, nodes = [], sections, currentPath, rootPath = '/', markdown = '', content, attachments = [], updatedAt } = Astro.props;
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
+const {
+  title,
+  homeHref = '/',
+  description: desc,
+  pageTitle,
+  pageDescription: pageDesc,
+  hue,
+  nodes = [],
+  trees,
+  sections,
+  currPath,
+  rootPath = '/',
+  markdown = '',
+  sourceMarkdown: srcMarkdown,
+  sourcePath: srcPath,
+  content,
+  blockGuidanceEntries,
+  attachments: attchs = [],
+  updatedAt,
+  authoredQuiz,
+  searchBase = '/',
+} = Astro.props;
+const hasStaticSlot = Astro.slots.has('default');
+const staticContent = hasStaticSlot || markdown.trim().length > 0;
+const siteHue = hue === undefined ? 145 : hue;
+const siteTheme = docsHueStyle(siteHue);
+const siteIslandProps = {
+  title,
+  homeHref,
+  description: desc,
+  pageTitle,
+  pageDescription: pageDesc,
+  hue: siteHue,
+  nodes,
+  trees,
+  sections,
+  currentPath: currPath,
+  rootPath,
+  markdown,
+  sourceMarkdown: srcMarkdown,
+  sourcePath: srcPath,
+  content,
+  blockGuidanceEntries,
+  attachments: attchs,
+  updatedAt,
+  authoredQuiz,
+  staticContent,
+  searchBase,
+};
 ---
 
-<DocsStaticWorkspace
-	client:load
-	title={title}
-	homeHref={homeHref}
-	description={desc}
-	pageTitle={pageTitle}
-	hue={hue}
-	nodes={nodes}
-	sections={sections}
-	currentPath={currentPath}
-	rootPath={rootPath}
-	markdown={markdown}
-	content={content}
-	attachments={attachments}
-	updatedAt={updatedAt}
-/>
+<div class="theme-scope min-h-screen bg-primary-1 text-primary-12" data-docs-site-root style={siteTheme}>
+  <AstroErrorBoundary
+    title="Documentation interface could not load"
+    description="The interactive Docs controls failed to start. The page content and navigation remain available above. Reload to try again."
+    reloadLabel="Reload Docs"
+  >
+    {hasStaticSlot ? (
+      <DocsSiteIsland client:load {...siteIslandProps}>
+        <slot />
+      </DocsSiteIsland>
+    ) : (
+      <DocsSiteIsland client:load {...siteIslandProps} />
+    )}
+  </AstroErrorBoundary>
+</div>
+
+<script>
+  import '../../site/src/scripts/static-code-blocks';
+</script>

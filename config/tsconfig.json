@@ -4,8 +4,6 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "baseUrl": "..",
-    "paths": { "@terra-symposium/docs": ["src/lib/index.ts"] },
     "jsx": "react-jsx",
     "strict": true,
     "skipLibCheck": true,
@@ -21,6 +19,5 @@
     "rootDir": "../src",
     "outDir": "../dist/lib"
   },
-  "include": ["../src"],
-  "exclude": ["../src/content.config.ts"]
+  "include": ["../src"]
 }

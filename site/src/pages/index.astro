@@ -1,49 +1,72 @@
 ---
-import DocsSiteLayout from '../../../src/components/SiteLayout.astro';
-import { firstAvailableLeafHref, pageForSlug, pageHref, siteNavigation } from '../lib/catalog.js';
 
-const dest = firstAvailableLeafHref();
-const page = pageForSlug('');
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
+import { hueForPage, pageForSlug, pageHref, siteNavigation, sitePages } from '../lib/catalog.js';
+
+// COMPONENTS
+/** The Docs consumer root renders an index instead of redirecting to a leaf. */
+import DocsSiteLayout from '../../../src/components/SiteLayout.astro';
+
+// DATA
+import { REPOSITORY_MDX_COMPONENTS } from '../components/RepositoryMdxComponents.js';
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
+const page = pageForSlug('') ?? sitePages.find((entry) => entry.file === '/docs/index.md');
 const title = import.meta.env.PUBLIC_DOCS_TITLE ?? 'Documentation';
-const desc = import.meta.env.PUBLIC_DOCS_DESCRIPTION ?? '';
+const description = import.meta.env.PUBLIC_DOCS_DESCRIPTION ?? '';
 const base = import.meta.env.BASE_URL;
+const markdown = page?.markdown ?? `# ${title}\n\nChoose a page from the navigation.\n`;
+const MdxContent = page?.mdxContent;
+const hue = hueForPage(page);
 ---
 
-{dest ? (
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="robots" content="noindex" />
-			<meta http-equiv="refresh" content={`0;url=${dest}`} />
-			<link rel="canonical" href={dest} />
-		<title>Redirecting · {title}</title>
-	</head>
-	<body>
-		<p>Redirecting to <a href={dest}>the first available page</a>.</p>
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+  </head>
+  <body>
+    {MdxContent ? (
+      <DocsSiteLayout
+        title={title}
+        homeHref={pageHref('', base)}
+        description={description}
+        pageTitle={page?.title ?? title}
+        hue={hue}
+        nodes={siteNavigation}
+        currPath={pageHref('', base)}
+        rootPath={pageHref('', base)}
+        markdown={markdown}
+        sourceMarkdown={page?.sourceMarkdown ?? markdown}
+        sourcePath={page?.file}
+        searchBase={base}
+      >
+        <MdxContent components={REPOSITORY_MDX_COMPONENTS as never} />
+      </DocsSiteLayout>
+    ) : (
+      <DocsSiteLayout
+        title={title}
+        homeHref={pageHref('', base)}
+        description={description}
+        pageTitle={page?.title ?? title}
+        hue={hue}
+        nodes={siteNavigation}
+        currPath={pageHref('', base)}
+        rootPath={pageHref('', base)}
+        markdown={markdown}
+        sourceMarkdown={page?.sourceMarkdown ?? markdown}
+        sourcePath={page?.file}
+        searchBase={base}
+      />
+    )}
+  </body>
 </html>
- ) : page ? (
-	<html lang="en">
-		<head>
-			<meta charset="utf-8" />
-			<meta name="viewport" content="width=device-width, initial-scale=1" />
-			{page.description ? <meta name="description" content={page.description} /> : desc ? <meta name="description" content={desc} /> : null}
-			<title>{page.title} · {title}</title>
-		</head>
-		<body>
-			<DocsSiteLayout
-				title={title}
-				homeHref={pageHref('', base)}
-				 description={desc}
-				pageTitle={page.title}
-				hue={page.hue}
-				nodes={siteNavigation}
-				currentPath={pageHref('', base)}
-				rootPath={pageHref('', base)}
-				markdown={page.markdown}
-				searchBase={base}
-			/>
-		</body>
-	</html>
-) : null}

@@ -1,0 +1,34 @@
+/**
+ * tests/tooling/block-fixtures.test.mjs
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { docsValToMd, mdToDocsVal } from '../../dist/lib/lib/docs/markdown-model.js';
+import { renderMd } from '../../dist/lib/lib/docs/markdown.js';
+
+// DATA
+import { DOCS_BLOCK_TEST_CASES } from '../harnesses/docs-block-cases.mjs';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
+test('data-driven block examples parse and render through the Docs package', () => {
+  for (const { name, source: src, types } of DOCS_BLOCK_TEST_CASES) {
+    const value = mdToDocsVal(src);
+    assert.deepEqual(
+      value.map((block) => block._type),
+      types,
+      name,
+    );
+    const markdown = docsValToMd(value);
+    assert.ok(markdown.trim(), `${name} should serialize to Docs Markdown`);
+    assert.doesNotThrow(() => renderMd(markdown), name);
+  }
+});

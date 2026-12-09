@@ -1,38 +1,44 @@
-# Docs starter
+# Docs site
 
-A repository template for a static documentation site powered by the Terra Docs package.
+## Overview
 
-## Getting started
+This site turns Markdown files in `docs/` into a static documentation website. No application code is required.
 
-Create a repository with GitHub's **Use this template** button, then install its dependencies and start the site:
+- **Features:**
+  - Publish static documentation from Markdown files.
+  - Organize pages into folder-based navigation.
+  - Set site title and description through package configuration.
+- **Limitations:** Browser editing needs integration; CI builds but doesn't deploy.
+
+## Configuration
+
+### Usage
+
+Start the Docs site and open it in your browser:
 
 ```sh
-pnpm install
 pnpm run docs
 ```
 
-Write documentation in `docs/`. Add `index.md` for the home page and nested `.md` or `.mdx` files for guides. Folder names and filenames create URLs and navigation automatically. MDX pages can import interactive examples from the project source.
+Then:
 
-### Commands
+- Replace `docs/index.md` with your home page.
+- Add pages in folders under `docs/`; filenames become URLs.
+- Set the title and description in `package.json` under `docs`.
 
-Build the static site into `dist/docs/` with `pnpm run build`. The template CI checks that build; configure a host and deployment workflow when the repository is ready to publish.
+## Development
 
-## Security and Limitations
+### Structure
 
-Optional Markdown frontmatter supports `title`, `description`, `hue`, and `sidebar` fields (`label`, `order`, and `hidden`). The generated not-found page always uses the shared Docs interface; a host-specific `docs/404.md` override is not supported.
+- `docs/index.md`: site home page.
+- `docs/`: Markdown pages and navigation hierarchy.
+- `package.json`: site metadata and Docs configuration.
+- `.github/workflows/`: build validation; deployment is configured by the owner.
 
-## Structure
+### Deployment
 
-The `docs/` directory holds Markdown and MDX pages. The Docs package generates routes, navigation, search, the workspace, and the 404 page.
+Run `pnpm run build` and publish `dist/docs/` with a static web host. The included GitHub Actions workflow checks that the site builds; it does not deploy it.
 
-## References
+The starter's error reporting URL points to a local placeholder. Set `docs.errorReporting.endpoint` to your own receiver if you want error reports.
 
-See the parent [Terra Docs README](../README.md) and the package's [Apache-2.0 license](../LICENSE) for integration and licensing details.
-
-## Contributing
-
-Keep starter configuration aligned with the Docs package commands and supported frontmatter.
-
-## Credits and license
-
-This template is part of the Terra Docs workspace and uses its [Apache-2.0 license](../LICENSE). Check third-party terms for imported examples and assets.
+For syntax and authoring guidance, see the [Terra Docs documentation](https://github.com/Terra-Symposium/docs). Browser editing and access controls require a separate host integration.

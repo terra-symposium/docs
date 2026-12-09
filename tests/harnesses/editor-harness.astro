@@ -1,0 +1,30 @@
+---
+/**
+ * tests/harnesses/editor-harness.astro
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
+import '@terra-symposium/styling/global.css';
+import '@terra-symposium/styling/effects.css';
+import '@terra-symposium/docs/utilities.css';
+import '@terra-symposium/docs/prose.css';
+
+// COMPONENTS
+import EditorHarness from './EditorHarness';
+---
+
+<!doctype html>
+<html lang="en" class="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Docs editor test harness</title>
+  </head>
+  <body>
+    <EditorHarness client:only="react" />
+  </body>
+</html>

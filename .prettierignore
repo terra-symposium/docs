@@ -1,1 +1,2 @@
-config/.prettierignore
+# Keep authored CSS outside Prettier.
+**/*.css

@@ -1,52 +1,63 @@
 /**
  * src/lib/index.ts
+ * Exports the public Docs types, utilities, and workspace entry points.
  */
 
-export { Docs } from '../components/Docs.js';
+export { Docs, ContentEditor } from '../components/docs/editor.js';
 export { DocsSiteLayout } from '../components/SiteLayout.js';
-export { DocsStaticWorkspace } from '../components/StaticWorkspace.js';
-export type { DocsMode, DocsProps, DocsValue } from '../components/Docs.js';
-export { DocsNavigation } from '../components/navigation.js';
-export type { DocsNavNode } from '../components/navigation.js';
-export { renderMarkdown } from './markdown.js';
-export { markdownToDocsValue, docsValueToMarkdown } from './markdown-model.js';
-export { DOCS_BLOCK_TYPES, DOCS_BLOCK_FIELDS, enabledDocsBlocks, defaultDocsBlock, DocsRichBlock } from '../components/blocks.js';
-export { DocsQuizBlock, DocsQuizGenerator, DocsQuizToolbarAction, parseDocsQuiz } from '../components/quiz.js';
-export type { DocsQuizConfig, DocsQuizDocument, DocsQuizGenerationInput, DocsQuizQuestion, DocsQuizQuestionType } from '../components/quiz.js';
-export type { DocsBlockOptions, DocsBlockType, RichBlock } from '../components/blocks.js';
-export { TerraDocsWorkspace } from '../components/terra/Workspace.js';
-export { DocsLocalWorkspace } from '../components/LocalDocsWorkspace.js';
-export type { DocsLocalPage, DocsLocalWorkspaceProps } from '../components/LocalDocsWorkspace.js';
-export { TerraContentEditor as DocsContentEditor } from '../components/terra/editor/TerraContentEditor.js';
-export { renderCallout } from '../components/terra/editor/docs/_Callout.js';
-export { renderCode } from '../components/terra/editor/docs/_DocsCode.js';
-export { Embed } from '../components/terra/editor/docs/_Embed.js';
-export { renderImage } from '../components/terra/editor/docs/_DocsImage.js';
-export { renderMathBlock } from '../components/terra/editor/docs/_Math.js';
-export { default as DocsInlineMath } from '../components/terra/editor/docs/_math_inline.js';
-export { NodesBlock } from '../components/terra/editor/docs/_Nodes.js';
-export { Raw } from '../components/terra/editor/docs/_Raw.js';
-export { renderTable } from '../components/terra/editor/docs/_Table.js';
-export { renderSections } from '../components/terra/editor/docs/_Tabs.js';
-export { TsDocs } from '../components/terra/editor/docs/_TsDocs.js';
-export { DocsHeading } from '../components/terra/editor/docs/heading.js';
-export { DOCS_BLOCK_ICONS } from '../components/terra/pages/docs/_icons.js';
-export { ATTCH_TYPES } from './terra/docs/attachments.js';
-export { ExportDialog } from '../components/terra/pages/docs/_export-dialog.js';
-export type { DocsExportOpts, ExportTgt } from './terra/runtime/types.js';
-export { configureDocsHost, getDocsHostAdapter } from './host-runtime.js';
+export { DocsStaticWorkspace } from '../components/workspace/index.js';
+export type { DocsMode, DocsProps, DocsValue } from './types.js';
+export { DocsNavigation } from '../components/workspace/navigation.js';
+export { DocsTextBlock, docsTextBlocks, DocsImage, docsImageRenderer } from '../components/docs/blocks/index.js';
+export type { DocsNavNode } from './types.js';
+export { renderMd } from './docs/markdown.js';
+export { DocsMd, MdAccordions, MdTabs } from '../components/docs/view.js';
+export type { DocsMdProps } from './types.js';
+export { mdToDocsVal, docsValToMd } from './docs/markdown-model.js';
+export { DOCS_BLOCK_FIELDS, defaultDocsBlock, DocsRichBlock } from '../components/docs/blocks/index.js';
+export { DOCS_BLOCK_TYPES, enabledDocsBlocks, mdHeadingDepthIssues } from './docs/block-types.js';
+export type { DocsBlockOpts, DocsBlockType, DocsEditorBlockType, RichBlock } from './types.js';
+export { QuizBlock, QuizGenerator } from '../components/docs/quiz.js';
+export { parseQuiz, parseGeneratedQuiz } from '../components/docs/quiz.js';
+export type { QuizDocument, QuizQuestion, QuizConfig, QuizBlockProps, QuizGenerationInput, QuizQuestionType } from './types.js';
+export { DocsWorkspace, DocsWorkspace as TerraDocsWorkspace } from '../components/workspace/index.js';
+export { DocsLocalWorkspace } from '../components/workspace/index.js';
+export type { DocsLocalPage, DocsLocalWorkspaceProps } from './types.js';
+export {
+  renderCallout,
+  CodeBlock,
+  renderCode,
+  Embed,
+  renderImage,
+  renderMathBlock,
+  NodesBlock,
+  Raw,
+  renderTable,
+  TsDocs,
+  DOCS_BLOCK_ICONS,
+  TsDocsSelect,
+  toImgMd,
+  toImgAlt,
+} from '../components/docs/blocks/index.js';
+export { MathInline as DocsInlineMath } from '../components/docs/blocks/math.js';
+export { Heading } from '../components/docs/heading.js';
+export { ATTCH_TYPES } from './workspace/attachments.js';
+export { ExportDialog } from '../components/workspace/index.js';
+export type { DocsExportOpts, ExportTgt } from './types.js';
+export { configureDocsHost, getDocsHostAdapter } from './workspace/host-runtime.js';
 export type {
-	DocsActionOperation,
-	DocsActionResult,
-	DocsHostOperationContracts,
-	DocsResolvedRoute,
-	DocsCustomBlock,
-	DocsHostAdapter,
-	DocsHostAttachment,
-	DocsHostCapabilities,
-	DocsHostDocument,
-	DocsHostTreeNode,
-	DocsHostUser,
-	TerraDocsWorkspaceProps,
-} from './host.js';
-export type { DocsAttachment, DocsLeaf, DocsGroup, DocsSection } from './workspace-types.js';
+  DocsActionOperation,
+  DocsActionResult,
+  DocsHostOperationContracts,
+  DocsResolvedRoute,
+  DocsCustomBlock,
+  DocsHostAdapter,
+  DocsHostAttch,
+  DocsHostCapabilities,
+  DocsHostDocument,
+  DocsHostTreeNode,
+  DocsHostUser,
+  DocsWorkspaceProps,
+  DocsWorkspaceProps as TerraDocsWorkspaceProps,
+} from './types.js';
+export type { DocsAttachment, DocsLeaf, DocsBranch, DocsTree, DocsGroup, DocsSection } from './types.js';

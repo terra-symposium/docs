@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "outDir": "../dist/cache/typedoc-ts",
+    "noEmit": true
+  },
+  "include": [
+    "../site/src/lib/catalog.ts",
+    "../src/lib/workspace/markdown-model.ts",
+    "../src/components/docs/view.tsx",
+    "../src/components/docs/blocks/**/*.tsx",
+    "../src/components/workspace/**/*.tsx",
+    "../src/components/workspace/index.ts",
+    "../src/components/docs/quiz.tsx"
+  ]
+}

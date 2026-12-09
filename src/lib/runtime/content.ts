@@ -1,0 +1,1047 @@
+/**
+ * src/lib/runtime/content.ts
+ * Formerly astro/src/actions/docs/content.ts.
+ * Shared helpers for normalizing and serializing docs content versions, syntax, and tables.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
+import { createTrace } from './runtime.js';
+import { encodeNodesPayload } from './nodes.js';
+import { isEndpointVal } from './shared.js';
+import { stringifyCodeValue } from './content/markdown.js';
+
+// COMPONENTS
+import * as HygieneRegex from '../regex.mjs';
+
+// DATA
+import { PROBLEM_BLOCK_TYPES } from './schema.js';
+import { TESTIMONIALS_EXPORT } from './shared.js';
+
+// TYPES
+import type { DocBlock, DocBody, DocTableCell, DocsContentPtMarkDef as PtMarkDef } from '../types.js';
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
+/**
+ * Checks whether a value is a plain record.
+ *
+ * @param val - Candidate value to narrow to a non-array record.
+ *
+ * @return True when the value is a non-array object with own properties.
+ */
+const isRec = (val: unknown): val is Record<string, unknown> => Boolean(val && typeof val === 'object' && !Array.isArray(val));
+const trace = createTrace('DOCS:content', false);
+trace('module.loaded');
+
+/*//////////////////////////////////////////////////
+HELPERS
+//////////////////////////////////////////////////*/
+
+/**
+ * Checks whether a value is a Portable Text span node.
+ *
+ * @param val - Candidate Portable Text node to narrow to a text span.
+ *
+ * @return True when the value is a Portable Text span node.
+ */
+const ptText = (
+  val: unknown,
+): val is {
+  _key?: string;
+  _type?: string;
+  marks?: string[];
+  text?: string;
+  [key: string]: unknown;
+} => isRec(val) && val._type === 'span';
+
+/**
+ * Keeps only persisted link marks that satisfy the serializer's expected field types.
+ *
+ * @param val Untrusted mark-definition data from stored Portable Text.
+ *
+ * @return Link definitions with a valid type and optional string key and URL.
+ */
+const ptMarkDefs = (val: unknown): PtMarkDef[] =>
+  Array.isArray(val)
+    ? val.filter((d): d is PtMarkDef => isRec(d) && d._type === 'link' && (d._key === undefined || typeof d._key === 'string') && (d.href === undefined || typeof d.href === 'string'))
+    : [];
+
+/**
+ * Wraps text in the Portable Text marks used by the docs serializer.
+ *
+ * @param text - Text content to decorate.
+ * @param marks - Marks to apply in render order.
+ * @param defs - Portable Text mark definitions.
+ *
+ * @return Text wrapped in the mark syntax used by docs Markdown.
+ */
+const renderMarks = (text: string, marks: string[], defs: PtMarkDef[]): string =>
+  marks.reduce((a, m) => {
+    if (m === 'code') return `\`${a}\``;
+    if (m === 'em') return `_${a}_`;
+    if (m === 'strong') return `**${a}**`;
+    const href = defs.find((d) => d._key === m && typeof d.href === 'string')?.href;
+    return href ? `[${a}](${href})` : a;
+  }, text);
+
+/**
+ * Reads the list style flag from a Portable Text block, if one was stored.
+ *
+ * @param val - Portable Text block or other persisted value whose list marker is inspected.
+ *
+ * @return Stored list style, or an empty string when the block is not part of a list.
+ */
+const listKind = (val: unknown): string => (isRec(val) && typeof val.listItem === 'string' ? val.listItem : '');
+
+/**
+ * Serializes a string literal so it can be embedded safely in JSX attributes.
+ *
+ * @param val - String to encode as a JSX attribute literal.
+ *
+ * @return A quoted string literal that can survive MDX parsing unchanged.
+ */
+const quote = (val: string): string => JSON.stringify(val);
+
+/**
+ * Escapes HTML control characters before text is embedded in serialized docs markup.
+ *
+ * @param val - Text to escape before embedding in HTML.
+ *
+ * @return Text with HTML metacharacters escaped for serialization.
+ */
+const escHtml = (val: string): string =>
+  val
+    .replace(HygieneRegex.REGEX_G_REGEX_17(), '&amp;')
+    .replace(HygieneRegex.REGEX_G_REGEX_23(), '&lt;')
+    .replace(HygieneRegex.REGEX_G_REGEX_24(), '&gt;')
+    .replace(HygieneRegex.REGEX_G_REGEX_5(), '&quot;')
+    .replace(HygieneRegex.REGEX_G_REGEX_4(), '&#39;');
+
+/**
+ * Extracts readable text from nested docs content when structured serializers cannot recover it.
+ *
+ * @param val - Nested docs content or leaf payload.
+ *
+ * @return Plain text recovered from the input.
+ */
+const bodyText = (val: unknown): string => {
+  if (typeof val === 'string') return val;
+  if (!val) return '';
+  if (Array.isArray(val)) return val.map(bodyText).join('');
+  if (!isRec(val)) return '';
+  if (typeof val.text === 'string') return val.text;
+  if (typeof val.markdown === 'string' && val.markdown.trim()) return fromBlockJsx(val.markdown).replace(HygieneRegex.REGEX_G_REGEX_22(), '');
+  if (typeof val.html === 'string' && val.html.trim()) return val.html.replace(HygieneRegex.REGEX_G_REGEX_22(), ' ');
+  const children = Array.isArray(val.children) ? val.children : [];
+  return bodyText(children.length > 0 ? children : (val.c ?? val.content ?? val.body ?? []));
+};
+
+/*//////////////////////////////////////////////////
+BLOCK SYNTAX
+//////////////////////////////////////////////////*/
+
+/**
+ * Legacy JSX group wrappers found only in Portable Text records already persisted by Docs consumers.
+ * New and repository-owned content uses Markdown delimiters and never writes these wrappers.
+ */
+const LEGACY_GROUPS = [
+  { syntax: '===', root: 'AccordionGroup', item: 'AccordionItem' },
+  { syntax: '|||', root: 'TabsGroup', item: 'TabsItem' },
+] as const;
+
+// hygiene-ignore single-use -- Normalize tab delimiters before block parsing; retain this documented syntax transformation boundary.
+/**
+ * Separates compact tabs markers before they reach the line-based block parser.
+ *
+ * @param md - Markdown or MDX source containing docs block markers.
+ *
+ * @return Source with tab labels, bodies, and adjacent delimiters on distinct lines.
+ */
+const normBlockMarkers = (md: string): string =>
+  md.replace(HygieneRegex.REGEX_N_T_T_G_REGEX(), '$1\n\n').replace(HygieneRegex.REGEX_T_N_T_S_G_REGEX(), '$1\n\n').replace(HygieneRegex.REGEX_N_T_T_T_GM_REGEX(), '$1|||\n\n');
+
+/**
+ * Converts legacy JSX group wrappers from consumer-persisted content to canonical Markdown.
+ *
+ * @param jsx - Stored source that may contain legacy Docs JSX wrappers.
+ *
+ * @return Markdown with legacy group wrappers replaced by the canonical delimiters.
+ *
+ * @remarks
+ * This is an import compatibility path for pre-Markdown content already stored by external Docs hosts.
+ * New and repository-owned content is authored directly as Markdown.
+ */
+export function fromBlockJsx(jsx: string): string {
+  if (!jsx) return '';
+  const code = new Map<string, string>();
+  let _rs = toCodeJsx(jsx)
+    .replace(HygieneRegex.REGEX_CODE_B_S_S_CODE_G_REGEX_3(), (m) => {
+      const key = `TERRA_CODE_${code.size}`;
+      code.set(key, m);
+      return key;
+    })
+    .replace(HygieneRegex.REGEX_GM_REGEX_3(), '===')
+    .replace(HygieneRegex.REGEX_GM_REGEX_2(), '|||')
+    .replace(HygieneRegex.REGEX_GM_REGEX(), ':::')
+    .replace(HygieneRegex.REGEX_T_GM_REGEX(), (_m, p, c) => `${p}[${c.replace(HygieneRegex.REGEX_G_REGEX_28(), ']').replace(HygieneRegex.REGEX_G_REGEX_27(), '[')}]`);
+  _rs = _rs
+    .replace(HygieneRegex.REGEX_XA0_U2002_U2003_U200B_G_REGEX(), ' ')
+    .replace(HygieneRegex.REGEX_DOCSMATH_B_S_S_CODE_S_S_S_S_S_S_S_S_S_S_3_S_S_GI_REGEX(), (_m, p, e, _quote, s, v) => {
+      // prettier-ignore
+      const parsed = e
+					? e.startsWith('`')
+						? e.slice(1, -1).replace(HygieneRegex.REGEX_G_REGEX_15(), '`').replace(HygieneRegex.REGEX_G_REGEX_14(), '$').replace(HygieneRegex.REGEX_G_REGEX_13(), '\\')
+						: e.startsWith('"') ? JSON.parse(e.replace(HygieneRegex.REGEX_N_G_REGEX_3(), '\\n')) : e.slice(1, -1).replace(HygieneRegex.REGEX_G_REGEX_26(), '$1')
+					: s;
+      return HygieneRegex.REGEX_BINLINE_B_I_REGEX().test(p) || HygieneRegex.REGEX_BINLINE_B_I_REGEX().test(v) ? `$${parsed}$` : `\n\n$$${parsed}$$\n\n`;
+    })
+    .replace(HygieneRegex.REGEX_S_S_N_G_REGEX(), (_m) =>
+      _m.replace(HygieneRegex.REGEX_G_REGEX_29(), '{').replace(HygieneRegex.REGEX_G_REGEX_30(), '}').replace(HygieneRegex.REGEX_G_REGEX_31(), '<').replace(HygieneRegex.REGEX_G_REGEX_32(), '>'),
+    );
+  _rs = _rs.replace(HygieneRegex.REGEX_ACCORDIONGROUP_TABSGROUP_ACCORDIONITEM_TABSITEM_B_G_REGEX(), '\n$1\n').replace(HygieneRegex.REGEX_N_3_G_REGEX(), '\n\n');
+  if (code.size) _rs = _rs.replace(HygieneRegex.REGEX_TERRA_CODE_D_G_REGEX(), (k) => code.get(k) || k);
+  const lns = _rs.split('\n');
+  const out: string[] = [];
+  let icode = false;
+  let pad = '';
+  for (let i = 0; i < lns.length; i++) {
+    const raw = lns[i] || '';
+    const t = raw.trimStart();
+    if (t.startsWith('```')) {
+      icode = !icode;
+      if (icode) pad = raw.match(HygieneRegex.REGEX_T_REGEX())?.[0] || '';
+      out.push(t);
+      continue;
+    }
+    if (icode) {
+      out.push(raw.startsWith(pad) ? raw.slice(pad.length) : t);
+      continue;
+    }
+    if (LEGACY_GROUPS.find((b) => t === `<${b.root}>`)) {
+      out.push('');
+      continue;
+    }
+    if (LEGACY_GROUPS.find((b) => t === `</${b.root}>`)) {
+      out.push('');
+      continue;
+    }
+    if (
+      LEGACY_GROUPS.find((b) => {
+        const match = t.match(new RegExp(`^<${b.item}\\b[^>]*title="([^"]*)"[^>]*>$`));
+        if (!match) return false;
+        out.push(`\n\n${b.syntax}[${match[1] || 'Section'}]\n\n`);
+        return true;
+      })
+    )
+      continue;
+    const itemClose = LEGACY_GROUPS.find((b) => t === `</${b.item}>`);
+    if (itemClose) {
+      out.push(`\n\n${itemClose.syntax}\n\n`);
+      continue;
+    }
+    if (t.length === 0) {
+      out.push('');
+      continue;
+    }
+    if (HygieneRegex.REGEX_PATTERN_REGEX_5().test(t)) {
+      out.push(t);
+      continue;
+    }
+    out.push(raw.replace(HygieneRegex.REGEX_T_1_8_REGEX(), ''));
+  }
+  return /* prettier-ignore */ out.join('\n').replace(HygieneRegex.REGEX_N_3_G_REGEX(), '\n\n').trim() + '\n';
+}
+
+/*//////////////////////////////////////////////////
+CODE SYNTAX
+//////////////////////////////////////////////////*/
+
+/**
+ * Emits the optional language attribute used by serialized code fences.
+ *
+ * @param lang Code fence language label.
+ *
+ * @return A quoted `language` attribute for a non-empty label, otherwise an empty string.
+ */
+const codeAttrs = (lang?: string): string => (lang?.trim() ? ` language=${JSON.stringify(lang.trim())}` : '');
+
+/**
+ * Serializes fenced code into the canonical `<Code>` JSX used by docs content.
+ *
+ * @param lang - Code fence language label.
+ * @param val - Raw code text.
+ *
+ * @return Canonical `Code` JSX for the code block.
+ *
+ * @remarks
+ * The code payload is HTML-escaped so it can round-trip through MDX safely.
+ */
+export function codeJsx(lang: string | undefined, val: string): string {
+  return `\n<Code${codeAttrs(lang)}>\n{\`
+${val.replace(HygieneRegex.REGEX_G_REGEX_12(), '\\\\').replace(HygieneRegex.REGEX_G_REGEX_18(), '\\`').replace(HygieneRegex.REGEX_G_REGEX_16(), '\\$')}
+\`}\n</Code>\n`;
+}
+
+/**
+ * Emits a self-closing Code component for a code block loaded from a source endpoint.
+ *
+ * @param lang - Code language label used for the generated code block.
+ * @param src - Source code text to wrap in the code block.
+ *
+ * @return Canonical `Code` JSX with its source URL encoded as an attribute.
+ */
+export const codeSrcJsx = (lang: string | undefined, src: string): string => `\n<Code${codeAttrs(lang)} source=${quote(src)} />\n`;
+
+/**
+ * Normalizes markdown fences into the canonical Code JSX form.
+ *
+ * @param src - Markdown, fenced code, or legacy HTML source.
+ *
+ * @return Canonical `Code` JSX where code blocks were found.
+ *
+ * @remarks
+ * The function leaves unrelated prose untouched so callers can run it on whole documents.
+ */
+export function toCodeJsx(src: string): string {
+  if (!src) return '';
+  // CodeBlock is the authored Markdown form; retain Code as the internal legacy form.
+  src = src.replace(/<CodeBlock\b/g, '<Code').replace(/<\/CodeBlock>/g, '</Code>');
+  const out: string[] = [];
+  let fenced = false;
+  let lang = '';
+  let body: string[] = [];
+  for (const line of src.replace(HygieneRegex.REGEX_R_N_G_REGEX(), '\n').split('\n')) {
+    const trim = line.trimStart();
+    if (trim.startsWith('```')) {
+      if (fenced) {
+        out.push(codeJsx(lang, body.join('\n')));
+        lang = '';
+        body = [];
+      }
+      fenced = !fenced;
+      if (fenced) {
+        lang = trim.slice(3).trim();
+        continue;
+      }
+      continue;
+    }
+    if (fenced) {
+      body.push(line);
+      continue;
+    }
+    out.push(line);
+  }
+  let res = out.join('\n');
+  const blocks: string[] = [];
+  res = protectMarkupBlocks(res, 'Code', blocks);
+  if (res.includes('<pre><code')) res = res.replace(HygieneRegex.REGEX_PRE_CODE_S_CLASS_LANGUAGE_S_S_CODE_PRE_GI_REGEX(), (_, l: string, v: string) => codeJsx(l || '', v));
+  res = res.replace(/<Code\b([^>]*?)\s+code=\{("(?:\\.|[^"\\])*")\}\s*\/>/g, (_match, attrs: string, val: string) => {
+    try {
+      return `<Code${attrs} source=${quote(JSON.parse(val) as string)} />`;
+    } catch {
+      return _match;
+    }
+  });
+  res = res.replace(HygieneRegex.REGEX_CODE_B_S_S_S_CODE_S_S_S_G_REGEX(), (_match, p, q, e) => {
+    return `<Code${p} source=${quote(e !== undefined ? e.replace(HygieneRegex.REGEX_G_REGEX_11(), '$1') : q)} />`;
+  });
+  return blocks.reduce((n, b, i) => n.replace(new RegExp(`TERRA_PROTECTED_${i}__`, 'g'), b), res);
+}
+
+/*//////////////////////////////////////////////////
+TABLE HTML
+//////////////////////////////////////////////////*/
+
+/**
+ * Removes the outer `|` characters from a pipe-table row while respecting escaped pipes.
+ *
+ * @param val Pipe-delimited text to trim.
+ * @param side - Side of the pipe to trim.
+ *
+ * @return Row fragment with the requested unescaped outer pipe removed.
+ */
+const trimPipe = (val: string, side: 'start' | 'end'): string => {
+  if (side === 'start' && val.startsWith('|')) return val.slice(1);
+  if (side === 'end' && val.endsWith('|')) {
+    let slashes = 0;
+    for (let i = val.length - 2; i >= 0 && val[i] === '\\'; i--) slashes++;
+    return slashes % 2 === 0 ? val.slice(0, -1) : val;
+  }
+  return val;
+};
+
+/**
+ * Renders a markdown pipe table into HTML when the row widths and separator row are valid.
+ *
+ * @param md - Table markdown to render.
+ * @param renderCell - Cell renderer used for each value.
+ *
+ * @return HTML table markup when the input is a valid pipe table, otherwise `null`.
+ *
+ * @remarks
+ * Callers can supply a custom cell renderer to preserve nested markdown or JSX.
+ */
+export const mdTableToHtml = (md: string, renderCell: (val: string) => string = escHtml): string | null => {
+  const lines = md.replace(HygieneRegex.REGEX_R_N_G_REGEX(), '\n').trim().split('\n');
+  if (lines.length < 2 || lines.some((l) => !l.trim())) return null;
+  const rows = lines.map((l) => {
+    const cells: string[] = [];
+    let cell = '';
+    let esc = false;
+    for (const ch of trimPipe(trimPipe(l.trim(), 'start'), 'end')) {
+      if (esc) {
+        cell += ch;
+        esc = false;
+        continue;
+      }
+      if (ch === '\\') {
+        esc = true;
+        continue;
+      }
+      if (ch === '|') {
+        cells.push(cell.trim());
+        cell = '';
+        continue;
+      }
+      cell += ch;
+    }
+    cells.push(cell.trim());
+    return cells;
+  });
+  const header = rows[0];
+  const width = header?.length || 0;
+  if (!header || !width || rows.some((r) => r.length !== width) || !rows[1]?.every((v) => HygieneRegex.REGEX_3_U_REGEX().test(v.trim()))) return null;
+
+  // prettier-ignore
+  const body = rows.slice(2).map(r => `<tr>${r.map(c => `<td>${renderCell(c)}</td>`).join('')}</tr>`).join('');
+  return `<table><thead><tr>${header
+    .map(renderCell)
+    .map((c) => `<th>${c}</th>`)
+    .join('')}</tr></thead>${body ? `<tbody>${body}</tbody>` : ''}</table>`;
+};
+
+/*//////////////////////////////////////////////////
+CONTENT SERIALIZATION
+//////////////////////////////////////////////////*/
+
+/**
+ * Converts plain markdown into HTML for the serializer's fallback path.
+ *
+ * @param val Markdown source to parse.
+ *
+ * @return HTML for code, links, emphasis, and paragraph breaks in the fallback path.
+ */
+const renderMd = (val: string): string => {
+  const text = val.trim();
+  if (!text) return '';
+  const code = text.match(HygieneRegex.REGEX_N_N_S_S_N_REGEX());
+  if (code) return `<pre><code${code[1]?.trim() ? ` class="language-${escHtml(code[1].trim())}"` : ''}>${escHtml(code[2] || '')}</code></pre>`;
+  const codes: string[] = [];
+  const lines = text.split(HygieneRegex.REGEX_N_2_REGEX());
+  let html = escHtml(
+    text.replace(HygieneRegex.REGEX_G_REGEX_34(), (_, c: string) => {
+      codes.push(`<code>${escHtml(c)}</code>`);
+      return `__CODE_${codes.length - 1}__`;
+    }),
+  )
+    .replace(HygieneRegex.REGEX_G_REGEX_25(), (_, l: string, h: string) => `<a href="${escHtml(h)}">${l}</a>`)
+    .replace(HygieneRegex.REGEX_S_S_G_REGEX(), '<strong>$1</strong>')
+    .replace(HygieneRegex.REGEX_N_G_REGEX(), (_, a: string, b: string, v: string) => `${a}<em>${b}</em>${v}`)
+    .replace(HygieneRegex.REGEX_N_G_REGEX_3(), '<br />');
+  codes.forEach((c, i) => {
+    html = html.replace(`__CODE_${i}__`, c);
+  });
+  if (lines.length > 1) return lines.map((l) => `<p>${renderMd(l)}</p>`).join('');
+  return html;
+};
+
+/**
+ * Removes inline style attributes that are not part of serialized table content.
+ *
+ * @param val - Table markup whose inline styles should be removed.
+ *
+ * @return The same table markup without editor-only style attributes.
+ */
+export const sanitizeTableHtml = (val: string): string => val.replace(HygieneRegex.REGEX_STYLE_B_S_S_STYLE_S_GI_REGEX(), '').replace(HygieneRegex.REGEX_SSTYLE_S_S_S_GI_REGEX(), '');
+
+/**
+ * Formats raw table HTML with consistent indentation so docs tables round-trip cleanly.
+ *
+ * @param val Table HTML to format.
+ *
+ * @return The input when it is not a table, or normalized indentation for table markup.
+ */
+const fmtRawTable = (val: string): string => {
+  if (!HygieneRegex.REGEX_TABLE_B_I_REGEX().test(val)) return val;
+  let depth = 0;
+  return val
+    .replace(HygieneRegex.REGEX_S_N_S_G_REGEX(), ' ')
+    .replace(HygieneRegex.REGEX_TD_TH_B_S_P_UL_OL_TABLE_PRE_DIV_B_GI_REGEX(), '$1')
+    .replace(HygieneRegex.REGEX_TH_TD_S_TH_TD_B_GI_REGEX(), '$1\n')
+    .replace(HygieneRegex.REGEX_P_UL_OL_PRE_DIV_S_TD_GI_REGEX(), '$1')
+    .replace(HygieneRegex.REGEX_LI_S_LI_B_GI_REGEX(), '$1\n')
+    .replace(HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_UL_OL_B_GI_REGEX(), '\n$1\n')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => {
+      if (HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX_2().test(l)) depth = Math.max(0, depth - 1);
+      if (HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX().test(l)) depth++;
+      return `${'\t'.repeat(depth)}${l}`;
+    })
+    .join('\n');
+};
+
+/**
+ * Identifies complete canonical HTML table markup.
+ */
+export const TABLE_TAG = HygieneRegex.REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_B_I_REGEX();
+
+/**
+ * Removes editor-only styles and surrounding whitespace from a table source block.
+ *
+ * @param val - Complete table markup captured from a Docs source block.
+ *
+ * @return Trimmed markup without style attributes.
+ */
+const atomicTableHtml = (val: string): string => {
+  return sanitizeTableHtml(val).trim();
+};
+
+/**
+ * Replaces complete literal markup blocks without scanning past an unclosed legacy tag.
+ *
+ * @param src - Document source that may contain the requested markup blocks.
+ * @param tag - Literal JSX or HTML tag name to protect.
+ * @param blocks - Protected block collection restored after spacing normalization.
+ *
+ * @return Source with complete matching blocks substituted by stable placeholders.
+ *
+ * @remarks
+ * Legacy leaves can contain an incomplete opening tag; `indexOf` leaves that text untouched rather than allowing a regex to consume the rest of the document.
+ */
+const protectMarkupBlocks = (src: string, tag: string, blocks: string[]): string => {
+  const open = `<${tag}`;
+  const close = `</${tag}>`;
+  const parts: string[] = [];
+  let i = 0;
+  for (;;) {
+    const start = src.indexOf(open, i);
+    if (start === -1) return parts.join('') + src.slice(i);
+    const end = src.indexOf(close, start + open.length);
+    if (end === -1) return parts.join('') + src.slice(i);
+    blocks.push(src.slice(start, end + close.length));
+    parts.push(src.slice(i, start), `TERRA_PROTECTED_${blocks.length - 1}__`);
+    i = end + close.length;
+  }
+};
+
+/**
+ * Normalizes block spacing in serialized docs source.
+ *
+ * @param src - Markdown or MDX source to normalize.
+ *
+ * @return Source with headings and block delimiters separated onto their own lines.
+ */
+export const normDocsSpacing = (src: string): string => {
+  if (!src) return '';
+  const blocks: string[] = [];
+  let n = protectMarkupBlocks(protectMarkupBlocks(normBlockMarkers(toCodeJsx(src).replace(HygieneRegex.REGEX_CODE_B_S_S_CODE_G_REGEX_2(), '$1\n</Code>')), 'Code', blocks), 'table', blocks);
+  for (let i = 0; i < 4; i++) {
+    n = n
+      .replace(HygieneRegex.REGEX_N_S_1_6_S_A_ZA_Z_G_REGEX(), '$1\n\n')
+      .replace(HygieneRegex.REGEX_N_S_A_ZA_Z_G_REGEX_2(), '$1\n\n')
+      .replace(HygieneRegex.REGEX_A_ZA_Z_W_S_S_GM_REGEX(), (m) => `${m.trimEnd()}\n\n`)
+      .replace(HygieneRegex.REGEX_N_S_D_S_G_REGEX(), '$1\n')
+      .replace(HygieneRegex.REGEX_N_N_TABLE_B_G_REGEX(), '$1\n\n')
+      .replace(HygieneRegex.REGEX_N_N_CODE_B_G_REGEX(), '$1\n\n')
+      .replace(HygieneRegex.REGEX_N_N_G_REGEX(), '$1\n\n')
+      .replace(HygieneRegex.REGEX_A_ZA_Z_W_S_GM_REGEX(), '$1\n\n$2')
+      .replace(HygieneRegex.REGEX_S_GM_REGEX(), ':::\n\n$1')
+      .replace(HygieneRegex.REGEX_N_S_A_ZA_Z_G_REGEX(), '$1\n\n')
+      .replace(HygieneRegex.REGEX_N_3_G_REGEX(), '\n\n');
+    if (n === n) break;
+  }
+  n = n
+    .split('\n')
+    .reduce<{ lines: string[]; prev: string }>(
+      (a, l) => {
+        const currList = HygieneRegex.REGEX_S_D_S_REGEX().test(l);
+        const prevList = HygieneRegex.REGEX_S_D_S_REGEX().test(a.prev);
+        if (!l.trim()) {
+          a.lines.push(l);
+          return a;
+        }
+        if (currList && !prevList && a.lines.at(-1) !== '') a.lines.push('');
+        if (currList && prevList) while (a.lines.length && a.lines.at(-1) === '') a.lines.pop();
+        a.lines.push(l);
+        a.prev = l;
+        return a;
+      },
+      { lines: [], prev: '' },
+    )
+    .lines.join('\n')
+    .split('\n')
+    .flatMap((l) => {
+      const heading = l.match(HygieneRegex.REGEX_1_6_S_REGEX());
+      if (!heading) return [l];
+      const words = (heading[2] ?? '').trim().split(HygieneRegex.REGEX_S_REGEX_2()).filter(Boolean);
+      if (words.length < 2) return [l];
+      let cap = 0;
+      for (const word of words) {
+        if (HygieneRegex.REGEX_A_Z0_9_REGEX().test(word)) cap++;
+        else break;
+      }
+      if (cap < 2) return [l];
+      if (!words.slice(cap).some((w) => HygieneRegex.REGEX_A_Z_REGEX().test(w))) return [l];
+      return [`${heading[1]}${words.slice(0, Math.max(1, cap - 1)).join(' ')}`, '', words.slice(Math.max(1, cap - 1)).join(' ')];
+    })
+    .join('\n')
+    .replace(HygieneRegex.REGEX_N_3_G_REGEX(), '\n\n');
+  return blocks
+    .reduceRight((o, b, i) => o.replace(new RegExp(`TERRA_PROTECTED_${i}__`, 'g'), b), n)
+    .replace(HygieneRegex.REGEX_CODE_T_D_S_G_REGEX(), '$1')
+    .replace(HygieneRegex.REGEX_CODE_N_S_D_S_N_G_REGEX(), '$1')
+    .replace(HygieneRegex.REGEX_1_6_T_N_T_N_T_D_S_S_N_GM_REGEX(), (m, h: string, i: string, o: number, v: string) => (HygieneRegex.REGEX_N_S_D_S_REGEX().test(v.slice(o + m.length)) ? m : `${h} ${i}`))
+    .trim();
+};
+
+/**
+ * Renders a Portable Text table block into HTML with a header row followed by body rows.
+ *
+ * @param rows - Table rows to serialize.
+ *
+ * @return HTML table markup for the stored Portable Text rows.
+ */
+const tableHtml = (rows: { cells: DocTableCell[] }[]): string => {
+  /**
+   * Renders the Row for the docs.
+   *
+   * @param row - Table row to render.
+   * @param tag - Cell tag to emit for the row.
+   *
+   * @return Table row markup for the rendered header or body row.
+   */
+  const renderRow = (row: { cells: DocTableCell[] }, tag: 'th' | 'td'): string => {
+    return `\t<tr>\n${(Array.isArray(row.cells) ? row.cells : [])
+      .map((c) => {
+        let html: string;
+        if (c.html?.trim())
+          html = sanitizeTableHtml(c.html.trim().replace(HygieneRegex.REGEX_A_S_A_S_S_A_S_A_GI_REGEX(), '<a$1>$2</a>').replace(HygieneRegex.REGEX_2_G_REGEX(), '[$1]($2)'))
+            .replace(HygieneRegex.REGEX_S_S_G_REGEX(), '<strong>$1</strong>')
+            .replace(HygieneRegex.REGEX_N_G_REGEX(), '$1<em>$2</em>$3');
+        else {
+          const body = stringifyDocBody(c.content).trim();
+          if (HygieneRegex.REGEX_CODE_B_S_S_CODE_REGEX().test(body)) html = body;
+          else {
+            const table = body ? mdTableToHtml(body, renderMd) : null;
+            if (table) html = table;
+            else if (body) html = sanitizeTableHtml(HygieneRegex.REGEX_TABLE_B_I_REGEX().test(body) ? body : renderMd(body));
+            else {
+              const md = fromBlockJsx(c.markdown || '').trim();
+              const fallback = mdTableToHtml(md, renderMd);
+              if (fallback) html = sanitizeTableHtml(fallback);
+              else if (HygieneRegex.REGEX_TABLE_B_I_REGEX().test(md)) html = sanitizeTableHtml(md);
+              else {
+                const text = bodyText(c.content) || bodyText(c.markdown) || bodyText(c.html);
+                html = text ? sanitizeTableHtml(renderMd(text)) : '';
+              }
+            }
+          }
+        }
+        if (html.includes('\n') || HygieneRegex.REGEX_P_UL_OL_TABLE_PRE_DIV_B_I_REGEX().test(html)) {
+          let depth = 0;
+          return `\t\t<${tag}>\n${html
+            .split(HygieneRegex.REGEX_R_N_REGEX())
+            .map((l) => l.trim())
+            .filter(Boolean)
+            .map((l) => {
+              if (HygieneRegex.REGEX_U_REGEX().test(l)) depth = Math.max(0, depth - 1);
+              if (HygieneRegex.REGEX_UL_OL_TABLE_B_U_REGEX().test(l)) depth++;
+              return `${'\t'.repeat(depth + 3)}${l}`;
+            })
+            .join('\n')}\n\t\t</${tag}>\n`;
+        }
+        return `\t\t<${tag}>${html}</${tag}>\n`;
+      })
+      .join('')}\t</tr>`;
+  };
+  const sRows = Array.isArray(rows) ? rows : [];
+  if (!sRows.length) return '';
+  // prettier-ignore
+  return fmtRawTable(sanitizeTableHtml(`<table>\n${sRows[0] ? `<thead>\n${renderRow(sRows[0], 'th')}\n</thead>\n` : ''}<tbody>\n${sRows.slice(1).map(r => renderRow(r, 'td')).join('\n')}\n</tbody>\n</table>`,),);
+};
+
+/**
+ * Prefers the already-serialized body, then falls back to the original markdown source.
+ *
+ * @param body - Body content to process.
+ * @param md - Markdown source to parse.
+ *
+ * @return Serialized docs source, falling back to the original markdown when body content is empty.
+ */
+const nestedMd = (body: DocBody | null | undefined, md = ''): string => {
+  const content = stringifyDocBody(body).trim();
+  if (content) return content;
+  return fromBlockJsx(md).trim();
+};
+
+/**
+ * Serializes a block defensively so malformed history entries do not break export.
+ *
+ * @param block - Block record to normalize.
+ * @param num - Ordered list number for nested list items.
+ *
+ * @return Serialized block Markdown, or an empty string when the block cannot be rendered safely.
+ */
+const sBlockMd = (block: unknown, num = 1): string => {
+  try {
+    return isRec(block) && typeof block._type === 'string' ? blockMd(block as DocBlock, num) : '';
+  } catch (err) {
+    if (isRec(block) && typeof block.markdown === 'string') return fromBlockJsx(block.markdown);
+    console.error('[DOCS:content] Failed to serialize block.', {
+      type: isRec(block) && typeof block._type === 'string' ? block._type : typeof block,
+      err,
+    });
+    return '';
+  }
+};
+
+/**
+ * Serializes a Portable Text block into docs Markdown, preserving nested tables, lists, and custom blocks.
+ *
+ * @param b - Portable Text block to serialize.
+ * @param num - Ordered list number for nested list items.
+ *
+ * @return Markdown string for the supplied block, including nested custom syntax when present.
+ */
+const blockMd = (b: DocBlock, num = 1): string => {
+  if (b._type === 'block') {
+    const text = (Array.isArray(b.c) && b.c.length > 0 ? b.c : Array.isArray((b as { children?: unknown[] }).children) ? (b as { children: unknown[] }).children : [])
+      .map((c) => {
+        if (ptText(c)) return renderMarks(c.text || '', Array.isArray(c.marks) ? c.marks : [], ptMarkDefs(b.markDefs));
+        return isRec(c) && typeof c._type === 'string' ? sBlockMd(c, num) : '';
+      })
+      .join('');
+    if (TABLE_TAG.test(text)) {
+      const table = atomicTableHtml(text);
+      return table ? `\n${table}\n` : '';
+    }
+    if (b.style && HygieneRegex.REGEX_H_1_6_U_REGEX().test(b.style)) return `\n${'#'.repeat(Number(b.style.slice(1)))} ${text}\n`;
+    if (b.listItem) return `\n${b.listItem === 'number' ? `${num}.` : '*'} ${text}\n`;
+    return text ? `\n${text}\n` : '';
+  }
+  switch (b._type) {
+    case 'accordion':
+    case 'tabs': {
+      const syntax = b._type === 'tabs' ? '|||' : '===';
+      return (Array.isArray(b.items) ? b.items : [])
+        .map((t) => {
+          const content = nestedMd(t.content, t.markdown || '');
+          return content ? `\n${syntax}[${t.title}]\n\n${content}\n\n${syntax}\n` : `\n${syntax}[${t.title}]\n\n${syntax}\n`;
+        })
+        .join('');
+    }
+    case 'callout': {
+      const content = nestedMd(b.content, b.markdown || '');
+      return content ? `\n:::${b.kind}${b.title ? `[${b.title}]` : ''}\n\n${content}\n\n:::\n` : `\n:::${b.kind}${b.title ? `[${b.title}]` : ''}\n\n:::\n`;
+    }
+    case 'code': {
+      const val = stringifyCodeValue(b.value);
+      return `\n${b.source ? codeSrcJsx(b.language, b.source) : isEndpointVal(val) ? codeSrcJsx(b.language, val) : codeJsx(b.language, val)}\n`;
+    }
+    case 'embed':
+      return `\n<Embed ${Object.entries({
+        src: b.src,
+        title: b.title,
+        width: b.width,
+        height: b.height,
+      } as Record<string, unknown>)
+        .filter(([, v]) => v !== undefined && v !== null && v !== '')
+        .map(([k, v]) => {
+          if (v === true) return k;
+          if (typeof v === 'string') return `${k}=${quote(v)}`;
+          if (typeof v === 'number' || typeof v === 'boolean') return `${k}={${String(v)}}`;
+          return `${k}={${JSON.stringify(v)}}`;
+        })
+        .join(' ')} />\n`;
+    case 'heading':
+      return `\n${'#'.repeat(b.depth ?? 1)} ${b.text}\n`;
+    case 'docImage':
+      return `\n![${b.alt}](${b.url}${b.title ? ` "${b.title}"` : ''})\n`;
+    case 'math':
+      return b.inline ? `$${b.code}$` : `\n\n$$\n${b.code}\n$$\n\n`;
+    case 'nodes':
+      // prettier-ignore
+      void { direction: b.direction, height: b.height, nodeSep: b.nodeSep, nodesCount: Array.isArray(b.nodes) ? b.nodes.length : 0, edgesCount: Array.isArray(b.edges) ? b.edges.length : 0, head: Array.isArray(b.nodes) ? encodeNodesPayload(b.nodes ?? []).slice(0, 160) : '', };
+      return `\n<Nodes\n${b.direction !== undefined ? `  direction=${quote(String(b.direction))}\n` : ''}${b.nodes !== undefined ? `  nodes={${encodeNodesPayload(b.nodes ?? [])}}\n` : ''}${b.edges !== undefined ? `  edges={${encodeNodesPayload(b.edges ?? [])}}\n` : ''}${b.height !== undefined ? `  height={${b.height}}\n` : ''}${b.nodeSep !== undefined ? `  nodeSep={${b.nodeSep}}\n` : ''}${b.rankSep !== undefined ? `  rankSep={${b.rankSep}}\n` : ''}${b.proximityConnect ? '  proximityConnect\n' : ''}/>\n`;
+    case 'paragraph':
+      return fromBlockJsx(b.markdown || '');
+    case 'raw':
+      return b.markdown?.trim() === '<Testimonials />' ? TESTIMONIALS_EXPORT : fmtRawTable(fromBlockJsx(b.markdown || ''));
+    case 'table': {
+      const html = tableHtml(b.rows || []);
+      if (html) return `\n${html}\n`;
+      const md = fromBlockJsx(b.markdown || '').trim();
+      const fallback = mdTableToHtml(md, renderMd);
+      return fallback ? `\n${fallback}\n` : md ? `\n${md}\n` : '';
+    }
+    case 'tsDocs':
+      return `\n<TsDocs scope=${quote(b.scope || '')} />\n`;
+    default:
+      return '';
+  }
+};
+
+/**
+ * Escapes template-literal delimiters in embedded DocsTable HTML so the markup is preserved in JSX.
+ *
+ * @param md - Markdown source that may contain DocsTable HTML templates.
+ *
+ * @return Source with DocsTable HTML values escaped for canonical JSX attributes.
+ */
+const escDocsTableTemplates = (md: string): string =>
+  md.replace(
+    HygieneRegex.REGEX_DOCSTABLE_B_S_S_HTML_S_S_S_G_REGEX(),
+    (_match, h: string) => `<DocsTable html={\`${h.replace(HygieneRegex.REGEX_G_REGEX_21(), '\\`').replace(HygieneRegex.REGEX_G_REGEX_19(), '\\${')}\`} />`,
+  );
+
+/**
+ * Serializes nested editor content while restoring protected table and rich-block markup.
+ *
+ * @param body - Structured body used as the serialization source.
+ * @param markdown - Markdown fallback used when structured content is unavailable.
+ *
+ * @return Nested source reconstructed from the body, or the supplied Markdown fallback.
+ */
+const editorNestedMd = (body: DocBody | null | undefined, markdown = ''): string => {
+  const tables: string[] = [];
+  return tables.reduce(
+    (n, t, i) => n.replace(`TERRA_EDITOR_TABLE_${i}`, t),
+    escDocsTableTemplates(
+      Array.isArray(body) && body.length > 0
+        ? (() => {
+            trace('serialize.editor.start', { blocks: body.length });
+            void {
+              length: body.length,
+              firstTypes: body.slice(0, 6).map((b) => (isRec(b) && typeof b._type === 'string' ? b._type : typeof b)),
+            };
+            let md = '';
+            let num = 1;
+            for (let i = 0; i < body.length; i++) {
+              const block = body[i];
+              if (!block) continue;
+              const listNum = listKind(block) === 'number' && listKind(body[i - 1]) === 'number' ? num + 1 : 1;
+              const text = editorBlockMd(block, listNum).trim();
+              void {
+                index: i,
+                type: isRec(block) && typeof block._type === 'string' ? block._type : typeof block,
+                textLength: text.length,
+                textHead: text.slice(0, 120),
+              };
+              if (!text) continue;
+              num = listNum;
+              if (md) {
+                const prevList = listKind(body[i - 1]);
+                const currList = listKind(block);
+                md += prevList && currList && prevList === currList ? '\n' : '\n\n';
+              }
+              md += text;
+            }
+            const src = escDocsTableTemplates(normDocsSpacing(md));
+            trace('serialize.editor.complete', { length: src.length });
+            return src;
+          })()
+        : fromBlockJsx(markdown || '').trim(),
+    )
+      .replace(HygieneRegex.REGEX_DOCSTABLE_S_HTML_S_G_REGEX(), (m) => {
+        tables.push(m);
+        return `TERRA_EDITOR_TABLE_${tables.length - 1}`;
+      })
+      .replace(
+        HygieneRegex.REGEX_TABLE_B_S_S_TABLE_GI_REGEX(),
+        (t) =>
+          `<DocsTable html={\`${toCodeJsx(fmtRawTable(t).trim()).replace(HygieneRegex.REGEX_G_REGEX_12(), '\\\\').replace(HygieneRegex.REGEX_G_REGEX_18(), '\\`').replace(HygieneRegex.REGEX_G_REGEX_16(), '\\$')}\`} />`,
+      ),
+  );
+};
+
+/**
+ * Serializes a problem block payload into the custom `ProblemBlock` JSX wrapper.
+ *
+ * @param b - Problem block record to serialize.
+ *
+ * @return `ProblemBlock` JSX wrapper, or fallback Markdown when serialization fails.
+ */
+const problemBlockMd = (b: Record<string, unknown>): string => {
+  try {
+    return `<ProblemBlock type=${quote(typeof b._type === 'string' ? b._type : 'unknown')} data={${JSON.stringify(b)}} />`;
+  } catch (err: unknown) {
+    console.error('[DOCS:content] Failed to serialize problem block.', { type: b._type, err });
+    return typeof b.markdown === 'string' ? fromBlockJsx(b.markdown) : '';
+  }
+};
+
+/**
+ * Serializes Portable Text blocks for the editor variant of the docs Markdown pipeline.
+ *
+ * @param b - Portable Text block to serialize.
+ * @param num - Ordered list number for nested list items.
+ * @param mode - Output mode to switch between docs and problem formatting.
+ *
+ * @return Editor Markdown block, with tables and problem blocks kept in editor-safe JSX.
+ */
+const editorBlockMd = (b: DocBlock, num = 1, mode: 'docs' | 'problem' = 'docs'): string => {
+  if (b._type === 'block') {
+    const text = (Array.isArray(b.c) && b.c.length > 0 ? b.c : Array.isArray((b as { children?: unknown[] }).children) ? (b as { children: unknown[] }).children : [])
+      .map((s) => {
+        if (ptText(s)) return renderMarks(s.text || '', Array.isArray(s.marks) ? s.marks : [], ptMarkDefs(b.markDefs));
+        return isRec(s) && typeof s._type === 'string' ? editorBlockMd(s as DocBlock, num, mode) : '';
+      })
+      .join('');
+    if (mode === 'docs' && TABLE_TAG.test(text)) {
+      const table = atomicTableHtml(text);
+      return table ? `\n${editorNestedMd(null, table)}\n` : '';
+    }
+    if (b.style && HygieneRegex.REGEX_H_1_6_U_REGEX().test(b.style)) return `\n${'#'.repeat(Number(b.style.slice(1)))} ${text}\n`;
+    if (b.listItem) return `\n${b.listItem === 'number' ? `${num}.` : '*'} ${text}\n`;
+    return text ? `\n${text}\n` : '';
+  }
+  switch (b._type) {
+    case 'accordion':
+    case 'tabs': {
+      if (mode === 'problem') return problemBlockMd({ ...b });
+      const syntax = b._type === 'tabs' ? '|||' : '===';
+      return (Array.isArray(b.items) ? b.items : [])
+        .map((i) => {
+          const content = editorNestedMd(i.content, i.markdown || '').trim();
+          return `${syntax}[${i.title || 'Section'}]\n\n${content ? `${content}\n\n` : ''}${syntax}`;
+        })
+        .join('\n\n');
+    }
+    case 'callout': {
+      const content = editorNestedMd(b.content, b.markdown || '');
+      return content ? `\n:::${b.kind}${b.title ? `[${b.title}]` : ''}\n\n${content}\n\n:::\n` : `\n:::${b.kind}${b.title ? `[${b.title}]` : ''}\n\n:::\n`;
+    }
+    case 'table': {
+      if (mode === 'problem') return problemBlockMd({ ...b });
+      const html = tableHtml(b.rows || []) || mdTableToHtml(fromBlockJsx(b.markdown || '').trim(), renderMd);
+      return html ? `\n${editorNestedMd(null, html)}\n` : '';
+    }
+    case 'math':
+      return `<DocsMath code=${quote(b.code || '')}${b.inline ? ' inline' : ''} />`;
+    case 'raw': {
+      const raw = atomicTableHtml(fromBlockJsx(b.markdown || '').trim());
+      if (!raw && TABLE_TAG.test(fromBlockJsx(b.markdown || '').trim())) return '';
+      return TABLE_TAG.test(raw) ? `\n${editorNestedMd(null, raw)}\n` : blockMd(b, num);
+    }
+    case 'paragraph': {
+      const md = fromBlockJsx(b.markdown || '').trim();
+      if (!TABLE_TAG.test(md)) return md;
+      const table = atomicTableHtml(md);
+      return table ? `\n${editorNestedMd(null, table)}\n` : '';
+    }
+    default:
+      return mode === 'problem' && PROBLEM_BLOCK_TYPES.includes(b._type as (typeof PROBLEM_BLOCK_TYPES)[number]) ? problemBlockMd({ ...b }) : blockMd(b, num);
+  }
+};
+
+/*//////////////////////////////////////////////////
+EXPORTS
+//////////////////////////////////////////////////*/
+
+/**
+ * Stringifies the Doc Content Body for the docs.
+ *
+ * @param body - Structured docs content to serialize.
+ *
+ * @return Markdown or MDX source for the provided body, or an empty string for empty input.
+ *
+ * @remarks
+ * Empty bodies return an empty string so callers can short-circuit easily.
+ */
+export const stringifyDocBody = (body: DocBody | null | undefined): string => {
+  trace('serialize.main.start', { blocks: Array.isArray(body) ? body.length : 0 });
+  if (!Array.isArray(body) || body.length === 0) return '';
+  void {
+    length: body.length,
+    firstTypes: body.slice(0, 6).map((b) => (isRec(b) && typeof b._type === 'string' ? b._type : typeof b)),
+  };
+  let md = '';
+  let num = 1;
+  for (let i = 0; i < body.length; i++) {
+    const block = body[i];
+    const listNum = listKind(block) === 'number' && listKind(body[i - 1]) === 'number' ? num + 1 : 1;
+    const text = sBlockMd(block, listNum).trim();
+    void {
+      index: i,
+      type: isRec(block) && typeof block._type === 'string' ? block._type : typeof block,
+      textLength: text.length,
+      textHead: text.slice(0, 120),
+    };
+    if (!text) continue;
+    num = listNum;
+    if (md) {
+      const prevList = listKind(body[i - 1]);
+      const currList = listKind(block);
+      md += prevList && currList && prevList === currList ? '\n' : '\n\n';
+    }
+    md += text;
+  }
+  const src = toCodeJsx(md).trim();
+  trace('serialize.main.complete', { length: src.length });
+  return src;
+};
+
+/**
+ * Serializes a problem editor body using the platform's Markdown list and block conventions.
+ *
+ * @param body - Problem editor body to serialize into Markdown source.
+ *
+ * @return Markdown source for the ordered editor blocks, or an empty string for an empty body.
+ */
+export const stringifyProblemEditorContentBody = (body: DocBody | null | undefined): string => {
+  if (!Array.isArray(body) || body.length === 0) return '';
+  let md = '';
+  let num = 1;
+  for (let i = 0; i < body.length; i++) {
+    const block = body[i];
+    if (!block) continue;
+    const list = listKind(block);
+    const text = editorBlockMd(block, list === 'number' && listKind(body[i - 1]) === 'number' ? num + 1 : 1, 'problem').trim();
+    if (!text) continue;
+    if (md) md += list && listKind(body[i - 1]) === list ? '\n' : '\n\n';
+    md += text;
+    num = list === 'number' ? num + 1 : 1;
+  }
+  return normDocsSpacing(md);
+};
+
+/**
+ * Serializes the current leaf content payload without inspecting ver history.
+ *
+ * @param content - Direct `leaf.content` value or a compatibility wrapper around it.
+ *
+ * @return Markdown or MDX for the active document body only.
+ *
+ * @remarks
+ * This is the preferred live-doc read path now that leaf content is stored directly.
+ */
+export const currDocMd = (content: unknown): string => {
+  void {
+    kind: typeof content,
+    isArray: Array.isArray(content),
+    hasContent: Boolean(content && typeof content === 'object' && 'content' in (content as Record<string, unknown>)),
+  };
+  if (typeof content === 'string') return normDocsSpacing(content.trim() === '<Testimonials />' ? TESTIMONIALS_EXPORT : content);
+  if (Array.isArray(content)) return normDocsSpacing(stringifyDocBody(content as DocBody));
+  if (isRec(content) && Array.isArray(content.content)) return normDocsSpacing(stringifyDocBody(content.content as DocBody));
+  if (isRec(content) && typeof content.content === 'string') return normDocsSpacing(content.content.trim() === '<Testimonials />' ? TESTIMONIALS_EXPORT : content.content);
+  return '';
+};

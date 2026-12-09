@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  quality:
+  hygiene:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,24 +18,15 @@ jobs:
         with:
           node-version-file: config/.nvmrc
           cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm run build
-      - run: pnpm run quality:all
-      - run: git diff --exit-code
-
-  package-build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+          cache-dependency-path: config/pnpm-lock.yaml
+      - uses: actions/setup-python@v5
         with:
-          node-version-file: config/.nvmrc
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v7
       - run: pnpm install --frozen-lockfile
+      - run: pnpm run docs:sanitize
       - run: pnpm run build
+      - run: pnpm run hygiene:all
 
   docs-build:
     runs-on: ubuntu-latest
@@ -46,7 +37,7 @@ jobs:
         with:
           node-version-file: config/.nvmrc
           cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
+          cache-dependency-path: config/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm run docs
 
@@ -62,9 +53,11 @@ jobs:
         with:
           node-version-file: config/.nvmrc
           cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
+          cache-dependency-path: config/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run build
+      - run: pnpm exec astro build --config config/astro.config.mjs
       - uses: Terra-Symposium/standards/packages/testing@3d782b9dfc4cc5b421ccbe395d65aacec9d8956d
         with:
           manifest: config/tests.json

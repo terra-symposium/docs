@@ -29,6 +29,8 @@ import { Add as AddIcon, Link as LinkIcon, TextBold as BoldIcon, TextItalic as I
 import { BlockContext } from './context.js';
 import {
   Button,
+  CodeBlock,
+  CodeBlockContent,
   Cmd,
   CmdEmpty,
   CmdGroup,
@@ -927,7 +929,9 @@ function UnsupportedBlock({ attributes: attrs, children, node }: BlockObjectRend
   return (
     <div {...attrs} contentEditable={false} data-docs-unsupported-block={src._type}>
       <p className="text-sm text-primary-10">Unsupported document block ({src._type}) retained in source.</p>
-      <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded border border-primary-5 p-3 text-xs">{JSON.stringify(src, null, 2)}</pre>
+      <CodeBlock>
+        <CodeBlockContent wrap>{JSON.stringify(src, null, 2)}</CodeBlockContent>
+      </CodeBlock>
       {children}
     </div>
   );

@@ -38,10 +38,26 @@ import { useEffect, useRef, useState } from 'react';
 
 // COMPONENTS
 import { ErrBoundary } from '@terra-symposium/boundaries/react';
-import { Button, Dialog, DialogContent, AlertError, Label, DialogHeader, DialogTitle, Input, Select, SelectContent, SelectItem, SelectTrigger } from '@terra-symposium/styling/ui';
+import {
+  Button,
+  CodeBlock as StylingCodeBlock,
+  CodeBlockCopyButton,
+  CodeBlockHeader as StylingCodeBlockHeader,
+  CodeBlockTitle,
+  Dialog,
+  DialogContent,
+  AlertError,
+  Label,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+} from '@terra-symposium/styling/ui';
 import * as HygieneRegex from '../../../lib/regex.mjs';
 import { EditorView } from '@codemirror/view';
-import { Checkmark, Copy } from '@carbon/icons-react';
 import { Compartment, EditorSelection, EditorState } from '@codemirror/state';
 
 // DATA
@@ -126,7 +142,6 @@ function langOf(v: string): string {
  * Renders a code block as a static preview or an editable CodeMirror surface and relays source changes to the host.
  *
  * @param blockOpts Source text, language, display mode, and optional endpoint or editor controls.
- * @param blockOpts.className Additional classes merged into the outer code surface.
  * @param blockOpts.code Code value shown in the preview or loaded into CodeMirror.
  * @param blockOpts.docsSource Marks code as Markdown-authored Docs source for preview normalization.
  * @param blockOpts.language Language identifier used for syntax highlighting and, when enabled, language selection.
@@ -180,7 +195,6 @@ function langOf(v: string): string {
 export function CodeBlock(
   blockOpts:
     | {
-        className?: string;
         code?: unknown;
         docsSource?: boolean;
         language: string;
@@ -196,7 +210,6 @@ export function CodeBlock(
         onLanguageChange?: (lang: string, code: string) => void;
       }
     | {
-        className?: string;
         code?: unknown;
         docsSource?: boolean;
         language: string;
@@ -220,7 +233,6 @@ export function CodeBlock(
         return `\n<Code${p}>\n${/* prettier-ignore */ e !== undefined ? e.replace(HygieneRegex.REGEX_G_REGEX_11(), '$1').replace(HygieneRegex.REGEX_N_G_REGEX_2(), '\n') : (v || '').trim()}\n</Code>\n`;
       })
     : code;
-  const [copied, setCopied] = useState(false);
   const [resCode, setResCode] = useState(() => viewCode);
   const [receivedState, setReceivedState] = useState<'error' | 'loading' | 'received'>(src ? 'loading' : 'received');
   const [receivedErr, setReceivedErr] = useState('');
@@ -620,29 +632,18 @@ export function CodeBlock(
   // RENDER
   return (
     <ErrBoundary name="CodeBlock">
-      <div
-        className={cn(
-          'code-block relative m-0 flow-root w-full max-w-full overflow-hidden rounded-sm border border-primary-6 bg-primary-1',
-          '[&_.cm-editor]:!h-auto [&_.cm-editor]:!max-h-none [&_.cm-editor]:!bg-primary-1',
-          '[&_.cm-scroller]:!h-auto [&_.cm-scroller]:!max-h-none [&_.cm-scroller]:overflow-x-auto [&_.cm-scroller]:overflow-y-hidden',
-          '[&_.cm-scroller]:!text-[13px] [&_.cm-scroller]:!leading-[16px]',
-          '[&_.cm-content]:!my-0 [&_.cm-content]:!min-h-0 [&_.cm-content]:whitespace-pre [&_.cm-content]:break-normal',
-          '[&_.cm-line]:!min-h-[16px]',
-          '[&_.cm-gutters]:!border-r [&_.cm-gutters]:!border-r-primary-6 [&_.cm-gutters]:!bg-primary-1 [&_.cm-gutters]:!text-primary-10',
-          '[&_.cm-gutterElement]:!font-mono [&_.cm-gutterElement]:!text-[13px] [&_.cm-gutterElement]:!tabular-nums',
-          fullHeight && 'flex min-h-[50vh] flex-col [&_.cm-editor]:!min-h-[calc(50vh-1.75rem)] [&_.cm-scroller]:!min-h-[calc(50vh-1.75rem)]',
-          'transition-all duration-200',
-          blockOpts.className,
-        )}
+      <StylingCodeBlock
+        editor
+        fullHeight={fullHeight}
         data-docs-code-block={blockOpts.tone}
         data-docs-code-editor
         data-docs-code-source={src || 'local'}
         contentEditable={blockOpts.tone === 'edit' ? false : undefined}
         suppressContentEditableWarning
       >
-        <div className="code-header flex items-center justify-between gap-2 border-b border-primary-6 bg-primary-2 px-2 py-px">
+        <StylingCodeBlockHeader>
           {blockOpts.tone === 'view' || !(blockOpts.tone === 'edit' ? blockOpts.languageEditable !== false && !src : false) ? (
-            <p className="!my-0 text-xs font-medium text-primary-11">{langOf(curLang)}</p>
+            <CodeBlockTitle>{langOf(curLang)}</CodeBlockTitle>
           ) : (
             <Select
               size="xs"
@@ -664,22 +665,8 @@ export function CodeBlock(
               </SelectContent>
             </Select>
           )}
-          <Button
-            variant="outline"
-            size="xs"
-            className="aspect-square size-6"
-            aria-label={copied ? 'Copied' : 'Copy'}
-            title={copied ? 'Copied' : 'Copy'}
-            onClick={() => {
-              void navigator.clipboard.writeText(resCode).then(() => {
-                setCopied(true);
-                window.setTimeout(() => setCopied(false), 1200);
-              });
-            }}
-          >
-            {copied ? <Checkmark aria-hidden="true" /> : <Copy aria-hidden="true" />}
-          </Button>
-        </div>
+          <CodeBlockCopyButton value={resCode} />
+        </StylingCodeBlockHeader>
         <div {...(!src && { ref: host })} className={cn('code-body w-full max-w-full overflow-x-auto overflow-y-hidden text-inherit', fullHeight && 'min-h-0 flex-1')}>
           {src ? (
             <div className="min-w-0 max-w-full" data-docs-code-source={src} data-state={receivedState}>
@@ -717,7 +704,7 @@ export function CodeBlock(
             </div>
           )}
         </div>
-      </div>
+      </StylingCodeBlock>
     </ErrBoundary>
   );
 }

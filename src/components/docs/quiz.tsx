@@ -11,7 +11,7 @@ IMPORTS
 import { createContext, useCallback, useContext, useState } from 'react';
 
 // COMPONENTS
-import { Button, Fieldset, Input, Legend, MappedFormFields, RadioGroup, RadioGroupCard } from '@terra-symposium/styling/ui';
+import { Button, CodeBlock, CodeBlockContent, Fieldset, Input, Legend, MappedFormFields, RadioGroup, RadioGroupCard } from '@terra-symposium/styling/ui';
 
 // DATA
 import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
@@ -592,7 +592,14 @@ export function Quiz({ quiz, renderMd }: { quiz: QuizDocument; renderMd?: (md: s
   const [idx, setIdx] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
   const q = questions[idx];
-  const render = (src: string): ReactNode => (renderMd ? renderMd(src) : <pre>{src}</pre>);
+  const render = (src: string): ReactNode =>
+    renderMd ? (
+      renderMd(src)
+    ) : (
+      <CodeBlock>
+        <CodeBlockContent wrap>{src}</CodeBlockContent>
+      </CodeBlock>
+    );
 
   // QUIZ HELPERS
   const moveTo = (next: number): void => {

@@ -389,7 +389,7 @@ SHARED EDITOR BEHAVIOR
     background-color: revert;
     color: revert;
   }
-  pre:not([data-docs-code-enhanced='true'], [data-docs-code-fallback='true']) {
+  pre:not([data-docs-code-enhanced='true'], [data-docs-code-fallback='true'], [data-slot='code-block-content']) {
     @apply rounded-lg border border-primary-6 bg-primary-2 text-[0.8125rem] text-primary-12;
     > code { @apply bg-transparent text-inherit; }
   }

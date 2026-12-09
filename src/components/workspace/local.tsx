@@ -222,7 +222,7 @@ export function DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.
         return {
           capabilities: {
             read: true,
-            write: true,
+            write: false,
             navigationWrite: false,
             reorder: false,
             attachments: false,
@@ -372,7 +372,7 @@ export function DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.
       }, [aPath, availablePages, desc, homePath, hue, page, rootPath, title, tree])}
       tree={tree}
       pathname={aPath}
-      permission="write"
+      permission="read"
       staticContent
       {...page}
       title={page?.title ?? title}

@@ -8,7 +8,8 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // COMPONENTS
-import { DocsRichBlock, CodeBlock, NodesBlock } from '../../../dist/lib/components/docs/blocks/index.js';
+import { Alert, AlertTitle } from '@terra-symposium/styling/ui';
+import { CalloutIcon, calloutVariant, CodeBlock, DocsRichBlock, NodesBlock } from '../../../dist/lib/components/docs/blocks/index.js';
 
 // TYPES
 import type { ComponentType, ReactNode } from 'react';
@@ -66,10 +67,11 @@ function asJson(val: unknown): unknown {
 export function DocsCallout({ kind, title, children }: MdxProps) {
   const safeKind = asText(kind).replace(/[^a-z0-9-]/gi, '') || 'note';
   return (
-    <aside className={`callout ${safeKind}`} data-docs-aside={safeKind}>
-      <strong className="title">{asText(title) || safeKind}</strong>
+    <Alert className="my-0 flow-root" data-docs-aside={safeKind} role="note" variant={calloutVariant(safeKind)}>
+      <CalloutIcon kind={safeKind} />
+      <AlertTitle>{asText(title) || (safeKind === 'note' ? 'Note' : safeKind)}</AlertTitle>
       <div className="flow copy">{children}</div>
-    </aside>
+    </Alert>
   );
 }
 

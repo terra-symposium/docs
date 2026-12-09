@@ -9,12 +9,13 @@ IMPORTS
 
 // API
 import { useEditor } from '@portabletext/editor';
+import { Chemistry as ExampleIcon, ErrorFilled as ErrorIcon, Idea as TipIcon, Information as NoteIcon, WarningAlt as WarningIcon } from '@carbon/icons-react';
 
 // COMPONENTS
+import { Alert, AlertTitle, Input } from '@terra-symposium/styling/ui';
 import { ErrBoundary } from '@terra-symposium/boundaries/react';
-import { Input } from '@terra-symposium/styling/ui';
-import React from 'react';
 import { Editor } from './shared.js';
+import React from 'react';
 
 // TYPES
 import type { Content, DocsBlock, PortableTextBlockEditorProps, PortableTextBlockRendererProps } from '../../../lib/types.js';
@@ -28,6 +29,33 @@ TYPES
  * Sanity Portable Text callout data consumed by the docs editor and renderer.
  */
 type CalloutBlock = DocsBlock<'callout'>;
+
+/**
+ * Returns the Carbon icon used in the shared Alert icon slot for a callout kind.
+ *
+ * @param kind - Authored callout kind.
+ *
+ * @return Decorative Carbon icon for the callout kind.
+ */
+export function CalloutIcon({ kind }: { kind: string }): JSX.Element {
+  const Icon = kind === 'tip' ? TipIcon : kind === 'example' ? ExampleIcon : kind === 'caution' || kind === 'warning' ? WarningIcon : kind === 'danger' || kind === 'error' ? ErrorIcon : NoteIcon;
+  return <Icon aria-hidden="true" className="size-4" />;
+}
+
+/**
+ * Maps authored callout kinds to the shared Alert surface variants.
+ *
+ * @param kind - Authored callout kind.
+ *
+ * @return The Alert surface variant for the callout kind.
+ */
+export function calloutVariant(kind: string): 'gray-tonal' | 'primary-tonal' | 'success-tonal' | 'caution-tonal' | 'destructive-tonal' {
+  if (kind === 'tip') return 'primary-tonal';
+  if (kind === 'example') return 'success-tonal';
+  if (kind === 'caution' || kind === 'warning') return 'caution-tonal';
+  if (kind === 'danger' || kind === 'error') return 'destructive-tonal';
+  return 'gray-tonal';
+}
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -45,10 +73,13 @@ function Callout({ block }: { block: CalloutBlock }): JSX.Element {
   const kind = typeof block.kind === 'string' ? block.kind : 'note';
   return (
     <ErrBoundary name="CalloutBlock">
-      <aside className="block [&>:first-child]:!mt-0 [&>:last-child]:!mb-0" data-docs-aside={kind}>
-        <h4 className="title">{typeof block.title === 'string' ? block.title : kind === 'note' ? 'Note' : kind}</h4>
-        <Editor content={(block.content ?? []) as unknown as Content} docsAttachments={[]} nested readOnly />
-      </aside>
+      <Alert className="my-0 flow-root" data-docs-aside={kind} role="note" variant={calloutVariant(kind)}>
+        <CalloutIcon kind={kind} />
+        <AlertTitle>{typeof block.title === 'string' ? block.title : kind === 'note' ? 'Note' : kind}</AlertTitle>
+        <div className="flow copy">
+          <Editor content={(block.content ?? []) as unknown as Content} docsAttachments={[]} nested readOnly />
+        </div>
+      </Alert>
     </ErrBoundary>
   );
 }
@@ -70,7 +101,8 @@ function CalloutEditor({ attributes: attrs, children, node, path }: PortableText
   const kind = typeof block.kind === 'string' ? block.kind : 'note';
   return (
     <ErrBoundary name="CalloutEditor">
-      <aside {...attrs} contentEditable={false} className="block rounded-md border border-primary-5 p-4" data-block="callout" data-docs-aside={kind}>
+      <Alert {...attrs} contentEditable={false} className="my-0 flow-root" data-block="callout" data-docs-aside={kind} role="note" variant={calloutVariant(kind)}>
+        <CalloutIcon kind={kind} />
         <Input
           aria-label="Callout title"
           className="mb-3 border-0 bg-transparent px-0 text-lg font-bold shadow-none"
@@ -100,7 +132,7 @@ function CalloutEditor({ attributes: attrs, children, node, path }: PortableText
           }
         />
         {children}
-      </aside>
+      </Alert>
     </ErrBoundary>
   );
 }

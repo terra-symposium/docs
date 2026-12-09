@@ -411,7 +411,7 @@ export function DocsStaticWorkspace({
     navigationMode: 'document',
     capabilities: {
       read: true,
-      write: true,
+      write: false,
       navigationWrite: false,
       reorder: false,
       attachments: false,
@@ -594,7 +594,7 @@ export function DocsStaticWorkspace({
           host={host}
           tree={tree}
           pathname={currPath}
-          permission="write"
+          permission="read"
           path={a?.leaf.path ?? docPath}
           title={edited?.title ?? initialTitle}
           {...(effectivePageDesc ? { description: effectivePageDesc } : {})}

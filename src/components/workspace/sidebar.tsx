@@ -270,6 +270,7 @@ export function Nav({
   pathname,
   permission,
   userData,
+  onUserClick,
   siteTitle = 'Terra Symposium',
   siteDescription: siteDesc,
   homePath = '/',
@@ -279,6 +280,7 @@ export function Nav({
   pathname: string;
   permission: import('../../lib/types.js').DocsPermissionLevel;
   userData?: DocsHostUser | null | undefined;
+  onUserClick?: (() => void) | undefined;
   siteTitle?: string | undefined;
   siteDescription?: string | undefined;
   homePath?: string | undefined;
@@ -3620,25 +3622,33 @@ export function Nav({
         {/* USER */}
         <SidebarFooter className="!flex-row justify-between">
           <div className="mr-auto flex min-w-0 items-center gap-2 pl-0 text-sm text-primary-11" title={userLabel}>
-            <Avatar size="sm" aria-label={userLabel}>
-              {userData?.image ? <AvatarImg src={userData.image} alt={userLabel} /> : null}
-              <AvatarFallback>
-                {userData ? (
-                  (userData.name ?? userData.email ?? '?')
-                    .split(/[\s@._-]+/)
-                    .filter(Boolean)
-                    .slice(0, 2)
-                    .map((p) => p[0]?.toUpperCase())
-                    .join('') || '?'
-                ) : (
-                  <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none">
-                    <circle cx="12" cy="8" r="3.25" stroke="currentColor" strokeWidth="1.6" />
-                    <path d="M5.5 20c.55-3.6 2.9-5.5 6.5-5.5s5.95 1.9 6.5 5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                  </svg>
-                )}
-              </AvatarFallback>
-            </Avatar>
-            <span className="min-w-0 truncate">{userLabel}</span>
+            <Button
+              type="button"
+              variant="ghost"
+              className="size-9 shrink-0 rounded-full p-0"
+              aria-label={userData ? `Account: ${userLabel}` : 'Account'}
+              title={userData ? `Account: ${userLabel}` : 'Account'}
+              onClick={onUserClick}
+            >
+              <Avatar size="sm" aria-hidden="true">
+                {userData?.image ? <AvatarImg src={userData.image} alt="" /> : null}
+                <AvatarFallback>
+                  {userData ? (
+                    (userData.name ?? userData.email ?? '?')
+                      .split(/[\s@._-]+/)
+                      .filter(Boolean)
+                      .slice(0, 2)
+                      .map((p) => p[0]?.toUpperCase())
+                      .join('') || '?'
+                  ) : (
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none">
+                      <circle cx="12" cy="8" r="3.25" stroke="currentColor" strokeWidth="1.6" />
+                      <path d="M5.5 20c.55-3.6 2.9-5.5 6.5-5.5s5.95 1.9 6.5 5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                    </svg>
+                  )}
+                </AvatarFallback>
+              </Avatar>
+            </Button>
           </div>
           <Button
             variant="primary-underline"

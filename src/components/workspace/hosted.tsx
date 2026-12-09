@@ -354,6 +354,7 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
           {...workspaceOpts}
           tree={workspaceOpts.tree as unknown as Tree[]}
           userData={workspaceOpts.userData ?? null}
+          onUserClick={workspaceOpts.onUserClick}
           content={workspaceOpts.content as string | DocVer[] | DocBody | undefined}
           viewContent={workspaceOpts.renderContent}
         />
@@ -2382,6 +2383,7 @@ function DocsWorkspaceScaffold({
   pathname: initPathname,
   permission,
   userData,
+  onUserClick,
   description: initDesc,
   contributors: initContributors,
   updatedAt: initUpdatedAt,
@@ -2407,6 +2409,7 @@ function DocsWorkspaceScaffold({
     _type?: string;
     [key: string]: unknown;
   } | null;
+  onUserClick?: (() => void) | undefined;
   description?: string | undefined;
   full?: boolean;
   standalone?: boolean;
@@ -2978,6 +2981,7 @@ function DocsWorkspaceScaffold({
               },
             }
           : {})}
+        onUserClick={onUserClick}
         siteTitle={host?.siteTitle ?? 'Terra Symposium'}
         {...(host?.siteDescription === undefined ? {} : { siteDescription: host.siteDescription })}
         homePath={host?.homePath ?? docsRootPath()}

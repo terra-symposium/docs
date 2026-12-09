@@ -29,7 +29,8 @@
     "src/lib/docs/local-markdown.ts",
     "src/components/SiteLayout.astro",
     "src/components/NotFound.astro",
-    "src/lib/regex.mjs"
+    "src/lib/regex.mjs",
+    "runtime"
   ],
   "exports": {
     "./authoring/authoring.md": "./docs/0-consumer/1-authoring/1-leaf.mdx",
@@ -65,10 +66,14 @@
     "./datatable": {
       "types": "./dist/lib/components/datatable/index.d.ts",
       "import": "./dist/lib/components/datatable/index.js"
-    }
+    },
+    "./runtime": "./runtime/server.mjs",
+    "./netlify/docs": "./runtime/netlify/docs.mjs",
+    "./netlify/auth": "./runtime/netlify/auth.mjs"
   },
   "bin": {
-    "docs": "bin/docs.mjs"
+    "docs": "bin/docs.mjs",
+    "docs-instance": "runtime/cli.mjs"
   },
   "docs": {
     "title": "Docs",
@@ -147,6 +152,7 @@
     "@radix-ui/react-popover": "^1.1.15",
     "@tanstack/react-table": "^8.21.3",
     "@terra-symposium/boundaries": "latest",
+    "@terra-symposium/auth": "^0.2.0",
     "@terra-symposium/styling": "0.4.0",
     "@uiw/codemirror-theme-github": "^4.25.9",
     "@xstate/react": "6.1.0",
@@ -161,13 +167,16 @@
     "lexical": "^0.35.0",
     "marked": "^18.1.1",
     "nanostores": "^1.3.0",
+    "nodemailer": "^10.1.0",
     "pdf-lib": "^1.17.1",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-leaflet": "^4.2.1",
     "sonner": "^1.4.41",
     "use-sync-external-store": "1.7.0",
-    "yaml": "^2.7.0"
+    "yaml": "^2.7.0",
+    "vite": "^8.4.2"
   },
   "license": "Apache-2.0"
 }

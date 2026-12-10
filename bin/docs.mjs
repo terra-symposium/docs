@@ -238,7 +238,7 @@ if (!['dev', 'build', 'preview'].includes(mode)) {
 }
 if (mode === 'dev') {
   const cacheRoots = new Set([root, consumerProject.root]);
-  for (const cacheRoot of cacheRoots) await clearDocsDevCaches(cacheRoot);
+  for (const cacheRoot of cacheRoots) await clearDocsDevCaches(cacheRoot, root);
 }
 if (mode !== 'preview') await buildSearchIndex();
 if (port) args.push('--port', String(port));

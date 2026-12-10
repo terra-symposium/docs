@@ -48,3 +48,24 @@ test('Docs dev clears linked caches without removing their links', async () => {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('Docs dev accepts a workspace cache link within the repository', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'terra-docs-workspace-cache-'));
+  try {
+    const consumer = join(root, 'config');
+    const target = join(root, 'dist/cache/config');
+    await mkdir(join(consumer, 'node_modules'), { recursive: true });
+    await mkdir(target, { recursive: true });
+    await writeFile(join(target, 'stale'), 'old');
+    const link = join(consumer, 'node_modules/.cache');
+    await symlink('../../dist/cache/config', link);
+
+    await clearDocsDevCaches(consumer, root);
+
+    assert.equal(existsSync(join(target, 'stale')), false);
+    assert.equal(existsSync(target), true);
+    assert.equal(await readlink(link), '../../dist/cache/config');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

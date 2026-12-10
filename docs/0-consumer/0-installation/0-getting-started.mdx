@@ -1,0 +1,139 @@
+---
+title: Getting Started
+description: Choose a workflow and document source, then preview and publish your site.
+---
+
+## 1. Project
+
+:::caution[Prerequisites]
+
+Use Node.js 24.12 or newer and pnpm 10.30.3 or newer for the Docs CLI. React 19 and React DOM are peer dependencies for a manual React host. Keep that host in its own project and Git repository.
+
+:::
+
+Automatic uses the ready-made site. Manual lets you change application code, appearance, routes, and features. Both generate navigation and pages from documents.
+
+|||[Automatic]
+
+Off-the-shelf, CLI created, project visualising your docs.
+
+### Initialise
+
+```sh
+pnpm dlx @terra-symposium/docs init my-docs
+```
+
+|||
+
+|||[Manual]
+
+Customise your Docs site through a React application. See [Docs technical review](/1-developer/0-components/2-technical-review/) for the component contracts and customization options:
+
+- Edit or display one document with `Docs`.
+- Read a local document tree with `DocsLocalWorkspace`.
+- Connect browser editing to a remote service with `DocsWorkspace`.
+- Supply your own site shell and navigation with `DocsSiteLayout` or `DocsStaticWorkspace`.
+- Register custom blocks or disable built-in blocks.
+- Add quiz generation and reference data.
+- Change the visual styling.
+
+### Initialise
+
+```sh
+pnpm create vite my-docs --template react-ts
+pnpm --dir my-docs install
+pnpm --dir my-docs add @terra-symposium/docs @terra-symposium/styling
+```
+
+|||
+
+## Storage
+
+Local and remote describe where documents live and how they are edited.
+
+|||[Local]
+
+Keep Markdown in the project checkout and edit it as tracked files.
+
+### Initialise
+
+Use a `docs/` tree as the local document source. The CLI starter creates one, and an existing project can use its own. Both workflows can read these files.
+
+If neither `docs/index.md` nor `docs/index.mdx` exists, the repository `README.md` becomes the home page. To use a browser edit, select **Edit**, press **Save**, replace the source file with the downloaded Markdown, then commit and deploy it. The browser cannot write to the repository. Use [Tree](/0-consumer/1-authoring/0-tree/) for page order and [Blocks](/0-consumer/1-authoring/2-blocks/) for rich content.
+
+### Transfer
+
+After connecting a PostgreSQL tree:
+
+```sh
+docs source push
+```
+
+|||
+
+|||[Remote]
+
+Keep documents in PostgreSQL. A connected host can edit them through the browser; either workflow can generate pages from the database tree.
+
+### Initialise
+
+```sh
+docs source connect postgres --url-env DOCS_DATABASE_URL --tree handbook
+```
+
+Set `DOCS_DATABASE_URL` in the environment or CI secret store. The CLI creates the database table and saves only the environment variable name and tree name in `package.json`.
+
+For browser editing, connect an authenticated [remote workspace](/1-developer/0-components/2-technical-review/#connect-a-remote-workspace).
+
+### Transfer
+
+```sh
+docs source pull
+```
+
+|||
+
+## Configure
+
+The automatic starter includes `package.json` scripts and Docs settings. Set the site title, description, public origin, base path, and output directory for your deployment; the CLI also accepts `--title`, `--description`, `--site`, `--base`, and `--out` overrides. These settings configure site generation and publication, not where documents are stored.
+
+| Setting        | Purpose                                                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `title`        | Name the site, defaults to repo title.                                                                                                     |
+| `description`  | Describe the site, defaults to repo description.                                                                                           |
+| `site`, `base` | Set the public origin and path. For `https://docs.example.com/handbook/`, use `site: "https://docs.example.com"` and `base: "/handbook/"`. |
+| `out`          | Select the output folder; the starter uses `dist/docs`.                                                                                    |
+| `host`, `port` | Set the local preview address; restart preview after changing them.                                                                        |
+
+## Author
+
+A page needs a title, short description, and body beginning with an H2. A file-backed Markdown page can look like this, whether it is stored locally or in the remote source staged for a build:
+
+:::example[A first guide]
+
+`docs/0-guides/0-install.md`
+
+```md
+---
+title: Install Acme
+description: Set up your first Acme project.
+sidebar:
+  label: Install
+---
+
+## Prepare your project
+
+Install the tools your project needs before continuing.
+```
+
+:::
+
+Folders create navigation trees and branches. Number prefixes set their order and remain in the URL. Keep assets beside their owning page and use relative paths. See [Tree](/0-consumer/1-authoring/0-tree/) for ordering and hidden leaves, [Leaf](/0-consumer/1-authoring/1-leaf/) for page authoring, and [Blocks](/0-consumer/1-authoring/2-blocks/) for supported content forms.
+
+## Run
+
+| Task                            | Automatic             | Manual                |
+| ------------------------------- | --------------------- | --------------------- |
+| Fetch remote documents, if used | `docs source pull`    | `docs source pull`    |
+| Start site                      | `pnpm run docs`       | `pnpm run docs`       |
+| Build site                      | `pnpm run docs:build` | `pnpm run docs:build` |

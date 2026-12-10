@@ -40,7 +40,7 @@ tests/
 
 `tests/browser/` contains cross-domain browser checks such as first-paint behavior. The Skills compiler is a separate package, so its tests remain in `packages/skills/tests/`; the unit runner includes them. Do not create parallel feature folders at the root when an owning domain already exists.
 
-`tests/site/visibility.test.mjs` owns `site/src/lib/visibility.mjs`: it verifies underscore-prefixed path segments across slash styles and frontmatter precedence (`sidebar.hidden`, then `hidden`, then `visibility`). A non-null sidebar value takes precedence; `null` falls through to the next authored field. The source map links both the exported predicate and its path-segment callback to these cases.
+`tests/site/visibility.test.mjs` owns `src/site/src/lib/visibility.mjs`: it verifies underscore-prefixed path segments across slash styles and frontmatter precedence (`sidebar.hidden`, then `hidden`, then `visibility`). A non-null sidebar value takes precedence; `null` falls through to the next authored field. The source map links both the exported predicate and its path-segment callback to these cases.
 
 Use `<behavior>.test.mjs` for Node cases and `<flow>.spec.ts` for Playwright cases. Keep filenames short: the parent folder supplies the domain, so avoid repeating it in the filename. A test title should state the behavior and important boundary. Add a stable `@terra-test-id` when the case participates in canonical evidence or a source-coverage mapping.
 

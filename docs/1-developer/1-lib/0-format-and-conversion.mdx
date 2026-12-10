@@ -1,0 +1,38 @@
+---
+title: Document format and conversion
+description: Follow Markdown and Portable Text through parsing, editing, and export.
+---
+
+## Values
+
+Docs uses Portable Text values for the editor and viewer. Markdown is the file-backed interchange format. The conversion boundary translates headings, marks, links, images, and rich blocks between them; unsupported structured content must remain visible rather than disappear.
+
+| Operation     | Input                              | Output              | Important boundary                         |
+| ------------- | ---------------------------------- | ------------------- | ------------------------------------------ |
+| `mdToDocsVal` | Markdown source                    | Portable Text value | Parse syntax before mounting the editor.   |
+| `docsValToMd` | Portable Text value                | Markdown source     | Preserve supported content on export.      |
+| `splitMdSrc`  | Markdown with optional YAML header | Header and body     | Keep metadata separate from editable body. |
+| `editedMdSrc` | Original source and edits          | Updated Markdown    | Reject invalid original frontmatter.       |
+
+## Conversion lifecycle
+
+1. Split source frontmatter from the Markdown body.
+2. Parse the body into Portable Text for the editor.
+3. Convert the changed value back to Markdown and restore its metadata.
+4. Give the resulting Markdown to the owning host for saving.
+
+The leaf record owns metadata such as title and sidebar visibility. The editor callback changes content in memory; it does not write a file or publish a revision. An export preserves supported rich blocks and shows unsupported source visibly. A local workspace downloads the result; a remote host checks authorization and revision before saving a draft.
+
+The conversion functions operate on content. They do not decide a leaf's route, permission, or storage destination. Those decisions belong to the site catalog or host adapter.
+
+## Failure and recovery
+
+| Condition                    | Expected handling                                                                                                |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Invalid frontmatter          | Reject metadata edits and retain the original file; body-only edits keep the original header without validation. |
+| Unsupported structured block | Keep an escaped representation visible for inspection rather than dropping it.                                   |
+| Save rejected by a host      | Keep the editor value available for retry; do not claim publication.                                             |
+
+## Relative assets
+
+Resolve a local image against its owning leaf and the deployment base. Preserve external URLs and fragments. An exported browser edit is a download: the local workspace cannot write it into Git on behalf of the user.

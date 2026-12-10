@@ -1,0 +1,41 @@
+---
+title: Local and PostgreSQL sources
+description: Connect PostgreSQL, synchronize a tree, and recover from transfer conflicts.
+---
+
+## Storage model
+
+Local documents are Markdown and assets under the project's `docs/` directory. A PostgreSQL source stores the same relative paths as binary rows in `docs_tree_files`, keyed by tree and path. The CLI transfers the complete tree, including attachments. It stores the connection variable's **name** and tree name in `package.json`; the connection string remains in the environment.
+
+The static site builder reads local `docs/` files. Pull the selected PostgreSQL tree before previewing or building it. A custom host may read a remote workspace directly through its own adapter; the CLI transfer does not implement that adapter.
+
+## Connect
+
+Set a server-side environment variable containing the PostgreSQL connection string. From the project root, connect a named tree:
+
+```sh
+docs source connect postgres --url-env DOCS_DATABASE_URL --tree handbook
+```
+
+`connect` verifies the database connection and records `{ provider: "postgres", urlEnv: "DOCS_DATABASE_URL", tree: "handbook" }` under `docs.source`. It does not copy content. Use `docs source status` to see each side's file count and whether it changed since the last completed synchronization. The local `.docs/source-state.json` stores hashes, not document content or credentials.
+
+## Transfer
+
+| Goal                                   | Command                  | Result                                                               |
+| -------------------------------------- | ------------------------ | -------------------------------------------------------------------- |
+| Seed an empty PostgreSQL tree          | `docs source push`       | Copies local Markdown and assets into the named tree.                |
+| Stage PostgreSQL documents for a build | `docs source pull`       | Atomically replaces local `docs/` with the remote tree.              |
+| Inspect changes after a transfer       | `docs source status`     | Reports counts and changed or unchanged state.                       |
+| Stop using this source                 | `docs source disconnect` | Removes the source setting and sync state; leaves both trees intact. |
+
+`push` serializes the PostgreSQL tree with a transaction and advisory lock. `pull` stages files and swaps the local tree. Both retain relative paths and binary contents. A successful command prints the number of files transferred.
+
+## Recover from a conflict
+
+A first push refuses to replace a nonempty PostgreSQL tree. A first pull refuses to replace a nonempty local tree. After a sync, each direction checks the destination against its last known hashes. If the destination changed, the command stops with “changed since the last sync.”
+
+For a push conflict, run `docs source pull` after preserving any local edits, review the resulting files, then push the reconciled tree. For a pull conflict, commit or copy the local edits first, then run `docs source pull`.
+
+Use `--force` with `push` or `pull` only after choosing which complete tree should replace the other; it also permits transferring an empty tree. If local files change during a pull, the CLI aborts and asks you to retry.
+
+A failed database transaction rolls back. A failed local swap restores its previous directory where possible. After a failure, use `docs source status` and inspect both sides before retrying.

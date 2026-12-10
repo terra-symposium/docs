@@ -73,7 +73,7 @@ test('accordion bodies can contain fenced delimiter examples', () => {
 });
 
 test('Get started preview tabs parse as one complete group', async () => {
-  const src = await readFile(new URL('../../docs/0-consumer/0-installation/0-getting-started.md', import.meta.url), 'utf8');
+  const src = await readFile(new URL('../../docs/0-consumer/0-installation/0-getting-started.mdx', import.meta.url), 'utf8');
   // hygiene-ignore single-use -- Keep the parsed tab groups distinct from the rendered HTML assertions below.
   const groups = mdToDocsVal(src).filter((block) => block._type === 'tabs');
   assert.ok(groups.some((group) => group.items.map((item) => item.title).join(',') === 'Preview,Build,Check'));

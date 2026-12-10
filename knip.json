@@ -8,7 +8,7 @@
     "*.config.{mjs,cjs,js,ts}",
     "config/tailwind*.{mjs,cjs}",
     "src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,astro}",
-    "site/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,astro}",
+    "src/site/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,astro}",
     "tests/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,astro}"
   ],
   "project": [
@@ -17,7 +17,7 @@
     "config/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,astro}",
     "scripts/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,astro}",
     "src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,astro}",
-    "site/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,astro}",
+    "src/site/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,astro}",
     "tests/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,astro}"
   ]
 }

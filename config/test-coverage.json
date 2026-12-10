@@ -4,14 +4,14 @@
     "bin/arguments.mjs",
     "bin/init.mjs",
     "scripts/audit-utils.mjs",
-    "site/base-path-remark-plugin.mjs",
-    "site/src/components/DocsSiteIsland.tsx",
-    "site/src/components/DocsSiteSearch.tsx",
-    "site/src/components/QuizDemo.tsx",
-    "site/src/lib/catalog.ts",
-    "site/src/lib/routes.ts",
-    "site/src/lib/visibility.mjs",
-    "site/src/scripts/static-code-blocks.ts",
+    "src/site/base-path-remark-plugin.mjs",
+    "src/site/src/components/DocsSiteIsland.tsx",
+    "src/site/src/components/DocsSiteSearch.tsx",
+    "src/site/src/components/mdx.tsx",
+    "src/site/src/lib/catalog.ts",
+    "src/site/src/lib/routes.ts",
+    "src/site/src/lib/visibility.mjs",
+    "src/site/src/components/mdx.tsx",
     "src/components/SiteLayout.tsx",
     "src/components/datatable/DataTable.tsx",
     "src/components/datatable/class-names.ts",
@@ -5674,7 +5674,7 @@
     },
     {
       "id": "docs.site.base-path.add-url",
-      "source": "site/base-path-remark-plugin.mjs",
+      "source": "src/site/base-path-remark-plugin.mjs",
       "kind": "behavior",
       "tests": [
         {
@@ -5685,7 +5685,7 @@
     },
     {
       "id": "docs.site.base-path.html-replace",
-      "source": "site/base-path-remark-plugin.mjs",
+      "source": "src/site/base-path-remark-plugin.mjs",
       "kind": "excluded",
       "category": "owner-covered",
       "reason": "The public transformer assertion checks eligible HTML href/src attributes and preserved query/fragment suffixes.",
@@ -5698,7 +5698,7 @@
     },
     {
       "id": "docs.site.base-path.html-url",
-      "source": "site/base-path-remark-plugin.mjs",
+      "source": "src/site/base-path-remark-plugin.mjs",
       "kind": "behavior",
       "tests": [
         {
@@ -5709,7 +5709,7 @@
     },
     {
       "id": "docs.site.base-path.plugin",
-      "source": "site/base-path-remark-plugin.mjs",
+      "source": "src/site/base-path-remark-plugin.mjs",
       "kind": "behavior",
       "tests": [
         {
@@ -5720,7 +5720,7 @@
     },
     {
       "id": "docs.site.base-path.transform",
-      "source": "site/base-path-remark-plugin.mjs",
+      "source": "src/site/base-path-remark-plugin.mjs",
       "kind": "excluded",
       "category": "owner-covered",
       "reason": "The returned transformer is exercised through the exported plugin using nested Markdown, HTML, and MDX nodes.",
@@ -5733,7 +5733,7 @@
     },
     {
       "id": "docs.site.base-path.visit",
-      "source": "site/base-path-remark-plugin.mjs",
+      "source": "src/site/base-path-remark-plugin.mjs",
       "kind": "excluded",
       "category": "owner-covered",
       "reason": "The recursive visitor is exercised by root and nested URL-bearing nodes in the public transformer test.",
@@ -5746,7 +5746,7 @@
     },
     {
       "id": "docs.site.catalog.build-page",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5757,7 +5757,7 @@
     },
     {
       "id": "docs.site.catalog.capitalize-navigation-label",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5768,7 +5768,7 @@
     },
     {
       "id": "docs.site.catalog.capitalize-title",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5779,7 +5779,7 @@
     },
     {
       "id": "docs.site.catalog.exclude-agent-pages",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5790,7 +5790,7 @@
     },
     {
       "id": "docs.site.catalog.find-default-hue",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5801,7 +5801,7 @@
     },
     {
       "id": "docs.site.catalog.find-navigation-node",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5812,7 +5812,7 @@
     },
     {
       "id": "docs.site.catalog.find-page",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5823,7 +5823,7 @@
     },
     {
       "id": "docs.site.catalog.general-separator-regex",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5834,7 +5834,7 @@
     },
     {
       "id": "docs.site.catalog.hue-for-page",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5845,7 +5845,7 @@
     },
     {
       "id": "docs.site.catalog.navigation-label",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5856,7 +5856,7 @@
     },
     {
       "id": "docs.site.catalog.navigation-title",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5867,7 +5867,7 @@
     },
     {
       "id": "docs.site.catalog.order-prefix-regex",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5878,7 +5878,7 @@
     },
     {
       "id": "docs.site.catalog.page-for-slug",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5889,7 +5889,7 @@
     },
     {
       "id": "docs.site.catalog.quiz-leaf-directory",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5900,7 +5900,7 @@
     },
     {
       "id": "docs.site.catalog.readme-index-detection",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5911,7 +5911,7 @@
     },
     {
       "id": "docs.site.catalog.route-slash-regex",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5922,7 +5922,7 @@
     },
     {
       "id": "docs.site.catalog.sort-pages",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5933,7 +5933,7 @@
     },
     {
       "id": "docs.site.catalog.visible-navigation-pages",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5944,7 +5944,7 @@
     },
     {
       "id": "docs.site.catalog.word-initial-regex",
-      "source": "site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/catalog.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -5955,7 +5955,7 @@
     },
     {
       "id": "docs.site.island.compose",
-      "source": "site/src/components/DocsSiteIsland.tsx",
+      "source": "src/site/src/components/DocsSiteIsland.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -5966,7 +5966,7 @@
     },
     {
       "id": "docs.site.island.fallback",
-      "source": "site/src/components/DocsSiteIsland.tsx",
+      "source": "src/site/src/components/DocsSiteIsland.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -5977,7 +5977,7 @@
     },
     {
       "id": "docs.site.island.reload",
-      "source": "site/src/components/DocsSiteIsland.tsx",
+      "source": "src/site/src/components/DocsSiteIsland.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -5988,7 +5988,7 @@
     },
     {
       "id": "docs.site.island.report-error",
-      "source": "site/src/components/DocsSiteIsland.tsx",
+      "source": "src/site/src/components/DocsSiteIsland.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6093,7 +6093,7 @@
     },
     {
       "id": "docs.site.quiz-demo.component",
-      "source": "site/src/components/QuizDemo.tsx",
+      "source": "src/site/src/components/mdx.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6104,7 +6104,7 @@
     },
     {
       "id": "docs.site.quiz-demo.generate",
-      "source": "site/src/components/QuizDemo.tsx",
+      "source": "src/site/src/components/mdx.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6115,7 +6115,7 @@
     },
     {
       "id": "docs.site.quiz-demo.question-type",
-      "source": "site/src/components/QuizDemo.tsx",
+      "source": "src/site/src/components/mdx.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6126,7 +6126,7 @@
     },
     {
       "id": "docs.site.quiz-demo.questions",
-      "source": "site/src/components/QuizDemo.tsx",
+      "source": "src/site/src/components/mdx.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6137,7 +6137,7 @@
     },
     {
       "id": "docs.site.routes.first-leaf",
-      "source": "site/src/lib/routes.ts",
+      "source": "src/site/src/lib/routes.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -6160,7 +6160,7 @@
     },
     {
       "id": "docs.site.routes.first-leaf.catalog-fallback",
-      "source": "site/src/lib/routes.ts",
+      "source": "src/site/src/lib/routes.ts",
       "kind": "excluded",
       "category": "owner-covered",
       "reason": "The fallback selector only chooses visible catalogue pages outside the 404 route; the owner cases assert hidden, empty, and valid catalogue outcomes.",
@@ -6177,7 +6177,7 @@
     },
     {
       "id": "docs.site.routes.not-found-home",
-      "source": "site/src/lib/routes.ts",
+      "source": "src/site/src/lib/routes.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -6188,7 +6188,7 @@
     },
     {
       "id": "docs.site.routes.page-href",
-      "source": "site/src/lib/routes.ts",
+      "source": "src/site/src/lib/routes.ts",
       "kind": "behavior",
       "tests": [
         {
@@ -6199,7 +6199,7 @@
     },
     {
       "id": "docs.site.search.component",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6210,7 +6210,7 @@
     },
     {
       "id": "docs.site.search.dialog-state",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6221,7 +6221,7 @@
     },
     {
       "id": "docs.site.search.event-handler",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6232,7 +6232,7 @@
     },
     {
       "id": "docs.site.search.excerpt-map",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6243,7 +6243,7 @@
     },
     {
       "id": "docs.site.search.fetch-data",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6254,7 +6254,7 @@
     },
     {
       "id": "docs.site.search.fetch-effect",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6265,7 +6265,7 @@
     },
     {
       "id": "docs.site.search.fetch-error",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6276,7 +6276,7 @@
     },
     {
       "id": "docs.site.search.fetch-response",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6287,7 +6287,7 @@
     },
     {
       "id": "docs.site.search.keyboard-handler",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6298,7 +6298,7 @@
     },
     {
       "id": "docs.site.search.listener-cleanup",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6309,7 +6309,7 @@
     },
     {
       "id": "docs.site.search.listener-effect",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6320,7 +6320,7 @@
     },
     {
       "id": "docs.site.search.navigate",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6331,7 +6331,7 @@
     },
     {
       "id": "docs.site.search.open",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6342,7 +6342,7 @@
     },
     {
       "id": "docs.site.search.rank-filter",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6353,7 +6353,7 @@
     },
     {
       "id": "docs.site.search.rank-map",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6364,7 +6364,7 @@
     },
     {
       "id": "docs.site.search.rank-match",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6375,7 +6375,7 @@
     },
     {
       "id": "docs.site.search.rank-results",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6386,7 +6386,7 @@
     },
     {
       "id": "docs.site.search.rank-sort",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6397,7 +6397,7 @@
     },
     {
       "id": "docs.site.search.render-result",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6408,7 +6408,7 @@
     },
     {
       "id": "docs.site.search.title-match",
-      "source": "site/src/components/DocsSiteSearch.tsx",
+      "source": "src/site/src/components/DocsSiteSearch.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6419,7 +6419,7 @@
     },
     {
       "id": "docs.site.static-code.copy",
-      "source": "site/src/scripts/static-code-blocks.ts",
+      "source": "src/site/src/components/mdx.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6434,7 +6434,7 @@
     },
     {
       "id": "docs.site.static-code.enhance",
-      "source": "site/src/scripts/static-code-blocks.ts",
+      "source": "src/site/src/components/mdx.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6449,7 +6449,7 @@
     },
     {
       "id": "docs.site.static-code.failure-reset",
-      "source": "site/src/scripts/static-code-blocks.ts",
+      "source": "src/site/src/components/mdx.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6460,7 +6460,7 @@
     },
     {
       "id": "docs.site.static-code.observe",
-      "source": "site/src/scripts/static-code-blocks.ts",
+      "source": "src/site/src/components/mdx.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6471,7 +6471,7 @@
     },
     {
       "id": "docs.site.static-code.success-reset",
-      "source": "site/src/scripts/static-code-blocks.ts",
+      "source": "src/site/src/components/mdx.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6482,7 +6482,7 @@
     },
     {
       "id": "docs.site.static-tabs.activate",
-      "source": "site/src/scripts/static-code-blocks.ts",
+      "source": "src/site/src/components/mdx.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6493,7 +6493,7 @@
     },
     {
       "id": "docs.site.static-tabs.click",
-      "source": "site/src/scripts/static-code-blocks.ts",
+      "source": "src/site/src/components/mdx.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6504,7 +6504,7 @@
     },
     {
       "id": "docs.site.static-tabs.keydown",
-      "source": "site/src/scripts/static-code-blocks.ts",
+      "source": "src/site/src/components/mdx.tsx",
       "kind": "behavior",
       "tests": [
         {
@@ -6515,7 +6515,7 @@
     },
     {
       "id": "docs.site.visibility.hidden-segment",
-      "source": "site/src/lib/visibility.mjs",
+      "source": "src/site/src/lib/visibility.mjs",
       "kind": "excluded",
       "category": "owner-covered",
       "reason": "The page-hidden behavior test asserts that underscore path segments hide pages across both slash styles.",
@@ -6532,7 +6532,7 @@
     },
     {
       "id": "docs.site.visibility.page-hidden",
-      "source": "site/src/lib/visibility.mjs",
+      "source": "src/site/src/lib/visibility.mjs",
       "kind": "behavior",
       "tests": [
         {

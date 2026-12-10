@@ -1,0 +1,125 @@
+---
+title: Developer
+description: Explain software decisions, interfaces, and implementation to developers.
+---
+
+## Profile
+
+### Developer
+
+| Aspect | Developer |
+| --- | --- |
+| Context | Works within an existing application and must fit a new capability into its routes, data, permissions, and deployment. |
+| Responsibilities | Evaluate integrations, connect interfaces, handle failures, and keep the system reliable as it changes. |
+| System knowledge | Knows the host system and its domain; explain unfamiliar platform terms and dependencies rather than assuming specialist knowledge. |
+| Tasks | Integrate an API, change a feature, or preserve a technical decision. |
+| Goals | Deliver the domain outcome, preserve existing behavior, and leave a contract teammates can maintain. |
+| Documentation needs | For APIs, lead with the result and contract, including inputs, outputs, errors, and a usable example. For feature changes, explain the domain goal, data flow, constraints, and relevant tests. For decisions, explain the problem, rationale, alternatives, trade-offs, and consequences. Organise by feature or decision, not source file. |
+| Friction | Incomplete examples, hidden assumptions, undocumented dependencies, and guidance that describes files without explaining decisions. |
+| Decision criteria | Compatibility with the host system, security and permission requirements, operational cost, and evidence the integration works. |
+| Success | The integration works in its intended environment, failures can be diagnosed and recovered from, and another developer can extend it. |
+
+### Tone
+
+Write directly for a developer responsible for using or changing a system. Be precise, economical, and candid about uncertainty. Explain the domain problem and technical decision before implementation details; show how components, APIs, data, and state fit together. Prefer stable concepts and contracts over a line-by-line narration of source. Keep code examples small but usable, with necessary imports or surrounding context. Explain specialist terms the persona may not know.
+
+### Sources
+
+Check sources in this order, and record the versions or dates used:
+
+1. **Current public contract:**
+   - Start with the API reference and product documentation for the target release.
+   - Treat these as the promised behavior.
+2. **Owning implementation:**
+   - Inspect the code that implements the relevant behavior to clarify details the contract leaves open.
+   - Do not turn an internal detail into a public guarantee.
+3. **Tests:**
+   - Check unit, integration, and browser tests for verified examples, edge cases, and failure behavior.
+   - A test demonstrates the case it covers; it does not define the whole contract.
+4. **Release notes and history:**
+   - Check changes for version-specific behavior and compatibility constraints.
+5. **Decision records and issue discussions:**
+   - Use these to understand rationale or unresolved questions.
+   - Then confirm they still match the current contract and implementation.
+
+Distinguish documented guarantees from tested observations and inference. Link to the source that owns details likely to change.
+
+## Patterns
+
+Use a decision record when a technical choice affects future integrations or changes.
+
+===[Product comparisons]
+
+When engineers compare products or versions, make each comparable option a column and each feature a row. Use every option column to say whether it supports that feature (for example, **Yes**, **No**, or a short qualification); do not put options together in one cell or use an “Options and effects” summary column. Keep each table to one comparison axis. If the decision has independent axes, make a separate table for each and explain how choices combine. For example, automatic versus manual describes the workflow, while local versus remote describes source, storage, or serving location; they are not four competing product versions.
+
+```mdx
+Automatic and manual workflows differ in who builds and controls the Docs experience:
+
+| Feature                      | Automatic | Manual |
+| ---------------------------- | --------- | ------ |
+| Builds pages from Markdown   | Yes       | No     |
+| Requires a React application | No        | Yes    |
+| Host controls route and data | No        | Yes    |
+
+Local and remote describe where the source, data, or published site lives:
+
+| Feature                          | Local | Remote |
+| -------------------------------- | ----- | ------ |
+| Reads Markdown from checkout     | Yes   | No     |
+| Reads Markdown from remote Git   | No    | Yes    |
+| Saves browser edits to a service | No    | Yes    |
+```
+
+State what each table's Yes/No applies to. Remote Git may feed an automatic build, and a manual remote workspace may save through an adapter; the location choice does not determine the workflow.
+
+Use a Nodes diagram when the options change a process, ownership boundary, dependency, or hand-off. For example, show how a remote Markdown repository flows through CI into static files, separately from a React workspace that sends edits through a host adapter to remote storage. Introduce the diagram with the decision it clarifies and interpret the consequence after it.
+
+Keep comparison rows concise. Use short lists for requirements or steps that share one purpose, with each item at or below 75 visible characters. Move multiple criteria into a table instead of making compound bullets.
+
+===
+
+===[Decision records]
+
+Use a decision record for a choice likely to affect future changes. Keep its sections consistent: **Context** (problem and constraints), **Decision** (chosen approach), **Consequences** (benefits and costs), and **Alternatives** (credible options considered). Name the affected feature or API in the record. Link to stable, relevant implementation or API documentation when that helps readers find more detail.
+
+:::example[Decision record]
+
+**Context:** Printed handouts include controls that readers do not need.
+
+**Affected area:** Docs print view.
+
+**Decision:** Use CSS print queries to hide those controls.
+
+**Consequences:** Printed pages are easier to use; screen behavior stays unchanged.
+
+**Alternatives:** A separate PDF could work, but it creates another version to maintain.
+
+:::
+
+===
+
+===[API integrations]
+
+For an API guide, show a minimal request and its verified success and failure behavior. Include authentication, ordering, version constraints, and recovery details when the current public contract makes them relevant. For a current request and response example, see [Host integration](/1-developer/0-components/0-host-integration/#connect-a-hosted-workspace).
+
+:::example[API integration pattern]
+
+**Request:** `[method] [verified endpoint]` with `[documented input]`.
+
+**Success:** `[documented status]` returns `[representative response]`.
+
+**Failure:** `[documented error]` means `[effect]`; recover by `[supported action]`.
+
+This is a structure placeholder, not an API contract. Replace every bracket with details checked against the current API reference and implementation.
+
+:::
+
+===
+
+## Validation
+
+- [x] Explain why the choice exists, not just which code implements it.
+- [x] Distinguish stable contracts from implementation details that may change.
+- [x] State constraints and failure behavior where they affect integration.
+- [x] Verify names, examples, and behavior against the current API or code.
+- [x] Ask a new developer to use the page for a realistic task; repair gaps.

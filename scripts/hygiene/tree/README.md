@@ -15,4 +15,4 @@ Navigation siblings are ordered by their existing numeric prefixes, then by name
 
 `check` prints the proposed mapping and reports collisions without writing. `fix` preflights the whole mapping, aborts on a collision, updates local links and assets, then stages and applies the renames so case-only changes work on case-insensitive filesystems. `--references REPOSITORY` scans the repository for inbound links as well as the Docs tree. Generated `content`, `toc.json`, and `_audit` paths are excluded from that wider scan.
 
-Before using `fix`, complete the semantic audit and any content merges described in [Docs tree hygiene](../../../docs/1-developer/5-agent-tooling/4-tree-hygiene-guide.md) and the Docs tree hygiene skill.
+Before using `fix`, complete the semantic audit and any content merges described in [Docs tree hygiene](../../../docs/1-developer/6-maintenance/4-tree-hygiene-guide.mdx) and the Docs tree hygiene skill.

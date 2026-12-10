@@ -1,0 +1,968 @@
+---
+title: Components callables
+description: Find every named callable in the components source.
+sidebar:
+  label: Callables
+---
+
+This reference inventories named functions, methods, constructors, and function-valued declarations. Entries marked Inferred summarize observable calls and return types from source; review them before relying on them as contracts. Open a source file below to inspect its callables.
+
+## Source files
+
+===[src/components/SiteLayout.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `DocsSiteLayout` | `DocsSiteLayout(&#123; title, homeHref = '/', description: desc, pageTitle, nodes, currentPath: currPath, hue = 145, children, trees, sections, attachments: attchs = [], rootPath, markdown, sourceMarkdown: srcMd, sourcePath: srcPath, content, quiz, &#125;: &#123; title: string; homeHref?: string; description?: string; pageTitle?: string; nodes: DocsNavNode[]; currentPath: string; hue?: number \| null; children?: ReactNode; trees?: DocsTree[]; /** * Legacy navigation sections retained for hosts that have not migrated to trees. @deprecated Use trees. */ sections?: DocsSection[]; attachments?: DocsAttachment[]; rootPath?: string; markdown?: string; sourceMarkdown?: string; sourcePath?: string; content?: unknown; quiz?: QuizConfig; &#125;): JSX.Element` | Compatibility adapter for static React sites. |
+
+===
+
+===[src/components/datatable/DataTable.tsx]
+
+| Callable    | Declaration                                     | Behavior                                                      |
+| ----------- | ----------------------------------------------- | ------------------------------------------------------------- |
+| `DataTable` | `DataTable(props: DataTableProps): JSX.Element` | Displays the data table with configurable list and map views. |
+
+===
+
+===[src/components/datatable/components/field/DialogCells.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `DataTableDialogCell` | `DataTableDialogCell(&#123; data, label, children &#125;: DataTableDialogCellProps&lt;T&gt;): JSX.Element` | Renders a standard data-table button cell that opens a dialog. |
+| `openDialog` | `openDialog(): void` | Inferred callable behavior in DialogCells.tsx; calls setOpen; declares return type void. |
+| `DataTableToggleList` | `DataTableToggleList(&#123; items, getKey, getLabel, getChecked, getDisabled, onToggle &#125;: DataTableToggleListProps&lt;T&gt;): JSX.Element` | Renders a labeled switch list for dialog-based table editors. |
+
+===
+
+===[src/components/datatable/components/field/Inputs.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `mediaSrc` | `mediaSrc(src: string): string` | Resolve Website media routes from Studio without changing persisted source values. |
+| `clearedVal` | `clearedVal(attr: SchemaAttr): unknown` | Returns the empty value used when clearing a field. |
+| `stimulusPreview` | `stimulusPreview(src: string): boolean` | Checks whether a media path refers to a stimulus video. |
+| `monthDate` | `monthDate(val?: Date \| null): Date` | Normalizes a date to the first day of its month. |
+| `matchesCell` | `matchesCell(cell: TableCellState \| null \| undefined, rowId: string, colId: string): boolean` | Compares a selected-cell reference with a row and column pair. |
+| `hasSelectedCell` | `hasSelectedCell(cells: TableCellState[] \| undefined, rowId: string, colId: string): boolean` | Checks whether the multi-selection contains a row and column pair. |
+| `Empty` | `Empty(&#123; table = false &#125;: &#123; table?: boolean \| undefined &#125;): JSX.Element` | Displays the shared empty state for field values. |
+| `copyVal` | `copyVal(val: unknown, attr: SchemaAttr): string` | Serializes a cell value for clipboard writes. |
+| `pasteVal` | `pasteVal(text: string, attr: SchemaAttr): unknown` | Coerces pasted clipboard text into a schema-compatible value. |
+| `nextCell` | `nextCell(table: ReactTable&lt;DataRecord&gt;, rowId: string, colId: string, dr: number, dc: number): TableCellState \| null` | Finds the visible cell reached by moving from a current cell. |
+| `cellRange` | `cellRange(table: ReactTable&lt;DataRecord&gt;, anchor: TableCellState, tgt: TableCellState): TableCellState[]` | Lists the cells between two row endpoints in one column. |
+| `Cell` | `Cell(ctx: CellContext&lt;DataRecord, unknown&gt;): JSX.Element` | Renders a schema-aware table cell. |
+| `focusCell` | `focusCell(): void` | Inferred callable behavior in Inputs.tsx; calls element.getBoundingClientRect, element.focus, element.scrollIntoView; declares return type void. |
+| `patch` | `patch(next: Partial&lt;TableMeta['cells']&gt; \| ((curr: TableMeta['cells']) =&gt; Partial&lt;TableMeta['cells']&gt;)): inferred` | Inferred callable behavior in Inputs.tsx; calls meta?.setCells, next. |
+| `focus` | `focus(s: TableCellState, l: TableCellState[] = [s], a: TableCellState = s): inferred` | Inferred callable behavior in Inputs.tsx; calls patch. |
+| `startEdit` | `startEdit(): inferred` | Inferred callable behavior in Inputs.tsx; calls patch, focusCell. |
+| `DateSelect` | `DateSelect(&#123; value: val, onChange, table, clearable = true, openOnMount, editingChange &#125;: DateSelectProps): JSX.Element` | Displays the date picker used by date fields in table and form contexts. |
+| `close` | `close(): inferred` | Inferred callable behavior in Inputs.tsx; calls setOpen, editingChange. |
+| `shiftMonth` | `shiftMonth(delta: number): void` | Inferred callable behavior in Inputs.tsx; calls setOpen, setMonth, curr.getFullYear, curr.getMonth; declares return type void. |
+| `ImgPreview` | `ImgPreview(&#123; source: src, record, table &#125;: ImgPreviewProps): JSX.Element` | Displays an image preview for table and form contexts. |
+| `Field` | `Field(&#123; value: val, attribute: attr, record, options: opts = &#123;&#125;, update, table, editing, editingChange &#125;: FieldProps): JSX.Element \| null` | Renders a schema-aware field control adaptable to table and form contexts. |
+| `Tags` | `Tags(&#123; value: val, options: opts, onChange, table, openOnMount, editingChange, &#125;: TagsProps & &#123; openOnMount?: boolean \| undefined; editingChange?: (o: boolean) =&gt; void; &#125;): JSX.Element` | Displays a multi-select tag control with search support. |
+
+===
+
+===[src/components/datatable/components/record/Record.tsx]
+
+| Callable   | Declaration                                                                                         | Behavior                                                                    |
+| ---------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `AddSheet` | `AddSheet(&#123; schema, options: opts, onConfirm, createDraft &#125;: AddSheetProps): JSX.Element` | Presents a sheet UI for crafting a new record based on the provided schema. |
+
+===
+
+===[src/components/datatable/components/table/Grid.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `DataTableGrid` | `DataTableGrid(&#123; grid &#125;: &#123; grid: DataTableGridProps &#125;): JSX.Element` | Renders the scrollable table header and body. |
+| `clear` | `clear(event: PointerEvent): void` | Inferred callable behavior in Grid.tsx; calls gridRef.current.contains, tgt?.closest, meta?.setCells; declares return type void. |
+| `onSelect` | `onSelect(): void` | Inferred callable behavior in Grid.tsx; calls duplicateRecord; declares return type void. |
+| `onSelect` | `onSelect(): void` | Inferred callable behavior in Grid.tsx; calls deleteRecord; declares return type void. |
+
+===
+
+===[src/components/datatable/components/table/Pager.tsx]
+
+| Callable | Declaration                                                                                 | Behavior                                       |
+| -------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `Pager`  | `Pager(&#123; pager &#125;: &#123; pager: DataTablePagerProps &#125;): JSX.Element \| null` | Renders pagination controls for the DataTable. |
+
+===
+
+===[src/components/datatable/components/table/Toolbar.tsx]
+
+| Callable           | Declaration                                                                                          | Behavior                                                                |
+| ------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `DataTableToolbar` | `DataTableToolbar(&#123; toolbar &#125;: &#123; toolbar: DataTableToolbarProps &#125;): JSX.Element` | Renders the actions, filters, and config controls above the data table. |
+
+===
+
+===[src/components/datatable/core/controller.tsx]
+
+| Callable                   | Declaration                                                          | Behavior                                                                            |
+| -------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `useDataTableController`   | `useDataTableController(props: DataTableProps): DataTableController` | Builds the controller state consumed by the data table shell and render components. |
+| `setFilter`                | `setFilter(val): inferred`                                           | Inferred callable behavior in controller.tsx; calls $filters.setKey.                |
+| `logger`                   | `logger(snapshot): inferred`                                         | Inferred callable behavior in controller.tsx; calls console.log.                    |
+| `onColumnOrderChange`      | `onColumnOrderChange(updater): inferred`                             | Inferred callable behavior in controller.tsx; calls setCols, functionalUpdate.      |
+| `onColumnVisibilityChange` | `onColumnVisibilityChange(updater): inferred`                        | Inferred callable behavior in controller.tsx; calls setCols, functionalUpdate.      |
+| `onColumnSizingChange`     | `onColumnSizingChange(updater): inferred`                            | Inferred callable behavior in controller.tsx; calls setCols, functionalUpdate.      |
+| `onPaginationChange`       | `onPaginationChange(updater): inferred`                              | Inferred callable behavior in controller.tsx; calls setPage, functionalUpdate.      |
+| `onSortingChange`          | `onSortingChange(updater): inferred`                                 | Inferred callable behavior in controller.tsx; calls updateSort, functionalUpdate.   |
+
+===
+
+===[src/components/datatable/core/guards.ts]
+
+| Callable    | Declaration                                                    | Behavior                                                                |
+| ----------- | -------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `isRecord`  | `isRecord(val: unknown): val is Record&lt;string, unknown&gt;` | Narrows a non-null, non-array object to a string-keyed record.          |
+| `isBoolean` | `isBoolean(val: unknown): val is boolean`                      | Narrows a value to a boolean primitive.                                 |
+| `isFn`      | `isFn(val: unknown): val is (...args: never[]) =&gt; unknown`  | Narrows a value to a callable function.                                 |
+| `isNumber`  | `isNumber(val: unknown): val is number`                        | Narrows a value to a number primitive.                                  |
+| `isString`  | `isString(val: unknown): val is string`                        | Narrows a value to a string primitive.                                  |
+| `trimmed`   | `trimmed(val: unknown): string`                                | Trims string input and returns an empty string for other values.        |
+| `validType` | `validType(types: T, val: unknown): val is ValType[T[number]]` | Narrows an unknown value when its runtime type matches any listed type. |
+
+===
+
+===[src/components/datatable/core/shared.ts]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `isFilterToken` | `isFilterToken(val: unknown): val is FilterToken` | Inferred callable behavior in shared.ts; calls FILTER_OPS.includes; declares return type val is FilterToken. |
+| `deepClone` | `deepClone(val: T): T` | Safely clones JSON-compatible values using the fastest available strategy. |
+| `fmtVal` | `fmtVal(val: unknown): string` | Normalises an unknown value into a predictable string form. |
+| `toBoolean` | `toBoolean(val: unknown): boolean` | Coerces loosely typed inputs into a boolean flag. |
+| `getPath` | `getPath(src: unknown, path: string): unknown` | Retrieves a nested value from a record using dot-notation. |
+| `setPath` | `setPath(tgt: T, path: string, val: unknown): T` | Writes a value to a nested path, producing a shallow clone of the target record. |
+| `parseFilterQuery` | `parseFilterQuery(input: string): ParsedFilterQuery` | Tokenises a raw filter query into AND / OR buckets. |
+| `evalFilterToken` | `evalFilterToken(record: UnknownRecord, token: FilterToken, resVal: (record: UnknownRecord, key: string) =&gt; unknown = getPath, transformVal?: (raw: unknown, key: string) =&gt; unknown): boolean` | Evaluates a filter token against a record. |
+| `applyFilter` | `applyFilter(records: T[], query: ParsedFilterQuery, resVal?: (record: T, key: string) =&gt; unknown, transformVal?: (raw: unknown, key: string) =&gt; unknown): T[]` | Applies a full filter query to a collection of records. |
+| `extractInlineSorts` | `extractInlineSorts(query: string): InlineSortDirective[]` | Extracts every inline sort directive in query order. |
+| `extractInlineSort` | `extractInlineSort(query: string): InlineSortDirective \| null` | Returns the first inline sort directive, which has the highest priority. |
+| `stripInlineSort` | `stripInlineSort(query: string): string` | Removes inline sort directives while preserving the remaining query terms. |
+| `collectUniqueVals` | `collectUniqueVals(src: unknown[], path: string, opts: &#123; includeUndefined?: boolean; filter?: (val: unknown) =&gt; boolean; format?: (val: unknown) =&gt; string; &#125; = &#123;&#125;): unknown[]` | Collects unique values along a dot-notation path while preserving discovery order. |
+| `shallowArrayEqual` | `shallowArrayEqual(left: readonly T[], right: readonly T[]): boolean` | Performs a shallow equality check between two arrays. |
+| `compPrimitive` | `compPrimitive(left: T, right: T, op: FilterOp): boolean` | Compares primitive operands using a filter operator. |
+
+===
+
+===[src/components/datatable/core/utils.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `isPatchBundle` | `isPatchBundle(val: unknown): val is PatchBundle` | Returns &#96;true&#96; when a cache bucket is a patch bundle. |
+| `extractRows` | `extractRows(bucket: CacheBucket \| undefined): unknown[]` | Extracts row data from a cache bucket. |
+| `resCacheBucket` | `resCacheBucket(bucket: CacheBucket \| undefined): &#123; rows: unknown[]; bundle: PatchBundle \| null &#125;` | Resolves cache rows and an optional patch bundle. |
+| `assignCacheRows` | `assignCacheRows(bucket: CacheBucket \| undefined, rows: unknown[]): CacheBucket` | Writes rows back into a cache bucket. |
+| `omitRecordKey` | `omitRecordKey(record: T, key: string): T` | Removes a top-level key from a record. |
+| `renameRecordKey` | `renameRecordKey(record: Record&lt;string, unknown&gt;, key: string, nextKey: string): Record&lt;string, unknown&gt;` | Renames a top-level key on a record. |
+| `replaceMappingVal` | `replaceMappingVal(mapping: Record&lt;string, string&gt;, key: string, nextKey?: string): Record&lt;string, string&gt;` | Replaces or removes the source key mapped by a field. |
+| `replaceListVal` | `replaceListVal(vals: string[] \| undefined, val: string, nextVal?: string): string[]` | Replaces or removes a value in a unique string list. |
+| `createInterfaceStore` | `createInterfaceStore(cfg: InterfaceCfg): MapStore&lt;InterfaceCfg&gt;` | Creates an interface config store. |
+| `createCacheStore` | `createCacheStore(cache: CacheRecord = &#123;&#125;): MapStore&lt;CacheRecord&gt;` | Creates a cache store. |
+| `download` | `download(data: unknown, name: string): void` | Downloads a JSON value as a browser-generated file. |
+| `toTrimmedString` | `toTrimmedString(val: unknown, opts: &#123; preserveWhitespace?: boolean &#125; = &#123;&#125;): string` | Converts primitive schema values to strings, optionally preserving whitespace. |
+| `getAccessorKey` | `getAccessorKey(col: TableCol): string \| null` | Returns the direct record key when a column uses an accessor key. |
+| `getAccessor` | `getAccessor(col: TableCol): ((row: DataRecord, index: number) =&gt; unknown) \| null` | Returns the callback for columns that derive their value from a row. |
+| `hasAccessor` | `hasAccessor(col: TableCol): boolean` | Checks whether a column can resolve values without falling back to schema paths. |
+| `normDraft` | `normDraft(base: DataRecord, input?: DataRecord): DataRecord` | Combines a draft with its base row while retaining a valid row identifier. |
+| `coerceUi` | `coerceUi(src: unknown): DataTablePersistedUi` | Sanitizes persisted filter and column settings before table initialization. |
+| `coerceViewCfg` | `coerceViewCfg(src: unknown): ViewCfg` | Normalizes legacy or partial group data into a view configuration. |
+| `extractViewFieldOrder` | `extractViewFieldOrder(schema: SchemaAttr[], view?: ViewCfg): &#123; ordered: SchemaAttr[]; hidden: Set&lt;string&gt; &#125;` | Resolves configured field order and fields omitted from the view. |
+| `applyViewToSchema` | `applyViewToSchema(schema: SchemaAttr[], view?: ViewCfg): SchemaAttr[]` | Reorders the schema and updates hidden flags to match a saved view. |
+| `createId` | `createId(): string` | Creates a unique identifier for a newly added view group. |
+| `res` | `res(val: unknown, attr?: SchemaAttr): string` | Applies schema aliases to a value, including aliases for empty values. |
+| `fieldLabel` | `fieldLabel(field: SchemaAttr): string` | Resolves the label used for a schema field in the table UI. |
+| `sortText` | `sortText(first: string, second: string): number` | Compares strings using case-insensitive, numeric-aware locale ordering. |
+| `sortFieldsByName` | `sortFieldsByName(fields: SchemaAttr[]): SchemaAttr[]` | Sorts schema fields by name without mutating the supplied array. |
+| `resPreviewField` | `resPreviewField(fields: SchemaAttr[], name: string): (SchemaAttr & &#123; name: string &#125;) \| undefined` | Finds the preferred schema field corresponding to a column name. |
+| `coerceRecords` | `coerceRecords(payload: unknown): Record&lt;string, unknown&gt;[]` | Extracts record rows from serialized data, arrays, or common export envelopes. |
+| `parse` | `parse(text: string): &#123; and: FilterToken[]; or: FilterToken[] &#125;` | Parses query text and retains only structurally valid filter tokens. |
+| `getSortVal` | `getSortVal(record: DataRecord, col: string, accessor?: TableCol): unknown` | Reads a row's sortable value from a computed accessor or field path. |
+| `useTablePipeline` | `useTablePipeline(data: DataRecord[], sort: SortingState, schema: SchemaAttr[], cols: TableCol[] = [], filter = ''): DataRecord[]` | Applies the shared query, schema aliases, and requested sort order to table rows. |
+| `toStr` | `toStr(val: unknown): string` | Formats values for comparisons while excluding unserializable placeholders. |
+| `toDate` | `toDate(val: unknown): Date \| null` | Parses supported scalar and object values as dates. |
+| `isNamed` | `isNamed(attr: SchemaAttr): attr is SchemaAttr & &#123; name: string &#125;` | Narrows a schema attribute to one with a non-empty field name. |
+| `assignNestedVal` | `assignNestedVal(tgt: DataRecord, path: string, val: unknown): void` | Writes a value into a record path, creating intermediate objects as needed. |
+| `buildSchemaSnapshot` | `buildSchemaSnapshot(configuration: InterfaceCfg): SchemaAttr[]` | Adds source mappings, defaults, overrides, and merge-key metadata to fields. |
+| `computeRecordUpdates` | `computeRecordUpdates(&#123; data, original, schema, mergeKey, persist &#125;: RecordDiffOpts): DataRecord[]` | Builds minimal patches for changed rows, honoring field persistence rules. |
+| `mergeLocalRecords` | `mergeLocalRecords(local: DataRecord[], updates: DataRecord[]): DataRecord[]` | Applies updates to local rows, appending records that are not already present. |
+| `normRecordIds` | `normRecordIds(records: DataRecord[]): DataRecord[]` | Preserves unique ids and assigns increasing numeric ids to missing or duplicate ones. |
+| `createInterfaceExport` | `createInterfaceExport(&#123; configuration, data, original, local, ui, schema, persist &#125;: InterfaceExportOpts): InterfaceExportBundle` | Builds an export snapshot containing schema, updates, local rows, UI, and interface data. |
+| `hasVisibleCells` | `hasVisibleCells(row: unknown): row is TableRow & &#123; getVisibleCells: () =&gt; TableRowCell[] &#125;` | Narrows an unknown value to a TanStack row with visible-cell access. |
+| `extractVisibleCells` | `extractVisibleCells(row: TableRow \| null \| undefined): TableRowCell[]` | Reads visible cells from a row when the row model exposes that method. |
+| `extract` | `extract(tgt: unknown, prefix = ''): string[]` | Produces leaf paths for object values, using the first array element as the shape. |
+| `valid` | `valid(val: unknown, type: SchemaAttr['type']): boolean` | Applies type-specific validation for schema types with additional constraints. |
+
+===
+
+===[src/components/datatable/editor/interface.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `DataInterface` | `DataInterface(&#123; store, cache, onLoad &#125;: &#123; store: MapStore&lt;InterfaceCfg&gt;; cache: MapStore&lt;CacheRecord&gt;; onLoad?: (id: string) =&gt; void &#125;): JSX.Element` | Manages interface settings and previews for a data table. |
+| `add` | `add(): void` | Inferred callable behavior in interface.tsx; calls store.setKey, toast.error, resCacheBucket, withSrcRows; declares return type void. |
+
+===
+
+===[src/components/datatable/editor/schema.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `SchemaRow` | `SchemaRow(&#123; field, update, drop, fill, &#125;: &#123; field: EditorField; update: (i: number, p: Partial&lt;SchemaAttr&gt;) =&gt; void; drop: (i: number) =&gt; void; fill: (k: string) =&gt; Record&lt;string, string&gt;; &#125;): JSX.Element` | Renders a single schema field editor row. |
+| `SchemaEditor` | `SchemaEditor(&#123; store, preview &#125;: SubEditorProps & &#123; preview: unknown[] &#125;): JSX.Element` | Renders the schema definition editor. |
+| `update` | `update(index: number, patch: Partial&lt;SchemaAttr&gt;): void` | Inferred callable behavior in schema.tsx; calls cfg.fields.some, f.name.toLowerCase, toast.error, store.setKey; declares return type void. |
+| `fill` | `fill(name: string): Record&lt;string, string&gt;` | Inferred callable behavior in schema.tsx; calls Array.from, cfg.sources.map, p.trim, paths.forEach; declares return type Record&lt;string, string&gt;. |
+| `filter` | `filter(val): inferred` | Inferred callable behavior in schema.tsx. |
+
+===
+
+===[src/components/datatable/editor/sources.tsx]
+
+| Callable     | Declaration                                                                           | Behavior                                                                |
+| ------------ | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `SrcsEditor` | `SrcsEditor(&#123; editor &#125;: &#123; editor: SrcEditorProps &#125;): JSX.Element` | Renders controls for source mappings, merge settings, and field values. |
+
+===
+
+===[src/components/datatable/editor/view.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `ViewEditor` | `ViewEditor(&#123; store &#125;: SubEditorProps): JSX.Element` | Edits the view groups and field order stored in the table configuration. |
+| `setView` | `setView(groups: typeof view.groups): void` | Inferred callable behavior in view.tsx; calls groups.flatMap, g.fields.map, f.trim, store.setKey; declares return type void. |
+| `setGroup` | `setGroup(groupId: string, update: (group: ViewGroup) =&gt; ViewGroup): void` | Inferred callable behavior in view.tsx; calls setView, view.groups.map, update; declares return type void. |
+| `setLabel` | `setLabel(groupId: string, val: string): void` | Inferred callable behavior in view.tsx; calls val.trim, setGroup; declares return type void. |
+
+===
+
+===[src/components/datatable/features/columns.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `getColId` | `getColId(col: TableCol): string \| null` | Resolves a stable column identifier from either &#96;id&#96; or &#96;accessorKey&#96;. |
+| `createCols` | `createCols(&#123; custom, data, fields, handleUpdate, loading, options: opts, slots, view &#125;: CreateColsProps): TableCol[]` | Builds the visible table columns from explicit columns, view config, and schema fields. |
+| `atEnd` | `atEnd(col: TableCol): boolean` | Inferred callable behavior in columns.tsx; declares return type boolean. |
+| `accessorFn` | `accessorFn(row: DataRecord): unknown` | Inferred callable behavior in columns.tsx; calls get; declares return type unknown. |
+| `cell` | `cell(&#123; row, column: col &#125;: CellContext&lt;DataRecord, unknown&gt;): JSX.Element \| null` | Inferred callable behavior in columns.tsx; calls res, get, members.map, f.name.split; declares return type JSX.Element \| null. |
+| `update` | `update(val: unknown): void` | Inferred callable behavior in columns.tsx; calls handleUpdate, toStr; declares return type void. |
+
+===
+
+===[src/components/datatable/features/filter.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `Filter` | `Filter(&#123; data, schema, className &#125;: &#123; data: DataRecord[]; schema: SchemaAttr[]; className?: string &#125;): JSX.Element \| null` | Renders the interactive query builder for table filtering. |
+| `getWord` | `getWord(text: string): string` | Inferred callable behavior in filter.tsx; calls text.trim, WHITESPACE.test, trimmed.slice; declares return type string. |
+| `replaceWord` | `replaceWord(text: string, val: string): string` | Inferred callable behavior in filter.tsx; calls text.trimEnd, WHITESPACE.test, trimmed.slice; declares return type string. |
+| `suggest` | `suggest(text: string): void` | Inferred callable behavior in filter.tsx; calls getWord, word.toLowerCase, lower.startsWith, word.split; declares return type void. |
+| `wrap` | `wrap(opt: string): inferred` | Inferred callable behavior in filter.tsx; calls opt.includes. |
+
+===
+
+===[src/components/datatable/features/map.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `MapImplementation` | `MapImplementation(&#123; data, schema, className, libs &#125;: &#123; data: DataRecord[]; schema: SchemaAttr[]; className?: string; libs: MapLibs &#125;): JSX.Element` | Renders the interactive Leaflet map with derived markers and popups. |
+| `Controller` | `Controller(&#123; bounds &#125;: &#123; bounds: [number, number][] &#125;): inferred` | Synchronises the map viewport with the provided bounds. |
+| `Resizer` | `Resizer(): inferred` | Observes container resizes to keep Leaflet tiles aligned. |
+| `find` | `find(rx: RegExp): inferred` | Inferred callable behavior in map.tsx; calls schema.find, rx.test, s.name.split. |
+| `DataMap` | `DataMap(props: &#123; data: DataRecord[]; schema: SchemaAttr[]; className?: string &#125;): JSX.Element` | Public-facing wrapper that lazy-loads Leaflet libraries before rendering the map. |
+
+===
+
+===[src/components/datatable/features/save.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `createFieldMask` | `createFieldMask(mutations: DataRecord[]): Map&lt;string, Set&lt;string&gt;&gt;` | Builds a mask of record identifiers to the set of fields they mutated. |
+| `createSignature` | `createSignature(record: DataRecord): string` | Produces a deterministic signature for a mutation record. |
+| `normMutations` | `normMutations(mutations: DataRecord[], key: string, mask?: Map&lt;string, Set&lt;string&gt;&gt;): DataRecord[]` | Normalises mutation arrays into stable, sortable structures for comparison. |
+| `toComparableInterface` | `toComparableInterface(cfg: InterfaceCfg): ComparableInterfaceCfg` | Normalises interface configuration for structural comparisons. |
+| `normUi` | `normUi(ui: DataTablePersistedUi): DataTablePersistedUi` | Produces a deterministic serialisable UI snapshot for equality checks. |
+| `createBaselineSnapshot` | `createBaselineSnapshot(ctx: ChangeDetectionCtx, key: string): &#123; mask: Map&lt;string, Set&lt;string&gt;&gt;; payload: string &#125;` | Creates the serialised baseline payload used to detect changes. |
+| `createDiscard` | `createDiscard(ctx: DiscardActionCtx): () =&gt; void` | Creates a discard execution closure that resets the table state. |
+| `createSave` | `createSave(ctx: SaveActionCtx): () =&gt; void` | Creates a save execution closure routing export requests. |
+| `runSave` | `runSave(save: NonNullable&lt;SaveActionCtx['onSave']&gt;, payload: InterfaceExportBundle): void` | Invokes a save handler that may accept either zero or one payload argument. |
+| `hasChanges` | `hasChanges(&#123; changed, changeContext: changeCtx &#125;: &#123; changed?: boolean \| undefined; changeContext?: ChangeDetectionCtx \| undefined &#125;): boolean` | Resolves whether the current table state differs from the comparison snapshot. |
+| `SaveControls` | `SaveControls(&#123; changed, changeContext: changeCtx, save = &#123;&#125;, discard = &#123;&#125;, onDiscard, onSave, discardContext: discardCtx, saveContext: saveCtx, saveDisabled = false, discardDisabled = false, className, ...rest &#125;: SaveControlsProps): JSX.Element \| null` | Renders the save/discard controls used in the data table toolbar. |
+
+===
+
+===[src/components/docs/blocks/callout.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `CalloutIcon` | `CalloutIcon(&#123; kind &#125;: &#123; kind: string &#125;): JSX.Element` | Returns the Carbon icon used in the shared Alert icon slot for a callout kind. |
+| `calloutVariant` | `calloutVariant(kind: string): 'gray-tonal' \| 'primary-tonal' \| 'success-tonal' \| 'caution-tonal' \| 'destructive-tonal'` | Maps authored callout kinds to the shared Alert surface variants. |
+| `Callout` | `Callout(&#123; block &#125;: &#123; block: CalloutBlock &#125;): JSX.Element` | Renders a Docs callout and its nested rich-text body. |
+| `CalloutEditor` | `CalloutEditor(&#123; attributes: attrs, children, node, path &#125;: PortableTextBlockEditorProps&lt;CalloutBlock&gt;): JSX.Element` | Renders editable Docs callout controls and nested content. |
+| `renderCallout` | `renderCallout(&#123; attributes: attrs, children, node, path, readOnly &#125;: PortableTextBlockRendererProps&lt;CalloutBlock&gt;): React.JSX.Element` | Adapts Portable Text's block-object contract to the callout renderer. |
+
+===
+
+===[src/components/docs/blocks/code.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `expand` | `expand(v: EditorView \| null): void` | Expands CodeMirror to its measured content height after mount or visibility changes. |
+| `read` | `read(v): inferred` | Inferred callable behavior in code.tsx; calls Math.ceil. |
+| `write` | `write(h, v): inferred` | Inferred callable behavior in code.tsx. |
+| `BlockSkeleton` | `BlockSkeleton(&#123; source: src &#125;: &#123; source?: string &#125;): JSX.Element` | Renders the loading placeholder for deferred Docs content. |
+| `langOf` | `langOf(v: string): string` | Resolves the primary language format identifier from a passed string. |
+| `CodeBlock` | `CodeBlock(blockOpts: \| &#123; code?: unknown; docsSource?: boolean; language: string; source?: string; tone: 'edit'; placeholder?: string; expandAll?: boolean; fullHeight?: boolean; languageEditable?: boolean; readOnly?: boolean; onCodeChange?: (code: string) =&gt; void; onCommit?: (code: string, lang: string) =&gt; void; onLanguageChange?: (lang: string, code: string) =&gt; void; &#125; \| &#123; code?: unknown; docsSource?: boolean; language: string; source?: string; tone: 'view'; placeholder?: string; &#125;): JSX.Element` | Renders a code block as a static preview or an editable CodeMirror surface and relays source changes to the host. |
+| `darkCodeTheme` | `darkCodeTheme(): boolean` | Uses the rendered Docs theme, which may be scoped below the document root. |
+| `codeVal` | `codeVal(): string` | Returns the source code snapshot used to synchronize the editor view. |
+| `release` | `release(): inferred` | Inferred callable behavior in code.tsx; calls clearTimeout, $hydrating.set, Math.max, $hydrating.get. |
+| `run` | `run(view): inferred` | Inferred callable behavior in code.tsx; calls view.state.doc.lineAt, Math.max, selectedLines.add, view.dispatch. |
+| `run` | `run(view): inferred` | Inferred callable behavior in code.tsx; calls moveLineUp. |
+| `run` | `run(view): inferred` | Inferred callable behavior in code.tsx; calls moveLineDown. |
+| `run` | `run(view): inferred` | Inferred callable behavior in code.tsx; calls copyLineUp. |
+| `run` | `run(view): inferred` | Inferred callable behavior in code.tsx; calls copyLineDown. |
+| `blur` | `blur(): inferred` | Inferred callable behavior in code.tsx; calls cmtRef.current. |
+| `paste` | `paste(evt, v): inferred` | Inferred callable behavior in code.tsx; calls evt.clipboardData.getData, Array.from, types.includes, htmlToMd. |
+| `onCodeEnter` | `onCodeEnter(e: KeyboardEvent): void` | Inserts a newline directly into CodeMirror when Enter is pressed in editable code. |
+| `sync` | `sync(): void` | Applies the active system theme to the mounted CodeMirror editor. |
+| `Code` | `Code(&#123; block &#125;: &#123; block: CodeBlockData &#125;): JSX.Element` | Renders a Docs code block from its authored block. |
+| `renderCode` | `renderCode(&#123; attributes: attrs, children, node, path, readOnly &#125;: PortableTextBlockRendererProps&lt;CodeBlockData&gt;): JSX.Element` | Adapts Portable Text's block-object contract to the code renderer. |
+| `CodeEditor` | `CodeEditor(&#123; attributes: attrs, children, node, path &#125;: PortableTextBlockEditorProps&lt;CodeBlockData&gt;): JSX.Element` | Connects the code block's local controls to its Portable Text state. |
+| `stop` | `stop(e: Event): void` | Stops code-editor input and focus events from triggering the parent Portable Text editor. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in code.tsx; calls setEndpointDialog. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in code.tsx; calls boundary.current?.querySelector, editor.send. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in code.tsx; calls setEndpointDialog. |
+| `update` | `update(val: string, lang = code.language ?? 'text'): void` | Writes the edited code and language while preserving the current API endpoint. |
+
+===
+
+===[src/components/docs/blocks/embed.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `Embed` | `Embed(&#123; block &#125;: &#123; block: DocsBlock&lt;'embed'&gt; &#125;): JSX.Element \| null` | Converts recognized YouTube links to embed URLs and renders other sources in an iframe unchanged. |
+
+===
+
+===[src/components/docs/blocks/image.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `DocsImage` | `DocsImage(&#123; value: val, resolveSrc: resSrc, appearance = 'plain', &#125;: &#123; value: unknown; resolveSrc?: (val: unknown) =&gt; string \| undefined; appearance?: 'plain' \| 'framed'; &#125;): JSX.Element \| null` | Renders a shared read-only image from Docs or Portable Text data. |
+| `docsImageRenderer` | `docsImageRenderer(resSrc?: (val: unknown) =&gt; string \| undefined, appearance: 'plain' \| 'framed' = 'plain'): inferred` | Adapts the shared image component to Portable Text's image renderer contract. |
+| `Img` | `Img(&#123; block &#125;: &#123; block: DocsImgBlock &#125;): JSX.Element` | Renders a Docs image block from its authored block. |
+| `renderImage` | `renderImage(&#123; attributes: attrs, children, node, path, readOnly &#125;: PortableTextBlockRendererProps&lt;DocsImgBlock&gt;): JSX.Element` | Chooses a read-only image preview or the editor-backed image controls. |
+| `ImgEditor` | `ImgEditor(&#123; attributes: attrs, children, node: n, path &#125;: PortableTextBlockEditorProps&lt;DocsImgBlock&gt;): JSX.Element` | Saves image metadata edits to the active Portable Text block. |
+| `update` | `update(field: /** * Image metadata keys edited by the docs image form. */ 'alt' \| 'height' \| 'title' \| 'url' \| 'width', val: string): void` | Saves one image field to the Portable Text block at the current editor path. |
+
+===
+
+===[src/components/docs/blocks/math.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `renderMath` | `renderMath(&#123; code, inline, className, write &#125;: &#123; code: string; inline?: boolean; className?: string; write?: (code: string, inline?: boolean) =&gt; void &#125;): JSX.Element` | Renders the formula display and, when supplied, its edit popover. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in math.tsx; calls setOpen. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in math.tsx; calls write. |
+| `MathBlock` | `MathBlock(&#123; block &#125;: &#123; block: MathBlockData &#125;): JSX.Element` | Renders a Docs math block from its authored block. |
+| `renderMathBlock` | `renderMathBlock(&#123; attributes: attrs, children, node, path, readOnly &#125;: PortableTextBlockRendererProps&lt;MathBlockData&gt;): JSX.Element` | Adapts Portable Text's block-object contract to the math renderer. |
+| `MathEditor` | `MathEditor(mathOpts: PortableTextBlockEditorProps&lt;MathBlockData&gt;): JSX.Element` | Connects an editable Portable Text math block to the current editor state. |
+| `MathEditorContent` | `MathEditorContent(&#123; attributes: attrs, children, node, path, editor, &#125;: PortableTextBlockEditorProps&lt;MathBlockData&gt; & &#123; editor: ReturnType&lt;typeof useEditor&gt;; &#125;): JSX.Element` | Renders math controls using the editor context supplied by the Portable Text boundary. |
+| `write` | `write(c, i): inferred` | Inferred callable behavior in math.tsx; calls editor.send. |
+| `MathInline` | `MathInline(&#123; attributes: attrs, children, node &#125;: InlineObjectRenderProps): React.JSX.Element` | Renders inline Portable Text math as read-only KaTeX. |
+
+===
+
+===[src/components/docs/blocks/nodes.tsx]
+
+| Callable        | Declaration                                                                                      | Behavior                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| `NodesRenderer` | `NodesRenderer(diagramOpts: NodesProps & &#123; className?: string; &#125;): JSX.Element`        | Decodes Docs graph data and renders a filtered React Flow preview. |
+| `NodesBlock`    | `NodesBlock(&#123; block: b &#125;: &#123; block: DocsBlock&lt;'nodes'&gt; &#125;): JSX.Element` | Renders a Portable Text nodes block through the Docs flow canvas.  |
+
+===
+
+===[src/components/docs/blocks/nodes/Nodes.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `createNode` | `createNode(className: string, inner?: string): (props: NodeProps&lt;XyNode&lt;NodeData&gt;&gt;) =&gt; React.JSX.Element` | Creates a higher-order flowchart node renderer with specified styling. |
+| `NodeCard` | `NodeCard(nodeProps: NodeProps&lt;XyNode&lt;NodeData&gt;&gt;): React.JSX.Element` | Renders a flow node as a link, action button, or inert container from its data. |
+| `erd` | `erd(&#123; data: d, selected: s &#125;: NodeProps&lt;XyNode&lt;NodeData&gt;&gt;): React.JSX.Element` | Renders an entity-relationship node with its typed attribute rows and positional handles. |
+| `note` | `note(&#123; id: i, data: v, selected: s &#125;: NodeProps&lt;XyNode&lt;GroupNodeData&gt;&gt;): React.JSX.Element` | Renders a resizable sticky note and forwards its final size to the graph owner. |
+| `group` | `group(&#123; data: d, selected: s &#125;: NodeProps&lt;XyNode&lt;GroupNodeData&gt;&gt;): React.JSX.Element` | Renders a group boundary that can receive child nodes and be resized while selected. |
+| `syncGraph` | `syncGraph(v: FlowNode[], r: Edge[], d: 'TB' \| 'LR', p: boolean, c: boolean, a: boolean, o?: (id: string, params: &#123; x: number; y: number; width: number; height: number &#125;) =&gt; void): &#123; nodes: FlowNode[]; edges: Edge[] &#125;` | Synchronises \_node and edge state with layout and handle metadata. |
+| `Canvas` | `Canvas(&#123; flow, nodeTypes, edgeTypes, nodeLabels, onNodeClick, onNodesChange, onEdgesChange, onConnect, onEdgeDoubleClick, onAddNode, onAddContent, lockedTypes, allowedTypes, onGroupNodes, onUngroupNodes, onDeleteSelected, onAlignNodes, onDistributeNodes, onRenameNode, onChangeNodeType, onChangeEdgeStyle, onDeleteEdge, onAutoLayout, onReady, interactive, editable, isFocused, height, showBg, showCtrls, arcControls, readyWhenEmpty, &#125;: &#123; flow: &#123; nodes: FlowNode[]; edges: Edge[] &#125;; nodeTypes: Record&lt;string, React.ComponentType&lt;NodeProps&lt;FlowNode&gt;&gt;&gt;; edgeTypes?: NodesProps['edgeTypes']; nodeLabels: Partial&lt;Record&lt;keyof typeof NODE_TYPES, string&gt;&gt;; onNodeClick?: (n: FlowNode) =&gt; void; onNodesChange: (changes: NodeChange&lt;FlowNode&gt;[]) =&gt; void; onEdgesChange: (changes: EdgeChange&lt;Edge&gt;[]) =&gt; void; onConnect: (params: Connection) =&gt; void; onEdgeDoubleClick: (_e: React.MouseEvent, e: Edge) =&gt; void; onAddNode: (type: keyof typeof NODE_TYPES, position: XYPosition) =&gt; void; onAddContent?: (position: XYPosition) =&gt; void; lockedTypes: (keyof typeof NODE_TYPES)[]; allowedTypes: (keyof typeof NODE_TYPES)[]; onGroupNodes: (groupNode: FlowNode, selectedNodes: FlowNode[], x: number, y: number) =&gt; void; onUngroupNodes: (nodes: FlowNode[]) =&gt; void; onDeleteSelected: (nodes: FlowNode[]) =&gt; void; onAlignNodes: (nodes: FlowNode[], alignment: 'left' \| 'center' \| 'right' \| 'top' \| 'middle' \| 'bottom') =&gt; void; onDistributeNodes: (nodes: FlowNode[], type: string) =&gt; void; onRenameNode: (id: string) =&gt; void; onChangeNodeType: (id: string, type: keyof typeof NODE_TYPES) =&gt; void; onChangeEdgeStyle: (id: string, style: 'solid' \| 'dashed' \| 'dotted') =&gt; void; onDeleteEdge: (id: string) =&gt; void; onAutoLayout: () =&gt; void; onReady?: () =&gt; void; interactive: boolean; editable: boolean; isFocused: boolean; height: number; showBg: boolean; showCtrls: boolean; arcControls: boolean; readyWhenEmpty: boolean; &#125;): React.JSX.Element` | Renders the React Flow canvas and forwards graph events to the supplied handlers. |
+| `locked` | `locked(n: FlowNode \| undefined): boolean` | Returns &#96;true&#96; for a missing node or a node type that cannot be edited. |
+| `filter` | `filter(node): inferred` | Inferred callable behavior in Nodes.tsx; calls node.classList?.contains. |
+| `onNodeClick` | `onNodeClick(_e, n): inferred` | Inferred callable behavior in Nodes.tsx; calls onNodeClick. |
+| `Nodes` | `Nodes(&#123; nodes: initialNodes = [], edges: initialEdges = [], className, direction: dir = 'TB', nodeSep = 50, rankSep = 5, proximityConnect = false, interactive = false, height, onCommit, onAddContent, onNodeClick, nodeTypes: customNodeTypes = &#123;&#125;, nodeLabels = &#123;&#125;, lockedTypes = [], allowedTypes = Object.keys(NODE_TYPES) as (keyof typeof NODE_TYPES)[], editable = false, disabled = !editable, clipboardKey = editable ? 'terra.flow.docs' : undefined, showBg = true, showCtrls = true, arcControls = false, edgeTypes, readyWhenEmpty = true, onReady, style, ...rest &#125;: NodesProps): React.JSX.Element` | Renders a Docs flow diagram and coordinates its graph state, layout, selection, and editing controls. |
+| `cloneNode` | `cloneNode(n: FlowNode, i: string): inferred` | Inferred callable behavior in Nodes.tsx. |
+| `editableNode` | `editableNode(n: FlowNode): inferred` | Inferred callable behavior in Nodes.tsx; calls normLockedTypes.includes. |
+| `keydown` | `keydown(e: KeyboardEvent): void` | Routes copy, cut, paste, and duplicate shortcuts to the active flow editor. |
+| `getEdge` | `getEdge(p: &#123; n: FlowNode; abs: &#123; x: number; y: number &#125; &#125;): inferred` | Returns the node's leading, center, or trailing edge on the selected axis. |
+
+===
+
+===[src/components/docs/blocks/nodes/_chrome.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `getGroupId` | `getGroupId(n: &#123; parentId?: string \| null; data?: unknown &#125;): string \| undefined` | Resolves a node's structural group id from its parent or embedded data. |
+| `getNodeSize` | `getNodeSize(n: FlowNodeLike, defaults: &#123; width: number; height: number; groupWidth?: number; groupHeight?: number; erdWidth?: number; erdHeight?: number; &#125; = &#123; width: 175, height: 60, groupWidth: 160, groupHeight: 100, erdWidth: 224, erdHeight: 60, &#125;, extraHeight?: (n: FlowNodeLike) =&gt; number \| undefined): FlowSize` | Measures a flow node using persisted dimensions, runtime measurements, or defaults. |
+| `Handles` | `Handles(&#123; editable = false, sources: srcs = [], tgts = [] &#125;: &#123; editable?: boolean; sources?: Pos[]; tgts?: Pos[] &#125;): JSX.Element` | Renders all handles for a node based on editability and required directions. |
+| `SkeletonCard` | `SkeletonCard(&#123; as = 'div' as T, className, style, ...htmlAttrs &#125;: &#123; as?: T; className?: string &#125; & Omit&lt;ComponentPropsWithoutRef&lt;T&gt;, 'as' \| 'className' \| 'children'&gt;): JSX.Element` | Renders the compact skeleton card used while a flow is resolving. |
+
+===
+
+===[src/components/docs/blocks/raw.tsx]
+
+| Callable | Declaration                                                                          | Behavior                                                                                          |
+| -------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `Raw`    | `Raw(&#123; block &#125;: &#123; block: DocsBlock&lt;'raw'&gt; &#125;): JSX.Element` | Keeps unrecognized Markdown visible verbatim while turning horizontal-rule syntax into a divider. |
+
+===
+
+===[src/components/docs/blocks/rich.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `text` | `text(v: unknown): string` | Extracts display text recursively from strings, arrays, and rich-content fields. |
+| `sUrl` | `sUrl(val: unknown): string \| undefined` | Accepts HTTP, HTTPS, and mailto destinations while rejecting other protocols. |
+| `PortableTextBlockView` | `PortableTextBlockView(&#123; block: b &#125;: &#123; block: RichBlock &#125;): JSX.Element` | Renders a Portable Text block with its style, decorators, links, lists, and inline math. |
+| `renderPortableTextChild` | `renderPortableTextChild(child: unknown, key: string): JSX.Element \| string \| null` | Renders one Portable Text span or inline math child with its marks and link definitions. |
+| `NestedContent` | `NestedContent(&#123; value: val, options: opts &#125;: &#123; value: unknown; options?: DocsBlockOpts \| undefined &#125;): JSX.Element` | Recursively renders nested rich content, falling back to Markdown or readable text for unknown shapes. |
+| `DocsRichBlock` | `DocsRichBlock(&#123; block: b, options: opts &#125;: &#123; block: RichBlock; options?: DocsBlockOpts \| undefined &#125;): JSX.Element` | Read-only rendering for every reusable Docs member. |
+| `render` | `render(row: unknown[]): inferred` | Inferred callable behavior in rich.tsx. |
+
+===
+
+===[src/components/docs/blocks/schema.tsx]
+
+| Callable           | Declaration                                              | Behavior                                                                  |
+| ------------------ | -------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `defaultDocsBlock` | `defaultDocsBlock(type: DocsEditorBlockType): RichBlock` | Creates a fresh default payload for one supported Docs editor block type. |
+| `toImgMd`          | `toImgMd(src: string, alt = ''): string`                 | Formats an image source and alternate text as a Markdown image.           |
+| `toImgAlt`         | `toImgAlt(v: string): string`                            | Derives readable alternate text from an attachment filename.              |
+
+===
+
+===[src/components/docs/blocks/shared.tsx]
+
+| Callable | Declaration                                                               | Behavior                                                           |
+| -------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `Editor` | `Editor(editorCfg: ComponentProps&lt;typeof LazyEditor&gt;): JSX.Element` | Renders the lazy editor boundary for nested Portable Text content. |
+
+===
+
+===[src/components/docs/blocks/table.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `key` | `key(val: unknown, fallback: string): string` | Reads a serialized block key or falls back to its stable row or column index. |
+| `newKey` | `newKey(): string` | Creates a compact identifier for newly inserted table content. |
+| `cell` | `cell(text = ''): TableCell` | Creates a new table cell, with a paragraph when initial text is provided. |
+| `Table` | `Table(&#123; block &#125;: &#123; block: TableBlock &#125;): React.JSX.Element` | Renders a Docs table and its nested cell content. |
+| `renderCell` | `renderCell(c: DocTableCell \| undefined): React.JSX.Element \| null` | Renders the Portable Text stored in one table cell. |
+| `render` | `render(row: TableRow): inferred` | Inferred callable behavior in table.tsx; calls renderCell. |
+| `TableEditor` | `TableEditor(&#123; attributes: attrs, children, node, path &#125;: PortableTextBlockEditorProps&lt;TableBlock&gt;): React.JSX.Element` | Renders editable Docs table controls and cells. |
+| `update` | `update(nRows: NonNullable&lt;TableBlock['rows']&gt;): void` | Replaces the table rows at this block's Portable Text path. |
+| `renderTable` | `renderTable(&#123; attributes: attrs, children, node, path, readOnly &#125;: PortableTextBlockRendererProps&lt;TableBlock&gt;): React.JSX.Element` | Chooses a read-only table preview or the editor-backed table controls. |
+
+===
+
+===[src/components/docs/blocks/text.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `DocsTextBlock` | `DocsTextBlock(&#123; children, value: val, id, &#125;: &#123; children: React.ReactNode; value?: &#123; style?: string; children?: unknown[]; &#125;; id?: string; &#125;): React.JSX.Element` | Renders Portable Text paragraphs and headings with Docs prose styles. |
+
+===
+
+===[src/components/docs/blocks/ts-docs.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `TsDocsRenderer` | `TsDocsRenderer(&#123; scope, className &#125;: &#123; scope?: string; className?: string &#125;): React.JSX.Element \| null` | Loads and renders TypeScript documentation for a selected scope. |
+| `TsDocs` | `TsDocs(&#123; block &#125;: &#123; block: DocsBlock&lt;'tsDocs'&gt; &#125;): React.JSX.Element \| null` | Selects the TypeScript API scope whose entries the reference renderer loads and displays. |
+| `TsDocsSelect` | `TsDocsSelect(&#123; value: val, onChange, className, id, ariaLabel, variant = 'dialog', multiple = false, &#125;: &#123; value?: string \| string[]; onChange: (val: string \| string[]) =&gt; void; className?: string; id?: string; ariaLabel?: string; variant?: 'dialog' \| 'inline'; multiple?: boolean; &#125;): React.JSX.Element` | Lets the user select one or more published TypeDoc scopes. |
+| `renderTree` | `renderTree(): React.JSX.Element` | Renders the TypeDoc scope tree. |
+
+===
+
+===[src/components/docs/context.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `BlockContext` | `BlockContext(&#123; children, enabled = true &#125;: &#123; children: ReactNode; enabled?: boolean &#125;): JSX.Element` | Shows registered block actions and returns focus after the selected action runs. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in context.tsx; calls document.dispatchEvent, block.closest. |
+
+===
+
+===[src/components/docs/editor.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `eraseBlockRenderer` | `eraseBlockRenderer(renderer: (props: Props) =&gt; JSX.Element \| null): BlockRenderer` | Adapts a typed custom-block renderer to the editor's shared renderer registry. |
+| `ContentChangeListener` | `ContentChangeListener(&#123; onChange: o, toolbar: t, actions: a, attachments: v, blocks: b, nested: n &#125;: ContentChangeListenerProps): JSX.Element \| null` | Keeps host content synchronized with Portable Text and renders the optional insertion controls. |
+| `sync` | `sync(): void` | Commits the editor's current snapshot through the host value callback. |
+| `run` | `run(event: MouseEvent&lt;HTMLButtonElement&gt;, action: () =&gt; void): void` | Runs a toolbar action and restores editor focus after its control closes. |
+| `insertBlock` | `insertBlock(type: DocsEditorBlockType, override?: Record&lt;string, unknown&gt;): void` | Inserts a new block of the requested type after the current editor selection. |
+| `key` | `key(): string` | Creates a unique key for each new cell, row, and text member. |
+| `cell` | `cell(text: string): Record&lt;string, unknown&gt;` | Builds a table cell containing one Portable Text paragraph. |
+| `choose` | `choose(action: () =&gt; void): void` | Applies an insertion-menu choice and dismisses the menu. |
+| `canEmbedAttch` | `canEmbedAttch(attch: DocsHostAttch, blocks: DocsBlockOpts): boolean` | Determines whether the document allows an attachment to use its image or embed block type. |
+| `ToolbarButton` | `ToolbarButton(&#123; children, label, onMouseDown &#125;: &#123; children: ReactNode; label: string; onMouseDown: MouseEventHandler&lt;HTMLButtonElement&gt; &#125;): JSX.Element` | Renders a compact toolbar control that preserves editor focus and exposes an accessible label. |
+| `isMem` | `isMem(v: unknown): v is ContentMember` | Narrows an unknown value to a Portable Text object with a string discriminator. |
+| `isPreservedMember` | `isPreservedMember(val: unknown): val is ContentMember` | Narrows a wrapped Portable Text member that can be restored to its original source. |
+| `normNestedContent` | `normNestedContent(val: unknown, opts: DocsBlockOpts): unknown` | Converts nested Docs content arrays to Portable Text while passing scalar values through. |
+| `normTextChildren` | `normTextChildren(val: unknown, opts: DocsBlockOpts, blockKey?: string): unknown[]` | Converts legacy strings and inline objects to editor-safe children while preserving unsupported source. |
+| `restoreTextChildren` | `restoreTextChildren(val: unknown): unknown` | Restores source wrappers and the stored spelling of Docs marks for edited text children. |
+| `toEditorVal` | `toEditorVal(val: unknown[], opts: DocsBlockOpts = &#123;&#125;): EditorVal` | Translates stored Docs text blocks and nested aliases into Portable Text editor members. |
+| `toContentVal` | `toContentVal(val: EditorVal): unknown[]` | Restores editor aliases and nested source wrappers to the Docs content model. |
+| `renderTextStyle` | `renderTextStyle(style: unknown, children: ReactNode, readOnly: boolean): JSX.Element` | Selects the semantic HTML or Docs heading element for one Portable Text style. |
+| `ContentTextBlock` | `ContentTextBlock(&#123; attributes: attrs, children, node: n, readOnly &#125;: TextBlockRenderProps): JSX.Element` | Renders a Portable Text paragraph or list item with Docs heading, list, and blockquote semantics. |
+| `UnsupportedBlock` | `UnsupportedBlock(&#123; attributes: attrs, children, node &#125;: BlockObjectRenderProps): JSX.Element` | Keeps an unsupported block visible and retains its source for a later editor round trip. |
+| `UnsupportedInline` | `UnsupportedInline(&#123; attributes: attrs, children, node &#125;: InlineObjectRenderProps): JSX.Element` | Keeps unsupported inline content readable while preserving its original source value. |
+| `validNesting` | `validNesting(v: unknown, d = 0): true \| string` | Rejects tabs, accordions, or callouts nested inside another group or callout. |
+| `OrderedListItem` | `OrderedListItem(&#123; block, children, level &#125;: &#123; block: PortableTextBlock; children: ReactNode; level: number &#125;): JSX.Element` | Renders a numbered list item with a start value continued from adjacent items at the same level. |
+| `ContentEditor` | `ContentEditor(&#123; content = [], onChange, readOnly = false, resetKey, nested = false, toolbar = true, docsAttachments: docsAttchs = [], toolbarActions, blocks = &#123;&#125;, className, contentClassName, &#125;: &#123; content?: unknown[]; onChange?: (content: unknown[]) =&gt; void; readOnly?: boolean; resetKey?: string; nested?: boolean; toolbar?: boolean; docsAttachments?: DocsHostAttch[]; toolbarActions?: ReactNode; blocks?: DocsBlockOpts; className?: string; contentClassName?: string; &#125;): JSX.Element` | Edits a Docs Portable Text body with enabled rich-text and custom block controls. |
+| `render` | `render(props): inferred` | Inferred callable behavior in editor.tsx. |
+| `render` | `render(p): inferred` | Inferred callable behavior in editor.tsx. |
+| `Docs` | `Docs(editorOpts: DocsProps): JSX.Element` | Renders the public controlled Docs editor in edit or read-only mode. |
+| `onChange` | `onChange(val: unknown[]): inferred` | Inferred callable behavior in editor.tsx; calls editorOpts.onChange. |
+
+===
+
+===[src/components/docs/guidance.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `BlockGuidance` | `BlockGuidance(&#123; entry &#125;: &#123; entry: BlockGuidanceEntry &#125;): JSX.Element` | Shows one block's reader purpose, render/source example, and three expandable guidance areas. |
+
+===
+
+===[src/components/docs/heading.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `toHeadingId` | `toHeadingId(text: string): string` | Normalizes text into the URL identifier used by Docs headings and their table of contents. |
+| `Heading` | `Heading(&#123; children, level &#125;: &#123; children: ReactNode; level: 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' &#125;): React.JSX.Element` | Renders a Docs heading with a keyboard-accessible control for copying its link. |
+
+===
+
+===[src/components/docs/quiz.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `QuizProvider` | `QuizProvider(&#123; children, config: cfg, title, markdown: md, authoredQuiz, &#125;: &#123; config: QuizConfig; title: string; markdown: string; authoredQuiz?: QuizDocument; children: ReactNode; &#125;): JSX.Element` | Provides the current page and its host-supplied quiz generator to nested blocks. |
+| `useQuizContext` | `useQuizContext(): QuizCtxVal \| null` | Returns the active page quiz context, or &#96;null&#96; outside a quiz provider. |
+| `parseGeneratedQuiz` | `parseGeneratedQuiz(v: unknown): GeneratedQuizDocument` | Validates and normalizes the untrusted response returned by a quiz endpoint. |
+| `parseQuiz` | `parseQuiz(v: unknown): QuizDocument` | Validates an authored quiz JSON document loaded from a leaf or supplied by a host. |
+| `containsQuizNestedContainer` | `containsQuizNestedContainer(markdown: string): boolean` | Detects Docs block wrappers that would override the quiz's own presentation. |
+| `isCorrectAnswer` | `isCorrectAnswer(question: GeneratedQuizQuestion, response: string): boolean` | Checks an answer using exact option matching or case-insensitive accepted keywords. |
+| `QuizGenerator` | `QuizGenerator(&#123; title, markdown, generate: gen &#125;: &#123; title: string; markdown: string; generate?: QuizConfig['generate'] &#125;): JSX.Element` | Renders quiz setup, host-backed generation, question review, and answer results. |
+| `updateQuestion` | `updateQuestion(idx: number, update: (question: GeneratedQuizQuestion) =&gt; GeneratedQuizQuestion): inferred` | Replaces one generated question while preserving the rest of the quiz. |
+| `onInputChange` | `onInputChange(e): inferred` | Inferred callable behavior in quiz.tsx; calls setCount, Math.max, Math.min, Number. |
+| `onCheckedChange` | `onCheckedChange(): inferred` | Inferred callable behavior in quiz.tsx; calls setTypes, curr.includes, curr.filter. |
+| `onValueChange` | `onValueChange(val): inferred` | Inferred callable behavior in quiz.tsx; calls updateQuestion. |
+| `onValueChange` | `onValueChange(val: string): inferred` | Inferred callable behavior in quiz.tsx; calls updateQuestion, val.split. |
+| `onValueChange` | `onValueChange(val: string): inferred` | Inferred callable behavior in quiz.tsx; calls updateQuestion. |
+| `onValueChange` | `onValueChange(val: string): inferred` | Inferred callable behavior in quiz.tsx; calls updateQuestion, val.split. |
+| `onValueChange` | `onValueChange(val: string): inferred` | Inferred callable behavior in quiz.tsx; calls updateQuestion, val.split. |
+| `onValueChange` | `onValueChange(val): inferred` | Inferred callable behavior in quiz.tsx; calls updateQuestion. |
+| `QuizBlock` | `QuizBlock(&#123; data, renderMd &#125;: QuizBlockProps = &#123;&#125;): JSX.Element` | Renders a JSON-authored question bank or the host-backed generator directive. |
+| `Quiz` | `Quiz(&#123; quiz, renderMd &#125;: &#123; quiz: QuizDocument; renderMd?: (md: string) =&gt; ReactNode &#125;): JSX.Element` | Presents an authored quiz with answer reveal and question navigation. |
+| `render` | `render(src: string): ReactNode` | Inferred callable behavior in quiz.tsx; calls renderMd; declares return type ReactNode. |
+| `moveTo` | `moveTo(next: number): void` | Inferred callable behavior in quiz.tsx; calls setIdx, setShowAnswer; declares return type void. |
+
+===
+
+===[src/components/docs/view.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `DocsMd` | `DocsMd(&#123; markdown, options: opts &#125;: DocsMdProps): JSX.Element` | Renders Docs Markdown through the shared view and editor block components. |
+| `blockText` | `blockText(block: RichBlock): string` | Extracts visible text from a Portable Text heading to detect the final Quiz section. |
+| `DocsBlocks` | `DocsBlocks(&#123; blocks, options: opts &#125;: &#123; blocks: RichBlock[]; options?: DocsBlockOpts \| undefined &#125;): JSX.Element` | Render structured Docs blocks with the same list grouping used for Markdown. |
+| `MdList` | `MdList(&#123; blocks &#125;: &#123; blocks: RichBlock[] &#125;): JSX.Element` | Renders adjacent Markdown list blocks as one semantic list with nested items. |
+| `renderListNodes` | `renderListNodes(nodes: MdListNode[]): JSX.Element[]` | Builds list elements for sibling items with matching marker type and depth. |
+| `isMdListItem` | `isMdListItem(block: RichBlock): boolean` | Checks whether a parsed Portable Text block represents a Markdown list item. |
+| `MdGroup` | `MdGroup(&#123; block, options: opts &#125;: &#123; block: Record&lt;string, unknown&gt;; options?: DocsBlockOpts \| undefined &#125;): JSX.Element` | Renders a parsed Markdown tab or accordion group with the shared Styling controls. |
+| `body` | `body(item: Record&lt;string, unknown&gt;): JSX.Element` | Renders parsed group content directly, or parses its Markdown fallback. |
+| `MdTabs` | `MdTabs(&#123; items, body &#125;: &#123; items: Record&lt;string, unknown&gt;[]; body: (item: Record&lt;string, unknown&gt;) =&gt; JSX.Element &#125;): JSX.Element` | Renders related, parallel methods, versions, or modes for one shared reader question. |
+| `MdAccordions` | `MdAccordions(&#123; items, body &#125;: &#123; items: Record&lt;string, unknown&gt;[]; body: (item: Record&lt;string, unknown&gt;) =&gt; JSX.Element &#125;): JSX.Element` | Renders independent cases that readers may inspect in any order. |
+
+===
+
+===[src/components/workspace/attachments.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `Attchs` | `Attchs(&#123; dPath, tree &#125;: &#123; dPath: string; tree: Tree[] &#125;): JSX.Element` | Renders the host's attachment manager for the current Docs page. |
+| `viewAsset` | `viewAsset(sis: Sister): Promise&lt;void&gt;` | Opens the viewer and loads a persisted text attachment's content for preview. |
+| `processUpload` | `processUpload(file: File, tmpId: string, isMdFile: boolean): inferred` | Uploads one file in chunks and replaces its temporary list entry with persisted metadata. |
+| `onProgress` | `onProgress(&#123; currentChunk: c, totalChunks: t, message: m &#125;): inferred` | Inferred callable behavior in attachments.tsx; calls setSisters, p.map. |
+| `handlePaste` | `handlePaste(e: ClipboardEvent): inferred` | Adds supported pasted URLs or files when paste occurs outside a text input. |
+| `renameAttch` | `renameAttch(nName: string): inferred` | Renames the selected attachment while preserving its extension and current directory. |
+| `remove` | `remove(items: Sister[]): inferred` | Confirms deletion, removes selected entries optimistically, and dispatches each document or asset write. |
+| `handleKeyDown` | `handleKeyDown(e: KeyboardEvent): inferred` | Deletes selected attachments on Backspace or Delete when no input or dialog owns the key. |
+| `close` | `close(e: KeyboardEvent): inferred` | Closes the attachment context menu when the user presses Escape. |
+| `clamp` | `clamp(): inferred` | Inferred callable behavior in attachments.tsx; calls menu.getBoundingClientRect, Math.max, Math.min, parseFloat. |
+| `open` | `open(e: globalThis.MouseEvent): inferred` | Opens the attachment context menu for the item under the pointer. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in attachments.tsx; calls setTransferDlg. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in attachments.tsx; calls setTransferDlg. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in attachments.tsx; calls window.confirm, setUploading, Date.now, selItems.flatMap; may throw err \|\| new Error('Failed to read local asset'). |
+| `onProgress` | `onProgress(&#123; currentChunk: currChunk, totalChunks, message: msg &#125;): inferred` | Inferred callable behavior in attachments.tsx; calls setSisters, p.map. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in attachments.tsx; calls remove. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in attachments.tsx; calls setRenameInput, ctxAttch.item.name.replace, HygieneRegex.REGEX_I_REGEX, setRenameDlg. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in attachments.tsx; calls setTransferDlg. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in attachments.tsx; calls setTransferDlg. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in attachments.tsx; calls document.dispatchEvent. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in attachments.tsx; calls window.prompt, path.split, HygieneRegex.REGEX_MD_MDX_I_REGEX, actions.read.doc.get; may throw readErr \|\| new Error('Failed to read doc.'), writeErr \|\| new Error('Failed to duplicate.'). |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in attachments.tsx; calls remove. |
+
+===
+
+===[src/components/workspace/editor.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `Loader` | `Loader(&#123; className &#125;: &#123; className?: string &#125;): React.JSX.Element` | Shows Docs loading progress while expected editor blocks mount. |
+| `TransitionShell` | `TransitionShell(&#123; children, className, mode, path, staticContent = false, &#125;: &#123; children: ReactNode; className?: string; mode: Mode \| 'transitioning'; path?: string; staticContent?: boolean; &#125;): React.JSX.Element` | Coordinates route transitions with editor and viewer readiness before revealing document content. |
+| `check` | `check(): inferred` | Reconciles the loading overlay with transition, hydration, and editor-mount readiness. |
+| `EditProvider` | `EditProvider(&#123; children, content = [], description: desc = '', path, permission, pathname, title = 'Untitled', source: src = '', &#125;: &#123; pathname: string; &#125; & &#123; children?: ReactNode; content?: DocBody; description?: string; path?: string; permission: DocsPermissionLevel; source?: string; title?: string; &#125;): React.JSX.Element` | Provides editable document state and save actions to nested Docs editor surfaces. |
+| `discard` | `discard(): inferred` | Inferred callable behavior in editor.tsx; calls setState. |
+| `prettier` | `prettier(): inferred` | Inferred callable behavior in editor.tsx. |
+| `readSearchText` | `readSearchText(): inferred` | Inferred callable behavior in editor.tsx. |
+| `save` | `save(): inferred` | Inferred callable behavior in editor.tsx; calls save. |
+| `toggleList` | `toggleList(): inferred` | Inferred callable behavior in editor.tsx. |
+| `mark` | `mark(): inferred` | Inferred callable behavior in editor.tsx; calls setState. |
+| `save` | `save(): inferred` | Inferred callable behavior in editor.tsx; calls save. |
+| `onVisualError` | `onVisualError(err): inferred` | Inferred callable behavior in editor.tsx; calls setErr, String. |
+| `uploadImage` | `uploadImage(): inferred` | Inferred callable behavior in editor.tsx. |
+| `attchPreviewSrc` | `attchPreviewSrc(content: unknown): string` | Gets the Markdown source for a Docs value used in an attachment preview. |
+| `textAsset` | `textAsset(sis: Sister): boolean` | Identifies text-based attachments that can be inspected in the Docs attachment browser. |
+
+===
+
+===[src/components/workspace/export.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `ExportDialog` | `ExportDialog(&#123; target: tgt, setTarget: setTgt, disabled, onExport, &#125;: &#123; target: ExportTgt; setTarget: (val: ExportTgt) =&gt; void; disabled?: boolean; onExport: (tgt: Exclude&lt;ExportTgt, null&gt;, opts: DocsExportOpts, progress: (val: number) =&gt; void) =&gt; Promise&lt;void&gt;; &#125;): ReactElement \| null` | Displays export format options and reports progress while preparing a document export. |
+| `onCheckedChange` | `onCheckedChange(checked: boolean): inferred` | Inferred callable behavior in export.tsx; calls setOpts. |
+| `onCheckedChange` | `onCheckedChange(checked: boolean): inferred` | Inferred callable behavior in export.tsx; calls setOpts. |
+| `onCheckedChange` | `onCheckedChange(checked: boolean): inferred` | Inferred callable behavior in export.tsx; calls setOpts. |
+| `onCheckedChange` | `onCheckedChange(checked: boolean): inferred` | Inferred callable behavior in export.tsx; calls setOpts. |
+
+===
+
+===[src/components/workspace/hosted.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `DocsWorkspace` | `DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element` | Mounts the shared Docs workspace for a host adapter, synchronizing route state, theme, portals, and page content. |
+| `updatePath` | `updatePath(e?: Event): inferred` | Updates the active workspace route after Docs, Astro, or browser history navigation. |
+| `applyPageHue` | `applyPageHue(): inferred` | Applies the selected hue to the shared Styling tokens and document canvas. |
+| `restore` | `restore(el: HTMLElement, orig: &#123; value: string; priority: string &#125;): inferred` | Restores the previous inline color only while this effect still owns the applied value. |
+| `updateFavicon` | `updateFavicon(): inferred` | Paints a rounded rectangle using the active page's primary hue. |
+| `syncPortalTheme` | `syncPortalTheme(): inferred` | Mirrors the Docs palette and typeface onto body-mounted Radix portals. |
+| `docsShellOf` | `docsShellOf(): HTMLElement \| null` | Finds the visible Docs shell whose mode matches the current route query. |
+| `navigateHeading` | `navigateHeading(id: string, text: string): void` | Scrolls the active Docs content to a heading and adds its fragment to browser history. |
+| `View` | `View(&#123; body, blocks, resetKey &#125;: &#123; body: DocBody; blocks?: DocsBlockOpts \| undefined; resetKey?: string &#125;): JSX.Element` | Displays the document body in the read-only editor surface and signals when it is ready. |
+| `Edit` | `Edit(&#123; blocks, className, editable = false &#125;: &#123; blocks?: DocsBlockOpts \| undefined; className?: string; editable?: boolean &#125;): JSX.Element` | Renders the editable Portable Text surface and waits until its root editor mounts. |
+| `markNativeInput` | `markNativeInput(e: Event): void` | Inferred callable behavior in hosted.tsx; calls surface.markBodyInteraction; declares return type void. |
+| `check` | `check(): void` | Checks whether the editor root has mounted and updates route readiness from the editor mount registry. |
+| `queue` | `queue(): void` | Schedules a readiness check after the next DOM mutation frame. |
+| `root` | `root(): HTMLElement \| null` | Returns the document body managed by the mounted editor surface. |
+| `editable` | `editable(): HTMLElement \| null` | Returns the active &#96;contenteditable&#96; element inside the document body. |
+| `getActiveEditable` | `getActiveEditable(): HTMLElement \| null` | Resolves the editable surface that owns the block cursor or current browser selection. |
+| `isLocalText` | `isLocalText(node: Node \| null): boolean` | Returns whether a DOM node belongs to the active editor outside a decorator block. |
+| `setBlockCursorActive` | `setBlockCursorActive(a: boolean): void` | Adds or clears the marker used to show the editor's block-cursor state. |
+| `restoreSavedSelection` | `restoreSavedSelection(): void` | Restores the editor selection from the most recent saved cursor state. |
+| `pickPath` | `pickPath(path?: number[], offset?: number): Range \| null` | Resolves a saved child-index path and character offset to a collapsed DOM range. |
+| `pickText` | `pickText(text?: string, offset?: number): Range \| null` | Finds the first text node containing the saved selection text and restores its offset. |
+| `acceptNode` | `acceptNode(node): inferred` | Inferred callable behavior in hosted.tsx; calls node.textContent?.includes. |
+| `isToolbarTgt` | `isToolbarTgt(tgt: HTMLElement \| null): boolean` | Identifies controls whose pointer events must preserve the current editor selection. |
+| `snapshotSelection` | `snapshotSelection(): void` | Saves the active CodeMirror or DOM selection so toolbar actions can restore it. |
+| `clear` | `clear(): void` | Cancels pending cursor work and removes the active block-cursor marker. |
+| `restore` | `restore(): boolean` | Restores the block-cursor overlay to its matching editor block when it still exists. |
+| `gDec` | `gDec(dec: HTMLElement): HTMLElement` | Resolves a focus-group member to its root decorator for block-level keyboard navigation. |
+| `gDecs` | `gDecs(): HTMLElement[]` | Lists top-level editor decorators and standalone blocks in document order. |
+| `focusTgt` | `focusTgt(tgt: HTMLElement, side: 'left' \| 'right'): boolean` | Focuses an element and places the caret at the requested text edge when it is editable. |
+| `acceptNode` | `acceptNode(n): inferred` | Inferred callable behavior in hosted.tsx; calls n.textContent?.replace, HygieneRegex.REGEX_U200B_G_REGEX. |
+| `focusables` | `focusables(wrapper: HTMLElement, pref = false): HTMLElement[]` | Collects connected focus targets, optionally using explicit group-entry markers. |
+| `nearestAdjacent` | `nearestAdjacent(dir: 'left' \| 'right'): HTMLElement \| null` | Finds the first block beside the current collapsed text selection. |
+| `caretRect` | `caretRect(dir: 'left' \| 'right'): &#123; bottom: number; top: number; &#125; \| null` | Returns the visible caret's top and bottom edge nearest the requested direction. |
+| `passedDec` | `passedDec(dec: HTMLElement, dir: 'left' \| 'right', beforeAnchor: Node \| null, beforeBlock: Element \| null, before: Range \| null, aRect: &#123; bottom: number; top: number; &#125; \| null): boolean` | Compares the selection before and after native movement with the decorator's edge. |
+| `selectedDec` | `selectedDec(): HTMLElement \| null` | Resolves the decorator containing the caret to its focus-group root when needed. |
+| `focusBlock` | `focusBlock(dec: HTMLElement, dir: 'left' \| 'right'): void` | Moves focus into the nearest editable table cell, or to the decorator when none exists. |
+| `focus` | `focus(dec: HTMLElement, side: 'left' \| 'right'): void` | Places the editor caret immediately before or after a navigable decorator. |
+| `onKeyDown` | `onKeyDown(e: KeyboardEvent): void` | Handles keyboard navigation and activation for custom blocks inside the editor. |
+| `acceptNode` | `acceptNode(n): inferred` | Inferred callable behavior in hosted.tsx; calls n.textContent?.replace, HygieneRegex.REGEX_U200B_G_REGEX. |
+| `acceptNode` | `acceptNode(n): inferred` | Inferred callable behavior in hosted.tsx; calls n.textContent?.replace, HygieneRegex.REGEX_U200B_G_REGEX. |
+| `acceptNode` | `acceptNode(n): inferred` | Inferred callable behavior in hosted.tsx; calls n.textContent?.replace, HygieneRegex.REGEX_U200B_G_REGEX. |
+| `onSelectionChange` | `onSelectionChange(): void` | On selection change. |
+| `onPointerDown` | `onPointerDown(e: PointerEvent): void` | Preserves toolbar selection or establishes block-cursor state for the pointer target. |
+| `onBlockSelect` | `onBlockSelect(e: Event): void` | Selects a decorator block from its surrounding interactive ring. |
+| `moveDropCaret` | `moveDropCaret(e: DragEvent): void` | Places the native insertion caret at the drag location when it falls inside the editor. |
+| `onDrop` | `onDrop(e: DragEvent): void` | Attaches supported files dropped onto the active editor surface. |
+| `handleClipboard` | `handleClipboard(data: DataTransfer, e: Pick&lt;Event, 'preventDefault' \| 'stopImmediatePropagation' \| 'stopPropagation'&gt;): void` | Routes clipboard data to Docs paste and attachment handlers, cancelling browser defaults when handled. |
+| `isRemote` | `isRemote(val: string): boolean` | Classifies image source values that point to remote URLs or the media endpoint. |
+| `onPaste` | `onPaste(e: ClipboardEvent): void` | Handles clipboard paste events through the editor's shared paste router. |
+| `onBeforeInput` | `onBeforeInput(e: InputEvent): void` | Handles paste-like input events that provide clipboard data without a paste event. |
+| `Head` | `Head(&#123; description: desc = '', editable, title, full, contributors: initContributors = [], updatedAt, &#125;: &#123; description?: string \| undefined; editable: boolean; title: string; full: boolean; contributors?: string[] \| null \| undefined; updatedAt?: string \| undefined; &#125;): JSX.Element` | Displays or edits document title and description, with contributor and update metadata. |
+| `fitTitle` | `fitTitle(): void` | Fit the title within its input after fonts and layout settle. |
+| `resize` | `resize(): void` | Refit the title when its container width changes. |
+| `resize` | `resize(): void` | Grow the description field to fit its wrapped content. |
+| `DocsWorkspaceScaffold` | `DocsWorkspaceScaffold(&#123; tree, pathname: initPathname, permission, userData, description: initDesc, contributors: initContributors, updatedAt: initUpdatedAt, full = false, standalone = false, path: initPath, compiledMDX: initMdx = '', title: initTitle, source: initSrc, content: initContent, mode: initialMode, viewContent, staticContent = false, beforeContent, afterContent, blocks: docsBlocks, &#125;: &#123; tree: Tree[]; pathname: string; permission: DocsPermissionLevel; userData: &#123; _id?: string; _type?: string; [key: string]: unknown; &#125; \| null; description?: string \| undefined; full?: boolean; standalone?: boolean; path?: string \| undefined; compiledMDX?: string \| undefined; title: string; source?: string \| undefined; content?: string \| DocVer[] \| DocBody \| undefined; contributors?: string[] \| undefined; updatedAt?: string \| undefined; mode?: Mode \| undefined; viewContent?: ReactNode \| undefined; staticContent?: boolean \| undefined; beforeContent?: ReactNode \| undefined; afterContent?: ReactNode \| undefined; blocks?: DocsBlockOpts \| undefined; &#125;): JSX.Element` | Composes the Docs navigation, document surfaces, and controls from host-supplied route and permission state. |
+| `rename` | `rename(e: Event): inferred` | Updates the visible document title from the active rename event. |
+| `handleNav` | `handleNav(e: Event): inferred` | Applies a navigation event to the current document while validating incoming content. |
+| `handleErrRedirect` | `handleErrRedirect(e: Event): inferred` | Removes permission and not-found query flags and routes missing documents to a fallback page. |
+| `setTocStateIfChanged` | `setTocStateIfChanged(update: typeof tocState \| ((prev: typeof tocState) =&gt; typeof tocState)): void` | Updates the table of contents only when its path, active heading, or heading list changed. |
+| `syncActive` | `syncActive(): void` | Inferred callable behavior in hosted.tsx; calls setTocStateIfChanged, el.getBoundingClientRect; declares return type void. |
+| `queueActive` | `queueActive(): void` | Inferred callable behavior in hosted.tsx; calls cancelAnimationFrame, requestAnimationFrame; declares return type void. |
+| `sync` | `sync(): void` | Inferred callable behavior in hosted.tsx; calls document.querySelectorAll, docsShellOf, window.getComputedStyle, el.getClientRects; declares return type void. |
+| `pump` | `pump(): void` | Inferred callable behavior in hosted.tsx; calls syncLifecycle.sync, requestAnimationFrame; declares return type void. |
+| `navigate` | `navigate(e: globalThis.MouseEvent): void` | Inferred callable behavior in hosted.tsx; calls e.target.closest, e.preventDefault, navigateHeading; declares return type void. |
+| `onValueChange` | `onValueChange(title): inferred` | Inferred callable behavior in hosted.tsx; calls setDest. |
+| `onValueChange` | `onValueChange(section: string): inferred` | Inferred callable behavior in hosted.tsx; calls setDest, sects.find. |
+| `onValueChange` | `onValueChange(group: string): inferred` | Inferred callable behavior in hosted.tsx; calls setDest. |
+| `onValueChange` | `onValueChange(section: string): inferred` | Inferred callable behavior in hosted.tsx; calls setDest. |
+| `onValueChange` | `onValueChange(group: string): inferred` | Inferred callable behavior in hosted.tsx; calls setDest. |
+
+===
+
+===[src/components/workspace/local.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `norm` | `norm(val: string, base = 'http://docs.local'): string` | Normalizes a page identifier or URL to the pathname and fragment used by local routing. |
+| `routeId` | `routeId(val: string): string` | Decodes a fragment identifier from a page route or browser URL. |
+| `findDocsLocalPage` | `findDocsLocalPage(pages: DocsLocalPage[], val: unknown): DocsLocalPage \| undefined` | Resolves a local page by fragment ID, pathname, source path, or page ID. |
+| `findTreeNode` | `findTreeNode(nodes: DocsHostTreeNode[], id: string, ancestors: DocsHostTreeNode[] = []): &#123; node: DocsHostTreeNode; ancestors: DocsHostTreeNode[] &#125; \| undefined` | Finds a node in the local navigation tree and carries its parent chain with it. |
+| `findTreeLeaf` | `findTreeLeaf(nodes: DocsHostTreeNode[], id: string, ancestors: DocsHostTreeNode[] = []): &#123; node: DocsHostTreeNode; ancestors: DocsHostTreeNode[] &#125; \| undefined` | Finds a leaf by ID and retains its parent chain for tree/branch routing. |
+| `firstLeaf` | `firstLeaf(nodes: DocsHostTreeNode[]): DocsHostTreeNode \| undefined` | Selects the first leaf nested beneath the supplied navigation nodes. |
+| `DocsLocalWorkspace` | `DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.Element` | Maps local Markdown pages and browser routes into a workspace where Save downloads edited Markdown for repository replacement. |
+| `updatePath` | `updatePath(event?: Event): void` | Keeps the selected page aligned with Docs navigation and browser history changes. |
+| `aPage` | `aPage(): DocsLocalPage \| undefined` | Resolves the page represented by the current browser location. |
+| `resPage` | `resPage(input: unknown): DocsLocalPage \| undefined` | Resolves action arguments to a local Markdown page without guessing ambiguous basenames. |
+| `assetUrl` | `assetUrl(): inferred` | Inferred callable behavior in local.tsx. |
+| `resolveRoute` | `resolveRoute(val): inferred` | Resolves the active local leaf and its tree/branch IDs for workspace navigation. |
+| `buildRoute` | `buildRoute(treeId, branchId, leafId): inferred` | Builds a local URL for a selected leaf, falling back to the first page in its branch. |
+| `routePath` | `routePath(path): inferred` | Resolves a source path to the canonical route used by the local page index. |
+| `invoke` | `invoke(op: DocsActionOperation, input?: unknown): Promise&lt;DocsActionResult&lt;T&gt;&gt;` | Serves local reads and downloads a Markdown file when a leaf is saved. |
+| `attchsForPath` | `attchsForPath(contentPath?: string): DocsHostAttch[]` | Resolves attachment metadata for a local page in the legacy Docs UI shape. |
+
+===
+
+===[src/components/workspace/navigation.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `pathKey` | `pathKey(val: string): string` | Reduces a URL or route string to the pathname used by active-link matching. |
+| `isActivePath` | `isActivePath(href: string, currPath: string): boolean` | Checks whether a navigation link names the current page or one of its ancestors. |
+| `DocsNavigation` | `DocsNavigation(&#123; nodes, currentPath: currPath, hue = 210 &#125;: &#123; nodes: DocsNavNode[]; currentPath: string; hue?: number \| null &#125;): JSX.Element` | Renders nested documentation links while marking the current route and its ancestors. |
+
+===
+
+===[src/components/workspace/sidebar.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `eDetail` | `eDetail(e: Event): T` | Reads the typed detail payload from a DOM event. |
+| `sidebarLatestContent` | `sidebarLatestContent(content: Md['content']): string` | Reads the latest Markdown source from the content model for sidebar preview state. |
+| `Nav` | `Nav(&#123; docs: items, pathname, permission, userData, siteTitle = 'Terra Symposium', siteDescription: siteDesc, homePath = '/', ...sidebarAttrs &#125;: &#123; docs: Tree[]; pathname: string; permission: import('../../lib/types.js').DocsPermissionLevel; userData?: DocsHostUser \| null \| undefined; siteTitle?: string \| undefined; siteDescription?: string \| undefined; homePath?: string \| undefined; &#125;): JSX.Element` | Coordinates the Docs sidebar's route selection, navigation tree, dialogs, and user actions. |
+| `cPath` | `cPath(val: string): string` | Normalizes stored paths before matching a local title update. |
+| `handler` | `handler(e: Event): void` | Inferred callable behavior in sidebar.tsx; calls eDetail, createTrace, getDocsHostAdapter, isDevelopmentOrigin; declares return type void. |
+| `handler` | `handler(e: Event): void` | Inferred callable behavior in sidebar.tsx; calls eDetail, setCPathname, parseDocsRoute; declares return type void. |
+| `onCancel` | `onCancel(): inferred` | Inferred callable behavior in sidebar.tsx. |
+| `onSave` | `onSave(nTitle): inferred` | Inferred callable behavior in sidebar.tsx; calls runMutation, setTree, n.push, prune; may throw new Error('Not enough valid documents to merge'), createErr \|\| new Error('Failed to merge doc'), srcErr, err. |
+| `prune` | `prune(items: Tree[]): Tree[]` | Removes merged pages and empty branches from the optimistic sidebar tree. |
+| `onCancel` | `onCancel(): inferred` | Inferred callable behavior in sidebar.tsx. |
+| `onSave` | `onSave(name): inferred` | Inferred callable behavior in sidebar.tsx; calls setInputDlg, setCreating, actions.read.util.node, Date.now; may throw new Error(errorMessage(error, 'Failed to create tree.')). |
+| `onCancel` | `onCancel(): inferred` | Inferred callable behavior in sidebar.tsx. |
+| `onSave` | `onSave(nTitle): inferred` | Inferred callable behavior in sidebar.tsx; calls $transition.get, runMutation, actions.write.doc.retitle, refreshTree; may throw err. |
+| `onCancel` | `onCancel(): inferred` | Inferred callable behavior in sidebar.tsx. |
+| `onSave` | `onSave(name): inferred` | Inferred callable behavior in sidebar.tsx; calls setInputDlg, setCreating, actions.read.doc.resolvePath, Date.now; may throw resErr \|\| new Error('Failed to resolve path'), err \|\| new Error('Failed to create Docs leaf.'). |
+| `insertLeaf` | `insertLeaf(nodes: Tree[], tgtId: string): boolean` | Inserts a new temporary page under its target branch if it is not already present. |
+| `onCancel` | `onCancel(): inferred` | Inferred callable behavior in sidebar.tsx. |
+| `onSave` | `onSave(name): inferred` | Inferred callable behavior in sidebar.tsx; calls setInputDlg, setCreating, actions.read.doc.resolvePath, Date.now; may throw resErr \|\| new Error('Failed to resolve path'), gErr \|\| new Error('Failed to create branch.'), err \|\| new Error('Failed to create branch leaf.'). |
+| `insertGroup` | `insertGroup(nodes: Tree[], tgtId: string): boolean` | Adds a temporary group and its index page beneath the target branch. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in sidebar.tsx; calls navigator.clipboard.writeText, toast.success. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in sidebar.tsx; calls setManageAttTgt. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in sidebar.tsx; calls setAssetTgt. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in sidebar.tsx; calls triggerRenameSection. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in sidebar.tsx; calls setHueDlg, getHue. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in sidebar.tsx; calls setDelTgt. |
+| `setDrag` | `setDrag(d: DragState \| null): inferred` | Inferred callable behavior in sidebar.tsx; calls setDrag, setDState. |
+| `toggleSel` | `toggleSel(e: React.MouseEvent, docPath: string, a: Sister): inferred` | Toggles an attachment in the multi-selection, or replaces selection without a modifier key. |
+| `handleKeyDown` | `handleKeyDown(e: KeyboardEvent): inferred` | Deletes the selected attachments when the user presses Backspace or Delete. |
+| `addRemote` | `addRemote(v: string, type: AttchType \| 'page', tgtPath: string, titleOverride?: string): inferred` | Adds remote URLs, package references, or an internal Docs page as attachments. |
+| `attachPage` | `attachPage(path: string, isNew = false, customTitle?: string): inferred` | Creates a temporary leaf or refreshes an existing leaf after the host saves a page. |
+| `isExtMatch` | `isExtMatch(p: string, regex: RegExp): inferred` | Matches an extension against the path or Sanity's mapped asset filename. |
+| `updateProgress` | `updateProgress(): inferred` | Updates the update Progress for the docs. |
+| `resPath` | `resPath(p: string, forceExt?: string): inferred` | Converts a source path or URL into a safe local filename. |
+| `fetchAssetData` | `fetchAssetData(p: string): Promise&lt;&#123; buffer: ArrayBuffer; contentType: string; &#125; \| null&gt;` | Loads an asset's bytes and content type from the local host or a remote URL. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in sidebar.tsx; calls navigator.clipboard.writeText, docsPath, toast.success. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in sidebar.tsx; calls document.dispatchEvent. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in sidebar.tsx; calls addSection, treeCtx.addGroup. |
+
+===
+
+===[src/components/workspace/static.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `G_REGEX` | `G_REGEX(): inferred` | Matches surrounding slashes when normalizing a storage path. |
+| `slug` | `slug(val: string): string` | Converts a title or identifier into the stable path segment used by the workspace. |
+| `routeKey` | `routeKey(val: string): string` | Normalizes a route for comparison while preserving its fragment identifier. |
+| `routeOwnsPath` | `routeOwnsPath(leafRoute: string, requestedRoute: string): boolean` | Checks whether a Docs leaf owns a route or one of its nested subpages. |
+| `storageKey` | `storageKey(val: string): string` | Converts a route or URL into the key used by the local Docs content store. |
+| `sectsFromNav` | `sectsFromNav(nodes: DocsNavNode[]): DocsSection[]` | Converts the host's nested navigation nodes into Docs trees and leaf records. |
+| `toLeaf` | `toLeaf(n: DocsNavNode): DocsLeaf \| null` | Converts a linked navigation node to a Docs leaf while ignoring non-link groups. |
+| `hasRenderableChildren` | `hasRenderableChildren(c: ReactNode): boolean` | Checks whether React children contain a node that can produce visible output. |
+| `StaticContentSlot` | `StaticContentSlot(&#123; children &#125;: &#123; children: ReactNode &#125;): JSX.Element` | Signals that static content is visible after the workspace transition completes. |
+| `DocsStaticWorkspace` | `DocsStaticWorkspace(&#123; title, homeHref = '/', description: desc, pageTitle, pageDescription: pageDesc, hue, nodes = [], trees, sections: sects, currentPath: currPath, rootPath = '/', markdown: md = '', sourceMarkdown: srcMd, sourcePath: srcPath, content, blockGuidanceEntries, attachments: attchs = [], updatedAt, renderContent, children, staticContent = false, quiz, authoredQuiz, readmeAsIndex = false, &#125;: &#123; title: string; homeHref?: string; description?: string; pageTitle?: string; pageDescription?: string; hue?: number \| null; nodes?: DocsNavNode[]; trees?: DocsTree[]; /** * Legacy navigation sections retained for hosts that have not migrated to trees. @deprecated Use trees. */ sections?: DocsSection[]; currentPath: string; rootPath?: string; markdown?: string; /** * Original repository source, including frontmatter and relative asset paths. */ sourceMarkdown?: string; /** * Original repository filename used for the download. */ sourcePath?: string; content?: unknown; /** Authored question bank loaded from the current leaf's sibling &#96;quiz.json&#96;. */ authoredQuiz?: QuizDocument; blockGuidanceEntries?: Record&lt;string, unknown&gt;; attachments?: DocsAttachment[]; updatedAt?: string; renderContent?: ReactNode; children?: ReactNode; staticContent?: boolean; readmeAsIndex?: boolean; /** * Optional ephemeral quiz flow backed by the static host's server endpoint. */ quiz?: QuizConfig; &#125;): JSX.Element` | Adapts a host's local Markdown pages to the original, read-only Docs workspace. |
+| `updateTheme` | `updateTheme(): inferred` | Inferred callable behavior in static.tsx; calls applyHue. |
+| `leafForPath` | `leafForPath(reqPath?: string): DocsLeaf \| undefined` | Resolves a host route or storage path to the matching leaf, falling back to the current page. |
+| `buildRoute` | `buildRoute(treeId, branchId, leafId): inferred` | Builds a leaf URL from the tree, branch, and leaf identifiers supplied by the workspace. |
+| `resolveRoute` | `resolveRoute(val): inferred` | Resolves a page URL into the route identifiers used by the workspace. |
+| `routePath` | `routePath(path): inferred` | Makes a relative path root-relative while preserving absolute URLs and paths. |
+| `invoke` | `invoke(op: import('../../lib/types.js').DocsActionOperation, input?: unknown): Promise&lt;&#123; data?: T; error?: unknown; &#125;&gt;` | Handles local reads and downloads the edited Markdown when a leaf is saved. |
+| `attchsForPath` | `attchsForPath(reqPath?: string): DocsHostAttch[]` | Returns attachments only when the requested path resolves to the current static page. |
+| `withoutLeadingDuplicateTitle` | `withoutLeadingDuplicateTitle(markdown: string, title: string): string` | Removes an opening Markdown H1 when the README-backed home page renders its title separately. |
+
+===
+
+===[src/components/workspace/toolbar.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `blockIcon` | `blockIcon(icon: BlockOpt['icon']): ReactNode` | Renders a block icon supplied either as an existing React node or a component. |
+| `hasCompPath` | `hasCompPath(c: (typeof components)[number]): c is (typeof components)[number] & &#123; path: string; &#125;` | Narrows a host block to entries the toolbar can turn into a source import. |
+| `preserveSel` | `preserveSel(e: MouseEvent&lt;HTMLElement&gt;): void` | Prevents the active selection range from being lost when clicking toolbar buttons. |
+| `parseVerBody` | `parseVerBody(ver: DocVer \| undefined): &#123; body: DocBody; json: string; markdown: string; &#125;` | Normalizes a saved document version into its structured body and preview representations. |
+| `looksLikeJsonBlob` | `looksLikeJsonBlob(val: string): boolean` | Detects long JSON-like text that should be treated as structured source rather than ordinary prose. |
+| `ToolbarModeSelect` | `ToolbarModeSelect(&#123; mode, onModeChange, disabled, editable, size = 'xs', &#125;: &#123; mode: Mode; onModeChange: (val: Mode) =&gt; void; disabled?: boolean; editable: boolean; size?: 'sm' \| 'xs'; &#125;): JSX.Element` | Mode control for the document viewer, visual editor, and attachment browser. |
+| `DocsToolbarActions` | `DocsToolbarActions(&#123; activeMode: aMode, editable, size = 'xs', toolbar &#125;: &#123; activeMode: Mode; editable: boolean; size?: 'sm' \| 'xs'; toolbar: ToolbarState \| null &#125;): JSX.Element \| null` | Adds Docs-specific mode, history, save, and version controls beside the editor toolbar. |
+| `save` | `save(e: &#123; preventDefault: () =&gt; void &#125;): Promise&lt;void&gt;` | Saves the current document while preventing the toolbar form's default submission. |
+| `onKeyDown` | `onKeyDown(event: KeyboardEvent): void` | Saves the document when the user presses the platform save shortcut. |
+| `Undo` | `Undo(&#123; onMouseDown, disabled, adapter &#125;: &#123; onMouseDown: (e: MouseEvent&lt;HTMLElement&gt;) =&gt; void; disabled?: boolean; adapter?: EditorToolbarAdapter \| undefined &#125;): JSX.Element` | Renders undo and redo controls using the host adapter or the active CodeMirror history. |
+| `sync` | `sync(): void` | Reads the active CodeMirror undo and redo depths, clearing both when no view is mounted. |
+| `refresh` | `refresh(): void` | Coalesces focus and input events into one next-frame history-depth read. |
+| `Uploader` | `Uploader(&#123; icon: Icon, insert, onMouseDown, disabled, ctx, &#125;: &#123; icon: React.ElementType; insert?: ((md: string, rootEnd?: boolean) =&gt; void) \| undefined; onMouseDown: (e: MouseEvent&lt;HTMLElement&gt;) =&gt; void; disabled?: boolean; ctx?: string \| undefined; &#125;): JSX.Element` | Opens the upload dialog and lists attachments already stored beside the active document. |
+| `hasPath` | `hasPath(item: unknown): item is &#123; path: string; &#125;` | Accepts only attachment records with a usable local path. |
+| `submit` | `submit(): Promise&lt;void&gt;` | Formats the selected stored attachment as a link, image, or embed and inserts it. |
+| `onValueChange` | `onValueChange(attch): inferred` | Inferred callable behavior in toolbar.tsx; calls setCfg. |
+| `GlobalComponentMenuNode` | `GlobalComponentMenuNode(&#123; name, tree, onCopy &#125;: &#123; name: string; tree: MenuTree; onCopy?: ((comp: RepoComponentWithLabel) =&gt; void) \| undefined &#125;): JSX.Element` | Renders a component folder and its children as nested import-menu entries. |
+| `Custom` | `Custom(&#123; onInsert, onInsertMd, onMouseDown, disabled, ctx, &#125;: &#123; onInsert?: ((statement: string, snippet: string) =&gt; void) \| undefined; onInsertMd?: ((md: string, rootEnd?: boolean) =&gt; void) \| undefined; onMouseDown: (e: MouseEvent&lt;HTMLElement&gt;) =&gt; void; disabled?: boolean; ctx?: string \| undefined; &#125;): JSX.Element` | Offers local document links, repository components, and saved block templates for insertion. |
+| `embed` | `embed(tgtPath: string, isNew = false): inferred` | Creates a page when requested and links the destination into the current document. |
+| `onSelect` | `onSelect(s: &#123; path: string &#125;): inferred` | Inferred callable behavior in toolbar.tsx; calls onInsertMd, console.error, toast.error. |
+| `onSelect` | `onSelect(s: &#123; name: string &#125;): inferred` | Inferred callable behavior in toolbar.tsx; calls HygieneRegex.REGEX_PATTERN_REGEX, letter.toUpperCase, onInsert, HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX_2. |
+| `BlockType` | `BlockType(&#123; disabled, toolbar, adapter, options: opts, json = false, &#125;: &#123; disabled?: boolean; toolbar: ToolbarState \| null; adapter?: EditorToolbarAdapter \| undefined; options: BlockOpt[]; json?: boolean; &#125;): JSX.Element` | Dropdown control for quickly converting a block or inserting a supported block template. |
+| `sync` | `sync(): void` | Synchronizes the current view state with the source data. |
+| `refresh` | `refresh(): void` | Rechecks the selected block after the browser has applied the current input or selection event. |
+| `onBlockSelect` | `onBlockSelect(e: Event): void` | Updates the menu to the block reported by a Docs selection event. |
+| `Toolbar` | `Toolbar(&#123; activeMode: aMode, editable, toolbar, blocks, adapter, docs = true, &#125;: &#123; activeMode?: Mode; editable: boolean; toolbar: ToolbarState \| null; transitioning?: boolean; blocks?: &#123; icon: ComponentType&lt;&#123; className?: string &#125;&gt;; insert: () =&gt; string; label: string; type: string; &#125;[]; adapter?: EditorToolbarAdapter; docs?: boolean; &#125;): JSX.Element \| null` | Main floating action bar assembling all text and format mutation interactions into a single cohesive boundary. |
+| `sync` | `sync(): void` | Stores the CodeMirror cursor range and source length before the toolbar takes focus. |
+| `focusFind` | `focusFind(): void` | Focuses and selects the search field after the find popover has opened. |
+| `openFindSel` | `openFindSel(): void` | Opens find and replace with the current browser selection as the initial search text. |
+| `navigateFind` | `navigateFind(backward = false): void` | Moves to the next or previous search result and keeps it visible below the toolbar. |
+| `onKeyDown` | `onKeyDown(e: KeyboardEvent): void` | Routes keyboard shortcuts to the active find controls. |
+| `restorePreview` | `restorePreview(): Promise&lt;void&gt;` | Provides the current draft's discard action and the selected version's restore action. |
+| `jsonCmd` | `jsonCmd(detail: &#123; type: 'decorator'; decorator: string &#125; \| &#123; type: 'insert'; block: Record&lt;string, unknown&gt; &#125; \| &#123; type: 'list'; list: string &#125;): boolean` | Dispatches a structured text command when the editor is in edit mode. |
+| `jsonBlock` | `jsonBlock(_type: string, val: Record&lt;string, unknown&gt;): Record&lt;string, unknown&gt;` | Creates a Portable Text block with a fresh key and the supplied field data. |
+| `sSel` | `sSel(fallback: string, isInline = false): string` | Reads the editor selection for a toolbar template, falling back to the supplied sample text. |
+| `clickToolbarButton` | `clickToolbarButton(label: string): void` | Activates a toolbar control through the same pointer and click events as a user interaction. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in toolbar.tsx. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in toolbar.tsx. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in toolbar.tsx. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in toolbar.tsx. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in toolbar.tsx; calls jsonCmd, jsonBlock, insert. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in toolbar.tsx; calls jsonCmd, jsonBlock, insert. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in toolbar.tsx; calls insertionActions.insertLocalCode. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in toolbar.tsx; calls setEndpointOpen. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in toolbar.tsx; calls jsonCmd, jsonBlock, insert. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in toolbar.tsx; calls jsonCmd, jsonBlock, insert. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in toolbar.tsx; calls sSel, jsonCmd, jsonBlock, insert. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in toolbar.tsx; calls sSel, jsonCmd, jsonBlock, insert. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in toolbar.tsx; calls jsonCmd, jsonBlock, sSel, insert. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in toolbar.tsx; calls jsonCmd, jsonBlock, clickToolbarButton. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in toolbar.tsx; calls clickToolbarButton. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in toolbar.tsx; calls insert, c. |
+| `format` | `format(v: string): string` | Inferred callable behavior in toolbar.tsx; declares return type string. |
+| `format` | `format(v: string): string` | Inferred callable behavior in toolbar.tsx; declares return type string. |
+| `format` | `format(v: string): string` | Inferred callable behavior in toolbar.tsx; declares return type string. |
+| `format` | `format(v: string): string` | Inferred callable behavior in toolbar.tsx; declares return type string. |
+| `format` | `format(v: string): string` | Inferred callable behavior in toolbar.tsx; declares return type string. |
+| `insertLocalCode` | `insertLocalCode(): void` | Inferred callable behavior in toolbar.tsx; calls jsonCmd, jsonBlock, insert; declares return type void. |
+| `insertCode` | `insertCode(s: 'local' \| 'received', e = ''): void` | Inferred callable behavior in toolbar.tsx; calls JSON.stringify, jsonCmd, jsonBlock, insert; declares return type void. |
+| `receiveCode` | `receiveCode(): void` | Inferred callable behavior in toolbar.tsx; calls endpoint.trim, insertionActions.insertCode, setEndpoint, setEndpointOpen; declares return type void. |
+| `handleKeyDown` | `handleKeyDown(e: KeyboardEvent): inferred` | Saves the current draft when the user presses the platform save shortcut. |
+| `onClick` | `onClick(): inferred` | Inferred callable behavior in toolbar.tsx; calls jsonCmd, adapter.format, insert, f. |
+| `onClick` | `onClick(): inferred` | Inferred callable behavior in toolbar.tsx; calls jsonCmd, adapter.toggleList, toolbar.toggleList, insert. |
+
+===
+
+===[src/components/workspace/tree.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `Menu` | `Menu(&#123; actions &#125;: &#123; actions: TreeMenuAction[] &#125;): React.JSX.Element` | Renders a standard CtxMenu with support for nested sub-actions and separators. |
+| `Link` | `Link(&#123; active: a, contexting = false, dragging = false, dimmed = false, renaming = false, node: n, trailing, mode, transitioning = false, &#125;: &#123; active: boolean; contexting?: boolean; dragging?: boolean; dimmed?: boolean; renaming?: boolean; node: Tree; trailing?: ReactNode; mode: Mode; transitioning?: boolean; &#125;): React.JSX.Element` | Renders a sidebar row with its navigation target, unsaved state, and current interaction state. |
+| `DragHandle` | `DragHandle(&#123; disabled, isVisible, onDragStart, onDragEnd &#125;: &#123; disabled: boolean; isVisible: boolean; onDragStart: (e: React.DragEvent&lt;HTMLButtonElement&gt;) =&gt; void; onDragEnd: () =&gt; void &#125;): inferred` | Encapsulates the drag handler button for consistent visual implementation across branch and leaf levels to reduce boilerplate logic. |
+| `Leaf` | `Leaf(&#123; active: a, bPath, node: n, ctx, siblings, &#125;: &#123; active: boolean; bPath: string; node: Leaf; siblings?: Tree[]; ctx: Pick&lt; SidebarTreeCtx, \| 'creating' \| 'transitioning' \| 'dimText' \| 'drag' \| 'dState' \| 'mode' \| 'openCreate' \| 'uploadAsLeaf' \| 'mvLeaf' \| 'shellPermission' \| 'setDrag' \| 'setDState' \| 'setHovered' \| 'hovered' \| 'setInputDlg' \| 'selectedLeaves' \| 'handleSelect' \| 'clearSelection' \| 'mergeLeaves' \| 'setDelTarget' \| 'setExportTarget' \| 'setManageAttTgt' \| 'setAssetTarget' \| 'setTree' \| 'refreshTree' &gt;; &#125;): React.JSX.Element` | Renders a leaf row with its navigation, selection, rename, attachment, export, and reorder controls. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls navigator.clipboard.writeText, docsPath, toast.success. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls downloadMdFile, mdDownloadName, notify; may throw err, new Error('The Markdown source is unavailable.'). |
+| `raise` | `raise(): inferred` | Scrolls the active leaf into view after the sidebar finishes laying out. |
+| `renamePage` | `renamePage(): void` | Inferred callable behavior in tree.tsx; calls cTitle, toNodeLabel, bName, setRenaming; may throw resErr \|\| new Error('Failed to resolve path'), err, writeErr; declares return type void. |
+| `onCancel` | `onCancel(): inferred` | Inferred callable behavior in tree.tsx; calls setRenaming. |
+| `onSave` | `onSave(nTitle): inferred` | Inferred callable behavior in tree.tsx; calls ctx.setInputDlg, setRenaming, actions.read.doc.resolvePath, actions.read.util.pathname; may throw resErr \|\| new Error('Failed to resolve path'), err, writeErr. |
+| `duplicate` | `duplicate(m: 'reference' \| 'content'): void` | Inferred callable behavior in tree.tsx; calls ctx.setInputDlg, path.split, HygieneRegex.REGEX_MD_MDX_I_REGEX, runMutation; may throw readErr \|\| new Error('Failed to read doc.'), writeErr \|\| new Error('Failed to write doc.'); declares return type void. |
+| `onCancel` | `onCancel(): inferred` | Inferred callable behavior in tree.tsx. |
+| `onSave` | `onSave(t): inferred` | Inferred callable behavior in tree.tsx; calls runMutation, actions.read.doc.get, sanitizeName, path.split; may throw readErr \|\| new Error('Failed to read doc.'), writeErr \|\| new Error('Failed to write doc.'). |
+| `add` | `add(files: FileList \| File[] \| null): Promise&lt;void&gt;` | Uploads selected files as attachments and updates each file's visible progress. |
+| `onProgress` | `onProgress(&#123; bytes &#125;): inferred` | Inferred callable behavior in tree.tsx; calls setProgress, Math.round. |
+| `renameSister` | `renameSister(s: &#123; path: string; name: string; isMd: boolean &#125;): inferred` | Opens a rename prompt and moves the document or asset while keeping the list optimistic. |
+| `onCancel` | `onCancel(): inferred` | Inferred callable behavior in tree.tsx. |
+| `onSave` | `onSave(nName): inferred` | Inferred callable behavior in tree.tsx; calls runMutation, s.name.match, HygieneRegex.REGEX_I_REGEX, sanitizeName; may throw error, readErr \|\| new Error('Failed to read asset'), writeErr, err. |
+| `duplicateSister` | `duplicateSister(s: &#123; path: string; name: string; isMd: boolean &#125;): inferred` | Opens a rename prompt and moves the document or asset while keeping the list optimistic. |
+| `onCancel` | `onCancel(): inferred` | Inferred callable behavior in tree.tsx. |
+| `onSave` | `onSave(n): inferred` | Inferred callable behavior in tree.tsx; calls runMutation, sanitizeName, actions.read.doc.get, dirname; may throw err \|\| new Error('Failed to read doc.'), wErr \|\| new Error('Failed to write doc.'). |
+| `deleteSister` | `deleteSister(s: &#123; path: string; name: string; isMd: boolean &#125;): inferred` | Opens a rename prompt and moves the document or asset while keeping the list optimistic. |
+| `remove` | `remove(): void` | Inferred callable behavior in tree.tsx; calls setSis, p.filter; declares return type void. |
+| `restore` | `restore(): void` | Inferred callable behavior in tree.tsx; calls setSis; declares return type void. |
+| `synthesizeSister` | `synthesizeSister(s: &#123; path: string; name: string &#125;): void` | Opens a rename prompt and moves the document or asset while keeping the list optimistic. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls ctx.mergeLeaves. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls ctx.clearSelection. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls fileRef.current?.click. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls warn, dlName.toLowerCase, URL.createObjectURL, document.createElement. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls sisterActions.renameSister. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls sisterActions.synthesizeSister. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls sisterActions.duplicateSister. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls sisterActions.deleteSister. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls fileRef.current?.click. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls pageActions.duplicate. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls pageActions.duplicate. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls ctx.setAssetTarget, cTitle, toNodeLabel, bName. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls ctx.setExportTarget, sanitizeName, bName, cTitle. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls ctx.setDelTarget. |
+| `Tree` | `Tree(&#123; bPath, node: n, ctx, siblings: sibs &#125;: &#123; bPath: string; node: Tree; siblings?: Tree[]; ctx: SidebarTreeCtx &#125;): React.JSX.Element` | Renders a branch and its recursive children while sharing the current tree interaction state. |
+| `renameNode` | `renameNode(): void` | Inferred callable behavior in tree.tsx; calls cTitle, toNodeLabel, setRenaming, ctx.setInputDlg; may throw err; declares return type void. |
+| `onCancel` | `onCancel(): inferred` | Inferred callable behavior in tree.tsx; calls setRenaming. |
+| `onSave` | `onSave(nName): inferred` | Inferred callable behavior in tree.tsx; calls ctx.setInputDlg, setRenaming, ctx.setTree, titleFrames.pop; may throw err. |
+| `handleDragOver` | `handleDragOver(e: React.DragEvent&lt;HTMLElement&gt;): void` | Inferred callable behavior in tree.tsx; calls e.dataTransfer.types.includes, e.preventDefault, e.stopPropagation, e.currentTarget.getBoundingClientRect; declares return type void. |
+| `handleDragLeave` | `handleDragLeave(e: React.DragEvent&lt;HTMLElement&gt;): void` | Inferred callable behavior in tree.tsx; calls e.currentTarget.contains, setDState; declares return type void. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls navigator.clipboard.writeText, toast.success. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls ctx.openCreate. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls ctx.setManageAttTgt. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls ctx.setExportTarget, toPaths, sanitizeName, cTitle. |
+| `onSelect` | `onSelect(): inferred` | Inferred callable behavior in tree.tsx; calls ctx.setDelTarget. |
+
+===

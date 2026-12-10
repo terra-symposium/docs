@@ -1,0 +1,37 @@
+---
+title: CLI commands and configuration
+description: Configure a Docs site, then initialise, run, and build it.
+---
+
+## Commands
+
+| Command                        | Effect                                           |
+| ------------------------------ | ------------------------------------------------ |
+| `docs init <directory>`        | Create a starter project and its document tree.  |
+| `docs dev`                     | Start the local site and watch source changes.   |
+| `docs build`                   | Generate static output in `docs.out`.            |
+| `docs source connect postgres` | Save a PostgreSQL document source configuration. |
+| `docs source pull`             | Transfer a remote tree into local files.         |
+| `docs source push`             | Transfer local files into a remote tree.         |
+
+`docs init` creates the starter files and installs the project dependencies. `docs dev` runs a local preview; `docs build` writes static output and exits. Neither command deploys the output. The source commands manage document location independently of whether the site uses the ready-made application or a custom React host.
+
+## Site settings
+
+`title` and `description` name the site. `site` is the public origin, `base` its path, and `out` the generated directory. `host` and `port` affect local preview. CLI overrides apply to an invocation; the project manifest holds defaults. Keep database credentials in the host's credential store, outside browser code and authored pages.
+
+The CLI reports invalid paths, missing configuration, and transfer conflicts before claiming success. Review the source and destination before running a transfer, especially when either side already contains documents.
+
+## Configuration ownership
+
+| Setting                    | Owner                            | Used when                                              |
+| -------------------------- | -------------------------------- | ------------------------------------------------------ |
+| `title`, `description`     | Project manifest or CLI override | Rendering site metadata.                               |
+| `site`, `base`, `out`      | Project manifest or CLI override | Building public URLs and files.                        |
+| `host`, `port`             | Project manifest or CLI override | Starting local preview.                                |
+| PostgreSQL source identity | Project source configuration     | Connecting, pulling, or pushing a tree.                |
+| Database URL value         | Server environment               | Opening a source connection; never embed it in a page. |
+
+## Failure and recovery
+
+An invalid site option should stop before generating output. A failed build leaves no published change until the host deploys a successful output directory. For source conflicts, inspect `docs source status` and use the recovery sequence in [PostgreSQL and transfer](/1-developer/4-cli-and-sources/1-postgres-and-transfer/). Do not assume a transfer switches an application's live data source.

@@ -1,0 +1,71 @@
+---
+title: Cli and sources callables
+description: Find every named callable in the cli and sources source.
+sidebar:
+  label: Callables
+---
+
+This reference inventories named functions, methods, constructors, and function-valued declarations. Entries marked Inferred summarize observable calls and return types from source; review them before relying on them as contracts. Open a source file below to inspect its callables.
+
+## Source files
+
+===[bin/arguments.mjs]
+
+| Callable             | Declaration                          | Behavior                                                                                                  |
+| -------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `parseDocsArguments` | `parseDocsArguments(args): inferred` | Routes flags consumed by Docs away from Astro-only switches so each process receives the options it owns. |
+
+===
+
+===[bin/docs.mjs]
+
+| Callable           | Declaration                      | Behavior                                                                             |
+| ------------------ | -------------------------------- | ------------------------------------------------------------------------------------ |
+| `stripMdxImports`  | `stripMdxImports(src): inferred` | Strips static imports from searchable prose without changing fenced examples.        |
+| `buildSearchIndex` | `buildSearchIndex(): inferred`   | Creates the search index from visible Docs pages and copies their supporting assets. |
+
+===
+
+===[bin/init.mjs]
+
+| Callable          | Declaration                       | Behavior                                                                         |
+| ----------------- | --------------------------------- | -------------------------------------------------------------------------------- |
+| `initDocsProject` | `initDocsProject(args): inferred` | Copy the no-code Docs starter into a new directory and install its dependencies. |
+
+===
+
+===[bin/postgres-source.mjs]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `withPostgresTree` | `withPostgresTree(config, action, options = &#123;&#125;): inferred` | Run one serialised tree transaction and pass its current files to the caller. |
+| `replace` | `replace(files): inferred` | Inferred callable behavior in postgres-source.mjs; calls client.query, Object.keys, safePath, Buffer.from. |
+
+===
+
+===[bin/source.mjs]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `fingerprints` | `fingerprints(files): inferred` | Inferred callable behavior in source.mjs; calls Object.fromEntries, Object.keys, safePath, createHash. |
+| `equalFiles` | `equalFiles(a, b): inferred` | Inferred callable behavior in source.mjs; calls JSON.stringify, fingerprints. |
+| `readManifest` | `readManifest(root): inferred` | Inferred callable behavior in source.mjs; calls join, JSON.parse, readFile; may throw new Error('Run this command from a project with package.json.'). |
+| `configuredSource` | `configuredSource(manifest): inferred` | Inferred callable behavior in source.mjs; may throw new Error('Connect a PostgreSQL source first: docs source connect postgres'). |
+| `readState` | `readState(root, source): inferred` | Inferred callable behavior in source.mjs; calls JSON.parse, readFile, join; may throw new Error('Invalid Docs sync state; inspect .docs/source-state.json before continuing.', &. |
+| `writeState` | `writeState(root, source, files): inferred` | Inferred callable behavior in source.mjs; calls join, mkdir, dirname, randomUUID. |
+| `replaceLocal` | `replaceLocal(root, files): inferred` | Inferred callable behavior in source.mjs; calls join, randomUUID, mkdir, Object.keys; may throw error. |
+| `sourceDocs` | `sourceDocs(args, projectRoot = process.cwd(), options = &#123;&#125;): inferred` | Execute a source command from the current project. |
+
+===
+
+===[bin/transfer.mjs]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `safePath` | `safePath(path): inferred` | Inferred callable behavior in transfer.mjs; calls isAbsolute, path.includes, String, path.split; may throw new Error(&#96;Invalid Docs path: $&#123;String(path)&#125;&#96;), new Error(&#96;Invalid Docs path: $&#123;path&#125;&#96;). |
+| `localFiles` | `localFiles(root): inferred` | Inferred callable behavior in transfer.mjs; calls Object.create, lstat, readdir, entry.isSymbolicLink; may throw new Error('Docs transfer does not follow a symlinked docs/ directory.'), error, new Error(&#96;Docs transfer does not follow symlinks: $&#123;path&#125;&#96;). |
+| `visit` | `visit(folder, prefix = ''): inferred` | Inferred callable behavior in transfer.mjs; calls readdir, entry.isSymbolicLink, entry.isDirectory, visit; may throw new Error(&#96;Docs transfer does not follow symlinks: $&#123;path&#125;&#96;). |
+| `localDestinationEmpty` | `localDestinationEmpty(path): inferred` | Inferred callable behavior in transfer.mjs; calls lstat, kind.isDirectory, readdir; may throw error. |
+| `transferDocs` | `transferDocs(args, projectRoot = process.cwd()): inferred` | Transfer an initial tree through a host module exporting readAll and writeAll. |
+
+===

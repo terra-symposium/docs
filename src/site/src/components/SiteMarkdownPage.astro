@@ -1,0 +1,93 @@
+---
+/**
+ * src/site/src/components/SiteMarkdownPage.astro
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
+import { hueForPage, pageForSlug, pageHref, siteNavigation } from '../lib/catalog.js';
+import blockApi from '../../../../dist/cache/blocks-api.json';
+
+// COMPONENTS
+import DocsSiteLayout from '../../../components/SiteLayout.astro';
+
+// DATA
+import { REPOSITORY_MDX_COMPONENTS } from './mdx.js';
+
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
+type Props = { slug: string };
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
+const { slug } = Astro.props;
+const title = import.meta.env.PUBLIC_DOCS_TITLE ?? 'Documentation';
+const desc = import.meta.env.PUBLIC_DOCS_DESCRIPTION ?? '';
+const base = import.meta.env.BASE_URL;
+const currPage = pageForSlug(slug);
+const MdxContent = currPage?.mdxContent;
+const hue = hueForPage(currPage);
+const blockGuidanceEntries = currPage?.file.endsWith('/0-consumer/1-authoring/2-blocks/index.md')
+  ? blockApi
+  : undefined;
+const layoutProps = {
+  title,
+  homeHref: pageHref('', base),
+  description: desc,
+  pageTitle: currPage?.title,
+  pageDescription: currPage?.description,
+  ...(blockGuidanceEntries ? { blockGuidanceEntries } : {}),
+  hue,
+  nodes: siteNavigation,
+  currPath: pageHref(slug, base),
+  rootPath: pageHref('', base),
+  markdown: currPage?.markdown ?? '',
+  sourceMarkdown: currPage?.sourceMarkdown ?? '',
+  sourcePath: currPage?.file,
+  authoredQuiz: currPage?.authoredQuiz,
+  searchBase: base,
+};
+---
+
+{currPage ? (
+  <html lang="en">
+    <head>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      {currPage.description ? (
+        <meta name="description" content={currPage.description} />
+      ) : desc ? (
+        <meta name="description" content={desc} />
+      ) : null}
+      <title>{currPage.title} · {title}</title>
+    </head>
+    <body>
+      {MdxContent ? (
+        <DocsSiteLayout {...layoutProps}>
+          <MdxContent components={REPOSITORY_MDX_COMPONENTS as never} />
+        </DocsSiteLayout>
+      ) : (
+        <DocsSiteLayout {...layoutProps} />
+      )}
+    </body>
+  </html>
+) : null}
+
+<script>
+  import { createElement } from 'react';
+  import { createRoot } from 'react-dom/client';
+  import { BrandLogoGallery } from '@terra-symposium/styling/brand-kit';
+
+  for (const gallery of document.querySelectorAll<HTMLElement>('[data-brand-logo-gallery]')) {
+    createRoot(gallery).render(
+      createElement(BrandLogoGallery, { assetBase: gallery.dataset.assetBase }),
+    );
+  }
+</script>

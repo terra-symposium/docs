@@ -24,7 +24,7 @@ const jsonPath = resolve(cache, 'typedoc-blocks.json');
 const outputPath = resolve(cache, 'blocks-api.json');
 // hygiene-ignore single-use -- Keep the audited TSDoc input set explicit and pass it as one ordered command argument list.
 const srcPaths = [
-  'site/src/lib/catalog.ts',
+  'src/site/src/lib/catalog.ts',
   'src/lib/docs/markdown-model.ts',
   'src/components/docs/view.tsx',
   ...['text', 'rich', 'image', 'callout', 'code', 'embed', 'math', 'nodes', 'raw', 'table', 'ts-docs', 'schema'].map((name) => `src/components/docs/blocks/${name}.tsx`),

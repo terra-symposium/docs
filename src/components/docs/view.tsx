@@ -223,7 +223,15 @@ function renderListNodes(nodes: MdListNode[]): JSX.Element[] {
       if (task && first) content.children = [{ ...first, text: (first.text as string).slice(task[0].length) }, ...spans.slice(1)];
       return (
         <li key={b._key ?? i} className={task ? 'relative list-none' : undefined}>
-          {task && <Checkbox checked={task[1] === 'x'} disabled aria-label={task[1] === 'x' ? 'Completed item' : 'Incomplete item'} className="absolute -left-5 top-1" />}
+          {task && (
+            <Checkbox
+              checked={task[1] === 'x'}
+              aria-disabled="true"
+              tabIndex={-1}
+              aria-label={task[1] === 'x' ? 'Completed item' : 'Incomplete item'}
+              className="pointer-events-none absolute -left-5 top-1 aria-disabled:opacity-100"
+            />
+          )}
           <DocsRichBlock block={content} />
           {renderListNodes(c)}
         </li>
@@ -429,7 +437,7 @@ export function MdAccordions({ items, body }: { items: Record<string, unknown>[]
         const title = typeof item.title === 'string' && item.title ? item.title : `Item ${i + 1}`;
         return (
           <AccordionItem key={i} value={String(i)} className="docs-accordion-item">
-            <AccordionTrigger>{title}</AccordionTrigger>
+            <AccordionTrigger className="my-0 !my-0">{title}</AccordionTrigger>
             <AccordionContent className="docs-block-stack">{body(item)}</AccordionContent>
           </AccordionItem>
         );

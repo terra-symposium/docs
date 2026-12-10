@@ -1,0 +1,19 @@
+---
+title: Scripts, starter, and releases
+description: Maintain generated references, project templates, skills, and package releases.
+---
+
+## Script ownership
+
+| Area                       | What it changes                                             | Verify with                                              |
+| -------------------------- | ----------------------------------------------------------- | -------------------------------------------------------- |
+| `scripts/blocks-api.mjs`   | Generates the Blocks reference cache from annotated source. | `pnpm run blocks:api`, then inspect Blocks.              |
+| `scripts/build-styles.mjs` | Builds published Docs styles.                               | `pnpm run build` and a rendered page.                    |
+| `scripts/hygiene/`         | Checks authored syntax and tree paths.                      | `pnpm run docs:sanitize` and `pnpm run docs:tree:check`. |
+| `scripts/test-support/`    | Validates test coverage map.                                | `pnpm run test:source-coverage`.                         |
+| `template/`                | Starter copied by `docs init`.                              | Initialize a temporary project and build it.             |
+| `packages/skills/`         | Compiles repository skills for discovery.                   | `pnpm run skills:prepare` and `pnpm run skills:check`.   |
+
+## Release boundary
+
+`package.json` declares exports and published files. The Changesets record release intent, CI publishes artifacts, and `CHANGELOG.md` records changes. Verify the packed package contains the Astro app under `src/site/`, the CLI, and every public export before release. Update consumer examples when a command or interface changes.

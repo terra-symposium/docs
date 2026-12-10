@@ -1,0 +1,38 @@
+---
+title: Workspace model and host contracts
+description: Trace trees, routes, permissions, attachments, and publication through a host.
+---
+
+## Navigation model
+
+A tree contains branches and leaves. Only leaves are pages. Numeric path prefixes order leaves and remain in their URLs. Attachments belong to a leaf and do not become navigation entries. A hidden leaf can still have a direct URL; the host must enforce access to private content.
+
+## Host boundary
+
+A remote `DocsWorkspace` receives its tree, current route, document, capabilities, and a `DocsHostAdapter`. The adapter resolves routes and URLs and applies reads and mutations. `capabilities` control which actions the UI offers; the server must independently authorize each operation.
+
+| Phase      | Host action                                | Invariant                                                          |
+| ---------- | ------------------------------------------ | ------------------------------------------------------------------ |
+| Load       | Resolve a leaf and its published document. | Readers receive published content only.                            |
+| Edit       | Load a draft, change it, and save it.      | Reject unauthorized writes; the host defines its concurrency rule. |
+| Publish    | Promote an accepted draft.                 | Publication is explicit and auditable.                             |
+| Attachment | Generate and validate a leaf asset URL.    | Private assets need the same access boundary as their leaf.        |
+
+A local workspace reads checked-out Markdown. Save downloads an updated file; committing and deploying the replacement remains outside the browser. The exported adapter types define payload shapes and operation names; see the [API reference](/1-developer/0-components/1-api-reference/) for individual props.
+
+## Route and mutation sequence
+
+The host resolves the requested route to a leaf before loading content. A branch or tree only groups leaves, so it does not supply a document body. The active leaf owns its attachment list and the route used by navigation, search, and the workspace title.
+
+1. The host supplies the published value or a draft and the available capabilities.
+2. The editor sends a save mutation through the adapter.
+3. The adapter checks permission, persists a draft, and returns the accepted state.
+4. A separate publish operation promotes an accepted draft.
+
+The stable `write.doc.save` input has no revision field. A host that needs optimistic concurrency must add that rule in its own API and adapter; the built-in UI does not guarantee conflict detection. On a host-specific conflict, reload the latest state and reconcile before retrying. The visible editor state is not a successful write until storage accepts it.
+
+| Surface              | Source                          | Save result                      | Publishing owner    |
+| -------------------- | ------------------------------- | -------------------------------- | ------------------- |
+| `DocsLocalWorkspace` | Checked-out Markdown            | Downloaded replacement file      | Repository workflow |
+| `DocsWorkspace`      | Host adapter                    | Accepted draft or explicit error | Host service        |
+| `DocsSiteLayout`     | Host-provided tree and children | No built-in document persistence | Host application    |

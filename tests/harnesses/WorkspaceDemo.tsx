@@ -123,6 +123,7 @@ COMPONENTS
  */
 export default function WorkspaceDemo({
   readOnly = false,
+  singleSection = false,
   quizEnabled = false,
   routeBase = '/workspace-readonly/',
   hue = 145,
@@ -131,6 +132,7 @@ export default function WorkspaceDemo({
   syncParentOnNavigate = true,
 }: {
   readOnly?: boolean;
+  singleSection?: boolean;
   quizEnabled?: boolean;
   routeBase?: string;
   hue?: number | null;
@@ -222,7 +224,7 @@ export default function WorkspaceDemo({
     >
       {readOnly ? (
         <DocsLocalWorkspace
-          tree={withLocalRoute(routedWorkspaceTree(state, true), routeBase)}
+          tree={withLocalRoute(singleSection ? routedWorkspaceTree(state, true).slice(0, 1) : routedWorkspaceTree(state, true), routeBase)}
           pages={[localPage]}
           pathname={localPage.pathname}
           title="Salesphere Docs"

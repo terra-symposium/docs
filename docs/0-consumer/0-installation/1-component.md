@@ -1,6 +1,8 @@
 ---
 title: Component integration
 description: Configure Docs components and connect them to host data.
+sidebar:
+  hidden: true
 ---
 
 ```tsx

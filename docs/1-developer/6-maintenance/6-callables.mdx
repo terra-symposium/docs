@@ -1,0 +1,137 @@
+---
+title: Maintenance callables
+description: Find every named callable in the maintenance source.
+sidebar:
+  label: Callables
+---
+
+This reference inventories named functions, methods, constructors, and function-valued declarations. Entries marked Inferred summarize observable calls and return types from source; review them before relying on them as contracts. Open a source file below to inspect its callables.
+
+## Source files
+
+===[packages/skills/src/index.mjs]
+
+| Callable           | Declaration                                      | Behavior                                                                     |
+| ------------------ | ------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `filesBelow`       | `filesBelow(root): inferred`                     | Collect files recursively under a directory.                                 |
+| `visit`            | `visit(dir): inferred`                           | Collect files recursively under a directory.                                 |
+| `splitFrontmatter` | `splitFrontmatter(src, path): inferred`          | Parse a marked Markdown page's YAML frontmatter.                             |
+| `validLinks`       | `validLinks(contents, file, expected): inferred` | Reject broken relative links in the portable skill bundle.                   |
+| `compileSkills`    | `compileSkills(root): inferred`                  | Compile marked Docs skill pages into a portable file map.                    |
+| `prepareSkills`    | `prepareSkills(root): inferred`                  | Write compiled skills to the repository discovery directory.                 |
+| `checkSkills`      | `checkSkills(root): inferred`                    | Compare generated discovery files with Docs without changing the repository. |
+
+===
+
+===[scripts/audit-utils.mjs]
+
+| Callable           | Declaration                       | Behavior                                                                                |
+| ------------------ | --------------------------------- | --------------------------------------------------------------------------------------- |
+| `normCodeForAudit` | `normCodeForAudit(val): inferred` | Normalizes rendered code before comparing it with its Markdown or Portable Text source. |
+
+===
+
+===[scripts/blocks-api.mjs]
+
+| Callable      | Declaration                                   | Behavior                                                                    |
+| ------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
+| `walk`        | `walk(reflection, found = []): inferred`      | Collects reflections that declare a Docs block identifier.                  |
+| `tags`        | `tags(reflection, name): inferred`            | Reads rendered text values for one named TypeDoc block tag.                 |
+| `renderParts` | `renderParts(parts): inferred`                | Converts TypeDoc text parts into normalized Markdown source.                |
+| `requiredTag` | `requiredTag(reflection, name, id): inferred` | Reads a required block tag and reports the owning block when it is missing. |
+
+===
+
+===[scripts/build-styles.mjs]
+
+| Callable | Declaration                | Behavior                                        |
+| -------- | -------------------------- | ----------------------------------------------- |
+| `run`    | `run(cmd, args): inferred` | Runs one build command and rejects if it fails. |
+
+===
+
+===[scripts/copy-runtime.mjs]
+
+| Callable      | Declaration                  | Behavior                                                                                  |
+| ------------- | ---------------------------- | ----------------------------------------------------------------------------------------- |
+| `copyRuntime` | `copyRuntime(dir): inferred` | Copies runtime &#96;.mjs&#96; modules into the package's nested runtime export directory. |
+
+===
+
+===[scripts/docs-callables.mjs]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `visit` | `visit(dir): inferred` | Inferred callable behavior in docs-callables.mjs; calls readdir, resolve, ignore.has, join. |
+| `groupFor` | `groupFor(path): inferred` | Inferred callable behavior in docs-callables.mjs; calls path.startsWith. |
+| `clean` | `clean(value): inferred` | Inferred callable behavior in docs-callables.mjs. |
+| `summary` | `summary(node, source, name, file): inferred` | Inferred callable behavior in docs-callables.mjs; calls ts.getJSDocCommentsAndTags, clean, ts.isVariableDeclaration, ts.isPropertyAssignment. |
+| `inspect` | `inspect(child): inferred` | Inferred callable behavior in docs-callables.mjs; calls ts.isCallExpression, child.expression.getText, calls.add, clean. |
+| `record` | `record(node, name, source, file): inferred` | Inferred callable behavior in docs-callables.mjs; calls ts.isVariableDeclaration, ts.isPropertyAssignment, callable.parameters?.map, item.getText. |
+| `walk` | `walk(node, source, file): inferred` | Inferred callable behavior in docs-callables.mjs; calls ts.isFunctionDeclaration, record, ts.isMethodDeclaration, node.name.getText. |
+
+===
+
+===[scripts/hygiene/tree/cli.mjs]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `slug` | `slug(val): inferred` | Converts a display label into a lowercase URL-safe slug. |
+| `splitPrefix` | `splitPrefix(name): inferred` | Splits an optional numeric ordering prefix from a filename or dir name. |
+| `hasNavigation` | `hasNavigation(dir): inferred` | Checks whether a dir contains any navigable Markdown page. |
+| `makePlan` | `makePlan(root): inferred` | Plans ordered names for navigable pages and underscored names for attachments. |
+| `visit` | `visit(dir): inferred` | Inferred callable behavior in cli.mjs; calls readdir, entry.name.startsWith, entry.isDirectory, hasNavigation. |
+| `routeAliases` | `routeAliases(root, moves): inferred` | Maps original page paths and extensionless routes to their planned destinations. |
+| `dest` | `dest(move): inferred` | Inferred callable behavior in cli.mjs; calls join, mapPath, dirname, basename. |
+| `mapPath` | `mapPath(path): inferred` | Inferred callable behavior in cli.mjs; calls moves.find, dest, moves.filter, path.startsWith. |
+| `add` | `add(oldRel, newRel): inferred` | Inferred callable behavior in cli.mjs; calls oldRel.split, newRel.split, aliases.set, oldPosix.toLowerCase. |
+| `rewriteTgt` | `rewriteTgt(tgt, srcPath, referenceRoot, docsRoot, aliases): inferred` | Rewrites a local link target when its referenced Docs route is moving. |
+| `resMovedSrc` | `resMovedSrc(srcPath, docsRoot, aliases): inferred` | Resolves a moved source file through the most specific matching path alias. |
+| `textPaths` | `textPaths(root): inferred` | Finds repository text files whose local links may refer to moved Docs content. |
+| `walk` | `walk(dir): inferred` | Inferred callable behavior in cli.mjs; calls readdir, skipped.has, join, entry.isDirectory. |
+| `updateLinks` | `updateLinks(referenceRoot, docsRoot, moves): inferred` | Rewrites local Docs links in the reference tree before paths are renamed. |
+| `applyMoves` | `applyMoves(moves): inferred` | Applies a rename plan through temporary sibling names to avoid collisions. |
+| `main` | `main(argv): inferred` | Validates command arguments, prints the plan, and checks or applies renames. |
+
+===
+
+===[scripts/uni-audit.mjs]
+
+| Callable                  | Declaration                                         | Behavior                                                                                              |
+| ------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `readOptionalJson`        | `readOptionalJson(path): inferred`                  | Reads an optional JSON file, treating a missing path as absent while preserving parse and I/O errors. |
+| `idFromDir`               | `idFromDir(name, groupId): inferred`                | Derives the stable ID suffix from a numbered directory name, scoping overview pages to their group.   |
+| `dirTitle`                | `dirTitle(name): inferred`                          | Converts a kebab-case directory label into a readable title while preserving common acronyms.         |
+| `markdownTitle`           | `markdownTitle(src, fallback): inferred`            | Selects a page title from its frontmatter, falling back when the source has no title field.           |
+| `discoverToc`             | `discoverToc(root, knownLeaves): inferred`          | Builds the rendered table of contents by reading section, group, and leaf directories under content.  |
+| `dirs`                    | `dirs(path): inferred`                              | Lists navigable child directories in stable display order.                                            |
+| `readTitle`               | `readTitle(path, fallback): inferred`               | Reads a Markdown page title while tolerating a missing index page.                                    |
+| `walk`                    | `walk(val, visit): inferred`                        | Visits each nested Portable Text object once while skipping its type and key metadata.                |
+| `ofType`                  | `ofType(val, type): inferred`                       | Collects all nested Portable Text objects whose &#96;\_type&#96; matches the requested type.          |
+| `plainText`               | `plainText(v): inferred`                            | Flattens supported Portable Text fields into a readable string for comparisons.                       |
+| `tableCellPlainText`      | `tableCellPlainText(v): inferred`                   | Extracts visible text from a table cell while excluding code, math, and diagram blocks.               |
+| `normText`                | `normText(val): inferred`                           | Normalizes visible text for parity comparisons by applying NFKC and removing invisible spacing.       |
+| `isMarkdownThematicBreak` | `isMarkdownThematicBreak(val): inferred`            | Checks whether normalized Markdown contains only a thematic-break marker.                             |
+| `normPageAssetUrls`       | `normPageAssetUrls(val, pagePath): inferred`        | Converts attachment URLs rooted under the current page's files directory to portable content paths.   |
+| `expectedEmbedUrl`        | `expectedEmbedUrl(src): inferred`                   | Converts supported YouTube watch, short, and share URLs to their canonical embed URL.                 |
+| `canonicalHref`           | `canonicalHref(val, pagePath): inferred`            | Resolves a link against its page route and maps legacy local file URLs into content URLs.             |
+| `srcInlineRuns`           | `srcInlineRuns(block, pagePath): inferred`          | Builds comparable inline-text runs from a Portable Text block's spans and marks.                      |
+| `renderedInlineRuns`      | `renderedInlineRuns(spans, pagePath): inferred`     | Builds comparable text runs from inline spans collected from the rendered viewer.                     |
+| `expectedTopType`         | `expectedTopType(type): inferred`                   | Maps a source Portable Text block type to the viewer's top-level semantic category.                   |
+| `openLeaf`                | `openLeaf(leaf, parsed): inferred`                  | Opens a leaf route and waits for its viewer blocks and view-mode transition to finish loading.        |
+| `leafScreenshotName`      | `leafScreenshotName(leaf): inferred`                | Creates a stable screenshot filename from a leaf title and route ID.                                  |
+| `capturePageScreenshot`   | `capturePageScreenshot(leaf, dir, label): inferred` | Captures a full-page screenshot after fonts, images, and viewer transitions have settled.             |
+| `localImgPath`            | `localImgPath(img): inferred`                       | Resolves an image URL against its page and returns the decoded path without its filename extension.   |
+| `classify`                | `classify(el): inferred`                            | Maps a rendered document element to the block category used by the audit report.                      |
+| `all`                     | `all(selector): inferred`                           | Finds matching descendants under the selected document root.                                          |
+| `lastKey`                 | `lastKey(path): inferred`                           | Extracts the final Sanity key embedded in a Portable Text path.                                       |
+| `readCode`                | `readCode(block): inferred`                         | Reads code from an interactive CodeMirror block or its server-rendered fallback.                      |
+| `cellText`                | `cellText(cell): inferred`                          | Gets table-cell text without counting nested code or math presentation.                               |
+| `checkCount`              | `checkCount(type, expected, actual): inferred`      | Records a custom-block count and reports a source-to-viewer mismatch for the current page.            |
+| `counts`                  | `counts(items): inferred`                           | Builds a frequency map so attachment labels can be compared with duplicate entries preserved.         |
+| `norm`                    | `norm(val): inferred`                               | Normalizes whitespace before comparing rendered attachment previews with their source.                |
+| `panelLocator`            | `panelLocator(id): inferred`                        | Creates a locator for a panel ID while escaping characters significant inside a quoted CSS selector.  |
+| `exercisePanel`           | `exercisePanel(container): inferred`                | Exercises visible tabs and accordions in a container, then recursively visits their opened panels.    |
+| `containsMath`            | `containsMath(val): inferred`                       | Checks whether a Portable Text subtree contains a math block.                                         |
+
+===

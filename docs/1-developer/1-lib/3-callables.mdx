@@ -1,0 +1,558 @@
+---
+title: Lib callables
+description: Find every named callable in the lib source.
+sidebar:
+  label: Callables
+---
+
+This reference inventories named functions, methods, constructors, and function-valued declarations. Entries marked Inferred summarize observable calls and return types from source; review them before relying on them as contracts. Open a source file below to inspect its callables.
+
+## Source files
+
+===[src/lib/astro.ts]
+
+| Callable              | Declaration                                                              | Behavior                                                                             |
+| --------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `resolvablePrebundle` | `resolvablePrebundle(specifier: string, resolvedImport: string): string` | Checks a direct package import before adding its specifier to Vite's optimizer list. |
+
+===
+
+===[src/lib/docs/block-types.ts]
+
+| Callable               | Declaration                                                                    | Behavior                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `mdHeadingDepthIssues` | `mdHeadingDepthIssues(markdown: string): number[]`                             | Reports Markdown or HTML headings deeper than H3, outside code and comments.          |
+| `enabledDocsBlocks`    | `enabledDocsBlocks(opts: DocsBlockOpts = &#123;&#125;): DocsEditorBlockType[]` | Returns enabled editor block types while excluding Markdown-only tabs and accordions. |
+
+===
+
+===[src/lib/docs/hue-style.ts]
+
+| Callable       | Declaration                                        | Behavior                                                                     |
+| -------------- | -------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `docsHueStyle` | `docsHueStyle(hue: number \| null): CSSProperties` | Creates both hue palettes inline so Docs is themed before React effects run. |
+
+===
+
+===[src/lib/docs/local-markdown.ts]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `splitMdSrc` | `splitMdSrc(src: string): &#123; frontmatter: string; body: string &#125;` | Separate repository metadata from the body shown in the editor. |
+| `editedMdSrc` | `editedMdSrc(input: &#123; original: string; body: string; title: string; description?: string; initialTitle: string; initialDescription?: string &#125;): string` | Preserve authored metadata while applying title and description edits. |
+| `mdDownloadName` | `mdDownloadName(srcPath: string): string` | Use the source filename so the downloaded leaf can replace the repository file. |
+| `siteImageUrls` | `siteImageUrls(markdown: string, srcPath: string, base = '/'): string` | Resolve relative images against the copied assets in a generated Docs site. |
+| `rewrite` | `rewrite(match: string, opener: string, tgt: string, closer: string): inferred` | Inferred callable behavior in local-markdown.ts. |
+| `downloadMdFile` | `downloadMdFile(filename: string, src: string): void` | Trigger the browser's native file download for an edited Markdown leaf. |
+
+===
+
+===[src/lib/docs/markdown-model.ts]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `G_REGEX` | `G_REGEX(): inferred` | Matches literal backslashes when restoring escaped Markdown punctuation. |
+| `DOCSMATH_0_9A_F_END_GI_REGEX` | `DOCSMATH_0_9A_F_END_GI_REGEX(): inferred` | Finds encoded inline-math placeholders after Markdown tokenization. |
+| `N_G_REGEX` | `N_G_REGEX(): inferred` | Captures unescaped single-dollar spans that represent inline math. |
+| `N_G_CLASS_2` | `N_G_CLASS_2(): inferred` | Finds inline-math spans before Markdown tokenization. |
+| `G_CLASS_2` | `G_CLASS_2(): inferred` | Matches raw ampersands before inserting source into an HTML code element. |
+| `G_CLASS_2_3` | `G_CLASS_2_3(): inferred` | Matches quotes escaped while preserving a code block's literal HTML. |
+| `N_3_G_REGEX` | `N_3_G_REGEX(): inferred` | Matches long blank-line runs before converting them to Markdown spacing. |
+| `R_N_G_REGEX` | `R_N_G_REGEX(): inferred` | Normalizes CRLF and LF line endings when analyzing source lines. |
+| `N_G_CLASS_2_3` | `N_G_CLASS_2_3(): inferred` | Matches line breaks that delimit placeholder-aware Markdown spans. |
+| `G_CLASS_2_3_4` | `G_CLASS_2_3_4(): inferred` | Escapes closing brackets in link text before writing Markdown. |
+| `key` | `key(): inferred` | Creates collision-resistant keys for blocks synthesized during parsing. |
+| `encodeInlineMathPlaceholder` | `encodeInlineMathPlaceholder(code: string): string` | Encodes math as plain text so Markdown parsing cannot reinterpret its delimiters. |
+| `decodeInlineMathPlaceholder` | `decodeInlineMathPlaceholder(val: string): string \| undefined` | Decodes an inline-math placeholder, rejecting invalid or surrogate code points. |
+| `restoreInlineMathPlaceholders` | `restoreInlineMathPlaceholders(val: string): string` | Replaces valid math placeholders with their original dollar-delimited source. |
+| `span` | `span(text: string, marks: string[] = []): inferred` | Creates a Portable Text span with a fresh key and its active annotations. |
+| `inline` | `inline(tokens: Token[] \| undefined, markDefs: &#123; _type: 'link'; _key: string; href: string &#125;[], inlineMath = true, inheritedMarks: string[] = []): (ReturnType&lt;typeof span&gt; \| &#123; _type: 'math'; _key: string; code: string; inline: true &#125;)[]` | Converts marked inline tokens into Portable Text spans, links, and inline math. |
+| `addMark` | `addMark(items: typeof result, mark: string): inferred` | Applies one annotation mark to every text span while leaving math nodes unchanged. |
+| `appendSrcRange` | `appendSrcRange(start: number, end: number): inferred` | Appends the portion of a token run that lies within a source interval. |
+| `textBlock` | `textBlock(style: string, tokens: Token[] \| undefined, fallback: string, inlineMath = true): inferred` | Builds a Portable Text paragraph from a run of Markdown inline tokens. |
+| `enabled` | `enabled(opts: DocsBlockOpts, type: string): boolean` | Checks whether the caller allows a rich Markdown construct to be parsed. |
+| `richPlaceholder` | `richPlaceholder(blocks: RichBlock[], block: RichBlock): string` | Registers a rich block and returns the parser-only marker that refers to it. |
+| `rawPlaceholder` | `rawPlaceholder(blocks: RichBlock[], markdown: string): string` | Keeps unsupported Markdown opaque so its source can be restored verbatim. |
+| `codeFenceRanges` | `codeFenceRanges(src: string): SrcRange[]` | Finds fenced Markdown spans while skipping inline code and Code components. |
+| `shieldCodeFences` | `shieldCodeFences(src: string): inferred` | Replaces fenced examples with markers while directives are parsed, then restores them. |
+| `restore` | `restore(v: string): inferred` | Inferred callable behavior in markdown-model.ts; calls v.replace, Number. |
+| `readBracedExpr` | `readBracedExpr(src: string, start: number): &#123; value: string; end: number &#125; \| undefined` | Reads one balanced JSX brace expression without interpreting its contents. |
+| `parseJsxLiteral` | `parseJsxLiteral(src: string): unknown` | Parses the literal subset accepted for attributes in exported Docs JSX. |
+| `readJsxOpeningTag` | `readJsxOpeningTag(src: string, start: number): JsxOpeningTag \| undefined` | Reads a capitalized JSX opening tag and the literal attributes it can safely decode. |
+| `codeBodyExpr` | `codeBodyExpr(src: string, start: number): &#123; value: string; end: number &#125; \| undefined` | Locates the template-literal expression used as the body of an exported Code component. |
+| `jsxCompRange` | `jsxCompRange(src: string, opening: JsxOpeningTag): &#123; bodyEnd: number; end: number &#125; \| undefined` | Finds the body and full source range of a recognized JSX component. |
+| `parseArrayAttr` | `parseArrayAttr(val: unknown): unknown[] \| undefined` | Decodes an array attribute supplied directly or as JSON text. |
+| `replaceCanonicalComponents` | `replaceCanonicalComponents(src: string, replace: (block: RichBlock \| undefined, raw: string, inTable: boolean) =&gt; string): string` | Replaces supported components outside code and structured Markdown blocks. |
+| `decodeHtml` | `decodeHtml(val: string): string` | Decodes numeric references and the named HTML entities Docs preserves. |
+| `decodeHtmlRepeated` | `decodeHtmlRepeated(val: string): string` | Decodes repeated entity layers without looping on malformed recursive input. |
+| `htmlAttr` | `htmlAttr(attrs: string, name: string): string \| undefined` | Reads and decodes one quoted or unquoted HTML attribute from an opening tag. |
+| `escapeMarkdownText` | `escapeMarkdownText(val: string): string` | Escapes Markdown punctuation while preserving dollar-delimited math source. |
+| `markdownCodeSpan` | `markdownCodeSpan(val: string): string` | Wraps inline code with a delimiter longer than any run inside the value. |
+| `markdownDest` | `markdownDest(val: string): string` | Encodes unsafe destination characters and brackets complex Markdown URLs. |
+| `escapeHtmlTableText` | `escapeHtmlTableText(val: string, inlineMath: boolean): string` | Converts HTML cell text while protecting math and ordinary underscores from emphasis. |
+| `tableBlock` | `tableBlock(rows: Token[][], markdown: string, opts: DocsBlockOpts, header = 'Table'): RichBlock \| undefined` | Builds a rich table while retaining its Markdown and inline cell structure. |
+| `flush` | `flush(): inferred` | Converts a pending text run to a paragraph before a non-text block is emitted. |
+| `mdToDocsVal` | `mdToDocsVal(markdown: string, opts: DocsBlockOpts = &#123;&#125;): DocsValue` | Decodes Markdown without dropping unsupported syntax; opaque tokens become raw blocks. |
+| `parseMarkdown` | `parseMarkdown(markdown: string, opts: DocsBlockOpts, blocks: RichBlock[]): DocsValue` | Parses Markdown after shielding JSX, groups, tables, and unsupported syntax. |
+| `cellText` | `cellText(text: string): inferred` | Inferred callable behavior in markdown-model.ts; calls stack.some, decodeHtmlRepeated, escapeHtmlTableText. |
+| `onlyOwnFields` | `onlyOwnFields(val: Record&lt;string, unknown&gt;, fields: string[]): boolean` | Verifies that serialization would not discard fields outside the known schema. |
+| `markdownInlineBlock` | `markdownInlineBlock(block: RichBlock): boolean` | Checks whether a Portable Text paragraph can be expressed losslessly as Markdown. |
+| `blockContentToMarkdown` | `blockContentToMarkdown(block: RichBlock): string` | Serializes one Portable Text paragraph and rejects any lossy mark conversion. |
+| `inlineMarkdownRoundTrips` | `inlineMarkdownRoundTrips(children: &#123; _type?: string; text?: string; marks?: string[]; code?: string &#125;[], markdown: string, srcMarkDefs: Map&lt;string, string&gt;): boolean` | Compares inline marks before and after parsing a candidate Markdown serialization. |
+| `signature` | `signature(vals: &#123; _type?: string; text?: string; marks?: string[]; code?: string &#125;[], definitions: Map&lt;string, string&gt;): inferred` | Builds a comparable inline signature, resolving link marks to their destinations. |
+| `tableDirective` | `tableDirective(block: RichBlock): string` | Writes a typed Docs table block inside a collision-safe YAML directive fence. |
+| `isListBlock` | `isListBlock(block: RichBlock): boolean` | Identifies Portable Text list paragraphs supported by the Markdown serializer. |
+| `nestedMarkdown` | `nestedMarkdown(block: Record&lt;string, unknown&gt;): string` | Recovers a container item's source, rebuilding it when parsing left placeholders. |
+| `emptyPortableTextParagraph` | `emptyPortableTextParagraph(val: unknown): boolean` | Detects visually empty paragraphs whose metadata has no Markdown representation. |
+| `semanticMarkdownVal` | `semanticMarkdownVal(v: unknown): unknown` | Normalizes content to the fields Markdown can preserve for round-trip comparison. |
+| `markdownPreservesVal` | `markdownPreservesVal(val: unknown, markdown: string): boolean` | Checks whether converting a rich block to candidate Markdown preserves its meaning. |
+| `richBlockDirective` | `richBlockDirective(block: RichBlock): string` | Serializes a rich block as a canonical DocsBlock JSX directive. |
+| `codeFence` | `codeFence(code: string, lang: string): string` | Wraps a code body in a Markdown fence that cannot collide with its contents. |
+| `docsValToMd` | `docsValToMd(val: DocsValue): string` | Serializes readable Markdown where it is faithful and typed source where it is not. |
+| `protect` | `protect(src: string): inferred` | Saves Markdown syntax that must remain literal inside a table cell. |
+
+===
+
+===[src/lib/docs/markdown.ts]
+
+| Callable   | Declaration                                                              | Behavior                                                                         |
+| ---------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `renderMd` | `renderMd(markdown: string, opts: DocsBlockOpts = &#123;&#125;): string` | Server-renders Markdown through the same React renderer used by live Docs pages. |
+
+===
+
+===[src/lib/flow/powerSource.ts]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `withPowerSrcPositions` | `withPowerSrcPositions(graph: PowerSrcGraph, questions: &#123; _id?: string; question?: string &#125;[]): PowerSrcGraph` | Assigns rows from question numbering and places the origin and terminal around content nodes. |
+
+===
+
+===[src/lib/regex.mjs]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `REGEX_G_REGEX` | `REGEX_G_REGEX(): inferred` | Finds every ASCII space for text normalization. |
+| `REGEX_G_REGEX_2` | `REGEX_G_REGEX_2(): inferred` | Finds each hyphen when a path or label needs separator replacement. |
+| `REGEX_G_REGEX_3` | `REGEX_G_REGEX_3(): inferred` | Finds each run of consecutive hyphens so a slug can collapse separators. |
+| `REGEX_G_REGEX_4` | `REGEX_G_REGEX_4(): inferred` | Finds apostrophes when text is encoded for an HTML attribute. |
+| `REGEX_G_REGEX_5` | `REGEX_G_REGEX_5(): inferred` | Finds double quotes for HTML escaping and generated JSX attributes. |
+| `REGEX_INDEX_MD_MDX_I_REGEX` | `REGEX_INDEX_MD_MDX_I_REGEX(): inferred` | Recognizes an index Markdown file at the end of a path. |
+| `REGEX_G_REGEX_6` | `REGEX_G_REGEX_6(): inferred` | Finds a leading or trailing hyphen to trim a normalized slug. |
+| `REGEX_N_G_REGEX` | `REGEX_N_G_REGEX(): inferred` | Captures underscore-delimited emphasis without consuming adjacent word underscores. |
+| `REGEX_G_REGEX_7` | `REGEX_G_REGEX_7(): inferred` | Finds each hyphen or underscore used as a word separator. |
+| `REGEX_G_REGEX_8` | `REGEX_G_REGEX_8(): inferred` | Finds runs of hyphens and underscores for collapsing repeated separators. |
+| `REGEX_G_REGEX_9` | `REGEX_G_REGEX_9(): inferred` | Escapes regular-expression metacharacters before inserting a name into a pattern. |
+| `REGEX_N_S_REGEX` | `REGEX_N_S_REGEX(): inferred` | Splits comma- or whitespace-delimited text into individual entries. |
+| `REGEX_XA0_U2002_U2003_U200B_G_REGEX` | `REGEX_XA0_U2002_U2003_U200B_G_REGEX(): inferred` | Finds non-breaking, typographic, and zero-width spaces for normalization. |
+| `REGEX_A_Z0_9_G_REGEX` | `REGEX_A_Z0_9_G_REGEX(): inferred` | Finds non-ASCII-lowercase-alphanumeric runs when creating lowercase slugs. |
+| `REGEX_A_Z0_9_GI_REGEX_2` | `REGEX_A_Z0_9_GI_REGEX_2(): inferred` | Finds non-alphanumeric runs regardless of case when normalizing identifiers. |
+| `REGEX_A_Z0_9_I_REGEX` | `REGEX_A_Z0_9_I_REGEX(): inferred` | Captures the final alphanumeric file extension, excluding its dot. |
+| `REGEX_MD_MDX_I_REGEX` | `REGEX_MD_MDX_I_REGEX(): inferred` | Recognizes Markdown and MDX file extensions at the end of a path. |
+| `REGEX_MD_MDX_PDF_I_REGEX` | `REGEX_MD_MDX_PDF_I_REGEX(): inferred` | Recognizes Markdown, MDX, and PDF file extensions at the end of a path. |
+| `REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2` | `REGEX_PNG_JPE_G_GIF_WEBP_SVG_AVIF_I_REGEX_2(): inferred` | Recognizes supported raster and SVG image extensions at the end of a filename. |
+| `REGEX_PATTERN_REGEX` | `REGEX_PATTERN_REGEX(): inferred` | Finds a filename suffix beginning at its final dot. |
+| `REGEX_I_REGEX` | `REGEX_I_REGEX(): inferred` | Finds a filename suffix beginning at its final dot without regard to case. |
+| `REGEX_PATTERN_REGEX_2` | `REGEX_PATTERN_REGEX_2(): inferred` | Finds a filename extension while stopping at either a dot or path separator. |
+| `REGEX_A_Z0_9_I_REGEX_2` | `REGEX_A_Z0_9_I_REGEX_2(): inferred` | Recognizes a final extension made only of alphanumeric characters. |
+| `REGEX_MDX_I_REGEX` | `REGEX_MDX_I_REGEX(): inferred` | Recognizes &#96;.md&#96; and &#96;.mdx&#96; suffixes using the optional &#96;x&#96; form. |
+| `REGEX_PDF_I_REGEX` | `REGEX_PDF_I_REGEX(): inferred` | Recognizes PDF files by their final extension. |
+| `REGEX_S_S_G_REGEX` | `REGEX_S_S_G_REGEX(): inferred` | Captures the content between a pair of Markdown bold markers. |
+| `FENCED_CODE_BLOCK_G_REGEX` | `FENCED_CODE_BLOCK_G_REGEX(): inferred` | Matches complete backtick or tilde fenced code blocks. |
+| `LEADING_UNDERSCORES_REGEX` | `LEADING_UNDERSCORES_REGEX(): inferred` | Matches leading underscores in a private Docs path segment. |
+| `FENCE_START_REGEX` | `FENCE_START_REGEX(): inferred` | Captures an opening backtick or tilde fence after optional indentation. |
+| `ESCAPED_MARKDOWN_DELIMITER_G_REGEX` | `ESCAPED_MARKDOWN_DELIMITER_G_REGEX(): inferred` | Matches escapes for a backslash or closing bracket in a Markdown title. |
+| `CODE_FENCE_LINE_REGEX` | `CODE_FENCE_LINE_REGEX(): inferred` | Captures indentation, a Markdown fence marker, and its trailing info string. |
+| `BLANK_LINE_REGEX` | `BLANK_LINE_REGEX(): inferred` | Matches a line containing only whitespace. |
+| `LEADING_WHITESPACE_REGEX` | `LEADING_WHITESPACE_REGEX(): inferred` | Matches leading horizontal or line-break whitespace. |
+| `DIGITS_ONLY_REGEX` | `DIGITS_ONLY_REGEX(): inferred` | Matches strings containing only decimal digits. |
+| `REGEX_G_REGEX_10` | `REGEX_G_REGEX_10(): inferred` | Finds every forward slash when a serialized path must be escaped. |
+| `REGEX_PATTERN_REGEX_3` | `REGEX_PATTERN_REGEX_3(): inferred` | Detects a trailing slash so route paths can be normalized. |
+| `REGEX_DOCS_TSDOCS_REGEX` | `REGEX_DOCS_TSDOCS_REGEX(): inferred` | Extracts the page path following the Docs API-reference prefix. |
+| `REGEX_INDEX_I_REGEX` | `REGEX_INDEX_I_REGEX(): inferred` | Detects an extensionless &#96;index&#96; route at the end of a path. |
+| `REGEX_G_REGEX_11` | `REGEX_G_REGEX_11(): inferred` | Finds escaped template-literal punctuation while capturing the escaped character. |
+| `REGEX_G_REGEX_12` | `REGEX_G_REGEX_12(): inferred` | Finds every literal backslash for escaping generated source text. |
+| `REGEX_G_REGEX_13` | `REGEX_G_REGEX_13(): inferred` | Finds pairs of backslashes when unescaping serialized template content. |
+| `REGEX_G_REGEX_14` | `REGEX_G_REGEX_14(): inferred` | Finds an escaped dollar sign in generated template-literal content. |
+| `REGEX_G_REGEX_15` | `REGEX_G_REGEX_15(): inferred` | Finds an escaped backtick in generated template-literal content. |
+| `REGEX_N_G_REGEX_2` | `REGEX_N_G_REGEX_2(): inferred` | Finds literal backslash-n sequences when decoding escaped text. |
+| `REGEX_G_REGEX_16` | `REGEX_G_REGEX_16(): inferred` | Finds every dollar sign before inserting text into a template literal. |
+| `REGEX_S_S_N_G_REGEX` | `REGEX_S_S_N_G_REGEX(): inferred` | Captures display-math and inline-math bodies from Markdown dollar delimiters. |
+| `REGEX_B_W_G_REGEX` | `REGEX_B_W_G_REGEX(): inferred` | Finds the first word character following every word boundary. |
+| `REGEX_BINLINE_B_I_REGEX` | `REGEX_BINLINE_B_I_REGEX(): inferred` | Detects the &#96;inline&#96; token as a whole word in a case-insensitive option string. |
+| `REGEX_N_3_G_REGEX` | `REGEX_N_3_G_REGEX(): inferred` | Finds three or more consecutive newlines for collapsing excessive blank lines. |
+| `REGEX_N_G_REGEX_3` | `REGEX_N_G_REGEX_3(): inferred` | Finds every line break when text must be flattened or split into lines. |
+| `REGEX_R_N_REGEX` | `REGEX_R_N_REGEX(): inferred` | Matches either Unix or Windows line endings when reading line-oriented text. |
+| `REGEX_R_N_G_REGEX` | `REGEX_R_N_G_REGEX(): inferred` | Finds Windows CRLF pairs when normalizing line endings. |
+| `REGEX_S_U_REGEX` | `REGEX_S_U_REGEX(): inferred` | Tests whether a Unicode character is whitespace. |
+| `REGEX_S_REGEX_2` | `REGEX_S_REGEX_2(): inferred` | Finds each run of whitespace when a string is split or collapsed. |
+| `REGEX_U200B_G_REGEX` | `REGEX_U200B_G_REGEX(): inferred` | Finds zero-width spaces that can interfere with rendered text and identifiers. |
+| `REGEX_G_REGEX_17` | `REGEX_G_REGEX_17(): inferred` | Finds ampersands before text is escaped for HTML. |
+| `REGEX_G_REGEX_18` | `REGEX_G_REGEX_18(): inferred` | Finds backticks in source that must be quoted inside generated template literals. |
+| `REGEX_G_REGEX_20` | `REGEX_G_REGEX_20(): inferred` | Finds a leading or trailing hyphen while retaining interior slug separators. |
+| `REGEX_TRUE_FALSE_NULL_UNDEFINED_D_D_U_REGEX` | `REGEX_TRUE_FALSE_NULL_UNDEFINED_D_D_U_REGEX(): inferred` | Recognizes scalar literals accepted by the Docs content parser. |
+| `REGEX_A_ZA_Z_W_U_REGEX` | `REGEX_A_ZA_Z_W_U_REGEX(): inferred` | Reads a JavaScript-style identifier prefix from an expression. |
+| `REGEX_A_ZA_Z_W_S_U_REGEX` | `REGEX_A_ZA_Z_W_S_U_REGEX(): inferred` | Detects a JavaScript-style property assignment at the start of an expression. |
+| `REGEX_PATTERN_REGEX_6` | `REGEX_PATTERN_REGEX_6(): inferred` | Finds leading slashes that should be removed from a route fragment. |
+| `REGEX_DOCS_REGEX` | `REGEX_DOCS_REGEX(): inferred` | Recognizes the Docs route prefix with an optional trailing slash. |
+| `REGEX_S_D_S_REGEX` | `REGEX_S_D_S_REGEX(): inferred` | Detects a Markdown bullet or numbered-list marker at the start of a line. |
+| `REGEX_S_REGEX_4` | `REGEX_S_REGEX_4(): inferred` | Matches the &#96;##&#96; prefix and spacing of a Markdown level-two heading. |
+| `REGEX_S_REGEX_5` | `REGEX_S_REGEX_5(): inferred` | Matches the &#96;###&#96; prefix and spacing of a Markdown level-three heading. |
+| `REGEX_S_REGEX_6` | `REGEX_S_REGEX_6(): inferred` | Matches the &#96;####&#96; prefix and spacing of a Markdown level-four heading. |
+| `REGEX_CODE_B_S_S_CODE_REGEX` | `REGEX_CODE_B_S_S_CODE_REGEX(): inferred` | Recognizes a complete Code JSX fragment, including self-closing and paired forms. |
+| `REGEX_DRAFTS_REGEX` | `REGEX_DRAFTS_REGEX(): inferred` | Detects a draft marker at the beginning of a page identifier. |
+| `REGEX_H_1_6_U_REGEX` | `REGEX_H_1_6_U_REGEX(): inferred` | Validates a heading tag name from &#96;h1&#96; through &#96;h6&#96;. |
+| `REGEX_HTTPS_I_REGEX` | `REGEX_HTTPS_I_REGEX(): inferred` | Detects HTTP and HTTPS absolute URL prefixes. |
+| `REGEX_INDEX_MD_MDX_I_REGEX_2` | `REGEX_INDEX_MD_MDX_I_REGEX_2(): inferred` | Recognizes a Markdown index filename without requiring a parent path. |
+| `REGEX_G_REGEX_22` | `REGEX_G_REGEX_22(): inferred` | Finds complete angle-bracket tags when deriving plain text from rendered HTML. |
+| `REGEX_G_REGEX_23` | `REGEX_G_REGEX_23(): inferred` | Finds opening angle brackets before HTML text is escaped. |
+| `REGEX_TABLE_B_S_S_TABLE_GI_REGEX` | `REGEX_TABLE_B_S_S_TABLE_GI_REGEX(): inferred` | Captures each complete HTML table for preservation during Markdown conversion. |
+| `REGEX_TABLE_B_I_REGEX` | `REGEX_TABLE_B_I_REGEX(): inferred` | Tests whether source markup begins with an HTML table element. |
+| `REGEX_G_REGEX_24` | `REGEX_G_REGEX_24(): inferred` | Finds closing angle brackets before HTML text is escaped. |
+| `REGEX_LANGUAGE_A_Z0_9_I_REGEX` | `REGEX_LANGUAGE_A_Z0_9_I_REGEX(): inferred` | Reads a language identifier from a &#96;language-\*&#96; code-block class. |
+| `REGEX_TERRA_CODE_D_G_REGEX` | `REGEX_TERRA_CODE_D_G_REGEX(): inferred` | Finds temporary code placeholders inserted while markup is transformed. |
+| `REGEX_N_GU_REGEX` | `REGEX_N_GU_REGEX(): inferred` | Detects a Markdown block delimiter used for legacy blocks, accordions, or tabs. |
+| `REGEX_INDEX_I_REGEX_2` | `REGEX_INDEX_I_REGEX_2(): inferred` | Recognizes an extensionless index route at the end of a path. |
+| `REGEX_SKILL_I_REGEX` | `REGEX_SKILL_I_REGEX(): inferred` | Recognizes a &#96;SKILL&#96; filename at the end of a path. |
+| `REGEX_G_REGEX_21` | `REGEX_G_REGEX_21(): inferred` | Finds unescaped backticks while ignoring escaped template-literal delimiters. |
+| `REGEX_N_T_T_G_REGEX` | `REGEX_N_T_T_G_REGEX(): inferred` | Removes horizontal whitespace before a tab delimiter that ends or separates a section. |
+| `REGEX_N_N_G_REGEX` | `REGEX_N_N_G_REGEX(): inferred` | Removes a line break immediately before a single-colon Docs block marker. |
+| `REGEX_N_N_CODE_B_G_REGEX` | `REGEX_N_N_CODE_B_G_REGEX(): inferred` | Joins a preceding line to an inline Code component during source normalization. |
+| `REGEX_N_N_TABLE_B_G_REGEX` | `REGEX_N_N_TABLE_B_G_REGEX(): inferred` | Joins a preceding line to an HTML table during source normalization. |
+| `REGEX_N_S_A_ZA_Z_G_REGEX` | `REGEX_N_S_A_ZA_Z_G_REGEX(): inferred` | Removes spacing before a closing or unnamed Docs block delimiter. |
+| `REGEX_N_S_A_ZA_Z_G_REGEX_2` | `REGEX_N_S_A_ZA_Z_G_REGEX_2(): inferred` | Removes spacing before a named Docs block opening delimiter. |
+| `REGEX_N_S_D_S_G_REGEX` | `REGEX_N_S_D_S_G_REGEX(): inferred` | Removes inline whitespace before a Markdown list item marker. |
+| `REGEX_N_S_1_6_S_A_ZA_Z_G_REGEX` | `REGEX_N_S_1_6_S_A_ZA_Z_G_REGEX(): inferred` | Removes inline whitespace before a heading or supported block delimiter. |
+| `REGEX_T_N_T_S_G_REGEX` | `REGEX_T_N_T_S_G_REGEX(): inferred` | Separates a tab title marker from following content when both share a line. |
+| `REGEX_N_T_T_T_GM_REGEX` | `REGEX_N_T_T_T_GM_REGEX(): inferred` | Removes whitespace between adjacent tab separators before a labeled tab header. |
+| `REGEX_TD_TH_B_S_P_UL_OL_TABLE_PRE_DIV_B_GI_REGEX` | `REGEX_TD_TH_B_S_P_UL_OL_TABLE_PRE_DIV_B_GI_REGEX(): inferred` | Trims whitespace after a table cell opening tag before its block content. |
+| `REGEX_ACCORDIONGROUP_TABSGROUP_ACCORDIONITEM_TABSITEM_B_G_REGEX` | `REGEX_ACCORDIONGROUP_TABSGROUP_ACCORDIONITEM_TABSITEM_B_G_REGEX(): inferred` | Isolates legacy tabs and accordion component tags while converting their markup. |
+| `REGEX_TABLE_THEAD_TBODY_TFOOT_TR_UL_OL_B_GI_REGEX` | `REGEX_TABLE_THEAD_TBODY_TFOOT_TR_UL_OL_B_GI_REGEX(): inferred` | Isolates structural table and list tags while transforming rich content. |
+| `REGEX_P_UL_OL_PRE_DIV_S_TD_GI_REGEX` | `REGEX_P_UL_OL_PRE_DIV_S_TD_GI_REGEX(): inferred` | Removes whitespace between a table cell's block content and its closing tag. |
+| `REGEX_TH_TD_S_TH_TD_B_GI_REGEX` | `REGEX_TH_TD_S_TH_TD_B_GI_REGEX(): inferred` | Removes gaps between neighboring HTML table cells. |
+| `REGEX_CODE_T_D_S_G_REGEX` | `REGEX_CODE_T_D_S_G_REGEX(): inferred` | Reads a numeric line marker following a Code closing tag on the same line. |
+| `REGEX_CODE_N_S_D_S_N_G_REGEX` | `REGEX_CODE_N_S_D_S_N_G_REGEX(): inferred` | Reads a numeric line marker placed on a line after a Code closing tag. |
+| `REGEX_LI_S_LI_B_GI_REGEX` | `REGEX_LI_S_LI_B_GI_REGEX(): inferred` | Removes whitespace between adjacent list items in serialized HTML. |
+| `REGEX_CODE_B_S_S_CODE_G_REGEX_2` | `REGEX_CODE_B_S_S_CODE_G_REGEX_2(): inferred` | Finds a Code component with a template-literal body that lacks its closing tag. |
+| `REGEX_PATTERN_REGEX_4` | `REGEX_PATTERN_REGEX_4(): inferred` | Finds a query or fragment marker when separating a URL path from its suffix. |
+| `REGEX_GU_REGEX` | `REGEX_GU_REGEX(): inferred` | Finds Markdown punctuation that must be escaped in a literal text value. |
+| `REGEX_A_Z0_9_GI_REGEX` | `REGEX_A_Z0_9_GI_REGEX(): inferred` | Finds characters outside the letters, digits, and hyphens allowed in a slug. |
+| `REGEX_A_Z_REGEX` | `REGEX_A_Z_REGEX(): inferred` | Tests whether a value contains a lowercase ASCII letter. |
+| `REGEX_MD_MDX_I_REGEX_2` | `REGEX_MD_MDX_I_REGEX_2(): inferred` | Recognizes Markdown and MDX suffixes without capturing the extension. |
+| `REGEX_G_REGEX_25` | `REGEX_G_REGEX_25(): inferred` | Captures the label and destination of a Markdown inline link. |
+| `REGEX_2_G_REGEX` | `REGEX_2_G_REGEX(): inferred` | Recognizes a duplicated nested link whose outer URL repeats the inner destination. |
+| `REGEX_G_REGEX_26` | `REGEX_G_REGEX_26(): inferred` | Finds escaped backticks and quotation marks while capturing the quoted character. |
+| `REGEX_G_REGEX_27` | `REGEX_G_REGEX_27(): inferred` | Finds escaped opening square brackets in serialized Markdown. |
+| `REGEX_G_REGEX_28` | `REGEX_G_REGEX_28(): inferred` | Finds escaped closing square brackets in serialized Markdown. |
+| `REGEX_G_REGEX_29` | `REGEX_G_REGEX_29(): inferred` | Finds escaped opening braces in generated JSX or Markdown text. |
+| `REGEX_G_REGEX_30` | `REGEX_G_REGEX_30(): inferred` | Finds escaped closing braces in generated JSX or Markdown text. |
+| `REGEX_G_REGEX_31` | `REGEX_G_REGEX_31(): inferred` | Finds escaped opening angle brackets in serialized markup. |
+| `REGEX_G_REGEX_32` | `REGEX_G_REGEX_32(): inferred` | Finds escaped closing angle brackets in serialized markup. |
+| `REGEX_R_N_N_R_G_REGEX` | `REGEX_R_N_N_R_G_REGEX(): inferred` | Decodes the literal escaped forms of CRLF, LF, and CR line endings. |
+| `REGEX_G_REGEX_33` | `REGEX_G_REGEX_33(): inferred` | Finds every three-pipe tab delimiter in Markdown source. |
+| `REGEX_B_P_L_GU_REGEX` | `REGEX_B_P_L_GU_REGEX(): inferred` | Finds the first Unicode letter after a word boundary. |
+| `REGEX_N_2_REGEX` | `REGEX_N_2_REGEX(): inferred` | Detects consecutive blank lines when separating Markdown paragraphs. |
+| `REGEX_S_N_S_G_REGEX` | `REGEX_S_N_S_G_REGEX(): inferred` | Finds a newline together with surrounding whitespace when compacting markup. |
+| `REGEX_S_G_REGEX` | `REGEX_S_G_REGEX(): inferred` | Finds every whitespace run when rendered text is normalized globally. |
+| `REGEX_S_GU_REGEX` | `REGEX_S_GU_REGEX(): inferred` | Finds every Unicode whitespace run in text that may contain non-ASCII spacing. |
+| `REGEX_SSTYLE_S_S_S_GI_REGEX` | `REGEX_SSTYLE_S_S_S_GI_REGEX(): inferred` | Removes inline style attributes with quoted or unquoted values from HTML fragments. |
+| `REGEX_G_REGEX_34` | `REGEX_G_REGEX_34(): inferred` | Captures non-empty text enclosed by a single pair of Markdown code ticks. |
+| `REGEX_0_3_3_3_REGEX` | `REGEX_0_3_3_3_REGEX(): inferred` | Detects an opening fenced code delimiter with up to three leading spaces. |
+| `REGEX_0_3_3_3_S_REGEX` | `REGEX_0_3_3_3_S_REGEX(): inferred` | Recognizes a closing fenced-code line containing only its delimiter and whitespace. |
+| `REGEX_S_GM_REGEX` | `REGEX_S_GM_REGEX(): inferred` | Captures the text following a &#96;:::&#96; block name on each line. |
+| `REGEX_DOCS_TABLE_R_N_T_R_N_S_S_T_GM_REGEX` | `REGEX_DOCS_TABLE_R_N_T_R_N_S_S_T_GM_REGEX(): inferred` | Parses a &#96;:::docs table[caption]&#96; block and captures its body through the closing fence. |
+| `REGEX_3_U_REGEX` | `REGEX_3_U_REGEX(): inferred` | Recognizes a Markdown table alignment separator cell. |
+| `REGEX_A_ZA_Z_W_S_GM_REGEX` | `REGEX_A_ZA_Z_W_S_GM_REGEX(): inferred` | Captures a named Docs directive and the text that follows it on each line. |
+| `REGEX_3_DOCS_TABLE_S_N_S_S_1_S_GM_REGEX` | `REGEX_3_DOCS_TABLE_S_N_S_S_1_S_GM_REGEX(): inferred` | Parses a fenced Docs table block using the same colon run for its opening and closing lines. |
+| `REGEX_A_ZA_Z_W_S_S_GM_REGEX` | `REGEX_A_ZA_Z_W_S_S_GM_REGEX(): inferred` | Finds trailing spacing after a labeled tab or named block delimiter. |
+| `REGEX_1_6_T_N_T_N_T_D_S_S_N_GM_REGEX` | `REGEX_1_6_T_N_T_N_T_D_S_S_N_GM_REGEX(): inferred` | Joins a numbered heading line to the preceding Markdown heading marker. |
+| `REGEX_1_6_S_REGEX` | `REGEX_1_6_S_REGEX(): inferred` | Captures a Markdown heading marker and its title text. |
+| `REGEX_PATTERN_REGEX_5` | `REGEX_PATTERN_REGEX_5(): inferred` | Detects a supported block delimiter at the beginning of a line. |
+| `REGEX_T_GM_REGEX` | `REGEX_T_GM_REGEX(): inferred` | Captures a labeled block delimiter that may escape its title brackets. |
+| `REGEX_T_1_8_REGEX` | `REGEX_T_1_8_REGEX(): inferred` | Removes one Markdown indentation prefix of up to eight horizontal spaces. |
+| `REGEX_T_REGEX` | `REGEX_T_REGEX(): inferred` | Matches the indentation at the start of a line. |
+| `REGEX_T_1_6_D_T_GMU_REGEX` | `REGEX_T_1_6_D_T_GMU_REGEX(): inferred` | Removes Markdown heading, quote, list, and numbered-list prefixes from lines. |
+| `REGEX_A_Z0_9_REGEX` | `REGEX_A_Z0_9_REGEX(): inferred` | Tests whether a string begins with an uppercase ASCII letter or digit. |
+| `REGEX_G_REGEX_35` | `REGEX_G_REGEX_35(): inferred` | Finds leading and trailing slash runs when normalizing a route segment. |
+| `REGEX_GM_REGEX` | `REGEX_GM_REGEX(): inferred` | Finds a triple-colon delimiter whose colons may each be escaped in serialized text. |
+| `REGEX_GM_REGEX_2` | `REGEX_GM_REGEX_2(): inferred` | Finds a three-pipe tab delimiter whose pipes may be escaped in serialized text. |
+| `REGEX_GM_REGEX_3` | `REGEX_GM_REGEX_3(): inferred` | Finds an equals-sign section delimiter whose signs may be escaped in serialized text. |
+| `REGEX_S_N_S_S_S_GM_REGEX` | `REGEX_S_N_S_S_S_GM_REGEX(): inferred` | Captures display-math content between line-based &#96;$$&#96; delimiters. |
+| `REGEX_N_S_D_S_REGEX` | `REGEX_N_S_D_S_REGEX(): inferred` | Detects a numbered Markdown list item after a line break. |
+| `REGEX_S_S_S_S_REGEX` | `REGEX_S_S_S_S_REGEX(): inferred` | Extracts a template-literal body wrapped in JSX expression braces. |
+| `REGEX_S_S_S_M_REGEX` | `REGEX_S_S_S_M_REGEX(): inferred` | Captures the title text from a level-one Markdown heading line. |
+| `REGEX_N_N_S_S_N_REGEX` | `REGEX_N_N_S_S_N_REGEX(): inferred` | Parses a complete fenced code block and separates its language label from its source. |
+| `REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX` | `REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX(): inferred` | Recognizes an opening table, row, cell, or list tag as a complete line. |
+| `REGEX_UL_OL_TABLE_B_U_REGEX` | `REGEX_UL_OL_TABLE_B_U_REGEX(): inferred` | Recognizes a complete opening list or table tag when scanning structural HTML. |
+| `REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX_2` | `REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_UL_OL_B_IU_REGEX_2(): inferred` | Recognizes a closing table, row, cell, or list tag as a complete line. |
+| `REGEX_U_REGEX` | `REGEX_U_REGEX(): inferred` | Tests whether an HTML tag string begins with a closing-tag slash. |
+| `REGEX_H_2_6_REGEX` | `REGEX_H_2_6_REGEX(): inferred` | Validates a subsection heading tag from &#96;h2&#96; through &#96;h6&#96;. |
+| `REGEX_P_UL_OL_TABLE_PRE_DIV_B_I_REGEX` | `REGEX_P_UL_OL_TABLE_PRE_DIV_B_I_REGEX(): inferred` | Detects paragraph, list, table, preformatted, or div markup in HTML content. |
+| `REGEX_GU_REGEX_2` | `REGEX_GU_REGEX_2(): inferred` | Finds complete tag-like spans in Unicode text when removing markup. |
+| `REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_B_I_REGEX` | `REGEX_TABLE_THEAD_TBODY_TFOOT_TR_TH_TD_B_I_REGEX(): inferred` | Detects opening or closing structural table markup in an HTML fragment. |
+| `REGEX_A_S_A_S_S_A_S_A_GI_REGEX` | `REGEX_A_S_A_S_S_A_S_A_GI_REGEX(): inferred` | Captures an anchor nested immediately inside another anchor for link cleanup. |
+| `REGEX_CODE_B_S_S_S_CODE_S_S_S_G_REGEX` | `REGEX_CODE_B_S_S_S_CODE_S_S_S_G_REGEX(): inferred` | Parses a self-closing Code component with its source in &#96;code&#96; or a template literal. |
+| `REGEX_CODE_B_S_S_CODE_G_REGEX_3` | `REGEX_CODE_B_S_S_CODE_G_REGEX_3(): inferred` | Captures a paired Code component including content up to its closing tag. |
+| `REGEX_DOCSMATH_B_S_S_CODE_S_S_S_S_S_S_S_S_S_S_3_S_S_GI_REGEX` | `REGEX_DOCSMATH_B_S_S_CODE_S_S_S_S_S_S_S_S_S_S_3_S_S_GI_REGEX(): inferred` | Reads a DocsMath &#96;code&#96; prop supplied as a JSX expression, quoted value, or template literal. |
+| `REGEX_DOCSTABLE_B_S_S_HTML_S_S_S_G_REGEX` | `REGEX_DOCSTABLE_B_S_S_HTML_S_S_S_G_REGEX(): inferred` | Captures the HTML template body from a self-closing DocsTable component. |
+| `REGEX_DOCSTABLE_S_HTML_S_G_REGEX` | `REGEX_DOCSTABLE_S_HTML_S_G_REGEX(): inferred` | Recognizes a self-closing DocsTable whose HTML is supplied as a template literal. |
+| `REGEX_PRE_CODE_S_CLASS_LANGUAGE_S_S_CODE_PRE_GI_REGEX` | `REGEX_PRE_CODE_S_CLASS_LANGUAGE_S_S_CODE_PRE_GI_REGEX(): inferred` | Parses HTML preformatted code and extracts its optional language and source text. |
+| `REGEX_STYLE_B_S_S_STYLE_S_GI_REGEX` | `REGEX_STYLE_B_S_S_STYLE_S_GI_REGEX(): inferred` | Removes complete style elements, including their CSS content, from imported HTML. |
+| `REGEX_G_REGEX_19` | `REGEX_G_REGEX_19(): inferred` | Finds template interpolation openers that are not escaped by a backslash. |
+| `REGEX_PATTERN_REGEX_7` | `REGEX_PATTERN_REGEX_7(): inferred` | Removes query/hash data and trailing slashes before comparing Docs routes. |
+| `REGEX_DOCS_REGEX_2` | `REGEX_DOCS_REGEX_2(): inferred` | Inferred component or constructor behavior in regex.mjs. |
+
+===
+
+===[src/lib/runtime/action-proxy.ts]
+
+| Callable | Declaration                                                                             | Behavior                                                                     |
+| -------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `invoke` | `invoke(o: DocsActionOperation, i?: unknown): Promise&lt;DocsActionResult&lt;T&gt;&gt;` | Placeholder action handler replaced when a host configures the Docs surface. |
+| `get`    | `get(this: ProxyHandler&lt;ActionProxy&gt;, tgt, key): inferred`                        | Builds a nested action path when consumers access an operation property.     |
+
+===
+
+===[src/lib/runtime/content.ts]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `isRec` | `isRec(val: unknown): val is Record&lt;string, unknown&gt;` | Checks whether a value is a plain record. |
+| `ptText` | `ptText(val: unknown): val is &#123; _key?: string; _type?: string; marks?: string[]; text?: string; [key: string]: unknown; &#125;` | Checks whether a value is a Portable Text span node. |
+| `ptMarkDefs` | `ptMarkDefs(val: unknown): PtMarkDef[]` | Keeps only persisted link marks that satisfy the serializer's expected field types. |
+| `renderMarks` | `renderMarks(text: string, marks: string[], defs: PtMarkDef[]): string` | Wraps text in the Portable Text marks used by the docs serializer. |
+| `listKind` | `listKind(val: unknown): string` | Reads the list style flag from a Portable Text block, if one was stored. |
+| `quote` | `quote(val: string): string` | Serializes a string literal so it can be embedded safely in JSX attributes. |
+| `escHtml` | `escHtml(val: string): string` | Escapes HTML control characters before text is embedded in serialized docs markup. |
+| `bodyText` | `bodyText(val: unknown): string` | Extracts readable text from nested docs content when structured serializers cannot recover it. |
+| `normBlockMarkers` | `normBlockMarkers(md: string): string` | Separates compact tabs markers before they reach the line-based block parser. |
+| `fromBlockJsx` | `fromBlockJsx(jsx: string): string` | Converts legacy JSX group wrappers from consumer-persisted content to canonical Markdown. |
+| `codeAttrs` | `codeAttrs(lang?: string): string` | Emits the optional language attribute used by serialized code fences. |
+| `codeJsx` | `codeJsx(lang: string \| undefined, val: string): string` | Serializes fenced code into the canonical &#96;&lt;Code&gt;&#96; JSX used by docs content. |
+| `codeSrcJsx` | `codeSrcJsx(lang: string \| undefined, src: string): string` | Emits a self-closing Code component for a code block loaded from a source endpoint. |
+| `toCodeJsx` | `toCodeJsx(src: string): string` | Normalizes markdown fences into the canonical Code JSX form. |
+| `trimPipe` | `trimPipe(val: string, side: 'start' \| 'end'): string` | Removes the outer &#96;\|&#96; characters from a pipe-table row while respecting escaped pipes. |
+| `mdTableToHtml` | `mdTableToHtml(md: string, renderCell: (val: string) =&gt; string = escHtml): string \| null` | Renders a markdown pipe table into HTML when the row widths and separator row are valid. |
+| `renderMd` | `renderMd(val: string): string` | Converts plain markdown into HTML for the serializer's fallback path. |
+| `sanitizeTableHtml` | `sanitizeTableHtml(val: string): string` | Removes inline style attributes that are not part of serialized table content. |
+| `fmtRawTable` | `fmtRawTable(val: string): string` | Formats raw table HTML with consistent indentation so docs tables round-trip cleanly. |
+| `atomicTableHtml` | `atomicTableHtml(val: string): string` | Removes editor-only styles and surrounding whitespace from a table source block. |
+| `protectMarkupBlocks` | `protectMarkupBlocks(src: string, tag: string, blocks: string[]): string` | Replaces complete literal markup blocks without scanning past an unclosed legacy tag. |
+| `normDocsSpacing` | `normDocsSpacing(src: string): string` | Normalizes block spacing in serialized docs source. |
+| `tableHtml` | `tableHtml(rows: &#123; cells: DocTableCell[] &#125;[]): string` | Renders a Portable Text table block into HTML with a header row followed by body rows. |
+| `renderRow` | `renderRow(row: &#123; cells: DocTableCell[] &#125;, tag: 'th' \| 'td'): string` | Renders the Row for the docs. |
+| `nestedMd` | `nestedMd(body: DocBody \| null \| undefined, md = ''): string` | Prefers the already-serialized body, then falls back to the original markdown source. |
+| `sBlockMd` | `sBlockMd(block: unknown, num = 1): string` | Serializes a block defensively so malformed history entries do not break export. |
+| `blockMd` | `blockMd(b: DocBlock, num = 1): string` | Serializes a Portable Text block into docs Markdown, preserving nested tables, lists, and custom blocks. |
+| `escDocsTableTemplates` | `escDocsTableTemplates(md: string): string` | Escapes template-literal delimiters in embedded DocsTable HTML so the markup is preserved in JSX. |
+| `editorNestedMd` | `editorNestedMd(body: DocBody \| null \| undefined, markdown = ''): string` | Serializes nested editor content while restoring protected table and rich-block markup. |
+| `problemBlockMd` | `problemBlockMd(b: Record&lt;string, unknown&gt;): string` | Serializes a problem block payload into the custom &#96;ProblemBlock&#96; JSX wrapper. |
+| `editorBlockMd` | `editorBlockMd(b: DocBlock, num = 1, mode: 'docs' \| 'problem' = 'docs'): string` | Serializes Portable Text blocks for the editor variant of the docs Markdown pipeline. |
+| `stringifyDocBody` | `stringifyDocBody(body: DocBody \| null \| undefined): string` | Stringifies the Doc Content Body for the docs. |
+| `stringifyProblemEditorContentBody` | `stringifyProblemEditorContentBody(body: DocBody \| null \| undefined): string` | Serializes a problem editor body using the platform's Markdown list and block conventions. |
+| `currDocMd` | `currDocMd(content: unknown): string` | Serializes the current leaf content payload without inspecting ver history. |
+
+===
+
+===[src/lib/runtime/content/markdown.ts]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `quote` | `quote(val: string): string` | JSON-quotes a string for use in an MDX or JSX attribute. |
+| `escHtml` | `escHtml(val: string): string` | Escapes HTML metacharacters before text is emitted as Docs markup. |
+| `codeAttrs` | `codeAttrs(lang?: string): string` | Emits the optional language attribute used by serialized code fences. |
+| `stringifyCodeValue` | `stringifyCodeValue(val: unknown): string` | Converts any code payload into a printable string before it is written into docs markup. |
+| `codeJsx` | `codeJsx(lang: string \| undefined, val: string): string` | Serializes fenced code into the canonical &#96;&lt;Code&gt;&#96; JSX used by docs content. |
+| `codeSrcJsx` | `codeSrcJsx(lang: string \| undefined, src: string): string` | Serializes source-backed code as a self-closing &#96;Code&#96; JSX element. |
+| `trimPipe` | `trimPipe(val: string, side: 'start' \| 'end'): string` | Removes the outer &#96;\|&#96; characters from a pipe-table row while respecting escaped pipes. |
+| `mdTableToHtml` | `mdTableToHtml(md: string, renderCell: (val: string) =&gt; string = escHtml): string \| null` | Renders a markdown pipe table into HTML when the row widths and separator row are valid. |
+| `renderMd` | `renderMd(val: string): string` | Converts plain markdown into HTML for the serializer's fallback path. |
+| `fmtRawTable` | `fmtRawTable(val: string): string` | Formats raw table HTML with consistent indentation so docs tables round-trip cleanly. |
+| `atomicTableHtml` | `atomicTableHtml(val: string): string` | Removes style markup from a table source block and trims surrounding whitespace. |
+
+===
+
+===[src/lib/runtime/leaf.ts]
+
+| Callable         | Declaration                             | Behavior                                                                           |
+| ---------------- | --------------------------------------- | ---------------------------------------------------------------------------------- |
+| `toPortableBody` | `toPortableBody(val: unknown): DocBody` | Narrows a host value to the ordered block array used by the editor.                |
+| `currLeafSrc`    | `currLeafSrc(val: unknown): string`     | Produces the editable source for a leaf from Markdown or serialized block content. |
+
+===
+
+===[src/lib/runtime/nodes.ts]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `inline` | `inline(r: string, m: Md = &#123;&#125;): string` | Defines the editor defaults and field controls for the Docs Nodes block. |
+| `encodeNodesPayload` | `encodeNodesPayload(val: unknown): string` | Encodes node payload arrays into a serializer-safe string literal. |
+| `decodeNodesPayload` | `decodeNodesPayload(val: unknown): unknown[]` | Decodes a serializer-safe node payload back into arrays. |
+| `parseNodesMarkup` | `parseNodesMarkup(source: string, metadata: Md = &#123;&#125;): string` | Parses the legacy &#96;Nodes&#96; Markdown and JSX syntax into the canonical component form. |
+| `literal` | `literal(v: unknown): string` | Serializes a value into a compact literal suitable for inline MDX attributes. |
+| `scalar` | `scalar(val: string): unknown` | Parses JavaScript-like scalar, array, and object literals while preserving ordinary text as a string. |
+| `jsx` | `jsx(vals: Record&lt;string, unknown&gt;): string` | Serializes a node payload into the &#96;Nodes&#96; JSX form used in docs. |
+| `quote` | `quote(x: string): string` | Quotes a bare scalar when it would otherwise be misread by the YAML parser. |
+| `loose` | `loose(body: string): string` | Adds quoting to bare scalar values that would otherwise parse as JS expressions. |
+
+===
+
+===[src/lib/runtime/runtime.ts]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `isRec` | `isRec(val: unknown): val is Record&lt;string, unknown&gt;` | Narrows a non-array object to the record shape used for host payload inspection. |
+| `isString` | `isString(val: unknown): val is string` | Narrows unknown input to a string without coercing other values. |
+| `isNumber` | `isNumber(val: unknown): val is number` | Narrows unknown input to a finite number accepted by Docs metadata. |
+| `validateType` | `validateType(types: readonly string[], val: unknown): boolean` | Checks an input's JavaScript type against an allowed list. |
+| `warn` | `warn(tag: string, msg: string, detail?: unknown): void` | Writes a tagged diagnostic to the browser console without changing control flow. |
+| `logErr` | `logErr(tag: string, msg: string, detail?: unknown): void` | Writes a tagged error diagnostic to the browser console without swallowing the error. |
+| `errorMessage` | `errorMessage(reason: unknown, fallback: string): string` | Extracts a useful message from common thrown values or falls back to caller text. |
+| `createTrace` | `createTrace(scope: string, enabled: boolean): inferred` | Creates a debug logger scoped to one subsystem and enabled by the caller's trace flag. |
+| `notify` | `notify(&#123; error: reason, fallback &#125;: &#123; error: unknown; fallback: string &#125;): void` | Dispatches the shared Docs error-notification event when a browser document is available. |
+| `canonicalId` | `canonicalId(val: string): string` | Produces a lowercase route-safe ID while preserving letters, digits, underscores, and hyphens. |
+| `normArcGraph` | `normArcGraph(graph: T): T` | Retains the graph type for call sites whose graph payload already has a validated shape. |
+| `isDarkMode` | `isDarkMode(): boolean` | Reports whether the document root currently carries Styling's dark theme class. |
+| `resolvedEdges` | `resolvedEdges(graph: unknown): ArcEdge[]` | Drops edges with missing endpoints and connects unconnected content nodes to a terminal node. |
+| `setDocumentTitle` | `setDocumentTitle(title: string): void` | Sets the browser title using the active host's site title as its suffix. |
+
+===
+
+===[src/lib/runtime/schema.ts]
+
+| Callable    | Declaration                               | Behavior                                                                                 |
+| ----------- | ----------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `isDocBody` | `isDocBody(val: unknown): val is DocBody` | Checks that a value is an array of block-shaped objects before rendering stored content. |
+
+===
+
+===[src/lib/runtime/shared.ts]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `docsRootPath` | `docsRootPath(): string` | Returns the root route for this Docs host. |
+| `trimTrailingSlashes` | `trimTrailingSlashes(path: string): string` | Removes trailing slash runs from a Docs or repository path. |
+| `docsPath` | `docsPath(path = ''): string` | Builds a Docs route through the host adapter or the default root path. |
+| `isDocsPath` | `isDocsPath(path: string): boolean` | Checks whether a pathname belongs to the active Docs route tree. |
+| `toPaths` | `toPaths(nodes: Tree[]): string[]` | Collects leaf routes from a nested tree and branch hierarchy. |
+| `isEndpointVal` | `isEndpointVal(val: string): boolean` | Recognizes API paths and absolute HTTP(S) URLs used by node content. |
+| `toNodeLabel` | `toNodeLabel(title: string): string` | Removes leading underscores from a navigation title for display. |
+| `dirname` | `dirname(path: string): string` | Returns the parent path while preserving the root for top-level paths. |
+| `bName` | `bName(path: string, ext?: string): string` | Extracts the final path segment and optionally removes its known extension. |
+| `cTitle` | `cTitle(title?: string): string` | Trims whitespace around an optional section title. |
+| `buildRoute` | `buildRoute(sectionId: string, groupId?: string, leafId?: string): string` | Builds a route through the host adapter or the default tree/branch/leaf scheme. |
+| `parseRoute` | `parseRoute(val: string): &#123; sectionId: string; groupId?: string; leafId?: string; targetId: string; pathname: string; &#125;` | Resolves a URL or pathname to Docs navigation identifiers. |
+
+===
+
+===[src/lib/workspace/assets.ts]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `uploadAssetChunked` | `uploadAssetChunked(file: File, dPath: string, opts?: &#123; resize?: boolean; grayscale?: boolean; previewAssetPath?: string; onProgress?: (data: &#123; bytes: number; currentChunk: number; totalChunks: number; message?: string &#125;) =&gt; void; &#125;): Promise&lt;&#123; id?: string; path?: string; src?: string; compressedSize?: number; name?: string &#125;&gt;` | Uploads a browser &#96;File&#96; in sequential chunks and returns the final attachment metadata. |
+
+===
+
+===[src/lib/workspace/editor-dom.ts]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `getCollapsedRange` | `getCollapsedRange(): Range \| null` | Reads the browser's current selection when it is a collapsed caret. |
+| `captureNodePath` | `captureNodePath(root: Node, tgt: Node \| null): number[] \| null` | Captures child-node indexes from a root node to a target so the target can be found after DOM updates. |
+| `captureLinearOffset` | `captureLinearOffset(root: HTMLElement, node: Node \| null, offset = 0): number \| null` | Converts a DOM text position into its character offset within the editor's complete text flow. |
+| `pasteMd` | `pasteMd(insert: (md: string, rootEnd?: boolean, selection?: EditorSel \| null) =&gt; void, md: string, selection?: EditorSel \| null): void` | Waits for the editor to settle across two animation frames before inserting Markdown in a browser. |
+| `codeViewOf` | `codeViewOf(): EditorView \| null` | Finds the CodeMirror view belonging to the currently focused Docs code block. |
+| `htmlToMd` | `htmlToMd(html: string): string` | Converts raw HTML into structured md, maintaining basic formatting constraints. |
+
+===
+
+===[src/lib/workspace/host-runtime.ts]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `getDocsHostAdapter` | `getDocsHostAdapter(): DocsHostAdapter \| undefined` | Returns the host adapter configured for the current Docs surface, if one is installed. |
+| `configureDocsHost` | `configureDocsHost(host: DocsHostAdapter, customBlocks: DocsCustomBlock[] = []): void` | Install host-owned storage and capability checks before mounting the Docs surface. |
+
+===
+
+===[src/lib/workspace/mutations.ts]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `check` | `check(): void` | Enforces the request-rate limit and waits for the cooldown after the breaker opens. |
+| `trip` | `trip(now: number): void` | Opens the breaker until the cooldown expires and records the rejection boundary. |
+| `recordSuccess` | `recordSuccess(): void` | Closes a half-open breaker after a successful request and clears its failure count. |
+| `recordFailure` | `recordFailure(): void` | Opens the breaker after the configured number of consecutive mutation failures. |
+| `runMutation` | `runMutation(action: () =&gt; Promise&lt;void&gt;, fallbackErr: string, onStart?: () =&gt; void, onEnd?: () =&gt; void): Promise&lt;void&gt;` | Runs a mutation while holding the local transition lock and updating the circuit breaker. |
+
+===
+
+===[src/lib/workspace/navigation.ts]
+
+| Callable       | Declaration                                                                            | Behavior                                                                                |
+| -------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `navigateDocs` | `navigateDocs(&#123; href, mode &#125;: &#123; href: string; mode: Mode &#125;): void` | Pushes a local Docs route into browser history while preserving other query parameters. |
+
+===
+
+===[src/lib/workspace/state.ts]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `useAtom` | `useAtom(store: &#123; /** * Returns the store's current snapshot for React's render cycle. * * @returns The current typed store value. */ get(): Value; /** * Registers a callback for future store snapshots. * * @param listener Notification callback invoked after the stored value changes. * * @returns Function that removes this listener from the store. */ subscribe(listener: (val: Value) =&gt; void): () =&gt; void; &#125;): Value` | Subscribes a React component to a Nanostores-compatible value store. |
+| `readStorage` | `readStorage(key: string, fallback: T, valid: (input: unknown) =&gt; input is T): T` | Loads and validates a JSON value from browser storage, falling back on inaccessible or invalid data. |
+| `writeStorage` | `writeStorage(key: string, v: unknown): void` | Writes a value to local storage when available. |
+| `setTransition` | `setTransition(transition: Transition): void` | Sets the active docs transition state. |
+| `clearTransition` | `clearTransition(): void` | Clears the active docs transition state. |
+| `useTransitionState` | `useTransitionState(): Transition` | Subscribes to the current docs transition state. |
+| `update` | `update(): void` | Refreshes the hook snapshot after the transition store notifies subscribers. |
+| `resetEditorMounts` | `resetEditorMounts(path: string \| undefined, expected: string[]): void` | Clears reporter associations and resets the expected and mounted block IDs for a new route. |
+| `setEditorMount` | `setEditorMount(path: string \| undefined, reporter: string \| undefined, mounted: boolean, kind?: string): void` | Associates a mounted editor reporter with its expected block ID, then updates the route's mount state. |
+
+===
+
+===[src/lib/workspace/toolbar.ts]
+
+| Callable            | Declaration                                                               | Behavior                                                                       |
+| ------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `toolbarFocusValue` | `toolbarFocusValue(el: Element, vals: readonly string[]): string \| null` | Determines which Docs toolbar block is active at the current editor selection. |
+
+===
+
+===[src/lib/workspace/tree.ts]
+
+| Callable            | Declaration                                                             | Behavior                                                                                            |
+| ------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `parseDocsRoute`    | `parseDocsRoute(pathname: string): ReturnType&lt;typeof parseRoute&gt;` | Parses a Docs route, treating an empty pathname as the configured Docs root.                        |
+| `sanitizeName`      | `sanitizeName(name: string): string`                                    | Converts a display name to a lowercase route segment, replacing non-alphanumeric runs with hyphens. |
+| `isIndexFile`       | `isIndexFile(path: string): boolean`                                    | Checks whether a path points to an &#96;index.md&#96; or &#96;index.mdx&#96; page.                  |
+| `getStableKey`      | `getStableKey(node: TreeType): string`                                  | Returns a node's stored source identity, using a generated fallback for unnamed nodes.              |
+| `keepDeepPath`      | `keepDeepPath(curr: string, n: string): string`                         | Keeps a deeper existing route when the next route is only a suffix of it.                           |
+| `extractAllNodeIds` | `extractAllNodeIds(nodes: TreeType[]): string[]`                        | Collects every source node identifier and leaf path once, in navigation-tree order.                 |
+| `getSiblings`       | `getSiblings(nodes: TreeType[], tgtPath: string): TreeType[]`           | Returns the children at the branch addressed by a slash-separated path.                             |
+
+===
+
+===[src/lib/workspace/workspace.ts]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `sanitizeName` | `sanitizeName(name: string): string` | Converts a Docs path segment into a lowercase node name, replacing unsupported characters with hyphens. |
+| `isIndexFile` | `isIndexFile(path: string): boolean` | Checks whether a Docs path names an index page. |
+| `getStableKey` | `getStableKey(node: TreeType): string` | Returns the identifier used as a key for a Docs tree node. |
+| `uploadAssetChunked` | `uploadAssetChunked(file: File, dPath: string, opts?: &#123; resize?: boolean; grayscale?: boolean; previewAssetPath?: string; onProgress?: (data: &#123; bytes: number; currentChunk: number; totalChunks: number; message?: string &#125;) =&gt; void; &#125;): Promise&lt;&#123; path?: string; src?: string; compressedSize?: number; name?: string &#125;&gt;` | Uploads an asset in bounded chunks and reports progress while the server assembles it. |
+| `download` | `download(filename: string, content: string \| ArrayBuffer \| Blob, type = 'text/plain'): void` | Creates a browser download and adds an &#96;.mdx&#96; suffix when Markdown output has no extension. |
+| `getCollapsedRange` | `getCollapsedRange(): Range \| null` | Reads the browser selection when it is a collapsed caret, such as the Docs editor insertion point. |
+| `captureNodePath` | `captureNodePath(root: Node, tgt: Node \| null): number[] \| null` | Captures child-node indexes from a root node to a target so the target can be found after DOM updates. |
+| `captureLinearOffset` | `captureLinearOffset(root: HTMLElement, node: Node \| null, offset = 0): number \| null` | Converts a DOM text position into its character offset within the editor's complete text flow. |
+| `resolveLinearOffset` | `resolveLinearOffset(root: HTMLElement, i?: number): Range \| null` | Finds the DOM caret range at a character offset in the editor's text flow. |
+| `pasteMd` | `pasteMd(insert: (md: string, rootEnd?: boolean, selection?: EditorSel \| null) =&gt; void, md: string, selection?: EditorSel \| null): void` | Waits for the editor to settle across two animation frames before inserting Markdown in a browser. |
+| `withImport` | `withImport(md: string, statement: string): string` | Adds an import statement when equivalent syntax is not already present in the source text. |
+| `codeViewOf` | `codeViewOf(): EditorView \| null` | Locates the CodeMirror view in the code block that currently has keyboard focus. |
+| `htmlToMd` | `htmlToMd(html: string): string` | Converts raw HTML into structured md, maintaining basic formatting constraints. |
+| `extractAllNodeIds` | `extractAllNodeIds(nodes: TreeType[]): string[]` | Collects unique branch names, leaf names, and leaf paths in tree order. |
+| `keepDeepPath` | `keepDeepPath(curr: string, n: string): string` | Preserves the current deeper route when a shorter parent route is proposed. |
+| `toolbarFocusValue` | `toolbarFocusValue(el: Element, vals: readonly string[]): string \| null` | Determines which Docs toolbar block is active at the current editor selection. |
+
+===

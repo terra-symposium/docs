@@ -15,7 +15,7 @@ test('Docs site island forwards workspace props and exposes a recoverable error 
   });
 
   try {
-    const { DocsSiteIsland } = await server.ssrLoadModule('/site/src/components/DocsSiteIsland.tsx');
+    const { DocsSiteIsland } = await server.ssrLoadModule('/src/site/src/components/DocsSiteIsland.tsx');
     const props = { title: 'Docs', nodes: [], trees: [], currentPath: '/guide/' };
     const boundary = DocsSiteIsland({ ...props, searchBase: '/preview/' });
 

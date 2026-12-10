@@ -51,7 +51,7 @@
     "forbidden": ["<[^>]*\\brole\\s*=\\s*['\"]dialog['\"]", "\\baria-modal\\s*=", "<button\\b"]
   },
   "frameworkEntryExports": {
-    "site/src/components/DocsSiteIsland.tsx": ["DocsSiteIsland"],
+    "src/site/src/components/DocsSiteIsland.tsx": ["DocsSiteIsland"],
     "src/components/workspace/index.ts": ["DocsLocalWorkspace", "DocsLocalPage", "DocsLocalWorkspaceProps", "findDocsLocalPage"],
     "src/lib/index.ts": [
       "Docs",
@@ -175,10 +175,10 @@
       "config/playwright.static.config.ts",
       "scripts/playwright-port.mjs",
       "scripts/uni-audit.mjs",
-      "site/config/astro.config.mjs",
+      "src/site/config/astro.config.mjs",
       "tests/astro-config-runtime.test.mjs"
     ],
-    "clientRoots": ["site/src"]
+    "clientRoots": ["src/site/src"]
   },
   "github": {
     "repositories": ["Terra-Symposium/docs"]

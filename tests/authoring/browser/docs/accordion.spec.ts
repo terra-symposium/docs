@@ -69,6 +69,9 @@ test('legacy accordion records migrate to Markdown in the editor', XL_VIEWPORT_T
 test('legacy accordion Markdown renders and toggles with an accessible accordion', XL_VIEWPORT_TEST, async ({ page: p }) => {
   await openEditor(p, accordionFixture, { readOnly: true });
   const trigger = p.getByRole('button', { name: 'First section' });
+  await expect(trigger.locator('..')).toHaveClass(/my-0/);
+  await expect(trigger.locator('..')).toHaveCSS('margin-block-start', '0px');
+  await expect(trigger.locator('..')).toHaveCSS('margin-block-end', '0px');
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await trigger.click();
   await expect(p.getByText('Nested accordion explanation', { exact: true })).toBeVisible();

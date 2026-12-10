@@ -14,6 +14,11 @@ TESTS
 //////////////////////////////////////////////////*/
 
 test.describe('shared shell and document navigation', () => {
+  test('read-only workspace shows the tree selector with one section', XL_VIEWPORT_TEST, async ({ page }) => {
+    await page.goto('/workspace-single-section/');
+    await waitForWorkspaceReady(page);
+    await expect(page.getByRole('combobox', { name: 'Tree' })).toBeVisible();
+  });
   test('shared workspace keeps the Terra header, toolbar position, section navigation, and tree selection', DESKTOP_BREAKPOINT_TEST, async ({ page: p }) => {
     await p.setViewportSize({ width: 1440, height: 1000 });
     await p.goto('/workspace-demo/?section=overview&group=start-here&leaf=salesphere');
@@ -265,6 +270,9 @@ test.describe('shared shell and document navigation', () => {
     await expect(tgt).toBeVisible();
     const childLinks = toc.getByRole('link', { name: /^Jump to Implementation detail/ });
     await expect(childLinks).toHaveCount(2);
+    await expect(tgt).toHaveCSS('padding-left', '0px');
+    expect(await tgt.evaluate((link) => getComputedStyle(link).fontFamily)).toContain('monospace');
+    expect(await childLinks.first().textContent()).toContain('↳');
     const childLinkGap = await childLinks.evaluateAll((links) => {
       const [first, second] = links.map((link) => link.getBoundingClientRect());
       if (!first || !second) throw new Error('Expected two table of contents links.');
@@ -288,6 +296,7 @@ test.describe('shared shell and document navigation', () => {
     });
     await tgt.click();
     await expect(p).toHaveURL(/#find-the-implementation$/);
+    await expect(tgt.locator('span').first()).toHaveText('-');
     await expect.poll(() => p.evaluate(() => (window as Window & { __docsScrollBehaviors?: string[] }).__docsScrollBehaviors?.at(-1))).toBe('smooth');
     await expect
       .poll(

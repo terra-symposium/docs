@@ -235,7 +235,7 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
      */
     const updateFavicon = () => {
       const primary = getComputedStyle(portalThemeRoot.current?.querySelector<HTMLElement>('.workspace') ?? portalThemeRoot.current ?? document.documentElement)
-        .getPropertyValue('--primary-6')
+        .getPropertyValue('--primary-8')
         .trim();
       favicon!.href = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="7" fill="${primary ? `rgb(${primary})` : `hsl(${typeof hue === 'number' ? hue : 0} 65% 55%)`}"/></svg>`)}`;
     };
@@ -3077,54 +3077,63 @@ function DocsWorkspaceScaffold({
                             className="order-1 max-h-[35vh] overflow-y-auto overscroll-contain xl:sticky xl:top-32 xl:order-2 xl:max-h-[calc(100svh-11rem)] xl:self-start xl:pt-16"
                           >
                             <div className="max-xl:rounded-md max-xl:border max-xl:border-primary-6 max-xl:p-3 xl:contents">
-                              <h3 className="my-0 mb-3 max-xl:mb-2 text-[0.625rem] font-semibold uppercase tracking-wide text-primary-11">On this page</h3>
+                              <h3 className="my-0 mb-3 max-xl:mb-2 font-mono text-xs font-semibold text-primary-11">On this page</h3>
                               <ol className={DOCS_LAYOUT_CLASSES.resetList}>
                                 {tocHeadings
                                   .filter((h) => h.level === 2)
-                                  .map((h) => (
-                                    <li key={h.id} className="m-0 list-none">
-                                      <ButtonLink
-                                        data-docs-toc-id={h.id}
-                                        data-docs-toc-heading={h.text}
-                                        href={`#${h.id}`}
-                                        variant="ghost"
-                                        size="xs"
-                                        aria-label={`Jump to ${h.text}`}
-                                        className={cn(
-                                          'relative flex !my-0 !h-fit !min-h-6 w-full justify-start truncate !py-0 !leading-5 pl-4 text-xs',
-                                          'before:absolute before:left-1.5 before:top-1/2 before:size-1 before:-translate-y-1/2 before:rounded-full before:content-[""] hover:!bg-transparent',
-                                          tocState.path === currDoc.pathname && tocState.active === h.id
-                                            ? 'text-primary-12 before:bg-current'
-                                            : 'text-primary-11 before:bg-primary-11 before:opacity-0 hover:before:opacity-100',
-                                        )}
-                                      >
-                                        {h.text}
-                                      </ButtonLink>
+                                  .map((h) => {
+                                    const active = tocState.path === currDoc.pathname && tocState.active === h.id;
+                                    return (
+                                      <li key={h.id} className="m-0 list-none">
+                                        <ButtonLink
+                                          data-docs-toc-id={h.id}
+                                          data-docs-toc-heading={h.text}
+                                          href={`#${h.id}`}
+                                          variant="ghost"
+                                          size="xs"
+                                          aria-label={`Jump to ${h.text}`}
+                                          className={cn(
+                                            'flex !my-0 !h-fit !min-h-6 w-full justify-start truncate !py-0 !pl-0 font-mono text-xs hover:!bg-transparent',
+                                            active ? 'text-primary-12' : 'text-primary-11',
+                                          )}
+                                        >
+                                          <span className="w-[1ch] shrink-0 whitespace-pre" aria-hidden="true">
+                                            {active ? '-' : ' '}
+                                          </span>
+                                          {h.text}
+                                        </ButtonLink>
 
-                                      <ol className={DOCS_LAYOUT_CLASSES.resetList}>
-                                        {tocHeadings
-                                          .filter((c) => c.parentId === h.id)
-                                          .map((c) => (
-                                            <li key={c.id} className="m-0 list-none">
-                                              <ButtonLink
-                                                data-docs-toc-id={c.id}
-                                                data-docs-toc-heading={c.text}
-                                                href={`#${c.id}`}
-                                                variant="ghost"
-                                                size="xs"
-                                                aria-label={`Jump to ${c.text}`}
-                                                className={cn(
-                                                  'flex !my-0 !-mt-2 !h-fit !min-h-6 w-full justify-start truncate !py-0 !leading-5 pl-7 text-[0.7rem] hover:!bg-transparent',
-                                                  tocState.path === currDoc.pathname && tocState.active === c.id ? 'text-primary-12' : 'text-primary-11',
-                                                )}
-                                              >
-                                                {c.text}
-                                              </ButtonLink>
-                                            </li>
-                                          ))}
-                                      </ol>
-                                    </li>
-                                  ))}
+                                        <ol className={DOCS_LAYOUT_CLASSES.resetList}>
+                                          {tocHeadings
+                                            .filter((c) => c.parentId === h.id)
+                                            .map((c) => {
+                                              const childActive = tocState.path === currDoc.pathname && tocState.active === c.id;
+                                              return (
+                                                <li key={c.id} className="m-0 list-none">
+                                                  <ButtonLink
+                                                    data-docs-toc-id={c.id}
+                                                    data-docs-toc-heading={c.text}
+                                                    href={`#${c.id}`}
+                                                    variant="ghost"
+                                                    size="xs"
+                                                    aria-label={`Jump to ${c.text}`}
+                                                    className={cn(
+                                                      'flex !my-0 !h-fit !min-h-6 w-full !gap-0 justify-start truncate !py-0 !pl-0 font-mono text-xs hover:!bg-transparent',
+                                                      childActive ? 'text-primary-12' : 'text-primary-11',
+                                                    )}
+                                                  >
+                                                    <span className="w-[1ch] shrink-0 whitespace-pre" aria-hidden="true">
+                                                      {childActive ? '-' : ' '}
+                                                    </span>
+                                                    {`\u00a0↳${c.text}`}
+                                                  </ButtonLink>
+                                                </li>
+                                              );
+                                            })}
+                                        </ol>
+                                      </li>
+                                    );
+                                  })}
                               </ol>
                             </div>
                           </nav>

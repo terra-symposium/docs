@@ -15,19 +15,19 @@ The task bullets below are preserved verbatim from the Website inventory. Their 
 - `tests/datatable/unit/datatable.test.mjs` imports the public `@terra-symposium/docs/datatable` subpath and covers cache/store setup, persisted UI/view sanitization, field accessors and validation, schema snapshots and source mappings, record merge/ID normalization/export, filters, inline sort, nested path/list/mapping helpers, preview-field priority, and JSON download URI/name/click behavior. Export cases assert new-record passthrough, nested merge-key retention on changed records, unchanged-input preservation, and transient-field exclusion. `resPreviewField` chooses a marked nested member first, otherwise the first nested member, then an exact field match, and returns `undefined` for a miss; selection does not mutate schema order. `tests/datatable/browser/datatable.spec.ts` covers a local two-record render, context-menu sorting, dialog-cell data/close callback, `DataTable.onSave` receiving the edited row with its hidden merge key, and `DataTableToggleList` disabling a locked item while forwarding an enabled item and checked state. The download assertion stubs `document.createElement`; it proves the helper contract, not an actual browser download. The source-plan validator scans complete listed files, so these focused DataTable cases are not partial entries in `config/test-coverage.json`.
 - Remaining DataTable work: map every exported helper to assertions; exercise other component editors, external persistence/network adapters, and save failure/retry, discard, and auto-save behavior. The dialog-cell test does not assert value persistence. The table save case proves only the local callback payload, not a server write. Public helper tests do not establish complete export or branch coverage.
 - The local `config/test-coverage.json` contract is checked by `pnpm run test:source-coverage` against the sibling Standards source. This bounded local validator does not establish package-wide or repository-wide coverage enforcement; keep the broader inventory evidence-based.
-- A one-off AST screening pass on 2026-12-04 found 417 exported runtime function-like declarations across 96 TypeScript/JavaScript source files under `src/`, `site/src/`, `bin/`, and `scripts/`. At that time, 38 declarations had source markers and 379 did not. This dated screening is not a current count; use the coverage map for current scope. Its unmarked declarations are candidates, not confirmed missing tests, because the scan did not classify framework routes/components, re-exports, callback ownership, `.astro` code, or non-exported helpers. The validator now covers 51 complete-file scopes and remains a subset. Continue auditing remaining source against its public owner and actual assertions.
+- A one-off AST screening pass on 2026-12-04 found 417 exported runtime function-like declarations across 96 TypeScript/JavaScript source files under `src/`, `src/site/src/`, `bin/`, and `scripts/`. At that time, 38 declarations had source markers and 379 did not. This dated screening is not a current count; use the coverage map for current scope. Its unmarked declarations are candidates, not confirmed missing tests, because the scan did not classify framework routes/components, re-exports, callback ownership, `.astro` code, or non-exported helpers. The validator now covers 51 complete-file scopes and remains a subset. Continue auditing remaining source against its public owner and actual assertions.
 
 ## Current owner: `src/lib/astro.ts`
 
 - [x] `DOCS_VITE_OPTIMIZE_DEPS`: [`tests/site/astro-config.test.mjs`](site/astro-config.test.mjs) verifies every public JavaScript export is optimized, key styling/React/CommonJS transitive dependencies are explicit, and no optimizer entry is duplicated.
 - [x] `resolvablePrebundle`: the same suite checks a valid `file:` package URL and rejects a `node:` resolution with the dependency named in the error.
 
-## Current owner: `site/src/lib/routes.ts`
+## Current owner: `src/site/src/lib/routes.ts`
 
 - [`tests/site/routes.test.mjs`](./site/routes.test.mjs) covers base-aware page URLs and 404 leaf selection. The agent fallback case supplies two agent leaves and asserts the first is retained; navigation leaf precedence, catalog fallback, hidden/404 exclusions, and empty-catalog root fallback are separate assertions in the same focused suite.
 - Evidence limit: these are direct helper tests. The published 404 browser case verifies a rendered link and load; it does not exercise non-root deployment bases or agent-only navigation.
 
-## Current owner: `site/base-path-remark-plugin.mjs`
+## Current owner: `src/site/base-path-remark-plugin.mjs`
 
 - [`tests/site/routes.test.mjs`](./site/routes.test.mjs) applies the exported transformer to a nested Markdown/MDX tree and checks root and already-prefixed routes, authored resource links, HTML `href`/`src` attributes with query and fragment suffixes, and unchanged protocol-relative, external, fragment-only, relative, and non-string URL values.
 - The coverage map links the URL helpers, HTML replacement callback, exported plugin, returned transformer, and recursive visitor to this public boundary test. These mappings prove URL rewriting behavior; they do not test Astro's deployed server or browser navigation, which are owned by the site build and browser suites.
@@ -123,7 +123,7 @@ The task bullets below are preserved verbatim from the Website inventory. Their 
 - Host-routing coverage installs a minimal adapter and asserts its route path, route builder, and route resolver are used. URL tests include a root index page, a draft leaf, and malformed absolute URL fallback.
 - Lesson: retain the exact path contract at boundary shapes. An `index.html` final segment resolves its containing branch; a two-segment route is a branch, while a three-segment route contains a leaf. The function-level source plan does not cover other runtime modules.
 
-## Current owner: `site/src/scripts/static-code-blocks.ts`
+## Current owner: `src/site/src/components/mdx.tsx`
 
 - [x] All five runtime declarations are mapped to assertion-bearing published browser cases in `tests/site/browser/static-code-blocks.spec.ts`: clipboard success and exact copied text, clipboard failure feedback and reset, plus MutationObserver enhancement for inserted nodes. `pnpm run test:source-coverage` validates the complete file scope.
 - Lesson: the published route loaded the enhancer but did not contain its legacy `.copy pre.astro-code` selector shape. Inject a minimal code block after navigation to exercise the real MutationObserver and clipboard boundary; do not mistake an unrelated rich editor code block for this static renderer.
@@ -1919,7 +1919,7 @@ The old Website task list described a filter parser that no longer lives in this
 - `tests/workspace/browser/navigation.spec.ts` checks the rendered permalink, clipboard success, table-of-contents navigation, and a rejected clipboard write with a visible error.
 - Scope boundary: duplicate heading IDs and screen-reader behavior remain open. The helper normalizes each heading independently and does not allocate unique IDs for duplicates.
 
-## Current owner: `site/src/components/DocsSiteSearch.tsx`
+## Current owner: `src/site/src/components/DocsSiteSearch.tsx`
 
 - All 20 runtime declarations are mapped to two published browser assertions in [`tests/site/browser/search.spec.ts`](./site/browser/search.spec.ts): clicking the Docs toolbar opens the dialog and ranks the Testing page; a 503 search-index response shows the unavailable state while keeping the dialog dismissible.
 - The browser case caught a production wiring bug: the toolbar dispatches `docs:open-search` on `window`, so the search island must subscribe and clean up on `window` too.
@@ -1932,7 +1932,7 @@ The old Website task list described a filter parser that no longer lives in this
 - [`tests/datatable/browser/datatable.spec.ts`](./datatable/browser/datatable.spec.ts) checks dialog data handoff and child close, plus locked, explicitly enabled, and default-enabled toggle rows with exact `onToggle` payloads. The fixture omits `disabled` on one row to exercise `getDisabled?.(item) ?? false`.
 - Scope boundary: the tests assert the public component contract and callback payload; they do not prove consumer persistence or server behavior.
 
-## Current owner: `site/src/components/QuizDemo.tsx`
+## Current owner: `src/site/src/components/mdx.tsx`
 
 - All four runtime declarations are mapped: the page component, deterministic generator, question-count mapper, and sample question selector.
 - [`tests/site/browser/quiz-demo.spec.ts`](./site/browser/quiz-demo.spec.ts) waits for the client island to hydrate, runs the real `/quiz-demo/` route, requests three questions with multiple-choice and keyword types, and asserts the deterministic result cycles Multiple choice, Keyword, Multiple choice.
@@ -1975,7 +1975,7 @@ The old Website task list described a filter parser that no longer lives in this
 - Focused evidence: `node --test tests/flow/chrome.test.mjs tests/flow/power-source.test.mjs` passed 8/8; `pnpm run test:source-coverage` validated 318 rows across 48 scopes; `pnpm exec tsc --noEmit -p config/tsconfig.json` passed.
 - Scope boundary: static React rendering checks the component output contract, not browser layout, React Flow interaction, or error-boundary reporting. The bounded source map remains partial; adding this file does not imply repository-wide coverage.
 
-# Current source coverage slice: `site/src/components/DocsSiteIsland.tsx`
+# Current source coverage slice: `src/site/src/components/DocsSiteIsland.tsx`
 
 - [x] `DocsSiteIsland` is mapped to [`tests/site/island.test.mjs`](./site/island.test.mjs): Vite SSR loads the TSX source; assertions check workspace prop forwarding, search base forwarding, boundary name, error reporter arguments, fallback role/label/copy, and reload action.
 - [x] The four source declarations (composition, reporter callback, fallback callback, reload callback) have individual markers and behavior rows in `config/test-coverage.json`. Published tests in [`tests/site/browser/search.spec.ts`](./site/browser/search.spec.ts) continue to own hydrated search behavior.

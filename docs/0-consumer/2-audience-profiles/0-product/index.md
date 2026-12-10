@@ -5,7 +5,7 @@ description: Write product copy that helps customers see value and choose a next
 
 ## Reader
 
-Write for a customer comparing options, deciding whether a product fits, or choosing what to do next. Product pages are **copy**: they make a clear case for an outcome. They are not neutral user guides or internal implementation notes.
+You are writing for a customer comparing options, deciding whether a product fits, or choosing what to do next. Product pages are **copy**: they make a clear case for an outcome. They are not neutral user guides or internal implementation notes.
 
 ## Goal
 

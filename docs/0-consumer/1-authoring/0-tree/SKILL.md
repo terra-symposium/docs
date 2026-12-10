@@ -4,7 +4,7 @@ description: Audit and standardise Docs navigation and attachment names before r
 metadata:
   related-files:
     - scripts/hygiene/tree/cli.mjs
-    - docs/1-developer/5-agent-tooling/4-tree-hygiene-guide.md
+    - docs/1-developer/6-maintenance/4-tree-hygiene-guide.mdx
     - docs/0-consumer/1-authoring/0-tree.md
 ---
 

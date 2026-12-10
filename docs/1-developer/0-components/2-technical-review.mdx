@@ -1,0 +1,134 @@
+---
+title: Docs technical review
+description: Trace Docs architecture, extension points, data flow, and host responsibilities.
+---
+
+## System model
+
+Docs is a React package, a Markdown site generator, and a CLI for initializing and transferring document trees. These are related entry points over shared document and block behavior; they do not share the same persistence or authorization boundary.
+
+### Runtime
+
+- **CLI** (`bin/`) initializes projects and transfers document trees.
+- **React package** (`src/`) exports editors, workspaces, blocks, and tables.
+- **Static site** (`src/site/`) maps Markdown to routes, navigation, and search.
+
+### Maintenance
+
+- **Starter** (`template/`) seeds consumer settings and first content.
+- **Skills compiler** (`packages/skills/`) builds and validates agent skills.
+- **Quality tools** (`tests/`, `config/`, `scripts/`) check behavior and source.
+
+### Package modules
+
+- **Editor and blocks:** `src/components/docs/` parses and renders documents.
+- **Workspaces:** `src/components/workspace/` holds local, static, and hosted surfaces.
+- **Data tables:** `src/components/datatable/` owns editing and table operations.
+- **Runtime:** `src/lib/runtime/` and `src/lib/flow/` support content and flow.
+- **Styles and scripts:** `src/styles/` and `scripts/` build output.
+
+The repository [README structure](/#repo) maps ownership by directory. This review follows a document through the system and identifies the extension boundary at each step.
+
+## Document flow
+
+A local or PostgreSQL source supplies Markdown files and assets. The CLI prepares configuration and the selected source; the site catalog maps paths and frontmatter into ordered trees, branches, and leaves; the Markdown adapter parses supported syntax into shared Docs blocks; the route renders the page and builds navigation and search.
+
+A manual React host can reuse the same renderer and workspace components while supplying routes and persistence itself. The package does not make authorization or database writes implicit.
+
+<Nodes
+  nodes={`[
+    {"id":"source","type":"origin","data":{"title":"Local files or PostgreSQL"}},
+    {"id":"cli","type":"process","data":{"title":"CLI config and source"}},
+    {"id":"catalog","type":"process","data":{"title":"Catalog and route records"}},
+    {"id":"markdown","type":"process","data":{"title":"Markdown and block rendering"}},
+    {"id":"site","type":"terminator","data":{"title":"Pages, navigation, search"}}
+  ]`}
+  edges={`[
+    {"id":"source-cli","source":"source","target":"cli"},
+    {"id":"cli-catalog","source":"cli","target":"catalog"},
+    {"id":"catalog-markdown","source":"catalog","target":"markdown"},
+    {"id":"markdown-site","source":"markdown","target":"site"}
+  ]`}
+/>
+
+For an embedded workspace, the host route loader supplies the tree, current path, document, and permission. The Docs component reports edits; the host decides whether and how to save them. Local browser edits download Markdown for the repository owner to replace and commit.
+
+## Component surfaces
+
+Select a surface by the content and responsibility the host already owns. See [Host integration](/1-developer/0-components/0-host-integration/) for setup steps and [API reference](/1-developer/0-components/1-api-reference/) for exact contracts.
+
+### Document surfaces
+
+- **`Docs`:** one controlled document; the host loads and saves its value.
+- **`DocsLocalWorkspace`:** local Markdown; the host supplies pages and URLs.
+- **`DocsStaticWorkspace`:** static Markdown with host-supplied navigation.
+
+### Workspace surfaces
+
+- **`DocsSiteLayout`:** a shell around host-rendered content and navigation.
+- **`DocsWorkspace`:** remote editing through a host adapter and storage API.
+
+## Customise behavior
+
+The consumer [Getting Started guide](/0-consumer/0-installation/0-getting-started/) selects automatic or manual workflow and local or remote source. Use the options below when a manual host needs to change application behavior.
+
+### Control one document
+
+Use `Docs` with a controlled `value`. Pass `onChange` in edit mode and persist the changed value in the host. The component does not save it for you.
+
+### Read a local tree
+
+Use `DocsLocalWorkspace` for repository Markdown. Supply its leaf pages, route tree, and asset URLs. Save downloads the edited Markdown; the host must replace the source file and commit it.
+
+### Connect a remote workspace
+
+Use `DocsWorkspace` with a `DocsHostAdapter` for remote editing. Implement route resolution, reads, mutations, drafts, publication, and attachment URLs as needed. Authenticate every operation and enforce permissions on the server. The PostgreSQL CLI connection transfers document trees; it is not the browser editing API.
+
+### Supply a site shell
+
+Use `DocsStaticWorkspace` or `DocsSiteLayout` when the host owns page content or navigation. Pass the ordered tree and current route. Keep attachment records with their leaf.
+
+### Extend content blocks
+
+Pass `customBlocks` to register host renderers, or `blocks` to disable selected built-in renderers. Give custom renderers typed data and host-owned access rules. Use the authored syntax in [Blocks](/0-consumer/1-authoring/2-blocks/).
+
+### Add quiz and reference data
+
+Pass `authoredQuiz` for a saved question bank, or configure `quiz.generate` through a server endpoint. Keep provider credentials server-side and validate generated output. Supply reference data to `TsDocs` where needed.
+
+### Change appearance
+
+Load Styling's `global.css` and `effects.css`, plus Docs' `utilities.css` and `prose.css`. Scope host overrides to a wrapper class; `Docs` accepts `className`. Set workspace hue through the host prop. See [Styling](/1-developer/3-styles/0-styling/).
+
+## Trust boundaries
+
+### Docs package
+
+- Renders supplied content, sanitizes authored HTML, and reports edits.
+
+### Host application
+
+- Resolves private routes and attachment URLs.
+- Authenticates reads and authorizes writes on the server.
+- Persists drafts and revisions, publishes documents, and keeps backups.
+- Preserves the Docs sanitization pipeline.
+
+Hiding a page from navigation does not protect its URL. A static host must restrict private content; a remote host must protect reads, drafts, history, writes, and publication.
+
+## Verification map
+
+Choose checks from the changed boundary, then inspect the user-visible result. A successful compilation does not prove routes, access, or visual behavior.
+
+### Content and host
+
+- **Blocks:** inspect `src/components/docs/`; render authored syntax.
+- **Workspace:** inspect `src/components/workspace/`; check save and access.
+- **Site:** inspect `src/site/`; open routes, search, and the missing page.
+- **Styles:** inspect `src/styles/`; review wide and narrow layouts.
+
+### Delivery
+
+- **CLI:** inspect `bin/`; verify source transfer and initialization.
+- **Starter:** inspect `template/` and `bin/init.mjs`; verify copied files.
+
+See the README's [checks and evidence](/#checks) for test commands and evidence boundaries. Use [Fixtures](/1-developer/5-verification/0-fixtures/) to inspect rendered blocks separately from test harnesses.

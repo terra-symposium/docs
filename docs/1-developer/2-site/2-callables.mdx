@@ -1,0 +1,170 @@
+---
+title: Site callables
+description: Find every named callable in the site source.
+sidebar:
+  label: Callables
+---
+
+This reference inventories named functions, methods, constructors, and function-valued declarations. Entries marked Inferred summarize observable calls and return types from source; review them before relying on them as contracts. Open a source file below to inspect its callables.
+
+## Source files
+
+===[src/site/base-path-remark-plugin.mjs]
+
+| Callable               | Declaration                                          | Behavior                                                                                              |
+| ---------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `addBasePath`          | `addBasePath(val, base): inferred`                   | Prefixes a root-relative URL with the deployed site base while preserving external and fragment URLs. |
+| `addBaseToHtml`        | `addBaseToHtml(src, base): inferred`                 | Rewrites root-relative &#96;href&#96; and &#96;src&#96; attributes embedded in raw HTML.              |
+| `basePathRemarkPlugin` | `basePathRemarkPlugin(&#123; base &#125;): inferred` | Creates a remark transformer that applies Astro's deployment base to authored resource links.         |
+| `visit`                | `visit(node): inferred`                              | Walks a Markdown/MDX node tree and rewrites URL-bearing nodes recursively.                            |
+
+===
+
+===[src/site/config/astro.config.mjs]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `developerDestination` | `developerDestination(path): inferred` | Inferred callable behavior in astro.config.mjs; calls mergedDeveloperPagePaths.includes. |
+| `packageExportAliases` | `packageExportAliases(): inferred` | Creates Vite aliases for package entry points declared by the consuming project's exports map. |
+| `stylingAlias` | `stylingAlias(): inferred` | Use the consumer's Styling installation when it provides one. |
+| `reactAliases` | `reactAliases(): inferred` | Resolves browser React imports to the same package installation used by the Docs SSR renderer. |
+| `customResolver` | `customResolver(src, importer, opts): inferred` | Inferred callable behavior in astro.config.mjs; calls requireFromPackage.resolve. |
+| `astroPackageExportAliases` | `astroPackageExportAliases(): inferred` | Resolves Astro's internal MDX runtime and public non-wildcard exports from the Docs installation. |
+| `astroDependencyAliases` | `astroDependencyAliases(): inferred` | Resolves Astro's optimizer dependencies from the consumer or the Astro installation used by Docs. |
+| `isEsmDependencyEntry` | `isEsmDependencyEntry(entry): inferred` | Checks whether a Node-resolved dependency entry is an ES module suitable for a Vite alias. |
+| `dependencyManifest` | `dependencyManifest(name, resolver = requireFromPackage): inferred` | Finds the package manifest owning a resolved entry by walking parent directories. |
+| `packageDependencyAliases` | `packageDependencyAliases(): inferred` | Creates Vite aliases for Docs runtime dependencies and their concrete exported subpaths. |
+| `stylingDependencyAliases` | `stylingDependencyAliases(): inferred` | Resolves Styling dependencies from the Docs installation so its components share the same runtime packages. |
+| `docsNotFoundRoute` | `docsNotFoundRoute(): inferred` | Register the one Docs-owned 404 route for every generated Docs site. |
+| `'astro:config:setup'` | `'astro:config:setup'(&#123; config: cfg, injectRoute &#125;): inferred` | Inferred callable behavior in astro.config.mjs; calls fileURLToPath, existsSync, injectRoute; may throw new Error(&#96;Docs owns the 404 route; remove the host override: $&#123;override&#125;&#9. |
+| `configureServer` | `configureServer(server): inferred` | Restarts the dev server when the README-backed site index changes. |
+| `restartForReadme` | `restartForReadme(file): inferred` | Inferred callable behavior in astro.config.mjs; calls resolve, clearTimeout, setTimeout, server.restart. |
+| `resolveId` | `resolveId(src, _importer, opts): inferred` | Resolves React runtime imports to the matching browser or SSR adapters. |
+
+===
+
+===[src/site/docs-content-plugin.mjs]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `publicRoute` | `publicRoute(file, docsRoot, base): inferred` | Converts an in-repository Markdown file path into its public Docs route. |
+| `rewriteTgt` | `rewriteTgt(rawTgt, srcFile, docsRoot, base): inferred` | Rewrites a Markdown or HTML link target to the corresponding public page or copied asset. |
+| `mapOutsideCode` | `mapOutsideCode(src, callback): inferred` | Applies a transformation to Markdown sections outside fenced code blocks. |
+| `adaptDocsCallouts` | `adaptDocsCallouts(src): inferred` | Adapts Docs container callouts to MDX components while preserving fenced examples. |
+| `adaptDocsGroups` | `adaptDocsGroups(src, path = 'root'): inferred` | Converts Docs tab and accordion delimiters into interactive MDX components. |
+| `normMdxVoidElements` | `normMdxVoidElements(src): inferred` | Normalizes HTML void elements for MDX's stricter JSX parser. |
+| `normMdxFences` | `normMdxFences(src): inferred` | Repairs short closing fences so the compiled MDX keeps each full code example. |
+| `adaptMdxCodeFences` | `adaptMdxCodeFences(src): inferred` | Render authored MDX fences through the repository's shared Styling code component. |
+| `adaptMdxMath` | `adaptMdxMath(src): inferred` | Routes TeX braces through a Docs component instead of MDX's expression parser. |
+| `adaptMdxProse` | `adaptMdxProse(src): inferred` | Applies MDX compatibility transforms outside code fences using their real fence lengths. |
+| `docsContentPlugin` | `docsContentPlugin(&#123; root, base, packageRoot &#125;): inferred` | Configures Vite to rewrite local Docs links and asset references during Markdown transforms. |
+| `buildStart` | `buildStart(): inferred` | Inferred callable behavior in docs-content-plugin.mjs; calls readdir, resolve, entry.isDirectory, copyAssets. |
+| `copyAssets` | `copyAssets(dir): inferred` | Inferred callable behavior in docs-content-plugin.mjs; calls readdir, resolve, entry.isDirectory, copyAssets. |
+| `configureServer` | `configureServer(server): inferred` | Inferred callable behavior in docs-content-plugin.mjs; calls server.middlewares.use, decodeURIComponent, next, pathname.startsWith. |
+| `transform` | `transform(src, id): inferred` | Rewrites local documentation links and asset URLs before Markdown compilation. |
+
+===
+
+===[src/site/local-source-rebuild-plugin.mjs]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `localSourceRebuildPlugin` | `localSourceRebuildPlugin(&#123; root &#125;): inferred` | Keep the package output used by the site in step with edits to its source. |
+| `configureServer` | `configureServer(server): inferred` | Inferred callable behavior in local-source-rebuild-plugin.mjs; calls server.watcher.add, spawn, child.once, console.error. |
+| `rebuild` | `rebuild(): inferred` | Inferred callable behavior in local-source-rebuild-plugin.mjs; calls spawn, child.once, console.error, done. |
+| `onSrcChange` | `onSrcChange(path): inferred` | Inferred callable behavior in local-source-rebuild-plugin.mjs; calls path.startsWith, clearTimeout, setTimeout, rebuild. |
+
+===
+
+===[src/site/project-config.mjs]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `createConsumerProject` | `createConsumerProject(siteRoot, packageRoot = '.'): inferred` | Loads the consumer's package metadata without changing the root that owns site content and output. |
+| `hasDocs` | `hasDocs(manifest): inferred` | Inferred callable behavior in project-config.mjs; calls Boolean. |
+| `createProjectExportAliases` | `createProjectExportAliases(manifest, packageRoot): inferred` | Creates aliases for importable files declared in the consumer's package export map. |
+| `escapeRegex` | `escapeRegex(val): inferred` | Escapes a package specifier fragment for use as a regular-expression literal. |
+| `resolveConsumerDependency` | `resolveConsumerDependency(consumerRequire, docsRequire, specifier): inferred` | Resolves a dependency from the consumer first and from Docs when it is provided as a peer. |
+
+===
+
+===[src/site/src/components/DocsSiteIsland.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `DocsSiteIsland` | `DocsSiteIsland(&#123; searchBase = '/', ...workspaceProps &#125;: ComponentProps&lt;typeof DOCS_SITE_COMPS.Workspace&gt; & &#123; searchBase?: string; &#125;): inferred` | Keeps Docs workspace and search rendering failures inside a visible, recoverable page boundary. |
+
+===
+
+===[src/site/src/components/DocsSiteSearch.tsx]
+
+| Callable         | Declaration                                                                       | Behavior                                                                      |
+| ---------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `DocsSiteSearch` | `DocsSiteSearch(&#123; base = '/' &#125;: &#123; base?: string &#125;): inferred` | Provides a keyboard-accessible dialog for searching the generated Docs index. |
+| `open`           | `open(): inferred`                                                                | Opens the dialog and moves keyboard focus to the search field.                |
+| `onOpenSearch`   | `onOpenSearch(): inferred`                                                        | Opens search in response to the Docs site's custom search event.              |
+| `onKeyDown`      | `onKeyDown(event: KeyboardEvent): inferred`                                       | Opens search for the supported keyboard shortcuts outside form controls.      |
+
+===
+
+===[src/site/src/components/mdx.tsx]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `asText` | `asText(val: unknown): string` | Returns authored MDX values only when they are strings. |
+| `asJson` | `asJson(val: unknown): unknown` | Parses JSON-authored MDX props while preserving non-JSON values. |
+| `DocsCallout` | `DocsCallout(&#123; kind, title, children &#125;: MdxProps): inferred` | Renders an accessible callout from repository-authored MDX. |
+| `DocsAccordion` | `DocsAccordion(&#123; title, children &#125;: MdxProps): inferred` | Renders expandable MDX content using native disclosure semantics. |
+| `Nodes` | `Nodes(&#123; nodes, edges, ...props &#125;: MdxProps): inferred` | Renders a diagram from JSON-encoded node and edge props. |
+| `Code` | `Code(&#123; children, code: source, language: lang &#125;: MdxProps): inferred` | Renders a fenced MDX code block through the Docs code renderer. |
+| `Embed` | `Embed(&#123; src, title &#125;: MdxProps): inferred` | Embeds an external MDX URL in a sandboxed lazy-loading frame. |
+| `DocsBlock` | `DocsBlock(&#123; data &#125;: MdxProps): inferred` | Renders a serialized Docs block, with a readable fallback for invalid data. |
+| `DocsMath` | `DocsMath(&#123; code, inline &#125;: MdxProps): inferred` | Renders a Docs math block from MDX source and its inline flag. |
+| `UnsupportedDocsComponent` | `UnsupportedDocsComponent(&#123; name &#125;: &#123; name: string &#125;): inferred` | Displays unsupported repository MDX components as source code. |
+| `Form` | `Form(): inferred` | Provides source-visible output for unsupported form embeds. |
+| `Emails` | `Emails(): inferred` | Provides source-visible output for unsupported email embeds. |
+| `StaticCodeBlock` | `StaticCodeBlock(&#123; code, language &#125;: &#123; code: string; language: string &#125;): JSX.Element` | Renders static Markdown fences with the shared Styling code block controls. |
+| `QuizDemo` | `QuizDemo(): inferred` | A package-safe interactive demo for the host-configurable leaf quiz flow. |
+| `generate` | `generate(v): inferred` | Inferred callable behavior in mdx.tsx; calls Promise.resolve, Array.from, quizDemoResponse.questions.find. |
+| `enhanceStaticCodeBlocks` | `enhanceStaticCodeBlocks(root: ParentNode = document): void` | Replaces authored Markdown fences with the shared Styling code block component. |
+| `enhanceStaticTaskCheckboxes` | `enhanceStaticTaskCheckboxes(root: ParentNode = document): void` | Replaces GFM task-list inputs with the shared Styling checkbox. |
+| `enhanceStaticNodes` | `enhanceStaticNodes(root: ParentNode = document): void` | Mounts authored diagrams in the browser, where React Flow can measure its canvas. |
+| `activateStaticTab` | `activateStaticTab(trigger: HTMLButtonElement): void` | Activates an authored Markdown tab and its associated panel without a React island. |
+
+===
+
+===[src/site/src/lib/catalog.ts]
+
+| Callable              | Declaration                                                        | Behavior                                                                                     |
+| --------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `G_REGEX`             | `G_REGEX(): inferred`                                              | Matches hyphens and underscores that separate words in route labels.                         |
+| `ORDER_PREFIX_REGEX`  | `ORDER_PREFIX_REGEX(): inferred`                                   | Matches a numeric ordering prefix at the start of a route segment.                           |
+| `B_P_L_GU_REGEX`      | `B_P_L_GU_REGEX(): inferred`                                       | Matches the first Unicode letter after a word boundary for title capitalization.             |
+| `G_CLASS_2`           | `G_CLASS_2(): inferred`                                            | Matches leading or trailing slashes that should be removed from a path.                      |
+| `leafDir`             | `leafDir(file: string): string`                                    | Returns the leaf directory key shared by its page and authored quiz file.                    |
+| `label`               | `label(val: string): string`                                       | Creates a display label from a route segment by replacing separators and capitalizing words. |
+| `pageNavigationTitle` | `pageNavigationTitle(title: string, routeSegment: string): string` | Removes a route's numeric ordering prefix from its displayed page title.                     |
+| `pageForSlug`         | `pageForSlug(slug: string): SitePage \| undefined`                 | Looks up a page by its normalized route slug.                                                |
+| `hueForPage`          | `hueForPage(page: SitePage \| undefined): number \| null`          | Resolves a page's initial hue from its explicit metadata or owning tree.                     |
+
+===
+
+===[src/site/src/lib/routes.ts]
+
+| Callable | Declaration | Behavior |
+| --- | --- | --- |
+| `pageHref` | `pageHref(slug: string, base = '/'): string` | Builds a public page URL under the configured deployment base. |
+| `firstAvailableLeafHref` | `firstAvailableLeafHref(navigation: DocsNavNode[], pages: RoutePage[], base = '/'): string \| undefined` | Selects the first visible non-agent leaf for the site's 404 return link. |
+| `notFoundHomeHref` | `notFoundHomeHref(navigation: DocsNavNode[], pages: RoutePage[], base = '/'): string` | Selects the first visible site page for a 404 return link, falling back to the base root. |
+
+===
+
+===[src/site/src/lib/visibility.mjs]
+
+| Callable             | Declaration                                                           | Behavior                                                                         |
+| -------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `isPageHidden`       | `isPageHidden(relativePath, frontmatter = &#123;&#125;): inferred`    | Determines whether an authored page should be hidden from navigation and search. |
+| `isSidebarHidden`    | `isSidebarHidden(relativePath, frontmatter = &#123;&#125;): inferred` | Hide agent guidance from navigation while preserving direct routes and search.   |
+| `findContainerIndex` | `findContainerIndex(paths): inferred`                                 | Find a folder index that would make a tree or branch into a page.                |
+
+===

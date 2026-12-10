@@ -24,7 +24,7 @@ CONFIG
 //////////////////////////////////////////////////*/
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const configUrl = new URL('../../site/config/astro.config.mjs', import.meta.url).href;
+const configUrl = new URL('../../src/site/config/astro.config.mjs', import.meta.url).href;
 
 /**
  * Finds the Vite alias that matches a requested module specifier.
@@ -93,27 +93,10 @@ test('resolves Styling and Radix without aliasing the consumer React runtime', a
   try {
     const docsOwnedRoot = join(fixtureRoot, 'docs-owned');
     await mkdir(docsOwnedRoot, { recursive: true });
-    await writeFile(
-      join(docsOwnedRoot, 'package.json'),
-      JSON.stringify({
-        name: 'docs-owned-consumer',
-        docs: {
-          errorReporting: {
-            endpoint: 'http://localhost:4321/api/error-report',
-            site: 'docs-owned-consumer',
-            delivery: 'email',
-          },
-        },
-      }),
-    );
+    await writeFile(join(docsOwnedRoot, 'package.json'), JSON.stringify({ name: 'docs-owned-consumer' }));
     process.env.DOCS_ROOT = docsOwnedRoot;
     const docsOwnedConfig = (await import(`${configUrl}?docs-owned=${Date.now()}`)).default;
     const docsOwnedAliases = docsOwnedConfig.vite.resolve.alias;
-    const injected = [];
-    docsOwnedConfig.integrations[0].hooks['astro:config:setup']({
-      injectScript: (_stage, content) => injected.push(content),
-    });
-    assert.ok(injected.some((content) => content.includes('"delivery":"email"')));
     for (const specifier of ['react', 'react-dom']) {
       const alias = findAlias(docsOwnedAliases, specifier);
       assert.ok(alias, `${specifier} resolves to the Docs React runtime`);
@@ -132,12 +115,6 @@ test('resolves Styling and Radix without aliasing the consumer React runtime', a
       join(consumerRoot, 'package.json'),
       JSON.stringify({
         name: 'consumer-owned-runtime',
-        docs: {
-          errorReporting: {
-            endpoint: 'http://localhost:4321/api/error-report',
-            site: 'consumer-owned-runtime',
-          },
-        },
         dependencies: {
           '@terra-symposium/styling': '1.0.0',
           react: '19.0.0',

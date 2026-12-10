@@ -1,0 +1,36 @@
+---
+title: Editor and blocks
+description: Understand document editing, rich blocks, quizzes, and reference rendering.
+---
+
+## Editor contract
+
+`Docs` receives a Portable Text `value`. In edit mode, `onChange` receives the next value; the host decides when and where to persist it. View mode renders the supplied value without a mutation callback. `Docs` does not authenticate users or save documents.
+
+| Part   | Responsibility                                                           | Failure boundary                                                        |
+| ------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Editor | Modify headings, paragraphs, inline marks, links, and structured blocks. | The host must handle unsaved changes and failed writes.                 |
+| Viewer | Render the current value through the registered block renderers.         | Unknown or disabled structured content stays visible as escaped source. |
+| Host   | Load, authorize, save, and publish.                                      | Reject writes that fail permission or revision checks.                  |
+
+## Block registry
+
+The built-in registry covers accordions, tabs, tables, callouts, code, images, embeds, math, diagrams, raw Markdown, and TypeScript documentation. A host can disable individual renderers with `blocks` and register its own with `customBlocks`. A custom renderer receives block data from the document; it is responsible for its own presentation and validation.
+
+Quiz banks are authored data. A generated quiz requires a host `generate` callback backed by a server endpoint. TypeScript reference blocks require reference data. Keep credentials on the server and provide useful fallback content when a generator is unavailable.
+
+## Data table
+
+`DataTable` separates column definitions, filtering, sorting, paging, field editing, and save behavior. A host supplies row data and persistence callbacks. A save operation must report failure to the editor; rendering a changed cell does not establish that storage accepted it.
+
+The table's schema describes fields and their editing controls. The view projects rows through column selection, filters, ordering, and pagination; those operations change presentation until the host accepts a save. Keep row identity stable when pages or filters change so an edit targets the intended record.
+
+| Concern              | Component responsibility                   | Host responsibility                                              |
+| -------------------- | ------------------------------------------ | ---------------------------------------------------------------- |
+| Field schema         | Select a suitable editor and display form. | Supply valid field definitions and domain validation.            |
+| Filtering and paging | Present a subset of the supplied rows.     | Provide additional rows if data is paged remotely.               |
+| Save                 | Submit an edited record and show feedback. | Persist it, reject invalid or stale writes, and return an error. |
+
+## Shell and navigation
+
+`DocsSiteLayout` renders the site shell from ordered trees, branches, and leaves. Its current path selects the active leaf; attachments remain attached to that leaf. A workspace host supplies route changes and document loading. A tree or branch is a grouping label, so it has no editable index document.

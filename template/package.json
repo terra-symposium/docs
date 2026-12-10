@@ -7,15 +7,12 @@
   "docs": {
     "title": "My Project Docs",
     "description": "Documentation for my project",
-    "errorReporting": {
-      "site": "my-project-docs",
-      "endpoint": "http://127.0.0.1:3000/api/error-report"
-    },
     "out": "dist/docs"
   },
   "scripts": {
     "docs": "pnpm update --latest '@terra-symposium/docs' && docs dev --open",
-    "build": "docs build"
+    "docs:build": "docs build",
+    "build": "pnpm run docs:build"
   },
   "devDependencies": {
     "@terra-symposium/docs": "latest"

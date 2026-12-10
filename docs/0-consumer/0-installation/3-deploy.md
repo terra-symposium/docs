@@ -1,6 +1,8 @@
 ---
 title: Deploy an instance
 description: Build and deploy the host application.
+sidebar:
+  hidden: true
 ---
 
 Docs is a client-side React component. Deploy the host app using its framework's normal build and hosting workflow.

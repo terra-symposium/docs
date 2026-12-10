@@ -136,7 +136,7 @@ COMPONENTS
 //////////////////////////////////////////////////*/
 
 /**
- * Maps local Markdown pages and browser routes into the shared read-only Docs workspace.
+ * Maps local Markdown pages and browser routes into a workspace where Save downloads edited Markdown for repository replacement.
  *
  * @param workspaceOpts Host-owned route tree, Markdown page index, and optional presentation capabilities.
  * @param workspaceOpts.tree Navigation tree displayed by the workspace.

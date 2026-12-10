@@ -21,6 +21,8 @@ Use this table to distinguish the three navigation levels:
 
 The table shows the allowed nesting: branches contain leaves, and leaves cannot contain navigable pages. Use a direct leaf when a branch needs an introduction. Split a leaf only when each page can serve a clear reader goal.
 
+Trees and branches are navigation groups, not pages. Do not put `index.md` or `index.mdx` in a folder that contains other leaves. Give an introduction its own named leaf. A leaf folder may use `index.md` or `index.mdx` because it has no child pages; the site home may use `docs/index.md` or `docs/index.mdx`.
+
 :::example[Rebuild source groups]
 
 Three source documents cover setup, editing, and one publishing task. Keep their facts, but group them by the reader's work:

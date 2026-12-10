@@ -1,0 +1,18 @@
+---
+title: Tests and harnesses
+description: Choose the check that proves a Docs behavior and inspect its artifacts.
+---
+
+## Test layers
+
+| Check                      | Scope                                                                | Evidence                                      |
+| -------------------------- | -------------------------------------------------------------------- | --------------------------------------------- |
+| `pnpm run test:unit`       | Parser, CLI, conversion, runtime, and component behavior.            | Assertion results and mapped source coverage. |
+| `pnpm run test:browser`    | Rendered routes, interactive blocks, navigation, and editor actions. | Playwright results and screenshots.           |
+| `pnpm run check`           | Formatting, lint, and types.                                         | Static diagnostics.                           |
+| `pnpm run docs:sanitize`   | Authored Docs syntax.                                                | Exact source locations.                       |
+| `pnpm run docs:tree:check` | Leaf and attachment paths.                                           | Proposed renames without writing.             |
+
+## Fixtures
+
+The sibling fixture leaves expose live block and data table states. They help inspect rendering, but a fixture alone is not a test assertion. For browser coverage, assert the visible behavior and its failure state at the actual route. Generated output and test reports are artifacts, not source.

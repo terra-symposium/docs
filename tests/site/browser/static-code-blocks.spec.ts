@@ -12,7 +12,7 @@ test(
   },
   async ({ page }) => {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.goto('/1-developer/0-repository/0-overview/');
+    await page.goto('/');
     await addCodeBlock(page, 'typescript', 'const copied = true;');
     const button = page.getByRole('button', { name: 'Copy typescript code' }).last();
     await expect(button).toBeVisible();
@@ -34,7 +34,7 @@ test(
     },
   },
   async ({ page }) => {
-    await page.goto('/1-developer/0-repository/0-overview/');
+    await page.goto('/');
     await page.evaluate(() => {
       Object.defineProperty(navigator, 'clipboard', {
         configurable: true,
@@ -64,7 +64,7 @@ test(
     },
   },
   async ({ page }) => {
-    await page.goto('/1-developer/0-repository/0-overview/');
+    await page.goto('/');
     await addCodeBlock(page, 'typescript', 'const inserted = true;');
     await expect(page.getByRole('button', { name: 'Copy typescript code' }).last()).toBeVisible();
   },

@@ -1,0 +1,17 @@
+---
+title: Tokens and prose styles
+description: Apply Docs typography, color tokens, and content styles in a host.
+---
+
+## Stylesheet boundary
+
+Import Styling's `global.css` and `effects.css` before Docs `utilities.css` and `prose.css`. The former define shared tokens and effects; Docs styles provide workspace and document presentation. A host may add its own wrapper class without changing the document value.
+
+| Surface            | Style owner                                |
+| ------------------ | ------------------------------------------ |
+| Shell and controls | Shared Styling tokens plus Docs utilities. |
+| Rendered Markdown  | Docs prose styles.                         |
+| Code blocks        | Terra Code component styling.              |
+| Favicon            | The workspace reads `--primary-8`.         |
+
+Check both narrow and desktop layouts after changing tokens. Contrast, focus, and code readability depend on the host's actual token values.

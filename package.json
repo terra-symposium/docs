@@ -1,6 +1,6 @@
 {
   "name": "@terra-symposium/docs",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Docs workspace and Markdown site generator.",
   "repository": {
     "type": "git",
@@ -24,7 +24,7 @@
     "template/package.json",
     "template/pnpm-workspace.yaml",
     "template/docs/index.md",
-    "site",
+    "src/site",
     "src/components/workspace/navigation.tsx",
     "src/lib/docs/local-markdown.ts",
     "src/lib/docs/hue-style.ts",
@@ -73,17 +73,12 @@
   },
   "docs": {
     "title": "Docs",
-    "errorReporting": {
-      "endpoint": "https://terrasymposium.com/api/error-report",
-      "site": "docs"
-    },
     "description": "Docs workspace and Markdown site generator.",
     "port": 2020,
     "out": "dist/docs"
   },
   "scripts": {
-    "dev": "pnpm update --latest --recursive '@terra-symposium/*' && mkdir -p dist/cache/vite && pnpm run build:dev && node bin/docs.mjs dev --host 127.0.0.1 --open",
-    "docs:dev": "pnpm run dev",
+    "docs": "pnpm update --latest --recursive '@terra-symposium/*' && mkdir -p dist/cache/vite && pnpm run build:dev && node bin/docs.mjs dev --host 127.0.0.1 --open",
     "hygiene": "node scripts/hygiene.mjs hygiene",
     "hygiene:all": "node scripts/hygiene.mjs hygiene --all",
     "hygiene:check": "pnpm run hygiene:all",
@@ -92,8 +87,10 @@
     "docs:sanitize:fix": "python3 scripts/hygiene/docs/cli.py fix",
     "docs:tree:check": "node scripts/hygiene/tree/cli.mjs check",
     "docs:tree:fix": "node scripts/hygiene/tree/cli.mjs fix",
-    "docs": "pnpm run build && node bin/docs.mjs build",
+    "docs:build": "pnpm run build && node bin/docs.mjs build",
     "blocks:api": "node scripts/blocks-api.mjs",
+    "docs:callables": "node scripts/docs-callables.mjs",
+    "docs:callables:check": "node scripts/docs-callables.mjs --check",
     "build": "rm -rf dist/lib && pnpm run blocks:api && mkdir -p dist/lib && tsc -p config/tsconfig.json && node scripts/build-styles.mjs",
     "build:dev": "pnpm run blocks:api && mkdir -p dist/lib && tsc --noEmitOnError -p config/tsconfig.json && node scripts/build-styles.mjs",
     "test:source-coverage": "node scripts/test-support/validate-source-coverage.mjs",
@@ -163,6 +160,7 @@
     "marked": "^18.1.1",
     "nanostores": "^1.3.0",
     "pdf-lib": "^1.17.1",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-leaflet": "^4.2.1",

@@ -11,14 +11,17 @@ IMPORTS
 // API
 import { existsSync, watch } from 'node:fs';
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { createConsumerProject } from '../site/project-config.mjs';
+import { createConsumerProject } from '../src/site/project-config.mjs';
 import { createRequire } from 'node:module';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { parseDocsArguments } from './arguments.mjs';
+import { clearDocsDevCaches } from './dev-cache.mjs';
 import { initDocsProject } from './init.mjs';
-import { isPageHidden } from '../site/src/lib/visibility.mjs';
+import { transferDocs } from './transfer.mjs';
+import { sourceDocs } from './source.mjs';
+import { findContainerIndex, isPageHidden } from '../src/site/src/lib/visibility.mjs';
 import { spawn } from 'node:child_process';
 
 // COMPONENTS
@@ -39,6 +42,24 @@ if (requestedMode === 'init') {
   }
   process.exit(0);
 }
+if (requestedMode === 'transfer') {
+  try {
+    await transferDocs(process.argv.slice(3));
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
+  process.exit(0);
+}
+if (requestedMode === 'source') {
+  try {
+    await sourceDocs(process.argv.slice(3));
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
+  process.exit(0);
+}
 const mode = requestedMode === 'docs' ? 'dev' : requestedMode;
 const root = resolve(process.cwd());
 const consumerProject = createConsumerProject(root, process.env.DOCS_PACKAGE_ROOT ?? '.');
@@ -49,7 +70,7 @@ const args = [
   '--root',
   root,
   '--config',
-  relative(root, resolve(dirname(fileURLToPath(import.meta.url)), '..', 'site/config/astro.config.mjs')),
+  relative(root, resolve(dirname(fileURLToPath(import.meta.url)), '..', 'src/site/config/astro.config.mjs')),
 ];
 // Refresh optimized dependencies on every Docs dev-server start so a stale
 // Vite bundle cannot keep exposing an older Terra package API.
@@ -84,8 +105,6 @@ function stripMdxImports(src) {
     .join('');
 }
 const excludedDirs = new Set(['node_modules', '.astro', 'dist']);
-const configuredAgents = docsCfg.includeAgents ?? docsCfg.includeSkills ?? true;
-const agentsOpt = opts.get('--agents') ?? opts.get('--skills');
 const requestedBase = (opts.get('--base') ?? docsCfg.base ?? '/').trim();
 const base = requestedBase.endsWith('/') ? requestedBase : `${requestedBase}/`;
 const port = opts.get('--port') ?? (mode === 'dev' ? process.env.DOCS_DEV_PORT : undefined) ?? docsCfg.port;
@@ -116,16 +135,17 @@ async function buildSearchIndex() {
       files.push({ path, relativePath: relative(docsRoot, path) });
     }
   }
-  const visibleFiles = files.filter((f) => includeAgents || !isAgentsContent(f.relativePath));
-  if (!visibleFiles.some((file) => ['index.md', 'index.mdx'].includes(file.relativePath.toLowerCase())) && docsCfg.readmeAsIndex !== false) {
+  if (!files.some((file) => ['index.md', 'index.mdx'].includes(file.relativePath.toLowerCase()))) {
     const readmePath = resolve(root, 'README.md');
-    if (existsSync(readmePath)) visibleFiles.push({ path: readmePath, relativePath: 'index.md' });
+    if (existsSync(readmePath)) files.push({ path: readmePath, relativePath: 'index.md' });
   }
-  if (visibleFiles.length === 0) throw new Error('No Markdown files found in docs/ and no README.md is available for the home page.');
+  if (files.length === 0) throw new Error('No Markdown files found in docs/ and no README.md is available for the home page.');
+  const containerIndex = findContainerIndex(files.map((file) => file.relativePath));
+  if (containerIndex) throw new Error(`Tree and branch folders cannot have index pages: docs/${containerIndex}. Move this content to a named leaf.`);
   // A colocated SKILL.md describes the folder's agent workflow. An explicit
   // index page is the reader-facing route and takes precedence over that alias.
-  const indexedDirectories = new Set(visibleFiles.filter((file) => /^index\.mdx?$/i.test(file.relativePath.split(sep).at(-1) ?? '')).map((file) => dirname(file.relativePath)));
-  const routeFilesToIndex = visibleFiles.filter((file) => {
+  const indexedDirectories = new Set(files.filter((file) => /^index\.mdx?$/i.test(file.relativePath.split(sep).at(-1) ?? '')).map((file) => dirname(file.relativePath)));
+  const routeFilesToIndex = files.filter((file) => {
     const basename = file.relativePath.split(sep).at(-1) ?? '';
     return !/^SKILL\.md$/i.test(basename) || !indexedDirectories.has(dirname(file.relativePath));
   });
@@ -193,7 +213,6 @@ async function buildSearchIndex() {
   const assetDirs = [{ path: docsRoot, relativePath: '' }];
   while (assetDirs.length > 0) {
     const directory = assetDirs.pop();
-    if (!includeAgents && isAgentsContent(directory.relativePath)) continue;
     for (const entry of await readdir(directory.path, { withFileTypes: true })) {
       if (entry.name.startsWith('.') || (entry.isDirectory() && excludedDirs.has(entry.name))) continue;
       const source = join(directory.path, entry.name);
@@ -212,28 +231,14 @@ async function buildSearchIndex() {
   await writeFile(searchIndexPath, `${JSON.stringify(records)}\n`);
 }
 
-/**
- * Checks whether a Docs-relative path belongs to the top-level Agents section.
- *
- * @param relativePath Path relative to docs/.
- *
- * @return True when the path is inside docs/agents/.
- */
-function isAgentsContent(relativePath) {
-  const norm = relativePath.split(sep).join('/');
-  return norm === 'agents' || norm.startsWith('agents/');
-}
-if (typeof configuredAgents !== 'boolean') throw new Error('package.json docs.includeAgents must be true or false');
-if (docsCfg.readmeAsIndex !== undefined && typeof docsCfg.readmeAsIndex !== 'boolean') throw new Error('package.json docs.readmeAsIndex must be true or false');
-if (opts.has('--agents') && opts.has('--skills')) throw new Error('Use only one of --agents or --skills');
-let includeAgents = configuredAgents;
-if (agentsOpt === 'true') includeAgents = true;
-else if (agentsOpt === 'false') includeAgents = false;
-else if (agentsOpt !== undefined) throw new Error('--skills must be true or false');
 if (!requestedBase.startsWith('/')) throw new Error('--base must begin with /');
 if (!['dev', 'build', 'preview'].includes(mode)) {
-  console.error('Usage: docs <init|docs|dev|build|preview> [--title title] [--description text] [--site url] [--base /path/] [--out directory] [--agents true|false]');
+  console.error('Usage: docs <init|source|transfer|docs|dev|build|preview> [--title title] [--description text] [--site url] [--base /path/] [--out directory]');
   process.exit(2);
+}
+if (mode === 'dev') {
+  const cacheRoots = new Set([root, consumerProject.root]);
+  for (const cacheRoot of cacheRoots) await clearDocsDevCaches(cacheRoot);
 }
 if (mode !== 'preview') await buildSearchIndex();
 if (port) args.push('--port', String(port));
@@ -249,7 +254,6 @@ const child = spawn(process.execPath, args, {
     DOCS_OUT: opts.get('--out') ?? docsCfg.out ?? 'dist/docs',
     PUBLIC_DOCS_TITLE: opts.get('--title') ?? docsCfg.title ?? 'Documentation',
     PUBLIC_DOCS_DESCRIPTION: opts.get('--description') ?? docsCfg.description ?? '',
-    PUBLIC_DOCS_INCLUDE_AGENTS: String(includeAgents),
   },
   stdio: 'inherit',
 });
@@ -273,7 +277,7 @@ if (mode === 'dev') {
   } catch (err) {
     console.warn(`Search index updates are disabled: ${err.message}`);
   }
-  if (!['index.md', 'index.mdx'].some((file) => existsSync(resolve(docsRoot, file))) && docsCfg.readmeAsIndex !== false && existsSync(resolve(root, 'README.md'))) {
+  if (!['index.md', 'index.mdx'].some((file) => existsSync(resolve(docsRoot, file))) && existsSync(resolve(root, 'README.md'))) {
     let readmeTimer;
     try {
       const readmeWatcher = watch(root, (eventType, filename) => {

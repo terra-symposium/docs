@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { firstAvailableLeafHref, notFoundHomeHref, pageHref } from '../../site/src/lib/routes.ts';
-import { basePathRemarkPlugin } from '../../site/base-path-remark-plugin.mjs';
+import { firstAvailableLeafHref, notFoundHomeHref, pageHref } from '../../src/site/src/lib/routes.ts';
+import { basePathRemarkPlugin } from '../../src/site/base-path-remark-plugin.mjs';
 
 // @terra-test-id docs.site.routes.page-href
 test('Docs page routes preserve a non-root deployment base', () => {

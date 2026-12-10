@@ -1,0 +1,30 @@
+---
+title: Runtime and flow
+description: Understand runtime validation, document actions, and diagram execution.
+---
+
+## Runtime boundary
+
+Runtime modules validate document content, normalize leaves, and dispatch content actions. A caller must treat validation errors as document errors rather than executable instructions. The host remains responsible for authorization and persistence.
+
+## Flow diagrams
+
+Nodes and edges form a diagram model. The flow layer computes layout and validates connections; the block renderer presents the result. A missing or malformed diagram should produce a visible diagnostic instead of dropping the block. `powerSource` supplies the reusable flow power model.
+
+| Layer          | Receives                       | Produces                                 |
+| -------------- | ------------------------------ | ---------------------------------------- |
+| Runtime schema | Unknown block data             | Validated content or a descriptive error |
+| Action proxy   | A supported action and context | Result or failure reported to the caller |
+| Nodes layout   | Nodes and edges                | Positioned graph for the renderer        |
+
+## Content actions
+
+The runtime separates a requested action from the document content it affects. Schema validation checks untrusted block data before an action runs. The action proxy dispatches only supported operations with a caller-provided context; it does not grant permission or make a document durable. A host should surface a failed action to the user and retain the last accepted document.
+
+## Diagram lifecycle
+
+1. Parse the authored diagram into nodes and connections.
+2. Validate references and shape before layout.
+3. Compute positions and render the graph as a document block.
+
+An invalid connection is a content error. Keep its diagnostic visible so an author can correct the source. The diagram renderer must not treat authored labels or node data as trusted code.

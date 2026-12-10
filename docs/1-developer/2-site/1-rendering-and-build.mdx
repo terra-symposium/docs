@@ -1,0 +1,31 @@
+---
+title: Site rendering and build
+description: Follow Markdown and MDX through Astro pages, client islands, and static output.
+---
+
+## Build path
+
+The CLI loads consumer configuration, prepares content, and invokes the packaged Astro app in `src/site/`. The content plugin adapts authored Markdown and MDX. The catalog supplies route records, navigation, and search data. Astro renders the home, leaf, and missing-page routes into the configured output directory.
+
+| Component                          | Role                                                              |
+| ---------------------------------- | ----------------------------------------------------------------- |
+| `docs-content-plugin.mjs`          | Adapt Docs groups and rich code fences before MDX compilation.    |
+| `SiteMarkdownPage.astro`           | Render the selected Markdown leaf.                                |
+| `DocsSiteIsland.tsx`               | Hydrate the workspace controls and error boundary.                |
+| `DocsSiteSearch.tsx`               | Search the generated visible-page index.                          |
+| `src/site/config/astro.config.mjs` | Assemble integrations, aliases, base path, redirects, and output. |
+
+## Deployment
+
+`docs build` writes static files; it does not deploy them. Set `site`, `base`, and `out` for the target host. Open a nested route directly after deployment to verify route fallback, assets, and the base path. A remote document source can be staged before build or read by an integrated host; the static output location does not determine where source documents live.
+
+## Rendering boundaries
+
+| Stage          | Responsibility                                                    | Failure to inspect                                                                |
+| -------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Content plugin | Turn Docs Markdown extensions and MDX into renderable page input. | Unknown syntax or a malformed component remains visible or reports a build error. |
+| Astro route    | Select the catalog leaf and render its static body.               | A missing leaf must use the 404 route.                                            |
+| Client island  | Enhance workspace controls after the HTML arrives.                | Static content should remain readable before hydration.                           |
+| Search         | Load the generated index of visible leaves.                       | Hidden leaves must not appear in results.                                         |
+
+The build reads the document source selected for that run and writes the output directory. It does not fetch a PostgreSQL tree automatically; run `docs source pull` before a static build when the remote tree is authoritative. Check the generated output before deploying, then verify the host's direct-route and asset handling at the public URL.

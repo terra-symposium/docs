@@ -1,0 +1,35 @@
+---
+title: Catalog, routes, and assets
+description: Trace a Markdown leaf from discovery through navigation and its final URL.
+---
+
+## Content discovery
+
+`src/site/src/lib/catalog.ts` reads the configured document root, parses frontmatter, and creates the page catalog. A Markdown or MDX file is a leaf. Folders group leaves into trees and branches; a folder index is not a page for its parent. The root `README.md` becomes the home leaf only when no `docs/index.md` or `docs/index.mdx` exists.
+
+| Input                   | Catalog effect                               |
+| ----------------------- | -------------------------------------------- |
+| Numeric filename prefix | Determines order and remains in the route.   |
+| `sidebar.label`         | Changes the navigation label.                |
+| `sidebar.hidden`        | Removes the leaf from navigation and search. |
+| `docs/agents/`          | Always stays out of the sidebar.             |
+| Adjacent assets         | Resolve relative to the owning leaf.         |
+
+## URL handling
+
+`routes.ts` builds base-aware page links and selects a visible fallback for the 404 route. The base-path remark plugin prefixes root-relative Markdown URLs exactly once. Relative, external, protocol-relative, and fragment links retain their own meaning. The host must still restrict private routes and assets at its serving boundary.
+
+## Catalog to navigation
+
+Discovery records each leaf's source path, metadata, route, and visible label. The site uses the same catalog for page generation, sidebar navigation, and search. A hidden leaf still has a route, but it is omitted from the sidebar and search index. This is a presentation choice, so a private leaf needs host-level access control.
+
+| Source item           | Public behavior                                                   |
+| --------------------- | ----------------------------------------------------------------- |
+| Tree or branch folder | Navigation grouping only; no index document for the group.        |
+| Markdown or MDX leaf  | Generated route and document body.                                |
+| Leaf-adjacent file    | Asset URL associated with that leaf, not another navigation item. |
+| Missing route         | Generated 404 response with a visible fallback.                   |
+
+## Route recovery
+
+After changing `base`, open both the home URL and a nested leaf URL directly on the deployed host. A local client-side transition can conceal a wrong base path or missing host fallback. If an attachment fails, inspect the leaf-relative source path and generated asset URL before changing Markdown references.

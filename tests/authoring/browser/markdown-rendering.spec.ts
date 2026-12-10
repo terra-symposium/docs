@@ -28,7 +28,7 @@ test(
   { tag: '@viewport:xl', annotation: { type: 'viewport-reason', description: 'Code controls are verified in the desktop Docs layout.' } },
   async ({ page }) => {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.goto('/1-developer/4-fixture/2-code/');
+    await page.goto('/1-developer/5-verification/2-code/');
     const block = page.locator('.code-block');
     await expect(block).toBeVisible();
     await expect(block.locator('.code-header')).toHaveCSS('display', 'flex');
@@ -41,12 +41,86 @@ test(
 );
 
 test('published MDX nodes fixture renders graph data', { tag: '@viewport:xl' }, async ({ page }) => {
-  await page.goto('/1-developer/4-fixture/5-nodes/');
+  await page.goto('/1-developer/5-verification/5-nodes/');
+  await expect(page.locator('.react-flow__node').first()).toBeVisible();
   await page.getByRole('combobox', { name: 'Mode' }).click();
   await page.getByRole('option', { name: 'Edit', exact: true }).click();
   await expect(page.locator('[data-docs-editor-block="Nodes"]')).toBeVisible();
   await expect(page.getByText('Start', { exact: true })).toBeVisible();
   await expect(page.getByText('Finish', { exact: true })).toBeVisible();
+});
+
+test('getting started uses one code block style and shows its diagram', { tag: '@viewport:xl' }, async ({ page }) => {
+  await page.goto('/0-consumer/0-installation/0-getting-started/');
+  await expect(page.locator('.react-flow__node')).toHaveCount(7);
+  await expect(page.locator('.react-flow__node').first()).toBeVisible();
+  await expect(page.locator('.prose pre.astro-code')).toHaveCount(0);
+  await expect(page.locator('.prose [data-docs-code-enhanced="true"]')).toHaveCount(7);
+});
+
+test('published MDX fences server-render the Styling code block', { tag: '@viewport:xl' }, async ({ page }) => {
+  const response = await page.request.get('/0-consumer/0-installation/0-getting-started/');
+  const html = await response.text();
+  expect(html).toContain('data-docs-code-hydrate=');
+  expect(html).toContain('data-slot="code-block"');
+  expect(html).not.toContain('<pre class="astro-code');
+
+  await page.goto('/0-consumer/0-installation/0-getting-started/');
+  const blocks = page.locator('[data-docs-body-content] [data-docs-code-hydrate] [data-slot="code-block"]');
+  await expect(blocks).toHaveCount(7);
+  await expect(page.locator('[data-docs-body-content] pre.astro-code')).toHaveCount(0);
+  await expect(blocks.last()).toContainText('pnpm run build');
+  await expect(blocks.last().getByRole('button', { name: 'Copy' })).toBeVisible();
+});
+
+test('published MDX task lists use the shared read-only checkbox', { tag: '@viewport:xl' }, async ({ page }) => {
+  await page.goto('/0-consumer/2-audience-profiles/2-developer/');
+  const checklist = page.locator('.contains-task-list');
+  const checkboxes = checklist.getByRole('checkbox');
+  await expect(checkboxes).toHaveCount(5);
+  await expect(checklist.locator('input[type="checkbox"]')).toHaveCount(0);
+  await expect(checkboxes.first()).toHaveAttribute('aria-disabled', 'true');
+  await expect(checkboxes.first()).toHaveAttribute('data-state', 'checked');
+});
+
+test('published MDX accordion rows have no gap between triggers', { tag: '@viewport:xl' }, async ({ page }) => {
+  await page.goto('/0-consumer/2-audience-profiles/2-developer/#patterns');
+  const rows = page.locator('[data-docs-body-content] details.docs-accordion-item');
+  await expect(rows).toHaveCount(3);
+  for (const row of await rows.all()) {
+    await expect(row.locator('summary')).toHaveCSS('margin-block-start', '0px');
+    await expect(row.locator('summary')).toHaveCSS('margin-block-end', '0px');
+  }
+  for (let i = 1; i < 3; i += 1) {
+    await expect(rows.nth(i)).toHaveCSS('margin-block-start', '0px');
+    const gap = await rows.nth(i).evaluate((element) => {
+      const previous = element.previousElementSibling;
+      if (!previous) return null;
+      return element.getBoundingClientRect().top - previous.getBoundingClientRect().bottom;
+    });
+    expect(gap).toBe(0);
+  }
+});
+
+test('published MDX setup choices render as tabs, not accordions', { tag: '@viewport:xl' }, async ({ page }) => {
+  await page.goto('/0-consumer/0-installation/0-getting-started/');
+  const groups = page.locator('[data-docs-body-content] [data-docs-static-tabs]');
+  await expect(groups).toHaveCount(2);
+  const workflow = groups.first();
+  const automatic = workflow.getByRole('tab', { name: 'Automatic' });
+  const manual = workflow.getByRole('tab', { name: 'Manual' });
+  await expect(automatic).toHaveAttribute('aria-selected', 'true');
+  await expect(manual).toHaveAttribute('aria-selected', 'false');
+  await expect(workflow.locator('details')).toHaveCount(0);
+  await manual.click();
+  await expect(manual).toHaveAttribute('aria-selected', 'true');
+  await expect(workflow.getByRole('tabpanel', { name: 'Manual' })).toBeVisible();
+  await expect(workflow.getByRole('tabpanel', { name: 'Automatic' })).toBeHidden();
+  await manual.press('ArrowLeft');
+  await expect(automatic).toHaveAttribute('aria-selected', 'true');
+  const storage = groups.nth(1);
+  await expect(storage.getByRole('tab', { name: 'Local' })).toBeVisible();
+  await expect(storage.getByRole('tab', { name: 'Remote' })).toBeVisible();
 });
 
 /*//////////////////////////////////////////////////
@@ -64,7 +138,7 @@ test(
     },
   } as const,
   async ({ page }) => {
-    await page.goto('/1-developer/4-fixture/3-controls/');
+    await page.goto('/1-developer/5-verification/3-controls/');
     await expect(page.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
 
     const hostedTab = page.getByRole('tab', { name: 'Hosted', exact: true });

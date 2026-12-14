@@ -890,6 +890,8 @@ export type DocsWorkspaceProps = {
   contributors?: string[];
   updatedAt?: string;
   userData?: DocsHostUser | null;
+  /** Opens the host authentication or account menu from the sidebar avatar. */
+  onUserClick?: () => void;
   source?: string;
   content?: unknown;
   /** Optional authored quiz loaded from the current leaf's sibling `quiz.json`. */

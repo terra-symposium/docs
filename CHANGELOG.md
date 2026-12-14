@@ -1,5 +1,11 @@
 # @terra-symposium/docs
 
+## 0.8.0
+
+### Minor Changes
+
+- Add a hosted PostgreSQL Docs runtime with shared Terra authentication and warrant-based administration.
+
 ## 0.7.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 {
   "name": "@terra-symposium/docs",
-  "version": "0.7.2",
+  "version": "0.8.0",
   "description": "Docs workspace and Markdown site generator.",
   "repository": {
     "type": "git",
@@ -30,7 +30,8 @@
     "src/lib/docs/hue-style.ts",
     "src/components/SiteLayout.astro",
     "src/components/NotFound.astro",
-    "src/lib/regex.mjs"
+    "src/lib/regex.mjs",
+    "runtime"
   ],
   "exports": {
     "./authoring/authoring.md": "./docs/0-consumer/1-authoring/1-leaf.mdx",
@@ -66,16 +67,24 @@
     "./datatable": {
       "types": "./dist/lib/components/datatable/index.d.ts",
       "import": "./dist/lib/components/datatable/index.js"
-    }
+    },
+    "./runtime": "./runtime/server.mjs",
+    "./netlify/docs": "./runtime/netlify/docs.mjs",
+    "./netlify/auth": "./runtime/netlify/auth.mjs"
   },
   "bin": {
-    "docs": "bin/docs.mjs"
+    "docs": "bin/docs.mjs",
+    "docs-instance": "runtime/cli.mjs"
   },
   "docs": {
     "title": "Docs",
     "description": "Docs workspace and Markdown site generator.",
     "port": 2020,
-    "out": "dist/docs"
+    "out": "dist/docs",
+    "errorReporting": {
+      "endpoint": "https://terrasymposium.com/api/error-report",
+      "site": "docs"
+    }
   },
   "scripts": {
     "docs": "pnpm update --latest --recursive '@terra-symposium/*' && mkdir -p dist/cache/vite && pnpm run build:dev && node bin/docs.mjs dev --host 127.0.0.1 --open",
@@ -92,7 +101,7 @@
     "docs:callables": "node scripts/docs-callables.mjs",
     "docs:callables:check": "node scripts/docs-callables.mjs --check",
     "build": "rm -rf dist/lib && pnpm run blocks:api && mkdir -p dist/lib && tsc -p config/tsconfig.json && node scripts/build-styles.mjs",
-    "build:dev": "pnpm run blocks:api && mkdir -p dist/lib && tsc --noEmitOnError -p config/tsconfig.json && node scripts/build-styles.mjs",
+    "build:dev": "rm -rf dist/lib && pnpm run blocks:api && mkdir -p dist/lib && tsc --noEmitOnError -p config/tsconfig.json && node scripts/build-styles.mjs",
     "test:source-coverage": "node scripts/test-support/validate-source-coverage.mjs",
     "test:browser": "node tests/scripts/run-browser.mjs",
     "check": "prettier --config config/.prettierrc.json --ignore-path config/.prettierignore --check . && eslint --config config/eslint.config.js . && tsc --noEmit -p config/tsconfig.json",
@@ -100,7 +109,9 @@
     "skills:prepare": "terra-skills prepare",
     "skills:check": "terra-skills check",
     "test": "pnpm run test:unit && pnpm run test:browser",
-    "prepare": "husky config/husky"
+    "prepare": "husky config/husky",
+    "dev": "mkdir -p dist/cache/vite && pnpm run build:dev && node bin/docs.mjs dev --host 127.0.0.1 --open",
+    "docs:dev": "pnpm run dev"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
@@ -166,7 +177,10 @@
     "react-leaflet": "^4.2.1",
     "sonner": "^1.4.41",
     "use-sync-external-store": "1.7.0",
-    "yaml": "^2.7.0"
+    "yaml": "^2.7.0",
+    "@terra-symposium/auth": "^0.2.2",
+    "nodemailer": "^10.1.0",
+    "vite": "^8.4.2"
   },
   "license": "Apache-2.0"
 }

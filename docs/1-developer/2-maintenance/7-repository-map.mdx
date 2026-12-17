@@ -1,0 +1,82 @@
+---
+title: Repository map
+description: Find the maintained source, configuration, and assets behind each Developer guide.
+---
+
+## How to use this map
+
+This map assigns each current, authored repository file to one primary Developer guide. Patterns include every file beneath the named directory; numbered image sequences are grouped as one asset family. Test suites, test-only scripts, test harnesses and fixtures, test runner configuration, generated output, ignored dependencies, and files deleted from the working tree are outside this map. The Hygiene documentation samples under `scripts/hygiene/docs/fixtures/` are included because they exercise the documentation hygiene tool itself.
+
+Update this map when moving or adding maintained files. Keep behavior and API explanations in the subsystem guide listed here; this page is the ownership index.
+
+## Package and repository metadata
+
+| Files | Primary guide |
+| --- | --- |
+| `.changeset/**`, `CHANGELOG.md`, `LICENSE`, `README.md`, `.npmignore`, `package.json`, `pnpm-workspace.yaml` | [Scripts, starter, and releases](./5-scripts-and-releases/) |
+| `src/lib/index.ts`, `.gitignore`, `.prettierignore`, `.zed/tasks.json`, `config/.nvmrc`, `config/.prettierignore`, `config/.prettierrc.json`, `config/pnpm-lock.yaml`, `prettier.config.mjs`, `eslint.config.js`, `knip.json` | [Build and checks](./6-build-and-checks/) |
+| `.github/workflows/check.yml`, `.github/workflows/publish.yml`, `.github/workflows/skills.yml` | [Scripts, starter, and releases](./5-scripts-and-releases/) |
+
+## CLI and sources
+
+| Files    | Primary guide                                                 |
+| -------- | ------------------------------------------------------------- |
+| `bin/**` | [CLI and sources](/1-developer/0-overview/3-cli-and-sources/) |
+
+## Workspace and editor
+
+| Files | Primary guide |
+| --- | --- |
+| `src/components/workspace/**`, `src/lib/workspace/**`, `src/lib/types.ts` | [Workspace](/1-developer/1-components/0-workspace/) |
+| `src/components/docs/editor.tsx`, `src/components/docs/context.tsx`, `src/components/docs/view.tsx`, `src/lib/docs/markdown.ts`, `src/lib/docs/markdown-model.ts`, `src/lib/docs/local-markdown.ts`, `src/lib/docs/custom-components.ts`, `src/lib/regex.mjs`, `src/lib/regex.d.mts` | [Editor](/1-developer/1-components/1-editor/) |
+
+## Blocks and DataTable
+
+| Files | Primary guide |
+| --- | --- |
+| `src/components/docs/blocks/**`, `src/components/docs/guidance.tsx`, `src/components/docs/heading.tsx`, `src/components/docs/quiz.tsx`, `src/components/datatable/**`, `src/lib/docs/block-types.ts`, `src/lib/flow/powerSource.ts`, `scripts/blocks-api.mjs` | [Blocks catalog](/1-developer/1-components/3-blocks/) and the matching [block references](/1-developer/1-components/2-blocks/) |
+
+DataTable is grouped with the block references and catalog for discovery; its API remains a standalone component API.
+
+## Hosted runtime
+
+| Files                                                          | Primary guide                                          |
+| -------------------------------------------------------------- | ------------------------------------------------------ |
+| `runtime/**`, `src/lib/runtime/**`, `scripts/copy-runtime.mjs` | [Hosted runtime](/1-developer/1-components/4-runtime/) |
+
+## Site and styling
+
+| Files                                                                                                                                              | Primary guide                                 |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `src/site/**`, `src/components/SiteLayout.astro`, `src/components/NotFound.astro`, `src/lib/astro.ts`, `src/assets.d.ts`                           | [Site](/1-developer/0-overview/2-site/)       |
+| `src/styles/prose.css`, `src/lib/docs/hue-style.ts`, `src/lib/docs/layout-classes.ts`, `src/assets/loading-boulder/**`, `scripts/build-styles.mjs` | [Styling](/1-developer/0-overview/1-styling/) |
+
+## Scripts and maintenance
+
+| Files | Primary guide |
+| --- | --- |
+| `config/astro.config.mjs`, `config/eslint.config.js`, `config/tsconfig.json`, `config/tsconfig.hygiene.json`, `config/tailwind.docs.config.d.mts`, `config/tailwind.docs.config.mjs`, `config/tailwind.postcss.config.mjs`, `config/tsdoc.json`, `config/typedoc.tsconfig.json`, `config/python-hygiene-requirements.txt` | [Build and checks](/1-developer/2-maintenance/6-build-and-checks/) |
+| `config/husky/pre-commit`, `config/hygiene.json`, `scripts/hygiene.mjs`, `scripts/hygiene-runner.mjs`, `scripts/hygiene/docs/**` | [Build and checks](/1-developer/2-maintenance/6-build-and-checks/) |
+| `scripts/hygiene/tree/**` | [Docs tree hygiene](./4-tree-hygiene-guide/) |
+| `scripts/audit-utils.mjs`, `scripts/uni-audit.mjs` | [Build and checks](/1-developer/2-maintenance/6-build-and-checks/) |
+| `docs/1-developer/2-maintenance/0-css-compact/**`, `docs/1-developer/2-maintenance/1-skill-authoring.mdx`, `docs/1-developer/2-maintenance/2-tree-hygiene/**`, `docs/1-developer/2-maintenance/3-readme/SKILL.md`, `docs/1-developer/2-maintenance/3-readme/0-readme-template.md`, `docs/1-developer/2-maintenance/3-readme/_scripts/_audit-readmes.py`, `docs/1-developer/2-maintenance/4-tree-hygiene-guide.mdx`, `docs/1-developer/2-maintenance/5-scripts-and-releases.mdx`, `docs/1-developer/2-maintenance/6-build-and-checks.mdx` | The matching [Maintenance guide](./) |
+
+The Hygiene sample files in `scripts/hygiene/docs/fixtures/` belong to the Hygiene guide; they are not application examples.
+
+## Starter and skills
+
+| Files                                                                                                            | Primary guide                                               |
+| ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `template/**`                                                                                                    | [Scripts, starter, and releases](./5-scripts-and-releases/) |
+| `packages/skills/bin/**`, `packages/skills/package.json`, `packages/skills/scripts/**`, `packages/skills/src/**` | [Skill authoring](./1-skill-authoring/)                     |
+
+## Documentation and assets
+
+| Files | Primary guide |
+| --- | --- |
+| `docs/0-consumer/**` | Consumer guides; repository publishing and tree conventions are covered by [Site](/1-developer/0-overview/2-site/) |
+| `docs/1-developer/0-overview/0-overview.mdx`, `docs/1-developer/0-overview/1-styling.mdx`, `docs/1-developer/0-overview/2-site.mdx`, `docs/1-developer/0-overview/3-cli-and-sources.mdx`, `docs/1-developer/0-overview/_site/**`, `docs/1-developer/0-overview/_surfaces/**` | Each guide is owned by its matching leaf in [Overview](../0-overview/); images belong to the adjacent guide |
+| `docs/1-developer/1-components/0-workspace.mdx`, `docs/1-developer/1-components/1-editor.mdx`, `docs/1-developer/1-components/2-blocks/**`, `docs/1-developer/1-components/3-blocks.mdx`, `docs/1-developer/1-components/4-runtime.mdx` | Each guide is owned by its matching leaf in [Components](../1-components/); images belong to the adjacent guide |
+| `docs/1-developer/2-maintenance/7-repository-map.mdx` | This [Repository map](./7-repository-map/) leaf |
+
+Images adjacent to a Docs leaf belong to that leaf. In particular, `src/assets/loading-boulder/frames/frame*.png`, `src/assets/loading-boulder/loading-boulder.gif`, and `src/assets/loading-boulder/original.png` are the source frames and previews for Styling's loader asset.

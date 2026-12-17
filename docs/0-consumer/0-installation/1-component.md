@@ -66,6 +66,6 @@ Docs emits standard Portable Text blocks with `_type: 'block'`. If the host CMS 
 
 ## Workspace shell
 
-`DocsSiteLayout` (React) and `@terra-symposium/docs/site-layout.astro` adapt a static site to the Docs workspace. Pass `sections` as an ordered array of `{ title, groups: [{ title, leaves: [{ title, href, description?, updatedAt?, attachments? }] }] }`. Attachments belong to their leaf and appear in Attachments mode, outside the navigation tree.
+`DocsWorkspace` with `variant="static"` (React) and `@terra-symposium/docs/site-layout.astro` adapt a static site to the Docs workspace. Pass `sections` as an ordered array of `{ title, groups: [{ title, leaves: [{ title, href, description?, updatedAt?, attachments? }] }] }`. Attachments belong to their leaf and appear in Attachments mode, outside the navigation tree.
 
-Local hosts use `DocsLocalWorkspace` and remain read-only in the browser. Remote hosts mount `TerraDocsWorkspace` with a `DocsHostAdapter`; the adapter supplies capabilities and routes reads and mutations to the host. The shared UI does not decide identity or authorization. See [Storage providers](/0-consumer/0-installation/2-storage/) for persistence and permission requirements.
+Local hosts use `DocsWorkspace` with `variant="local"` and remain read-only in the browser. Remote hosts mount `TerraDocsWorkspace` with a `DocsHostAdapter`; the adapter supplies capabilities and routes reads and mutations to the host. The shared UI does not decide identity or authorization. See [Storage providers](/0-consumer/0-installation/2-storage/) for persistence and permission requirements.

@@ -114,15 +114,8 @@ test('block opt-outs hide insertion controls, retain source, and keep attachment
 // @terra-test-id docs.authoring.editor.normalize.restore-children
 // @terra-test-id docs.authoring.editor.normalize.to-editor
 // @terra-test-id docs.authoring.editor.normalize.to-content
-test('editor preserves legacy and unsupported source through normalization', async ({ page: p }) => {
-  const legacy = [
-    {
-      _key: 'legacy-block',
-      _type: 'block',
-      style: 'normal',
-      markDefs: [],
-      children: 'Legacy text',
-    },
+test('editor preserves canonical and unsupported source through normalization', async ({ page: p }) => {
+  const content = [
     {
       _key: 'marked-block',
       _type: 'block',
@@ -148,13 +141,12 @@ test('editor preserves legacy and unsupported source through normalization', asy
     },
     { _key: 'disabled-code', _type: 'code', language: 'json', value: '{"kept":true}' },
   ];
-  await openEditor(p, legacy as Content, { blocks: { code: false } });
+  await openEditor(p, content as Content, { blocks: { code: false } });
   const output = JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]');
-  expect(output[0].children[0].text).toBe('Legacy text');
-  expect(output[1].children[0].marks).toContain('code');
-  expect(output[1]!.children[1]!).toEqual(legacy[1]!.children![1]!);
-  expect(output[2].content[0].children[0].text).toBe('Nested');
-  expect(output).toContainEqual(legacy[3]);
+  expect(output[0].children[0].marks).toContain('code');
+  expect(output[0]!.children[1]!).toEqual(content[0]!.children![1]!);
+  expect(output[1].content[0].children[0].text).toBe('Nested');
+  expect(output).toContainEqual(content[2]);
 });
 // @terra-test-id docs.authoring.editor.change-listener.find-attachment
 // @terra-test-id docs.authoring.editor.change-listener.embed-availability

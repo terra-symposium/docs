@@ -1,0 +1,74 @@
+---
+title: Prose inheritance
+description: Prose rhythm continues through nested content until a not-prose boundary.
+---
+
+## Keep the rhythm
+
+The article prose surface controls text and block spacing through nested components. Component defaults do not remove those styles.
+
+<p className="my-0" data-prose-copy="outside">
+  This paragraph is outside the accordion.
+</p>
+
+:::note[Outside callout]
+
+This callout keeps prose spacing.
+
+:::
+
+| Context | Result       |
+| ------- | ------------ |
+| Outside | Spaced table |
+
+===[Inside an accordion]
+
+<p className="my-0" data-prose-copy="inside">
+  This paragraph is inside the accordion.
+</p>
+
+:::example[Inside callout]
+
+This callout keeps the same prose spacing.
+
+```ts
+const hue = 'inherited';
+```
+
+:::
+
+:::caution[Yellow hue]
+
+This caution callout uses the generated yellow palette.
+
+```ts
+const warningHue = 55;
+```
+
+:::
+
+:::danger[Red hue]
+
+This danger callout uses the generated red palette.
+
+```ts
+const dangerHue = 350;
+```
+
+:::
+
+| Context | Result       |
+| ------- | ------------ |
+| Inside  | Spaced table |
+
+<div className="not-prose" data-prose-boundary="true">
+  <p className="my-0" data-prose-copy="opt-out">
+    This paragraph opts out of article prose.
+  </p>
+</div>
+
+===
+
+## Set a boundary
+
+Use `not-prose` for an intentional interface or other region that owns its own typography and spacing. The class stops article styles for the entire nested subtree.

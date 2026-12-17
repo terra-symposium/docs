@@ -200,15 +200,13 @@ export function parseRoute(val: string): {
   const hostResolver = getDocsHostAdapter()?.resolveRoute;
   if (hostResolver) {
     const resolved = hostResolver(val);
-    return 'treeId' in resolved
-      ? {
-          sectionId: resolved.treeId,
-          ...(resolved.branchId ? { groupId: resolved.branchId } : {}),
-          ...(resolved.leafId ? { leafId: resolved.leafId } : {}),
-          targetId: resolved.targetId,
-          pathname: resolved.pathname,
-        }
-      : resolved;
+    return {
+      sectionId: resolved.treeId,
+      ...(resolved.branchId ? { groupId: resolved.branchId } : {}),
+      ...(resolved.leafId ? { leafId: resolved.leafId } : {}),
+      targetId: resolved.targetId,
+      pathname: resolved.pathname,
+    };
   }
   try {
     const root = trimTrailingSlashes(docsRootPath()) || '/';

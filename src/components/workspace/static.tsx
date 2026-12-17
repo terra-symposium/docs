@@ -30,7 +30,7 @@ import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
 // TYPES
 import type { JSX, ReactNode } from 'react';
 import type { DocsHostAdapter, DocsHostAttch, DocsHostTreeNode } from '../../lib/types.js';
-import type { DocsAttachment, DocsLeaf, DocsSection, DocsTree } from '../../lib/types.js';
+import type { DocsAttachment, DocsLeaf, DocsTree } from '../../lib/types.js';
 import type { DocsNavNode, QuizDocument, QuizConfig } from '../../lib/types.js';
 
 /*//////////////////////////////////////////////////
@@ -96,68 +96,48 @@ const storageKey = (val: string): string => {
     return val.replace(G_REGEX(), '') || 'index.mdx';
   }
 };
-// hygiene-ignore single-use -- This documented adapter separates host navigation shape conversion from workspace rendering.
-/**
- * Converts the host's nested navigation nodes into Docs trees and leaf records.
- *
- * @param nodes Navigation roots supplied by the host site.
- *
- * @return Trees that preserve the source branches and include only linked leaves.
- */
-function sectsFromNav(nodes: DocsNavNode[]): DocsSection[] {
-  /**
-   * Converts a linked navigation node to a Docs leaf while ignoring non-link groups.
-   *
-   * @param n Navigation node to map.
-   *
-   * @return Leaf metadata when the node has an `href`, otherwise `null`.
-   */
-  const toLeaf = (n: DocsNavNode): DocsLeaf | null =>
-    n.href
+function treesFromNav(nodes: DocsNavNode[]): DocsTree[] {
+  const toLeaf = (node: DocsNavNode): DocsLeaf | null =>
+    node.href
       ? {
-          ...(n.id ? { id: n.id } : {}),
-          ...(n.path ? { path: n.path } : {}),
-          title: n.title,
-          href: n.href,
-          ...(n.description ? { description: n.description } : {}),
-          ...(n.hue !== undefined ? { hue: n.hue } : {}),
-          ...(n.updatedAt ? { updatedAt: n.updatedAt } : {}),
-          ...(n.attachments ? { attachments: n.attachments } : {}),
+          ...(node.id ? { id: node.id } : {}),
+          ...(node.path ? { path: node.path } : {}),
+          title: node.title,
+          href: node.href,
+          ...(node.description ? { description: node.description } : {}),
+          ...(node.hue !== undefined ? { hue: node.hue } : {}),
+          ...(node.updatedAt ? { updatedAt: node.updatedAt } : {}),
+          ...(node.attachments ? { attachments: node.attachments } : {}),
         }
       : null;
-  return nodes.map((s) => {
-    const children = s.children ?? [];
-    const groups: DocsSection['groups'] = [];
-    let pages: DocsLeaf[] = [];
-    for (const c of children) {
-      if (c.children?.length) {
-        if (pages.length) {
-          groups.push({ title: 'Pages', leaves: pages });
-          pages = [];
+  return nodes.map((node) => {
+    const branches: DocsTree['branches'] = [];
+    let leaves: DocsLeaf[] = [];
+    for (const child of node.children ?? []) {
+      if (child.children?.length) {
+        if (leaves.length) {
+          branches.push({ title: 'Pages', leaves });
+          leaves = [];
         }
-        groups.push({
-          ...c,
-          leaves: c.children.map(toLeaf).filter((leaf): leaf is DocsLeaf => leaf !== null),
+        branches.push({
+          title: child.title,
+          ...(child.id ? { id: child.id } : {}),
+          ...(child.path ? { path: child.path } : {}),
+          ...(child.hue !== undefined ? { hue: child.hue } : {}),
+          leaves: child.children.map(toLeaf).filter((leaf): leaf is DocsLeaf => leaf !== null),
         });
       } else {
-        const leaf = toLeaf(c);
-        if (leaf) pages.push(leaf);
+        const leaf = toLeaf(child);
+        if (leaf) leaves.push(leaf);
       }
     }
-    if (pages.length) groups.push({ title: 'Pages', leaves: pages });
+    if (leaves.length) branches.push({ title: 'Pages', leaves });
     return {
-      ...(s.id ? { id: s.id } : {}),
-      ...(s.path ? { path: s.path } : {}),
-      ...(s.hue !== undefined ? { hue: s.hue } : {}),
-      title: s.title,
-      groups: children.length
-        ? groups
-        : [
-            {
-              title: s.title,
-              leaves: [s].map(toLeaf).filter((leaf): leaf is DocsLeaf => leaf !== null),
-            },
-          ],
+      title: node.title,
+      ...(node.id ? { id: node.id } : {}),
+      ...(node.path ? { path: node.path } : {}),
+      ...(node.hue !== undefined ? { hue: node.hue } : {}),
+      branches: branches.length ? branches : [{ title: node.title, leaves: [node].map(toLeaf).filter((leaf): leaf is DocsLeaf => leaf !== null) }],
     };
   });
 }
@@ -207,9 +187,8 @@ function StaticContentSlot({ children }: { children: ReactNode }): JSX.Element {
  * @param pageTitle Title of the page selected for the current route.
  * @param pageDesc Description of the selected page.
  * @param hue Theme hue used to color the workspace.
- * @param nodes Host navigation tree used when `trees` is not supplied.
+ * @param nodes Host navigation tree.
  * @param trees Structured navigation trees supplied by the host.
- * @param sections Legacy navigation shape accepted for existing hosts.
  * @param currentPath Current browser path used to select the displayed leaf.
  * @param rootPath Base path for routes within the documentation site.
  * @param markdown Markdown source for the selected page.
@@ -235,8 +214,7 @@ export function DocsStaticWorkspace({
   pageDescription: pageDesc,
   hue,
   nodes = [],
-  trees,
-  sections: sects,
+  trees = [],
   currentPath: currPath,
   rootPath = '/',
   markdown: md = '',
@@ -261,10 +239,6 @@ export function DocsStaticWorkspace({
   hue?: number | null;
   nodes?: DocsNavNode[];
   trees?: DocsTree[];
-  /**
-   * Legacy navigation sections retained for hosts that have not migrated to trees. @deprecated Use trees.
-   */
-  sections?: DocsSection[];
   currentPath: string;
   rootPath?: string;
   markdown?: string;
@@ -300,10 +274,10 @@ export function DocsStaticWorkspace({
   useEffect(() => setEdited(null), [currPath, srcMd, md]);
   const origSrc = srcMd ?? md;
   const srcBody = splitMdSrc(edited?.markdown ?? origSrc).body;
-  const workspaceSects: DocsSection[] = trees ? trees.map(({ branches, ...tree }) => ({ ...tree, groups: branches })) : (sects ?? sectsFromNav(nodes));
+  const workspaceSects = trees.length ? trees : treesFromNav(nodes);
   const currKey = routeKey(currPath);
   const allLeaves = workspaceSects.flatMap((s, v) =>
-    s.groups.flatMap((group, i) =>
+    s.branches.flatMap((group, i) =>
       group.leaves.map((leaf, j) => ({
         section: s,
         group,
@@ -362,9 +336,9 @@ export function DocsStaticWorkspace({
       title: s.title,
       path: s.path ?? sectionId,
       ...(s.hue !== undefined ? { hue: s.hue } : {}),
-      url: s.groups[0]?.leaves[0]?.href ?? rootPath,
+      url: s.branches[0]?.leaves[0]?.href ?? rootPath,
       permission: 'read',
-      children: s.groups.map((g) => {
+      children: s.branches.map((g) => {
         const groupKey = `${sectionId}/${g.id ?? slug(g.title)}`;
         return {
           type: 'branch',

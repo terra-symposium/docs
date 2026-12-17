@@ -456,13 +456,11 @@ The task bullets below are preserved verbatim from the Website inventory. Their 
 - [ ] `escHtml` (line 114): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/content.test.ts`](../tests/astro/content/content.test.ts).
 - [ ] `bodyText` (line 129): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/content.test.ts`](../tests/astro/content/content.test.ts).
 - [ ] `normBlockMarkers` (line 163): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/content.test.ts`](../tests/astro/content/content.test.ts).
-- [ ] `toBlockJsx` (line 179): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/content.test.ts`](../tests/astro/content/content.test.ts).
 - [ ] `callback@183` (line 183): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/content.test.ts`](../tests/astro/content/content.test.ts).
 - [ ] `callback@188` (line 188): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/content.test.ts`](../tests/astro/content/content.test.ts).
 - [ ] `callback@212` (line 212): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/content.test.ts`](../tests/astro/content/content.test.ts).
 - [ ] `callback@248` (line 248): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/content.test.ts`](../tests/astro/content/content.test.ts).
 - [ ] `callback@258` (line 258): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/content.test.ts`](../tests/astro/content/content.test.ts).
-- [ ] `fromBlockJsx` (line 271): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/content.test.ts`](../tests/astro/content/content.test.ts).
 - [ ] `callback@275` (line 275): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/content.test.ts`](../tests/astro/content/content.test.ts).
 - [ ] `callback@283` (line 283): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/content.test.ts`](../tests/astro/content/content.test.ts).
 - [ ] `callback@286` (line 286): Test expected input/output, empty and boundary cases, and a relevant failure path. Candidate coverage: [`tests/astro/content/content.test.ts`](../tests/astro/content/content.test.ts).
@@ -641,7 +639,6 @@ The old Website task list described a filter parser that no longer lives in this
 
 ## Current owner: `src/lib/runtime/nodes.ts`
 
-- [x] Current source inventory: `parseNodesMarkup` is the public adapter over the existing inline parser; both exported payload helpers and every nested executable declaration in this module are mapped in `config/test-coverage.json` (21 source rows).
 - [x] [`tests/workspace/nodes.test.mjs`](workspace/nodes.test.mjs) directly asserts JSX attribute parsing and metadata resolution, import removal, fenced YAML records with quote-prefix stripping, assignment syntax, JS-like bare scalar quoting, empty-graph fallback, malformed input passthrough, unrecognized text passthrough, payload key ordering/escaping, encode/decode round trips, and decoder failure/non-array handling.
 - Scope limit: these deterministic Node tests exercise the parser and serializer contracts through the built module. They do not prove the rendered Nodes component, editor persistence, or browser interactions. Historical Website names `fmtNodesSrc` and `nodesPayload` are absent from this current module and are not treated as current Docs behavior.
 
@@ -1934,8 +1931,9 @@ The old Website task list described a filter parser that no longer lives in this
 
 ## Current owner: `src/site/src/components/mdx.tsx`
 
-- All four runtime declarations are mapped: the page component, deterministic generator, question-count mapper, and sample question selector.
+- All five runtime declarations are mapped: the page component, deterministic generator, question-count mapper, sample question selector, and MDX embed renderer.
 - [`tests/site/browser/quiz-demo.spec.ts`](./site/browser/quiz-demo.spec.ts) waits for the client island to hydrate, runs the real `/quiz-demo/` route, requests three questions with multiple-choice and keyword types, and asserts the deterministic result cycles Multiple choice, Keyword, Multiple choice.
+- [`tests/authoring/browser/docs/embed.spec.ts`](./authoring/browser/docs/embed.spec.ts) renders a local PDF through the real MDX renderer and asserts its response type, accessible title, dimensions, and unsandboxed frame needed by the browser PDF viewer.
 - Lesson: a reusable quiz-workspace harness does not prove a demo route is composed and configured correctly. Keep one real-route assertion for the route adapter and its local fixture response.
 - Scope boundary: this checks the demo's generated preview and deterministic local response; quiz execution and scoring remain owned by the shared quiz suite.
 

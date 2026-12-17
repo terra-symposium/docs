@@ -1,0 +1,105 @@
+---
+title: Tasks
+description: Choose a Docs writing task and verify its result.
+---
+
+import SynthesiseSkill from './synthesise/SKILL.md?raw';
+import ConvertSkill from './convert/SKILL.md?raw';
+import CompareSkill from './compare/SKILL.md?raw';
+import PolishSkill from './polish/SKILL.md?raw';
+import TrimSkill from './trim/SKILL.md?raw';
+import CritiqueSkill from './critique/SKILL.md?raw';
+import ParitySkill from './parity/SKILL.md?raw';
+
+## Tasks
+
+### Scope
+
+Start with the reader's outcome. Source order and supplied folders do not define the page hierarchy.
+
+Choose the scope:
+
+- **Leaf:** read the page and its branch context.
+- **Branch:** read its leaves, attachments, and relevant siblings.
+- **Tree:** read every branch, leaf, and attachment.
+
+Read the sources in scope and map distinct points to their canonical pages. Use [Tree](/0-consumer/1-authoring/0-tree/) for topology, [Leaf: Sources](/0-consumer/1-authoring/1-leaf/#sources) for coverage, and [Blocks](/0-consumer/1-authoring/2-blocks/) for block rules.
+
+### Action
+
+Choose one of these seven tasks. Each accordion uses the same **Purpose**, **Use when**, **Method**, and **Return** structure. Keep a source manifest, coverage map, and validation evidence in the work record when changing content.
+
+When a request supplies one source but no writing task, use **Convert**. Confirm the source and destination before rewriting an existing leaf; preserve its relevant content and attachments.
+
+|||[Synthesise]
+
+<Code code={SynthesiseSkill} language="md" />
+
+|||
+
+|||[Convert]
+
+<Code code={ConvertSkill} language="md" />
+
+|||
+
+|||[Compare]
+
+<Code code={CompareSkill} language="md" />
+
+|||
+
+|||[Polish]
+
+<Code code={PolishSkill} language="md" />
+
+|||
+
+|||[Trim]
+
+<Code code={TrimSkill} language="md" />
+
+|||
+
+|||[Critique]
+
+<Code code={CritiqueSkill} language="md" />
+
+|||
+
+|||[Parity]
+
+<Code code={ParitySkill} language="md" />
+
+|||
+
+## Workflow
+
+When working with agents adhere to this workflow:
+
+1. Name the reader and intended result.
+2. Map source concepts and dependencies.
+3. Choose leaves that follow the reader's path.
+4. Track every distinct source point.
+5. Validate the completed work.
+
+:::caution[Keep the source boundary]
+
+Do not remove distinct source points or resolve conflicts by guessing. Keep missing evidence and draft pages in the work record, not a published leaf.
+
+:::
+
+Treat a reported defect as evidence of a broken rule. Find the source or shared component that owns it, fix that cause, then check analogous pages and states. Preserve the requested outcome and verify the reported case again.
+
+## Validation
+
+Use this table to check each part of the work and record evidence for anything that remains unresolved.
+
+| ✅ Category | Checks |
+| --- | --- |
+| 🧭 Content and hierarchy | • Confirm source coverage with [Tree](/0-consumer/1-authoring/0-tree/) and [Leaf](/0-consumer/1-authoring/1-leaf/).<br />• Follow [Blocks](/0-consumer/1-authoring/2-blocks/) and the relevant [audience profile](/0-consumer/2-audience-profiles/1-consumer/).<br />• Check that each concept, section, and example belongs. |
+| 🖥️ Rendered result | • Read the whole page at desktop and narrow widths.<br />• Open every tab and accordion.<br />• Check images render<br />• Check captions<br />• Check links render<br />• Check routes render<br />• Check attachments render. |
+| 🛠️ Implementation and publication | • For legacy content, [migrate](/#content-migration) but keep source recoverable.<br />• For conversion changes, verify md-to-value and back trips.<br />• In local Docs, build and open changed routes and assets.<br />• In a hosted workspace, verify access, save and reload, then inspect the published route and revision history when available. |
+| 🧾 Evidence and work record | • Record routes and states inspected, unresolved sources, and incomplete checks; never report unchecked work as passing.<br />• Keep work records outside published pages and name uninspected sources or states plainly. |
+
+Use unresolved checks to state the limits of the result; a successful local render does not establish hosted publication or access.

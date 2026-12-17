@@ -42,7 +42,6 @@ TESTS
 test('React static adapter forwards host and leaf data to the shared workspace', () => {
   const body = React.createElement('p', null, 'Body text');
   const attachments = [{ title: 'Notes', href: '/notes.pdf' }];
-  const sections = [{ title: 'Legacy', groups: [] }];
   const quiz = { title: 'Check your understanding' };
   const el = DocsSiteLayout({
     title: 'Docs',
@@ -52,7 +51,6 @@ test('React static adapter forwards host and leaf data to the shared workspace',
     nodes: [],
     hue: null,
     trees,
-    sections,
     currentPath: '/intro',
     rootPath: '/manual/',
     markdown: '',
@@ -71,7 +69,6 @@ test('React static adapter forwards host and leaf data to the shared workspace',
   assert.equal(el.props.description, 'Site tagline stays in the sidebar.');
   assert.equal(el.props.hue, null);
   assert.equal(el.props.trees, trees);
-  assert.equal(el.props.sections, sections);
   assert.equal(el.props.currentPath, '/intro');
   assert.equal(el.props.rootPath, '/manual/');
   assert.equal(el.props.markdown, '');
@@ -81,15 +78,6 @@ test('React static adapter forwards host and leaf data to the shared workspace',
   assert.equal(el.props.quiz, quiz);
   assert.equal(el.props.attachments, attachments);
   assert.equal(el.props.renderContent, body);
-});
-// @terra-test-id docs.workspace.site-layout.legacy-sections
-test('React static adapter still accepts legacy navigation data', () => {
-  const sections = trees.map(({ branches, ...tree }) => ({ ...tree, groups: branches }));
-  const props = DocsSiteLayout({ title: 'Docs', nodes: [], sections, currentPath: '/intro' }).props;
-  assert.equal(props.sections, sections);
-  assert.equal(props.homeHref, '/');
-  assert.equal(props.hue, 145);
-  assert.deepEqual(props.attachments, []);
 });
 // @terra-test-id docs.workspace.host.configure-capabilities
 // @terra-test-id docs.workspace.host.custom-blocks

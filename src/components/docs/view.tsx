@@ -48,6 +48,7 @@ COMPONENTS
  * @returns React elements for converted rich blocks, including shared tabs and accordions.
  *
  * @docsId lists-and-links
+ * @docsPageSlug lists
  * @docsUseWhen Group related points, ordered actions, or destinations a reader may need next.
  * @docsConstraint Keep each list item at or below 75 characters.
  * @docsConstraint Use bullets for facts and numbers for ordered actions.
@@ -90,27 +91,17 @@ COMPONENTS
 export function DocsMd({ markdown, options: opts }: DocsMdProps): JSX.Element {
   const quizCtx = useQuizContext();
   const parsed = useMemo(() => {
-    if (mdHeadingDepthIssues(markdown).length)
-      return {
-        blocks: [
-          {
-            _type: 'block',
-            _key: 'learning-heading-error',
-            style: 'normal',
-            markDefs: [],
-            children: [
-              {
-                _type: 'span',
-                _key: 'learning-heading-error-text',
-                text: 'Invalid page: use H2 and H3 headings only.',
-                marks: [],
-              },
-            ],
-          },
-        ] as RichBlock[],
-        pageQuiz: null,
-      };
-    const blocks = mdToDocsVal(markdown, opts) as RichBlock[];
+    const issues = mdHeadingDepthIssues(markdown);
+    const lines = markdown.split(/\r?\n/);
+    const removed = new Set(issues);
+    if (issues.length) {
+      console.warn(
+        'Filtered H4–H6 headings from Docs Markdown preview.',
+        issues.map((line) => ({ line, heading: lines[line - 1] })),
+      );
+    }
+    const filteredMarkdown = issues.length ? lines.filter((_, index) => !removed.has(index + 1)).join('\n') : markdown;
+    const blocks = mdToDocsVal(filteredMarkdown, opts) as RichBlock[];
     if (!quizCtx) return { blocks, pageQuiz: null };
     const quizBlock = blocks.at(-1);
     const heading = blocks.at(-2);
@@ -297,6 +288,7 @@ function MdGroup({ block, options: opts }: { block: Record<string, unknown>; opt
  * @returns A tab list with one complete route visible at a time.
  *
  * @docsId tabs
+ * @docsPageSlug tabs
  * @docsUseWhen Compare related, parallel alternatives that perform the same task or answer the same question.
  * @docsConstraint Use tabs for alternatives that answer the same question.
  * @docsConstraint Keep shared facts before the tabs.
@@ -382,6 +374,7 @@ export function MdTabs({ items, body }: { items: Record<string, unknown>[]; body
  * @returns A group of expandable items, one per independent case.
  *
  * @docsId accordions
+ * @docsPageSlug accordions
  * @docsUseWhen Let readers inspect parallel details without forcing every detail into the main reading path.
  * @docsConstraint Keep accordion items independent and in one category.
  * @docsConstraint Keep required actions and shared context outside collapsed content.

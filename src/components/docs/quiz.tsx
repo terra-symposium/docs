@@ -537,6 +537,7 @@ export function QuizGenerator({ title, markdown, generate: gen }: { title: strin
  * @return An authored question navigator, configured quiz generator, or a host setup message.
  *
  * @docsId quiz
+ * @docsPageSlug quizzes
  * @docsUseWhen Readers should practise a concept after the page has explained it, using an authored or host-generated question bank.
  * @docsConstraint Put a quiz after its explanation; it tests understanding.
  * @docsConstraint `<Quiz />` needs a host generator; authored banks use sibling `quiz.json`.

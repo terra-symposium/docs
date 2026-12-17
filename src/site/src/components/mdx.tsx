@@ -14,7 +14,8 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import { quizDemoLeaf, quizDemoResponse } from './quiz-demo-fixture.js';
 import { DocsSiteIsland } from './DocsSiteIsland.js';
 import { NodesBlock } from '../../../../dist/lib/components/docs/blocks/index.js';
-import { CalloutIcon, calloutVariant, CodeBlock, DocsRichBlock } from '../../../../dist/lib/components/docs/blocks/index.js';
+import { validateNodesBlockData } from '../../../../dist/lib/lib/runtime/nodes.js';
+import { CalloutIcon, calloutHue, calloutHueStyle, calloutVariant, CodeBlock, DocsRichBlock } from '../../../../dist/lib/components/docs/blocks/index.js';
 
 // TYPES
 import type { ComponentType, ReactNode, JSX } from 'react';
@@ -72,7 +73,7 @@ function asJson(val: unknown): unknown {
 export function DocsCallout({ kind, title, children }: MdxProps) {
   const safeKind = asText(kind).replace(/[^a-z0-9-]/gi, '') || 'note';
   return (
-    <Alert className="my-0 flow-root" data-docs-aside={safeKind} role="note" variant={calloutVariant(safeKind)}>
+    <Alert className="my-0 flow-root" data-callout-hue={calloutHue(safeKind) ?? 'neutral'} data-docs-aside={safeKind} role="note" style={calloutHueStyle(safeKind)} variant={calloutVariant(safeKind)}>
       <CalloutIcon kind={safeKind} />
       <AlertTitle>{asText(title) || (safeKind === 'note' ? 'Note' : safeKind)}</AlertTitle>
       <div className="flow copy">{children}</div>
@@ -90,7 +91,7 @@ export function DocsCallout({ kind, title, children }: MdxProps) {
  */
 export function DocsAccordion({ title, children }: MdxProps) {
   return (
-    <details className="docs-accordion-item group border-t border-primary-6 [&>*]:!my-0">
+    <details className="docs-accordion-item group border-t border-primary-6">
       <summary className="my-0 flex cursor-pointer list-none items-center justify-between gap-2 py-1.5 font-semibold text-primary-12 hover:underline focus-visible:outline-2 focus-visible:outline-primary-9 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
         {asText(title) || 'Details'}
         <span className="flex-none transition-transform duration-200 group-open:rotate-180" aria-hidden="true">
@@ -114,9 +115,18 @@ export function DocsAccordion({ title, children }: MdxProps) {
  */
 export function Nodes({ nodes, edges, ...props }: MdxProps) {
   const block = { _type: 'nodes', nodes: asJson(nodes), edges: asJson(edges), ...props };
+  const issue = validateNodesBlockData(block.nodes, block.edges);
+  if (issue) {
+    console.error(`[Docs] ${issue}`);
+    return <NodesErrorFallback issue={issue} />;
+  }
+  return <div data-docs-node-block={JSON.stringify(block)} className="my-4 w-full" style={{ height: Number(block.height) || 384 }} />;
+}
+
+function NodesErrorFallback({ issue }: { issue: string }) {
   return (
-    <div data-docs-node-block={JSON.stringify(block)} className="my-4 w-full" style={{ height: Number(block.height) || 384 }} role="img" aria-label="Loading process diagram">
-      Diagram loading…
+    <div className="my-4 rounded border border-destructive-7 p-3 text-sm text-destructive-11" data-docs-node-error="true" role="alert">
+      {issue}
     </div>
   );
 }
@@ -144,16 +154,31 @@ export function Code({ children, code: source, language: lang }: MdxProps) {
 
 // hygiene-ignore single-use -- Register the embed renderer under the MDX tag name in the exported component map.
 /**
- * Embeds an external MDX URL in a sandboxed lazy-loading frame.
+ * Embeds an external MDX URL in a lazy-loading frame.
  *
  * @param src - URL to embed.
  * @param title - Accessible frame title.
+ * @param width - Optional frame width.
+ * @param height - Optional frame height.
  *
- * @return Sandboxed iframe or a message when the URL is missing.
+ * @return Iframe or a message when the URL is missing.
  */
-export function Embed({ src, title }: MdxProps) {
+// @terra-test-source docs.site.mdx-embed.render
+export function Embed({ src, title, width, height }: MdxProps) {
   const href = asText(src);
-  return href ? <iframe title={asText(title) || 'Embedded content'} src={href} loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups" /> : <p>Embed URL unavailable</p>;
+  const isPdf = href.split(/[?#]/, 1)[0].toLowerCase().endsWith('.pdf');
+  return href ? (
+    <iframe
+      className="my-6 w-full border-0"
+      title={asText(title) || 'Embedded content'}
+      src={href}
+      loading="lazy"
+      sandbox={isPdf ? undefined : 'allow-scripts allow-same-origin allow-popups'}
+      style={{ width: asText(width) || '100%', height: asText(height) || '500px' }}
+    />
+  ) : (
+    <p>Embed URL unavailable</p>
+  );
 }
 
 // hygiene-ignore single-use -- Register the serialized-block renderer under the MDX tag name in the exported component map.
@@ -362,14 +387,24 @@ export function enhanceStaticTaskCheckboxes(root: ParentNode = document): void {
 export function enhanceStaticNodes(root: ParentNode = document): void {
   for (const mount of root.querySelectorAll<HTMLElement>('[data-docs-node-block]:not([data-docs-node-mounted])')) {
     try {
-      const block = JSON.parse(mount.dataset.docsNodeBlock ?? '') as never;
+      const block = JSON.parse(mount.dataset.docsNodeBlock ?? '') as Record<string, unknown>;
+      const issue = validateNodesBlockData(block.nodes, block.edges);
+      if (issue) {
+        console.error(`[Docs] ${issue}`);
+        mount.dataset.docsNodeMounted = 'error';
+        mount.removeAttribute('role');
+        createRoot(mount).render(createElement(NodesErrorFallback, { issue }));
+        continue;
+      }
       mount.dataset.docsNodeMounted = 'true';
       mount.removeAttribute('role');
       mount.removeAttribute('aria-label');
-      createRoot(mount).render(createElement(NodesBlock, { block }));
-    } catch {
-      mount.textContent = 'Diagram data could not be loaded.';
-      mount.setAttribute('role', 'alert');
+      createRoot(mount).render(createElement(NodesBlock, { block: block as never }));
+    } catch (error) {
+      console.error('[Docs] Diagram data could not be loaded.', error);
+      mount.dataset.docsNodeMounted = 'error';
+      mount.removeAttribute('role');
+      createRoot(mount).render(createElement(NodesErrorFallback, { issue: 'Diagram data could not be loaded. Check the Nodes JSON arrays.' }));
     }
   }
 }

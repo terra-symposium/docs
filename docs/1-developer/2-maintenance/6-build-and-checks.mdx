@@ -1,0 +1,56 @@
+---
+title: Build and checks
+description: Understand build configuration, test ownership, and verification evidence.
+---
+
+Use this page to find the configuration that owns a check and the test area that proves a behavior. The repository [Checks guide](/#checks) is the source for the complete command list; see [`tests/README.md`](https://github.com/Terra-Symposium/docs/blob/development/tests/README.md) for suite boundaries and evidence rules.
+
+## Build
+
+### Library
+
+`pnpm run build` compiles TypeScript from `config/tsconfig.json`, generates the block-reference cache, and builds the utility and prose styles. `package.json` owns the public exports, package scripts, and published file allowlist. Edit source files and rebuild generated output instead of editing `dist/` directly.
+
+### Site
+
+`src/site/config/astro.config.mjs` configures generated consumer sites. `config/astro.config.mjs` configures the component and test harness. The `config/tailwind.docs.config.mjs` and PostCSS settings feed the styles build. The site has separate content discovery, route, and rendering behavior; see [Site](/1-developer/0-overview/2-site/).
+
+## Check configuration
+
+### Types and lint
+
+`config/tsconfig.json` defines the package TypeScript boundary; `config/tsconfig.hygiene.json` and `config/hygiene.json` configure Hygiene checks. The root ESLint and Prettier files define JavaScript, TypeScript, and Markdown formatting. `config/.nvmrc` and `config/pnpm-lock.yaml` pin the toolchain and workspace dependencies.
+
+### Browser tests
+
+`config/playwright.config.ts` defines local browser runs with test harness routes. `config/playwright.published.config.ts` exercises generated consumer output; `config/playwright.static.config.ts` runs against the test site's static build. `config/playwright-selection.mjs` controls which cases participate in the published run. `config/tests.json` assigns test commands to CI.
+
+### Coverage map
+
+`config/test-coverage.json` maps selected functions and callbacks to assertion tests. The validator checks that inventory against the live source and test tree, but it does not discover source files omitted from the manifest. Compare its `sources` list with the repository before making a repo-wide coverage claim; each mapped test must assert the named behavior.
+
+## Test by behavior
+
+Keep tests beside the product area they exercise. The [`tests/README.md`](https://github.com/Terra-Symposium/docs/blob/development/tests/README.md) owns the detailed test authoring rules.
+
+| Test area                          | Main responsibility                                     |
+| ---------------------------------- | ------------------------------------------------------- |
+| `tests/authoring/`                 | Markdown conversion, blocks, quizzes, and editor flows. |
+| `tests/datatable/`                 | Table helpers, persistence payloads, and rendered UI.   |
+| `tests/workspace/`                 | Local and hosted workspace state and navigation.        |
+| `tests/site/`                      | Astro setup, routes, assets, and deployed behavior.     |
+| `tests/flow/`                      | Diagram layout and node behavior.                       |
+| `tests/package/`                   | Public exports and package contracts.                   |
+| `tests/tooling/`, `tests/scripts/` | CLI, fixture, audit, and suite-runner behavior.         |
+| `tests/reporting/`                 | Test report merge and retention.                        |
+| `packages/skills/tests/`           | Skills compiler behavior.                               |
+
+Unit tests prove functions and contracts. Browser tests prove visible behavior and state transitions. For changes to appearance or responsive layout, inspect the affected route at the relevant viewport in addition to checking assertions.
+
+## Harnesses
+
+Use `tests/harnesses/` for deterministic pages, data, adapters, and failure states used by automated tests. Keep test-only controls out of the navigable product tree. Mock host and network behavior unless a test owns that integration boundary.
+
+## Evidence
+
+`tests/results/` contains generated workbook and presentation reports; browser traces and screenshots are also generated evidence. Inspect the report from the run you just performed. A Playwright listing proves discovery, not execution. Generated `dist/`, caches, dependencies, and test results are not source files to document as product behavior.

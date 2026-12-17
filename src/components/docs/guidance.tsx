@@ -95,6 +95,25 @@ COMPONENTS
  * @param entry Generated fields for one block, sourced from its implementation TSDoc.
  *
  * @returns The reader purpose, example tabs, and Do, Do not, and insertion accordions.
+ *
+ * @docsId guidance
+ * @docsPageSlug guidance
+ * @docsUseWhen A page needs concise purpose, source, rendered example, and authoring rules in one reference.
+ * @docsConstraint Keep guidance beside the source implementation.
+ * @docsConstraint Preserve both rendered output and authored syntax.
+ * @docsDo Explain the intended use before showing code.
+ * @docsDo Keep implementation parameters discoverable.
+ * @docsDont Do not duplicate generated source guidance in Markdown pages.
+ * @docsTip Treat missing source tags as a generation error.
+ * @docsInsertionStep Add guidance tags beside the exported renderer or parser.
+ * @docsInsertionStep Add the page slug to the source TSDoc.
+ * @docsInsertionStep Regenerate and inspect the reference page.
+ * @docsSyntax
+ * ```mdx
+ * <BlockReference block="nodes" />
+ * ```
+ * @docsRenderedExample
+ * The page is built from the block's source TSDoc and generated demo data.
  */
 // @terra-test-source docs.block-guidance.render
 export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Element {

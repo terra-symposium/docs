@@ -1,0 +1,108 @@
+---
+title: Editor
+description: Configure Docs editing, blocks, Markdown conversion, and rendering.
+---
+
+## Choose the editor
+
+`DocsValue` is an array of Portable Text blocks. A host supplies it to `DocsEditor`; an edit callback reports the next value. The host owns state, access, and persistence. Choose [Workspace](/1-developer/1-components/0-workspace/) when readers need routes and a document tree.
+
+Use `DocsEditor` for a controlled document. Edit mode reports changes to the host; view mode displays the supplied value. When the host stores Markdown, use `DocsMd` for a React view or `renderMd` for server-rendered HTML.
+
+### Props
+
+`DocsEditor` has exactly five props. `mode` narrows the callback contract in TypeScript.
+
+| Prop        | Edit                                  | Read                     |
+| ----------- | ------------------------------------- | ------------------------ |
+| `mode`      | `"edit"`                              | `"view"`                 |
+| `value`     | Required controlled `DocsValue`       | Required `DocsValue`     |
+| `onChange`  | Required `(value: DocsValue) => void` | Not accepted             |
+| `className` | Optional root class                   | Optional root class      |
+| `blocks`    | Optional `DocsBlockOpts`              | Optional `DocsBlockOpts` |
+
+`ContentEditor` also accepts `content`, `readOnly`, `resetKey`, `nested`, `toolbar`, `docsAttachments`, `toolbarActions`, and `contentClassName`. Its `onChange` accepts `unknown[]`; its `blocks` and `className` serve the same purpose as above. Use it when one of those controls is needed; its `content` defaults to an empty array, `readOnly` and `nested` default to `false`, and `toolbar` defaults to `true`.
+
+## Modes
+
+|||[Edit]
+
+### Edit
+
+**When:** A host owns one editable document and its save action. **Input:** `DocsValue`. **Output:** updated values through `onChange`. The host stores and saves them.
+
+```tsx
+import { useState } from 'react';
+import { DocsEditor, type DocsValue } from '@terra-symposium/docs';
+
+function Page({ initial, save }: { initial: DocsValue; save: (value: DocsValue) => Promise<void> }) {
+  const [value, setValue] = useState(initial);
+  return (
+    <>
+      <DocsEditor mode="edit" value={value} onChange={setValue} />
+      <button onClick={() => void save(value)}>Save</button>
+    </>
+  );
+}
+```
+
+**Preview**
+
+![Controlled document with the edit toolbar](../0-overview/_surfaces/_docs.png)
+
+|||
+
+|||[Read]
+
+### Read
+
+**When:** The host has chosen the content a reader may see. **Input:** `DocsValue` for `DocsEditor`, or Markdown for `DocsMd` and `renderMd`. **Output:** a React document view or server-rendered HTML. These renderers do not save content.
+
+```tsx
+import { DocsEditor, DocsMd, renderMd, type DocsValue } from '@terra-symposium/docs';
+
+const source = '## Overview\n\nA document.';
+
+function PublishedPage({ value }: { value: DocsValue }) {
+  return (
+    <>
+      <DocsEditor mode="view" value={value} />
+      <DocsMd markdown={source} options={{ embed: false }} />
+    </>
+  );
+}
+
+const html = renderMd(source, { embed: false });
+```
+
+**Preview**
+
+![Code block rendered in a document view](./2-blocks/_ui/_block-examples/_code.png)
+
+|||
+
+## API
+
+These are the document editing and Markdown exports of `@terra-symposium/docs`. [Workspace](/1-developer/1-components/0-workspace/) covers routes and adapters; [Blocks](/1-developer/1-components/3-blocks/) covers block APIs and extensions.
+
+### Components
+
+| API                                                | What, when, and where                                                                                                     |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `DocsEditor`, `DocsProps`, `DocsMode`, `DocsValue` | Controlled single-document surface and its types; use for Edit or Read-only above. It wraps `ContentEditor`.              |
+| `ContentEditor`                                    | Lower-level editor; use for toolbar slots, attachments, nesting, and reset. Hosted workspaces use it for document bodies. |
+| `DocsMd`, `DocsMdProps`                            | Markdown-to-React view; use for preview or a read-only page. Local and static workspaces call it.                         |
+| `MdTabs`, `MdAccordions`                           | Render parsed Markdown groups from ordered items and a body callback; normally called by `DocsMd`.                        |
+
+Markdown conversion is implemented in `src/lib/docs/markdown.ts`, `src/lib/docs/local-markdown.ts`, and `src/lib/docs/markdown-model.ts`. React rendering and custom component registration are in `src/components/docs/view.tsx` and `src/lib/docs/custom-components.ts`. Text and image renderers are in `src/components/docs/blocks/text.tsx` and `src/components/docs/blocks/image.tsx`; quiz parsing and generation contracts are in `src/components/docs/quiz.tsx`.
+
+### Conversion
+
+| API                              | Input → output; when and where                                                                 |
+| -------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `mdToDocsVal(markdown, opts?)`   | Markdown plus `DocsBlockOpts` → `DocsValue`; local/static workspaces parse source for editing. |
+| `docsValToMd(value)`             | `DocsValue` → Markdown; local/static workspaces serialize edited content.                      |
+| `renderMd(markdown, opts?)`      | Markdown plus `DocsBlockOpts` → static HTML; use outside React for server output.              |
+| `mdHeadingDepthIssues(markdown)` | Markdown → one-based issue lines; `DocsMd` uses it before preview parsing.                     |
+
+`src/lib/index.ts` is the package entry point for the editor, conversion helpers, types, and related document APIs. Use the [block catalog](/1-developer/1-components/3-blocks/) for block-specific contracts and the [Workspace API](/1-developer/1-components/0-workspace/#api) for tree and host types.

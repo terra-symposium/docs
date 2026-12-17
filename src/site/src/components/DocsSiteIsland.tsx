@@ -10,18 +10,19 @@ IMPORTS
 // COMPONENTS
 import { Button } from '@terra-symposium/styling/ui';
 import { ErrBoundary } from '@terra-symposium/boundaries/react';
-import { DocsStaticWorkspace } from '../../../../dist/lib/components/workspace/index.js';
+import { DocsWorkspace } from '../../../../dist/lib/components/workspace/index.js';
 import { DocsSiteSearch } from './DocsSiteSearch.js';
 
 // TYPES
 import type { ComponentProps } from 'react';
+import type { DocsStaticWorkspace } from '../../../components/workspace/static.js';
 
 /*//////////////////////////////////////////////////
 CONFIG
 //////////////////////////////////////////////////*/
 
 const DOCS_SITE_COMPS = {
-  Workspace: DocsStaticWorkspace,
+  Workspace: DocsWorkspace,
   Search: DocsSiteSearch,
 };
 
@@ -41,7 +42,7 @@ COMPONENTS
 export function DocsSiteIsland({
   searchBase = '/',
   ...workspaceProps
-}: ComponentProps<typeof DOCS_SITE_COMPS.Workspace> & {
+}: ComponentProps<typeof DocsStaticWorkspace> & {
   searchBase?: string;
 }) {
   return (
@@ -70,7 +71,7 @@ export function DocsSiteIsland({
         )
       }
     >
-      <DOCS_SITE_COMPS.Workspace {...workspaceProps} />
+      <DOCS_SITE_COMPS.Workspace variant="static" {...workspaceProps} />
       <DOCS_SITE_COMPS.Search base={searchBase} />
     </ErrBoundary>
   );

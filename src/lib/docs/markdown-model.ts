@@ -49,7 +49,7 @@ type Token = {
 type SrcRange = { start: number; end: number };
 
 /**
- * Parsed opening tag fields needed to scan legacy component source.
+ * Parsed opening tag fields needed to scan canonical component source.
  */
 type JsxOpeningTag = {
   name: string;
@@ -357,8 +357,14 @@ function inline(
     }
     if (token.type === 'link') {
       const href = typeof token.href === 'string' ? token.href : '';
-      if (!href || !/^(?:https?:\/\/|mailto:|tel:|\/|\.\.?\/|#)/i.test(href)) {
-        result.push(span(token.raw, aMarks));
+      let permittedHref = false;
+      try {
+        permittedHref = ['http:', 'https:', 'mailto:', 'tel:'].includes(new URL(href, 'https://docs.invalid').protocol);
+      } catch {
+        permittedHref = false;
+      }
+      if (!href || !permittedHref) {
+        result.push(...inline(token.tokens, markDefs, inlineMath, aMarks));
         continue;
       }
       const mark = key();
@@ -433,7 +439,7 @@ function enabled(opts: DocsBlockOpts, type: string): boolean {
   // Imported Portable Text paragraphs are part of the document model itself,
   // not optional rich blocks. Canonical JSON directives let local hosts retain
   // their marks and inline objects without a lossy Markdown round trip.
-  if (type === 'block' || type === 'terraBlock') return true;
+  if (type === 'block') return true;
   if (type === 'blockGuidance') return Object.keys(opts.blockGuidanceEntries ?? {}).length > 0;
   // Tabs and accordions are Markdown syntax, not structured editor blocks.
   if (type === 'accordion' || type === 'tabs') return opts[type] !== false;
@@ -468,7 +474,7 @@ function rawPlaceholder(blocks: RichBlock[], markdown: string): string {
 /**
  * Finds fenced Markdown spans while skipping inline code and Code components.
  *
- * @param src Markdown or legacy JSX source to scan.
+ * @param src Markdown source to scan.
  *
  * @return Half-open source ranges, including the remainder for an unclosed fence.
  */
@@ -723,13 +729,11 @@ function codeBodyExpr(src: string, start: number): { value: string; end: number 
  */
 function jsxCompRange(src: string, opening: JsxOpeningTag): { bodyEnd: number; end: number } | undefined {
   if (opening.selfClosing) return { bodyEnd: opening.end, end: opening.end };
-  const expr = opening.name === 'Code' || opening.name === 'CodeBlock' ? codeBodyExpr(src, opening.end) : undefined;
+  const expr = opening.name === 'Code' ? codeBodyExpr(src, opening.end) : undefined;
   const closePattern = new RegExp(`<\\/${opening.name}\\s*>`, 'g');
   closePattern.lastIndex = expr?.end ?? opening.end;
   const close = closePattern.exec(src);
-  if (opening.name === 'Code' || opening.name === 'CodeBlock') {
-    // Older exported leaves can omit an end tag before the next Code block. Treat that next
-    // opening tag as the boundary instead of swallowing every following code sample.
+  if (opening.name === 'Code') {
     const nOpening = src.indexOf('<Code', expr?.end ?? opening.end);
     if (nOpening !== -1 && (!close || nOpening < close.index)) return { bodyEnd: nOpening, end: nOpening };
   }
@@ -757,7 +761,7 @@ function parseArrayAttr(val: unknown): unknown[] | undefined {
 /**
  * Replaces supported components outside code and structured Markdown blocks.
  *
- * @param src Markdown that may contain the legacy component syntax.
+ * @param src Markdown that may contain canonical Docs component syntax.
  * @param replace Converts each supported component or returns its source unchanged.
  *
  * @return Source with recognized component spans replaced by the callback output.
@@ -796,18 +800,7 @@ export function replaceCanonicalComponents(src: string, replace: (block: RichBlo
     }
     if (src[index] !== '<') continue;
     const opening = readJsxOpeningTag(src, index);
-    if (
-      !opening ||
-      !(
-        opening.name === 'Nodes' ||
-        opening.name === 'Code' ||
-        opening.name === 'CodeBlock' ||
-        opening.name === 'Embed' ||
-        opening.name === 'TsDocs' ||
-        opening.name === 'Quiz' ||
-        opening.name === 'DocsBlock'
-      )
-    )
+    if (!opening || !(opening.name === 'Nodes' || opening.name === 'Code' || opening.name === 'Embed' || opening.name === 'TsDocs' || opening.name === 'Quiz' || opening.name === 'DocsBlock'))
       continue;
     const comp = jsxCompRange(src, opening);
     if (!comp) continue;
@@ -850,7 +843,7 @@ export function replaceCanonicalComponents(src: string, replace: (block: RichBlo
               ...(attrs.data !== undefined ? { data: attrs.data } : {}),
             };
           }
-          if (opening.name === 'Code' || opening.name === 'CodeBlock') {
+          if (opening.name === 'Code') {
             const codeSrc = typeof attrs.source === 'string' ? attrs.source : undefined;
             const codeAttr = typeof attrs.code === 'string' ? attrs.code : undefined;
             return {
@@ -879,7 +872,7 @@ export function replaceCanonicalComponents(src: string, replace: (block: RichBlo
           return undefined;
         })(),
         src.slice(index, end),
-        (opening.name === 'Code' || opening.name === 'CodeBlock') &&
+        opening.name === 'Code' &&
           (() => {
             const preceding = src
               .slice(0, index)
@@ -1097,6 +1090,11 @@ function tableBlock(rows: Token[][], markdown: string, opts: DocsBlockOpts, head
  * @return Portable Text and rich Docs blocks representing the source.
  *
  * @docsId prose
+ * @docsPageSlug prose
+ * @docsPageSlug headings
+ * @docsPageSlug quotes
+ * @docsPageSlug links
+ * @docsPageSlug raw
  * @docsUseWhen Write a readable page with headings, paragraphs, inline emphasis, and links.
  * @docsConstraint Use H2 and H3 only; deeper headings are banned.
  * @docsConstraint Use short headings; put explanations in prose.
@@ -1221,6 +1219,41 @@ function parseMarkdown(markdown: string, opts: DocsBlockOpts, blocks: RichBlock[
       }),
   );
   let calloutSrc = fencedAccordions.restore(fencedAccordions.source);
+  // Parse callouts first so their rich placeholders can live inside a tab body.
+  const nestedCallouts: { start: number; end: number; placeholder: string }[] = [];
+  const nestedStack: { start: number; bodyStart: number; fenceLength: number; kind: string; title?: string }[] = [];
+  const nestedFences = codeFenceRanges(calloutSrc);
+  let nestedFenceIndex = 0;
+  let nestedOffset = 0;
+  while (nestedOffset < calloutSrc.length) {
+    const newline = calloutSrc.indexOf('\n', nestedOffset);
+    const end = newline === -1 ? calloutSrc.length : newline + 1;
+    const line = calloutSrc.slice(nestedOffset, end).replace(R_N_REGEX, '');
+    while (nestedFenceIndex < nestedFences.length && nestedOffset >= nestedFences[nestedFenceIndex]!.end) nestedFenceIndex += 1;
+    const fence = nestedFences[nestedFenceIndex];
+    if (fence && nestedOffset >= fence.start && nestedOffset < fence.end) {
+      nestedOffset = end;
+      continue;
+    }
+    const opened = line.match(/^\s*(:{3,})(note|tip|caution|danger|example|warning)(?:\[([^\]\n]*)\])?\s*$/);
+    if (opened) nestedStack.push({ start: nestedOffset, bodyStart: end, fenceLength: opened[1]!.length, kind: opened[2]!, ...(opened[3] ? { title: opened[3].trim() } : {}) });
+    else if (nestedStack.length > 0 && line.match(/^\s*(:{3,})\s*$/)?.[1]?.length === nestedStack.at(-1)!.fenceLength) {
+      const aside = nestedStack.pop();
+      if (aside) {
+        const body = calloutSrc.slice(aside.bodyStart, nestedOffset).trimEnd();
+        const block = {
+          _type: 'callout' as const,
+          kind: aside.kind,
+          title: aside.title || aside.kind,
+          content: parseMarkdown(body, opts, blocks),
+          ...(!DOCSBLOCK_D_PLACEHOLDER_REGEX.test(body) ? { markdown: body } : {}),
+        };
+        nestedCallouts.push({ start: aside.start, end, placeholder: richPlaceholder(blocks, block) });
+      }
+    }
+    nestedOffset = end;
+  }
+  for (const aside of nestedCallouts.sort((a, b) => b.start - a.start)) calloutSrc = calloutSrc.slice(0, aside.start) + aside.placeholder + calloutSrc.slice(aside.end);
   // Prettier treats custom group markers as ordinary Markdown and may join the
   // next callout directive to the title line. Separate it before scanning so
   // formatting a source file cannot turn rich blocks back into literal text.
@@ -1730,7 +1763,6 @@ function markdownInlineBlock(block: RichBlock): boolean {
     if (!onlyOwnFields(mark, ['_type', '_key', 'href']) || mark._type !== 'link' || typeof mark._key !== 'string' || typeof mark.href !== 'string') return false;
     links.add(mark._key);
   }
-  if (typeof block.children === 'string') return true;
   if (!Array.isArray(block.children)) return false;
   return block.children.every((c) => {
     if (!c || typeof c !== 'object') return false;
@@ -1759,12 +1791,7 @@ function blockContentToMarkdown(block: RichBlock): string {
       .filter((m): m is { _key: string; _type: string; href: string } => typeof m === 'object' && m !== null && '_key' in m && 'href' in m)
       .map((m) => [m._key, m.href]),
   );
-  const children: { _type?: string; text?: string; marks?: string[]; code?: string }[] =
-    typeof block.children === 'string'
-      ? [{ _type: 'span', text: block.children, marks: [] }]
-      : Array.isArray(block.children)
-        ? (block.children as { _type?: string; text?: string; marks?: string[]; code?: string }[])
-        : [];
+  const children = Array.isArray(block.children) ? (block.children as { _type?: string; text?: string; marks?: string[]; code?: string }[]) : [];
   const readable = children
     .map((c) => {
       if (c._type === 'math') return '$' + String(c.code ?? '') + '$';
@@ -1924,12 +1951,7 @@ function tableDirective(block: RichBlock): string {
  * @return Whether the block is a serializable bullet or numbered list item.
  */
 function isListBlock(block: RichBlock): boolean {
-  return (
-    (block._type === 'block' || block._type === 'terraBlock') &&
-    (block.listItem === 'bullet' || block.listItem === 'number') &&
-    (block.style === undefined || block.style === 'normal') &&
-    markdownInlineBlock(block)
-  );
+  return block._type === 'block' && (block.listItem === 'bullet' || block.listItem === 'number') && (block.style === undefined || block.style === 'normal') && markdownInlineBlock(block);
 }
 
 /**
@@ -1959,7 +1981,7 @@ function nestedMarkdown(block: Record<string, unknown>): string {
 function emptyPortableTextParagraph(val: unknown): boolean {
   if (!val || typeof val !== 'object') return false;
   const block = val as Record<string, unknown>;
-  if (block._type !== 'block' && block._type !== 'terraBlock') return false;
+  if (block._type !== 'block') return false;
   if (Object.keys(block).some((n) => !['_type', '_key', 'style', 'markDefs', 'children'].includes(n))) return false;
   if (block.listItem || (block.style !== undefined && block.style !== 'normal')) return false;
   if (Array.isArray(block.markDefs) && block.markDefs.length > 0) return false;
@@ -1988,7 +2010,7 @@ function semanticMarkdownVal(v: unknown): unknown {
   if (!v || typeof v !== 'object') return v;
   const block = v as Record<string, unknown>;
   const type = block._type;
-  if (type === 'block' || type === 'terraBlock') {
+  if (type === 'block') {
     const definitions = new Map(
       (Array.isArray(block.markDefs) ? block.markDefs : []).filter((i): i is Record<string, unknown> => Boolean(i) && typeof i === 'object').map((i) => [String(i._key ?? ''), semanticMarkdownVal(i)]),
     );
@@ -2142,7 +2164,7 @@ export function docsValToMd(val: DocsValue): string {
       continue;
     }
     index += 1;
-    if (item._type === 'block' || item._type === 'terraBlock') {
+    if (item._type === 'block') {
       if (!markdownInlineBlock(item) || item.listItem !== undefined) {
         result.push(richBlockDirective(item));
         continue;
@@ -2244,10 +2266,7 @@ export function docsValToMd(val: DocsValue): string {
                           (paragraph._type === 'docImage' &&
                             onlyOwnFields(paragraph as Record<string, unknown>, ['_type', '_key', 'alt', 'url', 'title', 'markdown']) &&
                             typeof paragraph.url === 'string') ||
-                          ((paragraph._type === 'block' || paragraph._type === 'terraBlock') &&
-                            markdownInlineBlock(paragraph) &&
-                            !paragraph.listItem &&
-                            (paragraph.style === undefined || paragraph.style === 'normal'))
+                          (paragraph._type === 'block' && markdownInlineBlock(paragraph) && !paragraph.listItem && (paragraph.style === undefined || paragraph.style === 'normal'))
                         ))
                           return false;
                         try {

@@ -33,18 +33,16 @@ export function isSidebarHidden(relativePath, frontmatter = {}) {
   return isPageHidden(relativePath, frontmatter) || path === 'agents' || path.startsWith('agents/');
 }
 
-/** Find a folder index that would make a tree or branch into a page. */
+/** Find an index page placed at a tree or branch level. */
 // @terra-test-source docs.site.visibility.container-index
 export function findContainerIndex(paths) {
   const files = paths.map((path) => path.replaceAll('\\', '/').replace(/^\/+/, ''));
   return files.find((file) => {
     const match = /^(.*\/)(index\.mdx?)$/i.exec(file);
     if (!match) return false;
-    const directory = match[1];
-    return files.some((candidate) => {
-      if (!candidate.startsWith(directory)) return false;
-      if (!/\.mdx?$/i.test(candidate)) return false;
-      return !/^(?:index\.mdx?|SKILL\.md)$/i.test(candidate.slice(directory.length));
-    });
+    const segments = match[1].split('/').filter(Boolean);
+    if (segments.some((segment) => segment.startsWith('_'))) return false;
+    const depth = segments.length;
+    return depth === 1 || depth === 2;
   });
 }

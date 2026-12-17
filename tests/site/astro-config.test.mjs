@@ -141,20 +141,20 @@ test('Docs CLI validates its mode before starting Astro with the resolved option
 test('Docs CLI rejects two Markdown files that resolve to the same route', async () => {
   const parent = await mkdtemp(join(tmpdir(), 'terra-docs-duplicate-route-'));
   try {
-    await mkdir(join(parent, 'docs', 'guide'), { recursive: true });
+    await mkdir(join(parent, 'docs', 'guide', 'section', 'page'), { recursive: true });
     await writeFile(join(parent, 'package.json'), JSON.stringify({ docs: {} }));
-    await writeFile(join(parent, 'docs', 'guide', 'index.md'), '# Markdown guide');
-    await writeFile(join(parent, 'docs', 'guide', 'index.mdx'), '# MDX guide');
+    await writeFile(join(parent, 'docs', 'guide', 'section', 'page', 'index.md'), '# Markdown guide');
+    await writeFile(join(parent, 'docs', 'guide', 'section', 'page', 'index.mdx'), '# MDX guide');
     const result = spawnSync(process.execPath, [join(resolve(dirname(fileURLToPath(import.meta.url)), '../..'), 'bin/docs.mjs'), 'build'], { cwd: parent, encoding: 'utf8' });
     assert.notEqual(result.status, 0);
-    assert.match(`${result.stdout}${result.stderr}`, /Duplicate Docs route "guide": docs\/guide\/index\.md and docs\/guide\/index\.mdx/);
+    assert.match(`${result.stdout}${result.stderr}`, /Duplicate Docs route "guide\/section\/page": docs\/guide\/section\/page\/index\.md and docs\/guide\/section\/page\/index\.mdx/);
     assert.doesNotMatch(`${result.stdout}${result.stderr}`, /Could not start Astro/);
   } finally {
     await rm(parent, { recursive: true, force: true });
   }
 });
 
-test('Docs CLI rejects an index page in a tree or branch', async () => {
+test('Docs CLI rejects index pages at tree and branch levels', async () => {
   const parent = await mkdtemp(join(tmpdir(), 'terra-docs-container-index-'));
   try {
     await mkdir(join(parent, 'docs', 'developer', 'repository'), { recursive: true });
@@ -164,6 +164,12 @@ test('Docs CLI rejects an index page in a tree or branch', async () => {
     const result = spawnSync(process.execPath, [join(resolve(dirname(fileURLToPath(import.meta.url)), '../..'), 'bin/docs.mjs'), 'build'], { cwd: parent, encoding: 'utf8' });
     assert.notEqual(result.status, 0);
     assert.match(`${result.stdout}${result.stderr}`, /Tree and branch folders cannot have index pages: docs\/developer\/index\.md/);
+
+    await rm(join(parent, 'docs', 'developer', 'index.md'));
+    await writeFile(join(parent, 'docs', 'developer', 'repository', 'index.md'), '# Repository');
+    const branchResult = spawnSync(process.execPath, [join(resolve(dirname(fileURLToPath(import.meta.url)), '../..'), 'bin/docs.mjs'), 'build'], { cwd: parent, encoding: 'utf8' });
+    assert.notEqual(branchResult.status, 0);
+    assert.match(`${branchResult.stdout}${branchResult.stderr}`, /Tree and branch folders cannot have index pages: docs\/developer\/repository\/index\.md/);
   } finally {
     await rm(parent, { recursive: true, force: true });
   }
@@ -172,9 +178,9 @@ test('Docs CLI rejects an index page in a tree or branch', async () => {
 test('Docs CLI rejects malformed YAML frontmatter before starting Astro', async () => {
   const parent = await mkdtemp(join(tmpdir(), 'terra-docs-invalid-frontmatter-'));
   try {
-    await mkdir(join(parent, 'docs', 'guide'), { recursive: true });
+    await mkdir(join(parent, 'docs', 'guide', 'section', 'page'), { recursive: true });
     await writeFile(join(parent, 'package.json'), JSON.stringify({ docs: {} }));
-    await writeFile(join(parent, 'docs', 'guide', 'index.md'), '---\ntitle: [broken\n---\n# Guide');
+    await writeFile(join(parent, 'docs', 'guide', 'section', 'page', 'index.md'), '---\ntitle: [broken\n---\n# Guide');
     const result = spawnSync(process.execPath, [join(resolve(dirname(fileURLToPath(import.meta.url)), '../..'), 'bin/docs.mjs'), 'build'], { cwd: parent, encoding: 'utf8' });
     const output = `${result.stdout}${result.stderr}`;
     assert.notEqual(result.status, 0);
@@ -188,15 +194,15 @@ test('Docs CLI rejects malformed YAML frontmatter before starting Astro', async 
 test('Docs CLI indexes agent pages and assets', async () => {
   const parent = await mkdtemp(join(tmpdir(), 'terra-docs-agent-content-'));
   try {
-    await mkdir(join(parent, 'docs', 'agents', 'review'), { recursive: true });
-    await mkdir(join(parent, 'docs', 'guide', 'assets'), { recursive: true });
+    await mkdir(join(parent, 'docs', 'agents', 'review', 'workflow'), { recursive: true });
+    await mkdir(join(parent, 'docs', 'guide', 'authoring', 'guide', 'assets'), { recursive: true });
     await writeFile(join(parent, 'package.json'), JSON.stringify({ docs: {} }));
     await writeFile(join(parent, 'docs', 'index.md'), '# Home');
-    await writeFile(join(parent, 'docs', 'guide', 'index.md'), '# Guide');
-    await writeFile(join(parent, 'docs', 'guide', 'SKILL.md'), '# Guide maintenance skill');
-    await writeFile(join(parent, 'docs', 'guide', 'assets', 'diagram.svg'), '<svg/>');
-    await writeFile(join(parent, 'docs', 'agents', 'review', 'index.md'), '# Review skill');
-    await writeFile(join(parent, 'docs', 'agents', 'review', 'example.json'), '{"sample":true}');
+    await writeFile(join(parent, 'docs', 'guide', 'authoring', 'guide', 'index.md'), '# Guide');
+    await writeFile(join(parent, 'docs', 'guide', 'authoring', 'guide', 'SKILL.md'), '# Guide maintenance skill');
+    await writeFile(join(parent, 'docs', 'guide', 'authoring', 'guide', 'assets', 'diagram.svg'), '<svg/>');
+    await writeFile(join(parent, 'docs', 'agents', 'review', 'workflow', 'index.md'), '# Review skill');
+    await writeFile(join(parent, 'docs', 'agents', 'review', 'workflow', 'example.json'), '{"sample":true}');
     const cli = join(resolve(dirname(fileURLToPath(import.meta.url)), '../..'), 'bin/docs.mjs');
     {
       const output = 'dist/docs';
@@ -206,12 +212,12 @@ test('Docs CLI indexes agent pages and assets', async () => {
       const resolvedOutput = `${await realpath(parent)}/${output}/`;
       assert.ok(astroOutput.includes(`directory: ${resolvedOutput}`), `Astro should resolve --out to ${resolvedOutput}; output was:\n${astroOutput}`);
       const index = JSON.parse(await readFile(join(parent, 'dist/public/_docs/search-index.json'), 'utf8'));
-      assert.ok(index.some((record) => record.href.includes('/guide/')));
-      assert.equal(index.filter((record) => record.href.includes('/guide/')).length, 1, 'the explicit index and SKILL.md must share one route');
+      assert.ok(index.some((record) => record.href.includes('/guide/authoring/guide/')));
+      assert.equal(index.filter((record) => record.href.includes('/guide/authoring/guide/')).length, 1, 'the explicit index and SKILL.md must share one route');
       const indexedAgent = index.some((record) => record.href.includes('/agents/review/'));
       assert.equal(indexedAgent, true);
-      assert.equal(await readFile(join(parent, 'dist/public/_docs/assets/guide/assets/diagram.svg'), 'utf8'), '<svg/>');
-      const assetPath = join(parent, 'dist/public/_docs/assets/agents/review/example.json');
+      assert.equal(await readFile(join(parent, 'dist/public/_docs/assets/guide/authoring/guide/assets/diagram.svg'), 'utf8'), '<svg/>');
+      const assetPath = join(parent, 'dist/public/_docs/assets/agents/review/workflow/example.json');
       assert.equal(await readFile(assetPath, 'utf8'), '{"sample":true}');
     }
   } finally {

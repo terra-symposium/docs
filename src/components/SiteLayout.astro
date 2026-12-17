@@ -21,7 +21,6 @@ import AstroErrorBoundary from '@terra-symposium/boundaries/astro-boundary';
 // TYPES
 import type {
   DocsAttachment,
-  DocsSection,
   DocsTree,
   DocsNavNode,
 } from '../../dist/lib/lib/index.js';
@@ -41,10 +40,6 @@ type Props = {
   hue?: number | null;
   nodes?: DocsNavNode[];
   trees?: DocsTree[];
-  /**
-   * @deprecated Use trees.
-   */
-  sections?: DocsSection[];
   currPath: string;
   rootPath?: string;
   markdown?: string;
@@ -72,7 +67,6 @@ const {
   hue,
   nodes = [],
   trees,
-  sections,
   currPath,
   rootPath = '/',
   markdown = '',
@@ -99,7 +93,6 @@ const siteIslandProps = {
   hue: siteHue,
   nodes,
   trees,
-  sections,
   currentPath: currPath,
   rootPath,
   markdown,

@@ -16,7 +16,7 @@ import { DocsMd } from '../../dist/lib/components/docs/view.js';
 import { renderMd } from '../../dist/lib/lib/docs/markdown.js';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { stringifyDocBody } from '../../dist/lib/lib/runtime/content.js';
-import { fromBlockJsx, toCodeJsx } from '../../dist/lib/lib/runtime/content.js';
+import { toCodeJsx } from '../../dist/lib/lib/runtime/content.js';
 
 // COMPONENTS
 import { DocsImage, DocsRichBlock, DocsTextBlock, docsImageRenderer } from '../../dist/lib/components/docs/blocks/index.js';
@@ -180,12 +180,6 @@ test.describe('Docs block conversion and rendering contracts', () => {
       assert.match(markdownRenderer, /Shared tab body/);
       assert.match(markdownRenderer, /Shared accordion body/);
     });
-    test('persisted JSX group wrappers are accepted only by the Markdown import adapter', () => {
-      const markdown = fromBlockJsx('<TabsGroup>\n<TabsItem title="Overview">\n<p>Existing record</p>\n</TabsItem>\n</TabsGroup>');
-      assert.match(markdown, /^\|\|\|\[Overview\]/);
-      assert.match(markdown, /Existing record/);
-      assert.doesNotMatch(markdown, /TabsGroup|TabsItem/);
-    });
     test('structured block containers round-trip without losing source fields', () => {
       for (const type of DOCS_BLOCK_TYPES.filter((item) => item !== 'accordion' && item !== 'tabs')) {
         const block = { _type: type, _key: 'stable', value: 'example', extra: { nested: true } };
@@ -196,8 +190,9 @@ test.describe('Docs block conversion and rendering contracts', () => {
         assert.equal(mdToDocsVal(docsValToMd(restored))[0].extra.nested, true);
       }
     });
-    test('authored CodeBlock stays a block while single backticks stay inline', () => {
-      const blocks = mdToDocsVal('<CodeBlock language="typescript" code={"const value = 1;"} />\n\nUse `value` here.');
+    test('canonical Code stays a block while single backticks stay inline', () => {
+      const code = toCodeJsx('```typescript\nconst value = 1;\n```');
+      const blocks = mdToDocsVal(`${code}\n\nUse \`value\` here.`);
       assert.equal(blocks[0]._type, 'code');
       assert.equal(blocks[0].language, 'typescript');
       assert.equal(blocks[0].value, 'const value = 1;');
@@ -313,6 +308,13 @@ test.describe('Docs block conversion and rendering contracts', () => {
       const tabHtml = renderToStaticMarkup(createElement(DocsMd, { markdown: src }));
       assert.match(tabHtml, /data-docs-editor-block="Nodes"/);
       assert.doesNotMatch(tabHtml, /&lt;Nodes/);
+    });
+    test('invalid Nodes payloads render an accessible error instead of an empty canvas', () => {
+      const html = renderToStaticMarkup(createElement(DocsRichBlock, { block: { _type: 'nodes', nodes: 'not-json', edges: '[]' } }));
+      assert.match(html, /data-docs-node-error="true"/);
+      assert.match(html, /role="alert"/);
+      assert.match(html, /nodes must be a JSON array/);
+      assert.doesNotMatch(html, /data-docs-editor-block="Nodes"/);
     });
     test('callout lists use the same grouped and nested structure as page lists', () => {
       const html = renderToStaticMarkup(
@@ -1468,7 +1470,6 @@ Identify suitable companies and provide:
       assert.doesNotMatch(markdown, /&amp;#39;|&amp;lt;|<Code>/);
       const src = '<table><tr><td><code>mode !== &#39;autonomous&#39;</code></td></tr></table>';
       assert.equal(toCodeJsx(src), src);
-      assert.equal(toCodeJsx('<CodeBlock language="typescript" code={"const value = 1;"} />'), '<Code language="typescript" source="const value = 1;" />');
     });
     test('HTML table math with letter subscripts is parsed before Markdown emphasis', () => {
       const formula = String.raw`\vec{F}_{A \to B} = -\vec{F}_{B \to A}`;

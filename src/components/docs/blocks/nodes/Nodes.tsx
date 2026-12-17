@@ -482,7 +482,6 @@ const FLOW_COMPS = {
    * @param onDeleteEdge Callback receiving the identifier of the edge to delete.
    * @param onAutoLayout Callback that requests automatic layout of the graph.
    * @param onReady Optional callback invoked when the canvas is ready to use.
-   * @param interactive Whether the canvas allows interactive graph gestures such as node dragging.
    * @param editable Whether graph operations may update and commit the graph data.
    * @param isFocused Whether the canvas currently owns keyboard focus.
    * @param height Height of the React Flow viewport in pixels.
@@ -518,7 +517,6 @@ const FLOW_COMPS = {
     onDeleteEdge,
     onAutoLayout,
     onReady,
-    interactive,
     editable,
     isFocused,
     height,
@@ -551,7 +549,6 @@ const FLOW_COMPS = {
     onDeleteEdge: (id: string) => void;
     onAutoLayout: () => void;
     onReady?: () => void;
-    interactive: boolean;
     editable: boolean;
     isFocused: boolean;
     height: number;
@@ -780,7 +777,7 @@ const FLOW_COMPS = {
               panOnScroll={isFocused}
               zoomOnPinch={true}
               preventScrolling={false}
-              nodesDraggable={interactive || editable}
+              nodesDraggable={editable}
               nodesConnectable={editable}
               elementsSelectable={true}
               panOnDrag={false}
@@ -1075,7 +1072,7 @@ COMPONENTS
  * @param nodeSep Separation between sibling nodes in automatic layout.
  * @param rankSep Separation between ranks in automatic layout.
  * @param proximityConnect Whether automatic layout may connect eligible nearby nodes.
- * @param interactive Whether users can interact with the canvas, including dragging nodes.
+ * @param interactive Whether to apply the canvas's interactive visual treatment.
  * @param height Optional canvas height in pixels; the measured height is used when omitted.
  * @param onCommit Callback receiving the normalized node and edge arrays after a graph edit.
  * @param onAddContent Optional callback that inserts Docs content at a canvas position.
@@ -1913,7 +1910,6 @@ export default function Nodes({
                 };
               });
             }, [writeGraph])}
-            interactive={interactive}
             editable={permitted}
             isFocused={isFocused}
             height={typeof height === 'number' && Number.isFinite(height) ? height : internalHeight}

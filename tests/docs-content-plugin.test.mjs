@@ -10,7 +10,7 @@ IMPORTS
 // API
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { adaptDocsGroups, adaptMdxCodeFences } from '../src/site/docs-content-plugin.mjs';
+import { adaptDocsGroups, adaptMdxCodeFences, docsAssetContentType } from '../src/site/docs-content-plugin.mjs';
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -45,4 +45,10 @@ test('repository MDX routes fenced code through the Styling Code component', () 
   const adapted = adaptMdxCodeFences('```sh\npnpm run build\n```');
   assert.match(adapted, /<Code language=\{"sh"\} code=\{"pnpm run build"\} \/>/);
   assert.doesNotMatch(adapted, /```|<pre/);
+});
+
+test('local Docs assets use inline PDF content type for browser embeds', () => {
+  assert.equal(docsAssetContentType('/docs/marketing/checklist.PDF'), 'application/pdf');
+  assert.equal(docsAssetContentType('/docs/marketing/logo.svg'), 'image/svg+xml');
+  assert.equal(docsAssetContentType('/docs/marketing/archive.zip'), 'application/octet-stream');
 });

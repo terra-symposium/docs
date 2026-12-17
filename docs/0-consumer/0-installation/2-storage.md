@@ -5,7 +5,7 @@ sidebar:
   hidden: true
 ---
 
-Storage is a separate choice from the application workflow. Local documents live in a project checkout and can be rendered with `DocsLocalWorkspace` without an account or server. Remote documents live in a storage service, outside the project's tracked `docs/` tree. A build can stage them before generating pages. For browser editing backed by that service, mount `DocsWorkspace` and implement the `DocsHostAdapter` operations required for drafts, publishing, history, and attachment upload. The standalone editor component is controlled: the host supplies `value` and receives edits in `onChange`.
+Storage is a separate choice from the application workflow. Local documents live in a project checkout and can be rendered with `DocsWorkspace` with `variant="local"` without an account or server. Remote documents live in a storage service, outside the project's tracked `docs/` tree. A build can stage them before generating pages. For browser editing backed by that service, mount `DocsWorkspace` and implement the `DocsHostAdapter` operations required for drafts, publishing, history, and attachment upload. The standalone editor component is controlled: the host supplies `value` and receives edits in `onChange`.
 
 ## Transfer between sources
 

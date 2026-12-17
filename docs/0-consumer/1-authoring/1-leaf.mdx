@@ -26,21 +26,21 @@ Choose the closest audience profile, then adapt it to the person and task:
 The profile sets the level of detail and the kind of help the reader needs. Use this sequence to turn that audience into a page:
 
 <Nodes
-  nodes={`[
-    {"id":"audience","type":"origin","data":{"title":"Audience"}},
-    {"id":"goal","type":"process","data":{"title":"Reader goal"}},
-    {"id":"sources","type":"process","data":{"title":"Sources"}},
-    {"id":"outline","type":"process","data":{"title":"Outline"}},
-    {"id":"draft","type":"process","data":{"title":"Draft"}},
-    {"id":"review","type":"terminator","data":{"title":"Review"}}
-  ]`}
-  edges={`[
-    {"id":"audience-goal","source":"audience","target":"goal"},
-    {"id":"goal-sources","source":"goal","target":"sources"},
-    {"id":"sources-outline","source":"sources","target":"outline"},
-    {"id":"outline-draft","source":"outline","target":"draft"},
-    {"id":"draft-review","source":"draft","target":"review"}
-  ]`}
+  nodes={[
+    { id: 'audience', type: 'origin', data: { title: 'Audience' } },
+    { id: 'goal', type: 'process', data: { title: 'Reader goal' } },
+    { id: 'sources', type: 'process', data: { title: 'Sources' } },
+    { id: 'outline', type: 'process', data: { title: 'Outline' } },
+    { id: 'draft', type: 'process', data: { title: 'Draft' } },
+    { id: 'review', type: 'terminator', data: { title: 'Review' } },
+  ]}
+  edges={[
+    { id: 'audience-goal', source: 'audience', target: 'goal' },
+    { id: 'goal-sources', source: 'goal', target: 'sources' },
+    { id: 'sources-outline', source: 'sources', target: 'outline' },
+    { id: 'outline-draft', source: 'outline', target: 'draft' },
+    { id: 'draft-review', source: 'draft', target: 'review' },
+  ]}
 />
 
 ## Goal
@@ -117,13 +117,17 @@ For learning pages, omit practice questions by default. Add one final quiz only 
 
 Before drafting, write a short outline. Keep independent topics at the same level; nest a topic only when it is part of its parent. Use the [Blocks reference](/0-consumer/1-authoring/2-blocks/) to choose and validate rendered structures.
 
-Use the registered `<Nodes>` block for a real process sequence, dependency, hand-off, or state transition. Do not rebuild it with styled `<div>` elements, text arrows, or SVG. Follow the [Nodes syntax](/0-consumer/1-authoring/2-blocks/#nodes) for the file type and copy the [Nodes fixture](/1-developer/5-verification/5-nodes/) for MDX. Markdown uses JSON array attributes; MDX uses JavaScript array props. Keep each node and edge object on one line, and use the ignore syntax for that file type only when Prettier would expand them. Check the target host's component map or Markdown renderer instead of adding an ad hoc page import. Render the page and confirm the diagram appears with its labels and connections; fix an undefined component or raw source before reporting.
+Use the registered `<Nodes>` block for a real process sequence, dependency, hand-off, or state transition. Do not rebuild it with styled `<div>` elements, text arrows, or SVG. Follow the [Nodes syntax](/0-consumer/1-authoring/2-blocks/#nodes) and the rendered [Nodes example](/1-developer/1-components/2-blocks/12-nodes/) for MDX. In MDX, pass both `nodes` and `edges` as JavaScript arrays so Prettier can put each object on its own line when saving. Do not put either array inside a template string: Prettier preserves template-string contents and cannot reformat their JSON. Markdown uses JSON array attributes; keep that JSON valid and format each object on its own line manually because Markdown treats the tag as raw source. Check the target host's component map or Markdown renderer instead of adding an ad hoc page import. Render the page and confirm the diagram appears with its labels and connections; fix an undefined component or raw source before reporting.
 
 Remove repeated or unfinished material and transitions that only announce a block. Introduce a table or visual by explaining what it shows and why it follows here.
 
 ## Authoring
 
 Set the leaf's title and description in frontmatter. The title names the reader's task or subject; the description states the concrete result the page enables. Keep the description at or below 85 characters. Reject generic descriptions such as “Guide to Hygiene” or “Overview.”
+
+In MDX, use a single-line `{/* ... */}` comment only for authoring context that is not clear from the visible page and may matter during later editing. Remove comments that repeat the prose or no longer clarify intent.
+
+Use the shortest complete title and heading that a reader can understand in context. Do not repeat the frontmatter title as a body heading or opening sentence, and do not restate the description in the introduction. Remove words already supplied by the page or parent heading. Do not repeat a table's categories in headings or prose; add a section only when it teaches a distinct point.
 
 | Weak description         | Outcome-led description                                         |
 | ------------------------ | --------------------------------------------------------------- |
@@ -132,6 +136,7 @@ Set the leaf's title and description in frontmatter. The title names the reader'
 
 - Keep titles at or below 48 characters.
 - Keep descriptions at or below 85 characters.
+- Keep titles and headings concise; remove repeated metadata and section content.
 - Keep each list item to one point and at or below 75 visible characters.
 
 Design each list to answer one question. When a list has more than five items, group them under meaningful categories or choose a more suitable structure. Consecutive lists do not make a long list shorter.
@@ -142,4 +147,8 @@ Use [Tree](/0-consumer/1-authoring/0-tree/) to place the page and form its route
 
 Read the rendered page from top to bottom at desktop and narrow widths. Open its controls and inspect links, images, and attachments. Check that the page teaches its named subject and that every source point remains represented.
 
-Use the Critique task in [Tasks](/0-consumer/1-authoring/3-tasks/) for an independent review. Do not call a page complete when required sources or rendered states remain unchecked.
+For a branch or tree, audit every leaf and attachment in scope. Keep a source-to-page map: each distinct claim, condition, procedure, example, and caveat must have a clear home. Search results help find material but do not prove coverage; read the source and current rendered page.
+
+Check the heading hierarchy, internal links and fragments, metadata, list lengths, assets, and every interactive state. Open each tab and accordion; confirm its full content is present and the control still fits at a narrow width. Inspect images in context for a relevant crop, specific alt text, and no rendered caption. Verify diagrams and routes in the built site, not only in source.
+
+Use the Critique task in [Tasks](/0-consumer/1-authoring/3-tasks/) for an independent review. Record the exact routes and states inspected, and name any missing source or incomplete check. Do not call a page complete when required sources or rendered states remain unchecked.

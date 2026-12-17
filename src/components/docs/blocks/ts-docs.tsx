@@ -135,6 +135,8 @@ function TsDocsRenderer({ scope, className }: { scope?: string; className?: stri
  * @return The selected API reference, or `null` when the block has no scope.
  *
  * @docsId typescript-docs
+ * @docsPageSlug typescript-references
+ * @docsPageTitle typescript-references | TypeScript references
  * @docsUseWhen Readers need API details after they understand the task the API supports.
  * @docsConstraint Use an API scope the host serves.
  * @docsConstraint Explain the task and the API’s relevance before the generated reference.

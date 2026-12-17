@@ -313,11 +313,11 @@ export function DocsLocalWorkspace(workspaceOpts: DocsLocalWorkspaceProps): JSX.
             }
             if (op === 'read.doc.attachments') {
               /**
-               * Resolves attachment metadata for a local page in the legacy Docs UI shape.
+               * Resolves attachment metadata with the display fields used by the workspace.
                *
                * @param contentPath Content path to resolve; omitted uses the current request.
                *
-               * @return Attachments for the resolved page, with legacy display fields added.
+               * @return Attachments for the resolved page, with workspace display fields added.
                */
               const attchsForPath = (contentPath?: string): DocsHostAttch[] => {
                 return ((contentPath ? resPage({ path: contentPath }) : (resPage(args) ?? aPage()))?.attachments ?? []).map((attch) => ({ ...attch, title: attch.name, isMd: false }));

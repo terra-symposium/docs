@@ -1,0 +1,48 @@
+---
+title: Hosted runtime
+description: Run Docs API handlers, authentication, and PostgreSQL persistence.
+---
+
+The hosted runtime serves the Docs client and backs workspace operations with PostgreSQL. It is separate from the static Astro site and from the `docs source` transfer commands. See [Workspace](/1-developer/1-components/0-workspace/) for the adapter contract.
+
+## Request flow
+
+`runtime/cli.mjs` reads a JSON configuration file, prepares the runtime for the target, and starts a Vite-backed development server or builds the client. The server sends ordinary page requests to Vite and handles `/api/*` requests through `runtime/server.mjs`. Set `DOCS_FUNCTIONS_PROXY_URL` in development to forward API requests to a deployed function host. Use `docs-instance dev --config docs.json --port 4000` to override the configured port.
+
+`runtime/netlify/docs.mjs` and `runtime/netlify/auth.mjs` adapt the request handlers to Netlify Functions. Build preparation copies the server modules and library output into `.netlify/docs-runtime/` and writes the instance configuration and schema there.
+
+## Pages and edits
+
+`GET /api/docs` returns the visible tree, selected document, current user, and available actions. `POST /api/docs` dispatches a typed Docs operation such as document reads or writes. The host resolves each path to a Markdown leaf; safe paths use lowercase, hyphenated segments and `.md` or `.mdx` files.
+
+The admin endpoint lists users and pages and grants or revokes supported warrants. The email-check endpoint validates an address through the auth service. Attachment reads currently return no stored assets; use an authorized host asset service if the deployment needs private attachments. `POST /api/docs` checks the user's session and warrant before dispatching each read or write; client-side capabilities do not grant API access.
+
+| Endpoint                     | Method        | Responsibility                              |
+| ---------------------------- | ------------- | ------------------------------------------- |
+| `/api/docs`                  | `GET`         | Read the tree, page, and session summary.   |
+| `/api/docs`                  | `POST`        | Dispatch an authorized Docs operation.      |
+| `/api/docs/admin/users`      | `GET`, `POST` | Inspect users or change supported warrants. |
+| `/api/docs/auth/check-email` | `POST`        | Check an address through Terra Auth.        |
+| `/api/auth/*`                | Auth methods  | Sign-in, sessions, and provider handoffs.   |
+
+## Storage
+
+Set the database URL in a server environment variable named by `database.environmentVariable`, one of its configured fallbacks, or a supported default such as `DATABASE_URL`. The runtime applies `runtime/schema.sql` under a PostgreSQL advisory lock, then creates its initial home page when the page table is empty. Keep the database URL and auth credentials out of client configuration.
+
+`docs_pages` stores current Markdown documents and their route metadata. `docs_page_versions` stores saved versions. User sessions, connected accounts, verification records, warrants, and runtime secrets use the auth tables declared in the schema. Back up the database before applying schema or migration changes.
+
+## Authentication and access
+
+The runtime uses `@terra-symposium/auth/server`. Configure provider IDs and admin email addresses in the server config. Google and Microsoft sign-in are enabled only when the configured provider is available from Terra Auth. Email sign-up also requires a complete SMTP configuration. If the auth broker is unavailable, the public Docs site remains available and those providers are not offered.
+
+When `auth.readAccess` is omitted or set to `public`, document reads are public. Set it to `warrants` to require a session and matching read warrant. Writes always require a session and a matching write warrant; admins can manage users and warrants. Configure at least one admin and retain an administrator when revoking access. A hidden page is not private unless the serving runtime enforces the access rule.
+
+## Develop and build
+
+Run the `docs-instance` CLI from the configured project root with its JSON config. `docs-instance dev --config docs.json` serves the client and API locally; set `DOCS_INSTANCE_LOCAL=1` to refuse non-local database hosts during local development. `docs-instance build --config docs.json` builds the client and prepares the Netlify function bundle. The app reads and applies the configured SQL schema at runtime under a PostgreSQL advisory lock. Deploy the generated client and functions together, then verify direct page routes and authenticated API calls on the host.
+
+## API
+
+The package exports `@terra-symposium/docs/runtime`, `@terra-symposium/docs/netlify/docs`, and `@terra-symposium/docs/netlify/auth`. The server entry exports `handleDocsRequest` and `handleAuthRequest`; pass the instance configuration and schema to each handler. Check the installed package declarations and deployment adapter for the exact host contract.
+
+Core request handling and adapters are in `runtime/server.mjs`, `runtime/netlify/`, and `src/lib/runtime/`. The client and its stylesheet are in `runtime/client/`; SQL schemas are in `runtime/schema.sql` and `runtime/netlify/schema.sql`. The workspace host adapter and its capability gates are in `src/lib/workspace/host-runtime.ts`.

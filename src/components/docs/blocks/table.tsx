@@ -287,6 +287,7 @@ function TableEditor({ attributes: attrs, children, node, path }: PortableTextBl
  * @return The table renderer in editable or read-only mode.
  *
  * @docsId tables
+ * @docsPageSlug tables
  * @docsUseWhen Compare repeated attributes that share meaningful columns.
  * @docsConstraint Use tables for one comparison with shared columns.
  * @docsConstraint Introduce each table and interpret it afterward.

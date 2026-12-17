@@ -575,7 +575,7 @@ export type Field = {
 };
 
 /**
- * Host-provided toolbar state kept as an open adapter for legacy integrations.
+ * Host-provided toolbar controls available to Docs editing surfaces.
  */
 export type EditorToolbarAdapter = {
   format?: (kind: string) => void;
@@ -710,39 +710,25 @@ export type DocsHostCapabilities = {
 };
 
 /**
- * Legacy host operation names grouped by the read/write permission they require.
+ * Host operation names grouped by the read/write permission they require.
  */
 export type DocsActionOperation = `read.${'asset' | 'doc' | 'external' | 'source' | 'util'}.${string}` | `read.${'tsdocs'}` | `write.${'asset' | 'attachment' | 'doc'}.${string}`;
 
 /**
- * Result envelope returned by a legacy host operation.
+ * Result envelope returned by a host operation.
  */
 export type DocsActionResult<T = unknown> = { data?: T; error?: unknown };
 
 /**
  * Route match produced by resolving a browser pathname against the host tree.
  */
-export type DocsResolvedRoute =
-  | {
-      treeId: string;
-      branchId?: string;
-      leafId?: string;
-      targetId: string;
-      pathname: string;
-    }
-  | {
-      /**
-       * Legacy top-level navigation ID. @deprecated Use treeId.
-       */
-      sectionId: string;
-      /**
-       * Legacy branch ID. @deprecated Use branchId.
-       */
-      groupId?: string;
-      leafId?: string;
-      targetId: string;
-      pathname: string;
-    };
+export type DocsResolvedRoute = {
+  treeId: string;
+  branchId?: string;
+  leafId?: string;
+  targetId: string;
+  pathname: string;
+};
 
 /**
  * Type contract for the stable host operations used by the shared UI.
@@ -791,7 +777,7 @@ export type DocsHostAdapter = {
    */
   navigationMode?: 'client' | 'document';
   /**
-   * Legacy action bridge for host-specific operations outside the stable contract.
+   * Host operation bridge for operations outside the fixed contracts.
    *
    * @param op Permission-scoped operation name understood by the host.
    * @param input Operation-specific payload; omitted when the operation takes no data.
@@ -967,17 +953,7 @@ export type DocsTree = {
   branches: DocsBranch[];
 };
 
-/**
- * Legacy name for a navigation branch, accepted for existing host data. @deprecated Use DocsBranch.
- */
-export type DocsGroup = DocsBranch;
-
-/**
- * Legacy name for a navigation tree, accepted for existing host data. @deprecated Use DocsTree with `branches`.
- */
-export type DocsSection = Omit<DocsTree, 'branches'> & { groups: DocsGroup[] };
-
-/** Portable Text types accepted by the loader, including legacy groups normalized to Markdown. */
+/** Portable Text block types supported by Docs. */
 export type DocsBlockType = (typeof import('./docs/block-types.js').DOCS_BLOCK_TYPES)[number];
 
 /** Structured editor blocks; tabs and accordions are authored only as Markdown syntax. */

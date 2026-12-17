@@ -52,6 +52,7 @@ COMPONENTS
  * @return The formatted math expression or editable math control.
  *
  * @docsId math
+ * @docsPageSlug math
  * @docsUseWhen A formula communicates a precise relationship that is awkward to express in prose.
  * @docsConstraint Use KaTeX syntax.
  * @docsConstraint Explain variables in nearby text.

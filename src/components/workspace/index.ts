@@ -8,7 +8,6 @@
 PUBLIC EXPORTS
 //////////////////////////////////////////////////*/
 
-export { DocsWorkspace } from './hosted.js';
-export { DocsLocalWorkspace, findDocsLocalPage } from './local.js';
-export { DocsStaticWorkspace } from './static.js';
+export { DocsWorkspace } from './Workspace.js';
+export { findDocsLocalPage } from './local.js';
 export { ExportDialog } from './export.js';

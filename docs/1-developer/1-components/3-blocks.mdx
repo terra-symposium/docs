@@ -1,0 +1,24 @@
+---
+title: Blocks
+description: Browse Docs block syntax, renderer options, and host extensions.
+---
+
+import { BlockCatalog } from '../../../src/site/src/components/BlockCatalog.tsx';
+
+## Catalog
+
+Search by name or purpose, then open a reference. The catalog includes the [DataTable reference](/1-developer/1-components/2-blocks/04-data-table/), a standalone editor for structured records with its interactive example and API on the same page.
+
+<BlockCatalog client:load />
+
+## Registry
+
+`DOCS_BLOCK_TYPES` lists the structured content blocks. `DOCS_BLOCK_FIELDS` and `defaultDocsBlock` define their shared schema and defaults; `DocsTextBlock`, `docsTextBlocks`, `DocsImage`, and `docsImageRenderer` are public renderers. Quiz block rendering and parsing are provided by `QuizBlock`, `QuizGenerator`, `parseQuiz`, and `parseGeneratedQuiz`. Each reference page pairs its rendered example with source-backed guidance and implementation details. DataTable belongs to this documentation catalog while remaining a standalone component rather than a Portable Text block.
+
+## Options
+
+`enabledDocsBlocks(opts)` returns editor insertions in toolbar order. The `blocks` option disables a renderer while retaining its source for recovery. Tabs and accordions are Markdown directives; they do not have insertion buttons. DataTable is documented alongside the built-in blocks because it shares their reference and demo workflow.
+
+## Authoring
+
+See the [authoring guide](/0-consumer/1-authoring/2-blocks/) for syntax and [Editor](/1-developer/1-components/1-editor/) for editing and conversion APIs. Renderer registrations and schemas live under `src/components/docs/blocks/`; DataTable implementation and exports live under `src/components/datatable/`.

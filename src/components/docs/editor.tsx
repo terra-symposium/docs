@@ -684,27 +684,14 @@ function normNestedContent(val: unknown, opts: DocsBlockOpts): unknown {
 }
 
 /**
- * Converts legacy strings and inline objects to editor-safe children while preserving unsupported source.
+ * Converts inline Portable Text objects to editor-safe children while preserving unsupported source.
  *
- * @param val Stored child value, including legacy strings or Portable Text members.
+ * @param val Stored Portable Text children.
  * @param opts Enabled block capabilities used to retain supported inline math.
- * @param blockKey Optional parent key used to create a stable child key for legacy text.
  *
  * @returns Child members with unsupported source preserved behind editor aliases.
  */
-function normTextChildren(val: unknown, opts: DocsBlockOpts, blockKey?: string): unknown[] {
-  if (typeof val === 'string') {
-    val = val
-      ? [
-          {
-            _key: `${blockKey ?? 'docs-block'}-text`,
-            _type: 'span',
-            marks: [],
-            text: val,
-          },
-        ]
-      : [];
-  }
+function normTextChildren(val: unknown, opts: DocsBlockOpts): unknown[] {
   if (!Array.isArray(val)) return [];
   return val.map((c) => {
     if (!isMem(c)) return c;
@@ -760,12 +747,12 @@ function toEditorVal(val: unknown[], opts: DocsBlockOpts = {}): EditorVal {
         _type: 'raw',
         markdown: docsValueToMarkdown([m] as unknown as Parameters<typeof docsValueToMarkdown>[0]),
       } as unknown as PortableTextBlock;
-    if (m._type === 'block' || m._type === 'terraBlock') {
-      const { c, children, ...rest } = m;
+    if (m._type === 'block') {
+      const { children, ...rest } = m;
       return {
         ...rest,
         _type: 'block',
-        children: normTextChildren(typeof children === 'string' ? children : Array.isArray(children) && children.length > 0 ? children : c, opts, typeof m._key === 'string' ? m._key : undefined),
+        children: normTextChildren(children, opts),
       } as unknown as PortableTextBlock;
     }
     if (m._type === 'todoBlock') return m as unknown as PortableTextBlock;

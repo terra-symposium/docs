@@ -11,7 +11,7 @@ IMPORTS
 import { useState } from 'react';
 
 // COMPONENTS
-import { DocsLocalWorkspace } from '../../src/components/workspace/index.js';
+import { DocsLocalWorkspace } from '../../src/components/workspace/local.js';
 import { StrictMode } from 'react';
 
 // TYPES

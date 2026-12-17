@@ -11,6 +11,7 @@ IMPORTS
 
 // API
 import { getHue } from '@terra-symposium/styling';
+import blockApi from '../../../../dist/cache/blocks-api.json';
 import { parse as parseYaml } from 'yaml';
 import { parseQuiz } from '../../../../dist/lib/components/docs/quiz.js';
 import { siteImageUrls } from '../../../lib/docs/local-markdown.js';
@@ -184,6 +185,8 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
     // @terra-test-source docs.site.catalog.build-page
     ([f, src]) => {
       const relativeFile = f.replace(/^\/docs\//, '');
+      const blockSlug = /^1-developer\/1-components\/2-blocks\/(?:\d+-)?([^/]+)\.mdx$/.exec(relativeFile)?.[1];
+      const blockReference = blockSlug ? blockApi[blockSlug as keyof typeof blockApi] : undefined;
       const authoredQuiz = authoredQuizzes.get(leafDir(f));
       if (!['index.md', 'index.mdx'].includes(relativeFile.toLowerCase()) && !relativeFile.includes('/')) throw new Error(`Markdown pages must be grouped in folders directly under docs/: ${f}`);
       const slug = f
@@ -222,6 +225,7 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
       }
       if ('order' in frontmatter || (frontmatter.sidebar && 'order' in frontmatter.sidebar)) throw new Error(`Docs page order comes from its filename, not frontmatter: ${f}`);
       const title =
+        blockReference?.title ??
         frontmatter.title ??
         (HygieneRegex.REGEX_S_S_S_M_REGEX().exec(markdown.replace(S_N_S_S_N_S_N_REGEX, ''))?.[1]?.trim() ||
           (slug.split('/').at(-1) || 'Overview').replace(G_REGEX(), ' ').replace(
@@ -235,7 +239,7 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
         slug,
         title,
         ...((frontmatter.sidebar?.label ?? frontmatter.label) ? { sidebarLabel: frontmatter.sidebar?.label ?? frontmatter.label } : {}),
-        description: frontmatter.description ?? '',
+        description: blockReference?.useWhen ?? frontmatter.description ?? '',
         ...(frontmatter.hue !== undefined ? { hue: frontmatter.hue } : {}),
         hidden: isSidebarHidden(relativeFile, frontmatter),
         markdown: siteImageUrls(markdown.replace(S_N_S_S_N_S_N_REGEX, ''), relativeFile, base),

@@ -1,0 +1,143 @@
+---
+title: Overview
+description: Choose a Docs surface, connect a host, and trace its content and access boundaries.
+---
+
+## Choose a surface
+
+Docs is a React package, a Markdown site generator, and a CLI. The React surfaces share document rendering, while each host chooses its own routes, storage, and access rules.
+
+### Editor or workspace
+
+Use `DocsEditor` when the host supplies one document's value and saves changes. Use `DocsWorkspace` when readers need a navigable tree.
+
+<Nodes
+  nodes={[
+    { id: 'start', type: 'origin', data: { title: 'What must readers open?' } },
+    { id: 'one', type: 'process', data: { title: 'One supplied document' } },
+    { id: 'many', type: 'process', data: { title: 'A navigable document tree' } },
+    { id: 'editor', type: 'terminator', data: { title: 'DocsEditor' } },
+    { id: 'workspace', type: 'terminator', data: { title: 'DocsWorkspace' } },
+  ]}
+  edges={[
+    { id: 'start-one', source: 'start', target: 'one', label: 'One' },
+    { id: 'start-many', source: 'start', target: 'many', label: 'Several' },
+    { id: 'one-editor', source: 'one', target: 'editor' },
+    { id: 'many-workspace', source: 'many', target: 'workspace' },
+  ]}
+  direction="TB"
+  showBg={false}
+  showCtrls={false}
+/>
+
+| Surface         | Reader task              | Host supplies                        | Preview                                                                                   |
+| --------------- | ------------------------ | ------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `DocsEditor`    | Edit one document        | `value`, `onChange`, and persistence | ![Single document editor and toolbar](./_surfaces/_docs.png)                              |
+| `DocsWorkspace` | Navigate a document tree | A variant, routes, and content       | ![Hosted workspace with navigation and editing controls](./_surfaces/_docs-workspace.png) |
+
+See [Editor](/1-developer/1-components/1-editor/#props) for single-document props and [Workspace](/1-developer/1-components/0-workspace/#api) for workspace contracts.
+
+### Choose a source
+
+Choose `variant="static"` when the host passes ready content, `variant="local"` for repository Markdown, or `variant="hosted"` for an application service. The variants use the same workspace surface; their data and save boundaries differ. The consumer [Getting Started guide](/0-consumer/0-installation/0-getting-started/) covers automatic and manual workflows.
+
+## Add a host
+
+Import Styling and Docs styles once in the host application:
+
+```tsx
+import { DocsEditor, DocsWorkspace } from '@terra-symposium/docs';
+import '@terra-symposium/styling/global.css';
+import '@terra-symposium/styling/effects.css';
+import '@terra-symposium/docs/utilities.css';
+import '@terra-symposium/docs/prose.css';
+```
+
+`DocsEditor` takes a controlled `value`. In edit mode, pass `onChange` and persist the new value in the host. It does not save the document itself.
+
+:::warning[Responsibliities]
+
+### Docs
+
+Docs renders supplied content, sanitizes authored HTML, and reports edits. Its UI capabilities express available actions, but do not authorize server access.
+
+### Host
+
+The host resolves private routes and attachment URLs, authenticates reads, authorizes writes, persists drafts and revisions, publishes documents, and keeps backups. Preserve the Docs sanitization pipeline when adding host rendering. Hiding a page from navigation does not protect its URL: static hosts restrict private content, and remote hosts protect reads, drafts, history, writes, and publication.
+
+:::
+
+|||[Static]
+
+### Static content
+
+Use a static workspace when the host already has the page content or navigation. Pass ordered trees and the current route. Keep attachment records with their leaf; trees and branches are grouping labels, not editable index documents.
+
+1. Build ordered `trees` of branches and leaves.
+2. Resolve `currentPath` and supply Markdown, structured `content`, or rendered content.
+3. Update the supplied content when host data changes.
+
+The Astro site shell is available at `@terra-symposium/docs/site-layout.astro`. Pass `breadcrumbParent={{ title, href }}` when a leaf belongs to a parent page.
+
+:::example[Problem dashboard]
+
+A Problem dashboard can pass the selected problem's explanation and related pages into a static workspace. As its data changes, the host updates the supplied page.
+
+:::
+
+|||
+
+|||[Local]
+
+### Repository Markdown
+
+Use `variant="local"` for repository files. Supply leaf pages, a route tree, and asset URLs. Save downloads edited Markdown; the host replaces the source file and commits it.
+
+1. Index Markdown leaves as `pages` and build the navigation `tree`.
+2. Pass `pathname` and `title` to open the selected leaf.
+3. Provide URLs for images and attachments.
+4. Download the edited Markdown, then replace and commit its source file.
+
+:::example[Repository handbook]
+
+A project handbook lists Markdown files in the Docs sidebar. A maintainer edits a page, downloads the result, and commits it with the project code.
+
+:::
+
+|||
+
+|||[Hosted]
+
+### Hosted service
+
+Use `variant="hosted"` and a `DocsHostAdapter` when an application service owns documents. The adapter connects route resolution, reads, mutations, drafts, publication, and attachment URLs as needed. A PostgreSQL CLI connection transfers document trees; it is not the browser editing API.
+
+1. Load the tree and published document in the route loader.
+2. Pass `host`, `tree`, `pathname`, `permission`, and `title`.
+3. Implement `host.invoke` for list and get, then add save for editors.
+4. Derive capabilities and permission from authentication.
+5. Add draft and publish operations when the service supports them.
+6. Resolve attachment URLs through authorized endpoints.
+
+Each operation returns `{ data }` or `{ error }`. The service authorizes every read and mutation. The `write.doc.save` input has no revision field, so the host API must add conflict detection when needed.
+
+:::example[Team knowledge base]
+
+A team knowledge base loads a tree from its API. Readers see published pages; editors save drafts and publish through authenticated endpoints.
+
+:::
+
+See the [Workspace API](/1-developer/1-components/0-workspace/#api) and the [storage guide](/0-consumer/0-installation/2-storage/) for source boundaries.
+
+|||
+
+## Next steps
+
+- [Editor](/1-developer/1-components/1-editor/) covers a controlled document.
+- [Workspace](/1-developer/1-components/0-workspace/) covers navigation, saving, and permission.
+- [Site](/1-developer/0-overview/2-site/) covers generated routes and deployment.
+- [CLI and sources](/1-developer/0-overview/3-cli-and-sources/) covers initialization and transfer.
+- [Styling](/1-developer/0-overview/1-styling/) covers visual tokens.
+- [Runtime](/1-developer/1-components/4-runtime/) covers hosted APIs and access.
+- [Build and checks](/1-developer/2-maintenance/6-build-and-checks/) covers build configuration.
+- [Repository map](/1-developer/2-maintenance/7-repository-map/) maps maintained files to their subsystem guides.

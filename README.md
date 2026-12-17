@@ -32,7 +32,7 @@ pnpm install --frozen-lockfile
 
 ### Usage
 
-Follow the [consumer getting started guide](docs/0-consumer/0-installation/0-getting-started.mdx) to choose a workflow and document source, initialise a site, run it, and publish it. See the [Docs technical review](docs/1-developer/0-components/2-technical-review.mdx) for code customization and architecture.
+Follow the [consumer getting started guide](docs/0-consumer/0-installation/0-getting-started.mdx) to choose a workflow and document source, initialise a site, run it, and publish it. See [Applications](docs/1-developer/0-overview/0-overview.mdx) for code customization and architecture.
 
 ### Starter template
 

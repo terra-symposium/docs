@@ -161,6 +161,7 @@ function langOf(v: string): string {
  * @remarks View mode can resolve source-backed blocks through the host adapter; edit mode never commits without the caller's callback.
  *
  * @docsId code
+ * @docsPageSlug code
  * @docsUseWhen Show a short literal or a copyable example that advances the reader's task.
  * @docsConstraint Use inline code for short identifiers and fenced code for examples.
  * @docsConstraint Label fenced blocks with their language.

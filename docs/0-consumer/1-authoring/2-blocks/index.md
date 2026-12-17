@@ -20,6 +20,12 @@ Start with the reader's question and the relationship the page must show. Pick t
 
 The table is a quick choice guide. Follow the sections below for each block's rules and rendered example.
 
+### Compose a varied page
+
+Keep prose as the reading path and add blocks when they make a different relationship easier to understand. Use a table for shared comparison fields, Tabs for complete parallel options, accordions for optional peer details, a callout for a nearby decision or warning, and an image or Nodes diagram when visible structure carries meaning. A good page can combine these forms; variety follows the source and reader's task, not a block quota.
+
+Avoid turning every paragraph into a block or repeating one block type for unrelated jobs. Introduce each substantial visual or structured block in the surrounding prose, then explain the takeaway when the reader may not infer it from the block alone.
+
 For fenced Docs blocks, place each delimiter on its own line and leave a blank line between the delimiter and its Markdown body. Check the result in the target renderer; MDX and host-specific schemas may parse different dialects.
 
 :::caution[Recheck the hierarchy]
@@ -102,7 +108,7 @@ Pipe tables suit simple comparisons. Preserve native HTML table markup when exis
 
 ### Diagrams
 
-Use the registered `<Nodes>` block for flow, dependencies, hand-offs, and state. Match the attribute syntax to the source file: Markdown uses JSON arrays with double-quoted keys and strings and no trailing commas; MDX uses JavaScript array props as shown in the [Nodes fixture](/1-developer/5-verification/5-nodes/). Inspect the host's renderer or MDX component map before adding imports or custom markup. Keep each node and edge object on one line. Preview every diagram to confirm its labels and connections render.
+Use the registered `<Nodes>` block for flow, dependencies, hand-offs, and state. Match the attribute syntax to the source file: Markdown uses JSON arrays with double-quoted keys and strings and no trailing commas; MDX uses JavaScript array props as shown in the rendered [Nodes example](/1-developer/1-components/2-blocks/12-nodes/). In MDX, pass both `nodes` and `edges` as JavaScript arrays so Prettier puts each object on its own line on save. Never put either array in a template string; Prettier preserves template-string contents and cannot reformat their JSON. In Markdown, format JSON arrays by hand with one object per line and use `prettier-ignore` only when needed. Inspect the host's renderer or MDX component map before adding imports or custom markup. Preview every diagram to confirm its labels and connections render.
 
 This diagram shows the boundary between editing and persistence:
 
@@ -144,7 +150,7 @@ Crop source images to the relevant content. Remove surrounding document headings
 
 ### Tabs
 
-Use tabs for related, parallel methods, versions, or configurations that answer the same question. Put each option's full explanation and example inside its tab. Keep shared facts outside. Do not hide a dependent sequence in tabs.
+Use tabs for related, parallel methods, versions, or configurations that answer the same question. Put each option's full explanation and example inside its tab. Keep shared facts outside. Do not hide a dependent sequence in tabs. Keep labels short enough to scan at a narrow width, and make each label identify a real alternative. Keep the parent section heading outside the group; add headings inside a panel only when that option has a meaningful subsection of its own.
 
 Adjacent tab sections form one choice. For example, these two commands offer equivalent installation methods:
 
@@ -164,6 +170,8 @@ npm install @terra-symposium/docs
 
 |||
 
+In review, activate every tab and confirm its full content, code, links, and media appear. Check that the labels fit and remain understandable at a narrow width.
+
 ===[Tabs example]
 
 <DocsBlock data='{"_type":"blockGuidance","id":"tabs"}' />
@@ -172,9 +180,11 @@ npm install @terra-symposium/docs
 
 ### Accordions
 
-Use an accordion group only for at least two optional, self-contained peers of the same kind. Give the group a meaningful heading and each item a concise label. Do not hide essential explanation, ordered steps, a schedule, or a whole lesson.
+Use an accordion group only for at least two optional, self-contained peers of the same kind. Give the group a meaningful heading and each item a concise label. Do not hide essential explanation, ordered steps, a schedule, or a whole lesson. The reader should understand the page without opening an accordion; the title should say what detail its item contains.
 
 Worked examples and troubleshooting cases may qualify when each item can be read independently. Quiz questions belong in a sibling `quiz.json`, never in accordions. For example size and callout rules, see [Asides](#asides).
+
+In review, open every item and check its complete content and links. Confirm the collapsed view still communicates that the information is optional and where to find it.
 
 These source examples are optional details that can be read independently:
 
@@ -219,7 +229,7 @@ Each question record has:
 - `prompt`: the question text.
 - `answer`: the solution in Markdown.
 
-Keep each value focused on its purpose. The static site validates the sibling JSON and presents one question at a time in the page-level Quiz dialog, with answers revealed on demand. A host using `DocsLocalWorkspace` or `DocsWorkspace` passes its parsed bank as `authoredQuiz`. The `<Quiz />` generator is a separate host-backed feature: it requires a configured generator, and generated results persist only when the host explicitly saves them.
+Keep each value focused on its purpose. The static site validates the sibling JSON and presents one question at a time in the page-level Quiz dialog, with answers revealed on demand. A host using `DocsWorkspace` with `variant="local"` or `DocsWorkspace` passes its parsed bank as `authoredQuiz`. The `<Quiz />` generator is a separate host-backed feature: it requires a configured generator, and generated results persist only when the host explicitly saves them.
 
 ```json
 {
@@ -295,4 +305,4 @@ Use `:::tip` for one short tip or warning. Do not use it for a quiz question or 
 
 ===
 
-For shared block contracts and host configuration, see the [API reference](/1-developer/0-components/1-api-reference/).
+For shared block contracts and host configuration, see the [API reference](/1-developer/1-components/3-blocks/).

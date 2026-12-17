@@ -14,7 +14,7 @@ import katex from 'katex';
 // COMPONENTS
 import * as HygieneRegex from '../../../lib/regex.mjs';
 import { Alert, AlertTitle } from '@terra-symposium/styling/ui';
-import { CalloutIcon, calloutVariant } from './callout.js';
+import { CalloutIcon, calloutHue, calloutHueStyle, calloutVariant } from './callout.js';
 import { BlockGuidance } from '../guidance.js';
 import { CodeBlock } from './code.js';
 import { DataTableContent } from '@terra-symposium/styling/ui';
@@ -51,7 +51,7 @@ function text(v: unknown): string {
 }
 
 /**
- * Accepts HTTP, HTTPS, and mailto destinations while rejecting other protocols.
+ * Accepts safe web, mail, telephone, and relative destinations while rejecting other protocols.
  *
  * @param val Candidate URL, including a permitted relative URL.
  *
@@ -60,7 +60,7 @@ function text(v: unknown): string {
 function sUrl(val: unknown): string | undefined {
   if (typeof val !== 'string' || !val.trim()) return undefined;
   try {
-    return ['https:', 'http:', 'mailto:'].includes(new URL(val, 'https://docs.invalid').protocol) ? val : undefined;
+    return ['https:', 'http:', 'mailto:', 'tel:'].includes(new URL(val, 'https://docs.invalid').protocol) ? val : undefined;
   } catch {
     return undefined;
   }
@@ -113,9 +113,7 @@ function PortableTextBlockView({ block: b }: { block: RichBlock }): JSX.Element 
     }
     return <span key={key}>{n}</span>;
   };
-  const rendered = (typeof b.children === 'string' ? [{ _type: 'span', text: b.children, marks: [] }] : Array.isArray(b.children) ? b.children : []).map((c, i) =>
-    renderPortableTextChild(c, `portable-${i}`),
-  );
+  const rendered = (Array.isArray(b.children) ? b.children : []).map((c, i) => renderPortableTextChild(c, `portable-${i}`));
   // prettier-ignore
   if (b.listItem === 'bullet')return <ul><li>{rendered}</li></ul>;
   // prettier-ignore
@@ -165,6 +163,9 @@ function NestedContent({ value: val, options: opts }: { value: unknown; options?
  * @returns The read-only React representation of one structured Docs block.
  *
  * @docsId embeds-and-custom-blocks
+ * @docsPageSlug embeds
+ * @docsPageSlug custom-blocks
+ * @docsPageTitle custom-blocks | Custom blocks
  * @docsUseWhen An external resource or host-registered component adds needed context at this point in the reading path.
  * @docsConstraint Embed only when readers need the resource in this page.
  * @docsConstraint Reusable leaf embeds need host registration.
@@ -225,7 +226,7 @@ export function DocsRichBlock({ block: b, options: opts }: { block: RichBlock; o
       const content = Array.isArray(b.content) ? (b.content as RichBlock[]) : [];
       const kind = text(b.kind).toLowerCase().replace(HygieneRegex.REGEX_A_Z0_9_GI_REGEX(), '') || 'note';
       return (
-        <Alert className="my-0 flow-root" data-docs-aside={kind} role="note" variant={calloutVariant(kind)}>
+        <Alert className="my-0 flow-root" data-callout-hue={calloutHue(kind) ?? 'neutral'} data-docs-aside={kind} role="note" style={calloutHueStyle(kind)} variant={calloutVariant(kind)}>
           <CalloutIcon kind={kind} />
           <AlertTitle>{text(b.title) || (kind === 'note' ? 'Note' : kind)}</AlertTitle>
           <div className="flow copy">

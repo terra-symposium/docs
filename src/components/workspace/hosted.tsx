@@ -32,7 +32,7 @@ import { keepDeepPath } from '../../lib/workspace/tree.js';
 import { actions } from '../../lib/runtime/action-proxy.js';
 import { mdTableToHtml } from '../../lib/runtime/content/markdown.js';
 import { toPortableBody } from '../../lib/runtime/leaf.js';
-import { cn, notify, isRec, setDocumentTitle } from '../../lib/runtime/runtime.js';
+import { cn, notify, setDocumentTitle } from '../../lib/runtime/runtime.js';
 import { dirname, docsRootPath } from '../../lib/runtime/shared.js';
 import { isDocBody } from '../../lib/runtime/schema.js';
 import { applyHue } from '@terra-symposium/styling';
@@ -153,7 +153,7 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
   }
   let hue = workspaceOpts.host.hue;
   const workspaceRoot = workspaceOpts.standalone || typeof document === 'undefined' ? null : (document.querySelector<HTMLElement>('[data-docs-site-root]') ?? document.documentElement);
-  for (const tgt of [aRoute?.leafId, aRoute && ('treeId' in aRoute ? aRoute.branchId : aRoute.groupId), aRoute && ('treeId' in aRoute ? aRoute.treeId : aRoute.sectionId), aRoute?.targetId]) {
+  for (const tgt of [aRoute?.leafId, aRoute?.branchId, aRoute?.treeId, aRoute?.targetId]) {
     if (!tgt) continue;
     const pending = workspaceOpts.tree
       .slice()
@@ -2134,7 +2134,7 @@ const EditorSurfaces = {
               readOnly={!editable}
               toolbarActions={<DocsToolbarActions activeMode="edit" editable={editable} size="sm" toolbar={editorRefs.toolbar} />}
               onChange={(c) => {
-                surface.onBodyChange(toPortableBody(c.map((b) => (isRec(b) && b._type === 'terraBlock' ? { ...b, _type: 'block' } : b))));
+                surface.onBodyChange(toPortableBody(c));
               }}
               resetKey={`${editor.draft.path}:${editor.version}`}
             />

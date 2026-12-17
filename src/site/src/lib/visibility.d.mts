@@ -25,5 +25,5 @@ export function isPageHidden(relativePath: string, frontmatter?: PageVisibilityM
 /** Whether a page is hidden from navigation, including agent guidance. */
 export function isSidebarHidden(relativePath: string, frontmatter?: PageVisibilityMetadata): boolean;
 
-/** Return a tree or branch index path when it has descendant Markdown pages. */
+/** Return an index path when its folder also contains a child Markdown page. */
 export function findContainerIndex(paths: string[]): string | undefined;

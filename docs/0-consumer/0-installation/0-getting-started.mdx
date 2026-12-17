@@ -27,12 +27,12 @@ pnpm dlx @terra-symposium/docs init my-docs
 
 |||[Manual]
 
-Customise your Docs site through a React application. See [Docs technical review](/1-developer/0-components/2-technical-review/) for the component contracts and customization options:
+Customise your Docs site through a React application. See [Applications](/1-developer/0-overview/0-overview/) for the component contracts and customization options:
 
 - Edit or display one document with `Docs`.
-- Read a local document tree with `DocsLocalWorkspace`.
+- Read a local document tree with `DocsWorkspace` with `variant="local"`.
 - Connect browser editing to a remote service with `DocsWorkspace`.
-- Supply your own site shell and navigation with `DocsSiteLayout` or `DocsStaticWorkspace`.
+- Supply your own site shell and navigation with `DocsWorkspace` with `variant="static"` or `DocsWorkspace` with `variant="static"`.
 - Register custom blocks or disable built-in blocks.
 - Add quiz generation and reference data.
 - Change the visual styling.
@@ -83,7 +83,7 @@ docs source connect postgres --url-env DOCS_DATABASE_URL --tree handbook
 
 Set `DOCS_DATABASE_URL` in the environment or CI secret store. The CLI creates the database table and saves only the environment variable name and tree name in `package.json`.
 
-For browser editing, connect an authenticated [remote workspace](/1-developer/0-components/2-technical-review/#connect-a-remote-workspace).
+For browser editing, connect an authenticated [remote workspace](/1-developer/0-overview/0-overview/#hosted-service).
 
 ### Transfer
 

@@ -121,6 +121,7 @@ function Img({ block }: { block: DocsImgBlock }): JSX.Element {
  * @return The image renderer in editable or read-only mode.
  *
  * @docsId images
+ * @docsPageSlug images
  * @docsUseWhen A visual explains a detail that prose or a diagram cannot show as clearly.
  * @docsConstraint Use images only for needed detail or spatial relationships.
  * @docsConstraint Give meaningful images specific alt text.

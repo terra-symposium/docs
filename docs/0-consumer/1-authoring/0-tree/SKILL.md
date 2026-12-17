@@ -4,8 +4,8 @@ description: Audit and standardise Docs navigation and attachment names before r
 metadata:
   related-files:
     - scripts/hygiene/tree/cli.mjs
-    - docs/1-developer/6-maintenance/4-tree-hygiene-guide.mdx
-    - docs/0-consumer/1-authoring/0-tree.md
+    - docs/1-developer/2-maintenance/4-tree-hygiene-guide.mdx
+    - docs/0-consumer/1-authoring/0-tree/index.mdx
 ---
 
 # Docs tree hygiene
@@ -13,7 +13,7 @@ metadata:
 ## Procedure
 
 1. Inspect the repository status and preserve unrelated work.
-2. Audit the Docs tree's meaning and intended sibling order. Identify duplicate leaves, merge candidates, attachment directories and ownership, `index.md`/`index.mdx` leaves, and inbound local page or asset references.
+2. Audit the Docs tree's meaning and intended sibling order. Identify duplicate leaves, merge candidates, attachment directories and ownership, tree/branch versus deeper leaf index pages, and inbound local page or asset references.
 3. Compare candidate duplicate pages and merge all unique material into the chosen canonical leaf. Remove only verified redundant copies. Make any intentional order corrections before using the fixer. The program cannot infer semantic equivalence or merge content.
 4. Run `pnpm run docs:tree:check -- <docs-root> --references <repository-root>` and review the entire rename map and collision report. Resolve collisions or ambiguous ownership before proceeding.
 5. Run `pnpm run docs:tree:fix -- <docs-root> --references <repository-root>` only after the semantic audit and merge are complete.

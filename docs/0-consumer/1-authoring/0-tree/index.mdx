@@ -19,9 +19,9 @@ Use this table to distinguish the three navigation levels:
 | 🪾 Branch | Related pages     | Direct leaves only           |
 | 🍁 Leaf   | One readable page | Markdown file or page folder |
 
-The table shows the allowed nesting: branches contain leaves, and leaves cannot contain navigable pages. Use a direct leaf when a branch needs an introduction. Split a leaf only when each page can serve a clear reader goal.
+The table shows the navigation levels: trees contain branches and direct leaves; branches contain direct leaves. Use a direct leaf when a branch needs an introduction. Split content only when each page serves a clear reader goal.
 
-Trees and branches are navigation groups, not pages. Do not put `index.md` or `index.mdx` in a folder that contains other leaves. Give an introduction its own named leaf. A leaf folder may use `index.md` or `index.mdx` because it has no child pages; the site home may use `docs/index.md` or `docs/index.mdx`.
+Trees and branches are navigation groups, not pages. Do not put `index.md` or `index.mdx` at the tree or branch level. A leaf folder may use an index page, including when it also contains nested leaf pages; the index owns the folder route and nested pages keep their own routes. The site home may use `docs/index.md` or `docs/index.mdx`.
 
 :::example[Rebuild source groups]
 
@@ -328,7 +328,7 @@ Follow the changed path as a reader. Check the tree, branch, leaf, and attachmen
 |||[Local]
 
 1. Build the site and open changed routes and asset links.
-2. Confirm each ordinary leaf has a direct `index.md`, each skill leaf retains `SKILL.md`, and no leaf has nested page folders.
+2. Confirm folder leaves use `index.md` or `index.mdx`, skill leaves retain `SKILL.md`, nested leaf pages have distinct routes, and attachments load.
 3. Check sidebar order, table of contents, and hidden leaf search behavior.
 4. Check direct URLs and host access rules.
 

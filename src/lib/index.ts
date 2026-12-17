@@ -3,9 +3,8 @@
  * Exports the public Docs types, utilities, and workspace entry points.
  */
 
-export { Docs, ContentEditor } from '../components/docs/editor.js';
-export { DocsSiteLayout } from '../components/SiteLayout.js';
-export { DocsStaticWorkspace } from '../components/workspace/index.js';
+export { ContentEditor } from '../components/docs/editor.js';
+export { Docs as DocsEditor } from '../components/docs/editor.js';
 export type { DocsMode, DocsProps, DocsValue } from './types.js';
 export { DocsNavigation } from '../components/workspace/navigation.js';
 export { DocsTextBlock, docsTextBlocks, DocsImage, docsImageRenderer } from '../components/docs/blocks/index.js';
@@ -20,8 +19,7 @@ export type { DocsBlockOpts, DocsBlockType, DocsEditorBlockType, RichBlock } fro
 export { QuizBlock, QuizGenerator } from '../components/docs/quiz.js';
 export { parseQuiz, parseGeneratedQuiz } from '../components/docs/quiz.js';
 export type { QuizDocument, QuizQuestion, QuizConfig, QuizBlockProps, QuizGenerationInput, QuizQuestionType } from './types.js';
-export { DocsWorkspace, DocsWorkspace as TerraDocsWorkspace } from '../components/workspace/index.js';
-export { DocsLocalWorkspace } from '../components/workspace/index.js';
+export { DocsWorkspace } from '../components/workspace/index.js';
 export type { DocsLocalPage, DocsLocalWorkspaceProps } from './types.js';
 export {
   renderCallout,
@@ -58,6 +56,5 @@ export type {
   DocsHostTreeNode,
   DocsHostUser,
   DocsWorkspaceProps,
-  DocsWorkspaceProps as TerraDocsWorkspaceProps,
 } from './types.js';
-export type { DocsAttachment, DocsLeaf, DocsBranch, DocsTree, DocsGroup, DocsSection } from './types.js';
+export type { DocsAttachment, DocsLeaf, DocsBranch, DocsTree } from './types.js';

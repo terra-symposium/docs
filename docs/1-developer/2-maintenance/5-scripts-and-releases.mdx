@@ -1,0 +1,36 @@
+---
+title: Scripts, starter, and releases
+description: Maintain repository tools, the starter, package exports, and releases.
+---
+
+## Repository tools
+
+Scripts own repeatable repository work. Update the relevant guide when a script's inputs or outputs change.
+
+| Area                                                | Responsibility                                   | Guide                                                              |
+| --------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------ |
+| `bin/`                                              | Package CLI for Docs projects                    | [CLI and sources](/1-developer/0-overview/3-cli-and-sources/)      |
+| `scripts/blocks-api.mjs`                            | Generates the block reference cache              | [Blocks](/1-developer/1-components/3-blocks/)                      |
+| `scripts/build-styles.mjs`                          | Builds the published Docs styles                 | [Styling](/1-developer/0-overview/1-styling/)                      |
+| `scripts/copy-runtime.mjs`                          | Copies hosted runtime files into builds          | [Runtime](/1-developer/1-components/4-runtime/)                    |
+| `scripts/hygiene/tree/`                             | Checks Docs tree names and approved path changes | [Docs tree hygiene](./4-tree-hygiene-guide/)                       |
+| `scripts/hygiene/docs/`                             | Checks authored Docs content                     | [Build and checks](/1-developer/2-maintenance/6-build-and-checks/) |
+| `scripts/hygiene-runner.mjs`, `scripts/hygiene.mjs` | Run source hygiene rules                         | [Build and checks](/1-developer/2-maintenance/6-build-and-checks/) |
+| `scripts/audit-utils.mjs`                           | Normalizes rendered code for audit comparisons   | [Build and checks](/1-developer/2-maintenance/6-build-and-checks/) |
+| `scripts/uni-audit.mjs`                             | Audits Unicode normalization                     | [Build and checks](/1-developer/2-maintenance/6-build-and-checks/) |
+
+`hygiene-runner.mjs` runs the repository's source hygiene rules. `audit-utils.mjs` supplies shared normalization for rendered code comparisons. `scripts/hygiene.mjs` is the command entry point for those checks.
+
+## Starter and skills
+
+`template/` contains the files copied by `docs init`. Keep its dependencies, scripts, and configuration aligned with the generated project. `packages/skills/` provides skill compilation for agent discovery; see [Skill authoring](./1-skill-authoring/).
+
+## Package release
+
+`package.json` is the source of truth for package exports, published files, commands, and supported Node versions. When changing a public path, verify the target exists and that the packed package includes it. Treat export removals and behavior changes as release compatibility changes.
+
+Record user facing package changes with Changesets in `.changeset/`. `.github/workflows/` owns CI and release automation; `CHANGELOG.md` records published changes. Keep the README's installation, setup, and command examples current.
+
+Use the package build and focused checks in [Build and checks](/1-developer/2-maintenance/6-build-and-checks/) before publishing. Inspect the package contents and public exports from the release artifact, not only the source tree.
+
+`packages/skills/` contains the compiler package, command, and copy step. The starter files are in `template/`; `.github/workflows/` owns repository check, publish, and skills automation. Root release metadata includes `.changeset/`, `CHANGELOG.md`, `LICENSE`, `README.md`, and the package manifest. See [Repository map](/1-developer/2-maintenance/7-repository-map/) for the full file-to-guide assignment.

@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { decodeNodesPayload, encodeNodesPayload, parseNodesMarkup } from '../../dist/lib/lib/runtime/nodes.js';
+import { decodeNodesPayload, encodeNodesPayload, parseNodesPayload, validateNodesBlockData } from '../../dist/lib/lib/runtime/nodes.js';
 
 // @terra-test-id docs.runtime.nodes.encode-payload
 test('docs.runtime.nodes.encode-payload sorts object keys and escapes MDX delimiters', () => {
@@ -22,11 +22,11 @@ test('docs.runtime.nodes.encode-payload sorts object keys and escapes MDX delimi
 });
 
 // @terra-test-id docs.runtime.nodes.decode-payload
-test('docs.runtime.nodes.decode-payload accepts raw, JSON, nested JSON, and quoted literal arrays', () => {
+test('docs.runtime.nodes.decode-payload accepts structured and canonical serialized arrays', () => {
   const payload = [{ id: 'node', data: { title: 'A `quote` and $value' } }];
   assert.deepEqual(decodeNodesPayload(payload), payload);
   assert.deepEqual(decodeNodesPayload(JSON.stringify(payload)), payload);
-  assert.deepEqual(decodeNodesPayload(JSON.stringify(JSON.stringify(payload))), payload);
+  assert.deepEqual(decodeNodesPayload(JSON.stringify(JSON.stringify(payload))), []);
   assert.deepEqual(decodeNodesPayload(encodeNodesPayload(payload)), payload);
   assert.deepEqual(decodeNodesPayload(''), []);
   assert.deepEqual(decodeNodesPayload('   '), []);
@@ -35,58 +35,18 @@ test('docs.runtime.nodes.decode-payload accepts raw, JSON, nested JSON, and quot
   assert.deepEqual(decodeNodesPayload('"not-json"'), []);
 });
 
-// @terra-test-id docs.runtime.nodes.parse-markup.tag
-// @terra-test-id docs.runtime.nodes.parse-markup.field-index
-// @terra-test-id docs.runtime.nodes.parse-markup.scalar
-// @terra-test-id docs.runtime.nodes.parse-markup.jsx
-// @terra-test-id docs.runtime.nodes.parse-markup.jsx-field
-test('docs.runtime.nodes.parse-markup converts Nodes JSX tags and resolves metadata values', () => {
-  const source = [
-    "import Nodes from '@src/pages/docs/_components/blocks/nodes';",
-    '<Nodes direction={metadata.direction} nodes={[{ id: "a", data: { title: "A > B" } }]} edges={[]} height={metadata.height} proximityConnect />',
-  ].join('\n');
-  const result = parseNodesMarkup(source, { direction: 'LR', height: 320 });
-  assert.doesNotMatch(result, /import Nodes/u);
-  assert.match(result, /direction="LR"/u);
-  assert.match(result, /height=\{320\}/u);
-  assert.match(result, /proximityConnect/u);
-  assert.match(result, /"title": "A > B"/u);
-  assert.match(result, /edges=\{`\[\s*\]`\}/u);
-  assert.equal(parseNodesMarkup('<Nodes direction="TB" unknown={value} />'), '<Nodes direction="TB" />');
-});
-
-// @terra-test-id docs.runtime.nodes.parse-markup.block
-// @terra-test-id docs.runtime.nodes.parse-markup.strip-quote-prefix
-// @terra-test-id docs.runtime.nodes.parse-markup.attribute-entry
-// @terra-test-id docs.runtime.nodes.parse-markup.attribute-key
-test('docs.runtime.nodes.parse-markup parses fenced YAML records and quoted block lines', () => {
-  const source = ['^^^', '> direction: LR', '> height: 300', '> nodes:', '>   - id: start', '>     type: origin', '>     data:', '>       title: Start', '> edges: []', '^^^'].join('\n');
-  const result = parseNodesMarkup(source);
-  assert.match(result, /direction="LR"/u);
-  assert.match(result, /height=\{300\}/u);
-  assert.match(result, /"id": "start"/u);
-  assert.match(result, /edges=\{`\[\s*\]`\}/u);
-});
-
-// @terra-test-id docs.runtime.nodes.parse-markup.assignment-line
-test('docs.runtime.nodes.parse-markup parses JSX-style assignment lines alongside YAML', () => {
-  const source = ['^^^', 'direction: TB', 'nodes = [{ id: "node-a", type: "origin", data: { title: "Input" } }] edges = [] height = 420 proximityConnect = true', '^^^'].join('\n');
-  const result = parseNodesMarkup(source);
-  assert.match(result, /direction="TB"/u);
-  assert.match(result, /height=\{420\}/u);
-  assert.match(result, /proximityConnect/u);
-  assert.match(result, /"id": "node-a"/u);
-  assert.match(result, /"title": "Input"/u);
-});
-
-// @terra-test-id docs.runtime.nodes.parse-markup.loose-literal
-test('docs.runtime.nodes.parse-markup quotes bare JS-like values and falls back safely', () => {
-  const looseRecord = ['^^^', 'nodes: [{ id: start, type: origin, data: { title: Start } }]', 'edges: []', 'direction: LR', '^^^'].join('\n');
-  const result = parseNodesMarkup(looseRecord);
-  assert.match(result, /"id": "start"/u);
-  assert.match(result, /"type": "origin"/u);
-  assert.match(parseNodesMarkup('^^^\n\n^^^'), /<Nodes nodes=\{`\[\s*\{ "data": \{ "title": "Start" \}, "id": "start", "type": "terminator" \}\s*\]`\} edges=\{`\[\s*\]`\} \/>/u);
-  const malformed = '^^^\nnodes:\n  - id: [invalid\n^^^';
-  assert.equal(parseNodesMarkup(malformed), malformed);
-  assert.equal(parseNodesMarkup('ordinary text'), 'ordinary text');
+// @terra-test-id docs.runtime.nodes.parse-payload
+// @terra-test-id docs.runtime.nodes.validation
+test('docs.runtime.nodes.validation reports malformed and disconnected diagrams', () => {
+  const nodes = [
+    { id: 'start', type: 'origin', data: { title: 'Start' } },
+    { id: 'finish', type: 'terminator', data: { title: 'Finish' } },
+  ];
+  assert.deepEqual(parseNodesPayload('not-json'), { items: [], valid: false });
+  assert.deepEqual(parseNodesPayload(JSON.stringify(JSON.stringify(nodes))), { items: [], valid: false });
+  assert.equal(validateNodesBlockData('not-json', '[]'), 'Diagram data is invalid: nodes must be a JSON array.');
+  assert.equal(validateNodesBlockData('[]', '[]'), 'Diagram data is invalid: add at least one node.');
+  assert.equal(validateNodesBlockData(nodes, '[{"id":"bad-edge","source":"start","target":"missing"}]'), 'Diagram data is invalid: edge "bad-edge" refers to a missing node.');
+  assert.equal(validateNodesBlockData(nodes, 'not-json'), 'Diagram data is invalid: edges must be a JSON array.');
+  assert.equal(validateNodesBlockData(nodes, [{ id: 'start-finish', source: 'start', target: 'finish' }]), undefined);
 });

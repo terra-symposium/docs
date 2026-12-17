@@ -1,0 +1,156 @@
+---
+title: CLI and sources
+description: Configure, build, and transfer a Docs site without mixing source boundaries.
+---
+
+## Site workflow
+
+The CLI initializes a project, previews local Markdown, and builds static output. These commands operate on the project's local files; deployment and browser editing belong to the host.
+
+### Commands
+
+| Command                 | Use it to                               | Result                                                            |
+| ----------------------- | --------------------------------------- | ----------------------------------------------------------------- |
+| `docs init <directory>` | Start a new Docs site.                  | Creates a starter project and installs its dependencies.          |
+| `docs dev`              | Preview local Markdown while authoring. | Serves the site and refreshes its search index.                   |
+| `docs build`            | Generate deployable site files.         | Writes static output to `dist/docs` or the configured `out` path. |
+| `docs preview`          | Inspect a completed build locally.      | Serves the generated output.                                      |
+
+```sh
+docs init handbook
+cd handbook
+pnpm exec docs dev
+pnpm exec docs build --base /manual/ --out dist/manual
+pnpm exec docs preview
+```
+
+`docs build` writes files; it does not publish them. Configure and deploy the output through the target host. Open a nested page directly after deployment to check the base path and host fallback.
+
+The command dispatcher is `bin/docs.mjs`; argument parsing and initialization are in `bin/arguments.mjs` and `bin/init.mjs`. Development cache and source/transfer command implementations are in `bin/dev-cache.mjs` and the other `bin/` modules. Package scripts and build internals are covered by [Build and checks](/1-developer/2-maintenance/6-build-and-checks/).
+
+### Settings
+
+The project manifest owns defaults. Flags override them for one CLI invocation.
+
+{/* prettier-ignore */}
+```json
+{
+  "docs": {
+    "title": "Handbook",
+    "description": "Product and engineering guides",
+    "site": "https://docs.example.com",
+    "base": "/manual/",
+    "out": "dist/manual",
+    "host": "127.0.0.1",
+    "port": 4321
+  }
+}
+```
+
+| Setting                | Owner                            | Effect                                     |
+| ---------------------- | -------------------------------- | ------------------------------------------ |
+| `title`, `description` | Project manifest or CLI override | Name the generated site.                   |
+| `site`, `base`         | Project manifest or CLI override | Set the public origin and deployment path. |
+| `out`                  | Project manifest or CLI override | Choose the generated output directory.     |
+| `host`, `port`         | Project manifest or CLI override | Configure the local preview server.        |
+
+An invalid setting stops the command before it can report success. A failed build is not a published change; the host changes only when it deploys a successful output directory.
+
+## PostgreSQL
+
+The source commands move Markdown and assets between the local `docs/` directory and one named PostgreSQL tree. A static site build still reads local files. A custom React host can read a remote workspace through its own adapter; CLI transfer does not create that browser API.
+
+### Storage
+
+The database stores one file per row in `docs_tree_files`, keyed by tree and relative path. Pull stages files before replacing the local tree; push replaces the selected remote tree in a transaction. Both preserve relative paths and binary assets.
+
+{/* prettier-ignore */}
+<Nodes
+  nodes={[
+    { id: 'local-source', type: 'origin', data: { title: 'Local docs/' } },
+    { id: 'postgres-push', type: 'process', data: { title: 'PostgreSQL tree' } },
+    { id: 'local-staged', type: 'process', data: { title: 'Local docs/' } },
+    { id: 'output', type: 'terminator', data: { title: 'Static output' } },
+  ]}
+  edges={[
+    { id: 'push', source: 'local-source', target: 'postgres-push', label: 'push' },
+    { id: 'pull', source: 'postgres-push', target: 'local-staged', label: 'pull' },
+    { id: 'build', source: 'local-staged', target: 'output', label: 'build' },
+  ]}
+  direction="TB"
+  height={420}
+  showBg={false}
+  showCtrls={false}
+/>
+
+:::tip[Keep the boundaries separate]
+
+The source connection controls file transfer. It does not change where a deployed app reads or saves live documents. See [Storage providers](/0-consumer/0-installation/2-storage/) for the host API boundary.
+
+:::
+
+### Connect
+
+Set a server-side environment variable with the database URL, then register its **name** and the tree name:
+
+```sh
+docs source connect postgres --url-env DOCS_DATABASE_URL --tree handbook
+docs source status
+```
+
+`connect` verifies the connection, creates the source table when needed, and records this configuration in `package.json`. It does not transfer files; use `push` or `pull` for that:
+
+{/* prettier-ignore */}
+```json
+{
+  "docs": {
+    "source": {
+      "provider": "postgres",
+      "urlEnv": "DOCS_DATABASE_URL",
+      "tree": "handbook"
+    }
+  }
+}
+```
+
+The connection string itself stays in the environment. `.docs/source-state.json` stores file hashes from the last completed sync, not document contents or credentials.
+
+:::caution[Keep credentials server-side]
+
+Store the database URL in a secret manager or server environment. Never put its value in `package.json`, browser code, or authored Markdown.
+
+:::
+
+### Transfer
+
+| Goal                       | Command                  | Effect                                                                 |
+| -------------------------- | ------------------------ | ---------------------------------------------------------------------- |
+| Inspect both sides         | `docs source status`     | Reports file counts and whether each tree changed since its last sync. |
+| Seed the remote tree       | `docs source push`       | Copies the local tree to PostgreSQL.                                   |
+| Stage remote files locally | `docs source pull`       | Replaces local `docs/` with the selected PostgreSQL tree.              |
+| Remove the connection      | `docs source disconnect` | Removes project config and sync hashes; keeps both file trees.         |
+
+:::example[Build from a remote source]
+
+Pull the selected tree before previewing or building it:
+
+```sh
+docs source pull
+pnpm exec docs dev
+pnpm exec docs build
+```
+
+:::
+
+### Conflicts
+
+After the initial sync, push and pull compare the destination with its last known hashes. If the destination changed, the command stops rather than replacing it. Run `docs source status`, preserve any work you need, and choose which complete tree should win.
+
+| Chosen source of truth | Recovery command           | Destination replaced     |
+| ---------------------- | -------------------------- | ------------------------ |
+| PostgreSQL tree        | `docs source pull --force` | Local `docs/` directory. |
+| Local files            | `docs source push --force` | PostgreSQL tree.         |
+
+`--force` permits a complete replacement, including an empty tree. Back up or reconcile edits before using it. When both sides contain needed changes, preserve both copies, merge the files locally, then force-push the reconciled tree.
+
+A failed database transaction rolls back. If a local swap fails, the CLI restores the previous directory where possible. Check status and inspect both sides before retrying.

@@ -24,12 +24,13 @@ TESTS
 //////////////////////////////////////////////////*/
 
 test(
-  'published code fixture has a language header and copy control',
+  'code block reference renders a language header and copy control',
   { tag: '@viewport:xl', annotation: { type: 'viewport-reason', description: 'Code controls are verified in the desktop Docs layout.' } },
   async ({ page }) => {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.goto('/1-developer/5-verification/2-code/');
-    const block = page.locator('.code-block');
+    await page.goto('/1-developer/1-components/2-blocks/02-code/');
+    const demo = page.locator('[data-docs-block-demo="code"]');
+    const block = demo.locator('.code-block');
     await expect(block).toBeVisible();
     await expect(block.locator('.code-header')).toHaveCSS('display', 'flex');
     await expect(block.locator('.code-header')).toHaveCSS('border-bottom-width', '1px');
@@ -40,14 +41,91 @@ test(
   },
 );
 
-test('published MDX nodes fixture renders graph data', { tag: '@viewport:xl' }, async ({ page }) => {
-  await page.goto('/1-developer/5-verification/5-nodes/');
-  await expect(page.locator('.react-flow__node').first()).toBeVisible();
-  await page.getByRole('combobox', { name: 'Mode' }).click();
-  await page.getByRole('option', { name: 'Edit', exact: true }).click();
-  await expect(page.locator('[data-docs-editor-block="Nodes"]')).toBeVisible();
-  await expect(page.getByText('Start', { exact: true })).toBeVisible();
-  await expect(page.getByText('Finish', { exact: true })).toBeVisible();
+test('nodes reference renders its graph data', { tag: '@viewport:xl' }, async ({ page }) => {
+  await page.goto('/1-developer/1-components/2-blocks/12-nodes/');
+  const demo = page.locator('[data-docs-block-demo="nodes"]');
+  await expect(demo.locator('.react-flow__node')).toHaveCount(2);
+  await expect(demo.locator('.react-flow__node').filter({ hasText: 'Start' })).toBeVisible();
+  await expect(demo.locator('.react-flow__node').filter({ hasText: 'Finish' })).toBeVisible();
+  await expect(demo.locator('.react-flow__edge')).toHaveCount(1);
+});
+
+test('accordion reference opens its rendered details', { tag: '@viewport:xl' }, async ({ page }) => {
+  await page.goto('/1-developer/1-components/2-blocks/00-accordions/');
+  const demo = page.locator('[data-docs-block-demo="accordions"]');
+  const items = demo.locator('details.docs-accordion-item');
+  await expect(items).toHaveCount(2);
+  await items.nth(1).locator('summary').click();
+  await expect(items.nth(1)).toHaveAttribute('open', '');
+  await expect(items.nth(1)).toContainText('Build the site before publishing it.');
+});
+
+test('prose rhythm and callout hues carry through accordions', { tag: '@viewport:xl' }, async ({ page }) => {
+  await page.goto('/1-developer/1-components/2-blocks/20-prose-inheritance/');
+  const accordion = page.locator('details.docs-accordion-item').filter({ hasText: 'Inside an accordion' });
+  await accordion.locator('summary').click();
+
+  const outsideCopy = page.locator('[data-prose-copy="outside"]');
+  const insideCopy = page.locator('[data-prose-copy="inside"]');
+  await expect(outsideCopy).toHaveCSS('margin-block-start', '17.5px');
+  await expect(insideCopy).toHaveCSS('margin-block-start', '17.5px');
+  await expect(insideCopy).toHaveCSS('font-size', await outsideCopy.evaluate((element) => getComputedStyle(element).fontSize));
+
+  const outsideCallout = page.locator('[data-docs-aside]').filter({ hasText: 'Outside callout' });
+  const insideCallout = accordion.locator('[data-docs-aside]').filter({ hasText: 'Inside callout' });
+  await expect(outsideCallout).toHaveCSS('margin-block-end', '24px');
+  await expect(insideCallout).toHaveCSS('margin-block-end', '24px');
+  await expect(insideCallout).toHaveCSS('min-height', '0px');
+  const insideTitle = insideCallout.locator('h5');
+  const lightCalloutColor = await insideCallout.evaluate((element) => getComputedStyle(element).color);
+  await expect(insideTitle).toHaveCSS('color', lightCalloutColor);
+  await expect(insideTitle).toHaveCSS('line-height', '20px');
+  const titleBox = await insideTitle.boundingBox();
+  const bodyBox = await insideCallout.locator('.flow.copy').boundingBox();
+  expect(titleBox).not.toBeNull();
+  expect(bodyBox).not.toBeNull();
+  expect(bodyBox!.y).toBeGreaterThanOrEqual(titleBox!.y + titleBox!.height + 8);
+  await expect(insideCallout.locator('.flow.copy').locator(':scope > :last-child')).toHaveCSS('margin-block-end', '0px');
+  const hueCases = [
+    { callout: insideCallout, hue: '145' },
+    { callout: accordion.locator('[data-docs-aside="caution"]'), hue: '55' },
+    { callout: accordion.locator('[data-docs-aside="danger"]'), hue: '350' },
+  ];
+  const readPaletteColor = (element: import('@playwright/test').Locator, step: number) =>
+    element.evaluate((node, tokenStep) => {
+      const probe = document.createElement('span');
+      probe.style.color = `rgb(var(--primary-${tokenStep}))`;
+      node.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    }, step);
+  for (const { callout, hue } of hueCases) {
+    await expect(callout).toHaveAttribute('data-callout-hue', hue);
+    await expect(callout).toHaveAttribute('style', /--calloutPrimaryLight1/);
+    const codeBlock = callout.locator('[data-slot="code-block"]');
+    await expect(codeBlock).toBeVisible();
+    await expect(codeBlock).toHaveCSS('background-color', await readPaletteColor(callout, 2));
+    await expect(codeBlock).toHaveCSS('border-top-color', await readPaletteColor(callout, 6));
+    await expect(codeBlock).toHaveCSS('color', await readPaletteColor(callout, 12));
+  }
+  await page.locator('html').evaluate((element) => element.classList.add('dark'));
+  const darkCalloutColor = await insideCallout.evaluate((element) => getComputedStyle(element).color);
+  await expect(insideTitle).toHaveCSS('color', darkCalloutColor);
+  expect(darkCalloutColor).not.toBe(lightCalloutColor);
+  for (const { callout } of hueCases) {
+    const codeBlock = callout.locator('[data-slot="code-block"]');
+    await expect(codeBlock).toHaveCSS('background-color', await readPaletteColor(callout, 2));
+    await expect(codeBlock).toHaveCSS('border-top-color', await readPaletteColor(callout, 6));
+    await expect(codeBlock).toHaveCSS('color', await readPaletteColor(callout, 12));
+  }
+
+  const outsideTable = page.locator('table').filter({ hasText: 'Outside' });
+  const insideTable = accordion.locator('table').filter({ hasText: 'Inside' });
+  await expect(outsideTable).toHaveCSS('margin-block-start', '24px');
+  await expect(insideTable).toHaveCSS('margin-block-start', '24px');
+
+  await expect(page.locator('[data-prose-copy="opt-out"]')).toHaveCSS('margin-block-start', '0px');
 });
 
 test('getting started uses one code block style and shows its diagram', { tag: '@viewport:xl' }, async ({ page }) => {
@@ -138,17 +216,17 @@ test(
     },
   } as const,
   async ({ page }) => {
-    await page.goto('/1-developer/5-verification/3-controls/');
-    await expect(page.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
+    await page.goto('/1-developer/1-components/2-blocks/18-tabs/');
+    const demo = page.locator('[data-docs-block-demo="tabs"]');
 
-    const hostedTab = page.getByRole('tab', { name: 'Hosted', exact: true });
+    const hostedTab = demo.getByRole('tab', { name: 'Hosted', exact: true });
     await expect(hostedTab).toBeVisible();
     await hostedTab.click();
     await expect(hostedTab).toHaveAttribute('aria-selected', 'true');
     await expect(hostedTab).toHaveAttribute('aria-controls', /.+/);
     await expect(page.locator(`[id="${await hostedTab.getAttribute('aria-controls')}"]`)).toBeVisible();
     await hostedTab.press('ArrowLeft');
-    await expect(page.getByRole('tab', { name: 'Local', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(demo.getByRole('tab', { name: 'Local', exact: true })).toHaveAttribute('aria-selected', 'true');
     await expect(hostedTab).toHaveAttribute('aria-selected', 'false');
   },
 );

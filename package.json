@@ -38,14 +38,13 @@
     "./authoring/ideology.md": "./docs/0-consumer/1-authoring/1-leaf.mdx",
     "./authoring/structure.md": "./docs/0-consumer/1-authoring/2-blocks/index.md",
     "./authoring/frontmatter.md": "./docs/0-consumer/1-authoring/2-blocks/index.md",
-    "./authoring/tree-handling.md": "./docs/0-consumer/1-authoring/0-tree.md",
+    "./authoring/tree-handling.md": "./docs/0-consumer/1-authoring/0-tree/index.mdx",
     "./authoring/posterity.md": "./docs/0-consumer/1-authoring/1-leaf.mdx",
     "./authoring/validation.md": "./docs/0-consumer/1-authoring/3-tasks.mdx",
     "./authoring/tasks.md": "./docs/0-consumer/1-authoring/3-tasks.mdx",
     "./authoring/syntax.md": "./docs/0-consumer/1-authoring/2-blocks/index.md",
     "./authoring/blocks.md": "./docs/0-consumer/1-authoring/2-blocks/index.md",
     "./authoring/composing.md": "./docs/0-consumer/1-authoring/1-leaf.mdx",
-    "./authoring/schema-source.md": "./archive/authoring/website-schema-2026-11-17.md",
     "./authoring/examples.md": "./docs/0-consumer/1-authoring/2-blocks/index.md",
     "./configuration/component.md": "./docs/0-consumer/0-installation/1-component.md",
     ".": {
@@ -57,10 +56,6 @@
     "./astro": {
       "types": "./dist/lib/lib/astro.d.ts",
       "import": "./dist/lib/lib/astro.js"
-    },
-    "./local-workspace": {
-      "types": "./dist/lib/components/workspace/index.d.ts",
-      "import": "./dist/lib/components/workspace/index.js"
     },
     "./site-layout.astro": "./src/components/SiteLayout.astro",
     "./not-found.astro": "./src/components/NotFound.astro",
@@ -98,10 +93,8 @@
     "docs:tree:fix": "node scripts/hygiene/tree/cli.mjs fix",
     "docs:build": "pnpm run build && node bin/docs.mjs build",
     "blocks:api": "node scripts/blocks-api.mjs",
-    "docs:callables": "node scripts/docs-callables.mjs",
-    "docs:callables:check": "node scripts/docs-callables.mjs --check",
-    "build": "rm -rf dist/lib && pnpm run blocks:api && mkdir -p dist/lib && tsc -p config/tsconfig.json && node scripts/build-styles.mjs",
-    "build:dev": "rm -rf dist/lib && pnpm run blocks:api && mkdir -p dist/lib && tsc --noEmitOnError -p config/tsconfig.json && node scripts/build-styles.mjs",
+    "build": "rm -rf dist/lib && pnpm run blocks:api && mkdir -p dist/lib && tsc -p config/tsconfig.json && cp src/lib/regex.mjs dist/lib/lib/regex.mjs && node scripts/build-styles.mjs",
+    "build:dev": "rm -rf dist/lib && pnpm run blocks:api && mkdir -p dist/lib && tsc --noEmitOnError -p config/tsconfig.json && cp src/lib/regex.mjs dist/lib/lib/regex.mjs && node scripts/build-styles.mjs",
     "test:source-coverage": "node scripts/test-support/validate-source-coverage.mjs",
     "test:browser": "node tests/scripts/run-browser.mjs",
     "check": "prettier --config config/.prettierrc.json --ignore-path config/.prettierignore --check . && eslint --config config/eslint.config.js . && tsc --noEmit -p config/tsconfig.json",
@@ -155,6 +148,7 @@
     "@portabletext/editor": "7.9.0",
     "@radix-ui/react-popover": "^1.1.15",
     "@tanstack/react-table": "^8.21.3",
+    "@terra-symposium/auth": "^0.2.1",
     "@terra-symposium/boundaries": "latest",
     "@terra-symposium/styling": "latest",
     "@uiw/codemirror-theme-github": "^4.25.9",
@@ -170,6 +164,7 @@
     "lexical": "^0.35.0",
     "marked": "^18.1.1",
     "nanostores": "^1.3.0",
+    "nodemailer": "^10.1.0",
     "pdf-lib": "^1.17.1",
     "pg": "^8.23.1",
     "react": "^19.3.1",
@@ -177,10 +172,8 @@
     "react-leaflet": "^4.2.1",
     "sonner": "^1.4.41",
     "use-sync-external-store": "1.7.0",
-    "yaml": "^2.7.0",
-    "@terra-symposium/auth": "^0.2.2",
-    "nodemailer": "^10.1.0",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "yaml": "^2.7.0"
   },
   "license": "Apache-2.0"
 }

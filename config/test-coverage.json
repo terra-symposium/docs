@@ -5063,59 +5063,6 @@
       ]
     },
     {
-      "id": "docs.runtime.nodes.field-index",
-      "source": "src/lib/runtime/nodes.ts",
-      "kind": "behavior",
-      "tests": [
-        {
-          "id": "docs.runtime.nodes.parse-markup.tag",
-          "file": "tests/workspace/nodes.test.mjs"
-        }
-      ]
-    },
-    {
-      "id": "docs.runtime.nodes.jsx",
-      "source": "src/lib/runtime/nodes.ts",
-      "kind": "behavior",
-      "tests": [
-        {
-          "id": "docs.runtime.nodes.parse-markup.tag",
-          "file": "tests/workspace/nodes.test.mjs"
-        },
-        {
-          "id": "docs.runtime.nodes.parse-markup.block",
-          "file": "tests/workspace/nodes.test.mjs"
-        },
-        {
-          "id": "docs.runtime.nodes.parse-markup.assignment-line",
-          "file": "tests/workspace/nodes.test.mjs"
-        },
-        {
-          "id": "docs.runtime.nodes.parse-markup.loose-literal",
-          "file": "tests/workspace/nodes.test.mjs"
-        }
-      ]
-    },
-    {
-      "id": "docs.runtime.nodes.jsx.field",
-      "source": "src/lib/runtime/nodes.ts",
-      "kind": "behavior",
-      "tests": [
-        {
-          "id": "docs.runtime.nodes.parse-markup.tag",
-          "file": "tests/workspace/nodes.test.mjs"
-        },
-        {
-          "id": "docs.runtime.nodes.parse-markup.block",
-          "file": "tests/workspace/nodes.test.mjs"
-        },
-        {
-          "id": "docs.runtime.nodes.parse-markup.assignment-line",
-          "file": "tests/workspace/nodes.test.mjs"
-        }
-      ]
-    },
-    {
       "id": "docs.runtime.nodes.literal",
       "source": "src/lib/runtime/nodes.ts",
       "kind": "behavior",
@@ -5160,173 +5107,10 @@
       ]
     },
     {
-      "id": "docs.runtime.nodes.loose-literal",
-      "source": "src/lib/runtime/nodes.ts",
-      "kind": "behavior",
-      "tests": [
-        {
-          "id": "docs.runtime.nodes.parse-markup.loose-literal",
-          "file": "tests/workspace/nodes.test.mjs"
-        }
-      ]
-    },
-    {
-      "id": "docs.runtime.nodes.parse-markup",
-      "source": "src/lib/runtime/nodes.ts",
-      "kind": "behavior",
-      "tests": [
-        {
-          "id": "docs.runtime.nodes.parse-markup.tag",
-          "file": "tests/workspace/nodes.test.mjs"
-        },
-        {
-          "id": "docs.runtime.nodes.parse-markup.block",
-          "file": "tests/workspace/nodes.test.mjs"
-        },
-        {
-          "id": "docs.runtime.nodes.parse-markup.assignment-line",
-          "file": "tests/workspace/nodes.test.mjs"
-        },
-        {
-          "id": "docs.runtime.nodes.parse-markup.loose-literal",
-          "file": "tests/workspace/nodes.test.mjs"
-        }
-      ]
-    },
-    {
-      "id": "docs.runtime.nodes.parse-markup.assignment-line",
-      "source": "src/lib/runtime/nodes.ts",
-      "kind": "behavior",
-      "tests": [
-        {
-          "id": "docs.runtime.nodes.parse-markup.assignment-line",
-          "file": "tests/workspace/nodes.test.mjs"
-        }
-      ]
-    },
-    {
-      "id": "docs.runtime.nodes.parse-markup.attribute-entry",
-      "source": "src/lib/runtime/nodes.ts",
-      "kind": "behavior",
-      "tests": [
-        {
-          "id": "docs.runtime.nodes.parse-markup.block",
-          "file": "tests/workspace/nodes.test.mjs"
-        },
-        {
-          "id": "docs.runtime.nodes.parse-markup.assignment-line",
-          "file": "tests/workspace/nodes.test.mjs"
-        }
-      ]
-    },
-    {
-      "id": "docs.runtime.nodes.parse-markup.attribute-key",
-      "source": "src/lib/runtime/nodes.ts",
-      "kind": "behavior",
-      "tests": [
-        {
-          "id": "docs.runtime.nodes.parse-markup.block",
-          "file": "tests/workspace/nodes.test.mjs"
-        },
-        {
-          "id": "docs.runtime.nodes.parse-markup.assignment-line",
-          "file": "tests/workspace/nodes.test.mjs"
-        }
-      ]
-    },
-    {
-      "id": "docs.runtime.nodes.parse-markup.block-callback",
-      "source": "src/lib/runtime/nodes.ts",
-      "kind": "behavior",
-      "tests": [
-        {
-          "id": "docs.runtime.nodes.parse-markup.block",
-          "file": "tests/workspace/nodes.test.mjs"
-        },
-        {
-          "id": "docs.runtime.nodes.parse-markup.assignment-line",
-          "file": "tests/workspace/nodes.test.mjs"
-        },
-        {
-          "id": "docs.runtime.nodes.parse-markup.loose-literal",
-          "file": "tests/workspace/nodes.test.mjs"
-        }
-      ]
-    },
-    {
-      "id": "docs.runtime.nodes.parse-markup.inline",
-      "source": "src/lib/runtime/nodes.ts",
-      "kind": "behavior",
-      "tests": [
-        {
-          "id": "docs.runtime.nodes.parse-markup.tag",
-          "file": "tests/workspace/nodes.test.mjs"
-        },
-        {
-          "id": "docs.runtime.nodes.parse-markup.block",
-          "file": "tests/workspace/nodes.test.mjs"
-        },
-        {
-          "id": "docs.runtime.nodes.parse-markup.assignment-line",
-          "file": "tests/workspace/nodes.test.mjs"
-        },
-        {
-          "id": "docs.runtime.nodes.parse-markup.loose-literal",
-          "file": "tests/workspace/nodes.test.mjs"
-        }
-      ]
-    },
-    {
-      "id": "docs.runtime.nodes.parse-markup.strip-quote-prefix",
-      "source": "src/lib/runtime/nodes.ts",
-      "kind": "behavior",
-      "tests": [
-        {
-          "id": "docs.runtime.nodes.parse-markup.block",
-          "file": "tests/workspace/nodes.test.mjs"
-        }
-      ]
-    },
-    {
-      "id": "docs.runtime.nodes.parse-markup.tag-callback",
-      "source": "src/lib/runtime/nodes.ts",
-      "kind": "behavior",
-      "tests": [
-        {
-          "id": "docs.runtime.nodes.parse-markup.tag",
-          "file": "tests/workspace/nodes.test.mjs"
-        }
-      ]
-    },
-    {
       "id": "docs.runtime.nodes.quote",
       "source": "src/lib/runtime/nodes.ts",
       "kind": "behavior",
-      "tests": [
-        {
-          "id": "docs.runtime.nodes.parse-markup.loose-literal",
-          "file": "tests/workspace/nodes.test.mjs"
-        }
-      ]
-    },
-    {
-      "id": "docs.runtime.nodes.scalar",
-      "source": "src/lib/runtime/nodes.ts",
-      "kind": "behavior",
-      "tests": [
-        {
-          "id": "docs.runtime.nodes.parse-markup.tag",
-          "file": "tests/workspace/nodes.test.mjs"
-        },
-        {
-          "id": "docs.runtime.nodes.parse-markup.assignment-line",
-          "file": "tests/workspace/nodes.test.mjs"
-        },
-        {
-          "id": "docs.runtime.nodes.parse-markup.loose-literal",
-          "file": "tests/workspace/nodes.test.mjs"
-        }
-      ]
+      "tests": []
     },
     {
       "id": "docs.runtime.norm-arc-graph",
@@ -6099,6 +5883,17 @@
         {
           "id": "docs.site.quiz-demo.generated-questions",
           "file": "tests/site/browser/quiz-demo.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.mdx-embed.render",
+      "source": "src/site/src/components/mdx.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.mdx.embed.pdf",
+          "file": "tests/authoring/browser/docs/embed.spec.ts"
         }
       ]
     },

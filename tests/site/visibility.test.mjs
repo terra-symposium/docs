@@ -15,9 +15,15 @@ import { findContainerIndex, isPageHidden, isSidebarHidden } from '../../src/sit
 // @terra-test-id docs.site.visibility.container-index
 test('folder indexes belong only to leaves, never trees or branches', () => {
   assert.equal(findContainerIndex(['index.md', 'developer/index.md', 'developer/repository/overview.md']), 'developer/index.md');
-  assert.equal(findContainerIndex(['authoring/tree/index.mdx', 'authoring/tree/SKILL.md', 'authoring/tree/_diagram.svg']), undefined);
-  assert.equal(findContainerIndex(['guide/index.md', 'guide/index.mdx']), undefined);
-  assert.equal(findContainerIndex(['manual\\index.md', 'manual\\chapter.md']), 'manual/index.md');
+  assert.equal(findContainerIndex(['authoring/tasks/index.mdx', 'authoring/tasks/compare/SKILL.md', 'authoring/tasks/convert/SKILL.md']), 'authoring/tasks/index.mdx');
+  assert.equal(findContainerIndex(['developer/repository/index.mdx', 'developer/repository/overview.md']), 'developer/repository/index.mdx');
+  assert.equal(findContainerIndex(['authoring/tasks/guide/index.mdx', 'authoring/tasks/guide/compare/SKILL.md', 'authoring/tasks/guide/convert/SKILL.md']), undefined);
+  assert.equal(findContainerIndex(['authoring/tasks/guide/index.mdx', 'authoring/tasks/guide/quiz.json', 'authoring/tasks/guide/_examples/sample.mdx']), undefined);
+  assert.equal(findContainerIndex(['authoring/tasks/guide/index.mdx', 'authoring/tasks/guide/compare/index.mdx']), undefined);
+  assert.equal(findContainerIndex(['authoring/tree/guide/index.mdx', 'authoring/tree/guide/SKILL.md', 'authoring/tree/guide/_diagram.svg']), undefined);
+  assert.equal(findContainerIndex(['guide/section/page/index.md', 'guide/section/page/index.mdx']), undefined);
+  assert.equal(findContainerIndex(['manual\\section\\page\\index.md', 'manual\\section\\page\\chapter.md']), undefined);
+  assert.equal(findContainerIndex(['_draft/index.md']), undefined);
 });
 
 // @terra-test-id docs.site.catalog.exclude-agent-pages

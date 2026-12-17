@@ -29,6 +29,7 @@ const srcPaths = [
   'src/components/docs/view.tsx',
   ...['text', 'rich', 'image', 'callout', 'code', 'embed', 'math', 'nodes', 'raw', 'table', 'ts-docs', 'schema'].map((name) => `src/components/docs/blocks/${name}.tsx`),
   'src/components/docs/quiz.tsx',
+  'src/components/docs/guidance.tsx',
 ].map((path) => resolve(root, path));
 // hygiene-ignore single-use -- Resolve TypeDoc from this package before deriving its CLI path.
 const typedocManifestPath = createRequire(import.meta.url).resolve('typedoc/package.json');
@@ -45,7 +46,44 @@ execFileSync(process.execPath, [typedocCli, '--tsconfig', 'config/typedoc.tsconf
 
 // hygiene-ignore single-use -- Parse TypeDoc's JSON once before walking its reflection tree.
 const project = JSON.parse(await readFile(jsonPath, 'utf8'));
-const orderedIds = ['frontmatter', 'prose', 'lists-and-links', 'code', 'tables', 'diagrams', 'tabs', 'accordions', 'asides', 'images', 'math', 'embeds-and-custom-blocks', 'quiz', 'typescript-docs'];
+const orderedIds = [
+  'frontmatter',
+  'prose',
+  'lists-and-links',
+  'code',
+  'tables',
+  'diagrams',
+  'tabs',
+  'accordions',
+  'asides',
+  'images',
+  'math',
+  'embeds-and-custom-blocks',
+  'quiz',
+  'typescript-docs',
+  'guidance',
+];
+const expectedPageSlugs = [
+  'prose',
+  'headings',
+  'quotes',
+  'links',
+  'raw',
+  'lists',
+  'code',
+  'tables',
+  'nodes',
+  'tabs',
+  'accordions',
+  'callouts',
+  'images',
+  'math',
+  'embeds',
+  'custom-blocks',
+  'quizzes',
+  'typescript-references',
+  'guidance',
+];
 
 /**
  * Collects reflections that declare a Docs block identifier.
@@ -92,6 +130,23 @@ function renderParts(parts) {
 }
 
 /**
+ * Formats a TypeDoc parameter type for the generated API reference.
+ *
+ * @param type - TypeDoc's serialized type record.
+ * @returns A concise name or union suitable for a table cell.
+ */
+function displayType(type) {
+  if (!type) return 'unknown';
+  if (type.type === 'intrinsic' || type.type === 'reference') return type.name;
+  if (type.type === 'reflection') {
+    const names = (type.declaration?.children ?? []).map((child) => displayType(child.type)).filter((name) => name !== 'unknown');
+    return names[0] ?? 'object';
+  }
+  if (Array.isArray(type.types)) return type.types.map(displayType).join(' | ');
+  return type.name ?? type.type ?? 'unknown';
+}
+
+/**
  * Reads a required block tag and reports the owning block when it is missing.
  *
  * @param reflection - TypeDoc reflection to inspect.
@@ -126,6 +181,15 @@ const blocks = orderedIds.map((id) => {
   const [useWhen] = requiredTag(reflection, 'docsUseWhen', id);
   const [syntax] = requiredTag(reflection, 'docsSyntax', id);
   const [renderedExample] = requiredTag(reflection, 'docsRenderedExample', id);
+  const [demoJson] = tags(reflection, 'docsDemo');
+  let demo;
+  if (demoJson) {
+    try {
+      demo = JSON.parse(demoJson.replace(/^`|`$/g, ''));
+    } catch {
+      throw new Error(`Block "${id}" has invalid JSON in @docsDemo.`);
+    }
+  }
   const [renderKind = 'markdown'] = tags(reflection, 'docsRenderKind');
   // hygiene-ignore single-use -- Validate and normalize every editor image before adding it to the public block record.
   const editorImgs = tags(reflection, 'docsEditorImage').map((val) => {
@@ -138,6 +202,19 @@ const blocks = orderedIds.map((id) => {
   const donts = tags(reflection, 'docsDont');
   const tips = tags(reflection, 'docsTip');
   const insertionSteps = tags(reflection, 'docsInsertionStep');
+  const parameters = (reflection.parameters ?? []).map((parameter) => ({
+    name: parameter.name,
+    type: displayType(parameter.type),
+    description: renderParts(parameter.comment?.summary ?? []),
+  }));
+  for (const item of tags(reflection, 'docsParameter')) {
+    const [name, type, ...description] = item.split('|').map((part) => part.trim());
+    if (!name || !type || !description.join('|')) throw new Error(`Block "${id}" has invalid @docsParameter; use "name | type | description".`);
+    const documented = { name, type, description: description.join(' | ') };
+    const index = parameters.findIndex((parameter) => parameter.name === name);
+    if (index < 0) parameters.push(documented);
+    else parameters[index] = documented;
+  }
   if (!renderParts(reflection.comment?.summary ?? [])) throw new Error(`Block "${id}" is missing its source TSDoc summary.`);
   if (!constraints.length || !dos.length || !donts.length || !tips.length) throw new Error(`Block "${id}" needs @docsConstraint, @docsDo, @docsDont, and @docsTip guidance.`);
   if (insertionSteps.length < 2) throw new Error(`Block "${id}" needs at least two ordered @docsInsertionStep entries.`);
@@ -148,7 +225,6 @@ const blocks = orderedIds.map((id) => {
     [`${id} insertion steps`, insertionSteps],
   ];
   for (const [name, items] of guidanceLists) {
-    if (items.length > 5) throw new Error(`Block "${name}" has ${items.length} items; split or shorten the guidance.`);
     const overlong = items.find((item) => item.length > 75);
     if (overlong) throw new Error(`Block "${name}" has an item over 75 characters: ${overlong}`);
   }
@@ -159,22 +235,64 @@ const blocks = orderedIds.map((id) => {
   // hygiene-ignore single-use -- Extract all fence languages before rejecting unsupported source examples.
   const fenceLangs = [...code.matchAll(/(?:^|\n)```([A-Za-z][A-Za-z0-9_-]*)/g)].map((match) => match[1]);
   if (fenceLangs.some((lang) => lang !== 'mdx')) throw new Error(`Block "${id}" source examples must use the mdx fence language.`);
+  const mdxSource = code.replace(/^```mdx\n/, '').replace(/\n```$/, '');
+  const escapedMdx = mdxSource.replaceAll('`', '\\`').replaceAll('${', '\\${');
+  const codeUsage = `import { DocsMd } from '@terra-symposium/docs';\n\nconst markdown = String.raw\`\n${escapedMdx}\n\`;\n\n<DocsMd markdown={markdown} />;`;
   return {
     id,
     symbol: reflection.name,
+    summary: renderParts(reflection.comment?.summary ?? []),
+    source: reflection.sources?.[0]?.fileName ? `src/${reflection.sources[0].fileName.replace(/^src\//, '')}` : '',
+    parameters,
+    pageSlugs: tags(reflection, 'docsPageSlug'),
+    pageTitles: tags(reflection, 'docsPageTitle').map((item) => {
+      const [slug, title] = item.split('|').map((part) => part.trim());
+      if (!slug || !title || !tags(reflection, 'docsPageSlug').includes(slug)) throw new Error(`Block "${id}" has invalid @docsPageTitle; use "slug | title" for a declared @docsPageSlug.`);
+      return { slug, title };
+    }),
+    ...(demo ? { demo } : {}),
     useWhen,
     dos: [...dos, ...tips],
     constraints,
     donts,
     insertionSteps,
     code,
+    codeUsage,
     renderedExample,
     renderKind,
     editorImages: editorImgs,
   };
 });
 
-// hygiene-ignore single-use -- Strip the internal ID from each record while using it as the generated object's key.
-const byIdOutput = Object.fromEntries(blocks.map(({ id, ...entry }) => [id, entry]));
-await writeFile(outputPath, `${JSON.stringify(byIdOutput, null, 2)}\n`);
-console.log(`Generated ${outputPath} from ${blocks.length} source TSDoc entries.`);
+const actualPageSlugs = blocks.flatMap(({ pageSlugs }) => pageSlugs);
+const pageTitleEntries = blocks.flatMap(({ pageTitles }) => pageTitles);
+const customTitleSlugs = pageTitleEntries.map(({ slug }) => slug);
+const missingPages = expectedPageSlugs.filter((slug) => !actualPageSlugs.includes(slug));
+const duplicatePages = actualPageSlugs.filter((slug, index) => actualPageSlugs.indexOf(slug) !== index);
+const unknownPages = actualPageSlugs.filter((slug) => !expectedPageSlugs.includes(slug));
+if (missingPages.length || duplicatePages.length || unknownPages.length || customTitleSlugs.some((slug, index) => customTitleSlugs.indexOf(slug) !== index))
+  throw new Error(
+    `TSDoc page slugs mismatch. Missing: ${missingPages.join(', ') || 'none'}. Duplicate: ${duplicatePages.join(', ') || 'none'}. Unknown: ${unknownPages.join(', ') || 'none'}. Page title duplicates: ${customTitleSlugs.filter((slug, index) => customTitleSlugs.indexOf(slug) !== index).join(', ') || 'none'}.`,
+  );
+
+// hygiene-ignore single-use -- Expand source-declared page slugs into the generated route lookup.
+const bySlugOutput = Object.fromEntries(
+  blocks.flatMap(({ pageSlugs, pageTitles, ...entry }) =>
+    pageSlugs.map((slug) => [
+      slug,
+      {
+        ...entry,
+        title:
+          pageTitles.find((item) => item.slug === slug)?.title ??
+          slug
+            .split('-')
+            .map((word) => word[0].toUpperCase() + word.slice(1))
+            .join(' '),
+      },
+    ]),
+  ),
+);
+const byIdOutput = Object.fromEntries(blocks.map(({ id, pageSlugs, pageTitles, ...entry }) => [id, entry]));
+const output = { ...byIdOutput, ...bySlugOutput };
+await writeFile(outputPath, `${JSON.stringify(output, null, 2)}\n`);
+console.log(`Generated ${outputPath} for ${Object.keys(bySlugOutput).length} block pages from ${blocks.length} source TSDoc entries.`);

@@ -9,7 +9,7 @@ IMPORTS
 
 // API
 import { cn } from '../../../lib/runtime/runtime.js';
-import { decodeNodesPayload } from '../../../lib/runtime/nodes.js';
+import { decodeNodesPayload, validateNodesBlockData } from '../../../lib/runtime/nodes.js';
 
 // COMPONENTS
 import { ErrBoundary } from '@terra-symposium/boundaries/react';
@@ -46,6 +46,13 @@ function NodesRenderer(
   },
 ): JSX.Element {
   const { className, nodes: rawNodes, edges: rawEdges, direction, height, nodeSep, rankSep, proximityConnect, ...rest } = diagramOpts;
+  const issue = validateNodesBlockData(rawNodes, rawEdges);
+  if (issue)
+    return (
+      <div className="my-4 rounded border border-destructive-7 p-3 text-sm text-destructive-11" data-docs-node-error="true" role="alert">
+        {issue}
+      </div>
+    );
   const resolvedHeight = Number.isFinite(Number(height)) ? Number(height) : 384;
   return (
     <ErrBoundary name="Nodes">
@@ -88,6 +95,7 @@ function NodesRenderer(
  * @return The nodes block inside its rendering error boundary.
  *
  * @docsId diagrams
+ * @docsPageSlug nodes
  * @docsUseWhen A process, dependency, or decision is clearer as connected nodes than as a short list.
  * @docsConstraint Use a diagram only when its connections clarify the idea.
  * @docsConstraint Keep explanatory prose outside the diagram.
@@ -102,6 +110,7 @@ function NodesRenderer(
  * @docsDont Do not use a node type for the wrong role.
  * @docsTip Prefer a list for a short sequence.
  * @docsRenderKind nodes
+ * @docsDemo `{"_type":"nodes","direction":"LR","height":220,"nodes":[{"id":"author","type":"origin","data":{"title":"Author writes"}},{"id":"docs","type":"process","data":{"title":"Docs renders"}},{"id":"reader","type":"terminator","data":{"title":"Reader sees result"}}],"edges":[{"id":"author-docs","source":"author","target":"docs"},{"id":"docs-reader","source":"docs","target":"reader"}]}`
  * @docsTip Use a table for repeated attributes.
  * @docsEditorImage /_docs/assets/0-consumer/1-authoring/2-blocks/_insert-nodes.png | Docs Insert content menu with Nodes highlighted
  * @docsInsertionStep Choose + Insert content → Nodes.
@@ -119,6 +128,11 @@ function NodesRenderer(
  * ```
  * @docsRenderedExample
  * The relationship is shown as a flow: Docs receives edit → Host saves value.
+ * @docsParameter b | DocsBlock<'nodes'> | Authored node graph with layout settings.
+ * @docsParameter direction | "TB" or "LR" | Arranges diagram ranks vertically or horizontally.
+ * @docsParameter height | number | Sets the rendered canvas height in pixels.
+ * @docsParameter nodeSep | number | Sets horizontal spacing between sibling nodes.
+ * @docsParameter rankSep | number | Sets spacing between connected graph ranks.
  */
 export function NodesBlock({ block: b }: { block: DocsBlock<'nodes'> }): JSX.Element {
   const height = Number(b.height);

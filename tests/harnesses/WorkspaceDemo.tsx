@@ -14,7 +14,8 @@ import { useEffect, useMemo, useState } from 'react';
 
 // COMPONENTS
 import * as HygieneRegex from '../../src/lib/regex.mjs';
-import { DocsLocalWorkspace, DocsWorkspace } from '../../src/components/workspace/index.js';
+import { DocsWorkspace } from '../../src/components/workspace/Workspace.js';
+import { DocsLocalWorkspace } from '../../src/components/workspace/local.js';
 
 // DATA
 import { WORKSPACE_DEMO_PATH } from './workspace-demo-fixture.js';
@@ -235,6 +236,7 @@ export default function WorkspaceDemo({
         />
       ) : (
         <DocsWorkspace
+          variant="hosted"
           tree={routedWorkspaceTree(state, false)}
           host={host}
           pathname={location !== WORKSPACE_DEMO_PATH ? location : routeForWorkspaceDocument(state, selectedDoc.id, host.buildRoute)}

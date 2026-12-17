@@ -1,0 +1,108 @@
+---
+title: Workspace
+description: Configure Docs navigation, content sources, permissions, and save behavior.
+---
+
+`DocsWorkspace` combines a document view with navigation and route state. Choose [Applications](/1-developer/0-overview/0-overview/) to select a surface; choose [Editor](/1-developer/1-components/1-editor/) for one controlled document without a tree.
+
+![A document tree beside the active page](../0-overview/_surfaces/_docs-workspace.png)
+
+## Setup
+
+### Variants
+
+| Variant  | Required inputs                                   | Content and save boundary                                                                   |
+| -------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `static` | `title`, `currentPath`                            | The host supplies Markdown, structured content, or rendered content. The host owns updates. |
+| `local`  | `tree`, `pages`, `pathname`, `title`              | Docs reads repository Markdown. Save downloads a replacement file.                          |
+| `hosted` | `host`, `tree`, `pathname`, `permission`, `title` | The adapter reads and writes through an authenticated service.                              |
+
+The variants share a shell, but their data and persistence rules differ. The `variant` prop narrows the accepted TypeScript props; provide only the fields for the selected source.
+
+### Routes
+
+Trees and branches group leaves. A leaf owns its route, content, and attachments. The host resolves the requested path to a leaf before rendering; hiding a leaf from navigation does not protect its URL.
+
+<Nodes
+  nodes={[
+    { id: 'route', type: 'origin', data: { title: 'Host route' } },
+    { id: 'leaf', type: 'process', data: { title: 'Resolve leaf' } },
+    { id: 'content', type: 'process', data: { title: 'Load document and assets' } },
+    { id: 'view', type: 'terminator', data: { title: 'Workspace view' } },
+  ]}
+  edges={[
+    { id: 'a', source: 'route', target: 'leaf' },
+    { id: 'b', source: 'leaf', target: 'content' },
+    { id: 'c', source: 'content', target: 'view' },
+  ]}
+  direction="TB"
+  showBg={false}
+  showCtrls={false}
+/>
+
+The static variant accepts ordered `trees` or navigation `nodes` and host-provided content. The local variant indexes `DocsLocalPage` records and selects a page by `pathname`. The hosted variant calls `DocsHostAdapter` to resolve routes and read documents.
+
+### Save and access
+
+| Variant  | Reader view                | Edit result                                                             |
+| -------- | -------------------------- | ----------------------------------------------------------------------- |
+| `static` | Host-supplied page         | The host replaces its supplied content.                                 |
+| `local`  | Repository Markdown        | Docs downloads Markdown for the host to replace and commit.             |
+| `hosted` | Published service document | The adapter submits a mutation; the service authorizes and persists it. |
+
+Capabilities control which actions the UI offers. The server must independently authorize reads, attachments, drafts, writes, and publication. `write.doc.save` has no revision field, so a host that needs conflict detection must add it to its own API. A changed editor value is not a successful save until storage accepts it.
+
+## Extend
+
+### Blocks
+
+`customBlocks` registers host renderers on local and hosted workspaces. `blocks` disables selected built-in renderers while retaining their source for recovery. `quiz={{ toolbar: true, generate }}` enables an ephemeral quiz; the host implements `generate` through a server endpoint. `authoredQuiz` supplies a saved question bank. Keep provider credentials and private reference data on the server. See [Blocks](/1-developer/1-components/3-blocks/) for the catalog and renderer APIs.
+
+Set `hue` through the workspace or host options when a surface needs its own palette. Load Styling and Docs styles once in the application, as shown in [Applications](/1-developer/0-overview/0-overview/#add-a-host).
+
+### Export
+
+`ExportDialog` is the reusable export control. The workspace supplies the active document, available formats, and host callbacks; the host supplies authorized source and handles the result. Use `DocsExportOpts` and `ExportTgt` when composing the control outside `DocsWorkspace`.
+
+For a local workspace, edited content is serialized to Markdown and downloaded as a replacement file. A hosted service may use its own export endpoint; the dialog does not publish a draft or bypass permissions. Reopen an export and check its filename, frontmatter, relative assets, and content.
+
+## Host
+
+### Adapter
+
+`DocsHostAdapter` connects workspace actions to host-owned storage, authorization, and URLs. Implement only the operations the surface needs. The adapter can resolve or build routes, provide attachment URLs, load drafts, and publish saved drafts. Capabilities describe available UI actions; they are not server authorization rules.
+
+### Read and publish
+
+1. Resolve the route and return the published document or an authorized draft.
+2. Check permission for each read, attachment, and mutation.
+3. Accept a save, persist the draft, and return the stored document or an explicit error.
+4. Publish through a separate, auditable operation.
+
+The stable `write.doc.save` input has no revision field. Add optimistic concurrency in the host API when needed; on conflict, reload and reconcile before retrying. For local workspaces, the browser only downloads a replacement file. Committing and deploying it remain repository tasks.
+
+### Runtime
+
+The Docs runtime validates unknown block data and normalizes leaves before dispatching supported content actions. Its action proxy receives caller context and returns data or an error; it does not authorize a user or persist a document. Show failures and retain the last accepted document. Treat validation errors as document errors, not executable instructions.
+
+## Site
+
+### Catalog
+
+The Docs site builds navigation, page routes, and search from its local Markdown catalog. Numeric filename prefixes determine order and remain in routes. `sidebar.label` changes a leaf's label; `sidebar.hidden` removes it from navigation and search but leaves its route available. Files in `docs/agents/` stay out of the sidebar. See [Site](/1-developer/0-overview/2-site/) for catalog discovery and URL generation.
+
+### Rendering
+
+`@terra-symposium/docs/site-layout.astro` provides the generated shell. Astro selects the active leaf and renders its static body before `DocsSiteIsland.tsx` hydrates editing, navigation, and search. The content plugin adapts supported Markdown and MDX. The not-found route should use a visible fallback.
+
+### Navigation
+
+`DocsNavigation` renders the host-supplied navigation tree and current route. A branch groups leaves; only leaves own document content. The site catalog creates the same tree shape from local Markdown. Keep access checks at the host boundary, since hiding a leaf only changes its visibility in the interface.
+
+The shared navigation model and route operations live in `src/components/workspace/navigation.tsx`, `src/components/workspace/tree.tsx`, `src/lib/workspace/navigation.ts`, and `src/lib/workspace/tree.ts`. `DocsHostTreeNode`, `DocsNavNode`, `DocsTree`, and `DocsBranch` describe host input; `DocsLeaf` describes a routed document. The host resolves the selected leaf and supplies its route and content.
+
+## API
+
+`DocsWorkspace` is exported from `@terra-symposium/docs`. Its discriminated props are `DocsWorkspaceProps` for `hosted`, `DocsLocalWorkspaceProps` for `local`, and the static workspace props for `static`. `configureDocsHost(host, customBlocks?)` installs the host adapter and custom renderers before mounting; `getDocsHostAdapter()` returns the configured adapter. `ATTCH_TYPES` lists supported attachment categories.
+
+`DocsLeaf`, `DocsBranch`, `DocsTree`, `DocsNavNode`, and `DocsHostTreeNode` describe navigation and route data. `DocsHostOperationContracts` and related `DocsHost*` types describe host calls, documents, capabilities, and users. The package entry point is `src/lib/index.ts`; workspace exports are collected in `src/components/workspace/index.ts`. Composition is in `src/components/workspace/Workspace.tsx`; the static, local, and hosted variants are in `src/components/workspace/static.tsx`, `src/components/workspace/local.tsx`, and `src/components/workspace/hosted.tsx`. State, mutation, toolbar, attachment, editor DOM, and asset helpers are grouped under `src/lib/workspace/`. Use installed declarations for exact signatures.

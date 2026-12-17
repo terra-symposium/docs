@@ -1,0 +1,108 @@
+---
+title: Styling
+description: Trace Docs fonts, colours, tokens, and controls to their source.
+---
+
+## Style layers
+
+Docs appearance comes from three owners:
+
+- Styling supplies fonts and shared controls
+- the host supplies a hue
+- Docs maps that hue to page tokens.
+
+This page uses its own headings, prose, callouts, and tabs as examples; the same page is the preview.
+
+### Fonts
+
+The docs repo uses the styling repo for fonts, such as the Docs wordmark's 'Avara', or the prose 'Authentic Sans' See the [Styling typography guide](https://github.com/Terra-Symposium/styling/blob/development/docs/styling/1-colouring/4-typography.md) for their broader roles.
+
+If a typeface looks wrong, inspect the element's class and computed `font-family`, then check the font request in the browser. The utility identifies the intended family; the computed style and loaded file show what the reader actually receives.
+
+### Hue and colour
+
+The active host hue changes the primary and complementary scales; light and dark mode select the corresponding token values.
+
+The callouts and selected tab on this page show those tokens in context. This reference does not hard-code swatches: inspect a real page surface to see its active value.
+
+| Layer              | Input                | Result                                       |
+| ------------------ | -------------------- | -------------------------------------------- |
+| 🧭 Host            | Hue number or `null` | Selects an accent palette or neutral palette |
+| 🎨 Styling         | `colors(hue)`        | Builds primary and base gray scales          |
+| 🧩 Docs            | Prose utilities      | Applies semantic tokens from hue             |
+| 🌗 Styling runtime | Light or dark mode   | `applyHue` modifies prose tokens on the fly  |
+
+:::example[Usage]
+
+|||[Docs site]
+
+`src/components/SiteLayout.astro` sets the site default hue to `145`. Change that input when the site needs another palette.
+
+|||
+
+|||[Embedded Docs]
+
+Pass a hue number for a themed palette, or `null` for neutral scales. Load Styling's `global.css` and `effects.css`, then import Docs' `utilities.css` and `prose.css` in the host application.
+
+|||
+
+:::
+
+The [Styling hue guide](https://github.com/Terra-Symposium/styling/blob/development/docs/styling/1-colouring/0-hue.mdx) explains the full scale. When a color is wrong, inspect the computed token on the affected element before changing the palette; a correct hue can still be applied to the wrong surface step.
+
+### Shared controls
+
+Styling owns shared control appearance and interaction. Docs parses Markdown, supplies content, and connects host actions. The tabs below are Docs Markdown rendered with Styling's shared tab controls:
+
+The shared button variants are React controls, so Markdown does not create an interactive button by itself. Find live button examples and variants in the [Styling component catalog](https://github.com/Terra-Symposium/styling/tree/development/docs/styling/1-colouring).
+
+The [component pipeline guide](https://github.com/Terra-Symposium/styling/blob/development/docs/styling/0-repository-guide/3-component-pipeline.md) traces a control from source through usage and generated API reference.
+
+:::example[Shared component boundary]
+
+Use the built-in Markdown blocks for content structure such as tabs, accordions, and callouts. Register a host custom block only when authored Markdown needs a React component with behavior or a data contract that those blocks cannot express.
+
+:::
+
+## Troubleshoot
+
+Choose the source layer from the visible defect. A successful build confirms compilation; it does not confirm that the correct font loaded, a token reached the intended surface, or a shared control behaves as expected.
+
+===[Font fallback]
+
+Check the element class and computed `font-family`, then inspect the font request. The workspace should resolve to Inter, the article title to Authentic Sans, and the sidebar wordmark to Avara. Check the family registration in Styling's `src/styles/global.css` if the file did not load.
+
+===
+
+===[Wrong accent or surface]
+
+Trace the host hue into Styling's `applyHue`, then inspect the selected light/dark alias and the computed token on the affected element. Fix the first layer whose value is wrong.
+
+===
+
+===[Shared control looks wrong]
+
+If the control's appearance or interaction is wrong, inspect its Styling component and variant. If Markdown produces the wrong control or state, inspect the parser in `src/components/docs/view.tsx`.
+
+===
+
+===[Article rhythm or layout]
+
+Inspect `src/styles/prose.css` for article heading, table, and callout rules. Check the affected route at wide and narrow widths to identify wrapping or spacing problems.
+
+===
+
+## Load styles
+
+Import Styling's `global.css` and `effects.css` before Docs `utilities.css` and `prose.css`. The former define shared tokens and effects; Docs styles provide workspace and document presentation. A host may add its own wrapper class without changing the document value.
+
+| Surface            | Style owner                                |
+| ------------------ | ------------------------------------------ |
+| Shell and controls | Shared Styling tokens plus Docs utilities. |
+| Rendered Markdown  | Docs prose styles.                         |
+| Code blocks        | Terra Code component styling.              |
+| Favicon            | The workspace reads `--primary-8`.         |
+
+Check both narrow and desktop layouts after changing tokens. Contrast, focus, and code readability depend on the host's actual token values.
+
+Docs-owned styling sources are `src/styles/prose.css`, `src/lib/docs/hue-style.ts`, and `src/lib/docs/layout-classes.ts`. `scripts/build-styles.mjs` assembles the published Docs styles; the shared design tokens and control implementations belong to the separate Styling package.

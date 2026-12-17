@@ -101,6 +101,25 @@ function mapOutsideCode(src, callback) {
     .join('');
 }
 
+/**
+ * Selects an inline-safe content type for a Docs asset response.
+ *
+ * @param file - Absolute or relative asset filename.
+ *
+ * @return The MIME type used by the local Docs asset server.
+ */
+export function docsAssetContentType(file) {
+  return (
+    {
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.png': 'image/png',
+      '.svg': 'image/svg+xml',
+      '.pdf': 'application/pdf',
+    }[extname(file).toLowerCase()] ?? 'application/octet-stream'
+  );
+}
+
 // hygiene-ignore single-use -- Keep callout adaptation as a named MDX stage so prose and code-fence preservation remain distinct.
 /**
  * Adapts Docs container callouts to MDX components while preserving fenced examples.
@@ -384,15 +403,7 @@ export function docsContentPlugin({ root, base, packageRoot }) {
         const relativePath = relative(docsRoot, file);
         if (relativePath.startsWith(`..${sep}`) || relativePath === '..' || !existsSync(file)) return next();
         try {
-          response.setHeader(
-            'Content-Type',
-            {
-              '.jpg': 'image/jpeg',
-              '.jpeg': 'image/jpeg',
-              '.png': 'image/png',
-              '.svg': 'image/svg+xml',
-            }[extname(file).toLowerCase()] ?? 'application/octet-stream',
-          );
+          response.setHeader('Content-Type', docsAssetContentType(file));
           response.end(await readFile(file));
         } catch (err) {
           next(err);

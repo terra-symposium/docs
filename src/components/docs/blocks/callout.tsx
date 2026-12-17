@@ -13,6 +13,7 @@ import { Chemistry as ExampleIcon, ErrorFilled as ErrorIcon, Idea as TipIcon, In
 
 // COMPONENTS
 import { Alert, AlertTitle, Input } from '@terra-symposium/styling/ui';
+import { hueStyle } from '@terra-symposium/styling';
 import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import { Editor } from './shared.js';
 import React from 'react';
@@ -43,18 +44,45 @@ export function CalloutIcon({ kind }: { kind: string }): JSX.Element {
 }
 
 /**
- * Maps authored callout kinds to the shared Alert surface variants.
+ * Selects the generated colour-family hue for an authored callout kind.
  *
  * @param kind - Authored callout kind.
  *
- * @return The Alert surface variant for the callout kind.
+ * @return Hue in degrees, or `null` for a neutral grayscale callout.
  */
-export function calloutVariant(kind: string): 'gray-tonal' | 'primary-tonal' | 'success-tonal' | 'caution-tonal' | 'destructive-tonal' {
-  if (kind === 'tip') return 'primary-tonal';
-  if (kind === 'example') return 'success-tonal';
-  if (kind === 'caution' || kind === 'warning') return 'caution-tonal';
-  if (kind === 'danger' || kind === 'error') return 'destructive-tonal';
-  return 'gray-tonal';
+export function calloutHue(kind: string): number | null {
+  if (kind === 'tip') return 220;
+  if (kind === 'example') return 145;
+  if (kind === 'caution' || kind === 'warning') return 55;
+  if (kind === 'danger' || kind === 'error') return 350;
+  return null;
+}
+
+/**
+ * Maps each callout to a hue-generated tonal surface. The Alert treatment stays
+ * primary-tonal; the authored kind selects its hue rather than a Tailwind color.
+ *
+ * @param kind - Authored callout kind.
+ *
+ * @return Generated light and dark palette variables for this callout.
+ */
+export function calloutHueStyle(kind: string): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(hueStyle(calloutHue(kind)))
+      .filter(([name]) => name.startsWith('--primaryLight') || name.startsWith('--primaryDark'))
+      .map(([name, value]) => [name.replace('--primary', '--calloutPrimary'), value]),
+  );
+}
+
+/**
+ * Uses the palette-driven tonal surface for every callout kind.
+ *
+ * @param _kind - Authored callout kind; its colour is provided by calloutHueStyle.
+ *
+ * @return Shared hue-aware Alert treatment.
+ */
+export function calloutVariant(_kind: string): 'primary-tonal' {
+  return 'primary-tonal';
 }
 
 /*//////////////////////////////////////////////////
@@ -73,7 +101,7 @@ function Callout({ block }: { block: CalloutBlock }): JSX.Element {
   const kind = typeof block.kind === 'string' ? block.kind : 'note';
   return (
     <ErrBoundary name="CalloutBlock">
-      <Alert className="my-0 flow-root" data-docs-aside={kind} role="note" variant={calloutVariant(kind)}>
+      <Alert className="my-0 flow-root" data-callout-hue={calloutHue(kind) ?? 'neutral'} data-docs-aside={kind} role="note" style={calloutHueStyle(kind)} variant={calloutVariant(kind)}>
         <CalloutIcon kind={kind} />
         <AlertTitle>{typeof block.title === 'string' ? block.title : kind === 'note' ? 'Note' : kind}</AlertTitle>
         <div className="flow copy">
@@ -101,7 +129,17 @@ function CalloutEditor({ attributes: attrs, children, node, path }: PortableText
   const kind = typeof block.kind === 'string' ? block.kind : 'note';
   return (
     <ErrBoundary name="CalloutEditor">
-      <Alert {...attrs} contentEditable={false} className="my-0 flow-root" data-block="callout" data-docs-aside={kind} role="note" variant={calloutVariant(kind)}>
+      <Alert
+        {...attrs}
+        contentEditable={false}
+        className="my-0 flow-root"
+        data-block="callout"
+        data-callout-hue={calloutHue(kind) ?? 'neutral'}
+        data-docs-aside={kind}
+        role="note"
+        style={calloutHueStyle(kind)}
+        variant={calloutVariant(kind)}
+      >
         <CalloutIcon kind={kind} />
         <Input
           aria-label="Callout title"
@@ -149,6 +187,7 @@ function CalloutEditor({ attributes: attrs, children, node, path }: PortableText
  * @return The callout renderer in editable or read-only mode.
  *
  * @docsId asides
+ * @docsPageSlug callouts
  * @docsUseWhen Add one bounded note, tip, warning, or example that changes how nearby content should be read.
  * @docsConstraint Use one aside for one bounded point.
  * @docsConstraint Keep the main explanation and required steps in the reading path.

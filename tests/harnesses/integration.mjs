@@ -22,6 +22,7 @@ const HARNESS_ROUTES = [
   ['/datatable-filter-harness/', 'datatable-filter-harness.astro'],
   ['/datatable-save-harness/', 'save-controls-harness.astro'],
   ['/block-guidance-harness/', 'block-guidance-harness.astro'],
+  ['/mdx-embed-harness/', 'mdx-embed-harness.astro'],
   ['/block-context-harness/', 'block-context-harness.astro'],
   ['/export-harness/', 'export-harness.astro'],
   ['/strict-local-workspace-harness/', 'strict-local-workspace-harness.astro'],

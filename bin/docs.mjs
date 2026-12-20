@@ -23,6 +23,7 @@ import { transferDocs } from './transfer.mjs';
 import { sourceDocs } from './source.mjs';
 import { findContainerIndex, isPageHidden } from '../src/site/src/lib/visibility.mjs';
 import { spawn } from 'node:child_process';
+import { resolveDocsAuthConfig } from '../dist/lib/lib/auth-config.js';
 
 // COMPONENTS
 import * as HygieneRegex from '../src/lib/regex.mjs';
@@ -64,6 +65,7 @@ const mode = requestedMode === 'docs' ? 'dev' : requestedMode;
 const root = resolve(process.cwd());
 const consumerProject = createConsumerProject(root, process.env.DOCS_PACKAGE_ROOT ?? '.');
 const docsCfg = consumerProject.manifest.docs ?? {};
+const docsAuthConfig = resolveDocsAuthConfig(docsCfg.auth ?? {}, process.env);
 const args = [
   resolve(dirname(createRequire(import.meta.url).resolve('astro/package.json')), 'bin/astro.mjs'),
   mode,
@@ -254,6 +256,7 @@ const child = spawn(process.execPath, args, {
     DOCS_OUT: opts.get('--out') ?? docsCfg.out ?? 'dist/docs',
     PUBLIC_DOCS_TITLE: opts.get('--title') ?? docsCfg.title ?? 'Documentation',
     PUBLIC_DOCS_DESCRIPTION: opts.get('--description') ?? docsCfg.description ?? '',
+    DOCS_AUTH_CONFIG: JSON.stringify(docsAuthConfig),
   },
   stdio: 'inherit',
 });

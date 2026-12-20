@@ -1,0 +1,81 @@
+---
+title: Configure authentication
+description: Configure Docs sign-in, project database, roles, and path warrants.
+---
+
+Docs can carry an authentication policy in the consumer project's `package.json` under `docs.auth`. The shared Docs UI still receives per-page read or write permission from the host. The host runtime must check the session and policy before returning a page or accepting a write; static HTML output alone cannot enforce sign-in.
+
+```json
+{
+  "docs": {
+    "auth": {
+      "enabled": true,
+      "workflow": "form",
+      "database": { "provider": "postgres", "urlEnv": "DATABASE_URL" },
+      "registration": { "enabled": true },
+      "emailVerification": { "required": true, "smtpUrlEnv": "SMTP_URL", "fromEnv": "SMTP_FROM" },
+      "providers": {
+        "google": { "clientIdEnv": "GOOGLE_CLIENT_ID", "clientSecretEnv": "GOOGLE_CLIENT_SECRET" },
+        "microsoft": { "clientIdEnv": "MICROSOFT_CLIENT_ID", "clientSecretEnv": "MICROSOFT_CLIENT_SECRET" }
+      },
+      "warrants": { "enabled": false },
+      "roles": {
+        "reader": { "read": true, "write": false, "manageUsers": false },
+        "editor": { "read": true, "write": true, "manageUsers": false },
+        "owner": { "read": true, "write": true, "manageUsers": true }
+      }
+    }
+  }
+}
+```
+
+`database.provider` supports `sqlite` and `postgres`. Set `pathEnv` for SQLite or `urlEnv` for Postgres to the name of the environment variable already used by the project. Docs stores auth users, credentials, sessions, and role data in that database; it does not create a separate auth database. Keep the database value, Better Auth secret, SMTP credentials, and social provider secrets in the CI or server environment, never in `package.json`.
+
+## Defaults and overrides
+
+Set `workflow` to `form` for the package's ready-made sign-in and signup interface, or `api` to supply your own UI while using the same authentication endpoints and access policy. `DOCS_AUTH_WORKFLOW` overrides this choice in CI.
+
+- Email/password registration is enabled. The first verified account becomes `owner`; later accounts start as `reader`.
+- Email verification is required by default. The project must configure email delivery. Set `emailVerification.required` to `false` only when that policy is intended.
+- Google and Microsoft are enabled by default when both provider credentials are present. Set a provider’s `enabled` to `false` to disable it. Register each application’s OAuth callback URL with its provider. Provider credential variable names default to `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID`, and `MICROSOFT_CLIENT_SECRET`.
+- `warrants.enabled` defaults to `false`. With warrants off, each role applies across the site. With warrants on, a user must have a matching path warrant; otherwise access is denied. A warrant grants `read` or `write`, capped by the user's role.
+- Role defaults are `reader` (read), `editor` (read and write), and `owner` (read, write, and manage users). Projects can override these capabilities.
+
+CI can override package settings with `DOCS_AUTH_ENABLED`, `DOCS_AUTH_WORKFLOW`, `DOCS_AUTH_DATABASE_PROVIDER`, `DOCS_AUTH_DATABASE_PATH_ENV`, `DOCS_AUTH_DATABASE_URL_ENV`, `DOCS_AUTH_REGISTRATION_ENABLED`, `DOCS_AUTH_EMAIL_PASSWORD_ENABLED`, `DOCS_AUTH_REQUIRE_EMAIL_VERIFICATION`, `DOCS_AUTH_SMTP_URL_ENV`, `DOCS_AUTH_SMTP_FROM_ENV`, `DOCS_AUTH_GOOGLE_ENABLED`, `DOCS_AUTH_MICROSOFT_ENABLED`, and `DOCS_AUTH_WARRANTS_ENABLED`. Boolean values accept `true`/`false`, `1`/`0`, `yes`/`no`, and `on`/`off`. Secret values remain in their own environment variables.
+
+The `@terra-symposium/docs/auth` entry point exports `resolveDocsAuthConfig` for loading the normalized package and CI settings, `createDocsAuth` for opening the configured SQLite or Postgres connection and creating the shared Terra Auth instance, and `resolveDocsPathAccess` for applying role ceilings and path warrants.
+
+Authentication behavior, the ready-made Docs dialog, reusable application auth flow, database migration helpers, and auth behavior tests are owned by [`@terra-symposium/auth`](https://github.com/Terra-Symposium/styling/tree/main/packages/auth). Docs retains only its content-specific database lifecycle, route and session adapters, and the call that applies Docs path access to each read and write. Use the package's `form` workflow for its standard UI or `api` when a host supplies a different interface; both use this project's configured database and policy.
+
+```ts
+import { createDocsAuth, resolveDocsAuthConfig } from '@terra-symposium/docs/auth';
+
+const config = resolveDocsAuthConfig(packageJson.docs.auth, process.env);
+const { auth, database, close } = await createDocsAuth({
+  config,
+  baseURL: process.env.BETTER_AUTH_URL!,
+  trustedOrigins: [new URL(process.env.BETTER_AUTH_URL!).origin],
+  secret: process.env.BETTER_AUTH_SECRET!,
+});
+```
+
+When no custom `sendVerificationOTP` callback is supplied, `createDocsAuth` sends verification codes over SMTP using `SMTP_URL` and `SMTP_FROM` by default. Set `emailVerification.smtpUrlEnv` and `emailVerification.fromEnv` to use different environment variable names. Run `terra-docs-auth migrate --yes` from the consumer project before serving the site. The auth package opens the project database named by `pathEnv` or `urlEnv`. For local SQLite, `database.path` can supply a nonsecret file path when the environment variable is absent. Migration refuses to run without a database location.
+
+The auth package owns the default Docs SMTP transport. A host can instead pass `sendVerificationOTP`, for example to use Terra Website's existing `getMailer()` runtime helper or its Brevo and optional DKIM settings. Obtain `BREVO_SMTP_KEY` and optional `NODEMAILER_DKIM` through the Website development Infisical wrapper. Keep these values in Infisical; never commit or paste them into chat. The current sender is `Terra Symposium <kai@terrasymposium.com>`. Follow the [Docs auth mailer skill](https://github.com/Terra-Symposium/styling/tree/main/.agents/skills/docs-auth-mailer) for setup and a real delivery check.
+
+After validating a Better Auth session, call `ensureDocsAuthAccess(database, config.database.provider, session.user.id)`. It assigns the first verified account the owner role and later accounts the reader role, in a transaction protected by a single-owner index. Store later role changes and warrants in the same project database. Use `registration.enabled` to reject account-creation routes in the server; authentication UI visibility alone is not a registration control.
+
+Role and warrant records live in `docs_auth_access`. For example, an administrator can grant an account editor access and a write warrant for a guide subtree:
+
+```sql
+UPDATE docs_auth_access SET role = 'editor' WHERE user_id = 'account-id';
+UPDATE docs_auth_access
+SET warrants = '[{"path":"guides/**","permission":"write"}]'
+WHERE user_id = 'account-id';
+```
+
+Use the database driver's parameterized query API for real updates. With warrants enabled, a missing or nonmatching warrant denies access even when the role allows the requested operation. A write warrant cannot exceed the role's write capability.
+
+Use the resolved policy in server middleware and API handlers. Protect content responses, assets that reveal private content, and every write operation on the server. Do not rely on hidden navigation or client-side UI permissions for access control. Call `close()` when the host shuts down its auth service.
+
+For the credential/session factory and the shared auth form controls, see the [`@terra-symposium/auth` package guide](https://github.com/Terra-Symposium/styling/tree/main/packages/auth).

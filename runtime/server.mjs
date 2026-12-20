@@ -1,4 +1,8 @@
-import { checkTerraAuthEmail, completeTerraAuthHandoff, createTerraAuth, startTerraAuthHandoff, TERRA_AUTH_BROKER_URL } from '@terra-symposium/auth/server';
+import { createTerraAuth } from '@terra-symposium/auth/server';
+import { createDocsAuth, guardDocsAuthRequest } from '@terra-symposium/auth/docs';
+import { ensureDocsAccessSchema, getDocsAuthAccess } from '@terra-symposium/auth/docs/access';
+import { checkHostedDocsEmail, createHostedDocsOtpSender, handleHostedDocsAuthRequest } from '@terra-symposium/auth/docs/hosted-server';
+import { hostedDocsCanManageUsers, hostedDocsCanRead, hostedDocsCanWrite, resolveHostedDocsPolicy } from '@terra-symposium/auth/docs/hosted-policy';
 import { mdToDocsVal } from '../dist/lib/lib/docs/markdown-model.js';
 import { hasWarrant, normalizeWarrantTarget, parseWarrant } from './warrants.mjs';
 import { randomBytes } from 'node:crypto';
@@ -35,42 +39,20 @@ function parseOrigin(request, config) {
 export { hasWarrant };
 
 function canRead(runtime, user, path) {
-  return runtime.config.auth?.readAccess !== 'warrants' || Boolean(user && (isAdmin(user, runtime.adminEmails) || hasWarrant(user.warrants ?? [], path, 'read')));
+  return hostedDocsCanRead(runtime.authPolicy, user, path, runtime.adminEmails, runtime.config.auth?.readAccess);
 }
 
-function isAdmin(user, adminEmails) {
-  const email = String(user?.email ?? '')
-    .trim()
-    .toLowerCase();
-  return user?.warrants?.includes('docs:admin') || adminEmails.includes(email);
+function canWrite(runtime, user, path) {
+  return hostedDocsCanWrite(runtime.authPolicy, user, path, runtime.adminEmails);
 }
 
-function smtpDelivery() {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM, BREVO_SMTP_KEY } = process.env;
-  const host = SMTP_HOST || (BREVO_SMTP_KEY ? 'smtp-relay.sendinblue.com' : '');
-  const port = SMTP_PORT || (BREVO_SMTP_KEY ? '587' : '');
-  const user = SMTP_USER || (BREVO_SMTP_KEY ? 'it@terrasymposium.com' : '');
-  const password = SMTP_PASSWORD || BREVO_SMTP_KEY;
-  if (!host || !port || !user || !password) return undefined;
-  return async ({ email, otp }) => {
-    const { default: nodemailer } = await import('nodemailer');
-    const transport = nodemailer.createTransport({
-      host,
-      port: Number(port),
-      secure: Number(port) === 465,
-      auth: { user, pass: password },
-    });
-    await transport.sendMail({
-      from: SMTP_FROM || 'Terra Symposium <kai@terrasymposium.com>',
-      to: email,
-      subject: 'Your Julianna verification code',
-      text: `Your verification code is ${otp}. It expires shortly.`,
-    });
-  };
+function isAdmin(runtime, user) {
+  return hostedDocsCanManageUsers(runtime.authPolicy, user, runtime.adminEmails);
 }
 
 async function createRuntime(configSource, request) {
   const config = configSource?.config ?? configSource ?? {};
+  const authPolicy = resolveHostedDocsPolicy(config.auth);
   const schema = configSource?.schema;
   if (typeof schema !== 'string') throw new Error('The Docs instance must provide its database schema.');
   const databaseEnvironmentVariables = [
@@ -103,6 +85,7 @@ async function createRuntime(configSource, request) {
   } finally {
     database.release();
   }
+  if (authPolicy?.enabled) await ensureDocsAccessSchema(pool, 'postgres');
   await pool.query(
     `INSERT INTO docs_runtime_secrets(name,value) VALUES('better_auth_secret',$1)
      ON CONFLICT(name) DO NOTHING`,
@@ -111,50 +94,51 @@ async function createRuntime(configSource, request) {
   const secretRow = await pool.query("SELECT value FROM docs_runtime_secrets WHERE name='better_auth_secret'");
   const secret = secretRow.rows[0].value;
   const adminEmails = (config.auth?.adminEmails ?? []).map((email) => String(email).trim().toLowerCase());
-  const sendVerificationOTP = smtpDelivery();
-  const brokerURL = TERRA_AUTH_BROKER_URL;
-  const allowedProviders = Array.isArray(config.auth?.providers) ? config.auth.providers.filter((provider) => ['google', 'microsoft'].includes(provider)) : [];
-  let brokerProviders = {};
-  try {
-    const response = await fetch(new URL('/api/auth/terra-handoff/providers', brokerURL), {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(5000),
-    });
-    if (response.ok) brokerProviders = (await response.json()).providers ?? {};
-  } catch {
-    // Keep the public Docs site available when the central sign-in host is unreachable.
-  }
-  const providerIds = Object.fromEntries(
-    allowedProviders.filter((provider) => typeof brokerProviders[provider] === 'string' && brokerProviders[provider]).map((provider) => [provider, brokerProviders[provider]]),
-  );
+  const sendVerificationOTP = createHostedDocsOtpSender();
+  const configuredProviders = Array.isArray(config.auth?.providers) ? config.auth.providers : ['google', 'microsoft'];
+  const localProviders = {
+    google: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+    microsoft: Boolean(process.env.MICROSOFT_CLIENT_ID && process.env.MICROSOFT_CLIENT_SECRET),
+  };
   const providers = {
-    google: Boolean(providerIds.google),
-    microsoft: Boolean(providerIds.microsoft),
-    emailSignup: Boolean(sendVerificationOTP),
+    google: authPolicy ? Boolean(authPolicy.google) : Boolean(localProviders.google && configuredProviders.includes('google')),
+    microsoft: authPolicy ? Boolean(authPolicy.microsoft) : Boolean(localProviders.microsoft && configuredProviders.includes('microsoft')),
+    emailSignup: authPolicy
+      ? Boolean(authPolicy.methods.emailPassword && authPolicy.registrationEnabled && (!authPolicy.requireEmailVerification || sendVerificationOTP))
+      : Boolean(sendVerificationOTP),
   };
   const origin = parseOrigin(request, config);
-  const auth = createTerraAuth({
-    baseURL: origin,
-    trustedOrigins: [origin, 'http://127.0.0.1:3000', 'http://localhost:3000'],
-    secret,
-    database: pool,
-    sendVerificationOTP,
-    requireEmailVerification: true,
-    databaseHooks: {
-      user: {
-        create: {
-          after: async (user) => {
-            const email = String(user.email ?? '')
-              .trim()
-              .toLowerCase();
-            if (adminEmails.includes(email)) {
-              await pool.query('UPDATE "user" SET warrants = array_append(warrants, $1) WHERE id = $2 AND NOT ($1 = ANY(warrants))', ['docs:admin', user.id]);
-            }
+  const auth = authPolicy?.enabled
+    ? createDocsAuth({
+        settings: { ...config.auth, database: { ...config.auth?.database, provider: 'postgres' } },
+        database: pool,
+        sendVerificationOTP,
+        baseURL: origin,
+        trustedOrigins: [origin, 'http://127.0.0.1:3000', 'http://localhost:3000'],
+        secret,
+      }).auth
+    : createTerraAuth({
+        baseURL: origin,
+        trustedOrigins: [origin, 'http://127.0.0.1:3000', 'http://localhost:3000'],
+        secret,
+        database: pool,
+        sendVerificationOTP,
+        requireEmailVerification: true,
+        databaseHooks: {
+          user: {
+            create: {
+              after: async (user) => {
+                const email = String(user.email ?? '')
+                  .trim()
+                  .toLowerCase();
+                if (adminEmails.includes(email)) {
+                  await pool.query('UPDATE "user" SET warrants = array_append(warrants, $1) WHERE id = $2 AND NOT ($1 = ANY(warrants))', ['docs:admin', user.id]);
+                }
+              },
+            },
           },
         },
-      },
-    },
-  });
+      });
   const pageCount = await pool.query('SELECT count(*)::int AS count FROM docs_pages');
   if (pageCount.rows[0].count === 0) {
     const home = config.homePage ?? {};
@@ -166,7 +150,7 @@ async function createRuntime(configSource, request) {
       Number(config.hue) || null,
     ]);
   }
-  return { config, pool, auth, adminEmails, providers, brokerURL, providerIds, secret };
+  return { config, pool, auth, authPolicy, adminEmails, providers, socialMode: 'local', secret, mailerConfigured: Boolean(sendVerificationOTP) };
 }
 
 function runtimeFor(request, configSource) {
@@ -176,11 +160,16 @@ function runtimeFor(request, configSource) {
 }
 
 async function currentUser(runtime, request) {
+  if (runtime.authPolicy && !runtime.authPolicy.enabled) return null;
   const session = await runtime.auth.api.getSession({ headers: request.headers });
   if (!session?.user?.id) return null;
   const result = await runtime.pool.query('SELECT id, name, email, image, warrants FROM "user" WHERE id = $1', [session.user.id]);
   const user = result.rows[0];
   if (!user) return null;
+  if (runtime.authPolicy) {
+    user.docsAccess = await getDocsAuthAccess(runtime.pool, user.id, 'postgres');
+    return user;
+  }
   user.warrants ??= [];
   const email = String(user.email).trim().toLowerCase();
   if (runtime.adminEmails.includes(email) && !user.warrants.includes('docs:admin')) {
@@ -211,7 +200,7 @@ function treeFor(runtime, rows, user) {
         title: page.title,
         description: page.description,
         url: routeFor(page.path),
-        permission: user && (isAdmin(user, runtime.adminEmails) || hasWarrant(user.warrants ?? [], page.path, 'write')) ? 'write' : 'read',
+        permission: canWrite(runtime, user, page.path) ? 'write' : 'read',
       })),
     },
   ];
@@ -244,25 +233,41 @@ async function requireSession(runtime, request) {
 async function requireAdmin(runtime, request) {
   const result = await requireSession(runtime, request);
   if (result.response) return result;
-  return isAdmin(result.user, runtime.adminEmails) ? result : { response: json({ error: 'The docs:admin warrant is required.' }, 403) };
+  return isAdmin(runtime, result.user) ? result : { response: json({ error: 'The docs:admin warrant is required.' }, 403) };
 }
 
 async function handleRead(runtime, request) {
   const user = await currentUser(runtime, request);
+  if (runtime.authPolicy?.enabled && !user)
+    return json(
+      {
+        error: 'Sign in to continue.',
+        authRequired: true,
+        providers: runtime.providers,
+        socialMode: runtime.socialMode,
+        emailPasswordEnabled: runtime.authPolicy.methods.emailPassword,
+        workflow: runtime.authPolicy.workflow,
+        siteTitle: runtime.config.title,
+      },
+      401,
+    );
   const allPages = await pages(runtime);
   const url = new URL(request.url);
   const requested = url.searchParams.get('path') || '/';
   const path = requested.endsWith('.md') || requested.endsWith('.mdx') ? requested : pagePathFromUrl(requested);
   const document = (await doc(runtime, path)) || (path === 'index.md' ? await doc(runtime, allPages[0]?.path) : null);
   if (document && !canRead(runtime, user, document.path)) return json({ error: 'Document not found.' }, 404);
-  const editable = Boolean(user && document && (isAdmin(user, runtime.adminEmails) || hasWarrant(user.warrants, document.path, 'write')));
+  const editable = Boolean(user && document && canWrite(runtime, user, document.path));
   return json({
     tree: treeFor(runtime, allPages, user),
     document,
     canEdit: editable,
-    canAdmin: Boolean(user && isAdmin(user, runtime.adminEmails)),
+    canAdmin: Boolean(user && !runtime.authPolicy && isAdmin(runtime, user)),
     user: user ? { id: user.id, name: user.name, email: user.email, image: user.image } : null,
     providers: runtime.providers,
+    socialMode: runtime.socialMode,
+    emailPasswordEnabled: runtime.authPolicy?.methods.emailPassword ?? true,
+    workflow: runtime.authPolicy?.workflow ?? 'form',
     siteTitle: runtime.config.title,
     siteDescription: runtime.config.description,
     hue: runtime.config.hue,
@@ -270,6 +275,7 @@ async function handleRead(runtime, request) {
 }
 
 async function handleAdmin(runtime, request) {
+  if (runtime.authPolicy) return json({ error: 'Manage roles and path warrants in the configured project database.' }, 404);
   const admin = await requireAdmin(runtime, request);
   if (admin.response) return admin.response;
   if (request.method === 'GET') {
@@ -278,7 +284,7 @@ async function handleAdmin(runtime, request) {
     return json({
       users: users.rows.map((user) => ({
         ...user,
-        isAdmin: isAdmin(user, runtime.adminEmails),
+        isAdmin: isAdmin(runtime, user),
         configuredAdmin: configuredAdmins.has(String(user.email ?? '').toLowerCase()),
       })),
       documents: documents.map(({ path, title }) => ({ path, title })),
@@ -353,14 +359,6 @@ async function handleAdmin(runtime, request) {
   return updated.rows[0] ? json({ user: updated.rows[0] }) : json({ error: 'User not found.' }, 404);
 }
 
-async function handleEmailCheck(runtime, request) {
-  if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
-  const input = await request.json();
-  const email = String(input.email ?? '').trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email)) return json({ error: 'Enter a valid email address.' }, 400);
-  return json(await checkTerraAuthEmail(runtime.pool, email));
-}
-
 async function handleAction(runtime, request) {
   const body = await request.json();
   const { op, input = {} } = body;
@@ -368,7 +366,7 @@ async function handleAction(runtime, request) {
   const readOnly = new Set(['read.doc.list', 'read.doc.get', 'read.doc.attachments', 'read.doc.resolvePath', 'read.util.pathname', 'read.util.node', 'read.source.body', 'read.tsdocs']);
   if (!readOnly.has(op) && !String(op).startsWith('write.')) return json({ error: 'Unsupported Docs operation.' }, 400);
   let user = null;
-  if (String(op).startsWith('write.')) {
+  if (runtime.authPolicy?.enabled || String(op).startsWith('write.')) {
     const auth = await requireSession(runtime, request);
     if (auth.response) return auth.response;
     user = auth.user;
@@ -377,8 +375,7 @@ async function handleAction(runtime, request) {
   }
   const path = String(data.path ?? data.id ?? '');
   const authorizationPath = op === 'write.doc.commit' ? String(data.cur ?? '') : path;
-  if (String(op).startsWith('write.') && !isAdmin(user, runtime.adminEmails) && !hasWarrant(user.warrants, authorizationPath, 'write'))
-    return json({ error: 'A matching Docs warrant is required.' }, 403);
+  if (String(op).startsWith('write.') && !canWrite(runtime, user, authorizationPath)) return json({ error: 'A matching Docs warrant is required.' }, 403);
   let result = null;
   if (op === 'read.doc.list') result = data.type === 'nav' ? treeFor(runtime, await pages(runtime), user) : [];
   else if (op === 'read.doc.get') {
@@ -440,7 +437,7 @@ async function handleAction(runtime, request) {
     const oldPath = String(data.cur ?? '');
     const newPath = String(data.next ?? oldPath);
     if (!safePath(oldPath) || !safePath(newPath)) return json({ error: 'Choose a valid Markdown path.' }, 400);
-    if (!isAdmin(user, runtime.adminEmails) && !hasWarrant(user.warrants, newPath)) return json({ error: 'A matching Docs warrant is required for the destination.' }, 403);
+    if (!canWrite(runtime, user, newPath)) return json({ error: 'A matching Docs warrant is required for the destination.' }, 403);
     const moved = await runtime.pool.query(
       'UPDATE docs_pages SET path=$2,title=COALESCE($3,title),source=COALESCE($4,source),revision=revision+1,updated_at=now() WHERE path=$1 RETURNING path,title,description,source,revision,updated_at',
       [oldPath, newPath, typeof data.title === 'string' ? data.title : null, typeof data.source === 'string' ? data.source : null],
@@ -459,7 +456,7 @@ export async function handleDocsRequest(request, configSource) {
     const url = new URL(request.url);
     if (url.pathname === '/api/docs' && request.method === 'GET') return await handleRead(runtime, request);
     if (url.pathname === '/api/docs' && request.method === 'POST') return await handleAction(runtime, request);
-    if (url.pathname === '/api/docs/auth/check-email') return await handleEmailCheck(runtime, request);
+    if (url.pathname === '/api/docs/auth/check-email') return await checkHostedDocsEmail(request, runtime.pool);
     if (url.pathname === '/api/docs/admin/users') return await handleAdmin(runtime, request);
     return json({ error: 'Docs endpoint not found.' }, 404);
   } catch (error) {
@@ -469,29 +466,14 @@ export async function handleDocsRequest(request, configSource) {
 }
 
 export async function handleAuthRequest(request, configSource) {
+  if (new URL(request.url).pathname.startsWith('/api/auth/handoff/')) return json({ error: 'Social sign-in is handled by this application.' }, 404);
   try {
     const runtime = await runtimeFor(request, configSource);
-    const url = new URL(request.url);
-    if (url.pathname === '/api/auth/handoff/start') {
-      return await startTerraAuthHandoff(request, {
-        database: runtime.pool,
-        client: runtime.config.auth?.client || 'julianna',
-        brokerURL: runtime.brokerURL,
-        providers: Object.keys(runtime.providerIds),
-      });
+    if (runtime.authPolicy) {
+      const blocked = guardDocsAuthRequest({ path: new URL(request.url).pathname, method: request.method }, runtime.authPolicy, { mailerConfigured: runtime.mailerConfigured });
+      if (blocked) return json({ error: blocked.message }, blocked.status);
     }
-    if (url.pathname === '/api/auth/handoff/callback') {
-      return await completeTerraAuthHandoff(request, {
-        auth: runtime.auth,
-        database: runtime.pool,
-        secret: runtime.secret,
-        client: runtime.config.auth?.client || 'julianna',
-        brokerURL: runtime.brokerURL,
-        providers: Object.keys(runtime.providerIds),
-      });
-    }
-    if (!url.pathname.startsWith('/api/auth/')) url.pathname = `/api/auth${url.pathname.replace(/^\/.+?\//u, '/')}`;
-    return await runtime.auth.handler(new Request(url, request));
+    return await handleHostedDocsAuthRequest(request, runtime);
   } catch (error) {
     console.error('[DOCS:AUTH] Failed to handle authentication request', error instanceof Error ? error.message : 'Unknown error');
     return json({ error: error instanceof Error ? error.message : 'Authentication is unavailable.' }, 500);

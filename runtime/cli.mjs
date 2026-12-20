@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { build, createServer } from 'vite';
 import { handleAuthRequest, handleDocsRequest } from './server.mjs';
+import { mergeHostedDocsAuthSettings } from '@terra-symposium/auth/docs/hosted-policy';
 
 const runtimeDir = dirname(fileURLToPath(import.meta.url));
 const clientDir = resolve(runtimeDir, 'client');
@@ -15,7 +16,13 @@ const option = (name, fallback) => {
   return index >= 0 ? args[index + 1] : fallback;
 };
 const configPath = resolve(option('--config', 'docs.json'));
-const config = JSON.parse(await readFile(configPath, 'utf8'));
+let config = JSON.parse(await readFile(configPath, 'utf8'));
+try {
+  const manifest = JSON.parse(await readFile(resolve(process.cwd(), 'package.json'), 'utf8'));
+  config = mergeHostedDocsAuthSettings(config, manifest.docs);
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
 const schema = await readFile(resolve(runtimeDir, 'schema.sql'), 'utf8');
 const configSource = { config, schema };
 const generatedRuntimeRoot = resolve(process.cwd(), '.netlify/docs-runtime');

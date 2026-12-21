@@ -1,5 +1,11 @@
 # @terra-symposium/docs
 
+## 0.8.3
+
+### Patch Changes
+
+- Use measured node dimensions when laying out flow diagrams and convert layout centers to node positions.
+
 ## 0.8.0
 
 ### Minor Changes

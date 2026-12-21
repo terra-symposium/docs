@@ -8,7 +8,7 @@ import test from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ReactFlowProvider } from '@xyflow/react';
-import { getGroupId, getNodeSize, Handles, SkeletonCard } from '../../dist/lib/components/docs/blocks/nodes/_chrome.js';
+import { getGroupId, getNodeSize, Handles, SkeletonCard, topLeftFromCenter } from '../../dist/lib/components/docs/blocks/nodes/_chrome.js';
 
 // @terra-test-id docs.flow.chrome.group-id
 test('flow chrome group id prefers parent metadata and accepts embedded group ids', () => {
@@ -32,6 +32,8 @@ test('flow chrome node size respects measured and styled dimensions before type 
     }),
     { w: 300, h: 85 },
   );
+  const measuredSize = getNodeSize({ type: 'process', measured: { width: 300, height: 80 } });
+  assert.deepEqual(topLeftFromCenter({ x: 250, y: 100 }, measuredSize), { x: 100, y: 60 });
   assert.deepEqual(
     getNodeSize({ type: 'erd', style: { width: 'invalid', height: 40 } }, { width: 120, height: 45, erdWidth: 210, groupHeight: 90 }, () => 75),
     { w: 120, h: 75 },

@@ -72,6 +72,17 @@ export function getNodeSize(
   };
 }
 
+/**
+ * Converts Dagre's center-based layout coordinates to React Flow's top-left position.
+ *
+ * @param center - Center point returned by Dagre.
+ * @param size - Measured node size used by Dagre.
+ * @returns The React Flow node position for the measured bounds.
+ */
+export function topLeftFromCenter(center: { x: number; y: number }, size: FlowSize): { x: number; y: number } {
+  return { x: center.x - size.w / 2, y: center.y - size.h / 2 };
+}
+
 /*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/

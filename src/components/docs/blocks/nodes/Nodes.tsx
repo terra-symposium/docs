@@ -11,7 +11,7 @@ IMPORTS
 import katex from 'katex';
 import { applyEdgeChanges, applyNodeChanges, useNodesInitialized, useReactFlow } from '@xyflow/react';
 import { cn, createTrace, isRec, logErr, validateType, warn as logWarn } from '../../../../lib/runtime/runtime.js';
-import { getGroupId, getNodeSize } from './_chrome.js';
+import { getGroupId, getNodeSize, topLeftFromCenter } from './_chrome.js';
 import { toPng } from 'html-to-image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -1129,6 +1129,7 @@ export default function Nodes({
     nodes: initialNodes,
     edges: initialEdges,
   });
+  const [measuredSizes, setMeasuredSizes] = useState<Map<string, { width: number; height: number }>>(() => new Map());
   const [flow, setFlow] = useState<{ nodes: FlowNode[]; edges: Edge[] }>({ nodes: [], edges: [] });
   const [isFocused, setIsFocused] = useState(false);
   const [internalHeight, setInternalHeight] = useState(384);
@@ -1412,7 +1413,8 @@ export default function Nodes({
     layout.setGraph({ rankdir: dir, nodesep: nodeSep, ranksep: rankSep });
     layout.setDefaultEdgeLabel(() => ({}));
     graph.nodes.forEach((node) => {
-      const size = getNodeSize(node, { width: 175, height: 60, groupWidth: 160, groupHeight: 100, erdWidth: 224, erdHeight: 60 }, (n) => {
+      const measured = measuredSizes.get(node.id) ?? node.measured;
+      const size = getNodeSize(measured ? { ...node, measured } : node, { width: 175, height: 60, groupWidth: 160, groupHeight: 100, erdWidth: 224, erdHeight: 60 }, (n) => {
         if (n.type !== 'erd') return;
         const attrs = n.data && validateType(['object'], n.data) && 'attributes' in n.data ? (n.data as { attributes?: unknown[] }).attributes : undefined;
         return 60 + (Array.isArray(attrs) ? attrs.length : 0) * 20;
@@ -1465,9 +1467,12 @@ export default function Nodes({
             style: { ...node.style, width, height },
           };
         }
+        const measured = measuredSizes.get(node.id);
+        const size = getNodeSize(measured ? { ...node, measured } : node);
         return {
           ...node,
-          position: persisted ?? { x: dagreNode?.x ?? 0, y: dagreNode?.y ?? 0 },
+          ...(measured ? { measured } : {}),
+          position: persisted ?? topLeftFromCenter({ x: dagreNode?.x ?? 0, y: dagreNode?.y ?? 0 }, size),
         };
       }),
       graph.edges,
@@ -1484,7 +1489,7 @@ export default function Nodes({
       })),
       edges,
     });
-  }, [graph, dir, nodeSep, rankSep, proximityConnect, permitted, arcControls, height, handleResizeEnd]);
+  }, [graph, measuredSizes, dir, nodeSep, rankSep, proximityConnect, permitted, arcControls, height, handleResizeEnd]);
   useEffect(() => {
     writeGraph({ nodes: initialNodes, edges: initialEdges }, false);
   }, [initialNodes, initialEdges, writeGraph]);
@@ -1522,6 +1527,21 @@ export default function Nodes({
             onNodesChange={useCallback(
               (r: NodeChange[]) => {
                 const typedChanges = r as NodeChange<FlowNode>[];
+                const dimensionChanges = typedChanges.filter((change) => change.type === 'dimensions' && change.dimensions);
+                if (dimensionChanges.length) {
+                  setMeasuredSizes((current) => {
+                    let next: Map<string, { width: number; height: number }> | undefined;
+                    for (const change of dimensionChanges) {
+                      if (change.type !== 'dimensions' || !change.dimensions) continue;
+                      const { width, height } = change.dimensions;
+                      const previous = (next ?? current).get(change.id);
+                      if (previous?.width === width && previous.height === height) continue;
+                      next ??= new Map(current);
+                      next.set(change.id, { width, height });
+                    }
+                    return next ?? current;
+                  });
+                }
                 const nodeChanges = {
                   byId: new Map(flowRef.current.nodes.map((n) => [n.id, n])),
                   positionIds: new Set(typedChanges.filter((c) => c.type === 'position').map((c) => c.id)),

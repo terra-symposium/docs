@@ -172,7 +172,7 @@ function createNode(className: string, inner?: string): (props: NodeProps<XyNode
         {...(El === 'a' ? { 'data-docs-flow-node-link': '' } : {})}
         onClick={data.onClick}
         className={cn(
-          'relative block min-w-40 text-pretty p-2 text-center text-sm font-normal !no-underline shadow-md transition-shadow',
+          'relative block min-w-40 whitespace-normal break-words text-pretty p-2 text-center text-sm font-normal !no-underline shadow-md transition-shadow',
           selected && 'ring-2 ring-red-500 ring-offset-2 ring-offset-transparent',
           className,
         )}

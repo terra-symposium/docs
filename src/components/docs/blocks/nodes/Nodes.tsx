@@ -1101,7 +1101,7 @@ export default function Nodes({
   className,
   direction: dir = 'TB',
   nodeSep = 50,
-  rankSep = 5,
+  rankSep = 40,
   proximityConnect = false,
   interactive = false,
   height,

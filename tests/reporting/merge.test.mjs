@@ -14,6 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
 import { mergeJUnitFiles, mergePlaywrightJson, pruneDatedReportBundles, readReportState } from '../scripts/reporting.mjs';
 
 const fromReporting = createRequire(createRequire(import.meta.url).resolve('@terra-symposium/reporting'));
@@ -327,6 +328,7 @@ test('Playwright reports map direct and nested browser specs to product domains'
       'tests/workspace/browser/visual.spec.ts',
     ]);
     assert.equal(report.results.filter((result) => result.screenshotData).length, 1);
+    assert.ok(report.results.filter((result) => result.project === 'chromium').every((result) => result.loadMeasurements.length === 1 && result.loadMeasurements[0].kind === 'test'));
     assert.equal(report.results.filter((result) => result.screenshot).length, 0);
     assert.equal(Buffer.from(report.results.find((result) => result.screenshotData).screenshotData, 'base64').length, screenshotBytes.length);
     assert.ok((await fs.stat(path.join(results, 'report.pptx'))).size > 0);
@@ -375,6 +377,203 @@ test('complete browser file reruns retire renamed test identities in the same pr
     await mergePlaywrightJson(input, root, false, { reconcileFiles: true });
 
     assert.deepEqual((await readReportState(path.join(root, 'tests/results/report.xlsx'))).results.map((result) => result.title).sort(), ['renamed test title', 'retained sibling']);
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+test('canonical browser merge retains all six native viewport screenshots and separates measured loads from workflow duration', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'docs-native-responsive-report-'));
+  try {
+    const input = path.join(root, 'playwright.json');
+    const out = path.join(root, 'tests/results');
+    const file = 'workspace/browser/format.spec.ts';
+    const title = 'selected text persists';
+    const sizes = [
+      ['xs', 390, 844],
+      ['sm', 640, 800],
+      ['md', 768, 900],
+      ['lg', 1024, 768],
+      ['xl', 1280, 720],
+      ['2xl', 1536, 864],
+    ];
+    const pngs = new Map();
+    const cases = [];
+    const fixture = {
+      testBudget: { warnMs: 1000, failMs: 4500 },
+      measurements: [
+        { name: 'page load: /', kind: 'page', durationMs: 430 },
+        { name: 'save document', kind: 'operation', durationMs: 2400, budget: { warnMs: 1200, failMs: 4000 } },
+      ],
+    };
+    await fs.mkdir(path.join(root, 'config'), { recursive: true });
+    await fs.writeFile(path.join(root, 'config/hygiene.json'), JSON.stringify({ root: '..', loadTesting: { enabled: true } }));
+    const loadFile = path.join(root, 'native-load.json');
+    await fs.writeFile(loadFile, JSON.stringify(fixture));
+    for (const [index, [viewport, width, height]] of sizes.entries()) {
+      const png = await fromReporting('sharp')({ create: { width, height, channels: 4, background: { r: 42 + index, g: 79, b: 112, alpha: 1 } } })
+        .png()
+        .toBuffer();
+      pngs.set(viewport, png.toString('base64'));
+      cases.push({
+        projectName: `chromium-${viewport}`,
+        status: 'expected',
+        results: [
+          {
+            status: 'passed',
+            duration: 6200,
+            errors: [],
+            annotations: [{ type: 'description', description: 'Actual fixture description.' }],
+            attachments: [
+              { name: 'visual', contentType: 'image/png', body: png.toString('base64') },
+              { name: 'load-testing', contentType: 'application/json', ...(index % 2 ? { path: loadFile } : { body: Buffer.from(JSON.stringify(fixture)).toString('base64') }) },
+            ],
+          },
+        ],
+      });
+    }
+    const browserReport = {
+      config: { rootDir: path.join(root, 'tests'), projects: sizes.map(([viewport]) => ({ name: `chromium-${viewport}`, testDir: path.join(root, 'tests') })) },
+      suites: [{ title: 'format.spec.ts', file, suites: [{ title: 'Formatting', specs: [{ title, file, tests: cases }] }] }],
+    };
+    await fs.writeFile(input, JSON.stringify(browserReport));
+    assert.equal(await mergePlaywrightJson(input, root, false, { reconcileFiles: true }), 6);
+    const report = await readReportState(path.join(out, 'report.xlsx'));
+    assert.equal(report.results.length, 6);
+    assert.deepEqual(report.projects, [{ name: 'chromium', configuredFiles: [`tests/${file}`] }]);
+    for (const [viewport, width, height] of sizes) {
+      const row = report.results.find((item) => item.viewport === viewport);
+      assert.ok(row, viewport);
+      assert.equal(row.project, 'chromium');
+      assert.equal(row.viewportSize, `${width}×${height}`);
+      assert.equal(row.duration, 6200);
+      assert.equal(row.description, 'Actual fixture description.');
+      assert.equal(row.status, 'passed');
+      assert.equal(row.screenshotData, pngs.get(viewport));
+      assert.equal(row.loadTestId, `tests/${file}::Formatting › ${title}`);
+      assert.deepEqual(
+        row.loadMeasurements.map(({ name, kind, durationMs, grade }) => ({ name, kind, durationMs, grade })),
+        [
+          { name: 'test duration', kind: 'test', durationMs: 6200, grade: 'fail' },
+          { name: 'page load: /', kind: 'page', durationMs: 430, grade: 'pass' },
+          { name: 'save document', kind: 'operation', durationMs: 2400, grade: 'warning' },
+        ],
+      );
+      assert.deepEqual(
+        row.loadMeasurements.map((item) => item.budget),
+        [
+          { warnMs: 1000, failMs: 4500 },
+          { warnMs: 2000, failMs: 5000 },
+          { warnMs: 1200, failMs: 4000 },
+        ],
+      );
+    }
+    const workbook = await readWorkbook(path.join(out, 'report.xlsx'));
+    assert.equal(workbook.getWorksheet('Load timings').rowCount, 19);
+    const zip = await fromReporting('jszip').loadAsync(await fs.readFile(path.join(out, 'report.pptx')));
+    assert.equal(Object.keys(zip.files).filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name)).length, 2, 'one timing summary and one native six-viewport scenario slide');
+    const scenario = await zip.file('ppt/slides/slide2.xml').async('string');
+    for (const [viewport, width, height] of sizes) assert.ok(scenario.includes(`${viewport} · ${width}×${height}`), viewport);
+    assert.ok(scenario.includes('Actual fixture description.'));
+    assert.ok(scenario.includes('6.20 s'));
+    assert.ok(scenario.includes('2.40 s'));
+    assert.ok(scenario.includes('0 test failures'));
+    assert.equal(Object.keys(zip.files).filter((name) => /^ppt\/media\/image/.test(name)).length, 6);
+    // Simulate the old workbook's raw project identities; the next merge must retire them,
+    // including the former 'browser' fallback, without creating duplicate scenarios.
+    const serialized = JSON.stringify({
+      ...report,
+      projects: sizes.map(([viewport]) => ({ name: `chromium-${viewport === 'xs' ? 'mobile' : viewport}`, configuredFiles: [`tests/${file}`] })),
+      results: report.results.map((row) => ({
+        ...row,
+        project: `chromium-${row.viewport === 'xs' ? 'mobile' : row.viewport}`,
+        viewport: ['md', 'xl'].includes(row.viewport) ? row.viewport : 'browser',
+        viewportSize: ['md', 'xl'].includes(row.viewport) ? row.viewport : 'browser',
+      })),
+    });
+    workbook.removeWorksheet(workbook.getWorksheet('_terra_state').id);
+    const legacySheet = workbook.addWorksheet('_terra_state');
+    legacySheet.state = 'veryHidden';
+    legacySheet.addRow(['terra-report-state-v1']);
+    for (let i = 0; i < serialized.length; i += 30000) legacySheet.addRow([serialized.slice(i, i + 30000)]);
+    await workbook.xlsx.writeFile(path.join(out, 'report.xlsx'));
+    await mergePlaywrightJson(input, root, false, { reconcileFiles: true });
+    const rerun = await readReportState(path.join(out, 'report.xlsx'));
+    assert.equal(rerun.results.length, 6);
+    assert.deepEqual(rerun.projects, [{ name: 'chromium', configuredFiles: [`tests/${file}`] }]);
+    assert.deepEqual(rerun.results.map((row) => row.viewport).sort(), sizes.map(([viewport]) => viewport).sort());
+    browserReport.suites[0].suites[0].specs[0].tests[0].results[0].attachments.find((item) => item.name === 'load-testing').body = Buffer.from(
+      JSON.stringify({ measurements: [{ name: 'invalid', kind: 'page', durationMs: -1 }] }),
+    ).toString('base64');
+    await fs.writeFile(input, JSON.stringify(browserReport));
+    await assert.rejects(mergePlaywrightJson(input, root, false, { reconcileFiles: true }), /Invalid native load measurement/);
+    assert.deepEqual(await readReportState(path.join(out, 'report.xlsx')), rerun, 'invalid timing must not replace the complete report ledger');
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+test('canonical browser report redacts an explicitly synthetic runtime secret from captured evidence', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'docs-native-evidence-redaction-'));
+  try {
+    const secret = 'SyntheticReportSecretOnly-2027-DoNotUse';
+    const input = path.join(root, 'playwright.json');
+    await fs.writeFile(
+      input,
+      JSON.stringify({
+        suites: [
+          {
+            title: 'fixture.spec.ts',
+            specs: [
+              {
+                title: 'redaction fixture',
+                file: 'tests/workspace/browser/fixture.spec.ts',
+                tests: [
+                  {
+                    projectName: 'chromium-xs',
+                    status: 'expected',
+                    results: [
+                      {
+                        status: 'passed',
+                        duration: 20,
+                        annotations: [{ type: 'description', description: `Captured ${secret}` }],
+                        attachments: [
+                          {
+                            name: 'load-testing',
+                            contentType: 'application/json',
+                            body: Buffer.from(JSON.stringify({ measurements: [{ name: `operation ${secret}`, kind: 'operation', durationMs: 12 }] })).toString('base64'),
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    // The isolated Node child receives only one explicitly synthetic secret, never the ambient environment.
+    const child = spawnSync(
+      process.execPath,
+      [
+        '--input-type=module',
+        '--eval',
+        `import {mergePlaywrightJson} from ${JSON.stringify(new URL('../scripts/reporting.mjs', import.meta.url).href)}; await mergePlaywrightJson(process.argv[1], process.argv[2]);`,
+        input,
+        root,
+      ],
+      {
+        env: { TERRA_SYNTHETIC_REPORT_SECRET: secret },
+        encoding: 'utf8',
+      },
+    );
+    assert.equal(child.status, 0, child.stderr);
+    const report = await readReportState(path.join(root, 'tests/results/report.xlsx'));
+    assert.equal(report.results[0].description, 'Captured [redacted secret]');
+    assert.equal(report.results[0].loadMeasurements[1].name, 'operation [redacted secret]');
+    assert.ok(!JSON.stringify(report).includes(secret));
   } finally {
     await fs.rm(root, { recursive: true, force: true });
   }

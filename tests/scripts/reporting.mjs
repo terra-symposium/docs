@@ -9,11 +9,15 @@ IMPORTS
 
 // API
 import fs from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { createRequire } from 'node:module';
 import { writeSlideshow } from '@terra-symposium/reporting/slideshow';
 import { writeSpreadsheet } from '@terra-symposium/reporting/spreadsheet';
+import { baseVisualProjectName, projectViewportName, viewportSizeLabel } from '@terra-symposium/reporting/viewports';
+import { gradeLoadMeasurement, loadTestId, readLoadTestingCfg, validLoadBudgetOverride } from '@terra-symposium/reporting/load-testing';
+import { stripAnsi } from '@terra-symposium/reporting/playwright';
 
 const STATUSES = new Set(['passed', 'failed', 'timedOut', 'skipped', 'interrupted']);
 const DATED_REPORT_BUNDLE = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/u;
@@ -154,6 +158,85 @@ const domainFor = (file, suite) => {
 };
 
 /**
+ * Resolves Playwright project suffixes through the same responsive catalog as the native reporter.
+ * A previously normalized project retains its recorded viewport.
+ *
+ * @param project Raw Playwright project or existing canonical project.
+ * @param prev Previously recorded viewport, when migrating saved results.
+ *
+ * @return Base browser project and its canonical viewport identity.
+ */
+const browserIdentity = (project, prev) => {
+  const name = String(project || 'browser');
+  const base = baseVisualProjectName(name);
+  const viewport = base !== name || !prev || prev === 'browser' ? projectViewportName(name) : projectViewportName(`viewport-${prev}`);
+  return { project: base, viewport, viewportSize: viewportSizeLabel(viewport) };
+};
+
+/**
+ * Applies the native reporter's redaction rules to newly imported evidence labels.
+ *
+ * @param val Evidence text.
+ * @param root Repository root.
+ *
+ * @return Redacted evidence text.
+ */
+const evidenceText = (val, root) => {
+  let text = Array.from(stripAnsi(String(val ?? '')))
+    .filter((char) => {
+      const code = char.codePointAt(0) ?? 0;
+      return code === 9 || code === 10 || code === 13 || (code > 31 && code !== 0xfffe && code !== 0xffff);
+    })
+    .join('')
+    .replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, '[redacted email]')
+    .replace(/\b[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}\b/gi, '[redacted id]');
+  for (const [name, secret] of Object.entries(process.env)) {
+    if (secret && /(?:secret|token|password|credential|private.?key|api.?key|publishable.?key|service[_-]?role.?key)/i.test(name)) text = text.replaceAll(secret, '[redacted secret]');
+  }
+  return text.replaceAll(root, '[workspace]');
+};
+
+/**
+ * Grades the actual native samples separately from whole-test workflow duration.
+ *
+ * @param attempt Completed Playwright attempt.
+ * @param cfg Shared load timing configuration.
+ * @param id Native test budget identity.
+ * @param root Repository root for relative attachment paths.
+ *
+ * @return Native load-measurement fields; absent when timing is disabled.
+ */
+const timingFields = async (attempt, cfg, id, root) => {
+  if (!cfg.enabled) return {};
+  const attached = (attempt.attachments || []).find((item) => item.name === 'load-testing' && item.contentType === 'application/json');
+  const raw = attached
+    ? JSON.parse(attached.body ? Buffer.from(attached.body, 'base64').toString('utf8') : attached.path ? await fs.readFile(path.resolve(root, attached.path), 'utf8') : '')
+    : { measurements: [] };
+  if (!Array.isArray(raw?.measurements)) throw new Error(`Invalid native load attachment for ${id}`);
+  const testBudget = raw.testBudget ? validLoadBudgetOverride(raw.testBudget) : undefined;
+  return {
+    loadTestId: id,
+    loadMeasurements: [
+      gradeLoadMeasurement({ name: 'test duration', kind: 'test', durationMs: Number(attempt.duration || 0), ...(testBudget ? { budget: testBudget } : {}) }, cfg, id),
+      ...raw.measurements.map((item) => {
+        if (
+          !item ||
+          typeof item.name !== 'string' ||
+          !item.name.trim() ||
+          !['page', 'operation'].includes(item.kind) ||
+          typeof item.durationMs !== 'number' ||
+          !Number.isFinite(item.durationMs) ||
+          item.durationMs < 0
+        )
+          throw new Error(`Invalid native load measurement for ${id}`);
+        const budget = item.budget ? validLoadBudgetOverride(item.budget) : undefined;
+        return gradeLoadMeasurement({ name: evidenceText(item.name, root), kind: item.kind, durationMs: item.durationMs, ...(budget ? { budget } : {}) }, cfg, id);
+      }),
+    ],
+  };
+};
+
+/**
  * Normalizes result fields and paths before storing them.
  *
  * @param src Raw test result.
@@ -169,6 +252,7 @@ const norm = (src) => {
   result.project ||= 'unit';
   result.viewport ||= 'unit';
   result.viewportSize ||= 'N/A';
+  if (result.viewport !== 'unit') Object.assign(result, browserIdentity(result.project, result.viewport));
   result.visual ||= 'No visual surface';
   result.screenshot ||= '';
   result.error ||= '';
@@ -188,7 +272,7 @@ const norm = (src) => {
  * @return Result with embedded screenshot bytes and no persistent file path.
  */
 const embedScreenshot = async (result, root) => {
-  if (!result.screenshot) return { ...result, screenshot: '', screenshotData: '' };
+  if (result.screenshotData || !result.screenshot) return { ...result, screenshot: '', screenshotData: result.screenshotData || '' };
   const src = path.resolve(root, result.screenshot);
   try {
     return { ...result, screenshot: '', screenshotData: await fs.readFile(src, 'base64') };
@@ -223,11 +307,13 @@ const writeCanonical = async (root, next, diagnostics = [], remove = () => false
     featureFiles: (prev.featureFiles || []).map(currTestFile),
     projects: (prev.projects || []).map((project) => ({
       ...project,
+      name: baseVisualProjectName(project.name),
       configuredFiles: (project.configuredFiles || []).map(currTestFile),
     })),
     results: (prev.results || []).map((item) => {
       const file = currTestFile(item.file);
-      return file === item.file ? item : { ...item, file, domain: domainFor(file, item.project) };
+      const migrated = file === item.file ? item : { ...item, file, domain: domainFor(file, item.project) };
+      return migrated.viewport === 'unit' ? migrated : { ...migrated, ...browserIdentity(migrated.project, migrated.viewport) };
     }),
   };
   prev.results = await Promise.all(prev.results.map((item) => (item.screenshot && !item.screenshotData ? embedScreenshot(item, root) : { ...item, screenshot: '' })));
@@ -241,7 +327,11 @@ const writeCanonical = async (root, next, diagnostics = [], remove = () => false
   }
   const results = [...merged.values()].sort((a, b) => identity(a).localeCompare(identity(b)));
   const projectFiles = new Map();
-  for (const item of prev.projects || []) projectFiles.set(item.name, new Set(item.configuredFiles || []));
+  for (const item of prev.projects || []) {
+    const files = projectFiles.get(item.name) || new Set();
+    for (const file of item.configuredFiles || []) files.add(file);
+    projectFiles.set(item.name, files);
+  }
   for (const result of next) {
     const normResult = norm(result);
     const files = projectFiles.get(normResult.project) || new Set();
@@ -343,18 +433,34 @@ const writeCanonical = async (root, next, diagnostics = [], remove = () => false
 export const mergePlaywrightJson = async (reportFile, root = process.cwd(), reconcileLegacyDomains = false, { reconcileFiles = false } = {}) => {
   const report = JSON.parse(await fs.readFile(reportFile, 'utf8'));
   const incoming = [];
-  const visit = (suite, parents = []) => {
+  const cfg = readLoadTestingCfg(
+    ['hygiene.json', 'config/hygiene.json', 'quality.json', 'config/quality.json'].map((file) => path.join(root, file)).find(existsSync) ?? path.join(root, 'config/hygiene.json'),
+  );
+  const visit = async (suite, parents = []) => {
     const titles = suite.title ? [...parents, suite.title] : parents;
     for (const spec of suite.specs || []) {
       for (const test of spec.tests || []) {
         const results = test.results || [];
         const attempt = results.at(-1) || {};
-        const viewport = String(test.projectName || '').match(/-(mobile|md|xl)$/)?.[1] || 'browser';
-        const attch = [...(attempt.attachments || [])].reverse().find((item) => String(item.contentType || '').startsWith('image/') && item.path);
+        // Prefer the native full viewport PNG, including inline JSON attachment bytes.
+        const attch =
+          (attempt.attachments || []).find((item) => ['visual', 'screenshot'].includes(item.name) && item.contentType === 'image/png' && (item.body || item.path)) ??
+          [...(attempt.attachments || [])].reverse().find((item) => String(item.contentType || '').startsWith('image/') && item.path);
+        const annotations = attempt.annotations || test.annotations || [];
+        const nonVisual = annotations.find((item) => item.type === 'visual-not-applicable');
         const rawStatus = test.status === 'unexpected' ? 'failed' : test.status === 'skipped' ? 'skipped' : attempt.status;
         const file = repoTestFile(spec.file || spec.location?.file || suite.file || suite.location?.file || 'unknown');
         incoming.push({
           browserErrors: '',
+          description:
+            evidenceText(
+              annotations
+                .filter((item) => item.type === 'description')
+                .map((item) => item.description)
+                .filter(Boolean)
+                .join('\n'),
+              root,
+            ) || undefined,
           domain: domainFor(file, 'browser'),
           duration: Number(attempt.duration || 0),
           error: (attempt.errors || [])
@@ -363,21 +469,34 @@ export const mergePlaywrightJson = async (reportFile, root = process.cwd(), reco
             .join('\n'),
           file,
           groups: titles.filter(Boolean).join(' › '),
-          project: test.projectName || 'browser',
+          ...browserIdentity(test.projectName),
           retry: Math.max(0, results.length - 1),
-          screenshot: attch?.path || '',
+          screenshot: attch?.body ? '' : attch?.path || '',
+          screenshotData: attch?.body || '',
           status: rawStatus === 'timedOut' ? 'timedOut' : STATUSES.has(rawStatus) ? rawStatus : 'interrupted',
           terminalErrors: '',
           title: spec.title || 'Untitled browser test',
           visual: attch ? 'Screenshot' : 'No visual surface',
-          viewport,
-          viewportSize: viewport,
+          ...(nonVisual ? { visualApplicability: 'not-applicable', visualApplicabilityReason: nonVisual.description } : {}),
+          ...(await timingFields(
+            attempt,
+            cfg,
+            loadTestId(
+              path.resolve(
+                report.config?.projects?.find((item) => item.name === test.projectName)?.testDir ?? report.config?.rootDir ?? root,
+                spec.file || spec.location?.file || suite.file || suite.location?.file || file,
+              ),
+              [...titles.slice(1), spec.title],
+              cfg.root,
+            ),
+            root,
+          )),
         });
       }
     }
-    for (const child of suite.suites || []) visit(child, titles);
+    for (const child of suite.suites || []) await visit(child, titles);
   };
-  for (const suite of report.suites || []) visit(suite);
+  for (const suite of report.suites || []) await visit(suite);
   // hygiene-ignore single-use -- Build the immutable set before report reconciliation; the predicate is invoked repeatedly for existing rows.
   const updatedScopes = new Set(incoming.map((item) => `${item.file}\0${item.project}\0${item.viewport}`));
   await writeCanonical(root, incoming, [], (item) => (reconcileLegacyDomains && item.domain === 'browser') || (reconcileFiles && updatedScopes.has(`${item.file}\0${item.project}\0${item.viewport}`)));

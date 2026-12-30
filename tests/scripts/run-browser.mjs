@@ -63,6 +63,7 @@ await fs.mkdir(resultsRoot, { recursive: true });
 const staging = path.join(resultsRoot, '.staging');
 await fs.mkdir(staging, { recursive: true });
 const failures = [];
+let retainStaging = false;
 const buildSteps = [
   ['pnpm', ['run', 'build'], 'Docs TypeScript/build step'],
   ['pnpm', ['exec', 'astro', 'build', '--config', 'config/astro.config.mjs'], 'Docs static site build'],
@@ -88,9 +89,11 @@ if (!failures.length) {
       failures.push(`${label} report could not be merged: ${err.message}`);
     }
     process.stdout.write(`${label}: merged ${reportCount}${expectedCount === null ? '' : ` of ${expectedCount} discovered test cases`}.\n`);
-    await fs.rm(path.join(staging, cfg === 'config/playwright.published.config.ts' ? 'published-reporter' : 'local-reporter'), { recursive: true, force: true });
-    if (reportCount > 0) {
+    if (reportCount > 0 && expectedCount === reportCount) {
+      await fs.rm(path.join(staging, cfg === 'config/playwright.published.config.ts' ? 'published-reporter' : 'local-reporter'), { recursive: true, force: true });
       await fs.rm(path.join(resultsRoot, cfg === 'config/playwright.published.config.ts' ? 'published-playwright-output' : 'playwright-output'), { recursive: true, force: true });
+    } else {
+      retainStaging = true;
     }
     if (code !== 0) failures.push(`${label} exited with ${code}.`);
     if (reportCount === 0) failures.push(`${label} produced no test cases to merge.`);
@@ -98,7 +101,8 @@ if (!failures.length) {
   }
 }
 await pruneDatedReportBundles(resultsRoot);
-await fs.rm(staging, { recursive: true, force: true });
+if (!retainStaging) await fs.rm(staging, { recursive: true, force: true });
+else process.stderr.write('Incomplete native report merge; staged evidence retained.\n');
 if (failures.length) {
   process.stderr.write(`${failures.join('\n')}\n`);
   process.exitCode = 1;

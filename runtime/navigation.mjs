@@ -31,7 +31,7 @@ export function routeFor(path) {
  */
 export function pathForRoute(req, rows) {
   try {
-    if (/\.mdx?$/u.test(req)) return decodeURIComponent(req).replace(/^\/+/, '');
+    if (HygieneRegex.REGEX_MDX_U_REGEX().test(req)) return decodeURIComponent(req).replace(/^\/+/, '');
     const slug = decodeURIComponent(new URL(req, 'http://docs.local').pathname).replace(HygieneRegex.REGEX_GU_REGEX_3(), '');
     const route = slug ? `/${slug}/` : '/';
     return rows.find((p) => routeFor(p.path) === route)?.path ?? (slug ? `${slug}/index.md` : 'index.md');
@@ -72,7 +72,7 @@ export function buildHostedTree(rows, canRead, canWrite) {
             segment === 'pages'
               ? 'Pages'
               : segment
-                  .replace(/^\d+-/u, '')
+                  .replace(HygieneRegex.REGEX_D_U_REGEX(), '')
                   .replaceAll('-', ' ')
                   .replace(/^./u, (c) => c.toUpperCase()),
           permission: canWrite(path) ? 'write' : 'read',
@@ -125,8 +125,8 @@ export function findHostedNode(nodes, match, ancestors = []) {
  */
 export function resolveHostedRoute(pathname, tree) {
   const url = new URL(pathname, 'http://docs.local');
-  const slug = url.pathname.replace(/\/+$/u, '');
-  const found = findHostedNode(tree, (node) => node.type === 'leaf' && node.url.replace(/\/+$/u, '') === slug);
+  const slug = url.pathname.replace(HygieneRegex.REGEX_U_REGEX_2(), '');
+  const found = findHostedNode(tree, (node) => node.type === 'leaf' && node.url.replace(HygieneRegex.REGEX_U_REGEX_2(), '') === slug);
   const treeId = found?.ancestors[0]?.origName ?? tree[0]?.origName ?? 'pages';
   const branchId = found?.ancestors.at(-1)?.origName;
   return {

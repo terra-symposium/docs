@@ -1252,3 +1252,27 @@ export const REGEX_S_3_S_REGEX = () => /^\s*(:{3,})\s*$/;
  * @returns A fresh regular expression for this parsing boundary.
  */
 export const REGEX_MDX_N_REGEX = () => /^```mdx\n/;
+
+// @hygiene-regex-key "\\.mdx?$/u"
+/**
+ * Matches the case-sensitive Markdown or MDX extension at the end of a hosted document path.
+ *
+ * @returns A fresh expression matching either Markdown extension.
+ */
+export const REGEX_MDX_U_REGEX = () => /\.mdx?$/u;
+
+// @hygiene-regex-key "\\/+$/u"
+/**
+ * Matches trailing slashes when comparing canonical hosted document routes.
+ *
+ * @returns A fresh expression matching one or more trailing slashes.
+ */
+export const REGEX_U_REGEX_2 = () => /\/+$/u;
+
+// @hygiene-regex-key "^\\d+-/u"
+/**
+ * Matches the numeric ordering prefix in an authored Docs path or warrant label.
+ *
+ * @returns A fresh expression matching leading digits followed by a hyphen.
+ */
+export const REGEX_D_U_REGEX = () => /^\d+-/u;

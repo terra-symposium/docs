@@ -16,7 +16,6 @@ import type { Page, TestInfo } from '@playwright/test';
 import type { DocsHostDocument } from '../../src/lib/types.js';
 
 const base = 'http://127.0.0.1:4338';
-const password = 'Local-Docs-Acceptance-Only-2027!';
 const installation = { path: '0-consumer/0-installation/0-getting-started.mdx', route: '/0-consumer/0-installation/0-getting-started/' };
 const authoring = { path: '0-consumer/1-authoring/1-leaf/index.md', route: '/0-consumer/1-authoring/1-leaf/' };
 
@@ -30,7 +29,7 @@ const authoring = { path: '0-consumer/1-authoring/1-leaf/index.md', route: '/0-c
 async function signIn(page: Page, actor: 'writer-alpha' | 'reader-alpha', route: string) {
   const response = await page.context().request.post(`${base}/api/auth/sign-in/email`, {
     headers: { origin: base },
-    data: { email: `${actor}@example.test`, password, callbackURL: `${base}${route}` },
+    data: { email: `${actor}@example.test`, password: 'Local-Docs-Acceptance-Only-2027!', callbackURL: `${base}${route}` },
   });
   expect(response.ok()).toBeTruthy();
   await page.goto(`${base}${route}`);
@@ -283,7 +282,6 @@ test(
       .replace(/^-|-$/g, '');
     const title = `Actual lifecycle ${suffix}`;
     const path = `0-consumer/0-installation/actual-lifecycle-${suffix}.md`;
-    const route = `/0-consumer/0-installation/actual-lifecycle-${suffix}/`;
     const desc = 'Actual hosted branch draft and save.';
     const marker = 'This content came from the real hosted workspace editor.';
     expect(await readDoc(page, path)).toBeNull();
@@ -298,7 +296,7 @@ test(
       await create.getByRole('button', { name: 'Save', exact: true }).click();
       await expect.poll(async () => (await readDoc(page, path))?.title).toBe(title);
       expect((await readDoc(page, path))?.source).toBe('');
-      await expect(page).toHaveURL(new RegExp(route));
+      await expect(page).toHaveURL(new RegExp(`/0-consumer/0-installation/actual-lifecycle-${suffix}/`));
       if ((page.viewportSize()?.width ?? 0) < 768 && (await page.getByRole('dialog', { name: 'Sidebar' }).isVisible())) await page.keyboard.press('Escape');
       const editor = page.getByRole('textbox', { name: 'Document editor' }).and(page.locator('[data-pt-editor="true"]:not([data-pt-editor="true"] [data-pt-editor="true"])'));
       await expect(editor).toBeVisible();
@@ -316,20 +314,21 @@ test(
       await expect(editor).toContainText(marker);
       await expect(page.getByRole('textbox', { name: 'Description', exact: true })).toHaveValue(desc);
       await page.evaluate(() => document.fonts.ready);
-      const titleInput = page.getByRole('textbox', { name: 'Title', exact: true });
-      await expect.poll(() => titleInput.evaluate((input) => input.scrollWidth - input.clientWidth)).toBeLessThanOrEqual(1);
-      const editToolbar = page.getByRole('toolbar', { name: 'Editor controls' }).filter({ has: page.getByRole('button', { name: 'Save', exact: true }) });
+      await expect.poll(() => page.getByRole('textbox', { name: 'Title', exact: true }).evaluate((input) => input.scrollWidth - input.clientWidth)).toBeLessThanOrEqual(1);
       await expect
         .poll(() =>
-          editToolbar.evaluate((toolbar) => {
-            const frame = toolbar.getBoundingClientRect();
-            return Array.from(toolbar.querySelectorAll<HTMLElement>('button, [role="combobox"]'))
-              .filter((element) => element.getClientRects().length > 0)
-              .every((element) => {
-                const rect = element.getBoundingClientRect();
-                return rect.left >= frame.left - 1 && rect.right <= frame.right + 1 && rect.top >= frame.top - 1 && rect.bottom <= frame.bottom + 1;
-              });
-          }),
+          page
+            .getByRole('toolbar', { name: 'Editor controls' })
+            .filter({ has: page.getByRole('button', { name: 'Save', exact: true }) })
+            .evaluate((toolbar) => {
+              const frame = toolbar.getBoundingClientRect();
+              return Array.from(toolbar.querySelectorAll<HTMLElement>('button, [role="combobox"]'))
+                .filter((element) => element.getClientRects().length > 0)
+                .every((element) => {
+                  const rect = element.getBoundingClientRect();
+                  return rect.left >= frame.left - 1 && rect.right <= frame.right + 1 && rect.top >= frame.top - 1 && rect.bottom <= frame.bottom + 1;
+                });
+            }),
         )
         .toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);

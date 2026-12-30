@@ -533,14 +533,7 @@ const docsHandlers = {
       } catch {
         return json({ error: 'Document content must be valid Docs blocks or Markdown.' }, 400);
       }
-      const title =
-        typeof data.title === 'string'
-          ? data.title
-          : (old?.title ??
-            path
-              .split('/')
-              .at(-1)
-              .replace(/\.mdx?$/u, ''));
+      const title = typeof data.title === 'string' ? data.title : (old?.title ?? path.split('/').at(-1).replace(HygieneRegex.REGEX_MDX_U_REGEX(), ''));
       const desc = typeof data.description === 'string' ? data.description : (old?.description ?? '');
       // A new visual editor draft is intentionally empty until its first save. Existing documents still require nonempty saved content.
       if (!canPersistHostedSource(src, op, Boolean(old))) return json({ error: 'Document content must contain 1 to 1,000,000 characters.' }, 400);

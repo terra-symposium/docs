@@ -20,7 +20,9 @@ const password = 'Local-Docs-Acceptance-Only-2027!';
 const consumer = { path: '0-consumer/0-installation/0-getting-started.mdx', route: '/0-consumer/0-installation/0-getting-started/' };
 const authoring = { path: '0-consumer/1-authoring/1-leaf/index.md', route: '/0-consumer/1-authoring/1-leaf/' };
 const developer = { path: '1-developer/0-overview/0-overview.mdx', route: '/1-developer/0-overview/0-overview/' };
-/** One of the real disposable Better Auth identities with path-specific warrants. */
+/**
+ * One of the real disposable Better Auth identities with path-specific warrants.
+ */
 type Actor = 'writer-alpha' | 'reader-alpha' | 'writer-beta';
 
 /**
@@ -73,8 +75,7 @@ async function readTree(page: Page): Promise<DocsHostTreeNode[]> {
  * @param page Authenticated hosted workspace page.
  */
 async function edit(page: Page) {
-  const mode = page.getByRole('combobox', { name: 'Mode' });
-  await mode.click();
+  await page.getByRole('combobox', { name: 'Mode' }).click();
   await page.getByRole('option', { name: 'Edit', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Document editor' }).and(page.locator('[data-pt-editor="true"]:not([data-pt-editor="true"] [data-pt-editor="true"])'))).toBeVisible();
 }

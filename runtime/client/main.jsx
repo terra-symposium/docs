@@ -326,7 +326,7 @@ function AdminDashboard({ onBack, onAccount, user }) {
  */
 function fmtWarrantLabel(val) {
   return val
-    .replace(/^\d+-/u, '')
+    .replace(HygieneRegex.REGEX_D_U_REGEX(), '')
     .split('-')
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ');
@@ -419,13 +419,13 @@ function App() {
           // Otherwise a parent re-render feeds the old draft props back into the editor after dirty clears.
           if (op === 'write.doc.save' && result.data?.path) {
             const saved = result.data;
-            setData((current) =>
-              current?.document?.path === saved.path
+            setData((curr) =>
+              curr?.document?.path === saved.path
                 ? {
-                    ...current,
-                    document: { ...current.document, ...saved, updatedAt: saved.updatedAt ?? saved.updated_at ?? current.document.updatedAt },
+                    ...curr,
+                    document: { ...curr.document, ...saved, updatedAt: saved.updatedAt ?? saved.updated_at ?? curr.document.updatedAt },
                   }
-                : current,
+                : curr,
             );
           }
           return result;

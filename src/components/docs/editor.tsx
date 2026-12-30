@@ -9,8 +9,9 @@ IMPORTS
 
 // API
 import * as selectors from '@portabletext/editor/selectors';
-import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { toast } from 'sonner';
 import { defaultDocsBlock } from './blocks/schema.js';
 import { enabledDocsBlocks } from '../../lib/docs/block-types.js';
 import { defineBlockObject, defineInlineObject, defineSchema, defineTextBlock, useEditor, useEditorSelector } from '@portabletext/editor';
@@ -69,10 +70,10 @@ import { DOCS_BLOCK_FIELDS } from './blocks/schema.js';
 import { DOCS_BLOCK_TYPES } from '../../lib/docs/block-types.js';
 
 // TYPES
-import type { BlockObjectRenderProps, InlineObjectRenderProps, PortableTextBlock, TextBlockRenderProps } from '@portabletext/editor';
+import type { BlockObjectRenderProps, EditorSelectionPoint, InlineObjectRenderProps, PortableTextBlock, TextBlockRenderProps } from '@portabletext/editor';
 import type { DocsBlockOpts, DocsBlockType, DocsEditorBlockType, DocsProps, DocsValue } from '../../lib/types.js';
 import type { DocsHostAttch } from '../../lib/types.js';
-import type { JSX, MouseEvent, MouseEventHandler, ReactNode } from 'react';
+import type { JSX, MouseEvent, MouseEventHandler, PointerEventHandler, ReactNode } from 'react';
 
 /*//////////////////////////////////////////////////
 TYPES
@@ -165,6 +166,90 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
   );
   const prev = useRef(val);
   const styleSelection = useRef<ReturnType<typeof selectors.getSelection>>(null);
+  const nativeSelection = useRef<{ range: Range; backward: boolean; expanded: boolean } | null>(null);
+  const cancelToolbarAction = useRef<(() => void) | null>(null);
+  /**
+   * Checks both range endpoints still belong to this editor, not a nested or replaced editor.
+   *
+   * @param range Native browser range.
+   *
+   * @return Whether the range is inside this exact editor.
+   */
+  const ownsRange = useCallback(
+    // @terra-test-source docs.authoring.editor.change-listener.owns-native-range
+    (range: Range): boolean => {
+      const root = editor.dom.getEditorElement();
+      const owners = [
+        (range.startContainer instanceof Element ? range.startContainer : range.startContainer.parentElement)?.closest('[data-pt-editor]'),
+        (range.endContainer instanceof Element ? range.endContainer : range.endContainer.parentElement)?.closest('[data-pt-editor]'),
+      ];
+      return Boolean(root && owners[0] === root && owners[1] === root);
+    },
+    [editor],
+  );
+  /**
+   * Retain the actual user range while Portable Text's throttled selection update catches up.
+   *
+   * @param expandedOnly Whether collapsed selection updates should be ignored.
+   *
+   * @return No value; records the native selection belonging to this editor.
+   */
+  const rememberNativeSelection = useCallback(
+    // @terra-test-source docs.authoring.editor.change-listener.capture-native-selection
+    (expandedOnly = false): void => {
+      const selection = document.getSelection();
+      if (!selection || !selection.rangeCount || (expandedOnly && selection.isCollapsed)) return;
+      const range = selection.getRangeAt(0);
+      if (ownsRange(range)) {
+        nativeSelection.current = {
+          range: range.cloneRange(),
+          backward: !range.collapsed && selection.anchorNode === range.endContainer && selection.anchorOffset === range.endOffset,
+          expanded: !range.collapsed,
+        };
+      }
+    },
+    [ownsRange],
+  );
+  useEffect(
+    // @terra-test-source docs.authoring.editor.change-listener.native-selection-events
+    () => {
+      if (!t) return;
+      // User input invalidates the previously captured range and any uncommitted toolbar action.
+      // @terra-test-source docs.authoring.editor.change-listener.clear-native-selection
+      const clear = (event: Event): void => {
+        cancelToolbarAction.current?.();
+        if (!(event.target instanceof Element && event.target.closest('[data-docs-main-toolbar]'))) nativeSelection.current = null;
+      };
+      // @terra-test-source docs.authoring.editor.change-listener.remember-native-event
+      const remember = (event: Event): void => {
+        if (event.target instanceof Node && editor.dom.getEditorElement()?.contains(event.target)) {
+          nativeSelection.current = null;
+          rememberNativeSelection();
+        }
+      };
+      // @terra-test-source docs.authoring.editor.change-listener.capture-selection-change
+      const selectionChange = (): void => rememberNativeSelection(true);
+      document.addEventListener('keydown', clear, true);
+      document.addEventListener('pointerdown', clear, true);
+      document.addEventListener('beforeinput', clear, true);
+      document.addEventListener('keyup', remember, true);
+      document.addEventListener('pointerup', remember, true);
+      document.addEventListener('selectionchange', selectionChange, true);
+      return (
+        // @terra-test-source docs.authoring.editor.change-listener.release-native-listeners
+        () => {
+          cancelToolbarAction.current?.();
+          document.removeEventListener('keydown', clear, true);
+          document.removeEventListener('pointerdown', clear, true);
+          document.removeEventListener('beforeinput', clear, true);
+          document.removeEventListener('keyup', remember, true);
+          document.removeEventListener('pointerup', remember, true);
+          document.removeEventListener('selectionchange', selectionChange, true);
+        }
+      );
+    },
+    [editor, rememberNativeSelection, t],
+  );
   const [attchPickerOpen, setAttchPickerOpen] = useState(false);
   const [receivedValOpen, setReceivedValOpen] = useState(false);
   const [endpoint, setEndpoint] = useState('');
@@ -220,6 +305,14 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
    * @returns No value; emits the converted content through the editor change callback.
    */
   const sync = (): void => o(toContentVal(editor.getSnapshot().context.value as EditorVal));
+  // @terra-test-source docs.authoring.editor.change-listener.capture-toolbar-selection
+  /**
+   * Captures the current Portable Text selection before a toolbar pointer moves focus.
+   */
+  const captureToolbarSelection = (): void => {
+    rememberNativeSelection(true);
+    styleSelection.current = selectors.getSelection(editor.getSnapshot());
+  };
   // @terra-test-source docs.authoring.editor.change-listener.run-action
   /**
    * Runs a toolbar action and restores editor focus after its control closes.
@@ -231,8 +324,117 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
    */
   const run = (event: MouseEvent<HTMLButtonElement>, action: () => void): void => {
     event.preventDefault();
-    action();
-    editor.send({ type: 'focus' });
+    cancelToolbarAction.current?.();
+    const captured = nativeSelection.current;
+    const range = captured?.range;
+    nativeSelection.current = null;
+    // @terra-test-source docs.authoring.editor.change-listener.apply-toolbar-selection
+    const apply = (): void => {
+      styleSelection.current = null;
+      action();
+      editor.send({ type: 'focus' });
+    };
+    if (!captured || !captured.expanded) {
+      if (styleSelection.current) editor.send({ type: 'select', at: styleSelection.current });
+      apply();
+      return;
+    }
+    // A captured Range is live and can collapse when React replaces its nodes. Do not fall
+    // back to an old caret when the user originally selected text.
+    if (!range || range.collapsed || !ownsRange(range)) {
+      styleSelection.current = null;
+      toast.error('Selection changed. Select the text again.');
+      return;
+    }
+    const snapshot = editor.getSnapshot();
+    // @terra-test-source docs.authoring.editor.change-listener.native-range-point
+    /**
+     * Maps a native text endpoint to a verified Portable Text span using the editor's public DOM adapter.
+     *
+     * @param node Native endpoint node from the captured range.
+     * @param offset Native endpoint offset in that node.
+     *
+     * @return Keyed Portable Text span endpoint, or undefined for unsupported/non-text selections.
+     */
+    const point = (node: Node, offset: number): EditorSelectionPoint | undefined => {
+      for (const block of snapshot.context.value) {
+        if (block._type !== 'block' || !Array.isArray(block.children)) continue;
+        for (const child of block.children) {
+          if (child._type !== 'span' || typeof child.text !== 'string') continue;
+          const path: EditorSelectionPoint['path'] = [{ _key: block._key }, 'children', { _key: child._key }];
+          const span = editor.dom.getChildNodes({ ...snapshot, context: { ...snapshot.context, selection: { anchor: { path, offset: 0 }, focus: { path, offset: child.text.length } } } }).find(
+            // @terra-test-source docs.authoring.editor.change-listener.find-native-span
+            (element) => element.contains(node),
+          );
+          if (!span || span.textContent !== child.text) continue;
+          const prefix = document.createRange();
+          prefix.selectNodeContents(span);
+          prefix.setEnd(node, offset);
+          const preceding = prefix.toString();
+          if (preceding !== child.text.slice(0, preceding.length)) continue;
+          return { path, offset: preceding.length };
+        }
+      }
+      return undefined;
+    };
+    const start = point(range.startContainer, range.startOffset);
+    const end = point(range.endContainer, range.endOffset);
+    if (!start || !end) {
+      toast.error('Selection changed. Select the text again.');
+      return;
+    }
+    const desired = { anchor: captured?.backward ? end : start, focus: captured?.backward ? start : end };
+    // hygiene-ignore single-use -- Snapshot live DOM Range text before reconciling the keyed selection asynchronously.
+    const text = range.toString();
+    // @terra-test-source docs.authoring.editor.change-listener.verify-native-selection
+    const matches = (): boolean => {
+      const curr = editor.getSnapshot();
+      const selection = selectors.getSelection(curr);
+      return Boolean(
+        selection &&
+        JSON.stringify(selection.anchor) === JSON.stringify(desired.anchor) &&
+        JSON.stringify(selection.focus) === JSON.stringify(desired.focus) &&
+        selectors.getSelectionText(curr) === text,
+      );
+    };
+    if (matches()) {
+      apply();
+      return;
+    }
+    // Reconcile the actual native range using the editor's keyed selection API. An action
+    // can only proceed once the resulting selection has exactly the verified endpoints and text.
+    let finished = false;
+    // @terra-test-source docs.authoring.editor.change-listener.await-native-selection
+    const finish = (): void => {
+      if (finished || !matches()) return;
+      cancelToolbarAction.current?.();
+      apply();
+    };
+    // hygiene-ignore single-use -- Register before sending the selection; cancellation must release this exact subscription.
+    const subscription = editor.on(
+      'selection',
+      // @terra-test-source docs.authoring.editor.change-listener.observe-native-selection
+      () => queueMicrotask(finish),
+    );
+    // hygiene-ignore single-use -- Start the bounded selection reconciliation deadline before sending; cancel the exact timer.
+    const timeout = window.setTimeout(
+      // @terra-test-source docs.authoring.editor.change-listener.expire-native-selection
+      () => {
+        cancelToolbarAction.current?.();
+        toast.error('Selection changed. Select the text again.');
+      },
+      500,
+    );
+    cancelToolbarAction.current =
+      // @terra-test-source docs.authoring.editor.change-listener.cancel-native-selection
+      () => {
+        finished = true;
+        subscription.unsubscribe();
+        window.clearTimeout(timeout);
+        cancelToolbarAction.current = null;
+      };
+    editor.send({ type: 'select', at: desired });
+    finish();
   };
   // @terra-test-source docs.authoring.editor.change-listener.insert-block
   /**
@@ -373,6 +575,7 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
                 <ToolbarButton
                   key={l}
                   label={l}
+                  onPointerDownCapture={captureToolbarSelection}
                   onMouseDown={
                     // @terra-test-source docs.authoring.editor.toggle-decorator
                     (event) =>
@@ -389,6 +592,7 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
             )}
             <ToolbarButton
               label="Link"
+              onPointerDownCapture={captureToolbarSelection}
               onMouseDown={
                 // @terra-test-source docs.authoring.editor.insert-link
                 (e) =>
@@ -396,12 +600,16 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
                     e,
                     // @terra-test-source docs.authoring.editor.prompt-link
                     () => {
+                      // Preserve the same selected text across the native URL prompt.
+                      const selection = selectors.getSelection(editor.getSnapshot());
                       const href = window.prompt('Link URL');
-                      if (href)
+                      if (href) {
+                        if (selection) editor.send({ type: 'select', at: selection });
                         editor.send({
                           type: 'annotation.add',
                           annotation: { name: 'link', value: { href } },
                         } as never);
+                      }
                     },
                   )
               }
@@ -780,13 +988,24 @@ function canEmbedAttch(attch: DocsHostAttch, blocks: DocsBlockOpts): boolean {
  * @param children - Icon or other visual content inside the control.
  * @param label - Accessible action name used for the button label and tooltip.
  * @param onMouseDown - Handler invoked before the button changes editor focus.
+ * @param onPointerDownCapture - Captures the current selection before focus can move.
  *
  * @returns The shared Styling button configured for this editor action.
  */
 // @terra-test-source docs.authoring.editor.toolbar-button
-function ToolbarButton({ children, label, onMouseDown }: { children: ReactNode; label: string; onMouseDown: MouseEventHandler<HTMLButtonElement> }): JSX.Element {
+function ToolbarButton({
+  children,
+  label,
+  onMouseDown,
+  onPointerDownCapture,
+}: {
+  children: ReactNode;
+  label: string;
+  onMouseDown: MouseEventHandler<HTMLButtonElement>;
+  onPointerDownCapture: PointerEventHandler<HTMLButtonElement>;
+}): JSX.Element {
   return (
-    <Button variant="ghost" size="icon-sm" aria-label={label} title={label} onMouseDown={onMouseDown}>
+    <Button variant="ghost" size="icon-sm" aria-label={label} title={label} onPointerDownCapture={onPointerDownCapture} onMouseDown={onMouseDown}>
       {children}
     </Button>
   );
@@ -1353,10 +1572,14 @@ export function ContentEditor({
         )}
         {nestingErr && <p role="alert">{nestingErr}</p>}
         <BlockContext enabled={!readOnly}>
-          <section aria-label={readOnly ? 'Content preview' : 'Content editor'} className={cn('bg-transparent', nested ? !readOnly && 'my-4' : 'my-6', className)} data-content-editor>
+          <section
+            aria-label={readOnly ? (nested ? undefined : 'Content preview') : 'Content editor'}
+            className={cn('bg-transparent', nested ? !readOnly && 'my-4' : 'my-6', className)}
+            data-content-editor
+          >
             <div className={cn('min-h-96', nested && !readOnly && 'min-h-24')}>
               <PortableTextEditable
-                aria-label={readOnly ? 'Document viewer' : 'Document editor'}
+                aria-label={readOnly ? (nested ? undefined : 'Document viewer') : 'Document editor'}
                 aria-readonly={readOnly || undefined}
                 className={cn(
                   'copy mx-auto flex max-w-3xl flex-col gap-y-3 text-base leading-8 text-primary-12 [&_a:not([data-docs-flow-node-link])]:text-secondary-10 [&_a:not([data-docs-flow-node-link])]:underline [&_h2]:mb-3 [&_h2]:mt-10 [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:mb-3 [&_h3]:mt-8 [&_h3]:text-2xl [&_h3]:font-semibold [&_h4]:mb-2 [&_h4]:mt-6 [&_h4]:text-xl [&_h5]:mb-2 [&_h5]:mt-6 [&_h5]:font-semibold [&_h6]:mb-2 [&_h6]:mt-5 [&_h6]:font-semibold [&_p:first-child]:mt-0 [&_p]:my-4 outline-none',

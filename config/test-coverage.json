@@ -622,6 +622,310 @@
       ]
     },
     {
+      "id": "docs.authoring.editor.change-listener.capture-native-selection",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.actual-hosted.inline-mark-selection",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.backwards-multi-span",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.native-selection-events",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.actual-hosted.inline-mark-selection",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.backwards-multi-span",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.native-range-point",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.actual-hosted.inline-mark-selection",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.backwards-multi-span",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.await-native-selection",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.actual-hosted.inline-mark-selection",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.backwards-multi-span",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.owns-native-range",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.actual-hosted.inline-mark-selection",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.backwards-multi-span",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.clear-native-selection",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.actual-hosted.inline-mark-selection",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.backwards-multi-span",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.remember-native-event",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.actual-hosted.inline-mark-selection",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.backwards-multi-span",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.capture-selection-change",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.actual-hosted.inline-mark-selection",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.backwards-multi-span",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.release-native-listeners",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.actual-hosted.inline-mark-selection",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.backwards-multi-span",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.capture-toolbar-selection",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.actual-hosted.inline-mark-selection",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.backwards-multi-span",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.apply-toolbar-selection",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.actual-hosted.inline-mark-selection",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.backwards-multi-span",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.verify-native-selection",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.actual-hosted.inline-mark-selection",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.backwards-multi-span",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.find-native-span",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.actual-hosted.inline-mark-selection",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.backwards-multi-span",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.observe-native-selection",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.actual-hosted.inline-mark-selection",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.backwards-multi-span",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.expire-native-selection",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.actual-hosted.inline-mark-selection",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.backwards-multi-span",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.change-listener.cancel-native-selection",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.actual-hosted.inline-mark-selection",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.backwards-multi-span",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        }
+      ]
+    },
+    {
       "id": "docs.authoring.editor.change-listener.run-action",
       "source": "src/components/docs/editor.tsx",
       "kind": "behavior",
@@ -651,6 +955,10 @@
         {
           "id": "docs.authoring.editor.change-listener.table-cell",
           "file": "tests/authoring/browser/docs/table.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.table-cells-accessible",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
         }
       ]
     },
@@ -741,6 +1049,10 @@
         {
           "id": "docs.authoring.editor.insert-link",
           "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
         }
       ]
     },
@@ -1094,6 +1406,10 @@
         {
           "id": "docs.authoring.editor.prompt-link",
           "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
         }
       ]
     },
@@ -1292,6 +1608,14 @@
         {
           "id": "docs.authoring.editor.toggle-decorator",
           "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.inline-mark-selection",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.backwards-multi-span",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
         }
       ]
     },
@@ -1303,6 +1627,18 @@
         {
           "id": "docs.authoring.editor.toolbar-button",
           "file": "tests/authoring/browser/docs/nesting.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.inline-mark-selection",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.link-selected-text",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.backwards-multi-span",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
         }
       ]
     },
@@ -1358,6 +1694,10 @@
         {
           "id": "docs.authoring.editor.lazy-nested-editor",
           "file": "tests/authoring/browser/docs/callout.spec.ts"
+        },
+        {
+          "id": "docs.actual-hosted.table-cells-accessible",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
         }
       ]
     },

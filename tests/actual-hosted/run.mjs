@@ -117,19 +117,23 @@ try {
     const passwordFile = join(localCluster, 'password');
     const dbDir = join(localCluster, 'data');
     await writeFile(passwordFile, 'playground\n', { mode: 0o600 });
-    const init = start(resolve(localBin, 'initdb'), [
-      '-D',
-      dbDir,
-      '--username=playground',
-      '--pwfile',
-      passwordFile,
-      '--auth-host=scram-sha-256',
-      '--auth-local=trust',
-      '--locale=C',
-      '--encoding=UTF8',
-      '--no-sync',
-    ]);
-    if ((await waitForExit(init)) !== 0) throw new Error('Disposable local PostgreSQL initialization failed');
+    if (
+      (await waitForExit(
+        start(resolve(localBin, 'initdb'), [
+          '-D',
+          dbDir,
+          '--username=playground',
+          '--pwfile',
+          passwordFile,
+          '--auth-host=scram-sha-256',
+          '--auth-local=trust',
+          '--locale=C',
+          '--encoding=UTF8',
+          '--no-sync',
+        ]),
+      )) !== 0
+    )
+      throw new Error('Disposable local PostgreSQL initialization failed');
     await rm(passwordFile);
     port = await new Promise((done, reject) => {
       const server = createServer();
@@ -214,8 +218,7 @@ try {
   }
   if (!ready) throw new Error('Disposable PostgreSQL did not become ready');
 
-  const build = start('pnpm', ['run', 'build']);
-  if ((await waitForExit(build)) !== 0) throw new Error('Docs library build failed');
+  if ((await waitForExit(start('pnpm', ['run', 'build']))) !== 0) throw new Error('Docs library build failed');
   const repoRoot = resolve(import.meta.dirname, '../..');
   await seedActualDocs(pool, databaseUrl, repoRoot);
   runtimeProject = await prepareActualDocsRuntime(databaseUrl);

@@ -216,15 +216,15 @@ export const mdTableToHtml = (md: string, renderCell: (val: string) => string = 
           .join('')}</tr>`,
     )
     .join('');
-  const header = (rows[0] ?? [])
+
+  return `<table><thead><tr>${(rows[0] ?? [])
     // @terra-test-source docs.content.markdown.table-header-cell-callback
     .map(renderCell)
     .map(
       // @terra-test-source docs.content.markdown.table-header-html-cell-callback
       (c) => `<th>${c}</th>`,
     )
-    .join('');
-  return `<table><thead><tr>${header}</tr></thead>${body ? `<tbody>${body}</tbody>` : ''}</table>`;
+    .join('')}</tr></thead>${body ? `<tbody>${body}</tbody>` : ''}</table>`;
 };
 
 /*//////////////////////////////////////////////////

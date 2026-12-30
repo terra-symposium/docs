@@ -21,18 +21,13 @@ const consumer = { path: '0-consumer/0-installation/0-getting-started.mdx', rout
 const authoring = { path: '0-consumer/1-authoring/1-leaf/index.md', route: '/0-consumer/1-authoring/1-leaf/' };
 const developer = { path: '1-developer/0-overview/0-overview.mdx', route: '/1-developer/0-overview/0-overview/' };
 /**
- * One of the real disposable Better Auth identities with path-specific warrants.
- */
-type Actor = 'writer-alpha' | 'reader-alpha' | 'writer-beta';
-
-/**
  * Establishes a real signed Better Auth session and navigates to an actual hosted document.
  *
  * @param page Browser page in the disposable local runner.
  * @param actor Synthetic credential identity.
  * @param route Actual authored document route.
  */
-async function signIn(page: Page, actor: Actor, route: string) {
+async function signIn(page: Page, actor: 'writer-alpha' | 'reader-alpha' | 'writer-beta', route: string) {
   await page.context().clearCookies();
   expect(
     (await page.context().request.post(`${base}/api/auth/sign-in/email`, { headers: { origin: base }, data: { email: `${actor}@example.test`, password, callbackURL: `${base}${route}` } })).ok(),
@@ -67,17 +62,6 @@ async function readTree(page: Page): Promise<DocsHostTreeNode[]> {
   const response = await page.request.get(`${base}/api/docs?path=/`);
   expect(response.ok()).toBeTruthy();
   return ((await response.json()) as { tree: DocsHostTreeNode[] }).tree;
-}
-
-/**
- * Opens the actual workspace editor using the public mode selector.
- *
- * @param page Authenticated hosted workspace page.
- */
-async function edit(page: Page) {
-  await page.getByRole('combobox', { name: 'Mode' }).click();
-  await page.getByRole('option', { name: 'Edit', exact: true }).click();
-  await expect(page.getByRole('textbox', { name: 'Document editor' }).and(page.locator('[data-pt-editor="true"]:not([data-pt-editor="true"] [data-pt-editor="true"])'))).toBeVisible();
 }
 
 /**
@@ -188,7 +172,9 @@ test(
     const original = await readDoc(page, authoring.path);
     const marker = `Actual hosted PostgreSQL edit ${info.project.name}.`;
     try {
-      await edit(page);
+      await page.getByRole('combobox', { name: 'Mode' }).click();
+      await page.getByRole('option', { name: 'Edit', exact: true }).click();
+      await expect(page.getByRole('textbox', { name: 'Document editor' }).and(page.locator('[data-pt-editor="true"]:not([data-pt-editor="true"] [data-pt-editor="true"])'))).toBeVisible();
       const editor = page.getByRole('textbox', { name: 'Document editor' }).and(page.locator('[data-pt-editor="true"]:not([data-pt-editor="true"] [data-pt-editor="true"])'));
       await page.evaluate(() => document.fonts.ready);
       await visuals.capture('editor-before', { title: 'Actual authored leaf editor before edit' });

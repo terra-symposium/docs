@@ -65,6 +65,7 @@ const mode = requestedMode === 'docs' ? 'dev' : requestedMode;
 const root = resolve(process.cwd());
 const consumerProject = createConsumerProject(root, process.env.DOCS_PACKAGE_ROOT ?? '.');
 const docsCfg = consumerProject.manifest.docs ?? {};
+// hygiene-ignore single-use -- Resolve and validate the Auth environment before constructing the Astro child command and running later setup.
 const docsAuthCfg = resolveDocsAuthConfig(docsCfg.auth ?? {}, process.env);
 const args = [
   resolve(dirname(createRequire(import.meta.url).resolve('astro/package.json')), 'bin/astro.mjs'),

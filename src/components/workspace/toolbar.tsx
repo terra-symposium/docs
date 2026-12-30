@@ -111,14 +111,6 @@ import type { JSX, ReactNode, MouseEvent, ComponentType } from 'react';
 WORKSPACE TOOLBAR
 //////////////////////////////////////////////////*/
 
-/**
- * Canonical fallback `Nodes` block used when a document has no explicit graph markup.
- *
- * @remarks
- * The toolbar inserts a minimal valid graph when there is no existing node payload.
- */
-const EMPTY_NODES = `\n\n<Nodes\n  nodes={\`[\n    { "data": { "title": "Start" }, "id": "start", "type": "origin" }\n  ]\`}\n  edges={\`[]\`}\n  direction="TB"\n  height={400}\n/>\n\n`;
-
 const FIND_WORD = String.raw`[\p{L}\p{N}_]`;
 const BLIND_REGEX = [
   HygieneRegex.REGEX_GU_REGEX_2(),
@@ -1952,7 +1944,9 @@ export const {
                 edges: [],
                 nodes: [{ id: 'start', type: 'origin', data: { title: 'Start' } }],
               }),
-            }) || insert?.(EMPTY_NODES),
+            }) ||
+            // Insert the canonical minimal graph when the document has no existing graph payload.
+            insert?.(`\n\n<Nodes\n  nodes={\`[\n    { "data": { "title": "Start" }, "id": "start", "type": "origin" }\n  ]\`}\n  edges={\`[]\`}\n  direction="TB"\n  height={400}\n/>\n\n`),
         },
         {
           group: 'insert',

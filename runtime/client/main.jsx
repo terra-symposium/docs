@@ -67,20 +67,18 @@ COMPONENTS
  */
 function AccountAvatar({ user, onClick }) {
   const label = user ? `Account: ${user.name || user.email}` : 'Account';
-  const initials =
-    (user?.name || user?.email || '?')
-      .split(HygieneRegex.REGEX_S_REGEX())
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase())
-      .join('') || '?';
 
   return (
     <Button type="button" variant="ghost" className="account-avatar" aria-label={label} title={label} onClick={onClick}>
       {user?.image ? (
         <img src={user.image} alt="" />
       ) : user ? (
-        initials
+        (user?.name || user?.email || '?')
+          .split(HygieneRegex.REGEX_S_REGEX())
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((part) => part[0]?.toUpperCase())
+          .join('') || '?'
       ) : (
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
           <circle cx="12" cy="8" r="3.25" stroke="currentColor" strokeWidth="1.6" />

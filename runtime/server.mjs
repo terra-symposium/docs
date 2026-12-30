@@ -150,6 +150,7 @@ const runtimeLifecycle = {
       google: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
       microsoft: Boolean(process.env.MICROSOFT_CLIENT_ID && process.env.MICROSOFT_CLIENT_SECRET),
     };
+    // hygiene-ignore single-use -- Snapshot visible provider capability flags before creating the Auth service.
     const providers = {
       google: authPolicy ? Boolean(authPolicy.google) : Boolean(localProviders.google && configuredProviders.includes('google')),
       microsoft: authPolicy ? Boolean(authPolicy.microsoft) : Boolean(localProviders.microsoft && configuredProviders.includes('microsoft')),
@@ -159,6 +160,7 @@ const runtimeLifecycle = {
     };
     const configuredOrigin = cfg.auth?.baseURL || process.env.BETTER_AUTH_URL;
     const origin = configuredOrigin ? configuredOrigin.replace(/\/$/u, '') : new URL(req.url).origin;
+    // hygiene-ignore single-use -- Construct the Auth instance once at startup before returning the configured runtime.
     const auth = authPolicy?.enabled
       ? createDocsAuth({
           settings: { ...cfg.auth, database: { ...cfg.auth?.database, provider: 'postgres' } },
@@ -428,6 +430,7 @@ const docsHandlers = {
         }
         const tgtEmail = String(tgt.rows[0].email ?? '').toLowerCase();
         if (tgt.rows[0].warrants?.includes('docs:admin') || runtime.adminEmails.includes(tgtEmail)) {
+          // hygiene-ignore single-use -- Complete the administrator count under the transaction lock even when the configured email guard would short-circuit.
           const count = await database.query('SELECT count(*)::int AS count FROM "user" WHERE $1 = ANY(warrants) OR lower(email) = ANY($2::text[])', ['docs:admin', runtime.adminEmails]);
           if (runtime.adminEmails.includes(tgtEmail) || count.rows[0].count <= 1) {
             await database.query('ROLLBACK');

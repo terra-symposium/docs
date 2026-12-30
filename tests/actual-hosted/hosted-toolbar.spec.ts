@@ -27,11 +27,14 @@ const authoring = { path: '0-consumer/1-authoring/1-leaf/index.md', route: '/0-c
  * @param route Canonical authored document route.
  */
 async function signIn(page: Page, actor: 'writer-alpha' | 'reader-alpha', route: string) {
-  const response = await page.context().request.post(`${base}/api/auth/sign-in/email`, {
-    headers: { origin: base },
-    data: { email: `${actor}@example.test`, password: 'Local-Docs-Acceptance-Only-2027!', callbackURL: `${base}${route}` },
-  });
-  expect(response.ok()).toBeTruthy();
+  expect(
+    (
+      await page.context().request.post(`${base}/api/auth/sign-in/email`, {
+        headers: { origin: base },
+        data: { email: `${actor}@example.test`, password: 'Local-Docs-Acceptance-Only-2027!', callbackURL: `${base}${route}` },
+      })
+    ).ok(),
+  ).toBeTruthy();
   await page.goto(`${base}${route}`);
   await expect(page.locator('[data-docs-shell]').first()).toHaveAttribute('data-loading', 'false');
 }

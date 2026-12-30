@@ -72,6 +72,7 @@ function waitForExit(child) {
   });
 }
 
+// hygiene-ignore single-use -- Keep the asynchronous termination and exit-wait sequence separate from the remaining cleanup lifecycle.
 /**
  * Terminates only the children started by this runner, allowing a bounded graceful shutdown.
  *
@@ -134,6 +135,7 @@ try {
       const server = createServer();
       server.once('error', reject);
       server.listen(0, '127.0.0.1', () => {
+        // hygiene-ignore single-use -- Read the listening socket address before closing; server.address() becomes null after close.
         const address = server.address();
         server.close(() => done(address.port));
       });

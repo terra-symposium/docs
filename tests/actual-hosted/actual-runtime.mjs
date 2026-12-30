@@ -48,6 +48,7 @@ async function readPage(root, template) {
   return { title: String(metadata.title ?? template.title ?? ''), description: String(metadata.description ?? ''), source: frontmatter ? authored.slice(frontmatter[0].length) : authored };
 }
 
+// hygiene-ignore single-use -- Separate the database identity check and seed transaction from the runner lifecycle.
 /**
  * Seeds only an empty, uniquely named disposable local PostgreSQL DB with actual runtime schema, pages and verified fixture users.
  *
@@ -58,6 +59,7 @@ async function readPage(root, template) {
  * @return Completion after committing the real hosted documents and account warrants.
  */
 export async function seedActualDocs(pool, databaseUrl, root) {
+  // hygiene-ignore single-use -- Validate the connection URL before issuing a database query; this guards target identity before seed writes.
   const expected = decodeURIComponent(validateDatabaseUrl(databaseUrl, '1').pathname.slice(1));
   if ((await pool.query('SELECT current_database() AS name')).rows[0]?.name !== expected) throw new Error('Refusing to seed an unexpected database identity.');
   await pool.query(await readFile(resolve(root, 'runtime/schema.sql'), 'utf8'));
@@ -102,6 +104,7 @@ export async function seedActualDocs(pool, databaseUrl, root) {
   }
 }
 
+// hygiene-ignore single-use -- Keep the runtime-project preparation API separate from the process runner and cleanup lifecycle.
 /**
  * Creates an isolated runtime project and a minimal non-production child process environment.
  *

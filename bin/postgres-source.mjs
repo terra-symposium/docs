@@ -43,6 +43,7 @@ export async function withPostgresTree(cfg, action, opts = {}) {
       safePath(row.path);
       remote[row.path] = Buffer.from(row.content);
     }
+    // hygiene-ignore single-use -- Capture the action result before committing; returning the action directly would bypass the COMMIT.
     const val = await action({
       remote,
       async replace(files) {

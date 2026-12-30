@@ -84,6 +84,7 @@ export const decodeNodesPayload = (val: unknown): unknown[] => parseNodesPayload
 const RENDERABLE_NODE_TYPES = new Set(['data', 'decision', 'erd', 'group', 'note', 'origin', 'process', 'terminal', 'terminator']);
 
 // @terra-test-source docs.runtime.nodes.validation
+// hygiene-ignore single-use -- This exported validation function is part of the graph-node runtime API and is exercised directly by nodes tests.
 /**
  * Checks that a Nodes diagram has renderable nodes and references valid endpoints.
  *

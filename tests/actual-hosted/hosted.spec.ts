@@ -34,10 +34,10 @@ type Actor = 'writer-alpha' | 'reader-alpha' | 'writer-beta';
  */
 async function signIn(page: Page, actor: Actor, route: string) {
   await page.context().clearCookies();
-  const response = await page
-    .context()
-    .request.post(`${base}/api/auth/sign-in/email`, { headers: { origin: base }, data: { email: `${actor}@example.test`, password, callbackURL: `${base}${route}` } });
-  expect(response.ok(), `Actual Better Auth session (${actor})`).toBeTruthy();
+  expect(
+    (await page.context().request.post(`${base}/api/auth/sign-in/email`, { headers: { origin: base }, data: { email: `${actor}@example.test`, password, callbackURL: `${base}${route}` } })).ok(),
+    `Actual Better Auth session (${actor})`,
+  ).toBeTruthy();
   await page.goto(`${base}${route}`);
   await expect(page.locator('[data-docs-shell]').first()).toBeVisible();
 }
@@ -116,8 +116,7 @@ test(
   'actual Docs Auth form and real authored leaf render at each responsive width',
   { annotation: { type: 'description', description: 'Use the actual staged sign-in form, verify an authenticated authored direct MDX leaf and responsive viewport without horizontal overflow.' } },
   async ({ page, visuals }, info) => {
-    const unauth = await page.request.get(`${base}/api/docs?path=${encodeURIComponent(consumer.route)}`);
-    expect(unauth.status()).toBe(401);
+    expect((await page.request.get(`${base}/api/docs?path=${encodeURIComponent(consumer.route)}`)).status()).toBe(401);
     await page.goto(`${base}${consumer.route}`);
     const authDialog = page.getByRole('dialog', { name: 'Sign in' });
     await expect(authDialog).toBeVisible();
@@ -152,13 +151,13 @@ test(
     await expect(page.getByRole('option', { name: 'Edit', exact: true })).toHaveCount(0);
     await visuals.capture('reader-mode', { title: 'Read-only warrant mode' });
     await page.keyboard.press('Escape');
-    const denied = await page.request.post(`${base}/api/docs`, { headers: { origin: base }, data: { op: 'write.doc.save', input: { path: consumer.path, title: 'Forbidden', source: 'Forbidden' } } });
-    expect(denied.status()).toBe(403);
+    expect(
+      (await page.request.post(`${base}/api/docs`, { headers: { origin: base }, data: { op: 'write.doc.save', input: { path: consumer.path, title: 'Forbidden', source: 'Forbidden' } } })).status(),
+    ).toBe(403);
     const consumerTree = JSON.stringify(await readTree(page));
     expect(consumerTree).toContain(consumer.path);
     expect(consumerTree).not.toContain(developer.path);
-    const restricted = await page.request.get(`${base}/api/docs?path=${encodeURIComponent(developer.route)}`);
-    expect(restricted.status()).toBe(404);
+    expect((await page.request.get(`${base}/api/docs?path=${encodeURIComponent(developer.route)}`)).status()).toBe(404);
     const search = await page.request.get(`${base}/api/docs/search-index`);
     expect(search.ok()).toBeTruthy();
     expect(search.headers()['cache-control']).toContain('no-store');
@@ -170,8 +169,7 @@ test(
     const developerTree = JSON.stringify(await readTree(page));
     expect(developerTree).toContain(developer.path);
     expect(developerTree).not.toContain(consumer.path);
-    const isolatedSearch = await page.request.get(`${base}/api/docs/search-index`);
-    expect(((await isolatedSearch.json()) as Array<{ href: string }>).map((page) => page.href)).not.toContain(consumer.route);
+    expect(((await (await page.request.get(`${base}/api/docs/search-index`)).json()) as Array<{ href: string }>).map((page) => page.href)).not.toContain(consumer.route);
     await snap(page, info);
   },
 );
@@ -220,11 +218,14 @@ test(
         await fresh.close();
       }
     } finally {
-      const restored = await page.request.post(`${base}/api/docs`, {
-        headers: { origin: base },
-        data: { op: 'write.doc.save', input: { path: authoring.path, title: original.title, description: original.description ?? '', source: original.source ?? '' } },
-      });
-      expect(restored.ok()).toBeTruthy();
+      expect(
+        (
+          await page.request.post(`${base}/api/docs`, {
+            headers: { origin: base },
+            data: { op: 'write.doc.save', input: { path: authoring.path, title: original.title, description: original.description ?? '', source: original.source ?? '' } },
+          })
+        ).ok(),
+      ).toBeTruthy();
     }
   },
 );

@@ -346,6 +346,7 @@ export function Filter({ data, schema, className }: { data: DataRecord[]; schema
         onBlur={
           // @terra-test-source docs.datatable.filter.close-on-blur
           (event) => {
+            // hygiene-ignore single-use -- Capture the element during the React event; currentTarget is not retained after the event for delayed blur handling.
             const input = event.currentTarget;
             const gen = blurGen.current + 1;
             blurGen.current = gen;

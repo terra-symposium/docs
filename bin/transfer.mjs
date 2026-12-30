@@ -87,6 +87,7 @@ export async function transferDocs(args, projectRoot = process.cwd()) {
   }
 
   const docsPath = resolve(projectRoot, 'docs');
+  // hygiene-ignore single-use -- Snapshot the local source before asynchronously reading the destination, retaining the original transfer ordering.
   const local = direction === 'to-remote' ? await localFiles(docsPath) : null;
   const remote = await adapter.readAll();
   if (!remote || typeof remote !== 'object' || Array.isArray(remote)) throw new Error('Remote transfer adapter must return a path-to-content object.');

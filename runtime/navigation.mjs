@@ -125,6 +125,7 @@ export function findHostedNode(nodes, match, ancestors = []) {
  */
 export function resolveHostedRoute(pathname, tree) {
   const url = new URL(pathname, 'http://docs.local');
+  // hygiene-ignore single-use -- Normalize the requested path once outside the repeated tree predicate.
   const slug = url.pathname.replace(HygieneRegex.REGEX_U_REGEX_2(), '');
   const found = findHostedNode(tree, (node) => node.type === 'leaf' && node.url.replace(HygieneRegex.REGEX_U_REGEX_2(), '') === slug);
   const treeId = found?.ancestors[0]?.origName ?? tree[0]?.origName ?? 'pages';

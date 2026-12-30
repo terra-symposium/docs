@@ -155,6 +155,7 @@ export const canonicalId = (val: string): string =>
  */
 export const normArcGraph = <T>(graph: T): T => graph;
 // @terra-test-source docs.runtime.is-dark-mode
+// hygiene-ignore single-use -- Retain the exported theme introspection API; runtime tests exercise it directly.
 /**
  * Reports whether the document root currently carries Styling's dark theme class.
  *

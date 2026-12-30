@@ -15,6 +15,7 @@ HELPERS
 //////////////////////////////////////////////////*/
 
 // @terra-test-source docs.site.visibility.page-hidden
+// hygiene-ignore single-use -- Retain the exported page-visibility API for independent consumers and its direct visibility tests.
 /**
  * Determines whether an authored page should be hidden from navigation and search.
  *

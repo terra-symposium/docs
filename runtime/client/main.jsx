@@ -111,6 +111,7 @@ function GrantCheckbox({ id, checked, disabled, onCheckedChange, children }) {
   );
 }
 
+// hygiene-ignore single-use -- A named module-level React component preserves hook state while the parent rerenders.
 /**
  * Lists user warrants and controls their scoped grants.
  *
@@ -332,6 +333,7 @@ function fmtWarrantLabel(val) {
     .join(' ');
 }
 
+// hygiene-ignore single-use -- Keep the root React component identity stable for its workspace and authentication hooks.
 /**
  * Loads the live instance and routes between documentation and account management.
  *
@@ -391,6 +393,7 @@ function App() {
     return () => scheme.removeEventListener('change', applyRuntimeHue);
   }, [data, isAdminRoute]);
 
+  // hygiene-ignore single-use -- Call useMemo before conditional returns to maintain hook ordering and the stable workspace host identity.
   const host = useMemo(
     () => ({
       capabilities: {

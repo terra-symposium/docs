@@ -34,8 +34,7 @@ const opt = (name, fallback) => {
 };
 let cfg = JSON.parse(await readFile(resolve(opt('--config', 'docs.json')), 'utf8'));
 try {
-  const manifest = JSON.parse(await readFile(resolve(process.cwd(), 'package.json'), 'utf8'));
-  cfg = mergeHostedDocsAuthSettings(cfg, manifest.docs);
+  cfg = mergeHostedDocsAuthSettings(cfg, JSON.parse(await readFile(resolve(process.cwd(), 'package.json'), 'utf8')).docs);
 } catch (err) {
   if (err.code !== 'ENOENT') throw err;
 }

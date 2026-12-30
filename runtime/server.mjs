@@ -577,7 +577,10 @@ const docsHandlers = {
       );
       result = moved.rows[0] ? { ...moved.rows[0], id: newPath, pathname: routeFor(newPath) } : null;
     } else if (op === 'write.doc.versions.get') {
-      result = (await runtime.pool.query('SELECT title,description,source,saved_at AS "savedAt" FROM docs_page_versions WHERE path=$1 ORDER BY saved_at DESC', [path])).rows;
+      result = (await runtime.pool.query('SELECT title,description,source,saved_at AS "savedAt" FROM docs_page_versions WHERE path=$1 ORDER BY saved_at DESC', [path])).rows.map((version) => ({
+        ...version,
+        contentJson: JSON.stringify(mdToDocsVal(version.source)),
+      }));
     }
     return json({ data: result });
   },

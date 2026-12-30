@@ -365,15 +365,19 @@ function App() {
     load().catch((cause) => setErr(cause instanceof Error ? cause.message : 'Documentation could not load.'));
   }, [load]);
   useEffect(() => {
-    const update = () => {
+    const update = (event) => {
+      // The shared editor emits its optimistic draft before the actual server row has been created.
+      if (event instanceof CustomEvent && event.detail?.pendingCreation) return;
       setAdminRoute(window.location.pathname === '/admin');
       load().catch((cause) => setErr(cause.message));
     };
     window.addEventListener('popstate', update);
     window.addEventListener('docs:navigate', update);
+    document.addEventListener('docs:navigate', update);
     return () => {
       window.removeEventListener('popstate', update);
       window.removeEventListener('docs:navigate', update);
+      document.removeEventListener('docs:navigate', update);
     };
   }, [load]);
 
@@ -410,7 +414,20 @@ function App() {
       async invoke(op, input) {
         try {
           const result = await requestJson('/api/docs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op, input }) });
-          if (result.data?.source) result.data.content = mdToDocsVal(result.data.source);
+          if (typeof result.data?.source === 'string') result.data.content = mdToDocsVal(result.data.source);
+          // Keep the active hosted document authoritative after an actual committed save.
+          // Otherwise a parent re-render feeds the old draft props back into the editor after dirty clears.
+          if (op === 'write.doc.save' && result.data?.path) {
+            const saved = result.data;
+            setData((current) =>
+              current?.document?.path === saved.path
+                ? {
+                    ...current,
+                    document: { ...current.document, ...saved, updatedAt: saved.updatedAt ?? saved.updated_at ?? current.document.updatedAt },
+                  }
+                : current,
+            );
+          }
           return result;
         } catch (cause) {
           return { error: cause instanceof Error ? cause.message : 'Docs request failed.' };
@@ -508,7 +525,7 @@ function App() {
         staticContent={!data.canEdit}
         title={data.document?.title ?? data.siteTitle}
         description={data.document?.description ?? data.siteDescription}
-        content={mdToDocsVal(data.document?.source ?? '')}
+        content={data.document?.content ?? mdToDocsVal(data.document?.source ?? '')}
         source={data.document?.source ?? ''}
         path={data.document?.path}
         updatedAt={data.document?.updatedAt}

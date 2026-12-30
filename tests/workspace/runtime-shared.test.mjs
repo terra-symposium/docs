@@ -14,6 +14,10 @@ import { configureDocsHost } from '@terra-symposium/docs';
 import { actionProxy } from '../../dist/lib/lib/runtime/action-proxy.js';
 import { bName, buildRoute, cTitle, dirname, docsPath, docsRootPath, isDocsPath, isEndpointVal, parseRoute, toNodeLabel, toPaths, trimTrailingSlashes } from '../../dist/lib/lib/runtime/shared.js';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.runtime.shared.root-path
 // @terra-test-id docs.runtime.shared.trim-trailing-slashes
 test('runtime.shared.root-path defaults to Docs and strips trailing slash runs', () => {

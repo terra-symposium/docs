@@ -68,6 +68,10 @@ import { createCols, getColId } from '../../../dist/lib/components/datatable/fea
 // DATA
 import { ATTR_TYPES, EMPTY_VIEW_CFG } from '@terra-symposium/docs/datatable';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.datatable.columns.compose
 // @terra-test-id docs.datatable.columns.compose
 test('DataTable columns preserve custom position, schema order, and nested edit contracts', () => {

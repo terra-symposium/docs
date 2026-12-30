@@ -10,10 +10,18 @@ IMPORTS
 // API
 import { expect, test } from '@playwright/test';
 
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
 /**
  * Browser harness window with the export completion callback controlled by the test.
  */
 type ExportHarnessWindow = Window & { __finishExport?: () => void };
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id docs.workspace.export-dialog
 // @terra-test-id docs.workspace.export-dialog.filter-fields

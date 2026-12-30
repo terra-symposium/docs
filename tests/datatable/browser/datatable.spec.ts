@@ -10,6 +10,10 @@ IMPORTS
 // API
 import { expect, test } from '@playwright/test';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.datatable.record.add-sheet
 test('record sheet groups visible fields, applies defaults, edits nested data, and submits the draft', { tag: '@viewport:xl' }, async ({ page }) => {
   await page.goto('/datatable-harness/');

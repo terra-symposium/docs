@@ -12,6 +12,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { decodeNodesPayload, encodeNodesPayload, parseNodesPayload, validateNodesBlockData } from '../../dist/lib/lib/runtime/nodes.js';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.runtime.nodes.encode-payload
 test('docs.runtime.nodes.encode-payload sorts object keys and escapes MDX delimiters', () => {
   const payload = [{ z: 'literal ` tick', a: 'cash $5 and slash \\', nested: { y: true, x: 2 } }];

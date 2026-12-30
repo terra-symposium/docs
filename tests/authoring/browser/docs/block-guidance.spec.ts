@@ -10,6 +10,10 @@ IMPORTS
 // API
 import { expect, test } from '@playwright/test';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.block-guidance.render
 test(
   'block guidance pairs its rendered example with source and expandable authoring notes',

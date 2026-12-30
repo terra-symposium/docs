@@ -68,6 +68,10 @@ const interfaceStore = map<InterfaceCfg>({
 });
 const cacheStore = map<CacheRecord>({ primary: [{ _id: 'a', nested: { value: 'changed cache' } }] });
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Exposes DataTable SaveControls state transitions for browser recovery assertions.
  *

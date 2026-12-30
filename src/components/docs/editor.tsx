@@ -164,6 +164,7 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
     (s) => s.context.value,
   );
   const prev = useRef(val);
+  const styleSelection = useRef<ReturnType<typeof selectors.getSelection>>(null);
   const [attchPickerOpen, setAttchPickerOpen] = useState(false);
   const [receivedValOpen, setReceivedValOpen] = useState(false);
   const [endpoint, setEndpoint] = useState('');
@@ -316,17 +317,29 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
               <div className="hidden h-6 w-px bg-primary-5 sm:block" />
             </>
           )}
-          <div className={DOCS_LAYOUT_CLASSES.compactRow}>
+          <div className={cn(DOCS_LAYOUT_CLASSES.compactRow, 'min-w-0 max-w-full flex-wrap')}>
             <Select
               onValueChange={
                 // @terra-test-source docs.authoring.editor.change-listener.change-style
                 (s) => {
+                  if (styleSelection.current) editor.send({ type: 'select', at: styleSelection.current });
                   editor.send({ type: 'style.toggle', style: s } as never);
+                  styleSelection.current = null;
                   editor.send({ type: 'focus' });
                 }
               }
             >
-              <SelectTrigger className="w-32 sm:w-36" size="sm" aria-label="Block type">
+              <SelectTrigger
+                className="w-32 sm:w-36"
+                size="sm"
+                aria-label="Block type"
+                onPointerDownCapture={
+                  // @terra-test-source docs.authoring.editor.change-listener.capture-style-selection
+                  () => {
+                    styleSelection.current = selectors.getSelection(editor.getSnapshot());
+                  }
+                }
+              >
                 <SelectVal placeholder="Text" />
               </SelectTrigger>
               <SelectContent align="start">

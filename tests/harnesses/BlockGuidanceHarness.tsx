@@ -31,6 +31,10 @@ const entry: BlockGuidanceEntry = {
   editorImages: [],
 };
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Mounts the deterministic authored block guidance entry selected by the fixture URL.
  *

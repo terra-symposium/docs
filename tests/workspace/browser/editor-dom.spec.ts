@@ -13,6 +13,10 @@ import { expect, test } from '../../harnesses/workspace-support';
 // DATA
 import { XL_VIEWPORT_TEST } from '../../harnesses/workspace-support';
 
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
 /**
  * Browser harness window with the actual editor DOM helper module exposed for assertions.
  */

@@ -12,6 +12,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hasChanges } from '../../../dist/lib/components/datatable/features/save.js';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.datatable.save.change-detection
 test('save change detection normalizes record counts, mutation ordering, and UI key ordering', () => {
   const view = {

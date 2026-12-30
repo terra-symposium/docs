@@ -46,6 +46,10 @@ const setGlobal = (key, val) => {
   };
 };
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.runtime.cn
 // @terra-test-id docs.runtime.is-rec
 // @terra-test-id docs.runtime.is-string

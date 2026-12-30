@@ -18,6 +18,10 @@ const XL_VIEWPORT_TEST = {
   },
 } as const;
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.authoring.block-context.collect-actions
 test('block actions include child, parent, submenu, and run after close', XL_VIEWPORT_TEST, async ({ page }) => {
   await page.goto('/block-context-harness/');

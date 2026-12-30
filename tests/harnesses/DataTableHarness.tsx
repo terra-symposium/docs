@@ -38,6 +38,10 @@ const interfaceSchema: SchemaAttr[] = [
   { name: 'group', type: 'text', hidden: true },
 ];
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Provides public DataTable surfaces with deterministic records for browser tests.
  *

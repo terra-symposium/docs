@@ -14,6 +14,10 @@ import test from 'node:test';
 // DATA
 import { DOCS_LAYOUT_CLASSES } from '../../dist/lib/lib/docs/layout-classes.js';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.workspace.layout-classes.contract
 test('workspace layout classes keep shared controls aligned and scroll regions constrained', () => {
   assert.deepEqual(DOCS_LAYOUT_CLASSES, {

@@ -18,6 +18,10 @@ import { $transition, clearTransition, transitionStore } from '../../dist/lib/li
 // COMPONENTS
 import { DocsNavigation } from '../../dist/lib/components/workspace/navigation.js';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.workspace.navigation-component.path-key
 // @terra-test-id docs.workspace.navigation-component.active-path
 // @terra-test-id docs.workspace.navigation-component.render

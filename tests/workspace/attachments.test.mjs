@@ -15,6 +15,10 @@ import { $attachmentFilter } from '../../dist/lib/lib/workspace/attachments.js';
 // DATA
 import { ATTCH_TYPES } from '../../dist/lib/lib/workspace/attachments.js';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.workspace.attachments.filter-defaults
 test('docs.workspace.attachments.filter-defaults exposes all categories and initializes an independent active filter', () => {
   assert.deepEqual(ATTCH_TYPES, ['document', 'image', 'youtube', 'website', 'tsdocs', 'other']);

@@ -15,6 +15,10 @@ import { isDocBody } from '../../dist/lib/lib/runtime/schema.js';
 // DATA
 import { DOCS_BLOCK_SCHEMAS, PROBLEM_BLOCK_TYPES } from '../../dist/lib/lib/runtime/schema.js';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.runtime.schema.is-doc-body
 test('docs.runtime.schema.is-doc-body accepts typed block arrays and rejects other host values', () => {
   assert.equal(isDocBody([]), true);

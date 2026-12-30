@@ -9,6 +9,21 @@ IMPORTS
 
 // API
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+/*//////////////////////////////////////////////////
+CONFIG
+//////////////////////////////////////////////////*/
+
+const [stylingMajor, stylingMinor, stylingPatch] = (JSON.parse(readFileSync(resolve('node_modules/@terra-symposium/styling/package.json'), 'utf8')) as { version: string }).version
+  .split('.')
+  .map(Number);
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.site.mdx.non-string-fallback
 // @terra-test-id docs.site.mdx.nodes-invalid
 // @terra-test-id docs.site.mdx.docs-block-invalid
@@ -30,20 +45,6 @@ test('test MDX property fixture safely falls back for non-string callout and acc
   await expect(page.getByText('<Form />', { exact: true })).toBeVisible();
   await expect(page.getByText('<Emails />', { exact: true })).toBeVisible();
 });
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-
-/*//////////////////////////////////////////////////
-CONFIG
-//////////////////////////////////////////////////*/
-
-const [stylingMajor, stylingMinor, stylingPatch] = (JSON.parse(readFileSync(resolve('node_modules/@terra-symposium/styling/package.json'), 'utf8')) as { version: string }).version
-  .split('.')
-  .map(Number);
-
-/*//////////////////////////////////////////////////
-TESTS
-//////////////////////////////////////////////////*/
 
 test(
   'code block reference renders a language header and copy control',

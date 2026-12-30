@@ -36,6 +36,10 @@ const schema: SchemaAttr[] = [
   { name: 'active', type: 'boolean' },
 ];
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Mounts the real table filter with deterministic field types and query-store controls.
  *

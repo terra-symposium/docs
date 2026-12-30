@@ -36,6 +36,10 @@ const element = ({ tagName = 'SPAN', text = null, cell = null, block = null, mat
   },
 });
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.workspace.toolbar.heading-and-table
 test('docs.workspace.toolbar.heading-and-table gives text semantics precedence', () => {
   assert.equal(toolbarFocusValue(element({ text: { tagName: 'H2' } }), []), 'h2');

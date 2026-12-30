@@ -16,6 +16,10 @@ import { BlockContext } from '../../src/components/docs/context.js';
 // TYPES
 import type { JSX } from 'react';
 
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
 /**
  * Clickable context action or submenu in the nested fixture.
  */
@@ -24,6 +28,10 @@ type Action = { text: string; onSelect?: () => void } | { text: string; sub: Act
  * DOM element exposing its fixture context actions.
  */
 type ActionTgt = HTMLElement & { __blockActions?: Action[] };
+
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
 
 /**
  * Mounts parent, child, and fallback action targets with visible selection evidence.

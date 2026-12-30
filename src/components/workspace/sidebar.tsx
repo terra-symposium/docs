@@ -1170,7 +1170,9 @@ export function Nav({
                   // The existing parent remains the safe fallback.
                 }
               }
-              url = aParentId === sectId ? buildRoute(sectId, undefined, tLeafId) : buildRoute(sectId, aParentId, tLeafId);
+              // Path-aware hosts can resolve a canonical route before a new leaf is present in the navigation tree.
+              const routePath = getDocsHostAdapter()?.routePath;
+              url = routePath?.(dPath) ?? (aParentId === sectId ? buildRoute(sectId, undefined, tLeafId) : buildRoute(sectId, aParentId, tLeafId));
               setTree((v) => {
                 const nTree = JSON.parse(JSON.stringify(v)) as Tree[];
                 /**
@@ -1229,6 +1231,7 @@ export function Nav({
                     source: '',
                     content: [],
                     compiledMDX: '',
+                    pendingCreation: true,
                   },
                 }),
               );
@@ -1242,7 +1245,7 @@ export function Nav({
               if (err || !data) throw err || new Error('Failed to create Docs leaf.');
               const stableLeafId = typeof data.id === 'string' ? data.id : typeof data._id === 'string' ? data._id : '';
               if (stableLeafId && stableLeafId !== tLeafId) {
-                const stableRoute = buildRoute(sectId, aParentId === sectId ? undefined : aParentId, stableLeafId);
+                const stableRoute = routePath?.(data.path || dPath) ?? buildRoute(sectId, aParentId === sectId ? undefined : aParentId, stableLeafId);
                 const stableUrl = new URL(stableRoute, window.location.origin);
                 stableUrl.searchParams.set('mode', 'edit');
                 memoryDrafts.delete(url);
@@ -1253,6 +1256,7 @@ export function Nav({
                 });
                 $unsavedDrafts.setKey(stableRoute, false);
                 window.history.replaceState(null, '', stableUrl.toString());
+                $mode.set('edit');
                 document.dispatchEvent(
                   new CustomEvent('docs:navigate', {
                     detail: {

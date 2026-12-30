@@ -14,6 +14,10 @@ import { toast } from 'sonner';
 import { $transition, transitionStore } from '../../dist/lib/lib/workspace/state.js';
 import { runMutation } from '../../dist/lib/lib/workspace/mutations.js';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.workspace.mutations.lifecycle
 test('workspace mutations report failures, release transitions, and recover their circuit breaker', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() });

@@ -44,6 +44,10 @@ const readWorkbook = async (file) => {
   return workbook;
 };
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 test('workbook groups rows by domain and retains source files through partial updates', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'docs-test-report-'));
   try {

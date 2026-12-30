@@ -2199,7 +2199,9 @@ const EditorSurfaces = {
         if (!text || !Number.isFinite(baseSize) || available <= 0) return;
         ctx.font = `${styles.fontStyle} ${styles.fontWeight} ${baseSize}px ${styles.fontFamily}`;
         const textWidth = ctx.measureText(text).width + Math.max(text.length - 1, 0) * (Number.parseFloat(styles.letterSpacing) || 0);
-        if (textWidth > available) input.style.fontSize = `${Math.max(12, (baseSize * (available - 1)) / textWidth)}px`;
+        // Leave a small cursor/browser glyph-measurement gutter so the last letter stays visible.
+        const fitWidth = Math.max(1, available - 8);
+        if (textWidth > fitWidth) input.style.fontSize = `${Math.max(12, (baseSize * fitWidth) / textWidth)}px`;
       };
       fitTitle();
       void window.document.fonts.ready.then(fitTitle);

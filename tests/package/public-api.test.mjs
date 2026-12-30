@@ -16,6 +16,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 // COMPONENTS
 import * as Docs from '@terra-symposium/docs';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.authoring.math.inline.render
 // @terra-test-id docs.authoring.math.katex-render
 test('package entry point exposes the supported renderer and workspace contracts', () => {

@@ -39,6 +39,10 @@ export async function waitForWorkspaceReady(page: Page): Promise<void> {
   await expect(page.locator('[data-docs-shell]').first()).toHaveAttribute('data-loading', 'false', { timeout: 30_000 });
 }
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 export const test = base.extend<{ workspaceSetup: void }>({
   workspaceSetup: [
     async ({ page }, use) => {

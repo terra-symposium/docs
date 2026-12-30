@@ -13,6 +13,10 @@ import test from 'node:test';
 import { colors, invert } from '@terra-symposium/styling';
 import { docsHueStyle } from '../../dist/lib/lib/docs/hue-style.js';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.workspace.theme.accent
 test('Docs hue theme emits all accent scales and complementary secondary colors', () => {
   const hue = 145;

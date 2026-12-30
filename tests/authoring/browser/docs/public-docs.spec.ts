@@ -32,6 +32,10 @@ const DESKTOP_VIEWPORT = {
   },
 } as const;
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.public-docs.view
 test('public Docs wrapper lazy-loads the editor in read-only mode', DESKTOP_VIEWPORT, async ({ page }) => {
   await openEditor(page, content, { publicWrapper: true, readOnly: true });

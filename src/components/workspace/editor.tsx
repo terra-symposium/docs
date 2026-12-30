@@ -344,7 +344,8 @@ export function EditProvider({
     transition?.setSourceReady(Boolean(state.loaded || draftContent.length || !state.draft.source));
   }, [draftContent.length, state.draft.source, state.loaded, transition]);
   const update = useCallback((v: Partial<Draft>): void => {
-    setState((p) => ({ ...p, dirty: true, draft: { ...p.draft, ...v } }));
+    // A restored historical snapshot replaces both representations; remount the uncontrolled editor.
+    setState((p) => ({ ...p, dirty: true, version: p.version + (v.content !== undefined && v.source !== undefined ? 1 : 0), draft: { ...p.draft, ...v } }));
   }, []);
   const setCode = useCallback((c: string): void => {
     srcEdited.current = true;

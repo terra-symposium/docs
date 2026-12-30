@@ -41,6 +41,7 @@ export default withResponsivePlaywright(
   {
     outputDir: resolve(repoRoot, 'tests/results/.staging/actual-hosted-output'),
     viewportPolicy: 'all',
+    fullPageScreenshots: false,
     outputRoot: resolve(repoRoot, 'tests/results/.staging/actual-hosted-reporter'),
     screenshotsDirectory: resolve(repoRoot, 'tests/results/.staging/actual-hosted-screenshots'),
     screenshotOnlySlideshow: false,

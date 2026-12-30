@@ -15,6 +15,10 @@ import { enabledDocsBlocks, mdHeadingDepthIssues } from '../../dist/lib/lib/docs
 // DATA
 import { DOCS_BLOCK_TYPES } from '../../dist/lib/lib/docs/block-types.js';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.authoring.block-types.heading-depth
 test('docs.authoring.block-types.heading-depth reports deep prose headings but ignores comments and code', () => {
   assert.deepEqual(

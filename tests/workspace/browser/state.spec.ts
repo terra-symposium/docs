@@ -13,6 +13,10 @@ import { expect, test } from '../../harnesses/workspace-support';
 // DATA
 import { XL_VIEWPORT_TEST } from '../../harnesses/workspace-support';
 
+/*//////////////////////////////////////////////////
+TYPES
+//////////////////////////////////////////////////*/
+
 /**
  * Browser harness window exposing the real workspace state and mounted-observer helpers.
  */

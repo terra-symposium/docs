@@ -523,6 +523,17 @@
       ]
     },
     {
+      "id": "docs.authoring.editor.change-listener.capture-style-selection",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.actual-hosted.visual-toolbar-style-selection",
+          "file": "tests/actual-hosted/hosted-toolbar.spec.ts"
+        }
+      ]
+    },
+    {
       "id": "docs.authoring.editor.change-listener.change-style",
       "source": "src/components/docs/editor.tsx",
       "kind": "behavior",

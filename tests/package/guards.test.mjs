@@ -14,6 +14,11 @@ import { isBoolean, isFn, isNumber, isRecord, isString, trimmed, validType } fro
 
 // These are implementation-level contracts; public package behavior remains
 // covered through the @terra-symposium/docs/datatable consumer tests.
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id datatable.guard.is-record
 test('DataTable record guard accepts objects and rejects null, arrays, and primitives', () => {
   assert.equal(isRecord({ field: 'value' }), true);

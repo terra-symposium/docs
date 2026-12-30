@@ -104,6 +104,7 @@ export type DocVer = {
   ver?: string;
   content?: string | DocBody;
   contentJson: string;
+  source?: string;
   body?: DocBody;
   component?: string;
   description: string;

@@ -17,6 +17,10 @@ const body = [
   { _type: 'block', style: 'normal', c: [{ _type: 'span', text: 'Body text' }] },
 ];
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.runtime.leaf.portable-body
 test('docs.runtime.leaf.portable-body preserves block arrays and normalizes non-arrays to empty', () => {
   assert.equal(toPortableBody(body), body);

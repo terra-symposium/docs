@@ -181,7 +181,7 @@ function parseVerBody(ver: DocVer | undefined): {
   try {
     const parsed = JSON.parse(json) as unknown;
     const body = isDocBody(parsed) ? parsed : [];
-    return { body, json, markdown: stringifyDocBody(body) };
+    return { body, json, markdown: typeof ver.source === 'string' ? ver.source : stringifyDocBody(body) };
   } catch (_err) {
     console.error('[Toolbar:versions:preview.parseVersionBody.fail]', {
       savedAt: ver.savedAt,

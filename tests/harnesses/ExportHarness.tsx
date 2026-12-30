@@ -17,6 +17,10 @@ import { ExportDialog } from '../../src/components/workspace/export.js';
 // TYPES
 import type { DocsExportOpts, ExportTgt } from '../../src/lib/types.js';
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
 /**
  * Mounts the export dialog with an externally controlled asynchronous completion callback.
  *

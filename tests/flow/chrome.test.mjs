@@ -18,6 +18,10 @@ import { getGroupId, getNodeSize, topLeftFromCenter } from '../../dist/lib/compo
 import { ReactFlowProvider } from '@xyflow/react';
 import { Handles, SkeletonCard } from '../../dist/lib/components/docs/blocks/nodes/_chrome.js';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.flow.chrome.group-id
 test('flow chrome group id prefers parent metadata and accepts embedded group ids', () => {
   assert.equal(getGroupId({ parentId: 'parent', data: { groupId: 'embedded' } }), 'parent');

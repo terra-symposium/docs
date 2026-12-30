@@ -7,6 +7,7 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { withPowerSrcPositions } from '../../dist/lib/lib/flow/powerSource.js';
@@ -54,8 +55,7 @@ test('flow.power-source.positions derives rows, preserves explicit positions, an
 
 // @terra-test-id docs.flow.power-source.positions.no-trailing
 test('flow.power-source.positions places the terminal after the greatest numbered row when no row is trailing', () => {
-  const result = withPowerSrcPositions({ nodes: [{ type: 'content', question: { _ref: 'q1' } }, { type: 'terminal' }] }, [{ _id: 'q1', question: '0004.2 Title' }]);
-  assert.deepEqual(result.nodes, [
+  assert.deepEqual(withPowerSrcPositions({ nodes: [{ type: 'content', question: { _ref: 'q1' } }, { type: 'terminal' }] }, [{ _id: 'q1', question: '0004.2 Title' }]).nodes, [
     { type: 'content', question: { _ref: 'q1' }, position: { row: 4 } },
     { type: 'terminal', position: { row: 5 } },
   ]);
@@ -63,8 +63,7 @@ test('flow.power-source.positions places the terminal after the greatest numbere
 
 // @terra-test-id docs.flow.power-source.positions.endpoints-only
 test('flow.power-source.positions puts the terminal directly after the origin when there is no content', () => {
-  const result = withPowerSrcPositions({ nodes: [{ type: 'origin' }, { type: 'terminal' }] }, []);
-  assert.deepEqual(result.nodes, [
+  assert.deepEqual(withPowerSrcPositions({ nodes: [{ type: 'origin' }, { type: 'terminal' }] }, []).nodes, [
     { type: 'origin', position: { row: 0 } },
     { type: 'terminal', position: { row: 1 } },
   ]);
@@ -75,9 +74,7 @@ test('flow.power-source.positions uses the last question title for duplicate doc
   const graph = {
     nodes: [{ type: 'content', id: 'numbered', question: { _ref: 'q1' } }, { type: 'content', id: 'trailing', question: { _ref: 'q2' } }, { type: 'terminal' }],
   };
-  const result = withPowerSrcPositions(graph, [{ _id: 'q1', question: '01.1 Earlier title' }, { _id: 'q1', question: '0006.4 Latest title' }, { _id: 'q2' }]);
-
-  assert.deepEqual(result.nodes, [
+  assert.deepEqual(withPowerSrcPositions(graph, [{ _id: 'q1', question: '01.1 Earlier title' }, { _id: 'q1', question: '0006.4 Latest title' }, { _id: 'q2' }]).nodes, [
     { type: 'content', id: 'numbered', question: { _ref: 'q1' }, position: { row: 6 } },
     { type: 'content', id: 'trailing', question: { _ref: 'q2' }, position: { row: 7 } },
     { type: 'terminal', position: { row: 8 } },

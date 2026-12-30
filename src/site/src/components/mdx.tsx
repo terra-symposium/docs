@@ -7,15 +7,23 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-// COMPONENTS
-import { Alert, AlertTitle, Checkbox, CodeBlock as StylingCodeBlock, CodeBlockContent, CodeBlockCopyButton, CodeBlockFooter, CodeBlockHeader, CodeBlockTitle } from '@terra-symposium/styling/ui';
-import { createElement } from 'react';
+// API
+import { useState } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { quizDemoLeaf, quizDemoResponse } from './quiz-demo-fixture.js';
-import { DocsSiteIsland } from './DocsSiteIsland.js';
-import { NodesBlock } from '../../../../dist/lib/components/docs/blocks/index.js';
 import { validateNodesBlockData } from '../../../../dist/lib/lib/runtime/nodes.js';
-import { CalloutIcon, calloutHue, calloutHueStyle, calloutVariant, CodeBlock, DocsRichBlock } from '../../../../dist/lib/components/docs/blocks/index.js';
+import { calloutHue, calloutHueStyle, calloutVariant } from '../../../../dist/lib/components/docs/blocks/index.js';
+
+// COMPONENTS
+import * as HygieneRegex from '../../../lib/regex.mjs';
+import { Alert, AlertTitle, Button, Checkbox, CodeBlock as StylingCodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockFooter, CodeBlockHeader, CodeBlockTitle } from '@terra-symposium/styling/ui';
+import { CheckmarkFilled, Copy, WarningAltFilled } from '@carbon/icons-react';
+import { ErrBoundary as DocsStaticErrorBoundary } from '@terra-symposium/boundaries/react';
+import { DocsSiteIsland } from './DocsSiteIsland.js';
+import { CalloutIcon, CodeBlock, DocsRichBlock, NodesBlock } from '../../../../dist/lib/components/docs/blocks/index.js';
+
+// DATA
+import { DOCS_LAYOUT_CLASSES } from '../../../../dist/lib/lib/docs/layout-classes.js';
 
 // TYPES
 import type { ComponentType, ReactNode, JSX } from 'react';
@@ -33,6 +41,7 @@ type MdxProps = Record<string, unknown> & { children?: ReactNode };
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.site.mdx.as-text
 /**
  * Returns authored MDX values only when they are strings.
  *
@@ -44,6 +53,7 @@ function asText(val: unknown): string {
   return typeof val === 'string' ? val : '';
 }
 
+// @terra-test-source docs.site.mdx.as-json
 /**
  * Parses JSON-authored MDX props while preserving non-JSON values.
  *
@@ -60,6 +70,7 @@ function asJson(val: unknown): unknown {
   }
 }
 
+// @terra-test-source docs.site.mdx.callout
 // hygiene-ignore single-use -- Register the callout renderer under the MDX tag name in the exported component map.
 /**
  * Renders an accessible callout from repository-authored MDX.
@@ -73,14 +84,22 @@ function asJson(val: unknown): unknown {
 export function DocsCallout({ kind, title, children }: MdxProps) {
   const safeKind = asText(kind).replace(/[^a-z0-9-]/gi, '') || 'note';
   return (
-    <Alert className="my-0 flow-root" data-callout-hue={calloutHue(safeKind) ?? 'neutral'} data-docs-aside={safeKind} role="note" style={calloutHueStyle(safeKind)} variant={calloutVariant(safeKind)}>
+    <Alert
+      className={DOCS_LAYOUT_CLASSES.calloutSurface}
+      data-callout-hue={calloutHue(safeKind) ?? 'neutral'}
+      data-docs-aside={safeKind}
+      role="note"
+      style={calloutHueStyle(safeKind)}
+      variant={calloutVariant(safeKind)}
+    >
       <CalloutIcon kind={safeKind} />
       <AlertTitle>{asText(title) || (safeKind === 'note' ? 'Note' : safeKind)}</AlertTitle>
-      <div className="flow copy">{children}</div>
+      <div className={DOCS_LAYOUT_CLASSES.flowingCopy}>{children}</div>
     </Alert>
   );
 }
 
+// @terra-test-source docs.site.mdx.accordion
 /**
  * Renders expandable MDX content using native disclosure semantics.
  *
@@ -103,27 +122,37 @@ export function DocsAccordion({ title, children }: MdxProps) {
   );
 }
 
+// @terra-test-source docs.site.mdx.nodes
 // hygiene-ignore single-use -- Register the node renderer under the MDX tag name in the exported component map.
 /**
  * Renders a diagram from JSON-encoded node and edge props.
  *
  * @param nodes - JSON-encoded nodes for the diagram.
  * @param edges - JSON-encoded edges for the diagram.
+ * @param height - Diagram canvas height.
  * @param props - Additional serialized block properties.
  *
  * @return Docs node block renderer.
  */
-export function Nodes({ nodes, edges, ...props }: MdxProps) {
-  const block = { _type: 'nodes', nodes: asJson(nodes), edges: asJson(edges), ...props };
+export function Nodes({ nodes, edges, height, ...props }: MdxProps) {
+  const block = { _type: 'nodes', nodes: asJson(nodes), edges: asJson(edges), height, ...props };
   const issue = validateNodesBlockData(block.nodes, block.edges);
   if (issue) {
     console.error(`[Docs] ${issue}`);
-    return <NodesErrorFallback issue={issue} />;
+    return <NodesErrFallback issue={issue} />;
   }
   return <div data-docs-node-block={JSON.stringify(block)} className="my-4 w-full" style={{ height: Number(block.height) || 384 }} />;
 }
 
-function NodesErrorFallback({ issue }: { issue: string }) {
+// @terra-test-source docs.site.mdx.nodes-error-fallback
+/**
+ * Renders a readable validation error for an authored diagram.
+ *
+ * @param issue Validation error to display.
+ *
+ * @return Accessible diagram error message.
+ */
+function NodesErrFallback({ issue }: { issue: string }) {
   return (
     <div className="my-4 rounded border border-destructive-7 p-3 text-sm text-destructive-11" data-docs-node-error="true" role="alert">
       {issue}
@@ -131,27 +160,28 @@ function NodesErrorFallback({ issue }: { issue: string }) {
   );
 }
 
+// @terra-test-source docs.site.mdx.code
 // hygiene-ignore single-use -- Register the code renderer under the MDX tag name in the exported component map.
 /**
  * Renders a fenced MDX code block through the Docs code renderer.
  *
  * @param children - Code text emitted by the MDX compiler.
+ * @param src - Explicit code source when supplied by the author.
  * @param lang - Optional source language label.
- * @param props - Additional code block presentation props.
  *
  * @return Docs code block renderer.
  */
-export function Code({ children, code: source, language: lang }: MdxProps) {
-  // hygiene-ignore single-use -- Normalize MDX children before passing them to the code block renderer.
-  const code = asText(source) || (typeof children === 'string' ? children : Array.isArray(children) ? children.join('') : '');
-  const language = asText(lang) || 'text';
+export function Code({ children, code: src, language: lang }: MdxProps) {
+  const code = asText(src) || (typeof children === 'string' ? children : Array.isArray(children) ? children.join('') : '');
+  const codeLang = asText(lang) || 'text';
   return (
-    <div data-docs-code-hydrate={JSON.stringify({ code, language })}>
-      <StaticCodeBlock code={code} language={language} />
+    <div data-docs-code-hydrate={JSON.stringify({ code, language: codeLang })}>
+      <StaticCodeBlock code={code} language={codeLang} />
     </div>
   );
 }
 
+// @terra-test-source docs.site.mdx-embed.render
 // hygiene-ignore single-use -- Register the embed renderer under the MDX tag name in the exported component map.
 /**
  * Embeds an external MDX URL in a lazy-loading frame.
@@ -163,17 +193,15 @@ export function Code({ children, code: source, language: lang }: MdxProps) {
  *
  * @return Iframe or a message when the URL is missing.
  */
-// @terra-test-source docs.site.mdx-embed.render
 export function Embed({ src, title, width, height }: MdxProps) {
   const href = asText(src);
-  const isPdf = href.split(/[?#]/, 1)[0].toLowerCase().endsWith('.pdf');
   return href ? (
     <iframe
       className="my-6 w-full border-0"
       title={asText(title) || 'Embedded content'}
       src={href}
       loading="lazy"
-      sandbox={isPdf ? undefined : 'allow-scripts allow-same-origin allow-popups'}
+      sandbox={href.split(HygieneRegex.REGEX_PATTERN_REGEX_4(), 1)[0]?.toLowerCase().endsWith('.pdf') ? undefined : 'allow-scripts allow-same-origin allow-popups'}
       style={{ width: asText(width) || '100%', height: asText(height) || '500px' }}
     />
   ) : (
@@ -181,6 +209,7 @@ export function Embed({ src, title, width, height }: MdxProps) {
   );
 }
 
+// @terra-test-source docs.site.mdx.docs-block
 // hygiene-ignore single-use -- Register the serialized-block renderer under the MDX tag name in the exported component map.
 /**
  * Renders a serialized Docs block, with a readable fallback for invalid data.
@@ -197,6 +226,7 @@ export function DocsBlock({ data }: MdxProps) {
   }
 }
 
+// @terra-test-source docs.site.mdx.math
 // hygiene-ignore single-use -- Register the math renderer under the MDX tag name in the exported component map.
 /**
  * Renders a Docs math block from MDX source and its inline flag.
@@ -210,6 +240,7 @@ export function DocsMath({ code, inline }: MdxProps) {
   return <DocsRichBlock block={{ _type: 'math', code: asText(code), inline: inline === true } as never} />;
 }
 
+// @terra-test-source docs.site.mdx.unsupported-renderer
 /**
  * Displays unsupported repository MDX components as source code.
  *
@@ -221,6 +252,7 @@ function UnsupportedDocsComponent({ name }: { name: string }) {
   return <CodeBlock code={`<${name} />`} language="mdx" tone="view" />;
 }
 
+// @terra-test-source docs.site.mdx.form-fallback
 // hygiene-ignore single-use -- Register the unsupported form renderer under the MDX tag name in the exported component map.
 /**
  * Provides source-visible output for unsupported form embeds.
@@ -231,6 +263,7 @@ export function Form() {
   return <UnsupportedDocsComponent name="Form" />;
 }
 
+// @terra-test-source docs.site.mdx.emails-fallback
 // hygiene-ignore single-use -- Register the unsupported email renderer under the MDX tag name in the exported component map.
 /**
  * Provides source-visible output for unsupported email embeds.
@@ -253,15 +286,56 @@ export const REPOSITORY_MDX_COMPONENTS: Record<string, ComponentType<MdxProps>> 
   Emails,
 };
 
-/** Renders static Markdown fences with the shared Styling code block controls. */
-export function StaticCodeBlock({ code, language }: { code: string; language: string }): JSX.Element {
+// @terra-test-source docs.site.static-code.copy
+/**
+ * Renders static Markdown fences with the shared Styling code block controls.
+ *
+ * @param code Source text to display and copy.
+ * @param lang Source language label.
+ *
+ * @return Shared read-only code block with clipboard feedback.
+ */
+export function StaticCodeBlock({ code, language: lang }: { code: string; language: string }): JSX.Element {
   const lines = code.split('\n').length;
+  const [copyState, setCopyState] = useState<'idle' | 'copying' | 'copied' | 'failed'>('idle');
+
+  const copyLabel = copyState === 'failed' ? 'Copy failed' : copyState === 'copied' ? 'Copied code' : copyState === 'copying' ? 'Copying code' : 'Copy code';
 
   return (
     <StylingCodeBlock variant="primary-tonal" data-docs-code-enhanced="true">
       <CodeBlockHeader>
-        <CodeBlockTitle>{language}</CodeBlockTitle>
-        <CodeBlockCopyButton value={code} />
+        <CodeBlockTitle>{lang}</CodeBlockTitle>
+        <CodeBlockActions>
+          <Button
+            type="button"
+            size="icon"
+            variant="primary-ghost"
+            className="mt-0 text-inherit"
+            aria-label={copyLabel}
+            title={copyLabel}
+            disabled={copyState === 'copying'}
+            onClick={
+              // @terra-test-source docs.site.static-code.copy-action
+              async (): Promise<void> => {
+                setCopyState('copying');
+                try {
+                  await navigator.clipboard.writeText(code);
+                  setCopyState('copied');
+                } catch {
+                  setCopyState('failed');
+                }
+              }
+            }
+          >
+            {copyState === 'failed' ? (
+              <WarningAltFilled className="size-4" aria-hidden="true" />
+            ) : copyState === 'copied' ? (
+              <CheckmarkFilled className="size-4" aria-hidden="true" />
+            ) : (
+              <Copy className="size-4" aria-hidden="true" />
+            )}
+          </Button>
+        </CodeBlockActions>
       </CodeBlockHeader>
       <CodeBlockContent lineNumbers>{code}</CodeBlockContent>
       <CodeBlockFooter>
@@ -273,16 +347,12 @@ export function StaticCodeBlock({ code, language }: { code: string; language: st
 
 const markdown = quizDemoLeaf.markdown;
 
-/*//////////////////////////////////////////////////
-COMPONENTS
-//////////////////////////////////////////////////*/
-
+// @terra-test-source docs.site.quiz-demo.component
 /**
  * A package-safe interactive demo for the host-configurable leaf quiz flow.
  *
  * @return The published Docs workspace showing the deterministic, host-configured interactive quiz demo.
  */
-// @terra-test-source docs.site.quiz-demo.component
 export function QuizDemo() {
   return (
     <DocsSiteIsland
@@ -326,7 +396,7 @@ export function QuizDemo() {
               (_, i) => ({
                 ...(quizDemoResponse.questions.find(
                   // @terra-test-source docs.site.quiz-demo.question-type
-                  (candidate) => candidate.type === v.types[i % v.types.length],
+                  (c) => c.type === v.types[i % v.types.length],
                 ) ?? quizDemoResponse.questions[0]),
               }),
             ),
@@ -337,6 +407,7 @@ export function QuizDemo() {
   );
 }
 
+// @terra-test-source docs.site.static-code.enhance
 /**
  * Replaces authored Markdown fences with the shared Styling code block component.
  *
@@ -344,27 +415,42 @@ export function QuizDemo() {
  *
  * @return Nothing; matching code blocks are enhanced in place.
  */
-// @terra-test-source docs.site.static-code.enhance
 export function enhanceStaticCodeBlocks(root: ParentNode = document): void {
   for (const mount of root.querySelectorAll<HTMLElement>('[data-docs-code-hydrate]:not([data-docs-code-hydrated])')) {
     try {
       const props = JSON.parse(mount.dataset.docsCodeHydrate ?? '') as { code: string; language: string };
       mount.dataset.docsCodeHydrated = 'true';
-      hydrateRoot(mount, createElement(StaticCodeBlock, props));
+      hydrateRoot(
+        mount,
+        <DocsStaticErrorBoundary name="Static code">
+          <StaticCodeBlock code={props.code} language={props.language} />
+        </DocsStaticErrorBoundary>,
+      );
     } catch {
       mount.dataset.docsCodeHydrated = 'error';
     }
   }
   for (const pre of root.querySelectorAll<HTMLPreElement>('.prose pre.astro-code:not([data-docs-code-enhanced])')) {
-    const lang = pre.dataset.language || pre.querySelector('code')?.className.match(/language-([\w-]+)/)?.[1] || 'text';
-    const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+    const raw = {
+      language: pre.dataset.language || pre.querySelector('code')?.className.match(/language-([\w-]+)/)?.[1] || 'text',
+      code: pre.querySelector('code')?.textContent ?? pre.textContent ?? '',
+    };
     const mount = document.createElement('div');
     pre.replaceWith(mount);
-    createRoot(mount).render(createElement(StaticCodeBlock, { code, language: lang }));
+    createRoot(mount).render(
+      <DocsStaticErrorBoundary name="Static code">
+        <StaticCodeBlock code={raw.code} language={raw.language} />
+      </DocsStaticErrorBoundary>,
+    );
   }
 }
 
-/** Replaces GFM task-list inputs with the shared Styling checkbox. */
+// @terra-test-source docs.site.mdx.task-checkboxes
+/**
+ * Replaces GFM task-list inputs with the shared Styling checkbox.
+ *
+ * @param root Document subtree whose task inputs need enhancement.
+ */
 export function enhanceStaticTaskCheckboxes(root: ParentNode = document): void {
   for (const input of root.querySelectorAll<HTMLInputElement>('.contains-task-list input[type="checkbox"], li.task-list-item > input[type="checkbox"]')) {
     const mount = document.createElement('span');
@@ -372,18 +458,25 @@ export function enhanceStaticTaskCheckboxes(root: ParentNode = document): void {
     mount.dataset.docsTaskCheckbox = 'true';
     input.replaceWith(mount);
     createRoot(mount).render(
-      createElement(Checkbox, {
-        checked: input.checked,
-        'aria-disabled': 'true',
-        tabIndex: -1,
-        'aria-label': input.checked ? 'Completed item' : 'Incomplete item',
-        className: 'pointer-events-none aria-disabled:opacity-100',
-      }),
+      <DocsStaticErrorBoundary name="Static task checkbox">
+        <Checkbox
+          checked={input.checked}
+          aria-disabled="true"
+          tabIndex={-1}
+          aria-label={input.checked ? 'Completed item' : 'Incomplete item'}
+          className="pointer-events-none aria-disabled:opacity-100"
+        />
+      </DocsStaticErrorBoundary>,
     );
   }
 }
 
-/** Mounts authored diagrams in the browser, where React Flow can measure its canvas. */
+// @terra-test-source docs.site.mdx.enhance-nodes
+/**
+ * Mounts authored diagrams in the browser, where React Flow can measure its canvas.
+ *
+ * @param root Document subtree containing authored diagrams.
+ */
 export function enhanceStaticNodes(root: ParentNode = document): void {
   for (const mount of root.querySelectorAll<HTMLElement>('[data-docs-node-block]:not([data-docs-node-mounted])')) {
     try {
@@ -393,28 +486,40 @@ export function enhanceStaticNodes(root: ParentNode = document): void {
         console.error(`[Docs] ${issue}`);
         mount.dataset.docsNodeMounted = 'error';
         mount.removeAttribute('role');
-        createRoot(mount).render(createElement(NodesErrorFallback, { issue }));
+        createRoot(mount).render(
+          <DocsStaticErrorBoundary name="Static diagram error">
+            <NodesErrFallback issue={issue} />
+          </DocsStaticErrorBoundary>,
+        );
         continue;
       }
       mount.dataset.docsNodeMounted = 'true';
       mount.removeAttribute('role');
       mount.removeAttribute('aria-label');
-      createRoot(mount).render(createElement(NodesBlock, { block: block as never }));
-    } catch (error) {
-      console.error('[Docs] Diagram data could not be loaded.', error);
+      createRoot(mount).render(
+        <DocsStaticErrorBoundary name="Static diagram">
+          <NodesBlock block={block as never} />
+        </DocsStaticErrorBoundary>,
+      );
+    } catch (err) {
+      console.error('[Docs] Diagram data could not be loaded.', err);
       mount.dataset.docsNodeMounted = 'error';
       mount.removeAttribute('role');
-      createRoot(mount).render(createElement(NodesErrorFallback, { issue: 'Diagram data could not be loaded. Check the Nodes JSON arrays.' }));
+      createRoot(mount).render(
+        <DocsStaticErrorBoundary name="Static diagram error">
+          <NodesErrFallback issue="Diagram data could not be loaded. Check the Nodes JSON arrays." />
+        </DocsStaticErrorBoundary>,
+      );
     }
   }
 }
 
+// @terra-test-source docs.site.static-tabs.activate
 /**
  * Activates an authored Markdown tab and its associated panel without a React island.
  *
  * @param trigger - Tab selected by the reader.
  */
-// @terra-test-source docs.site.static-tabs.activate
 function activateStaticTab(trigger: HTMLButtonElement): void {
   const tablist = trigger.closest('[role="tablist"]');
   if (!tablist) return;
@@ -435,9 +540,9 @@ if (typeof document !== 'undefined') {
   document.addEventListener(
     'click',
     // @terra-test-source docs.site.static-tabs.click
-    (event) => {
-      if (!(event.target instanceof Element)) return;
-      const trigger = event.target.closest<HTMLButtonElement>('[role="tab"]');
+    (e) => {
+      if (!(e.target instanceof Element)) return;
+      const trigger = e.target.closest<HTMLButtonElement>('[role="tab"]');
       if (trigger) activateStaticTab(trigger);
     },
   );
@@ -445,24 +550,16 @@ if (typeof document !== 'undefined') {
   document.addEventListener(
     'keydown',
     // @terra-test-source docs.site.static-tabs.keydown
-    (event) => {
-      if (!(event.target instanceof HTMLButtonElement) || event.target.getAttribute('role') !== 'tab') return;
-      const tablist = event.target.closest('[role="tablist"]');
+    (e) => {
+      if (!(e.target instanceof HTMLButtonElement) || e.target.getAttribute('role') !== 'tab') return;
+      const tablist = e.target.closest('[role="tablist"]');
       if (!tablist) return;
       const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-      const current = tabs.indexOf(event.target);
+      const curr = tabs.indexOf(e.target);
       const nextIndex =
-        event.key === 'ArrowRight'
-          ? (current + 1) % tabs.length
-          : event.key === 'ArrowLeft'
-            ? (current - 1 + tabs.length) % tabs.length
-            : event.key === 'Home'
-              ? 0
-              : event.key === 'End'
-                ? tabs.length - 1
-                : -1;
+        e.key === 'ArrowRight' ? (curr + 1) % tabs.length : e.key === 'ArrowLeft' ? (curr - 1 + tabs.length) % tabs.length : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
       if (nextIndex < 0 || !tabs[nextIndex]) return;
-      event.preventDefault();
+      e.preventDefault();
       tabs[nextIndex].focus();
       activateStaticTab(tabs[nextIndex]);
     },
@@ -482,4 +579,5 @@ if (typeof document !== 'undefined') {
     childList: true,
     subtree: true,
   });
+  document.documentElement.dataset.docsStaticEnhancements = 'ready';
 }

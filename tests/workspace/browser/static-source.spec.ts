@@ -1,5 +1,6 @@
 /**
  * tests/workspace/browser/static-source.spec.ts
+ * Checks static document source viewing and editing entry points.
  */
 /* Workspace static source browser contracts. */
 
@@ -7,51 +8,39 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-// NODE
-import { readFile } from 'node:fs/promises';
+// API
+import { expect, test, waitForWorkspaceReady } from '../../harnesses/workspace-support';
 
-// TEST SUPPORT
-import { expect, test, XL_VIEWPORT_TEST, waitForWorkspaceReady } from '../../harnesses/workspace-support';
+// DATA
+import { XL_VIEWPORT_TEST } from '../../harnesses/workspace-support';
 
 /*//////////////////////////////////////////////////
 TESTS
 //////////////////////////////////////////////////*/
 
-test.describe('local source downloads', () => {
-  test('static Markdown page downloads its edited source on Save', XL_VIEWPORT_TEST, async ({ page: p }) => {
+test.describe('read-only static and local source', () => {
+  test('static Markdown pages stay read-only while rendering their source', XL_VIEWPORT_TEST, async ({ page: p }) => {
     await p.goto('/0-consumer/0-installation/0-getting-started/');
     await waitForWorkspaceReady(p);
-    await expect(p.getByRole('heading', { name: '1. Prepare' })).toBeVisible();
+    await expect(p.getByRole('heading', { name: '1. Project' })).toBeVisible();
     await p.getByRole('combobox', { name: 'Mode' }).click();
-    await p.getByRole('option', { name: 'Edit', exact: true }).click();
-    await p.getByRole('textbox', { name: 'Title', exact: true }).fill('Getting started with Docs');
-    const editor = p.getByRole('region', { name: 'Content editor' }).getByRole('textbox', { name: 'Document editor' }).first();
-    await editor.locator('p').first().click();
-    await p.keyboard.press('End');
-    await p.keyboard.insertText(' The downloaded file includes this edit.');
-    await expect(editor).toContainText('The downloaded file includes this edit.');
-    const [download] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Save', exact: true }).click()]);
-    expect(download.suggestedFilename()).toBe('0-getting-started.md');
-    const src = await readFile(await download.path(), 'utf8');
-    expect(src).toContain('title: Getting started with Docs');
-    expect(src).toContain('The downloaded file includes this edit.');
-    expect(src).toContain('## 1. Prepare');
+    await expect(p.getByRole('option', { name: 'View', exact: true })).toBeVisible();
+    await expect(p.getByRole('option', { name: 'Edit', exact: true })).toHaveCount(0);
+    await expect(p.getByRole('option', { name: 'Code', exact: true })).toHaveCount(0);
+    await p.keyboard.press('Escape');
+    await expect(p.getByRole('region', { name: 'Content editor' })).toHaveCount(0);
+    await expect(p.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
   });
-  test('Tree reference editor opens and preserves rich Markdown on Save', XL_VIEWPORT_TEST, async ({ page: p }) => {
+  test('Tree reference stays view-only and renders its rich Markdown', XL_VIEWPORT_TEST, async ({ page: p }) => {
     await p.goto('/0-consumer/1-authoring/0-tree/?mode=edit');
     await waitForWorkspaceReady(p);
-    await expect(p.locator('[data-docs-shell]')).toHaveAttribute('data-docs-mode', 'edit');
-    await expect(p.getByRole('main').getByRole('textbox', { name: 'Document editor' }).first()).toBeVisible();
+    await expect(p.locator('[data-docs-shell]')).toHaveAttribute('data-docs-mode', 'view');
+    await expect(p.getByRole('main').getByRole('textbox', { name: 'Document editor' })).toHaveCount(0);
     await expect(p.getByRole('heading', { name: 'Editor Surface Crashed' })).toHaveCount(0);
-    await p.getByRole('textbox', { name: 'Title', exact: true }).fill('Tree operations');
-    const [download] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Save', exact: true }).click()]);
-    expect(download.suggestedFilename()).toBe('0-tree.md');
-    const src = await readFile(await download.path(), 'utf8');
-    expect(src).toContain('title: Tree operations');
-    expect(src).toContain('| 🧭 Level');
-    expect(src).toContain('|||[Local]');
+    await expect(p.getByRole('table').filter({ hasText: 'Level' }).first()).toContainText('Level');
+    await expect(p.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
   });
-  test('local embedded workspace downloads edited Markdown on Save', XL_VIEWPORT_TEST, async ({ page: p }) => {
+  test('local embedded workspace stays view-only when its host grants read permission', XL_VIEWPORT_TEST, async ({ page: p }) => {
     await p.addInitScript(
       (fixture) => {
         Object.assign(window, { __docsLocalWorkspaceFixture: fixture });
@@ -91,13 +80,10 @@ test.describe('local source downloads', () => {
     await p.goto('/strict-local-workspace-harness/');
     await waitForWorkspaceReady(p);
     await p.getByRole('combobox', { name: 'Mode' }).click();
-    await p.getByRole('option', { name: 'Edit', exact: true }).click();
-    await p.getByRole('textbox', { name: 'Title', exact: true }).fill('Updated start');
-    const [download] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Save', exact: true }).click()]);
-    expect(download.suggestedFilename()).toBe('start.md');
-    const src = await readFile(await download.path(), 'utf8');
-    expect(src).toContain('title: Updated start');
-    expect(src).toContain('label: Start');
-    expect(src).toContain('## First step');
+    await expect(p.getByRole('option', { name: 'View', exact: true })).toBeVisible();
+    await expect(p.getByRole('option', { name: 'Edit', exact: true })).toHaveCount(0);
+    await p.keyboard.press('Escape');
+    await expect(p.getByRole('heading', { name: 'First step' })).toBeVisible();
+    await expect(p.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
   });
 });

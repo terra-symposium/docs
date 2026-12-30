@@ -12,7 +12,7 @@ import { getDocsHostAdapter } from '../../lib/workspace/host-runtime.js';
 import { components } from '../../lib/docs/custom-components.js';
 import { $attachmentFilter } from '../../lib/workspace/attachments.js';
 import { codeViewOf, document } from '../../lib/workspace/editor-dom.js';
-import { clearTransition, setTransition, useAtom } from '../../lib/workspace/state.js';
+import { $mode, clearTransition, setTransition, useAtom } from '../../lib/workspace/state.js';
 import { toolbarFocusValue } from '../../lib/workspace/toolbar.js';
 import { actions } from '../../lib/runtime/action-proxy.js';
 import { stringifyDocBody } from '../../lib/runtime/content.js';
@@ -100,7 +100,6 @@ import {
 // DATA
 import { ATTCH_TYPES } from '../../lib/workspace/attachments.js';
 import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
-import { EMPTY_NODES } from '../../lib/runtime/nodes.js';
 import { DOCS_BLOCK_ICONS } from '../docs/blocks/index.js';
 
 // TYPES
@@ -111,6 +110,14 @@ import type { JSX, ReactNode, MouseEvent, ComponentType } from 'react';
 /*//////////////////////////////////////////////////
 WORKSPACE TOOLBAR
 //////////////////////////////////////////////////*/
+
+/**
+ * Canonical fallback `Nodes` block used when a document has no explicit graph markup.
+ *
+ * @remarks
+ * The toolbar inserts a minimal valid graph when there is no existing node payload.
+ */
+const EMPTY_NODES = `\n\n<Nodes\n  nodes={\`[\n    { "data": { "title": "Start" }, "id": "start", "type": "origin" }\n  ]\`}\n  edges={\`[]\`}\n  direction="TB"\n  height={400}\n/>\n\n`;
 
 const FIND_WORD = String.raw`[\p{L}\p{N}_]`;
 const BLIND_REGEX = [
@@ -400,6 +407,18 @@ export const {
           />
           {aMode === 'edit' && (
             <ButtonGroup>
+              <Button
+                size={size}
+                variant="tonal"
+                disabled={!toolbar || !toolbar.dirty || toolbar.busy !== null || !toolbar.discard}
+                onClick={() => {
+                  void Promise.resolve(toolbar?.discard?.()).catch((err: unknown) => {
+                    toast.error(err instanceof Error ? err.message : 'Unable to discard document changes.');
+                  });
+                }}
+              >
+                Discard
+              </Button>
               <TextTooltip content="Save (⌘S)" side="top" align="center" delayDuration={400}>
                 <Button size={size} disabled={!toolbar || !toolbar.dirty} loading={toolbar?.busy === 'saving'} onMouseDown={preserveSel} onClick={(e) => void save(e)}>
                   Save
@@ -1563,9 +1582,22 @@ export const {
     const [findIdx, setFindIndex] = useState(0);
     const [findContent, setFindContent] = useState('');
     const ready = adapter?.ready ?? !!toolbar;
+    const modeReady = mode === 'view' || mode === 'attachments' || ready;
     const saving = toolbar?.busy ?? null;
     const dirty = toolbar?.dirty ?? false;
     const publishDraft = getDocsHostAdapter()?.publishDraft;
+    const changeMode = (nextMode: Mode): void => {
+      if (!editable && nextMode === 'edit') return;
+      if (!toolbar) {
+        $mode.set(nextMode);
+        return;
+      }
+      void toolbar.setMode(nextMode).catch((err) => {
+        console.error('[Toolbar:mode] change-failed', { mode: nextMode, error: err });
+        toast.error(err instanceof Error ? err.message : 'Failed to change mode.');
+        clearTransition();
+      });
+    };
     useEffect(() => {
       if (docs || (!findCfg.blind && !findCfg.case && !findCfg.find && !findCfg.full && !findCfg.open && !findCfg.replace && !findContent && findIdx === 0)) return;
       setFindCfg({ blind: false, case: false, find: '', full: false, open: false, replace: '' });
@@ -2171,22 +2203,7 @@ export const {
               >
                 {mode === 'view' ? (
                   <>
-                    {docs && (
-                      <ToolbarModeSelect
-                        editable={editable}
-                        mode={mode}
-                        size="sm"
-                        disabled={!ready}
-                        onModeChange={(v) => {
-                          if (!toolbar) return;
-                          toolbar.setMode(v).catch((e) => {
-                            console.error('[Toolbar:mode] change-failed', { mode: v, error: e });
-                            toast.error(e instanceof Error ? e.message : 'Failed to change mode.');
-                            clearTransition();
-                          });
-                        }}
-                      />
-                    )}
+                    {docs && <ToolbarModeSelect editable={editable} mode={mode} size="sm" disabled={!modeReady} onModeChange={changeMode} />}
                     {docs && quizCtx?.authoredQuiz && (
                       <>
                         <Button size="sm" variant="outline" onClick={() => setAuthoredQuizOpen(true)}>
@@ -2225,22 +2242,7 @@ export const {
 
                   <>
                     {/* MODE */}
-                    {docs && (
-                      <ToolbarModeSelect
-                        editable={editable}
-                        mode={mode}
-                        size="sm"
-                        disabled={!ready}
-                        onModeChange={(v) => {
-                          if (!toolbar) return;
-                          toolbar.setMode(v).catch((e) => {
-                            console.error('[Toolbar:mode] change-failed', { mode: v, error: e });
-                            toast.error(e instanceof Error ? e.message : 'Failed to change mode.');
-                            clearTransition();
-                          });
-                        }}
-                      />
-                    )}
+                    {docs && <ToolbarModeSelect editable={editable} mode={mode} size="sm" disabled={!modeReady} onModeChange={changeMode} />}
                     {/* ATTACHMENTS */}
                     <ToggleGroup
                       type="multiple"
@@ -2340,21 +2342,7 @@ export const {
                     </ButtonGroup>
                     <div className={DOCS_LAYOUT_CLASSES.compactRow}>
                       {/* MODE */}
-                      {docs && (
-                        <ToolbarModeSelect
-                          editable={editable}
-                          mode={mode}
-                          disabled={!ready}
-                          onModeChange={(v) => {
-                            if (!editable || !toolbar) return;
-                            toolbar.setMode(v).catch((e) => {
-                              console.error('[Toolbar:mode] change-failed', { mode: v, error: e });
-                              toast.error(e instanceof Error ? e.message : 'Failed to change mode.');
-                              clearTransition();
-                            });
-                          }}
-                        />
-                      )}
+                      {docs && <ToolbarModeSelect editable={editable} mode={mode} disabled={!modeReady} onModeChange={changeMode} />}
                       {/* SAVE */}
                       {/* FIND / REPLACE */}
                       <TextTooltip content="Find (⌘F)" side="top" align="center" delayDuration={400}>

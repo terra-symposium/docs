@@ -2,7 +2,7 @@
  * scripts/audit-utils.mjs
  * Shared normalization for rendered code comparisons.
  */
-// hygiene-ignore single-use -- This utility is the shared code normalization boundary for visual audits.
+// @terra-test-source docs.tooling.render-audit.normalize
 /**
  * Normalizes rendered code before comparing it with its Markdown or Portable Text source.
  *
@@ -10,7 +10,6 @@
  *
  * @return Text with CR/CRLF converted to LF, trailing horizontal space removed, and final line breaks dropped.
  */
-// @terra-test-source docs.tooling.render-audit.normalize
 export function normCodeForAudit(val) {
   const lines = String(val ?? '')
     .replaceAll('\r\n', '\n')

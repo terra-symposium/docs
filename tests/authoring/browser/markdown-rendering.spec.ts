@@ -1,5 +1,6 @@
 /**
  * tests/authoring/browser/markdown-rendering.spec.ts
+ * Checks public Markdown layout, spacing, and rich content in actual browser rendering.
  */
 
 /*//////////////////////////////////////////////////
@@ -8,6 +9,27 @@ IMPORTS
 
 // API
 import { expect, test } from '@playwright/test';
+// @terra-test-id docs.site.mdx.non-string-fallback
+// @terra-test-id docs.site.mdx.nodes-invalid
+// @terra-test-id docs.site.mdx.docs-block-invalid
+// @terra-test-id docs.site.mdx.math
+// @terra-test-id docs.site.mdx.unsupported-components
+test('test MDX property fixture safely falls back for non-string callout and accordion props', { tag: '@viewport:xl' }, async ({ page }) => {
+  await page.goto('/mdx-props-harness/');
+  const callout = page.locator('[data-docs-aside="note"]');
+  await expect(callout).toBeVisible();
+  await expect(callout.locator('h5')).toHaveText('Note');
+  await expect(callout.locator('.flow.copy')).toHaveText('Fallback body');
+  const accordion = page.locator('details.docs-accordion-item');
+  await expect(accordion.locator('summary')).toContainText('Details');
+  await accordion.locator('summary').click();
+  await expect(accordion.getByText('Accordion body', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-docs-node-error]')).toHaveText('Diagram data is invalid: nodes must be a JSON array.');
+  await expect(page.getByText('Invalid Docs block data.', { exact: true })).toBeVisible();
+  await expect(page.locator('.math .katex')).toBeVisible();
+  await expect(page.getByText('<Form />', { exact: true })).toBeVisible();
+  await expect(page.getByText('<Emails />', { exact: true })).toBeVisible();
+});
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -30,36 +52,38 @@ test(
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto('/1-developer/1-components/2-blocks/02-code/');
     const demo = page.locator('[data-docs-block-demo="code"]');
-    const block = demo.locator('.code-block');
+    const block = demo.locator('[data-slot="code-block"]');
     await expect(block).toBeVisible();
-    await expect(block.locator('.code-header')).toHaveCSS('display', 'flex');
-    await expect(block.locator('.code-header')).toHaveCSS('border-bottom-width', '1px');
-    await expect(block.locator('.code-header p')).toHaveText('sh');
-    await expect(block.locator('.code-body [role="textbox"]')).toContainText('pnpm list @terra-symposium/docs');
-    await block.getByRole('button', { name: 'Copy', exact: true }).click();
-    await expect(block.getByRole('button', { name: 'Copied', exact: true })).toBeVisible();
+    await expect(block.locator('[data-slot="code-block-header"]')).toHaveCSS('display', 'flex');
+    await expect(block.locator('[data-slot="code-block-header"]')).toHaveCSS('border-bottom-width', '1px');
+    await expect(block.locator('[data-slot="code-block-title"]')).toHaveText('mdx');
+    await expect(demo.getByText('onChange', { exact: true })).toBeVisible();
+    await block.getByRole('button', { name: 'Copy code', exact: true }).click();
+    await expect(block.getByRole('button', { name: 'Copied code', exact: true })).toBeVisible();
   },
 );
 
 test('nodes reference renders its graph data', { tag: '@viewport:xl' }, async ({ page }) => {
   await page.goto('/1-developer/1-components/2-blocks/12-nodes/');
   const demo = page.locator('[data-docs-block-demo="nodes"]');
-  await expect(demo.locator('.react-flow__node')).toHaveCount(2);
-  await expect(demo.locator('.react-flow__node').filter({ hasText: 'Start' })).toBeVisible();
-  await expect(demo.locator('.react-flow__node').filter({ hasText: 'Finish' })).toBeVisible();
-  await expect(demo.locator('.react-flow__edge')).toHaveCount(1);
+  await expect(demo.locator('.react-flow__node')).toHaveCount(3);
+  await expect(demo.locator('.react-flow__node').filter({ hasText: 'Author writes' })).toBeVisible();
+  await expect(demo.locator('.react-flow__node').filter({ hasText: 'Docs renders' })).toBeVisible();
+  await expect(demo.locator('.react-flow__node').filter({ hasText: 'Reader sees result' })).toBeVisible();
+  await expect(demo.locator('.react-flow__edge')).toHaveCount(2);
 });
 
 test('accordion reference opens its rendered details', { tag: '@viewport:xl' }, async ({ page }) => {
   await page.goto('/1-developer/1-components/2-blocks/00-accordions/');
-  const demo = page.locator('[data-docs-block-demo="accordions"]');
-  const items = demo.locator('details.docs-accordion-item');
+  const items = page.locator('[data-docs-block-demo="accordions"]').locator('.docs-accordion-item');
   await expect(items).toHaveCount(2);
-  await items.nth(1).locator('summary').click();
-  await expect(items.nth(1)).toHaveAttribute('open', '');
-  await expect(items.nth(1)).toContainText('Build the site before publishing it.');
+  const hosted = items.nth(1);
+  await hosted.getByRole('button', { name: 'Hosted', exact: true }).click();
+  await expect(hosted).toHaveAttribute('data-state', 'open');
+  await expect(hosted).toContainText('Save through the host adapter and confirm the reader route.');
 });
 
+// @terra-test-id docs.site.mdx.callout
 test('prose rhythm and callout hues carry through accordions', { tag: '@viewport:xl' }, async ({ page }) => {
   await page.goto('/1-developer/1-components/2-blocks/20-prose-inheritance/');
   const accordion = page.locator('details.docs-accordion-item').filter({ hasText: 'Inside an accordion' });
@@ -67,13 +91,13 @@ test('prose rhythm and callout hues carry through accordions', { tag: '@viewport
 
   const outsideCopy = page.locator('[data-prose-copy="outside"]');
   const insideCopy = page.locator('[data-prose-copy="inside"]');
-  await expect(outsideCopy).toHaveCSS('margin-block-start', '17.5px');
-  await expect(insideCopy).toHaveCSS('margin-block-start', '17.5px');
+  const proseMargin = (page.viewportSize()?.width ?? 0) >= 1536 ? '20px' : '17.5px';
+  await expect(outsideCopy).toHaveCSS('margin-block-start', proseMargin);
+  await expect(insideCopy).toHaveCSS('margin-block-start', proseMargin);
   await expect(insideCopy).toHaveCSS('font-size', await outsideCopy.evaluate((element) => getComputedStyle(element).fontSize));
 
-  const outsideCallout = page.locator('[data-docs-aside]').filter({ hasText: 'Outside callout' });
   const insideCallout = accordion.locator('[data-docs-aside]').filter({ hasText: 'Inside callout' });
-  await expect(outsideCallout).toHaveCSS('margin-block-end', '24px');
+  await expect(page.locator('[data-docs-aside]').filter({ hasText: 'Outside callout' })).toHaveCSS('margin-block-end', '24px');
   await expect(insideCallout).toHaveCSS('margin-block-end', '24px');
   await expect(insideCallout).toHaveCSS('min-height', '0px');
   const insideTitle = insideCallout.locator('h5');
@@ -96,6 +120,7 @@ test('prose rhythm and callout hues carry through accordions', { tag: '@viewport
       const probe = document.createElement('span');
       probe.style.color = `rgb(var(--primary-${tokenStep}))`;
       node.append(probe);
+      // hygiene-ignore single-use -- Read the computed style while the probe is still connected, before removing it.
       const color = getComputedStyle(probe).color;
       probe.remove();
       return color;
@@ -120,37 +145,35 @@ test('prose rhythm and callout hues carry through accordions', { tag: '@viewport
     await expect(codeBlock).toHaveCSS('color', await readPaletteColor(callout, 12));
   }
 
-  const outsideTable = page.locator('table').filter({ hasText: 'Outside' });
-  const insideTable = accordion.locator('table').filter({ hasText: 'Inside' });
-  await expect(outsideTable).toHaveCSS('margin-block-start', '24px');
-  await expect(insideTable).toHaveCSS('margin-block-start', '24px');
+  await expect(page.locator('table').filter({ hasText: 'Outside' })).toHaveCSS('margin-block-start', '24px');
+  await expect(accordion.locator('table').filter({ hasText: 'Inside' })).toHaveCSS('margin-block-start', '24px');
 
   await expect(page.locator('[data-prose-copy="opt-out"]')).toHaveCSS('margin-block-start', '0px');
 });
 
-test('getting started uses one code block style and shows its diagram', { tag: '@viewport:xl' }, async ({ page }) => {
+test('getting started uses the shared code block style', { tag: '@viewport:xl' }, async ({ page }) => {
   await page.goto('/0-consumer/0-installation/0-getting-started/');
-  await expect(page.locator('.react-flow__node')).toHaveCount(7);
-  await expect(page.locator('.react-flow__node').first()).toBeVisible();
   await expect(page.locator('.prose pre.astro-code')).toHaveCount(0);
-  await expect(page.locator('.prose [data-docs-code-enhanced="true"]')).toHaveCount(7);
+  await expect(page.locator('.prose [data-docs-code-enhanced="true"]')).toHaveCount(6);
 });
 
+// @terra-test-id docs.site.mdx.code-render
 test('published MDX fences server-render the Styling code block', { tag: '@viewport:xl' }, async ({ page }) => {
-  const response = await page.request.get('/0-consumer/0-installation/0-getting-started/');
-  const html = await response.text();
+  const html = await (await page.request.get('/0-consumer/0-installation/0-getting-started/')).text();
   expect(html).toContain('data-docs-code-hydrate=');
   expect(html).toContain('data-slot="code-block"');
   expect(html).not.toContain('<pre class="astro-code');
 
   await page.goto('/0-consumer/0-installation/0-getting-started/');
   const blocks = page.locator('[data-docs-body-content] [data-docs-code-hydrate] [data-slot="code-block"]');
-  await expect(blocks).toHaveCount(7);
+  await expect(blocks).toHaveCount(6);
   await expect(page.locator('[data-docs-body-content] pre.astro-code')).toHaveCount(0);
-  await expect(blocks.last()).toContainText('pnpm run build');
-  await expect(blocks.last().getByRole('button', { name: 'Copy' })).toBeVisible();
+  await expect(blocks.last().locator('[data-slot="code-block-title"]')).toHaveText('md');
+  await expect(blocks.last()).toContainText('## Prepare your project');
+  await expect(blocks.last().getByRole('button', { name: 'Copy code' })).toBeVisible();
 });
 
+// @terra-test-id docs.site.mdx.task-checkboxes
 test('published MDX task lists use the shared read-only checkbox', { tag: '@viewport:xl' }, async ({ page }) => {
   await page.goto('/0-consumer/2-audience-profiles/2-developer/');
   const checklist = page.locator('.contains-task-list');
@@ -171,12 +194,13 @@ test('published MDX accordion rows have no gap between triggers', { tag: '@viewp
   }
   for (let i = 1; i < 3; i += 1) {
     await expect(rows.nth(i)).toHaveCSS('margin-block-start', '0px');
-    const gap = await rows.nth(i).evaluate((element) => {
-      const previous = element.previousElementSibling;
-      if (!previous) return null;
-      return element.getBoundingClientRect().top - previous.getBoundingClientRect().bottom;
-    });
-    expect(gap).toBe(0);
+    expect(
+      await rows.nth(i).evaluate((element) => {
+        const prev = element.previousElementSibling;
+        if (!prev) return null;
+        return element.getBoundingClientRect().top - prev.getBoundingClientRect().bottom;
+      }),
+    ).toBe(0);
   }
 });
 
@@ -248,19 +272,27 @@ test(
     await expect(title).toHaveCSS('font-style', 'normal');
     await expect(title).not.toHaveClass(/font-serif/);
 
+    if ((page.viewportSize()?.width ?? 0) < 768) {
+      await page.getByRole('button', { name: 'Toggle Sidebar' }).click();
+      await expect(page.getByRole('dialog', { name: 'Sidebar' })).toBeVisible();
+    }
     const siteTitle = page.getByRole('link', { name: 'Docs', exact: true }).first();
     await expect(siteTitle).toHaveCSS('font-style', 'normal');
     await siteTitle.hover();
     await expect(siteTitle).toHaveCSS('font-style', 'italic');
+    if ((page.viewportSize()?.width ?? 0) < 768) {
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog', { name: 'Sidebar' })).toBeHidden();
+    }
 
     const code = page
       .locator('[data-docs-code-block="view"]')
-      .filter({ has: page.locator('.code-header p').getByText('json', { exact: true }) })
+      .filter({ has: page.locator('[data-slot="code-block-title"]').getByText('sh', { exact: true }) })
       .first();
-    await expect(code.locator('.code-header')).toContainText('json');
-    await expect(code.getByRole('button', { name: 'Copy' })).toBeVisible();
+    await expect(code.locator('[data-slot="code-block-title"]')).toHaveText('sh');
+    await expect(code.getByRole('button', { name: 'Copy code' })).toBeVisible();
     await expect(code.locator('.cm-line')).not.toHaveCount(0);
-    await expect(code.locator('.cm-line').first()).toContainText('{');
+    await expect(code.locator('.cm-line').first()).toContainText('pnpm add @terra-symposium/docs');
 
     const spacing = await page.evaluate(() => {
       const toolbar = document.querySelector('[data-docs-body] [data-docs-toolbar-frame]');

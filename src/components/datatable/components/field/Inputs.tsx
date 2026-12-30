@@ -9,7 +9,7 @@ IMPORTS
 
 // API
 import { format } from 'date-fns';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { res, toBoolean, toDate, toStr, valid } from '../../core/utils.js';
 import { cn } from '@terra-symposium/styling/ui';
 
@@ -28,6 +28,7 @@ import {
   DialogContent,
   DialogTrigger,
   Input,
+  MappedFormFields,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -413,6 +414,7 @@ export function Cell(ctx: CellContext<DataRecord, unknown>): JSX.Element {
 function DateSelect({ value: val, onChange, table, clearable = true, openOnMount, editingChange }: DateSelectProps): JSX.Element {
   const [open, setOpen] = useState(openOnMount ?? false);
   const navigating = useRef(false);
+  const yearId = useId();
   const date = useMemo(() => toDate(val), [val]);
   const [month, setMonth] = useState(() => monthDate(date));
   const close = () => {
@@ -468,30 +470,39 @@ function DateSelect({ value: val, onChange, table, clearable = true, openOnMount
           >
             <ChevronLeftIcon className="size-4" />
           </Button>
-          <Select value={String(month.getMonth())} onValueChange={(n) => setMonth(new Date(month.getFullYear(), Number(n), 1))}>
-            <SelectTrigger className="h-7 flex-1">
-              <SelectVal />
-            </SelectTrigger>
-            <SelectContent>
-              {DATE_MONTHS.map((l, i) => (
-                <SelectItem key={l} value={String(i)}>
-                  {l}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={String(month.getFullYear())} onValueChange={(n) => setMonth(new Date(Number(n), month.getMonth(), 1))}>
-            <SelectTrigger className="h-7 w-24">
-              <SelectVal />
-            </SelectTrigger>
-            <SelectContent className="max-h-64">
-              {DATE_YEARS.map((y) => (
-                <SelectItem key={y} value={String(y)}>
-                  {y}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <MappedFormFields
+            layout="contents"
+            fieldClassName="contents"
+            labelClassName="sr-only"
+            fields={[
+              {
+                type: 'select',
+                label: 'Month',
+                value: String(month.getMonth()),
+                onValueChange: (n) => setMonth(new Date(month.getFullYear(), Number(n), 1)),
+                options: DATE_MONTHS.map((label, i) => ({ value: String(i), label })),
+                controlClassName: 'h-7 flex-1',
+              },
+              {
+                id: yearId,
+                label: 'Year',
+                control: (
+                  <Select value={String(month.getFullYear())} onValueChange={(n) => setMonth(new Date(Number(n), month.getMonth(), 1))}>
+                    <SelectTrigger id={yearId} className="h-7 w-24">
+                      <SelectVal />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-64">
+                      {DATE_YEARS.map((y) => (
+                        <SelectItem key={y} value={String(y)}>
+                          {y}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ),
+              },
+            ]}
+          />
           <Button
             variant="ghost"
             size="icon"

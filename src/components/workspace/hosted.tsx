@@ -354,7 +354,6 @@ export function DocsWorkspace(workspaceOpts: DocsWorkspaceProps): JSX.Element {
           {...workspaceOpts}
           tree={workspaceOpts.tree as unknown as Tree[]}
           userData={workspaceOpts.userData ?? null}
-          onUserClick={workspaceOpts.onUserClick}
           content={workspaceOpts.content as string | DocVer[] | DocBody | undefined}
           viewContent={workspaceOpts.renderContent}
         />

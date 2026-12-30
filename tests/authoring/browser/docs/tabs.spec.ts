@@ -1,5 +1,6 @@
 /**
  * tests/authoring/browser/docs/tabs.spec.ts
+ * Checks authored tabs, their selection behavior, and nested content.
  */
 
 /*//////////////////////////////////////////////////
@@ -59,6 +60,7 @@ const tabsFixture = [
     ],
   },
 ] satisfies Content;
+
 /*//////////////////////////////////////////////////
 TESTS
 //////////////////////////////////////////////////*/

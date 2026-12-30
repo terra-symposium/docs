@@ -3,6 +3,11 @@
  * DataTable save change-detection contracts.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hasChanges } from '../../../dist/lib/components/datatable/features/save.js';
@@ -27,7 +32,6 @@ test('save change detection normalizes record counts, mutation ordering, and UI 
     fields: [{ name: 'name', type: 'text' }],
     mergeKey: '_id',
   };
-  const updates = [{ _id: '2', name: 'Grace', merge: 'group-b' }, { _id: '1', merge: 'group-a', name: 'Ada' }, { note: 'second anonymous mutation' }, { note: 'first anonymous mutation' }];
   const ui = {
     filter: 'name:contains:A',
     columns: {
@@ -36,14 +40,14 @@ test('save change detection normalizes record counts, mutation ordering, and UI 
       visibility: { score: false, name: true },
     },
   };
-  const context = {
+  const ctx = {
     view,
     payload: {
       interface: {
         ...view,
-        sources: view.sources.map((source) => ({ ...source, recordCount: 3 })),
+        sources: view.sources.map((src) => ({ ...src, recordCount: 3 })),
       },
-      updates,
+      updates: [{ _id: '2', name: 'Grace', merge: 'group-b' }, { _id: '1', merge: 'group-a', name: 'Ada' }, { note: 'second anonymous mutation' }, { note: 'first anonymous mutation' }],
       ui,
       schema: [],
     },
@@ -65,19 +69,19 @@ test('save change detection normalizes record counts, mutation ordering, and UI 
   };
 
   assert.equal(hasChanges({}), false);
-  assert.equal(hasChanges({ changed: false, changeContext: context }), false);
+  assert.equal(hasChanges({ changed: false, changeContext: ctx }), false);
   assert.equal(hasChanges({ changed: true }), true);
-  assert.equal(hasChanges({ changeContext: context }), false);
+  assert.equal(hasChanges({ changeContext: ctx }), false);
 
   assert.equal(
     hasChanges({
       changeContext: {
-        ...context,
-        compareMutations: context.compareMutations.map((record) => (record._id === '1' ? { ...record, name: 'Grace' } : record)),
+        ...ctx,
+        compareMutations: ctx.compareMutations.map((record) => (record._id === '1' ? { ...record, name: 'Grace' } : record)),
       },
     }),
     true,
     'a changed field in the captured mutation mask remains a save-worthy change',
   );
-  assert.equal(hasChanges({ changeContext: { ...context, compareUi: { ...context.compareUi, filter: '' } } }), true, 'a changed filter remains a save-worthy UI change');
+  assert.equal(hasChanges({ changeContext: { ...ctx, compareUi: { ...ctx.compareUi, filter: '' } } }), true, 'a changed filter remains a save-worthy UI change');
 });

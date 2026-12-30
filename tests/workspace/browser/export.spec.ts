@@ -1,5 +1,18 @@
+/**
+ * tests/workspace/browser/export.spec.ts
+ * Checks export format selection, running-state controls, and completion behavior.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { expect, test } from '@playwright/test';
 
+/**
+ * Browser harness window with the export completion callback controlled by the test.
+ */
 type ExportHarnessWindow = Window & { __finishExport?: () => void };
 
 // @terra-test-id docs.workspace.export-dialog

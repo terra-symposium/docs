@@ -18,36 +18,34 @@ import { withResponsivePlaywright } from '@terra-symposium/reporting/viewports';
 CONFIG
 //////////////////////////////////////////////////*/
 
-const repositoryRoot = fileURLToPath(new URL('..', import.meta.url));
-const reporterOutputRoot = resolve(repositoryRoot, 'tests/results/.staging/published-reporter');
-const port = Number(process.env.DOCS_PUBLISHED_PLAYWRIGHT_PORT ?? 4336);
+const repoRoot = fileURLToPath(new URL('..', import.meta.url));
+// Every Playwright worker reloads this config. Keep the web server port stable
+// across those loads so workers all target the one server Playwright starts.
+const port = Number(process.env.DOCS_PUBLISHED_PLAYWRIGHT_PORT ?? 4337);
 const baseURL = `http://127.0.0.1:${port}`;
+
 export default withResponsivePlaywright(
   defineConfig({
-    testDir: resolve(repositoryRoot, 'tests'),
+    testDir: resolve(repoRoot, 'tests'),
     testMatch: '**/*.spec.ts',
+    testIgnore: ['**/cloud-playground/**', '**/actual-hosted/**'],
     workers: 1,
-    reporter: [['json', { outputFile: resolve(repositoryRoot, 'tests/results/.staging/published-playwright.json') }]],
-    outputDir: resolve(repositoryRoot, 'tests/results/.staging/published-playwright-output'),
+    reporter: [['json', { outputFile: resolve(repoRoot, 'tests/results/.staging/published-playwright.json') }]],
+    outputDir: resolve(repoRoot, 'tests/results/.staging/published-playwright-output'),
     projects: [{ name: 'chromium', grep: publishedDocsSmokeTests }],
-    use: { baseURL, browserName: 'chromium' },
+    use: { baseURL, browserName: 'chromium', ...(process.env.DOCS_PUBLISHED_CHROMIUM_EXECUTABLE ? { launchOptions: { executablePath: process.env.DOCS_PUBLISHED_CHROMIUM_EXECUTABLE } } : {}) },
     webServer: {
-      command: `python3 -m http.server ${port} --bind 127.0.0.1 --directory ${resolve(repositoryRoot, 'dist/docs')}`,
+      command: `python3 -m http.server ${port} --bind 127.0.0.1 --directory ${resolve(repoRoot, 'dist/docs')}`,
       url: `${baseURL}/`,
       reuseExistingServer: false,
       timeout: 120_000,
     },
   }),
   {
-    outputDir: resolve(repositoryRoot, 'tests/results/.staging/published-playwright-output'),
-    viewportPolicy: 'declared',
-    viewportCatalog: {
-      mobile: { width: 390, height: 844 },
-      md: { width: 768, height: 900 },
-      xl: { width: 1280, height: 720 },
-    },
-    outputRoot: reporterOutputRoot,
-    screenshotsDirectory: resolve(repositoryRoot, 'tests/results/.staging/published-screenshots'),
-    screenshotOnlySlideshow: true,
+    outputDir: resolve(repoRoot, 'tests/results/.staging/published-playwright-output'),
+    viewportPolicy: 'all',
+    outputRoot: resolve(repoRoot, 'tests/results/.staging/published-reporter'),
+    screenshotsDirectory: resolve(repoRoot, 'tests/results/.staging/published-screenshots'),
+    screenshotOnlySlideshow: false,
   },
 );

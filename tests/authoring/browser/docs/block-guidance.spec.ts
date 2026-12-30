@@ -1,7 +1,13 @@
 /**
+ * tests/authoring/browser/docs/block-guidance.spec.ts
  * Exercises source-backed guidance, its paired render/code tabs, and authoring groups.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { expect, test } from '@playwright/test';
 
 // @terra-test-id docs.block-guidance.render

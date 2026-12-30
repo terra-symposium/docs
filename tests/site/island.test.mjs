@@ -1,12 +1,26 @@
+/**
+ * tests/site/island.test.mjs
+ * Verifies the real Docs island error boundary, prop forwarding, and recovery behavior.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createServer } from 'vite';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id docs.site.island.compose
 // @terra-test-id docs.site.island.report-error
 // @terra-test-id docs.site.island.fallback
 // @terra-test-id docs.site.island.reload
-test('Docs site island forwards workspace props and exposes a recoverable error fallback', async () => {
+test('Docs site island forwards workspace props and exposes a recoverable error fallback', async (t) => {
   const server = await createServer({
     appType: 'custom',
     configFile: false,
@@ -25,16 +39,17 @@ test('Docs site island forwards workspace props and exposes a recoverable error 
     assert.equal(boundary.props.children[0].props.currentPath, props.currentPath);
     assert.equal(boundary.props.children[1].props.base, '/preview/');
 
-    const error = new Error('workspace failed');
-    const originalError = console.error;
-    const reports = [];
-    console.error = (...args) => reports.push(args);
+    const err = new Error('workspace failed');
+    const reporter = t.mock.method(console, 'error', () => {});
     try {
-      boundary.props.onError(error, { name: 'Docs site', componentStack: '\n at Workspace' });
+      boundary.props.onError(err, { name: 'Docs site', componentStack: '\n at Workspace' });
+      assert.deepEqual(
+        reporter.mock.calls.map((c) => c.arguments),
+        [['[Docs site]', err, '\n at Workspace']],
+      );
     } finally {
-      console.error = originalError;
+      reporter.mock.restore();
     }
-    assert.deepEqual(reports, [['[Docs site]', error, '\n at Workspace']]);
 
     const fallback = boundary.props.fallback();
     assert.equal(fallback.type, 'main');

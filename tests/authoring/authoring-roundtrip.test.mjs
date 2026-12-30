@@ -1,5 +1,6 @@
 /**
  * tests/authoring/authoring-roundtrip.test.mjs
+ * Checks Markdown-to-structured-document round trips, including fenced examples and authored group delimiters.
  */
 
 /*//////////////////////////////////////////////////
@@ -10,13 +11,17 @@ IMPORTS
 import assert from 'node:assert/strict';
 import console from 'node:console';
 import { readFile } from 'node:fs/promises';
-import { URL } from 'node:url';
 import { createElement } from 'react';
-import { DocsMd } from '../../dist/lib/components/docs/view.js';
 import { docsValToMd, mdToDocsVal, renderMd } from '../../dist/lib/lib/index.js';
 import { replaceCanonicalComponents } from '../../dist/lib/lib/docs/markdown-model.js';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { test } from 'node:test';
+
+// COMPONENTS
+import { DocsMd } from '../../dist/lib/components/docs/view.js';
+
+// DATA
+import { URL } from 'node:url';
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -29,8 +34,8 @@ test('all authored aside types retain their type and render', () => {
     const exported = docsValToMd(blocks);
     assert.match(exported, new RegExp(`^:::${kind}\\[Title\\]`));
     const rendered = renderMd(exported);
-    assert.match(rendered, new RegExp(`class="callout ${kind}"`));
     assert.match(rendered, new RegExp(`data-docs-aside="${kind}"`));
+    assert.match(rendered, /role="note"/);
   }
 });
 test('authored blocks parse and render through the shared package', () => {
@@ -40,7 +45,7 @@ test('authored blocks parse and render through the shared package', () => {
     ['code', '```js\nconsole.log(1)\n```', 'data-docs-code-block="view"'],
     ['accordion', '===[Title]\nBody\n===', 'docs-markdown-accordion'],
     ['tabs', '|||[Tab]\nBody\n|||', 'role="tablist"'],
-    ['nodes', '<Nodes nodes={`[{"id":"a","data":{"title":"A"}}]`} edges={`[]`} />', 'data-docs-editor-block="Nodes"'],
+    ['nodes', '<Nodes nodes={`[{"id":"a","type":"origin","data":{"title":"A"}}]`} edges={`[]`} />', 'data-docs-editor-block="Nodes"'],
     ['embed', '<Embed src="https://example.com" title="Example" />', '<iframe'],
   ]) {
     const blocks = mdToDocsVal(src);
@@ -58,30 +63,34 @@ test('canonical component scanning converts supported source without touching co
 });
 test('fenced authoring examples stay literal and do not leak parser placeholders', () => {
   const src = ['```md', '===[Further detail]', 'Supporting explanation.', '===', '', '|||[Linux]', 'Linux instructions.', '|||', '```'].join('\n');
-  const value = mdToDocsVal(src);
-  assert.equal(value.length, 1);
-  assert.equal(value[0]?._type, 'code');
-  assert.match(value[0].value, /===\[Further detail\]/);
-  assert.match(value[0].value, /\|\|\|\[Linux\]/);
+  const val = mdToDocsVal(src);
+  assert.equal(val.length, 1);
+  assert.equal(val[0]?._type, 'code');
+  assert.match(val[0].value, /===\[Further detail\]/);
+  assert.match(val[0].value, /\|\|\|\[Linux\]/);
   assert.doesNotMatch(renderMd(src), /DOCSBLOCK|DOCSFENCE/);
 });
 test('accordion bodies can contain fenced delimiter examples', () => {
-  const value = mdToDocsVal(['===[Details]', '```md', '===', '```', 'More detail.', '==='].join('\n'));
-  assert.equal(value[0]?._type, 'accordion');
-  assert.equal(value[0].items[0].content[0]?._type, 'code');
-  assert.match(value[0].items[0].content[0].value, /===/);
+  const val = mdToDocsVal(['===[Details]', '```md', '===', '```', 'More detail.', '==='].join('\n'));
+  assert.equal(val[0]?._type, 'accordion');
+  assert.equal(val[0].items[0].content[0]?._type, 'code');
+  assert.match(val[0].items[0].content[0].value, /===/);
 });
 
-test('Get started preview tabs parse as one complete group', async () => {
+test('Get started workflow and storage tabs remain separate complete groups', async () => {
   const src = await readFile(new URL('../../docs/0-consumer/0-installation/0-getting-started.mdx', import.meta.url), 'utf8');
   // hygiene-ignore single-use -- Keep the parsed tab groups distinct from the rendered HTML assertions below.
   const groups = mdToDocsVal(src).filter((block) => block._type === 'tabs');
-  assert.ok(groups.some((group) => group.items.map((item) => item.title).join(',') === 'Preview,Build,Check'));
+  assert.deepEqual(
+    groups.map((group) => group.items.map((item) => item.title)),
+    [
+      ['Automatic', 'Manual'],
+      ['Local', 'Remote'],
+    ],
+  );
   const html = renderToStaticMarkup(createElement(DocsMd, { markdown: src }));
-  assert.match(html, /role="tab"[^>]*>Preview/);
-  assert.match(html, /role="tab"[^>]*>Build/);
-  assert.match(html, /role="tab"[^>]*>Check/);
-  assert.doesNotMatch(html, /\|\|\|\[Check\]/);
+  for (const label of ['Automatic', 'Manual', 'Local', 'Remote']) assert.match(html, new RegExp(`role="tab"[^>]*>${label}<`));
+  assert.doesNotMatch(html, /\|\|\|\[(?:Automatic|Manual|Local|Remote)\]/);
 });
 
 test('unclosed tab markers report their source line', () => {

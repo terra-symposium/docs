@@ -25,6 +25,7 @@ import type { DocsNavNode } from '../../lib/types.js';
 HELPERS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.workspace.navigation-component.path-key
 /**
  * Reduces a URL or route string to the pathname used by active-link matching.
  * Query strings and fragments do not affect which navigation entry is selected.
@@ -33,7 +34,6 @@ HELPERS
  *
  * @returns The normalized pathname, or `/` when the input contains no path.
  */
-// @terra-test-source docs.workspace.navigation-component.path-key
 const pathKey = (val: string): string => {
   try {
     return new URL(val, 'http://docs.local').pathname.replace(HygieneRegex.REGEX_PATTERN_REGEX_7(), '') || '/';
@@ -42,6 +42,7 @@ const pathKey = (val: string): string => {
   }
 };
 
+// @terra-test-source docs.workspace.navigation-component.active-path
 /**
  * Checks whether a navigation link names the current page or one of its ancestors.
  * A parent remains active for routes nested below its path.
@@ -51,7 +52,6 @@ const pathKey = (val: string): string => {
  *
  * @returns Whether the current route is the link target or a descendant route.
  */
-// @terra-test-source docs.workspace.navigation-component.active-path
 const isActivePath = (href: string, currPath: string): boolean => {
   const tgt = pathKey(href);
   const curr = pathKey(currPath);

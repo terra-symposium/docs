@@ -849,3 +849,66 @@ export declare const REGEX_U_REGEX: () => RegExp;
  * @returns A fresh global expression matching the four supported unusual space characters.
  */
 export declare const REGEX_XA0_U2002_U2003_U200B_G_REGEX: () => RegExp;
+
+/**
+ * Matches a trailing Markdown extension and optional index filename when deriving document routes.
+ *
+ * @returns A fresh regular expression for this parsing boundary.
+ */
+export declare const REGEX_INDEX_MDX_U_REGEX: () => RegExp;
+
+/**
+ * Splits author and account labels on whitespace, at signs, periods, underscores, and hyphens.
+ *
+ * @returns A fresh regular expression for this parsing boundary.
+ */
+export declare const REGEX_S_REGEX: () => RegExp;
+
+/**
+ * Recognizes a closing Markdown code fence preceded by a newline.
+ *
+ * @returns A fresh regular expression for this parsing boundary.
+ */
+export declare const REGEX_N_REGEX: () => RegExp;
+
+/**
+ * Validates environment-variable names before reading the configured PostgreSQL URL.
+ *
+ * @returns A fresh regular expression for this parsing boundary.
+ */
+export declare const REGEX_A_ZA_Z_A_ZA_Z0_9_REGEX: () => RegExp;
+
+/**
+ * Matches leading or trailing path slashes for route normalization.
+ *
+ * @returns A fresh regular expression for this parsing boundary.
+ */
+export declare const REGEX_GU_REGEX_3: () => RegExp;
+
+/**
+ * Matches the absolute Docs path prefix for catalogue links.
+ *
+ * @returns A fresh regular expression for this parsing boundary.
+ */
+export declare const REGEX_DOCS_REGEX_3: () => RegExp;
+
+/**
+ * Captures the opening fence, callout kind, and optional title in a Markdown callout block.
+ *
+ * @returns A fresh regular expression for this parsing boundary.
+ */
+export declare const REGEX_S_3_NOTE_TIP_CAUTION_DANGER_EXAMPLE_WARNING_N_S_REGEX: () => RegExp;
+
+/**
+ * Captures a closing Markdown colon fence and its length.
+ *
+ * @returns A fresh regular expression for this parsing boundary.
+ */
+export declare const REGEX_S_3_S_REGEX: () => RegExp;
+
+/**
+ * Matches the opening MDX code fence and its newline in catalogue examples.
+ *
+ * @returns A fresh regular expression for this parsing boundary.
+ */
+export declare const REGEX_MDX_N_REGEX: () => RegExp;

@@ -30,6 +30,7 @@ const DOCS_SITE_COMPS = {
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.site.island.compose
 /**
  * Keeps Docs workspace and search rendering failures inside a visible, recoverable page boundary.
  *
@@ -38,7 +39,6 @@ COMPONENTS
  *
  * @return The lazy Docs workspace and search dialog inside a recoverable error boundary.
  */
-// @terra-test-source docs.site.island.compose
 export function DocsSiteIsland({
   searchBase = '/',
   ...workspaceProps

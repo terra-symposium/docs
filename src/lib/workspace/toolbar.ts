@@ -15,6 +15,7 @@ const VAL_BY_KIND: Record<string, string> = {
   tsdocs: 'tsdocs',
 };
 
+// @terra-test-source docs.workspace.toolbar.focus-value
 /**
  * Determines which Docs toolbar block is active at the current editor selection.
  *
@@ -23,7 +24,6 @@ const VAL_BY_KIND: Record<string, string> = {
  *
  * @return The active block kind, or `null` when the selection is outside a supported block.
  */
-// @terra-test-source docs.workspace.toolbar.focus-value
 export function toolbarFocusValue(el: Element, vals: readonly string[]): string | null {
   const text = el.closest('h1, h2, h3, h4, h5, h6, p');
   if (text) return text.tagName.toLowerCase();

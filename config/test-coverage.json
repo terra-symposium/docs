@@ -31,6 +31,7 @@
     "src/components/docs/editor.tsx",
     "src/components/docs/guidance.tsx",
     "src/components/docs/heading.tsx",
+    "src/components/workspace/Workspace.tsx",
     "src/components/workspace/export.tsx",
     "src/components/workspace/navigation.tsx",
     "src/lib/astro.ts",
@@ -368,6 +369,47 @@
           "file": "tests/authoring/blocks.test.mjs"
         }
       ]
+    },
+    {
+      "id": "docs.authoring.callout.icon",
+      "source": "src/components/docs/blocks/callout.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.callout.icon",
+          "file": "tests/authoring/blocks.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.callout.hue",
+      "source": "src/components/docs/blocks/callout.tsx",
+      "kind": "behavior",
+      "tests": [{ "id": "docs.authoring.callout.palette", "file": "tests/authoring/blocks.test.mjs" }]
+    },
+    {
+      "id": "docs.authoring.callout.hue-style",
+      "source": "src/components/docs/blocks/callout.tsx",
+      "kind": "behavior",
+      "tests": [{ "id": "docs.authoring.callout.palette", "file": "tests/authoring/blocks.test.mjs" }]
+    },
+    {
+      "id": "docs.authoring.callout.hue-style.filter",
+      "source": "src/components/docs/blocks/callout.tsx",
+      "kind": "behavior",
+      "tests": [{ "id": "docs.authoring.callout.palette", "file": "tests/authoring/blocks.test.mjs" }]
+    },
+    {
+      "id": "docs.authoring.callout.hue-style.map",
+      "source": "src/components/docs/blocks/callout.tsx",
+      "kind": "behavior",
+      "tests": [{ "id": "docs.authoring.callout.palette", "file": "tests/authoring/blocks.test.mjs" }]
+    },
+    {
+      "id": "docs.authoring.callout.variant",
+      "source": "src/components/docs/blocks/callout.tsx",
+      "kind": "behavior",
+      "tests": [{ "id": "docs.authoring.callout.palette", "file": "tests/authoring/blocks.test.mjs" }]
     },
     {
       "id": "docs.authoring.callout.renderer",
@@ -771,6 +813,17 @@
     },
     {
       "id": "docs.authoring.editor.normalize.content-block",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.normalize.content-block",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.normalize.to-content-block",
       "source": "src/components/docs/editor.tsx",
       "kind": "behavior",
       "tests": [
@@ -2509,6 +2562,10 @@
         {
           "id": "docs.datatable.filter.value-suggestions",
           "file": "tests/datatable/browser/datatable.spec.ts"
+        },
+        {
+          "id": "docs.datatable.filter.refocus-blur-race",
+          "file": "tests/datatable/browser/datatable.spec.ts"
         }
       ]
     },
@@ -2519,6 +2576,10 @@
       "tests": [
         {
           "id": "docs.datatable.filter.value-suggestions",
+          "file": "tests/datatable/browser/datatable.spec.ts"
+        },
+        {
+          "id": "docs.datatable.filter.refocus-blur-race",
           "file": "tests/datatable/browser/datatable.spec.ts"
         }
       ]
@@ -2801,6 +2862,10 @@
         {
           "id": "docs.datatable.filter.value-suggestions",
           "file": "tests/datatable/browser/datatable.spec.ts"
+        },
+        {
+          "id": "docs.datatable.filter.refocus-blur-race",
+          "file": "tests/datatable/browser/datatable.spec.ts"
         }
       ]
     },
@@ -2845,6 +2910,17 @@
       "tests": [
         {
           "id": "docs.datatable.filter.value-suggestions",
+          "file": "tests/datatable/browser/datatable.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.datatable.filter.keep-focus-on-select",
+      "source": "src/components/datatable/features/filter.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.datatable.filter.quoted-values",
           "file": "tests/datatable/browser/datatable.spec.ts"
         }
       ]
@@ -4667,6 +4743,17 @@
       ]
     },
     {
+      "id": "docs.flow.chrome.top-left-from-center",
+      "source": "src/components/docs/blocks/nodes/_chrome.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.flow.chrome.top-left-from-center",
+          "file": "tests/flow/chrome.test.mjs"
+        }
+      ]
+    },
+    {
       "id": "docs.flow.chrome.skeleton-card",
       "source": "src/components/docs/blocks/nodes/_chrome.tsx",
       "kind": "behavior",
@@ -4813,7 +4900,7 @@
       "id": "docs.public-docs.change",
       "source": "src/components/docs/editor.tsx",
       "kind": "behavior",
-      "functions": ["handleChange"],
+      "functions": ["onChange"],
       "tests": [
         {
           "id": "docs.public-docs.change",
@@ -4824,8 +4911,9 @@
     {
       "id": "docs.public-docs.load-editor",
       "source": "src/components/docs/editor.tsx",
-      "kind": "behavior",
-      "functions": ["loadContentEditor"],
+      "kind": "excluded",
+      "category": "owner-covered",
+      "reason": "The public Docs render delegates loading and mode selection to ContentEditor; view and change cases assert its visible and controlled content.",
       "tests": [
         {
           "id": "docs.public-docs.view",
@@ -5041,6 +5129,28 @@
       ]
     },
     {
+      "id": "docs.runtime.nodes.parse-payload",
+      "source": "src/lib/runtime/nodes.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.runtime.nodes.parse-payload",
+          "file": "tests/workspace/nodes.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.runtime.nodes.validation",
+      "source": "src/lib/runtime/nodes.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.runtime.nodes.validation",
+          "file": "tests/workspace/nodes.test.mjs"
+        }
+      ]
+    },
+    {
       "id": "docs.runtime.nodes.encode-payload",
       "source": "src/lib/runtime/nodes.ts",
       "kind": "behavior",
@@ -5105,12 +5215,6 @@
           "file": "tests/workspace/nodes.test.mjs"
         }
       ]
-    },
-    {
-      "id": "docs.runtime.nodes.quote",
-      "source": "src/lib/runtime/nodes.ts",
-      "kind": "behavior",
-      "tests": []
     },
     {
       "id": "docs.runtime.norm-arc-graph",
@@ -5563,12 +5667,12 @@
     },
     {
       "id": "docs.site.catalog.exclude-agent-pages",
-      "source": "src/site/src/lib/catalog.ts",
+      "source": "src/site/src/lib/visibility.mjs",
       "kind": "behavior",
       "tests": [
         {
-          "id": "docs.site.catalog.generated-output",
-          "file": "tests/site/base-build.test.mjs"
+          "id": "docs.site.catalog.exclude-agent-pages",
+          "file": "tests/site/visibility.test.mjs"
         }
       ]
     },
@@ -5690,6 +5794,94 @@
         {
           "id": "docs.site.catalog.generated-output",
           "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.rewrite-readme-links",
+      "source": "src/site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.readme.local-links",
+          "file": "tests/site/browser/readme-links.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.container-paths",
+      "source": "src/site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.filter-skill-index",
+      "source": "src/site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.catalog.has-folder-index",
+      "source": "src/site/src/lib/catalog.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.catalog.generated-output",
+          "file": "tests/site/base-build.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.visibility.container-index",
+      "source": "src/site/src/lib/visibility.mjs",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.visibility.container-index",
+          "file": "tests/site/visibility.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.visibility.normalize-path",
+      "source": "src/site/src/lib/visibility.mjs",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.visibility.container-index",
+          "file": "tests/site/visibility.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.visibility.find-container-index",
+      "source": "src/site/src/lib/visibility.mjs",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.visibility.container-index",
+          "file": "tests/site/visibility.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.visibility.skip-private-segment",
+      "source": "src/site/src/lib/visibility.mjs",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.visibility.container-index",
+          "file": "tests/site/visibility.test.mjs"
         }
       ]
     },
@@ -5894,6 +6086,172 @@
         {
           "id": "docs.authoring.mdx.embed.pdf",
           "file": "tests/authoring/browser/docs/embed.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.mdx.as-text",
+      "source": "src/site/src/components/mdx.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.mdx.non-string-fallback",
+          "file": "tests/authoring/browser/markdown-rendering.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.mdx.as-json",
+      "source": "src/site/src/components/mdx.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.nodes.render",
+          "file": "tests/site/browser/nodes.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.mdx.callout",
+      "source": "src/site/src/components/mdx.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.mdx.callout",
+          "file": "tests/authoring/browser/markdown-rendering.spec.ts"
+        },
+        {
+          "id": "docs.site.mdx.non-string-fallback",
+          "file": "tests/authoring/browser/markdown-rendering.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.mdx.accordion",
+      "source": "src/site/src/components/mdx.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.mdx.non-string-fallback",
+          "file": "tests/authoring/browser/markdown-rendering.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.mdx.code",
+      "source": "src/site/src/components/mdx.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.mdx.code-render",
+          "file": "tests/authoring/browser/markdown-rendering.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.mdx.docs-block",
+      "source": "src/site/src/components/mdx.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.block-guidance.render-specialized",
+          "file": "tests/authoring/browser/docs/block-guidance.spec.ts"
+        },
+        {
+          "id": "docs.site.mdx.docs-block-invalid",
+          "file": "tests/authoring/browser/markdown-rendering.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.mdx.math",
+      "source": "src/site/src/components/mdx.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.mdx.math",
+          "file": "tests/authoring/browser/markdown-rendering.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.mdx.unsupported-renderer",
+      "source": "src/site/src/components/mdx.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.mdx.unsupported-components",
+          "file": "tests/authoring/browser/markdown-rendering.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.mdx.task-checkboxes",
+      "source": "src/site/src/components/mdx.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.mdx.task-checkboxes",
+          "file": "tests/authoring/browser/markdown-rendering.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.mdx.enhance-nodes",
+      "source": "src/site/src/components/mdx.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.nodes.render",
+          "file": "tests/site/browser/nodes.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.mdx.form-fallback",
+      "source": "src/site/src/components/mdx.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.mdx.unsupported-components",
+          "file": "tests/authoring/browser/markdown-rendering.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.mdx.emails-fallback",
+      "source": "src/site/src/components/mdx.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.mdx.unsupported-components",
+          "file": "tests/authoring/browser/markdown-rendering.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.mdx.nodes",
+      "source": "src/site/src/components/mdx.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.nodes.render",
+          "file": "tests/site/browser/nodes.spec.ts"
+        },
+        {
+          "id": "docs.site.mdx.nodes-invalid",
+          "file": "tests/authoring/browser/markdown-rendering.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.mdx.nodes-error-fallback",
+      "source": "src/site/src/components/mdx.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.mdx.nodes-invalid",
+          "file": "tests/authoring/browser/markdown-rendering.spec.ts"
         }
       ]
     },
@@ -6228,6 +6586,21 @@
       ]
     },
     {
+      "id": "docs.site.static-code.copy-action",
+      "source": "src/site/src/components/mdx.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.static-code.clipboard-success",
+          "file": "tests/site/browser/static-code-blocks.spec.ts"
+        },
+        {
+          "id": "docs.site.static-code.clipboard-failure",
+          "file": "tests/site/browser/static-code-blocks.spec.ts"
+        }
+      ]
+    },
+    {
       "id": "docs.site.static-code.enhance",
       "source": "src/site/src/components/mdx.tsx",
       "kind": "behavior",
@@ -6243,34 +6616,12 @@
       ]
     },
     {
-      "id": "docs.site.static-code.failure-reset",
-      "source": "src/site/src/components/mdx.tsx",
-      "kind": "behavior",
-      "tests": [
-        {
-          "id": "docs.site.static-code.clipboard-failure",
-          "file": "tests/site/browser/static-code-blocks.spec.ts"
-        }
-      ]
-    },
-    {
       "id": "docs.site.static-code.observe",
       "source": "src/site/src/components/mdx.tsx",
       "kind": "behavior",
       "tests": [
         {
           "id": "docs.site.static-code.mutation-enhancement",
-          "file": "tests/site/browser/static-code-blocks.spec.ts"
-        }
-      ]
-    },
-    {
-      "id": "docs.site.static-code.success-reset",
-      "source": "src/site/src/components/mdx.tsx",
-      "kind": "behavior",
-      "tests": [
-        {
-          "id": "docs.site.static-code.clipboard-success",
           "file": "tests/site/browser/static-code-blocks.spec.ts"
         }
       ]
@@ -7040,20 +7391,16 @@
       ]
     },
     {
-      "id": "docs.workspace.site-layout",
-      "source": "src/components/SiteLayout.tsx",
+      "id": "docs.workspace.static-workspace",
+      "source": "src/components/workspace/Workspace.tsx",
       "kind": "behavior",
       "tests": [
         {
-          "id": "docs.workspace.site-layout.forwards-props",
+          "id": "docs.workspace.static.forwards-props",
           "file": "tests/workspace/workspace.test.mjs"
         },
         {
-          "id": "docs.workspace.site-layout.optional-props",
-          "file": "tests/workspace/workspace.test.mjs"
-        },
-        {
-          "id": "docs.workspace.site-layout.legacy-sections",
+          "id": "docs.workspace.static.optional-props",
           "file": "tests/workspace/workspace.test.mjs"
         }
       ]

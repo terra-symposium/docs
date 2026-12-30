@@ -1,8 +1,14 @@
 /**
+ * bin/transfer.mjs
  * Transfer a Docs tree between local files and a host-provided remote store.
  * The host adapter owns authentication and the remote storage transaction.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, rmdir, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -10,6 +16,13 @@ import { pathToFileURL } from 'node:url';
 const usage = 'Usage: docs transfer <to-remote|from-remote> --adapter <module> [--dry-run]';
 
 // @terra-test-source docs.tooling.transfer.unsafe-path
+/**
+ * Converts a safe portable relative Docs path to the platform separator.
+ *
+ * @param path Candidate path from the local or remote tree.
+ *
+ * @return A validated relative path without traversal components.
+ */
 export function safePath(path) {
   if (typeof path !== 'string' || !path || isAbsolute(path) || path.includes('\\')) throw new Error(`Invalid Docs path: ${String(path)}`);
   const parts = path.split('/');
@@ -18,12 +31,19 @@ export function safePath(path) {
 }
 
 // @terra-test-source docs.tooling.transfer.remote-roundtrip
+/**
+ * Reads the local tree without following symlinks.
+ *
+ * @param root Root directory to scan.
+ *
+ * @return A relative-path map of file bytes.
+ */
 export async function localFiles(root) {
   const files = Object.create(null);
   try {
     if ((await lstat(root)).isSymbolicLink()) throw new Error('Docs transfer does not follow a symlinked docs/ directory.');
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
     return files;
   }
   async function visit(folder, prefix = '') {
@@ -36,20 +56,10 @@ export async function localFiles(root) {
   }
   try {
     await visit(root);
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
   }
   return files;
-}
-
-async function localDestinationEmpty(path) {
-  try {
-    const kind = await lstat(path);
-    return kind.isDirectory() && (await readdir(path)).length === 0;
-  } catch (error) {
-    if (error.code === 'ENOENT') return true;
-    throw error;
-  }
 }
 
 /**
@@ -71,8 +81,7 @@ export async function transferDocs(args, projectRoot = process.cwd()) {
     else throw new Error(usage);
   }
   if (!adapterPath) throw new Error(usage);
-  const module = await import(pathToFileURL(resolve(projectRoot, adapterPath)).href);
-  const adapter = module.default;
+  const { default: adapter } = await import(pathToFileURL(resolve(projectRoot, adapterPath)).href);
   if (typeof adapter?.readAll !== 'function' || typeof adapter?.writeAll !== 'function') {
     throw new Error('Transfer adapter must export default { readAll, writeAll }.');
   }
@@ -81,35 +90,42 @@ export async function transferDocs(args, projectRoot = process.cwd()) {
   const local = direction === 'to-remote' ? await localFiles(docsPath) : null;
   const remote = await adapter.readAll();
   if (!remote || typeof remote !== 'object' || Array.isArray(remote)) throw new Error('Remote transfer adapter must return a path-to-content object.');
-  const source = direction === 'to-remote' ? local : remote;
-  if (!source || typeof source !== 'object' || Array.isArray(source)) throw new Error('Transfer source must be a path-to-content object.');
-  const paths = Object.keys(source);
+  const src = direction === 'to-remote' ? local : remote;
+  if (!src || typeof src !== 'object' || Array.isArray(src)) throw new Error('Transfer source must be a path-to-content object.');
+  const paths = Object.keys(src);
   if (!paths.length) throw new Error('Transfer source has no documents.');
   for (const path of paths) {
     safePath(path);
-    if (!(typeof source[path] === 'string' || source[path] instanceof Uint8Array)) throw new Error(`Invalid content for ${path}`);
+    if (!(typeof src[path] === 'string' || src[path] instanceof Uint8Array)) throw new Error(`Invalid content for ${path}`);
   }
   if (direction === 'to-remote' && Object.keys(remote).length) throw new Error('Remote Docs destination is not empty.');
-  if (direction === 'from-remote' && !(await localDestinationEmpty(docsPath))) throw new Error(`Local Docs destination is not empty: ${docsPath}`);
+  if (direction === 'from-remote') {
+    // Refuse to replace a symlink, file, or nonempty local directory; absence is safe.
+    try {
+      if (!(await lstat(docsPath)).isDirectory() || (await readdir(docsPath)).length !== 0) throw new Error(`Local Docs destination is not empty: ${docsPath}`);
+    } catch (err) {
+      if (err.code !== 'ENOENT') throw err;
+    }
+  }
   if (dryRun) {
     console.log(`Would transfer ${paths.length} file(s) ${direction === 'to-remote' ? 'to' : 'from'} the remote Docs source.`);
     return;
   }
 
   if (direction === 'to-remote') {
-    await adapter.writeAll(source);
+    await adapter.writeAll(src);
   } else {
     const staged = await mkdtemp(join(projectRoot, '.docs-transfer-'));
     try {
       for (const path of paths) {
-        const target = join(staged, safePath(path));
-        await mkdir(dirname(target), { recursive: true });
-        await writeFile(target, source[path]);
+        const tgt = join(staged, safePath(path));
+        await mkdir(dirname(tgt), { recursive: true });
+        await writeFile(tgt, src[path]);
       }
       try {
         await rmdir(docsPath);
-      } catch (error) {
-        if (error.code !== 'ENOENT') throw error;
+      } catch (err) {
+        if (err.code !== 'ENOENT') throw err;
       }
       await rename(staged, docsPath);
     } finally {

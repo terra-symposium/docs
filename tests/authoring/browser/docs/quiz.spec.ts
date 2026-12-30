@@ -1,5 +1,6 @@
 /**
  * tests/authoring/browser/docs/quiz.spec.ts
+ * Checks interactive quiz configuration, display, and response behavior.
  */
 
 /*//////////////////////////////////////////////////
@@ -47,14 +48,14 @@ HELPERS
  * Opens the local quiz workspace harness with a fixture and requested quiz response behavior.
  *
  * @param page Playwright page to initialize and navigate to the quiz harness.
- * @param config Optional failure, response, or toolbar settings for the quiz test.
+ * @param cfg Optional failure, response, or toolbar settings for the quiz test.
  */
-async function openQuizWorkspace(page: import('@playwright/test').Page, config: { failure?: string; response?: unknown; toolbar?: boolean } = {}) {
+async function openQuizWorkspace(page: import('@playwright/test').Page, cfg: { failure?: string; response?: unknown; toolbar?: boolean } = {}) {
   await page.addInitScript(
     ({ docsFixture: d, quizHarness: q }) => {
       Object.assign(window, { __docsLocalWorkspaceFixture: d, __QuizHarness: q });
     },
-    { docsFixture: fixture, quizHarness: { response, ...config } },
+    { docsFixture: fixture, quizHarness: { response, ...cfg } },
   );
   await page.goto('/strict-local-workspace-harness/');
   await expect(page.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');

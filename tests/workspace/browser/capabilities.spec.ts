@@ -1,5 +1,6 @@
 /**
  * tests/workspace/browser/capabilities.spec.ts
+ * Exercises workspace feature availability under explicitly configured host capabilities.
  */
 /* Workspace capabilities browser contracts. */
 
@@ -7,7 +8,11 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-import { expect, test, XL_VIEWPORT_TEST, waitForWorkspaceReady } from '../../harnesses/workspace-support';
+// API
+import { expect, test, waitForWorkspaceReady } from '../../harnesses/workspace-support';
+
+// DATA
+import { XL_VIEWPORT_TEST } from '../../harnesses/workspace-support';
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -29,11 +34,11 @@ test.describe('tree management and host capability modes', () => {
     await expect.poll(() => p.getByRole('listbox').evaluate((listbox) => listbox.closest('[data-radix-popper-content-wrapper]')?.parentElement === document.body)).toBe(true);
     await p.keyboard.press('Escape');
     await p.getByRole('link', { name: 'Salesphere', exact: true }).click({ button: 'right' });
-    const contextMenu = p.getByRole('menu');
-    await expect(contextMenu).toBeVisible();
-    await expect(contextMenu.getByRole('menuitem', { name: 'Rename leaf', exact: true })).toBeVisible();
-    await expect.poll(() => contextMenu.evaluate((menu) => menu.closest('[data-radix-popper-content-wrapper]')?.parentElement === document.body)).toBe(true);
-    const renamePageAction = contextMenu.getByRole('menuitem', {
+    const ctxMenu = p.getByRole('menu');
+    await expect(ctxMenu).toBeVisible();
+    await expect(ctxMenu.getByRole('menuitem', { name: 'Rename leaf', exact: true })).toBeVisible();
+    await expect.poll(() => ctxMenu.evaluate((menu) => menu.closest('[data-radix-popper-content-wrapper]')?.parentElement === document.body)).toBe(true);
+    const renamePageAction = ctxMenu.getByRole('menuitem', {
       name: 'Rename leaf',
       exact: true,
     });
@@ -84,8 +89,8 @@ test.describe('tree management and host capability modes', () => {
     const prevHue = Number(await hue.getAttribute('aria-valuenow'));
     await hue.focus();
     await p.keyboard.press(prevHue < 360 ? 'End' : 'Home');
-    const hueValue = Number(await hue.getAttribute('aria-valuenow'));
-    expect(hueValue).not.toBe(prevHue);
+    const hueVal = Number(await hue.getAttribute('aria-valuenow'));
+    expect(hueVal).not.toBe(prevHue);
     await p.clock.install();
     await colorDialog.getByRole('button', { name: 'Save', exact: true }).click();
     await p.clock.fastForward(2500);
@@ -97,7 +102,7 @@ test.describe('tree management and host capability modes', () => {
           }),
         { intervals: [25, 75, 150], timeout: 1500 },
       )
-      .toBe(hueValue);
+      .toBe(hueVal);
     await sectionControl.click({ button: 'right' });
     await p.getByRole('menuitem', { name: 'Delete tree', exact: true }).click();
     await p
@@ -130,18 +135,19 @@ test.describe('tree management and host capability modes', () => {
     await expect(insertMenu.getByRole('option', { name: 'Image', exact: true })).toHaveCount(0);
     await expect(insertMenu.getByRole('option', { name: 'Embed', exact: true })).toHaveCount(0);
   });
-  test('local workspaces expose View, Edit, and Attachments, with leaf files in the Attachments mode', XL_VIEWPORT_TEST, async ({ page: p }, t) => {
+  test('read-only local workspaces expose View and Attachments without Edit or Code', XL_VIEWPORT_TEST, async ({ page: p }, t) => {
     await p.setViewportSize({ width: 390, height: 844 });
     await p.goto('/workspace-readonly/');
     await p.getByRole('combobox', { name: 'Mode' }).click();
-    await expect(p.getByRole('option', { name: 'Edit' })).toBeVisible();
+    await expect(p.getByRole('option', { name: 'View', exact: true })).toBeVisible();
+    await expect(p.getByRole('option', { name: 'Edit', exact: true })).toHaveCount(0);
     await expect(p.getByRole('option', { name: 'Code', exact: true })).toHaveCount(0);
     await p.getByRole('option', { name: 'Attachments' }).click();
     await expect(p.locator('[data-docs-shell]')).toHaveAttribute('data-docs-mode', 'attachments');
     await expect(p.getByText('Product brief.pdf')).toBeVisible();
-    const attachmentModeWidth = await p.getByRole('combobox', { name: 'Mode' }).evaluate((element) => element.getBoundingClientRect().width);
-    expect(attachmentModeWidth).toBeGreaterThan(90);
-    expect(attachmentModeWidth).toBeLessThan(220);
+    const attchModeWidth = await p.getByRole('combobox', { name: 'Mode' }).evaluate((element) => element.getBoundingClientRect().width);
+    expect(attchModeWidth).toBeGreaterThan(90);
+    expect(attchModeWidth).toBeLessThan(220);
     expect(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await p.screenshot({ path: t.outputPath('docs-shared-mobile.png'), fullPage: true });
   });

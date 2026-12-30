@@ -7,6 +7,7 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -27,35 +28,36 @@ const staging = path.join(root, 'tests/results/.staging');
  * @return Exit code, or one if process startup fails.
  */
 const run = (cmd, args, cwd, label) =>
-  new Promise((resolve) => {
+  new Promise((res) => {
     const child = spawn(cmd, args, { cwd, stdio: 'inherit' });
     child.on('error', (err) => {
       process.stderr.write(`${label} failed to start: ${err.message}\n`);
-      resolve(1);
+      res(1);
     });
-    child.on('exit', (code) => resolve(code ?? 1));
+    child.on('exit', (code) => res(code ?? 1));
   });
 
 await fs.mkdir(staging, { recursive: true });
 /**
  * Recursively finds repository-relative test files in a test directory.
  *
- * @param directory Test directory to scan.
+ * @param dir Test directory to scan.
+ * @param cwd Base directory for relative test paths.
  *
  * @return Repository-relative test file paths.
  */
-const testFiles = async (directory, cwd) => {
+const testFiles = async (dir, cwd) => {
   const files = [];
-  const visit = async (current) => {
-    for (const entry of await fs.readdir(current, { withFileTypes: true })) {
-      const absolute = path.join(current, entry.name);
+  const visit = async (curr) => {
+    for (const entry of await fs.readdir(curr, { withFileTypes: true })) {
+      const absolute = path.join(curr, entry.name);
       if (entry.isDirectory()) await visit(absolute);
       else if (entry.isFile() && /^.+\.test\.mjs$/.test(entry.name)) {
         files.push(path.relative(cwd, absolute));
       }
     }
   };
-  await visit(directory);
+  await visit(dir);
   return files.sort();
 };
 const steps = [

@@ -1,5 +1,6 @@
 /**
  * tests/workspace/browser/visual.spec.ts
+ * Captures and verifies responsive Docs workspace screenshot evidence.
  */
 
 /*//////////////////////////////////////////////////
@@ -19,6 +20,7 @@ CONFIG
 // viewport and fixture state. Astro's development toolbar is excluded.
 const refStylePath = fileURLToPath(new URL('./visual-ignore.css', import.meta.url));
 const screenshotTolerance = { threshold: 0.1, maxDiffPixelRatio: 0.002 };
+
 /*//////////////////////////////////////////////////
 HELPERS
 //////////////////////////////////////////////////*/
@@ -42,7 +44,7 @@ async function openParityFixture(page: import('@playwright/test').Page): Promise
  * @param page Playwright page whose rendered Docs UI should match the reference image.
  * @param name Viewport label used to select the corresponding screenshot baseline.
  */
-async function expectCurrentScreenshot(page: import('@playwright/test').Page, name: string): Promise<void> {
+async function expectCurrScreenshot(page: import('@playwright/test').Page, name: string): Promise<void> {
   await expect(page).toHaveScreenshot(`current-${name}.png`, {
     animations: 'disabled',
     caret: 'hide',
@@ -90,7 +92,7 @@ test.describe(
     ] as const) {
       test(`current Docs UI: ${viewport.name}`, async ({ page: p }) => {
         const errs: string[] = [];
-        p.on('pageerror', (error) => errs.push(error.message));
+        p.on('pageerror', (err) => errs.push(err.message));
         p.on('console', (message) => {
           if (message.type() === 'error') errs.push(message.text());
         });
@@ -124,10 +126,10 @@ test.describe(
         'This deliberately long document description wraps onto several lines at narrow viewports. The header must expand to show every line, keep the mode toolbar below it, and never hide the final sentence.';
       await p.goto('/parity-demo/');
       await expect(p.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
-      await p.evaluate((value) => {
+      await p.evaluate((val) => {
         const key = 'docs-workspace-demo-v1';
         const fixture = JSON.parse(localStorage.getItem(key) ?? '{}');
-        fixture.documents.salesphere.description = value;
+        fixture.documents.salesphere.description = val;
         localStorage.setItem(key, JSON.stringify(fixture));
         window.dispatchEvent(new CustomEvent('docs-fixture-updated'));
       }, desc);
@@ -138,8 +140,8 @@ test.describe(
         { name: 'breakpoint', width: 768, height: 900 },
         { name: 'mobile', width: 390, height: 844 },
       ]) {
-        const screenshotDirectory = testInfo.outputDir;
-        await mkdir(screenshotDirectory, { recursive: true });
+        const screenshotDir = testInfo.outputDir;
+        await mkdir(screenshotDir, { recursive: true });
         await p.setViewportSize({ width: viewport.width, height: viewport.height });
         await expect.poll(() => field.evaluate((element: HTMLTextAreaElement) => element.scrollHeight <= element.clientHeight + 1)).toBe(true);
         const layout = await p.evaluate(() => {
@@ -158,7 +160,7 @@ test.describe(
         if (viewport.width < 768) expect(layout!.descriptionHeight).toBeGreaterThan(layout!.lineHeight * 2);
         expect(layout!.descriptionBottom).toBeLessThanOrEqual(layout!.toolbarTop);
         await p.screenshot({
-          path: `${screenshotDirectory}/description-${viewport.name}.png`,
+          path: `${screenshotDir}/description-${viewport.name}.png`,
           fullPage: true,
           style: 'astro-dev-toolbar, astro-dev-overlay { display: none !important; }',
         });
@@ -187,14 +189,14 @@ test.describe(
       await expect(p.getByRole('option', { name: 'Edit', exact: true })).toBeVisible();
       await expect(p.getByRole('option', { name: 'Attachments', exact: true })).toBeVisible();
       await expect(p.getByRole('option', { name: 'Code', exact: true })).toHaveCount(0);
-      await expectCurrentScreenshot(p, 'mode-menu');
+      await expectCurrScreenshot(p, 'mode-menu');
     });
     test('Docs visual editor toolbar exposes editing controls', async ({ page: p }) => {
       await openParityFixture(p);
       await setMode(p, 'Edit');
       await expect(p.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
       await expect(p.getByRole('combobox', { name: 'Block type' })).toBeVisible();
-      await expectCurrentScreenshot(p, 'edit-mode');
+      await expectCurrScreenshot(p, 'edit-mode');
     });
     test('Docs attachments mode uses a compact selector and preserves the empty state', async ({ page: p }) => {
       await openParityFixture(p);
@@ -228,7 +230,7 @@ test.describe(
       await expect(menu.getByRole('menuitem', { name: 'Files', exact: true })).toBeVisible();
       await expect(menu.getByRole('menuitem', { name: 'Duplicate leaf', exact: true })).toBeVisible();
       await expect(menu.getByRole('menuitem', { name: 'Delete leaf', exact: true })).toBeVisible();
-      await expectCurrentScreenshot(p, 'leaf-context-menu');
+      await expectCurrScreenshot(p, 'leaf-context-menu');
     });
     test('Docs branch context menu exposes branch actions', async ({ page: p }) => {
       await openParityFixture(p);
@@ -241,7 +243,7 @@ test.describe(
       await expect(menu.getByRole('menuitem', { name: 'Add leaf', exact: true })).toBeVisible();
       await expect(menu.getByRole('menuitem', { name: 'Manage attachments', exact: true })).toBeVisible();
       await expect(menu.getByRole('menuitem', { name: 'Delete branch', exact: true })).toBeVisible();
-      await expectCurrentScreenshot(p, 'group-context-menu');
+      await expectCurrScreenshot(p, 'group-context-menu');
     });
     test('Docs attachment management dialog stays within the viewport', async ({ page: p }) => {
       await openParityFixture(p);
@@ -254,7 +256,7 @@ test.describe(
       await expect(p.locator('[data-state="open"].fixed').first()).toHaveCSS('height', '1000px');
       await expect(dialog.getByText('Salesphere', { exact: true })).toBeVisible();
       await expect(dialog.getByText('Runtime map', { exact: true })).toBeVisible();
-      await expectCurrentScreenshot(p, 'attachment-management-dialog');
+      await expectCurrScreenshot(p, 'attachment-management-dialog');
     });
   },
 );

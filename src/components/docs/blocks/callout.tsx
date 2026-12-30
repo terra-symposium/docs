@@ -9,14 +9,17 @@ IMPORTS
 
 // API
 import { useEditor } from '@portabletext/editor';
-import { Chemistry as ExampleIcon, ErrorFilled as ErrorIcon, Idea as TipIcon, Information as NoteIcon, WarningAlt as WarningIcon } from '@carbon/icons-react';
+import { hueStyle } from '@terra-symposium/styling';
 
 // COMPONENTS
+import { Chemistry as ExampleIcon, ErrorFilled as ErrorIcon, Idea as TipIcon, Information as NoteIcon, WarningAlt as WarningIcon } from '@carbon/icons-react';
 import { Alert, AlertTitle, Input } from '@terra-symposium/styling/ui';
-import { hueStyle } from '@terra-symposium/styling';
 import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import { Editor } from './shared.js';
 import React from 'react';
+
+// DATA
+import { DOCS_LAYOUT_CLASSES } from '../../../lib/docs/layout-classes.js';
 
 // TYPES
 import type { Content, DocsBlock, PortableTextBlockEditorProps, PortableTextBlockRendererProps } from '../../../lib/types.js';
@@ -31,6 +34,7 @@ TYPES
  */
 type CalloutBlock = DocsBlock<'callout'>;
 
+// @terra-test-source docs.authoring.callout.icon
 /**
  * Returns the Carbon icon used in the shared Alert icon slot for a callout kind.
  *
@@ -39,10 +43,13 @@ type CalloutBlock = DocsBlock<'callout'>;
  * @return Decorative Carbon icon for the callout kind.
  */
 export function CalloutIcon({ kind }: { kind: string }): JSX.Element {
-  const Icon = kind === 'tip' ? TipIcon : kind === 'example' ? ExampleIcon : kind === 'caution' || kind === 'warning' ? WarningIcon : kind === 'danger' || kind === 'error' ? ErrorIcon : NoteIcon;
-  return <Icon aria-hidden="true" className="size-4" />;
+  return React.createElement(
+    kind === 'tip' ? TipIcon : kind === 'example' ? ExampleIcon : kind === 'caution' || kind === 'warning' ? WarningIcon : kind === 'danger' || kind === 'error' ? ErrorIcon : NoteIcon,
+    { 'aria-hidden': true, className: 'size-4' },
+  );
 }
 
+// @terra-test-source docs.authoring.callout.hue
 /**
  * Selects the generated colour-family hue for an authored callout kind.
  *
@@ -58,6 +65,7 @@ export function calloutHue(kind: string): number | null {
   return null;
 }
 
+// @terra-test-source docs.authoring.callout.hue-style
 /**
  * Maps each callout to a hue-generated tonal surface. The Alert treatment stays
  * primary-tonal; the authored kind selects its hue rather than a Tailwind color.
@@ -69,19 +77,27 @@ export function calloutHue(kind: string): number | null {
 export function calloutHueStyle(kind: string): Record<string, string> {
   return Object.fromEntries(
     Object.entries(hueStyle(calloutHue(kind)))
-      .filter(([name]) => name.startsWith('--primaryLight') || name.startsWith('--primaryDark'))
-      .map(([name, value]) => [name.replace('--primary', '--calloutPrimary'), value]),
+      .filter(
+        // @terra-test-source docs.authoring.callout.hue-style.filter
+        ([name]) => name.startsWith('--primaryLight') || name.startsWith('--primaryDark'),
+      )
+      .map(
+        // @terra-test-source docs.authoring.callout.hue-style.map
+        ([name, val]) => [name.replace('--primary', '--calloutPrimary'), val],
+      ),
   );
 }
 
+// @terra-test-source docs.authoring.callout.variant
 /**
  * Uses the palette-driven tonal surface for every callout kind.
  *
- * @param _kind - Authored callout kind; its colour is provided by calloutHueStyle.
+ * @param kind - Authored callout kind; its colour is provided by calloutHueStyle.
  *
  * @return Shared hue-aware Alert treatment.
  */
-export function calloutVariant(_kind: string): 'primary-tonal' {
+export function calloutVariant(kind: string): 'primary-tonal' {
+  void kind;
   return 'primary-tonal';
 }
 
@@ -89,6 +105,7 @@ export function calloutVariant(_kind: string): 'primary-tonal' {
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.authoring.callout.preview
 /**
  * Renders a Docs callout and its nested rich-text body.
  *
@@ -96,15 +113,21 @@ COMPONENTS
  *
  * @return The rendered callout block.
  */
-// @terra-test-source docs.authoring.callout.preview
 function Callout({ block }: { block: CalloutBlock }): JSX.Element {
   const kind = typeof block.kind === 'string' ? block.kind : 'note';
   return (
     <ErrBoundary name="CalloutBlock">
-      <Alert className="my-0 flow-root" data-callout-hue={calloutHue(kind) ?? 'neutral'} data-docs-aside={kind} role="note" style={calloutHueStyle(kind)} variant={calloutVariant(kind)}>
+      <Alert
+        className={DOCS_LAYOUT_CLASSES.calloutSurface}
+        data-callout-hue={calloutHue(kind) ?? 'neutral'}
+        data-docs-aside={kind}
+        role="note"
+        style={calloutHueStyle(kind)}
+        variant={calloutVariant(kind)}
+      >
         <CalloutIcon kind={kind} />
         <AlertTitle>{typeof block.title === 'string' ? block.title : kind === 'note' ? 'Note' : kind}</AlertTitle>
-        <div className="flow copy">
+        <div className={DOCS_LAYOUT_CLASSES.flowingCopy}>
           <Editor content={(block.content ?? []) as unknown as Content} docsAttachments={[]} nested readOnly />
         </div>
       </Alert>
@@ -112,6 +135,7 @@ function Callout({ block }: { block: CalloutBlock }): JSX.Element {
   );
 }
 
+// @terra-test-source docs.authoring.callout.edit
 /**
  * Renders editable Docs callout controls and nested content.
  *
@@ -122,7 +146,6 @@ function Callout({ block }: { block: CalloutBlock }): JSX.Element {
  *
  * @return The editable callout and nested rich-text surface.
  */
-// @terra-test-source docs.authoring.callout.edit
 function CalloutEditor({ attributes: attrs, children, node, path }: PortableTextBlockEditorProps<CalloutBlock>): JSX.Element {
   const editor = useEditor();
   const block = node;
@@ -132,7 +155,7 @@ function CalloutEditor({ attributes: attrs, children, node, path }: PortableText
       <Alert
         {...attrs}
         contentEditable={false}
-        className="my-0 flow-root"
+        className={DOCS_LAYOUT_CLASSES.calloutSurface}
         data-block="callout"
         data-callout-hue={calloutHue(kind) ?? 'neutral'}
         data-docs-aside={kind}
@@ -175,6 +198,7 @@ function CalloutEditor({ attributes: attrs, children, node, path }: PortableText
   );
 }
 
+// @terra-test-source docs.authoring.callout.renderer
 /**
  * Adapts Portable Text's block-object contract to the callout renderer.
  *
@@ -220,7 +244,6 @@ function CalloutEditor({ attributes: attrs, children, node, path }: PortableText
  *
  * :::
  */
-// @terra-test-source docs.authoring.callout.renderer
 export function renderCallout({ attributes: attrs, children, node, path, readOnly }: PortableTextBlockRendererProps<CalloutBlock>): React.JSX.Element {
   return readOnly ? <Callout block={node} /> : <CalloutEditor attributes={attrs} children={children} node={node} path={path} />;
 }

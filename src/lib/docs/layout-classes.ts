@@ -14,4 +14,7 @@ export const DOCS_LAYOUT_CLASSES = {
   flexScrollArea: 'min-h-0 flex-1 overflow-y-auto',
   resetList: 'm-0 list-none p-0',
   pageTheme: 'theme-scope min-h-screen bg-primary-1 text-primary-12',
+  calloutSurface: 'my-0 flow-root',
+  flowingCopy: 'flow copy',
+  documentationTabs: 'mb-0 w-full justify-start gap-0 border-b border-primary-6',
 } as const;

@@ -1,5 +1,6 @@
 /**
  * tests/authoring/browser/docs/registry.spec.ts
+ * Checks block registry insertion and serialized editor output for supported block types.
  */
 
 /*//////////////////////////////////////////////////
@@ -192,8 +193,9 @@ test('attachment picker inserts a visual image and a text link from selected fil
   await dialog.getByRole('button', { name: 'Insert visual attachment' }).click();
   await expect
     .poll(async () => {
-      const output = JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]');
-      return output.some((block: { _type?: string; url?: string }) => block._type === 'docImage' && block.url === '/files/class-diagram.png');
+      return JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]').some(
+        (block: { _type?: string; url?: string }) => block._type === 'docImage' && block.url === '/files/class-diagram.png',
+      );
     })
     .toBe(true);
 
@@ -215,8 +217,9 @@ test('inline Math insertion adds a formula to the selected paragraph', XL_VIEWPO
   await p.getByRole('group', { name: 'Inline' }).getByRole('option', { name: 'Math' }).click();
   await expect
     .poll(async () => {
-      const output = JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]');
-      return output[0]?.children?.some((child: { _type?: string; code?: string; inline?: boolean }) => child._type === 'math' && child.code === 'E = mc^2' && child.inline === true);
+      return JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]')[0]?.children?.some(
+        (child: { _type?: string; code?: string; inline?: boolean }) => child._type === 'math' && child.code === 'E = mc^2' && child.inline === true,
+      );
     })
     .toBe(true);
 });
@@ -231,8 +234,7 @@ test('Receive value adds a source-backed code block and clears a cancelled endpo
   await p.getByRole('button', { name: 'Insert content' }).click();
   await p.getByRole('option', { name: 'Receive value', exact: true }).click();
   const dialog = p.getByRole('dialog', { name: 'Receive value' });
-  const endpoint = dialog.getByRole('textbox', { name: 'API endpoint' });
-  await endpoint.fill('/api/docs?action=discarded');
+  await dialog.getByRole('textbox', { name: 'API endpoint' }).fill('/api/docs?action=discarded');
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await p.getByRole('button', { name: 'Insert content' }).click();
   await p.getByRole('option', { name: 'Receive value', exact: true }).click();
@@ -242,8 +244,9 @@ test('Receive value adds a source-backed code block and clears a cancelled endpo
   await reopened.getByRole('button', { name: 'Receive value' }).click();
   await expect
     .poll(async () => {
-      const output = JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]');
-      return output.some((block: { _type?: string; language?: string; source?: string }) => block._type === 'code' && block.language === 'json' && block.source === '/api/docs?action=summary');
+      return JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]').some(
+        (block: { _type?: string; language?: string; source?: string }) => block._type === 'code' && block.language === 'json' && block.source === '/api/docs?action=summary',
+      );
     })
     .toBe(true);
 });

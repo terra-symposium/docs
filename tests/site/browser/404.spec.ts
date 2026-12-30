@@ -1,4 +1,18 @@
+/**
+ * tests/site/browser/404.spec.ts
+ * Verifies the published documentation browser experience.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { expect, test } from '@playwright/test';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 test(
   'consumer 404 returns visitors to the first available Docs leaf',
@@ -13,8 +27,7 @@ test(
     await page.goto('/404.html');
     const returnLink = page.getByRole('link', { name: /^Return to / });
     await expect(returnLink).toBeVisible();
-    const href = await returnLink.getAttribute('href');
-    expect(href).toMatch(/^\/.+\/$/);
+    expect(await returnLink.getAttribute('href')).toMatch(/^\/.+\/$/);
 
     await returnLink.click();
     await expect(page.locator('main h1').first()).toBeVisible();

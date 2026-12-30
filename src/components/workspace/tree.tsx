@@ -1225,7 +1225,7 @@ const TREE_COMPS = {
     const { creating, drag, dState, pathname, shellPermission, setDState, setHovered, hovered } = ctx;
     const nodeUrl = 'url' in n ? n.url : '';
     const permission = shellPermission === 'write' ? 'write' : n.permission;
-    const fPath = [bPath, n.type === 'branch' ? n.origName : ''].filter(Boolean).join('/');
+    const fPath = n.type === 'branch' && n.path === n.origName ? n.origName : [bPath, n.type === 'branch' ? n.origName : ''].filter(Boolean).join('/');
     const slugPath = 'url' in n && n.url ? n.url.replace(HygieneRegex.REGEX_DOCS_REGEX(), '') : '';
     const [renaming, setRenaming] = useState(false);
     const [contexting, setContexting] = useState(false);

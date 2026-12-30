@@ -1,6 +1,6 @@
 .admin-header h1{margin:0;font-family:var(--font-docs-serif,inherit)}
 .admin-header p{margin:0;color:rgb(var(--primary-11))}
-.error-page{display:grid;align-content:center;justify-items:start;gap:1rem;min-height:100vh;padding:clamp(2rem,8vw,8rem);color:rgb(var(--primary-12))}
+.error-page{display:grid;align-content:center;justify-items:start;gap:1rem;min-height:100vh;padding:clamp(2rem,8vw,8rem);background:rgb(var(--primary-1));color:rgb(var(--primary-12))}
 .error-page h1{margin:0}
 .admin-page{min-height:100vh;padding:clamp(1rem,4vw,4rem);background:rgb(var(--primary-1));color:rgb(var(--primary-12))}
 .admin-header{display:flex;justify-content:space-between;align-items:center;gap:2rem;margin:0 auto 2rem;max-width:76rem}

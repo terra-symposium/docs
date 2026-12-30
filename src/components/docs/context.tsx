@@ -45,6 +45,7 @@ type BlockActionTgt = HTMLElement & { __blockActions?: BlockAction[] };
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.authoring.block-context.wrapper
 /**
  * Shows registered block actions and returns focus after the selected action runs.
  *
@@ -59,39 +60,53 @@ export function BlockContext({ children, enabled = true }: { children: ReactNode
   if (!enabled) return <>{children}</>;
   return (
     <ErrBoundary name="BlockContext">
-      <CtxMenu onOpenChange={(o) => !o && setActions(null)}>
+      <CtxMenu
+        onOpenChange={
+          // @terra-test-source docs.authoring.block-context.close
+          (open) => {
+            if (!open) {
+              setActions(null);
+            }
+          }
+        }
+      >
         <CtxMenuTrigger asChild>
           <div className="context-menu">
             <div
               className="relative w-full"
-              onContextMenuCapture={(e) => {
-                let curr: BlockActionTgt | null = e.target instanceof HTMLElement ? (e.target as BlockActionTgt) : e.target instanceof Node ? (e.target.parentElement as BlockActionTgt | null) : null;
-                const nActions: BlockAction[] = [];
-                while (curr && curr !== e.currentTarget) {
-                  if (curr.__blockActions?.length) {
-                    if (nActions.length) nActions.push({ sep: true });
-                    nActions.push(...curr.__blockActions);
+              onContextMenuCapture={
+                // @terra-test-source docs.authoring.block-context.collect
+                (e) => {
+                  let curr: BlockActionTgt | null =
+                    e.target instanceof HTMLElement ? (e.target as BlockActionTgt) : e.target instanceof Node ? (e.target.parentElement as BlockActionTgt | null) : null;
+                  const nActions: BlockAction[] = [];
+                  while (curr && curr !== e.currentTarget) {
+                    if (curr.__blockActions?.length) {
+                      if (nActions.length) nActions.push({ sep: true });
+                      nActions.push(...curr.__blockActions);
+                    }
+                    curr = curr.parentElement as BlockActionTgt | null;
                   }
-                  curr = curr.parentElement as BlockActionTgt | null;
-                }
-                if (!nActions.length) {
-                  const block = (e.target as HTMLElement).closest<HTMLElement>('[data-docs-editor-block], [data-docs-block], [data-block]');
-                  if (!block) {
-                    e.stopPropagation();
-                    return;
+                  if (!nActions.length) {
+                    const block = (e.target as HTMLElement).closest<HTMLElement>('[data-docs-editor-block], [data-docs-block], [data-block]');
+                    if (!block) {
+                      e.stopPropagation();
+                      return;
+                    }
+                    nActions.push({
+                      text: 'Select block',
+                      // @terra-test-source docs.authoring.block-context.fallback-select
+                      onSelect: () =>
+                        document.dispatchEvent(
+                          new CustomEvent('docs:block-select', {
+                            detail: { block, decorator: block.closest('.context-wrapper') || block },
+                          }),
+                        ),
+                    });
                   }
-                  nActions.push({
-                    text: 'Select block',
-                    onSelect: () =>
-                      document.dispatchEvent(
-                        new CustomEvent('docs:block-select', {
-                          detail: { block, decorator: block.closest('.context-wrapper') || block },
-                        }),
-                      ),
-                  });
+                  setActions(nActions);
                 }
-                setActions(nActions);
-              }}
+              }
             >
               {children}
             </div>
@@ -99,47 +114,62 @@ export function BlockContext({ children, enabled = true }: { children: ReactNode
         </CtxMenuTrigger>
         <CtxMenuContent
           className="w-64"
-          onCloseAutoFocus={(e) => {
-            if (!selectedAction.current.length) return;
-            e.preventDefault();
-            selectedAction.current.splice(0, 1)[0]?.();
-          }}
+          onCloseAutoFocus={
+            // @terra-test-source docs.authoring.block-context.run-selection
+            (e) => {
+              if (!selectedAction.current.length) return;
+              e.preventDefault();
+              selectedAction.current.splice(0, 1)[0]?.();
+            }
+          }
         >
-          {actions?.map((a, i) => {
-            if ('sep' in a) return <CtxMenuSeparator key={`separator-${i}`} />;
-            if ('sub' in a)
+          {actions?.map(
+            // @terra-test-source docs.authoring.block-context.render-actions
+            (a, i) => {
+              if ('sep' in a) return <CtxMenuSeparator key={`separator-${i}`} />;
+              if ('sub' in a)
+                return (
+                  <CtxMenuSub key={a.text}>
+                    <CtxMenuSubTrigger>
+                      {a.icon} {a.text}
+                    </CtxMenuSubTrigger>
+                    <CtxMenuSubContent>
+                      {a.sub.map(
+                        // @terra-test-source docs.authoring.block-context.render-subactions
+                        (i) => (
+                          <CtxMenuItem
+                            key={i.text}
+                            variant={i.intent}
+                            onSelect={
+                              // @terra-test-source docs.authoring.block-context.select-subaction
+                              () => {
+                                selectedAction.current[0] = i.onSelect ?? null;
+                              }
+                            }
+                          >
+                            {i.icon} {i.text}
+                          </CtxMenuItem>
+                        ),
+                      )}
+                    </CtxMenuSubContent>
+                  </CtxMenuSub>
+                );
               return (
-                <CtxMenuSub key={a.text}>
-                  <CtxMenuSubTrigger>
-                    {a.icon} {a.text}
-                  </CtxMenuSubTrigger>
-                  <CtxMenuSubContent>
-                    {a.sub.map((i) => (
-                      <CtxMenuItem
-                        key={i.text}
-                        variant={i.intent}
-                        onSelect={() => {
-                          selectedAction.current[0] = i.onSelect ?? null;
-                        }}
-                      >
-                        {i.icon} {i.text}
-                      </CtxMenuItem>
-                    ))}
-                  </CtxMenuSubContent>
-                </CtxMenuSub>
+                <CtxMenuItem
+                  key={a.text}
+                  variant={a.intent}
+                  onSelect={
+                    // @terra-test-source docs.authoring.block-context.select-action
+                    () => {
+                      selectedAction.current.splice(0, 1, a.onSelect ?? null);
+                    }
+                  }
+                >
+                  {a.icon} {a.text}
+                </CtxMenuItem>
               );
-            return (
-              <CtxMenuItem
-                key={a.text}
-                variant={a.intent}
-                onSelect={() => {
-                  selectedAction.current.splice(0, 1, a.onSelect ?? null);
-                }}
-              >
-                {a.icon} {a.text}
-              </CtxMenuItem>
-            );
-          })}
+            },
+          )}
         </CtxMenuContent>
       </CtxMenu>
     </ErrBoundary>

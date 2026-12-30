@@ -28,6 +28,9 @@ import {
   TabsTrigger,
 } from '@terra-symposium/styling/ui';
 
+// DATA
+import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
+
 // TYPES
 import type { JSX } from 'react';
 import type { RichBlock } from '../../lib/types.js';
@@ -89,6 +92,7 @@ export type BlockGuidanceEntry = {
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.block-guidance.render
 /**
  * Shows one block's reader purpose, render/source example, and three expandable guidance areas.
  *
@@ -115,7 +119,6 @@ COMPONENTS
  * @docsRenderedExample
  * The page is built from the block's source TSDoc and generated demo data.
  */
-// @terra-test-source docs.block-guidance.render
 export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Element {
   // hygiene-ignore single-use -- Keep the three guidance groups named and ordered before rendering their accordion items.
   const guidance = [
@@ -134,7 +137,7 @@ export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Ele
       {/* Keep the paired visual and authored forms above the expandable authoring guidance. */}
       <section className="my-3">
         <Tabs defaultValue="rendered">
-          <TabsList variant="line" className="mb-0 w-full justify-start gap-0 border-b border-primary-6">
+          <TabsList variant="line" className={DOCS_LAYOUT_CLASSES.documentationTabs}>
             <TabsTrigger value="rendered" variant="primary-underline" selection="line">
               🖥️ Rendered
             </TabsTrigger>

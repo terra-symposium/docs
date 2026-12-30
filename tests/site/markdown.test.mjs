@@ -1,10 +1,13 @@
 /**
  * tests/site/markdown.test.mjs
+ * Verifies authored Markdown metadata, asset rewriting, and browser download behavior.
  */
+
 /*//////////////////////////////////////////////////
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { downloadMdFile, editedMdSrc, mdDownloadName, siteImageUrls, splitMdSrc } from '../../dist/lib/lib/docs/local-markdown.js';
@@ -81,20 +84,22 @@ test('edited Markdown preserves unchanged metadata and rejects invalid frontmatt
 
 // @terra-test-id docs.site.local-markdown.rewrite
 test('site image rewriting handles HTML and table images while preserving remote and fenced references', () => {
-  const markdown = [
-    '![Relative](./images/diagram.png)',
-    '<img alt="Inline" src="../assets/inline.svg">',
-    '| Note | Image |',
-    '| --- | --- |',
-    '| stays in its cell | ![Cell](./images/cell.png) |',
-    '![Remote](https://example.org/remote.png)',
-    '```md',
-    '![Example](./images/example.png)',
-    '```',
-  ].join('\n');
-
   assert.equal(
-    siteImageUrls(markdown, '/guide/setup/page.md', '/preview/'),
+    siteImageUrls(
+      [
+        '![Relative](./images/diagram.png)',
+        '<img alt="Inline" src="../assets/inline.svg">',
+        '| Note | Image |',
+        '| --- | --- |',
+        '| stays in its cell | ![Cell](./images/cell.png) |',
+        '![Remote](https://example.org/remote.png)',
+        '```md',
+        '![Example](./images/example.png)',
+        '```',
+      ].join('\n'),
+      '/guide/setup/page.md',
+      '/preview/',
+    ),
     [
       '![Relative](/preview/_docs/assets/guide/setup/images/diagram.png)',
       '<img alt="Inline" src="/preview/_docs/assets/guide/assets/inline.svg">',
@@ -130,10 +135,10 @@ test('Markdown download creates a named Blob link and revokes its URL after clea
     [URL, 'createObjectURL', Object.getOwnPropertyDescriptor(URL, 'createObjectURL')],
     [URL, 'revokeObjectURL', Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL')],
   ];
-  const replace = (target, key, value) => Object.defineProperty(target, key, { configurable: true, writable: true, value });
-  const restore = (target, key, descriptor) => {
-    if (descriptor) Object.defineProperty(target, key, descriptor);
-    else delete target[key];
+  const replace = (tgt, key, val) => Object.defineProperty(tgt, key, { configurable: true, writable: true, value: val });
+  const restore = (tgt, key, descriptor) => {
+    if (descriptor) Object.defineProperty(tgt, key, descriptor);
+    else delete tgt[key];
   };
 
   replace(globalThis, 'document', {
@@ -153,12 +158,12 @@ test('Markdown download creates a named Blob link and revokes its URL after clea
       revoke = callback;
     },
   });
-  replace(URL, 'createObjectURL', (value) => {
-    blob = value;
+  replace(URL, 'createObjectURL', (val) => {
+    blob = val;
     events.push('create-url');
     return 'blob:markdown-test';
   });
-  replace(URL, 'revokeObjectURL', (value) => events.push(`revoke:${value}`));
+  replace(URL, 'revokeObjectURL', (val) => events.push(`revoke:${val}`));
 
   try {
     downloadMdFile('guide.md', '# Guide\n');
@@ -172,6 +177,6 @@ test('Markdown download creates a named Blob link and revokes its URL after clea
     revoke();
     assert.equal(events.at(-1), 'revoke:blob:markdown-test');
   } finally {
-    for (const [target, key, descriptor] of originals) restore(target, key, descriptor);
+    for (const [tgt, key, descriptor] of originals) restore(tgt, key, descriptor);
   }
 });

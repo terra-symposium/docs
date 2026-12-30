@@ -68,20 +68,22 @@ The workspace `.zed/tasks.json` task tagged `bash-script` runs a selected README
 
 ### Checks
 
-| Command                         | Result                                  |
-| ------------------------------- | --------------------------------------- |
-| `pnpm run build`                | Build the library and styles.           |
-| `pnpm run docs:build`           | Build the library and static Docs site. |
-| `pnpm run check`                | Check formatting, lint, and types.      |
-| `pnpm run test:source-coverage` | Check mapped source-to-test contracts.  |
-| `pnpm run test:unit`            | Run unit tests.                         |
-| `pnpm run test:browser`         | Run browser tests.                      |
-| `pnpm test`                     | Run unit and browser tests.             |
-| `pnpm run hygiene:all`          | Run full repository hygiene checks.     |
+| Command                          | Result                                  |
+| -------------------------------- | --------------------------------------- |
+| `pnpm run build`                 | Build the library and styles.           |
+| `pnpm run docs:build`            | Build the library and static Docs site. |
+| `pnpm run check`                 | Check formatting, lint, and types.      |
+| `pnpm run test:source-coverage`  | Check mapped source-to-test contracts.  |
+| `pnpm run test:unit`             | Run unit tests.                         |
+| `pnpm run test:browser`          | Run local and published browser tests.  |
+| `pnpm run test:actual-hosted`    | Test real Docs and disposable Postgres. |
+| `pnpm run test:cloud-playground` | Run the same actual hosted suite.       |
+| `pnpm test`                      | Run unit and browser tests.             |
+| `pnpm run hygiene:all`           | Run full repository hygiene checks.     |
 
 The Blocks API generator runs before library compilation and writes `dist/cache/blocks-api.json`. After changing its annotated source, run `pnpm run blocks:api` and inspect the rendered [Blocks guide](docs/0-consumer/1-authoring/2-blocks/index.md).
 
-`config/tests.json` assigns unit and browser commands to CI. The source map in `config/test-coverage.json` covers selected complete files, not all repository functions. Playwright `--list` confirms test selection, not execution.
+`config/tests.json` declares unit, local/published browser and actual-hosted browser suites. The actual-hosted suite uses an exclusively disposable local PostgreSQL cluster; see `tests/actual-hosted/README.md` for guarded cloud test instructions. The source map in `config/test-coverage.json` covers selected complete files, not all repository functions. Playwright `--list` confirms test selection, not execution.
 
 Tests are grouped in `tests/authoring/`, `tests/datatable/`, `tests/workspace/`, `tests/site/`, `tests/flow/`, `tests/package/`, `tests/reporting/`, and `tests/tooling/`. Browser specs live in each domain's `browser/` folder; test-only routes and fixtures live in `tests/harnesses/`. Skill compiler tests live in `packages/skills/tests/`.
 
@@ -134,9 +136,7 @@ Generated `dist/`, caches, `node_modules/`, and test results are not source. Rec
 
 ## Repo
 
-### Structure
-
-#### Directories
+### Directories
 
 | Area        | Responsibility                                                                    |
 | ----------- | --------------------------------------------------------------------------------- |
@@ -149,7 +149,7 @@ Generated `dist/`, caches, `node_modules/`, and test results are not source. Rec
 | `template/` | Consumer project starter copied by `docs init`.                                   |
 | `tests/`    | Unit, integration, browser, and harness coverage.                                 |
 
-#### Root files
+### Root files
 
 | Root file                                      | Responsibility                                            |
 | ---------------------------------------------- | --------------------------------------------------------- |
@@ -159,7 +159,7 @@ Generated `dist/`, caches, `node_modules/`, and test results are not source. Rec
 | `CHANGELOG.md`                                 | Published release history.                                |
 | `.gitignore`, `.npmignore`                     | Local and published file exclusions.                      |
 
-#### Site content flow
+### Site content flow
 
 Authored Markdown passes through the CLI and site catalog to become a route:
 
@@ -172,7 +172,7 @@ Authored Markdown passes through the CLI and site catalog to become a route:
 
 `src/site/config/astro.config.mjs` configures generated sites. `config/astro.config.mjs` configures the component test harness. Edit source instead of generated output.
 
-#### Package internals
+### Package internals
 
 `package.json` declares public entry points, collected in `src/lib/index.ts`.
 

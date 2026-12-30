@@ -10,7 +10,10 @@ IMPORTS
 // API
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { atomicTableHtml, codeJsx, codeSrcJsx, fmtRawTable, mdTableToHtml, quote, renderMd, stringifyCodeValue, TABLE_TAG } from '../../dist/lib/lib/runtime/content/markdown.js';
+import { atomicTableHtml, codeJsx, codeSrcJsx, fmtRawTable, mdTableToHtml, quote, renderMd, stringifyCodeValue } from '../../dist/lib/lib/runtime/content/markdown.js';
+
+// DATA
+import { TABLE_TAG } from '../../dist/lib/lib/runtime/content/markdown.js';
 
 /*//////////////////////////////////////////////////
 TESTS

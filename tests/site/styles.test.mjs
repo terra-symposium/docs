@@ -1,5 +1,6 @@
 /**
  * tests/site/styles.test.mjs
+ * Checks emitted documentation stylesheets for deterministic, complete utility and prose rules.
  */
 
 /*//////////////////////////////////////////////////

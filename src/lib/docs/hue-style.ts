@@ -17,6 +17,7 @@ import type { CSSProperties } from 'react';
 HELPERS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.workspace.theme.build
 /**
  * Creates both hue palettes inline so Docs is themed before React effects run.
  * CSS selects the active palette from the user's color scheme on the first paint.
@@ -25,7 +26,6 @@ HELPERS
  *
  * @returns Inline CSS variables for the initial Docs theme.
  */
-// @terra-test-source docs.workspace.theme.build
 export function docsHueStyle(hue: number | null): CSSProperties {
   const [primary, baseGray] = colors(hue);
   const [secondary, gray] = hue === null ? [baseGray, baseGray] : colors(invert(hue));

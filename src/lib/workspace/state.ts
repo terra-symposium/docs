@@ -15,6 +15,7 @@ import { validateType } from '../runtime/runtime.js';
 // TYPES
 import type { EditorSel, EditorSurface, Mode, ToolbarState, Transition } from '../types.js';
 
+// @terra-test-source docs.workspace.state.use-atom
 /**
  * Subscribes a React component to a Nanostores-compatible value store.
  *
@@ -22,7 +23,6 @@ import type { EditorSel, EditorSurface, Mode, ToolbarState, Transition } from '.
  *
  * @returns The current store value, kept in sync with subsequent notifications.
  */
-// @terra-test-source docs.workspace.state.use-atom
 export function useAtom<Value>(store: {
   /**
    * Returns the store's current snapshot for React's render cycle.
@@ -54,6 +54,7 @@ export function useAtom<Value>(store: {
     () => store.get(),
   );
 }
+// @terra-test-source docs.workspace.state.read-storage
 /**
  * Loads and validates a JSON value from browser storage, falling back on inaccessible or invalid data.
  *
@@ -63,7 +64,6 @@ export function useAtom<Value>(store: {
  *
  * @returns The parsed value when it passes `valid`, otherwise `fallback`.
  */
-// @terra-test-source docs.workspace.state.read-storage
 function readStorage<T>(key: string, fallback: T, valid: (input: unknown) => input is T): T {
   if (validateType(['undefined'], globalThis.window)) return fallback;
   try {
@@ -81,6 +81,7 @@ function readStorage<T>(key: string, fallback: T, valid: (input: unknown) => inp
   }
 }
 
+// @terra-test-source docs.workspace.state.write-storage
 /**
  * Writes a value to local storage when available.
  *
@@ -89,7 +90,6 @@ function readStorage<T>(key: string, fallback: T, valid: (input: unknown) => inp
  *
  * @remarks Write failures are swallowed because persistence should never block editing.
  */
-// @terra-test-source docs.workspace.state.write-storage
 function writeStorage(key: string, v: unknown): void {
   if (validateType(['undefined'], globalThis.window)) return;
   try {
@@ -230,6 +230,7 @@ TRANSITION SYSTEM
  */
 export const transitionStore = { transition: 'idle' as Transition, restore: null as (() => void) | null, listeners: new Set<() => void>() };
 
+// @terra-test-source docs.workspace.state.set-transition
 /**
  * Sets the active docs transition state.
  *
@@ -237,7 +238,6 @@ export const transitionStore = { transition: 'idle' as Transition, restore: null
  *
  * @remarks The boolean store mirrors the non-idle state for simpler UI consumers.
  */
-// @terra-test-source docs.workspace.state.set-transition
 export function setTransition(transition: Transition): void {
   transitionStore.transition = transition;
   $transition.set(transition !== 'idle');
@@ -249,18 +249,19 @@ export function setTransition(transition: Transition): void {
   );
 }
 
+// @terra-test-source docs.workspace.state.clear-transition
 /**
  * Clears the active docs transition state.
  *
  *
  * @remarks Idle is the only state that leaves the transition flag unset.
  */
-// @terra-test-source docs.workspace.state.clear-transition
 export function clearTransition(): void {
   if (transitionStore.transition === 'idle') return;
   setTransition('idle');
 }
 
+// @terra-test-source docs.workspace.state.use-transition-state
 /**
  * Subscribes to the current docs transition state.
  *
@@ -268,16 +269,15 @@ export function clearTransition(): void {
  *
  * @remarks This is used by components that need to react to local mutation states.
  */
-// @terra-test-source docs.workspace.state.use-transition-state
 export function useTransitionState(): Transition {
   const [transition, setTransitionState] = useState(transitionStore.transition);
   useEffect(
     // @terra-test-source docs.workspace.state.transition-effect
     () => {
+      // @terra-test-source docs.workspace.state.notify-listener
       /**
        * Refreshes the hook snapshot after the transition store notifies subscribers.
        */
-      // @terra-test-source docs.workspace.state.notify-listener
       const update = (): void => {
         setTransitionState(transitionStore.transition);
       };
@@ -337,18 +337,19 @@ export const EditorSurfaceCtx = createContext<EditorSurface | null>(null);
 export const $editorMounts = atom<{ expected: string[]; mounted: string[]; path: string | null }>({ expected: [], mounted: [], path: null });
 const assignments = new Map<string, string>();
 
+// @terra-test-source docs.workspace.state.reset-editor-mounts
 /**
  * Clears reporter associations and resets the expected and mounted block IDs for a new route.
  *
  * @param path Route path that owns the next editor surface, if known.
  * @param expected Block IDs expected to report their mounted state on that route.
  */
-// @terra-test-source docs.workspace.state.reset-editor-mounts
 export function resetEditorMounts(path: string | undefined, expected: string[]): void {
   assignments.clear();
   $editorMounts.set({ expected, mounted: [], path: path || null });
 }
 
+// @terra-test-source docs.workspace.state.set-editor-mount
 /**
  * Associates a mounted editor reporter with its expected block ID, then updates the route's mount state.
  *
@@ -357,7 +358,6 @@ export function resetEditorMounts(path: string | undefined, expected: string[]):
  * @param mounted Whether the reporter is entering or leaving the mounted set.
  * @param kind Optional block kind used to match an unassigned expected ID.
  */
-// @terra-test-source docs.workspace.state.set-editor-mount
 export function setEditorMount(path: string | undefined, reporter: string | undefined, mounted: boolean, kind?: string): void {
   if (!path || !reporter) return;
   const state = $editorMounts.get();

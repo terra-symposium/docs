@@ -21,6 +21,7 @@ import type { DocsBlockOpts } from '../types.js';
 HELPERS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.authoring.markdown.render
 /**
  * Server-renders Markdown through the same React renderer used by live Docs pages.
  *
@@ -29,7 +30,6 @@ HELPERS
  *
  * @return Static HTML produced by the same React tree used by live Docs pages.
  */
-// @terra-test-source docs.authoring.markdown.render
 export function renderMd(markdown: string, opts: DocsBlockOpts = {}): string {
   return renderToStaticMarkup(createElement(DocsMd, { markdown, options: opts }));
 }

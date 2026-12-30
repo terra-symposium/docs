@@ -18,6 +18,9 @@ import console from 'node:console';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
+// COMPONENTS
+import * as HygieneRegex from '../src/lib/regex.mjs';
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const cache = resolve(root, 'dist/cache');
 const jsonPath = resolve(cache, 'typedoc-blocks.json');
@@ -63,7 +66,7 @@ const orderedIds = [
   'typescript-docs',
   'guidance',
 ];
-const expectedPageSlugs = [
+const expectedPageSlugs = new Set([
   'prose',
   'headings',
   'quotes',
@@ -83,7 +86,7 @@ const expectedPageSlugs = [
   'quizzes',
   'typescript-references',
   'guidance',
-];
+]);
 
 /**
  * Collects reflections that declare a Docs block identifier.
@@ -139,8 +142,7 @@ function displayType(type) {
   if (!type) return 'unknown';
   if (type.type === 'intrinsic' || type.type === 'reference') return type.name;
   if (type.type === 'reflection') {
-    const names = (type.declaration?.children ?? []).map((child) => displayType(child.type)).filter((name) => name !== 'unknown');
-    return names[0] ?? 'object';
+    return (type.declaration?.children ?? []).map((child) => displayType(child.type)).filter((name) => name !== 'unknown')[0] ?? 'object';
   }
   if (Array.isArray(type.types)) return type.types.map(displayType).join(' | ');
   return type.name ?? type.type ?? 'unknown';
@@ -172,7 +174,8 @@ for (const reflection of reflections) {
 }
 
 const missingIds = orderedIds.filter((id) => !byId.has(id));
-const unknownIds = [...byId.keys()].filter((id) => !orderedIds.includes(id));
+const orderedIdSet = new Set(orderedIds);
+const unknownIds = [...byId.keys()].filter((id) => !orderedIdSet.has(id));
 if (missingIds.length || unknownIds.length)
   throw new Error(`Block TSDoc IDs do not match the consolidated reference. Missing: ${missingIds.join(', ') || 'none'}. Unknown: ${unknownIds.join(', ') || 'none'}.`);
 
@@ -232,12 +235,8 @@ const blocks = orderedIds.map((id) => {
   if (!syntax.trim()) throw new Error(`Block "${id}" @docsSyntax must include a source example.`);
   if (!['markdown', 'nodes', 'embed', 'quiz', 'tsdocs', 'custom'].includes(renderKind)) throw new Error(`Block "${id}" has invalid @docsRenderKind "${renderKind}".`);
   const code = /```/.test(syntax) ? syntax : `\`\`\`mdx\n${syntax}\n\`\`\``;
-  // hygiene-ignore single-use -- Extract all fence languages before rejecting unsupported source examples.
-  const fenceLangs = [...code.matchAll(/(?:^|\n)```([A-Za-z][A-Za-z0-9_-]*)/g)].map((match) => match[1]);
-  if (fenceLangs.some((lang) => lang !== 'mdx')) throw new Error(`Block "${id}" source examples must use the mdx fence language.`);
-  const mdxSource = code.replace(/^```mdx\n/, '').replace(/\n```$/, '');
-  const escapedMdx = mdxSource.replaceAll('`', '\\`').replaceAll('${', '\\${');
-  const codeUsage = `import { DocsMd } from '@terra-symposium/docs';\n\nconst markdown = String.raw\`\n${escapedMdx}\n\`;\n\n<DocsMd markdown={markdown} />;`;
+  if ([...code.matchAll(/(?:^|\n)```([A-Za-z][A-Za-z0-9_-]*)/g)].some((match) => match[1] !== 'mdx')) throw new Error(`Block "${id}" source examples must use the mdx fence language.`);
+
   return {
     id,
     symbol: reflection.name,
@@ -257,25 +256,41 @@ const blocks = orderedIds.map((id) => {
     donts,
     insertionSteps,
     code,
-    codeUsage,
+    codeUsage: `import { DocsMd } from '@terra-symposium/docs';\n\nconst markdown = String.raw\`\n${code.replace(HygieneRegex.REGEX_MDX_N_REGEX(), '').replace(HygieneRegex.REGEX_N_REGEX(), '').replaceAll('`', '\\`').replaceAll('${', '\\${')}\n\`;\n\n<DocsMd markdown={markdown} />;`,
     renderedExample,
     renderKind,
     editorImages: editorImgs,
   };
 });
 
+/**
+ * Returns repeated slugs in encounter order, preserving each repeated occurrence for diagnostics.
+ *
+ * @param slugs List of declared source or page title slugs.
+ *
+ * @return The second and later occurrences of each slug.
+ */
+function duplicatedSlugs(slugs) {
+  const seen = new Set();
+  const duplicates = [];
+  for (const slug of slugs) {
+    if (seen.has(slug)) duplicates.push(slug);
+    else seen.add(slug);
+  }
+  return duplicates;
+}
+
 const actualPageSlugs = blocks.flatMap(({ pageSlugs }) => pageSlugs);
-const pageTitleEntries = blocks.flatMap(({ pageTitles }) => pageTitles);
-const customTitleSlugs = pageTitleEntries.map(({ slug }) => slug);
-const missingPages = expectedPageSlugs.filter((slug) => !actualPageSlugs.includes(slug));
-const duplicatePages = actualPageSlugs.filter((slug, index) => actualPageSlugs.indexOf(slug) !== index);
-const unknownPages = actualPageSlugs.filter((slug) => !expectedPageSlugs.includes(slug));
-if (missingPages.length || duplicatePages.length || unknownPages.length || customTitleSlugs.some((slug, index) => customTitleSlugs.indexOf(slug) !== index))
+const actualPageSlugSet = new Set(actualPageSlugs);
+const missingPages = [...expectedPageSlugs].filter((slug) => !actualPageSlugSet.has(slug));
+const duplicatePages = duplicatedSlugs(actualPageSlugs);
+const unknownPages = actualPageSlugs.filter((slug) => !expectedPageSlugs.has(slug));
+const duplicateTitleSlugs = duplicatedSlugs(blocks.flatMap(({ pageTitles }) => pageTitles).map(({ slug }) => slug));
+if (missingPages.length || duplicatePages.length || unknownPages.length || duplicateTitleSlugs.length)
   throw new Error(
-    `TSDoc page slugs mismatch. Missing: ${missingPages.join(', ') || 'none'}. Duplicate: ${duplicatePages.join(', ') || 'none'}. Unknown: ${unknownPages.join(', ') || 'none'}. Page title duplicates: ${customTitleSlugs.filter((slug, index) => customTitleSlugs.indexOf(slug) !== index).join(', ') || 'none'}.`,
+    `TSDoc page slugs mismatch. Missing: ${missingPages.join(', ') || 'none'}. Duplicate: ${duplicatePages.join(', ') || 'none'}. Unknown: ${unknownPages.join(', ') || 'none'}. Page title duplicates: ${duplicateTitleSlugs.join(', ') || 'none'}.`,
   );
 
-// hygiene-ignore single-use -- Expand source-declared page slugs into the generated route lookup.
 const bySlugOutput = Object.fromEntries(
   blocks.flatMap(({ pageSlugs, pageTitles, ...entry }) =>
     pageSlugs.map((slug) => [
@@ -292,7 +307,8 @@ const bySlugOutput = Object.fromEntries(
     ]),
   ),
 );
-const byIdOutput = Object.fromEntries(blocks.map(({ id, pageSlugs, pageTitles, ...entry }) => [id, entry]));
-const output = { ...byIdOutput, ...bySlugOutput };
-await writeFile(outputPath, `${JSON.stringify(output, null, 2)}\n`);
+await writeFile(
+  outputPath,
+  `${JSON.stringify({ ...Object.fromEntries(blocks.map(({ id, ...entry }) => [id, Object.fromEntries(Object.entries(entry).filter(([key]) => key !== 'pageSlugs' && key !== 'pageTitles'))])), ...bySlugOutput }, null, 2)}\n`,
+);
 console.log(`Generated ${outputPath} for ${Object.keys(bySlugOutput).length} block pages from ${blocks.length} source TSDoc entries.`);

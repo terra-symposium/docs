@@ -14,6 +14,7 @@ import * as HygieneRegex from '../lib/regex.mjs';
 HELPERS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.site.base-path.add-url
 /**
  * Prefixes a root-relative URL with the deployed site base while preserving external and fragment URLs.
  *
@@ -22,7 +23,6 @@ HELPERS
  *
  * @return The base-prefixed URL, or the original value when no rewrite applies.
  */
-// @terra-test-source docs.site.base-path.add-url
 function addBasePath(val, base) {
   if (typeof val !== 'string' || !val.startsWith('/') || val.startsWith('//') || base === '/') return val;
   const basePath = `/${base.replace(HygieneRegex.REGEX_G_REGEX_35(), '')}`;
@@ -31,6 +31,7 @@ function addBasePath(val, base) {
   return `${basePath}${val}`;
 }
 
+// @terra-test-source docs.site.base-path.html-url
 /**
  * Rewrites root-relative `href` and `src` attributes embedded in raw HTML.
  *
@@ -39,7 +40,6 @@ function addBasePath(val, base) {
  *
  * @return HTML with eligible attribute URLs routed through the deployed base path.
  */
-// @terra-test-source docs.site.base-path.html-url
 function addBaseToHtml(src, base) {
   return src.replace(
     /\b(href|src)=(['"])(\/[^'"#?]*)([^'"]*)\2/gi,
@@ -48,7 +48,7 @@ function addBaseToHtml(src, base) {
   );
 }
 
-// hygiene-ignore single-use -- This exported remark transformer is installed by the Astro config as a plugin boundary.
+// @terra-test-source docs.site.base-path.plugin
 /**
  * Creates a remark transformer that applies Astro's deployment base to authored resource links.
  *
@@ -56,7 +56,6 @@ function addBaseToHtml(src, base) {
  *
  * @return Transformer that updates root-relative Markdown, HTML, and MDX JSX URLs in place.
  */
-// @terra-test-source docs.site.base-path.plugin
 export function basePathRemarkPlugin({ base }) {
   return (
     // @terra-test-source docs.site.base-path.transform

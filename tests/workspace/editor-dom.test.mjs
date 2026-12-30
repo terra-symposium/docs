@@ -19,6 +19,7 @@ TESTS
 // @terra-test-id docs.workspace.editor-dom.server-fallback
 test('DOM helpers keep safe server fallbacks when browser globals are absent', () => {
   const warnings = [];
+  // hygiene-ignore single-use -- Capture the original warning method before installing the test stub so teardown restores it.
   const originalWarn = console.warn;
   console.warn = (...args) => warnings.push(args);
   try {

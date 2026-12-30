@@ -1,4 +1,18 @@
+/**
+ * tests/site/browser/static-code-blocks.spec.ts
+ * Verifies the published documentation browser experience.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { expect, test } from '@playwright/test';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id docs.site.static-code.clipboard-success
 test(
@@ -12,20 +26,22 @@ test(
   },
   async ({ page }) => {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.goto('/');
+    await openStablePublishedPage(page);
     await addCodeBlock(page, 'typescript', 'const copied = true;');
-    const button = page.getByRole('button', { name: 'Copy typescript code' }).last();
+    const block = page.locator('[data-docs-code-enhanced="true"]').last();
+    await expect(block.locator('[data-slot="code-block-title"]')).toHaveText('typescript');
+    const button = block.locator('button').first();
+    await expect(button).toHaveAttribute('aria-label', 'Copy code');
     await expect(button).toBeVisible();
     await button.click();
-    await expect(button).toHaveText('Copied');
+    await expect(button).toHaveAttribute('aria-label', 'Copied code');
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('const copied = true;');
-    await expect(button).toHaveText('Copy', { timeout: 3000 });
   },
 );
 
 // @terra-test-id docs.site.static-code.clipboard-failure
 test(
-  'published code fixture reports clipboard failure and restores the label',
+  'published code fixture reports clipboard failure and supports retry',
   {
     tag: '@viewport:xl',
     annotation: {
@@ -34,7 +50,7 @@ test(
     },
   },
   async ({ page }) => {
-    await page.goto('/');
+    await openStablePublishedPage(page);
     await page.evaluate(() => {
       Object.defineProperty(navigator, 'clipboard', {
         configurable: true,
@@ -46,10 +62,18 @@ test(
       });
     });
     await addCodeBlock(page, 'typescript', 'const denied = true;');
-    const button = page.getByRole('button', { name: 'Copy typescript code' }).last();
+    const button = page.locator('[data-docs-code-enhanced="true"]').last().locator('button').first();
+    await expect(button).toHaveAttribute('aria-label', 'Copy code');
     await button.click();
-    await expect(button).toHaveText('Copy failed');
-    await expect(button).toHaveText('Copy', { timeout: 3000 });
+    await expect(button).toHaveAttribute('aria-label', 'Copy failed');
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async () => undefined },
+      });
+    });
+    await button.click();
+    await expect(button).toHaveAttribute('aria-label', 'Copied code');
   },
 );
 
@@ -64,13 +88,24 @@ test(
     },
   },
   async ({ page }) => {
-    await page.goto('/');
+    await openStablePublishedPage(page);
     await addCodeBlock(page, 'typescript', 'const inserted = true;');
-    await expect(page.getByRole('button', { name: 'Copy typescript code' }).last()).toBeVisible();
+    const block = page.locator('[data-docs-code-enhanced="true"]').last();
+    await expect(block.locator('[data-slot="code-block-title"]')).toHaveText('typescript');
+    await expect(block.getByRole('button', { name: 'Copy code' })).toBeVisible();
   },
 );
 
-async function addCodeBlock(page: import('@playwright/test').Page, language: string, source: string): Promise<void> {
+/**
+ * Appends an authored code fixture to exercise the static enhancement observer.
+ *
+ * @param page Published browser page.
+ * @param lang Source language.
+ * @param src Source code.
+ *
+ * @return Nothing; appends the fixture to the rendered article.
+ */
+async function addCodeBlock(page: import('@playwright/test').Page, lang: string, src: string): Promise<void> {
   await page.evaluate(
     ({ language: lang, source: text }) => {
       const pre = document.createElement('pre');
@@ -82,8 +117,32 @@ async function addCodeBlock(page: import('@playwright/test').Page, language: str
       const wrapper = document.createElement('div');
       wrapper.className = 'copy';
       wrapper.append(pre);
-      document.body.append(wrapper);
+      const prose = document.querySelector('.prose');
+      if (!prose) throw new Error('Published Docs prose root was not found');
+      prose.append(wrapper);
     },
-    { language, source },
+    { language: lang, source: src },
   );
+}
+
+/**
+ * Waits for the actual published page and static enhancement observer.
+ *
+ * @param page Browser page.
+ *
+ * @return Nothing; the published surface is ready for tests.
+ */
+async function openStablePublishedPage(page: import('@playwright/test').Page): Promise<void> {
+  await page.addInitScript(() => {
+    document.addEventListener(
+      'docs:surface-ready',
+      () => {
+        document.documentElement.dataset.docsSurfaceReady = 'true';
+      },
+      { once: true },
+    );
+  });
+  await page.goto('/');
+  await page.waitForFunction(() => document.documentElement.dataset.docsStaticEnhancements === 'ready');
+  await page.waitForFunction(() => document.documentElement.dataset.docsSurfaceReady === 'true');
 }

@@ -16,30 +16,14 @@ import { validType } from '../core/guards.js';
 
 // COMPONENTS
 import { Settings as SettingsIcon, TrashCan as DeleteIcon } from '@carbon/icons-react';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Input,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectVal,
-  Textarea,
-} from '@terra-symposium/styling/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle, MappedFormFields, Popover, PopoverContent, PopoverTrigger, Textarea } from '@terra-symposium/styling/ui';
 
 // DATA
 import { ATTR_TYPES } from '../core/utils.js';
 
 // TYPES
 import type { JSX } from 'react';
-import type { AttrType, EditorField, SchemaAttr, SubEditorProps } from '../core/types.js';
+import type { EditorField, SchemaAttr, SubEditorProps } from '../core/types.js';
 
 /*//////////////////////////////////////////////////
 COMPONENTS
@@ -81,30 +65,36 @@ function SchemaRow({
   // ROW RENDER
   return (
     <div className="grid grid-cols-[1fr_100px_32px_32px] items-center gap-2">
-      {/* name */}
-      <Input value={field.name} onChange={(e) => update(field.index, { name: e.target.value })} className="h-7 font-mono text-xs" />
-      {/* type */}
-      <Select
-        value={field.type}
-        onValueChange={(type: AttrType) => {
-          if (type === 'select' && !field.options?.length) {
-            const opts = Object.keys(fill(field.name));
-            if (opts.length) return update(field.index, { type, options: opts });
-          }
-          update(field.index, { type });
-        }}
-      >
-        <SelectTrigger className="h-7 text-xs capitalize">
-          <SelectVal />
-        </SelectTrigger>
-        <SelectContent>
-          {ATTR_TYPES.filter((t) => t !== 'image').map((t) => (
-            <SelectItem key={t} value={t} className="capitalize">
-              {t}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <MappedFormFields
+        layout="contents"
+        fieldClassName="contents"
+        labelClassName="sr-only"
+        fields={[
+          {
+            type: 'input',
+            label: 'Field name',
+            value: field.name,
+            onValueChange: (name) => update(field.index, { name }),
+            controlClassName: 'h-7 font-mono text-xs',
+          },
+          {
+            type: 'select',
+            label: 'Field type',
+            value: field.type,
+            onValueChange: (val) => {
+              const type = ATTR_TYPES.find((t) => t === val && t !== 'image');
+              if (!type) return;
+              if (type === 'select' && !field.options?.length) {
+                const opts = Object.keys(fill(field.name));
+                if (opts.length) return update(field.index, { type, options: opts });
+              }
+              update(field.index, { type });
+            },
+            options: ATTR_TYPES.filter((t) => t !== 'image').map((t) => ({ value: t, label: <span className="capitalize">{t}</span> })),
+            controlClassName: 'h-7 text-xs capitalize',
+          },
+        ]}
+      />
       {/* config */}
       <Popover>
         <PopoverTrigger asChild>

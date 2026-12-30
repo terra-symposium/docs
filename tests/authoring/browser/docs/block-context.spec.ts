@@ -1,7 +1,13 @@
 /**
+ * tests/authoring/browser/docs/block-context.spec.ts
  * Tests the Docs block context menu through its browser interaction boundary.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { expect, test } from '@playwright/test';
 
 const XL_VIEWPORT_TEST = {

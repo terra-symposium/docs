@@ -14,6 +14,7 @@ import * as HygieneRegex from '../regex.mjs';
 import type { DocsBlockOpts, DocsEditorBlockType } from '../types.js';
 
 export const DOCS_BLOCK_TYPES = ['accordion', 'tabs', 'table', 'callout', 'code', 'docImage', 'embed', 'math', 'nodes', 'quiz', 'raw', 'tsDocs'] as const;
+// @terra-test-source docs.authoring.block-types.heading-depth
 /**
  * Reports Markdown or HTML headings deeper than H3, outside code and comments.
  *
@@ -21,7 +22,6 @@ export const DOCS_BLOCK_TYPES = ['accordion', 'tabs', 'table', 'callout', 'code'
  *
  * @return One-based line numbers containing headings deeper than H3.
  */
-// @terra-test-source docs.authoring.block-types.heading-depth
 export function mdHeadingDepthIssues(markdown: string): number[] {
   const issues: number[] = [];
   // hygiene-ignore single-use -- Keep src as the conventional source field name in the block type contract.
@@ -31,7 +31,7 @@ export function mdHeadingDepthIssues(markdown: string): number[] {
     (comment) => comment.replace(/[^\n]/g, ''),
   );
   let fence: { character: string; length: number } | undefined;
-  src.split(/\r?\n/).forEach(
+  src.split(HygieneRegex.REGEX_R_N_REGEX()).forEach(
     // @terra-test-source docs.authoring.block-types.heading-depth.line-callback
     (line, i) => {
       const fenceMatch = line.match(HygieneRegex.FENCE_START_REGEX());

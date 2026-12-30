@@ -1,5 +1,6 @@
 /**
  * tests/authoring/quiz.test.mjs
+ * Tests quiz parsing, validation, and canonical structured question content.
  */
 
 /*//////////////////////////////////////////////////
@@ -36,15 +37,17 @@ test('quiz response validation rejects malformed question data', () => {
 });
 
 test('authored quiz validation normalizes the public document shape', () => {
-  const quiz = parseQuiz({
-    title: 'Leaf quiz',
-    questions: [{ title: 'Routing', prompt: 'What routes requests?', answer: 'A router', extra: true }],
-    extra: true,
-  });
-  assert.deepEqual(quiz, {
-    title: 'Leaf quiz',
-    questions: [{ title: 'Routing', prompt: 'What routes requests?', answer: 'A router' }],
-  });
+  assert.deepEqual(
+    parseQuiz({
+      title: 'Leaf quiz',
+      questions: [{ title: 'Routing', prompt: 'What routes requests?', answer: 'A router', extra: true }],
+      extra: true,
+    }),
+    {
+      title: 'Leaf quiz',
+      questions: [{ title: 'Routing', prompt: 'What routes requests?', answer: 'A router' }],
+    },
+  );
 });
 
 test('authored quiz validation rejects missing text and nested Docs containers', () => {

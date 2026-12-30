@@ -17,7 +17,6 @@ import { parseQuiz } from '../../../../dist/lib/components/docs/quiz.js';
 import { siteImageUrls } from '../../../lib/docs/local-markdown.js';
 import { findContainerIndex, isSidebarHidden } from './visibility.mjs';
 import { pageHref } from './routes.js';
-export { pageHref } from './routes.js';
 
 // COMPONENTS
 import * as HygieneRegex from '../../../lib/regex.mjs';
@@ -26,6 +25,8 @@ import * as HygieneRegex from '../../../lib/regex.mjs';
 import type { MDXContent } from 'astro';
 import type { DocsNavNode } from '../../../../dist/lib/lib/index.js';
 import type { QuizDocument } from '../../../../dist/lib/lib/index.js';
+
+export { pageHref } from './routes.js';
 
 /*//////////////////////////////////////////////////
 TYPES
@@ -57,33 +58,33 @@ type MutableNode = Omit<DocsNavNode, 'children'> & { children: Map<string, Mutab
 CONFIG
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.site.catalog.general-separator-regex
 /**
  * Matches hyphens and underscores that separate words in route labels.
  *
  * @return A global regular expression for replacing route word separators.
  */
-// @terra-test-source docs.site.catalog.general-separator-regex
 const G_REGEX = () => HygieneRegex.REGEX_G_REGEX_8();
+// @terra-test-source docs.site.catalog.order-prefix-regex
 /**
  * Matches a numeric ordering prefix at the start of a route segment.
  *
  * @return A regular expression for extracting the leading numeric order.
  */
-// @terra-test-source docs.site.catalog.order-prefix-regex
 const ORDER_PREFIX_REGEX = () => /^(\d+)[-_]+/;
+// @terra-test-source docs.site.catalog.word-initial-regex
 /**
  * Matches the first Unicode letter after a word boundary for title capitalization.
  *
  * @return A global Unicode-aware regular expression for capitalizing word initials.
  */
-// @terra-test-source docs.site.catalog.word-initial-regex
 const B_P_L_GU_REGEX = () => HygieneRegex.REGEX_B_P_L_GU_REGEX();
+// @terra-test-source docs.site.catalog.route-slash-regex
 /**
  * Matches leading or trailing slashes that should be removed from a path.
  *
  * @return A regular expression that matches leading or trailing slashes.
  */
-// @terra-test-source docs.site.catalog.route-slash-regex
 const G_CLASS_2 = () => HygieneRegex.REGEX_G_REGEX_35();
 /**
  * Matches a leading YAML frontmatter block in a Markdown or MDX page.
@@ -105,21 +106,31 @@ declare const __DOCS_README_SOURCE__: string | null;
 const hasReadmeIndex =
   !Object.keys(pageInputs).some(
     // @terra-test-source docs.site.catalog.readme-index-detection
-    (file) => /\/docs\/index\.mdx?$/i.test(file),
+    (f) => /\/docs\/index\.mdx?$/i.test(f),
   ) && __DOCS_README_SOURCE__ !== null;
 export const readmeAsIndex = hasReadmeIndex;
 if (hasReadmeIndex) {
   // README links resolve from the repository root on GitHub, but from `/` on
   // the generated site. Map local docs links to their public routes here.
-  pageInputs['/docs/index.md'] = __DOCS_README_SOURCE__!.replace(/\]\(docs\/(.*?)\.(?:md|mdx)(#[^)]*)?\)/g, (_link, path: string, fragment = '') => `](/${path.replace(/\/index$/i, '')}/${fragment})`);
+  pageInputs['/docs/index.md'] = __DOCS_README_SOURCE__!.replace(
+    /\]\(docs\/(.*?)\.(?:md|mdx)(#[^)]*)?\)/g,
+    // @terra-test-source docs.site.catalog.rewrite-readme-links
+    (_link, path: string, fragment = '') => `](/${path.replace(/\/index$/i, '')}/${fragment})`,
+  );
 }
-const containerIndex = findContainerIndex(Object.keys(pageInputs).map((file) => file.replace(/^\/docs\//, '')));
+const containerIndex = findContainerIndex(
+  Object.keys(pageInputs).map(
+    // @terra-test-source docs.site.catalog.container-paths
+    (f) => f.replace(HygieneRegex.REGEX_DOCS_REGEX_3(), ''),
+  ),
+);
 if (containerIndex) throw new Error(`Tree and branch folders cannot have index pages: docs/${containerIndex}. Move this content to a named leaf.`);
 const quizInputs = import.meta.glob<string>('/docs/**/quiz.json', {
   query: '?raw',
   import: 'default',
   eager: true,
 });
+// @terra-test-source docs.site.catalog.quiz-leaf-directory
 /**
  * Returns the leaf directory key shared by its page and authored quiz file.
  *
@@ -127,7 +138,6 @@ const quizInputs = import.meta.glob<string>('/docs/**/quiz.json', {
  *
  * @return Path with the leaf filename removed.
  */
-// @terra-test-source docs.site.catalog.quiz-leaf-directory
 const leafDir = (file: string): string => file.replace(/(?:index\.mdx|quiz\.json)$/, '');
 const authoredQuizzes = new Map<string, QuizDocument>();
 for (const [file, src] of Object.entries(quizInputs)) {
@@ -174,17 +184,23 @@ const routes = new Map<string, string>();
  * ## Save edits
  */
 export const sitePages: SitePage[] = Object.entries(pageInputs)
-  .filter(([file]) => {
-    // Explicit folder indexes are reader-facing pages; a colocated SKILL.md
-    // remains source material for its skill and must not claim the same route.
-    if (!/\/SKILL\.md$/i.test(file)) return true;
-    const directory = file.replace(/SKILL\.md$/i, '');
-    return !Object.keys(pageInputs).some((candidate) => candidate === `${directory}index.md` || candidate === `${directory}index.mdx`);
-  })
+  .filter(
+    // @terra-test-source docs.site.catalog.filter-skill-index
+    ([f]) => {
+      // Explicit folder indexes are reader-facing pages; a colocated SKILL.md
+      // remains source material for its skill and must not claim the same route.
+      if (!/\/SKILL\.md$/i.test(f)) return true;
+      const dir = f.replace(/SKILL\.md$/i, '');
+      return !Object.keys(pageInputs).some(
+        // @terra-test-source docs.site.catalog.has-folder-index
+        (c) => c === `${dir}index.md` || c === `${dir}index.mdx`,
+      );
+    },
+  )
   .map(
     // @terra-test-source docs.site.catalog.build-page
     ([f, src]) => {
-      const relativeFile = f.replace(/^\/docs\//, '');
+      const relativeFile = f.replace(HygieneRegex.REGEX_DOCS_REGEX_3(), '');
       const blockSlug = /^1-developer\/1-components\/2-blocks\/(?:\d+-)?([^/]+)\.mdx$/.exec(relativeFile)?.[1];
       const blockReference = blockSlug ? blockApi[blockSlug as keyof typeof blockApi] : undefined;
       const authoredQuiz = authoredQuizzes.get(leafDir(f));
@@ -225,7 +241,7 @@ export const sitePages: SitePage[] = Object.entries(pageInputs)
       }
       if ('order' in frontmatter || (frontmatter.sidebar && 'order' in frontmatter.sidebar)) throw new Error(`Docs page order comes from its filename, not frontmatter: ${f}`);
       const title =
-        blockReference?.title ??
+        (blockReference && 'title' in blockReference && typeof blockReference.title === 'string' ? blockReference.title : undefined) ??
         frontmatter.title ??
         (HygieneRegex.REGEX_S_S_S_M_REGEX().exec(markdown.replace(S_N_S_S_N_S_N_REGEX, ''))?.[1]?.trim() ||
           (slug.split('/').at(-1) || 'Overview').replace(G_REGEX(), ' ').replace(
@@ -264,6 +280,7 @@ const pending: { source: Map<string, MutableNode>; target: DocsNavNode[] }[] = [
 HELPERS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.site.catalog.navigation-label
 /**
  * Creates a display label from a route segment by replacing separators and capitalizing words.
  *
@@ -271,7 +288,6 @@ HELPERS
  *
  * @return Human-readable navigation text.
  */
-// @terra-test-source docs.site.catalog.navigation-label
 function label(val: string): string {
   return val
     .replace(ORDER_PREFIX_REGEX(), '')
@@ -283,6 +299,7 @@ function label(val: string): string {
     );
 }
 
+// @terra-test-source docs.site.catalog.navigation-title
 /**
  * Removes a route's numeric ordering prefix from its displayed page title.
  *
@@ -291,13 +308,13 @@ function label(val: string): string {
  *
  * @return The title without the route's ordering prefix when present.
  */
-// @terra-test-source docs.site.catalog.navigation-title
 function pageNavigationTitle(title: string, routeSegment: string): string {
   const prefix = ORDER_PREFIX_REGEX().exec(routeSegment)?.[1];
   if (!prefix) return title;
   return title.replace(new RegExp(`^\\s*${prefix}[-_\\s]+`), '').trim();
 }
 
+// @terra-test-source docs.site.catalog.page-for-slug
 /**
  * Looks up a page by its normalized route slug.
  *
@@ -305,7 +322,6 @@ function pageNavigationTitle(title: string, routeSegment: string): string {
  *
  * @return The matching page, or `undefined` when the catalog has no such route.
  */
-// @terra-test-source docs.site.catalog.page-for-slug
 export function pageForSlug(slug: string): SitePage | undefined {
   return sitePages.find(
     // @terra-test-source docs.site.catalog.find-page
@@ -313,6 +329,7 @@ export function pageForSlug(slug: string): SitePage | undefined {
   );
 }
 
+// @terra-test-source docs.site.catalog.hue-for-page
 /**
  * Resolves a page's initial hue from its explicit metadata or owning tree.
  *
@@ -320,7 +337,6 @@ export function pageForSlug(slug: string): SitePage | undefined {
  *
  * @return The page or tree hue, or the established default when no tree exists.
  */
-// @terra-test-source docs.site.catalog.hue-for-page
 export function hueForPage(page: SitePage | undefined): number | null {
   if (page?.hue !== undefined) return page.hue;
   const segments = page?.slug.split('/').filter(Boolean) ?? [];
@@ -329,7 +345,7 @@ export function hueForPage(page: SitePage | undefined): number | null {
   for (const segment of segments) {
     const node = nodes.find(
       // @terra-test-source docs.site.catalog.find-navigation-node
-      (item) => item.id?.split('/').at(-1) === segment,
+      (i) => i.id?.split('/').at(-1) === segment,
     );
     if (!node) break;
     if (node.hue !== undefined) hue = node.hue;
@@ -339,7 +355,7 @@ export function hueForPage(page: SitePage | undefined): number | null {
   return (
     siteNavigation.find(
       // @terra-test-source docs.site.catalog.find-default-hue
-      (node) => node.hue !== undefined,
+      (n) => n.hue !== undefined,
     )?.hue ?? 145
   );
 }

@@ -1,5 +1,6 @@
 /**
  * tests/authoring/browser/docs/image.spec.ts
+ * Exercises image blocks and their editing and rendering controls.
  */
 
 /*//////////////////////////////////////////////////

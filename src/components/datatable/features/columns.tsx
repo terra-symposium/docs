@@ -45,6 +45,7 @@ HELPERS
 // STABLE COLUMN IDS
 // Keep column identity logic centralized so ordering and visibility use the same key.
 
+// @terra-test-source docs.datatable.columns.get-col-id
 /**
  * Resolves a stable column identifier from either `id` or `accessorKey`.
  *
@@ -52,7 +53,6 @@ HELPERS
  *
  * @returns Stable identifier or `null` when unavailable.
  */
-// @terra-test-source docs.datatable.columns.get-col-id
 export const getColId = (col: TableCol): string | null => {
   if (typeof col.id === 'string') return col.id;
   return getAccessorKey(col);
@@ -62,6 +62,7 @@ export const getColId = (col: TableCol): string | null => {
 FUNCTIONS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.datatable.columns.create-cols
 // hygiene-ignore single-use -- Keep the exported column builder as a stable module API for table composition.
 /**
  * Builds the visible table columns from explicit columns, view config, and schema fields.
@@ -77,7 +78,6 @@ FUNCTIONS
  *
  * @returns Ordered React Table columns.
  */
-// @terra-test-source docs.datatable.columns.create-cols
 export function createCols({ custom, data, fields, handleUpdate, loading, options: opts, slots, view }: CreateColsProps): TableCol[] {
   if (loading && !data.length) return [];
   // @terra-test-source docs.datatable.columns.position-end

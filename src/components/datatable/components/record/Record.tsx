@@ -42,6 +42,7 @@ interface AddSheetProps {
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.datatable.record.add-sheet
 // hygiene-ignore single-use -- Keep AddSheet exported for its DataTable toolbar consumer.
 /**
  * Presents a sheet UI for crafting a new record based on the provided schema.
@@ -53,7 +54,6 @@ COMPONENTS
  *
  * @returns Sheet element.
  */
-// @terra-test-source docs.datatable.record.add-sheet
 export function AddSheet({ schema, options: opts, onConfirm, createDraft }: AddSheetProps): JSX.Element {
   /*//////////////////////////////////////////////////
 	STATE

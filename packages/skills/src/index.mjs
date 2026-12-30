@@ -180,11 +180,11 @@ export async function checkSkills(root) {
   const repo = resolve(root);
   const out = join(repo, '.agents', 'skills');
   const compiled = await compileSkills(repo);
-  const actual = (await filesBelow(out)).map((file) => relative(out, file)).filter((file) => file !== marker);
+  const actual = new Set((await filesBelow(out)).map((file) => relative(out, file)).filter((file) => file !== marker));
   const expected = [...compiled.files.keys()];
-  const diffs = new Set([...actual.filter((file) => !compiled.files.has(file)), ...expected.filter((file) => !actual.includes(file))]);
+  const diffs = new Set([...[...actual].filter((file) => !compiled.files.has(file)), ...expected.filter((file) => !actual.has(file))]);
   for (const file of expected) {
-    if (!actual.includes(file)) continue;
+    if (!actual.has(file)) continue;
     if (!(await readFile(join(out, file))).equals(Buffer.from(compiled.files.get(file)))) diffs.add(file);
   }
   if (diffs.size) throw new Error(`Generated skills differ from Docs: ${[...diffs].sort().join(', ')}`);

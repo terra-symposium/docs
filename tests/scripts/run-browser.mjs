@@ -7,7 +7,8 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-import { spawn } from 'node:child_process';
+// API
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
@@ -26,14 +27,38 @@ const resultsRoot = path.join(root, 'tests/results');
  * @return Exit code, or one if process startup fails.
  */
 const run = (cmd, args, label) =>
-  new Promise((resolve) => {
-    const child = spawn(cmd, args, { cwd: root, stdio: 'inherit' });
+  new Promise((res) => {
+    const child = spawn(cmd, args, {
+      cwd: root,
+      stdio: 'inherit',
+      env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
+    });
     child.on('error', (err) => {
       process.stderr.write(`${label} failed to start: ${err.message}\n`);
-      resolve(1);
+      res(1);
     });
-    child.on('exit', (code) => resolve(code ?? 1));
+    child.on('exit', (code) => res(code ?? 1));
   });
+
+/**
+ * Counts the cases selected by a Playwright config without starting its server.
+ *
+ * @param cfg Playwright config path.
+ *
+ * @returns Discovered case count, or `null` when listing failed.
+ */
+const discoverCount = (cfg) => {
+  const result = spawnSync('pnpm', ['exec', 'playwright', 'test', '--config', cfg, '--list', '--reporter=list'], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+  if (result.status !== 0) {
+    process.stderr.write(`${cfg} test discovery failed: ${result.stderr || result.stdout}\n`);
+    return null;
+  }
+  const match = result.stdout.match(/Total:\s+(\d+)\s+tests?/);
+  return match ? Number(match[1]) : null;
+};
 await fs.mkdir(resultsRoot, { recursive: true });
 const staging = path.join(resultsRoot, '.staging');
 await fs.mkdir(staging, { recursive: true });
@@ -49,25 +74,27 @@ for (const [cmd, args, label] of buildSteps) {
 }
 
 if (!failures.length) {
-  for (const [config, jsonFile, label] of [
+  for (const [cfg, jsonFile, label] of [
     ['config/playwright.config.ts', path.join(staging, 'local-playwright.json'), 'Local browser suite'],
     ['config/playwright.published.config.ts', path.join(staging, 'published-playwright.json'), 'Published browser suite'],
   ]) {
-    const code = await run('pnpm', ['exec', 'playwright', 'test', '--config', config], label);
+    await fs.rm(jsonFile, { force: true });
+    const expectedCount = discoverCount(cfg);
+    const code = await run('pnpm', ['exec', 'playwright', 'test', '--config', cfg], label);
     let reportCount = 0;
     try {
-      reportCount = await mergePlaywrightJson(jsonFile, root, config === 'config/playwright.published.config.ts', { reconcileFiles: true });
+      reportCount = await mergePlaywrightJson(jsonFile, root, cfg === 'config/playwright.published.config.ts', { reconcileFiles: true });
     } catch (err) {
       failures.push(`${label} report could not be merged: ${err.message}`);
     }
-    const reporterOutput = path.join(staging, config === 'config/playwright.published.config.ts' ? 'published-reporter' : 'local-reporter');
-    await fs.rm(reporterOutput, { recursive: true, force: true });
+    process.stdout.write(`${label}: merged ${reportCount}${expectedCount === null ? '' : ` of ${expectedCount} discovered test cases`}.\n`);
+    await fs.rm(path.join(staging, cfg === 'config/playwright.published.config.ts' ? 'published-reporter' : 'local-reporter'), { recursive: true, force: true });
     if (reportCount > 0) {
-      const legacyOutput = config === 'config/playwright.published.config.ts' ? 'published-playwright-output' : 'playwright-output';
-      await fs.rm(path.join(resultsRoot, legacyOutput), { recursive: true, force: true });
+      await fs.rm(path.join(resultsRoot, cfg === 'config/playwright.published.config.ts' ? 'published-playwright-output' : 'playwright-output'), { recursive: true, force: true });
     }
     if (code !== 0) failures.push(`${label} exited with ${code}.`);
     if (reportCount === 0) failures.push(`${label} produced no test cases to merge.`);
+    if (expectedCount === null || expectedCount !== reportCount) failures.push(`${label} report inventory did not match discovered tests (${reportCount}/${expectedCount ?? 'unknown'}).`);
   }
 }
 await pruneDatedReportBundles(resultsRoot);

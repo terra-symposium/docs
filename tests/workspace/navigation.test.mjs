@@ -1,14 +1,22 @@
 /**
  * tests/workspace/navigation.test.mjs
+ * Verifies workspace route parsing, link construction, and controlled navigation.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import test from 'node:test';
-import { DocsNavigation } from '../../dist/lib/components/workspace/navigation.js';
 import { navigateDocs } from '../../dist/lib/lib/workspace/navigation.js';
 import { $transition, clearTransition, transitionStore } from '../../dist/lib/lib/workspace/state.js';
+
+// COMPONENTS
+import { DocsNavigation } from '../../dist/lib/components/workspace/navigation.js';
 
 // @terra-test-id docs.workspace.navigation-component.path-key
 // @terra-test-id docs.workspace.navigation-component.active-path
@@ -45,26 +53,26 @@ test('DocsNavigation renders nested labels and marks only the matching page acro
 test('navigateDocs preserves unrelated query state and publishes the resolved local route', () => {
   const events = [];
   const timers = [];
-  let currentHref = 'https://docs.example/current/?theme=dark&mode=edit&search=old';
+  let currHref = 'https://docs.example/current/?theme=dark&mode=edit&search=old';
   const originalGlobals = [
     [globalThis, 'window', Object.getOwnPropertyDescriptor(globalThis, 'window')],
     [globalThis, 'document', Object.getOwnPropertyDescriptor(globalThis, 'document')],
     [globalThis, 'CustomEvent', Object.getOwnPropertyDescriptor(globalThis, 'CustomEvent')],
     [globalThis, 'setTimeout', Object.getOwnPropertyDescriptor(globalThis, 'setTimeout')],
   ];
-  const replace = (target, key, value) => Object.defineProperty(target, key, { configurable: true, writable: true, value });
-  const restore = (target, key, descriptor) => {
-    if (descriptor) Object.defineProperty(target, key, descriptor);
-    else delete target[key];
+  const replace = (tgt, key, val) => Object.defineProperty(tgt, key, { configurable: true, writable: true, value: val });
+  const restore = (tgt, key, descriptor) => {
+    if (descriptor) Object.defineProperty(tgt, key, descriptor);
+    else delete tgt[key];
   };
   replace(globalThis, 'window', {
     get location() {
-      return { origin: 'https://docs.example', href: currentHref };
+      return { origin: 'https://docs.example', href: currHref };
     },
     history: {
       pushState(state, title, url) {
         events.push({ type: 'history', state, title, url });
-        currentHref = String(url);
+        currHref = String(url);
       },
     },
   });
@@ -91,7 +99,7 @@ test('navigateDocs preserves unrelated query state and publishes the resolved lo
     navigateDocs({ href: '/guide/?search=new#setup', mode: 'attachments' });
 
     const expected = 'https://docs.example/guide/?search=new&theme=dark&mode=attachments#setup';
-    assert.equal(currentHref, expected);
+    assert.equal(currHref, expected);
     assert.deepEqual(events[0], { type: 'history', state: null, title: '', url: expected });
     assert.equal(events[1].type, 'event');
     assert.equal(events[1].event.type, 'docs:navigate');
@@ -106,9 +114,9 @@ test('navigateDocs preserves unrelated query state and publishes the resolved lo
 
     // Target-route state wins over the current page's value for the same key.
     navigateDocs({ href: '/guide/?theme=light', mode: 'view' });
-    const targetQuery = 'https://docs.example/guide/?theme=light&search=new';
-    assert.equal(currentHref, targetQuery);
-    assert.equal(events[2].url, targetQuery);
+    const tgtQuery = 'https://docs.example/guide/?theme=light&search=new';
+    assert.equal(currHref, tgtQuery);
+    assert.equal(events[2].url, tgtQuery);
     assert.equal(events[3].event.detail.url, '/guide/?theme=light&search=new');
     assert.equal(timers.length, 2);
 
@@ -118,21 +126,25 @@ test('navigateDocs preserves unrelated query state and publishes the resolved lo
     assert.equal($transition.get(), false);
   } finally {
     clearTransition();
-    for (const [target, key, descriptor] of originalGlobals) restore(target, key, descriptor);
+    for (const [tgt, key, descriptor] of originalGlobals) restore(tgt, key, descriptor);
   }
 });
 
 // @terra-test-id docs.workspace.navigation.view-mode
 test('navigateDocs removes a target mode when returning to view', () => {
   const pushed = [];
+  // hygiene-ignore single-use -- Preserve the original global property descriptor before replacing it for this test.
   const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  // hygiene-ignore single-use -- Preserve the original global property descriptor before replacing it for this test.
   const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  // hygiene-ignore single-use -- Preserve the original global property descriptor before replacing it for this test.
   const originalEvent = Object.getOwnPropertyDescriptor(globalThis, 'CustomEvent');
+  // hygiene-ignore single-use -- Preserve the original global property descriptor before replacing it for this test.
   const originalTimer = Object.getOwnPropertyDescriptor(globalThis, 'setTimeout');
-  const replace = (target, key, value) => Object.defineProperty(target, key, { configurable: true, writable: true, value });
-  const restore = (target, key, descriptor) => {
-    if (descriptor) Object.defineProperty(target, key, descriptor);
-    else delete target[key];
+  const replace = (tgt, key, val) => Object.defineProperty(tgt, key, { configurable: true, writable: true, value: val });
+  const restore = (tgt, key, descriptor) => {
+    if (descriptor) Object.defineProperty(tgt, key, descriptor);
+    else delete tgt[key];
   };
   replace(globalThis, 'window', {
     location: { origin: 'https://docs.example', href: 'https://docs.example/current/?panel=files' },

@@ -132,19 +132,19 @@ function adaptDocsCallouts(src) {
   let fence = null;
   return src
     .split('\n')
-    .map((line) => {
-      const fenceMatch = HygieneRegex.FENCE_START_REGEX().exec(line);
+    .map((l) => {
+      const fenceMatch = HygieneRegex.FENCE_START_REGEX().exec(l);
       if (fenceMatch) {
         const marker = fenceMatch[1];
         if (!fence) fence = marker[0];
         else if (fence === marker[0]) fence = null;
-        return line;
+        return l;
       }
-      if (fence) return line;
-      const open = /^(\s*):{3,}([A-Za-z][\w-]*)\[(.*?)\]\s*$/.exec(line);
+      if (fence) return l;
+      const open = /^(\s*):{3,}([A-Za-z][\w-]*)\[(.*?)\]\s*$/.exec(l);
       if (open) return `${open[1]}<DocsCallout kind="${open[2]}" title={${JSON.stringify(open[3])}}>`;
-      if (/^\s*:{3,}\s*$/.test(line)) return line.replace(/:{3,}/, '</DocsCallout>');
-      return line;
+      if (/^\s*:{3,}\s*$/.test(l)) return l.replace(/:{3,}/, '</DocsCallout>');
+      return l;
     })
     .join('\n');
 }
@@ -153,6 +153,7 @@ function adaptDocsCallouts(src) {
  * Converts Docs tab and accordion delimiters into interactive MDX components.
  *
  * @param src - MDX source containing `===` accordion or `|||` tab groups.
+ * @param path - Group ancestry used to assign stable tab IDs.
  *
  * @return MDX source with each closed group represented by its matching component.
  */
@@ -192,7 +193,7 @@ export function adaptDocsGroups(src, path = 'root') {
       stack.pop();
     }
   }
-  const closed = ranges.filter((range) => range.end !== undefined);
+  const closed = ranges.filter((r) => r.end !== undefined);
   if (closed.length === 0) return src;
 
   const groups = [];
@@ -202,35 +203,30 @@ export function adaptDocsGroups(src, path = 'root') {
     else groups.push([range]);
   }
   for (const group of groups.reverse()) {
-    // hygiene-ignore single-use -- Keep the group bounds explicit while replacing its full source span.
     const first = group[0];
     // hygiene-ignore single-use -- Pair the start offset with the last item's end to preserve the complete source range.
     const last = group.at(-1);
     const groupId = `docs-tabs-${path}-${first.start}`;
-    const rendered =
+    src = `${src.slice(0, first.start)}${
       first.delimiter === '|||'
         ? [
             '<div className="docs-static-tabs" data-docs-static-tabs="true">',
             '<div role="tablist" aria-label="Document options" className="mb-0 flex w-full gap-0 border-b border-primary-6">',
             ...group.map(
-              (range, index) =>
-                `<button type="button" role="tab" id="${groupId}-tab-${index}" aria-controls="${groupId}-panel-${index}" aria-selected={${index === 0}} tabIndex={${index === 0 ? 0 : -1}} data-state="${index === 0 ? 'active' : 'inactive'}" className="-mb-px border-0 bg-transparent px-4 py-2 font-normal text-primary-11 hover:text-primary-12 data-[state=active]:border-b-2 data-[state=active]:border-primary-9 data-[state=active]:font-semibold data-[state=active]:text-primary-12">{${JSON.stringify(range.title)}}</button>`,
+              (r, i) =>
+                `<button type="button" role="tab" id="${groupId}-tab-${i}" aria-controls="${groupId}-panel-${i}" aria-selected={${i === 0}} tabIndex={${i === 0 ? 0 : -1}} data-state="${i === 0 ? 'active' : 'inactive'}" className="-mb-px border-0 bg-transparent px-4 py-2 font-normal text-primary-11 hover:text-primary-12 data-[state=active]:border-b-2 data-[state=active]:border-primary-9 data-[state=active]:font-semibold data-[state=active]:text-primary-12">{${JSON.stringify(r.title)}}</button>`,
             ),
             '</div>',
-            ...group.map((range, index) => {
-              const body = adaptDocsGroups(src.slice(range.bodyStart, range.closeStart).trim(), `${groupId}-${index}`);
-              return `<div role="tabpanel" id="${groupId}-panel-${index}" aria-labelledby="${groupId}-tab-${index}" data-state="${index === 0 ? 'active' : 'inactive'}" hidden={${index !== 0}} className="docs-block-stack mt-0 rounded-b-sm border border-t-0 border-primary-6 p-4">\n\n${body}\n\n</div>`;
-            }),
+            ...group.map(
+              (r, i) =>
+                `<div role="tabpanel" id="${groupId}-panel-${i}" aria-labelledby="${groupId}-tab-${i}" data-state="${i === 0 ? 'active' : 'inactive'}" hidden={${i !== 0}} className="docs-block-stack mt-0 rounded-b-sm border border-t-0 border-primary-6 p-4">\n\n${adaptDocsGroups(src.slice(r.bodyStart, r.closeStart).trim(), `${groupId}-${i}`)}\n\n</div>`,
+            ),
             '</div>',
           ].join('\n')
         : group
-            .map((range, index) => {
-              const body = adaptDocsGroups(src.slice(range.bodyStart, range.closeStart).trim(), `${groupId}-${index}`);
-              const title = `{${JSON.stringify(range.title)}}`;
-              return `<DocsAccordion title=${title}>\n\n${body}\n\n</DocsAccordion>`;
-            })
-            .join('\n\n');
-    src = `${src.slice(0, first.start)}${rendered}\n${src.slice(last.end)}`;
+            .map((r, i) => `<DocsAccordion title={${JSON.stringify(r.title)}}>\n\n${adaptDocsGroups(src.slice(r.bodyStart, r.closeStart).trim(), `${groupId}-${i}`)}\n\n</DocsAccordion>`)
+            .join('\n\n')
+    }\n${src.slice(last.end)}`;
   }
   return src;
 }
@@ -258,50 +254,54 @@ function normMdxFences(src) {
   let fence = null;
   return src
     .split('\n')
-    .map((line) => {
-      const marker = HygieneRegex.CODE_FENCE_LINE_REGEX().exec(line);
-      if (!marker) return line;
+    .map((l) => {
+      const marker = HygieneRegex.CODE_FENCE_LINE_REGEX().exec(l);
+      if (!marker) return l;
       if (!fence) {
         fence = { character: marker[2][0], length: marker[2].length };
-        return line;
+        return l;
       }
-      if (marker[2][0] !== fence.character) return line;
+      if (marker[2][0] !== fence.character) return l;
       if (HygieneRegex.BLANK_LINE_REGEX().test(marker[3])) {
         // hygiene-ignore single-use -- Compute the closing fence before clearing the open-fence state.
         const closing = marker[2].length < fence.length ? fence.character.repeat(fence.length) : marker[2];
         fence = null;
         return `${marker[1]}${closing}${marker[3]}`;
       }
-      return line;
+      return l;
     })
     .join('\n');
 }
 
-/** Render authored MDX fences through the repository's shared Styling code component. */
+/**
+ * Renders authored MDX fences through the shared Styling code component.
+ *
+ * @param src Authored MDX containing code fences.
+ *
+ * @return MDX with complete fences converted to shared code components.
+ */
 export function adaptMdxCodeFences(src) {
   const lines = src.split('\n');
   const output = [];
-  for (let index = 0; index < lines.length; index += 1) {
-    const opening = HygieneRegex.CODE_FENCE_LINE_REGEX().exec(lines[index]);
+  for (let i = 0; i < lines.length; i += 1) {
+    const opening = HygieneRegex.CODE_FENCE_LINE_REGEX().exec(lines[i]);
     if (!opening) {
-      output.push(lines[index]);
+      output.push(lines[i]);
       continue;
     }
     const marker = opening[2];
-    const language = opening[3].trim().split(/\s+/, 1)[0] || 'text';
-    let end = index + 1;
+    let end = i + 1;
     while (end < lines.length) {
       const closing = HygieneRegex.CODE_FENCE_LINE_REGEX().exec(lines[end]);
       if (closing && closing[2][0] === marker[0] && closing[2].length >= marker.length && HygieneRegex.BLANK_LINE_REGEX().test(closing[3])) break;
       end += 1;
     }
     if (end === lines.length) {
-      output.push(lines[index]);
+      output.push(lines[i]);
       continue;
     }
-    const code = lines.slice(index + 1, end).join('\n');
-    output.push(`<Code language={${JSON.stringify(language)}} code={${JSON.stringify(code)}} />`);
-    index = end;
+    output.push(`<Code language={${JSON.stringify(opening[3].trim().split(/\s+/, 1)[0] || 'text')}} code={${JSON.stringify(lines.slice(i + 1, end).join('\n'))}} />`);
+    i = end;
   }
   return output.join('\n');
 }
@@ -389,10 +389,10 @@ export function docsContentPlugin({ root, base, packageRoot }) {
       await copyAssets(docsRoot);
     },
     configureServer(server) {
-      server.middlewares.use(async (request, response, next) => {
+      server.middlewares.use(async (req, res, next) => {
         let pathname;
         try {
-          pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
+          pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
         } catch {
           next();
           return;
@@ -403,8 +403,8 @@ export function docsContentPlugin({ root, base, packageRoot }) {
         const relativePath = relative(docsRoot, file);
         if (relativePath.startsWith(`..${sep}`) || relativePath === '..' || !existsSync(file)) return next();
         try {
-          response.setHeader('Content-Type', docsAssetContentType(file));
-          response.end(await readFile(file));
+          res.setHeader('Content-Type', docsAssetContentType(file));
+          res.end(await readFile(file));
         } catch (err) {
           next(err);
         }

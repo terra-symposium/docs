@@ -1,5 +1,6 @@
 /**
  * tests/authoring/browser/docs/table.spec.ts
+ * Exercises Docs table cell editing, row operations, and persisted structure.
  */
 
 /*//////////////////////////////////////////////////
@@ -57,6 +58,7 @@ const tableFixture = [
     ],
   },
 ] satisfies Content;
+
 /*//////////////////////////////////////////////////
 TESTS
 //////////////////////////////////////////////////*/
@@ -283,9 +285,9 @@ test.describe('Docs editor table contracts', () => {
       const table = p.locator('[data-block="table"]');
       await expect(table).toBeVisible();
       await expect(table.getByRole('textbox', { name: 'Table cell 1, 1' })).toHaveValue('Name');
-      const valueCell = table.getByRole('textbox', { name: 'Table cell 2, 1' });
-      await expect(valueCell).toHaveValue('Terra');
-      await valueCell.fill('Terra Symposium');
+      const valCell = table.getByRole('textbox', { name: 'Table cell 2, 1' });
+      await expect(valCell).toHaveValue('Terra');
+      await valCell.fill('Terra Symposium');
       await expect.poll(async () => JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]')[0]?.rows?.[1]?.cells?.[0]?.content?.[0]?.children?.[0]?.text).toBe('Terra Symposium');
     });
     test('table.spec: Edit heading, rows and columns', XL_VIEWPORT_TEST, async ({ page: p }) => {

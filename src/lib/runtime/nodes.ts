@@ -15,14 +15,7 @@ import * as HygieneRegex from '../regex.mjs';
 CONFIG
 //////////////////////////////////////////////////*/
 
-/**
- * Canonical fallback `Nodes` block used when a document has no explicit graph markup.
- *
- * @remarks
- * The template keeps the editor and migration paths aligned on a minimal valid node payload.
- */
-export const EMPTY_NODES = `\n\n<Nodes\n  nodes={\`[\n    { "data": { "title": "Start" }, "id": "start", "type": "origin" }\n  ]\`}\n  edges={\`[]\`}\n  direction="TB"\n  height={400}\n/>\n\n`;
-
+// @terra-test-source docs.runtime.nodes.encode-payload
 /**
  * Encodes node payload arrays into a serializer-safe string literal.
  *
@@ -35,7 +28,6 @@ export const EMPTY_NODES = `\n\n<Nodes\n  nodes={\`[\n    { "data": { "title": "
  * A template literal keeps the payload readable while preventing mdxeditor from compacting the
  * payload back into a raw array expression during code/edit round-trips.
  */
-// @terra-test-source docs.runtime.nodes.encode-payload
 export const encodeNodesPayload = (val: unknown, compact = false): string =>
   `\`${(Array.isArray(val)
     ? compact
@@ -52,6 +44,7 @@ export const encodeNodesPayload = (val: unknown, compact = false): string =>
     .replace(HygieneRegex.REGEX_G_REGEX_18(), '\\`')
     .replace(HygieneRegex.REGEX_G_REGEX_16(), '\\$')}\``;
 
+// @terra-test-source docs.runtime.nodes.parse-payload
 /**
  * Parses a serializer-safe node payload and reports whether it was a valid array.
  *
@@ -61,22 +54,22 @@ export const encodeNodesPayload = (val: unknown, compact = false): string =>
  *
  * @remarks Accepts structured arrays and the canonical backtick-wrapped JSON form.
  */
-// @terra-test-source docs.runtime.nodes.parse-payload
 export function parseNodesPayload(val: unknown): { items: unknown[]; valid: boolean } {
   if (Array.isArray(val)) return { items: val, valid: true };
   if (typeof val !== 'string' || !val.trim()) return { items: [], valid: false };
   try {
-    const source =
+    const parsed = JSON.parse(
       val.trim().startsWith('`') && val.trim().endsWith('`')
         ? val.trim().slice(1, -1).replace(HygieneRegex.REGEX_G_REGEX_15(), '`').replace(HygieneRegex.REGEX_G_REGEX_14(), '$').replace(HygieneRegex.REGEX_G_REGEX_13(), '\\')
-        : val.trim();
-    const parsed = JSON.parse(source) as unknown;
+        : val.trim(),
+    ) as unknown;
     return Array.isArray(parsed) ? { items: parsed, valid: true } : { items: [], valid: false };
   } catch {
     return { items: [], valid: false };
   }
 }
 
+// @terra-test-source docs.runtime.nodes.decode-payload
 /**
  * Decodes a serializer-safe node payload back into an array.
  *
@@ -86,11 +79,11 @@ export function parseNodesPayload(val: unknown): { items: unknown[]; valid: bool
  *
  * @remarks Use `parseNodesPayload` when callers need to distinguish invalid data from an empty array.
  */
-// @terra-test-source docs.runtime.nodes.decode-payload
 export const decodeNodesPayload = (val: unknown): unknown[] => parseNodesPayload(val).items;
 
 const RENDERABLE_NODE_TYPES = new Set(['data', 'decision', 'erd', 'group', 'note', 'origin', 'process', 'terminal', 'terminator']);
 
+// @terra-test-source docs.runtime.nodes.validation
 /**
  * Checks that a Nodes diagram has renderable nodes and references valid endpoints.
  *
@@ -99,7 +92,6 @@ const RENDERABLE_NODE_TYPES = new Set(['data', 'decision', 'erd', 'group', 'note
  *
  * @return A reader-facing error when the graph cannot render, otherwise `undefined`.
  */
-// @terra-test-source docs.runtime.nodes.validation
 export function validateNodesBlockData(rawNodes: unknown, rawEdges: unknown): string | undefined {
   const parsedNodes = parseNodesPayload(rawNodes);
   if (!parsedNodes.valid) return 'Diagram data is invalid: nodes must be a JSON array.';
@@ -139,10 +131,12 @@ export function validateNodesBlockData(rawNodes: unknown, rawEdges: unknown): st
     if (!ids.has(edge.source) || !ids.has(edge.target)) return `Diagram data is invalid: edge "${edge.id}" refers to a missing node.`;
   }
 }
+
 /*//////////////////////////////////////////////////
 FUNCTIONS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.runtime.nodes.literal
 /**
  * Serializes a value into a compact literal suitable for inline MDX attributes.
  *
@@ -152,7 +146,6 @@ FUNCTIONS
  *
  * @remarks Keeps serialized node metadata compact enough to embed inside MDX attributes.
  */
-// @terra-test-source docs.runtime.nodes.literal
 const literal = (v: unknown): string => {
   // @terra-test-source docs.runtime.nodes.literal.array-item
   if (Array.isArray(v)) return `[${v.map(literal).join(', ')}]`;

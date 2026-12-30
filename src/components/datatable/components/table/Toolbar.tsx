@@ -23,6 +23,7 @@ import type { DataTableToolbarProps } from '../../core/types.js';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.datatable.toolbar.component
 // hygiene-ignore single-use -- Keep the toolbar exported for the DataTable page composition.
 /**
  * Renders the actions, filters, and config controls above the data table.
@@ -31,7 +32,6 @@ COMPONENTS
  *
  * @returns Toolbar element.
  */
-// @terra-test-source docs.datatable.toolbar.component
 export function DataTableToolbar({ toolbar }: { toolbar: DataTableToolbarProps }): JSX.Element {
   const {
     autosave,

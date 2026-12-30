@@ -22,6 +22,7 @@ import type { DocsExportOpts, ExportTgt } from '../../lib/types.js';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.workspace.export-dialog
 /**
  * Displays export format options and reports progress while preparing a document export.
  *
@@ -32,7 +33,6 @@ COMPONENTS
  *
  * @returns The export dialog when an export target is selected, otherwise `null`.
  */
-// @terra-test-source docs.workspace.export-dialog
 export function ExportDialog({
   target: tgt,
   setTarget: setTgt,

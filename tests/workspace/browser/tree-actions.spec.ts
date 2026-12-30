@@ -1,5 +1,6 @@
 /**
  * tests/workspace/browser/tree-actions.spec.ts
+ * Exercises workspace tree creation, mutations, and attachment controls.
  */
 /* Workspace tree actions browser contracts. */
 
@@ -7,7 +8,11 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-import { expect, test, XL_VIEWPORT_TEST, waitForWorkspaceReady } from '../../harnesses/workspace-support';
+// API
+import { expect, test, waitForWorkspaceReady } from '../../harnesses/workspace-support';
+
+// DATA
+import { XL_VIEWPORT_TEST } from '../../harnesses/workspace-support';
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -197,16 +202,16 @@ test.describe('sidebar and page organization actions', () => {
     await p.evaluate(() => {
       const key = 'docs-workspace-demo-v1';
       const state = JSON.parse(localStorage.getItem(key) ?? '{}');
-      const attachment = {
+      const attch = {
         id: 'runtime-map-attachment',
         name: 'Runtime trace.zip',
         path: '/assets/runtime-trace.zip',
         type: 'application/zip',
         size: 18,
       };
-      state.documents['runtime-map'].attachments.push(attachment);
-      state.assets[attachment.path] = {
-        ...attachment,
+      state.documents['runtime-map'].attachments.push(attch);
+      state.assets[attch.path] = {
+        ...attch,
         docId: 'runtime-map',
         bytes: [80, 75, 3, 4, 68, 79, 67, 83],
       };

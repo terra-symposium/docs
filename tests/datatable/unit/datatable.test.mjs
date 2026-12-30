@@ -1,8 +1,16 @@
+/**
+ * tests/datatable/unit/datatable.test.mjs
+ * Exercises DataTable behavior and public contracts.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  ATTR_TYPES,
-  EMPTY_VIEW_CFG,
   applyFilter,
   applyViewToSchema,
   assignCacheRows,
@@ -57,6 +65,9 @@ import {
 } from '@terra-symposium/docs/datatable';
 import { createCols, getColId } from '../../../dist/lib/components/datatable/features/columns.js';
 
+// DATA
+import { ATTR_TYPES, EMPTY_VIEW_CFG } from '@terra-symposium/docs/datatable';
+
 // @terra-test-id docs.datatable.columns.compose
 // @terra-test-id docs.datatable.columns.compose
 test('DataTable columns preserve custom position, schema order, and nested edit contracts', () => {
@@ -66,12 +77,11 @@ test('DataTable columns preserve custom position, schema order, and nested edit 
     profile: { name: 'Ada', email: 'ada@example.test' },
   };
   const updates = [];
-  const custom = [
-    { id: 'title', accessorKey: 'title', header: 'Pinned title' },
-    { id: 'actions', header: 'Actions', meta: { position: 'end' } },
-  ];
-  const columns = createCols({
-    custom,
+  const cols = createCols({
+    custom: [
+      { id: 'title', accessorKey: 'title', header: 'Pinned title' },
+      { id: 'actions', header: 'Actions', meta: { position: 'end' } },
+    ],
     data: [record],
     fields: [
       { name: 'title', type: 'text' },
@@ -87,12 +97,12 @@ test('DataTable columns preserve custom position, schema order, and nested edit 
   });
 
   assert.deepEqual(
-    columns.map(({ id }) => id),
+    cols.map(({ id }) => id),
     ['title', 'profile', 'actions'],
   );
-  assert.equal(columns[0].header, 'Pinned title');
-  assert.equal(columns[1].header, 'Profile details');
-  assert.equal(columns[1].accessorFn(record), 'Ada');
+  assert.equal(cols[0].header, 'Pinned title');
+  assert.equal(cols[1].header, 'Profile details');
+  assert.equal(cols[1].accessorFn(record), 'Ada');
   assert.equal(getColId({ id: 'stable' }), 'stable');
   assert.equal(getColId({ accessorKey: 'fallback' }), 'fallback');
   assert.equal(getColId({}), null);
@@ -109,7 +119,6 @@ test('DataTable columns preserve custom position, schema order, and nested edit 
     [],
   );
 
-  const cell = columns[1].cell({ row: { original: record }, column: { id: 'profile' } });
   const findField = (node) => {
     if (!node || typeof node !== 'object') return undefined;
     if (node.props?.attribute?.name === 'profile.name') return node;
@@ -120,16 +129,16 @@ test('DataTable columns preserve custom position, schema order, and nested edit 
     }
     return undefined;
   };
-  const nestedField = findField(cell);
+  const nestedField = findField(cols[1].cell({ row: { original: record }, column: { id: 'profile' } }));
   assert.ok(nestedField, 'nested member is rendered as an editable field');
   nestedField.props.update('Grace');
   assert.deepEqual(updates, [['row-1', 'profile.name', 'Grace']]);
-  assert.equal(columns[1].cell({ row: { original: record }, column: { id: '' } }), null);
+  assert.equal(cols[1].cell({ row: { original: record }, column: { id: '' } }), null);
 });
 
 // @terra-test-id datatable.utils.download
 test('DataTable download encodes formatted JSON and clicks a named anchor', () => {
-  const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  const prevDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
   const anchors = [];
   Object.defineProperty(globalThis, 'document', {
     configurable: true,
@@ -155,7 +164,7 @@ test('DataTable download encodes formatted JSON and clicks a named anchor', () =
     assert.equal(anchors[0].href, `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify({ title: 'A & B', nested: { count: 2 } }, null, 2))}`);
     assert.equal(anchors[0].clickCount, 1);
   } finally {
-    if (previousDocument) Object.defineProperty(globalThis, 'document', previousDocument);
+    if (prevDocument) Object.defineProperty(globalThis, 'document', prevDocument);
     else delete globalThis.document;
   }
 });
@@ -216,11 +225,11 @@ test('DataTable path extraction ignores empty arrays and scalar roots', () => {
 });
 
 test('DataTable nested assignment replaces non-object path segments', () => {
-  const target = { profile: 'legacy', tags: [{ name: 'old' }] };
-  assignNestedVal(target, '.profile..name.', 'Ada');
-  assignNestedVal(target, 'tags.0.name', 'new');
+  const tgt = { profile: 'legacy', tags: [{ name: 'old' }] };
+  assignNestedVal(tgt, '.profile..name.', 'Ada');
+  assignNestedVal(tgt, 'tags.0.name', 'new');
 
-  assert.deepEqual(target, { profile: { name: 'Ada' }, tags: { 0: { name: 'new' } } });
+  assert.deepEqual(tgt, { profile: { name: 'Ada' }, tags: { 0: { name: 'new' } } });
 });
 
 // @terra-test-id docs.datatable.records.compute-updates-new-rows
@@ -397,8 +406,9 @@ test('DataTable fields sort numerically without mutating the schema array', () =
 
 // @terra-test-id docs.datatable.view-config.create-id
 test('DataTable ID creation uses native UUIDs and its deterministic fallback shape', () => {
-  const previousCrypto = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
-  const previousRandom = Math.random;
+  const prevCrypto = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+  // hygiene-ignore single-use -- Capture the original random implementation before stubbing it so finally restores exactly that function.
+  const prevRandom = Math.random;
 
   try {
     Object.defineProperty(globalThis, 'crypto', {
@@ -411,8 +421,8 @@ test('DataTable ID creation uses native UUIDs and its deterministic fallback sha
     Math.random = () => 0.5;
     assert.equal(createId(), 'grp_i');
   } finally {
-    Math.random = previousRandom;
-    if (previousCrypto) Object.defineProperty(globalThis, 'crypto', previousCrypto);
+    Math.random = prevRandom;
+    if (prevCrypto) Object.defineProperty(globalThis, 'crypto', prevCrypto);
     else delete globalThis.crypto;
   }
 });
@@ -456,13 +466,13 @@ test('DataTable mapping replacement preserves the original object for an unmatch
 
 // @terra-test-id docs.datatable.accessor.valid
 test('DataTable field accessors, drafts, labels, aliases, and type validation have stable behavior', () => {
-  const keyColumn = { accessorKey: 'profile.name' };
-  const computedColumn = { accessorFn: (row, index) => `${index}:${row.name}` };
-  assert.equal(getAccessorKey(keyColumn), 'profile.name');
-  assert.equal(getAccessorKey(computedColumn), null);
-  assert.equal(getAccessor(computedColumn)({ name: 'Ada' }, 2), '2:Ada');
-  assert.equal(getAccessor(keyColumn), null);
-  assert.equal(hasAccessor(keyColumn), true);
+  const keyCol = { accessorKey: 'profile.name' };
+  const computedCol = { accessorFn: (row, i) => `${i}:${row.name}` };
+  assert.equal(getAccessorKey(keyCol), 'profile.name');
+  assert.equal(getAccessorKey(computedCol), null);
+  assert.equal(getAccessor(computedCol)({ name: 'Ada' }, 2), '2:Ada');
+  assert.equal(getAccessor(keyCol), null);
+  assert.equal(hasAccessor(keyCol), true);
   assert.equal(hasAccessor({ id: 'display' }), false);
   assert.deepEqual(normDraft({ _id: 'original', name: 'Ada' }, { _id: ' ', name: 'Grace' }), {
     _id: 'original',
@@ -575,16 +585,15 @@ test('DataTable record helpers clone, merge, normalize IDs, and build one comple
     normRecordIds([{ _id: '8' }, { _id: '8' }, {}, { _id: ' 9 ' }]).map(({ _id }) => _id),
     ['8', '9', '10', '11'],
   );
-  const configuration = {
-    mergeKey: 'tenant',
-    fields: [
-      { name: 'name', type: 'text' },
-      { name: 'temporary', type: 'text' },
-    ],
-    sources: [],
-  };
   const exported = createInterfaceExport({
-    configuration,
+    configuration: {
+      mergeKey: 'tenant',
+      fields: [
+        { name: 'name', type: 'text' },
+        { name: 'temporary', type: 'text' },
+      ],
+      sources: [],
+    },
     data: [{ _id: '1', name: 'After', temporary: 'draft', tenant: 'north' }],
     original: [{ _id: '1', name: 'Before', temporary: 'old', tenant: 'north' }],
     local: [{ _id: '1', name: 'Before', tenant: 'north' }],
@@ -633,12 +642,11 @@ test('DataTable shared scalar and nested-path helpers handle values without muta
   assert.equal(clone.nested[0].value, 2);
   assert.equal(toBoolean(' NO '), false);
   assert.equal(toBoolean('yes'), true);
-  const source = { profile: { name: 'Ada' } };
-  assert.equal(get(source, 'profile.name'), 'Ada');
-  assert.equal(get(source, ''), source);
-  const updated = setDeep(source, 'profile.name', 'Grace');
-  assert.equal(updated.profile.name, 'Grace');
-  assert.equal(source.profile.name, 'Ada');
+  const src = { profile: { name: 'Ada' } };
+  assert.equal(get(src, 'profile.name'), 'Ada');
+  assert.equal(get(src, ''), src);
+  assert.equal(setDeep(src, 'profile.name', 'Grace').profile.name, 'Grace');
+  assert.equal(src.profile.name, 'Ada');
   assert.equal(toStr(undefined), '');
   assert.equal(toStr({ name: 'Docs' }), '{"name":"Docs"}');
   assert.equal(toDate('not a date'), null);
@@ -653,11 +661,11 @@ test('DataTable shared scalar and nested-path helpers handle values without muta
   assert.deepEqual(collectUniqueValues([{ status: 'active' }, { status: 'active' }, {}], 'status'), ['active']);
   assert.deepEqual(extractVisibleCells({ getVisibleCells: () => ['visible'] }), ['visible']);
   assert.deepEqual(extractVisibleCells(undefined), []);
-  const target = {};
-  assert.deepEqual(assignNestedVal(target, 'also.nested', 3), undefined);
-  assignNestedVal(target, 'profile.name', 'Ada');
-  assignNestedVal(target, '', 'ignored');
-  assert.deepEqual(target, { profile: { name: 'Ada' }, also: { nested: 3 } });
+  const tgt = {};
+  assert.deepEqual(assignNestedVal(tgt, 'also.nested', 3), undefined);
+  assignNestedVal(tgt, 'profile.name', 'Ada');
+  assignNestedVal(tgt, '', 'ignored');
+  assert.deepEqual(tgt, { profile: { name: 'Ada' }, also: { nested: 3 } });
   assert.deepEqual(omitRecordKey({ a: 1, b: 2 }, 'a'), { b: 2 });
   assert.deepEqual(renameRecordKey({ a: 1, b: 2 }, 'a', 'renamed'), { b: 2, renamed: 1 });
   assert.deepEqual(replaceMappingVal({ name: 'full_name' }, 'full_name', 'display_name'), {

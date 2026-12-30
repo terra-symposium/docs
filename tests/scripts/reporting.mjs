@@ -7,6 +7,7 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
@@ -17,21 +18,21 @@ import { writeSpreadsheet } from '@terra-symposium/reporting/spreadsheet';
 const STATUSES = new Set(['passed', 'failed', 'timedOut', 'skipped', 'interrupted']);
 const DATED_REPORT_BUNDLE = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/u;
 const REPORT_STATE_SHEET = '_terra_state';
-const requireFromReporting = createRequire(createRequire(import.meta.url).resolve('@terra-symposium/reporting'));
-const ExcelJS = requireFromReporting('exceljs');
+const ExcelJS = createRequire(createRequire(import.meta.url).resolve('@terra-symposium/reporting'))('exceljs');
 
 /**
  * Reads the keyed merge state embedded in the canonical report workbook.
  *
  * @param file Workbook path.
+ *
  * @return Report state, or an empty state when the workbook has no embedded ledger.
  */
 export const readReportState = async (file) => {
   try {
     await fs.access(file);
-  } catch (error) {
-    if (error.code === 'ENOENT') return { results: [], featureFiles: [], projects: [], runDiagnostics: [] };
-    throw error;
+  } catch (err) {
+    if (err.code === 'ENOENT') return { results: [], featureFiles: [], projects: [], runDiagnostics: [] };
+    throw err;
   }
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile(file);
@@ -46,40 +47,14 @@ export const readReportState = async (file) => {
 };
 
 /**
- * Embeds the complete merge state in a very-hidden worksheet.
- *
- * @param file Workbook path.
- * @param report Canonical report state to persist.
- */
-const embedReportState = async (file, report) => {
-  const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.readFile(file);
-  const existing = workbook.getWorksheet(REPORT_STATE_SHEET);
-  if (existing) workbook.removeWorksheet(existing.id);
-  const sheet = workbook.addWorksheet(REPORT_STATE_SHEET);
-  sheet.state = 'veryHidden';
-  sheet.getCell('A1').value = 'terra-report-state-v1';
-  const serialized = JSON.stringify(report);
-  let chunk = '';
-  for (const character of serialized) {
-    if (chunk.length + character.length > 30_000) {
-      sheet.addRow([chunk]);
-      chunk = '';
-    }
-    chunk += character;
-  }
-  if (chunk) sheet.addRow([chunk]);
-  await workbook.xlsx.writeFile(file);
-};
-
-/**
  * Migrates saved results from modality-first paths to their owning domains.
  *
  * @param file Previously recorded repository-relative test path.
+ *
  * @return Current repository-relative test path.
  */
-const currentTestFile = (file) => {
-  const normalized = String(file || '').replaceAll('\\', '/');
+const currTestFile = (file) => {
+  const normPath = String(file || '').replaceAll('\\', '/');
   const moves = [
     ['tests/browser/components/terra/editor/docs/', 'tests/authoring/browser/docs/'],
     ['tests/browser/workspace/', 'tests/workspace/browser/'],
@@ -90,17 +65,22 @@ const currentTestFile = (file) => {
     ['tests/package/datatable.test.mjs', 'tests/datatable/unit/datatable.test.mjs'],
   ];
   for (const [oldPath, newPath] of moves) {
-    if (normalized === oldPath || normalized.startsWith(oldPath)) return `${newPath}${normalized.slice(oldPath.length)}`;
+    if (normPath === oldPath || normPath.startsWith(oldPath)) return `${newPath}${normPath.slice(oldPath.length)}`;
   }
-  return normalized;
+  return normPath;
 };
 
+/**
+ * Resolves a runner-supplied file path to the repository test path.
+ * @param file Runner path.
+ * @return Normalized repository-relative test path.
+ */
 const repoTestFile = (file) => {
-  const normalized = String(file || '').replaceAll('\\', '/');
-  if (normalized.startsWith('tests/')) return currentTestFile(normalized);
-  const testRoot = normalized.lastIndexOf('/tests/');
-  if (testRoot >= 0) return currentTestFile(normalized.slice(testRoot + 1));
-  return currentTestFile(path.posix.join('tests', normalized));
+  const normPath = String(file || '').replaceAll('\\', '/');
+  if (normPath.startsWith('tests/')) return currTestFile(normPath);
+  const testRoot = normPath.lastIndexOf('/tests/');
+  if (testRoot >= 0) return currTestFile(normPath.slice(testRoot + 1));
+  return currTestFile(path.posix.join('tests', normPath));
 };
 
 /**
@@ -115,12 +95,12 @@ const identity = (result) => JSON.stringify([result.domain || '', result.file, r
 /**
  * Decodes the XML entities emitted in JUnit attributes.
  *
- * @param value XML attribute value.
+ * @param val XML attribute value.
  *
  * @return Decoded attribute value.
  */
-const decodeXml = (value) =>
-  value
+const decodeXml = (val) =>
+  val
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
     .replace(/&lt;/g, '<')
@@ -130,11 +110,11 @@ const decodeXml = (value) =>
 /**
  * Parses the attributes from one JUnit XML element.
  *
- * @param source JUnit element text.
+ * @param src JUnit element text.
  *
  * @return Parsed attribute map.
  */
-const attrs = (source) => Object.fromEntries([...source.matchAll(/([\w:-]+)="([\s\S]*?)"/g)].map((match) => [match[1], decodeXml(match[2])]));
+const attrs = (src) => Object.fromEntries([...src.matchAll(/([\w:-]+)="([\s\S]*?)"/g)].map((match) => [match[1], decodeXml(match[2])]));
 
 /**
  * Maps a test file to its product or package domain.
@@ -176,11 +156,11 @@ const domainFor = (file, suite) => {
 /**
  * Normalizes result fields and paths before storing them.
  *
- * @param source Raw test result.
+ * @param src Raw test result.
  * @return Normalized test result.
  */
-const norm = (source) => {
-  const result = { ...source };
+const norm = (src) => {
+  const result = { ...src };
   const rawFile = String(result.file || 'unknown').replaceAll('\\', '/');
   result.file = rawFile === 'unknown' ? rawFile : repoTestFile(rawFile);
   result.domain ||= domainFor(result.file, result.project || '');
@@ -204,20 +184,20 @@ const norm = (source) => {
  * Stores a result screenshot inside the canonical workbook ledger.
  *
  * @param result Result whose screenshot should be copied.
+ * @param root Repository root used to resolve the screenshot path.
  * @return Result with embedded screenshot bytes and no persistent file path.
  */
 const embedScreenshot = async (result, root) => {
   if (!result.screenshot) return { ...result, screenshot: '', screenshotData: '' };
-  const source = path.resolve(root, result.screenshot);
+  const src = path.resolve(root, result.screenshot);
   try {
-    const screenshotData = await fs.readFile(source, 'base64');
-    return { ...result, screenshot: '', screenshotData };
+    return { ...result, screenshot: '', screenshotData: await fs.readFile(src, 'base64') };
   } catch {
     return {
       ...result,
       screenshot: '',
       screenshotData: '',
-      error: [result.error, `Screenshot missing: ${source}`].filter(Boolean).join('\n'),
+      error: [result.error, `Screenshot missing: ${src}`].filter(Boolean).join('\n'),
     };
   }
 };
@@ -229,41 +209,44 @@ const embedScreenshot = async (result, root) => {
  * @param next New results to upsert.
  * @param diagnostics Diagnostics from the currently imported run. This is current-state data, not history.
  * @param remove Predicate for stale records to discard.
+ * @param unitFiles Optional current canonical unit-file inventory.
+ *
+ * @return Completion after writing both canonical artifacts.
  */
 const writeCanonical = async (root, next, diagnostics = [], remove = () => false, unitFiles) => {
   const out = path.join(root, 'tests/results');
   await fs.mkdir(out, { recursive: true });
   const spreadsheet = path.join(out, 'report.xlsx');
-  let previous = await readReportState(spreadsheet);
-  previous = {
-    ...previous,
-    featureFiles: (previous.featureFiles || []).map(currentTestFile),
-    projects: (previous.projects || []).map((project) => ({
+  let prev = await readReportState(spreadsheet);
+  prev = {
+    ...prev,
+    featureFiles: (prev.featureFiles || []).map(currTestFile),
+    projects: (prev.projects || []).map((project) => ({
       ...project,
-      configuredFiles: (project.configuredFiles || []).map(currentTestFile),
+      configuredFiles: (project.configuredFiles || []).map(currTestFile),
     })),
-    results: (previous.results || []).map((item) => {
-      const file = currentTestFile(item.file);
+    results: (prev.results || []).map((item) => {
+      const file = currTestFile(item.file);
       return file === item.file ? item : { ...item, file, domain: domainFor(file, item.project) };
     }),
   };
-  previous.results = await Promise.all(previous.results.map((item) => (item.screenshot && !item.screenshotData ? embedScreenshot(item, root) : { ...item, screenshot: '' })));
-  const merged = new Map((previous.results || []).filter((item) => !remove(item)).map((item) => [identity(item), item]));
-  for (const value of next) {
-    const normalized = norm(value);
+  prev.results = await Promise.all(prev.results.map((item) => (item.screenshot && !item.screenshotData ? embedScreenshot(item, root) : { ...item, screenshot: '' })));
+  const merged = new Map((prev.results || []).filter((item) => !remove(item)).map((item) => [identity(item), item]));
+  for (const val of next) {
+    const normResult = norm(val);
     for (const [key, old] of merged) {
-      if (old.file === normalized.file && old.project === normalized.project && old.title === normalized.title && old.viewport === normalized.viewport) merged.delete(key);
+      if (old.file === normResult.file && old.project === normResult.project && old.title === normResult.title && old.viewport === normResult.viewport) merged.delete(key);
     }
-    merged.set(identity(normalized), await embedScreenshot(normalized, root));
+    merged.set(identity(normResult), await embedScreenshot(normResult, root));
   }
   const results = [...merged.values()].sort((a, b) => identity(a).localeCompare(identity(b)));
   const projectFiles = new Map();
-  for (const item of previous.projects || []) projectFiles.set(item.name, new Set(item.configuredFiles || []));
+  for (const item of prev.projects || []) projectFiles.set(item.name, new Set(item.configuredFiles || []));
   for (const result of next) {
-    const normalized = norm(result);
-    const files = projectFiles.get(normalized.project) || new Set();
-    files.add(normalized.file);
-    projectFiles.set(normalized.project, files);
+    const normResult = norm(result);
+    const files = projectFiles.get(normResult.project) || new Set();
+    files.add(normResult.file);
+    projectFiles.set(normResult.project, files);
   }
   if (unitFiles) {
     for (const name of ['docs-unit', 'skills-unit']) {
@@ -274,7 +257,7 @@ const writeCanonical = async (root, next, diagnostics = [], remove = () => false
   const report = {
     featureFiles: [
       ...new Set([
-        ...(previous.featureFiles || []).filter((file) => !unitFiles || !/^(?:tests|packages\/skills\/tests)\/.*\.test\.mjs$/u.test(file) || unitFiles.has(file)),
+        ...(prev.featureFiles || []).filter((file) => !unitFiles || !/^(?:tests|packages\/skills\/tests)\/.*\.test\.mjs$/u.test(file) || unitFiles.has(file)),
         ...[...projectFiles.values()].flatMap((files) => [...files]),
         ...results.map((result) => result.file),
       ]),
@@ -291,15 +274,14 @@ const writeCanonical = async (root, next, diagnostics = [], remove = () => false
   const tempSlideshow = `${slideshow}.${process.pid}.tmp.pptx`;
   const staging = path.join(out, '.staging');
   await fs.mkdir(staging, { recursive: true });
-  const stagingImages = await fs.mkdtemp(path.join(staging, 'report-images-'));
+  const stagingImgs = await fs.mkdtemp(path.join(staging, 'report-images-'));
   try {
     // The shared reporter creates one sheet for every `file`. Keep source files
     // in the row's Groups cell while collapsing the workbook's sheet key to the
     // owning product domain. The very-hidden workbook sheet retains lossless paths and merge state.
-    const domains = [...new Set(report.results.map((result) => result.domain))].sort();
-    const workbookReport = {
+    await writeSpreadsheet(tempSpreadsheet, {
       ...report,
-      featureFiles: domains,
+      featureFiles: [...new Set(report.results.map((result) => result.domain))].sort(),
       results: report.results.map((result) => {
         const workbookResult = {
           ...result,
@@ -309,21 +291,40 @@ const writeCanonical = async (root, next, diagnostics = [], remove = () => false
         delete workbookResult.screenshotData;
         return workbookResult;
       }),
-    };
-    await writeSpreadsheet(tempSpreadsheet, workbookReport);
+    });
     const visualResults = [];
     for (const [index, result] of results.entries()) {
       if (!result.screenshotData) continue;
-      const screenshot = path.join(stagingImages, `${index}.png`);
+      const screenshot = path.join(stagingImgs, `${index}.png`);
       await fs.writeFile(screenshot, Buffer.from(result.screenshotData, 'base64'));
       visualResults.push({ ...result, screenshot });
     }
-    await embedReportState(tempSpreadsheet, report);
+    // Embed the original lossless merge state in a hidden worksheet before publishing the workbook.
+    {
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.readFile(tempSpreadsheet);
+      const existing = workbook.getWorksheet(REPORT_STATE_SHEET);
+      if (existing) workbook.removeWorksheet(existing.id);
+      const sheet = workbook.addWorksheet(REPORT_STATE_SHEET);
+      sheet.state = 'veryHidden';
+      sheet.getCell('A1').value = 'terra-report-state-v1';
+      const serialized = JSON.stringify(report);
+      let chunk = '';
+      for (const character of serialized) {
+        if (chunk.length + character.length > 30_000) {
+          sheet.addRow([chunk]);
+          chunk = '';
+        }
+        chunk += character;
+      }
+      if (chunk) sheet.addRow([chunk]);
+      await workbook.xlsx.writeFile(tempSpreadsheet);
+    }
     await writeSlideshow(tempSlideshow, visualResults);
     await fs.rename(tempSpreadsheet, spreadsheet);
     await fs.rename(tempSlideshow, slideshow);
   } finally {
-    await Promise.all([tempSpreadsheet, tempSlideshow, stagingImages].map((file) => fs.rm(file, { recursive: true, force: true })));
+    await Promise.all([tempSpreadsheet, tempSlideshow, stagingImgs].map((file) => fs.rm(file, { recursive: true, force: true })));
     await fs.rmdir(staging).catch(() => {});
   }
   await fs.rm(path.join(out, 'images'), { recursive: true, force: true });
@@ -335,6 +336,7 @@ const writeCanonical = async (root, next, diagnostics = [], remove = () => false
  * @param reportFile Playwright JSON report path.
  * @param root Repository root.
  * @param reconcileLegacyDomains Drop legacy rows assigned to the generic browser domain.
+ * @param reconcileFiles Replace stale results for each selected browser file scope.
  *
  * @return Number of imported results.
  */
@@ -348,10 +350,9 @@ export const mergePlaywrightJson = async (reportFile, root = process.cwd(), reco
         const results = test.results || [];
         const attempt = results.at(-1) || {};
         const viewport = String(test.projectName || '').match(/-(mobile|md|xl)$/)?.[1] || 'browser';
-        const attachment = [...(attempt.attachments || [])].reverse().find((item) => String(item.contentType || '').startsWith('image/') && item.path);
+        const attch = [...(attempt.attachments || [])].reverse().find((item) => String(item.contentType || '').startsWith('image/') && item.path);
         const rawStatus = test.status === 'unexpected' ? 'failed' : test.status === 'skipped' ? 'skipped' : attempt.status;
-        const rawFile = spec.file || spec.location?.file || suite.file || suite.location?.file || 'unknown';
-        const file = repoTestFile(rawFile);
+        const file = repoTestFile(spec.file || spec.location?.file || suite.file || suite.location?.file || 'unknown');
         incoming.push({
           browserErrors: '',
           domain: domainFor(file, 'browser'),
@@ -364,11 +365,11 @@ export const mergePlaywrightJson = async (reportFile, root = process.cwd(), reco
           groups: titles.filter(Boolean).join(' › '),
           project: test.projectName || 'browser',
           retry: Math.max(0, results.length - 1),
-          screenshot: attachment?.path || '',
+          screenshot: attch?.path || '',
           status: rawStatus === 'timedOut' ? 'timedOut' : STATUSES.has(rawStatus) ? rawStatus : 'interrupted',
           terminalErrors: '',
           title: spec.title || 'Untitled browser test',
-          visual: attachment ? 'Screenshot' : 'No visual surface',
+          visual: attch ? 'Screenshot' : 'No visual surface',
           viewport,
           viewportSize: viewport,
         });
@@ -377,6 +378,7 @@ export const mergePlaywrightJson = async (reportFile, root = process.cwd(), reco
     for (const child of suite.suites || []) visit(child, titles);
   };
   for (const suite of report.suites || []) visit(suite);
+  // hygiene-ignore single-use -- Build the immutable set before report reconciliation; the predicate is invoked repeatedly for existing rows.
   const updatedScopes = new Set(incoming.map((item) => `${item.file}\0${item.project}\0${item.viewport}`));
   await writeCanonical(root, incoming, [], (item) => (reconcileLegacyDomains && item.domain === 'browser') || (reconcileFiles && updatedScopes.has(`${item.file}\0${item.project}\0${item.viewport}`)));
   return incoming.length;
@@ -388,6 +390,7 @@ export const mergePlaywrightJson = async (reportFile, root = process.cwd(), reco
  * @param files JUnit XML input files.
  * @param root Repository root.
  * @param diagnostics Diagnostics to include in the report.
+ * @param reconcileFiles Replace stale rows for executed or removed unit files.
  *
  * @return Number of imported results.
  */
@@ -429,16 +432,16 @@ export const mergeJUnitFiles = async (files, root = process.cwd(), diagnostics =
   // hygiene-ignore single-use -- Precompute the executed-file set once for the stale-row predicate.
   const updatedUnitFiles = new Set(incoming.filter((item) => item.project === 'docs-unit' || item.project === 'skills-unit').map((item) => norm(item).file));
   const unitFiles = new Set();
-  const visit = async (directory) => {
+  const visit = async (dir) => {
     let entries;
     try {
-      entries = await fs.readdir(directory, { withFileTypes: true });
-    } catch (error) {
-      if (error.code === 'ENOENT') return;
-      throw error;
+      entries = await fs.readdir(dir, { withFileTypes: true });
+    } catch (err) {
+      if (err.code === 'ENOENT') return;
+      throw err;
     }
     for (const entry of entries) {
-      const absolute = path.join(directory, entry.name);
+      const absolute = path.join(dir, entry.name);
       if (entry.isDirectory()) await visit(absolute);
       else if (entry.isFile() && /^.+\.test\.mjs$/u.test(entry.name)) unitFiles.add(path.relative(root, absolute).replaceAll('\\', '/'));
     }
@@ -467,26 +470,30 @@ export const pruneDatedReportBundles = async (resultsRoot) => {
   let entries;
   try {
     entries = await fs.readdir(resultsRoot, { withFileTypes: true });
-  } catch (error) {
-    if (error.code === 'ENOENT') return 0;
-    throw error;
+  } catch (err) {
+    if (err.code === 'ENOENT') return 0;
+    throw err;
   }
   let removed = 0;
   for (const entry of entries) {
     if (!entry.isDirectory() || !DATED_REPORT_BUNDLE.test(entry.name)) continue;
-    const directory = path.join(resultsRoot, entry.name);
-    const hasReport = await Promise.all(
-      ['report.xlsx', 'report.pptx'].map(async (name) => {
-        try {
-          await fs.access(path.join(directory, name));
-          return true;
-        } catch {
-          return false;
-        }
-      }),
-    );
-    if (!hasReport.some(Boolean)) continue;
-    await fs.rm(directory, { recursive: true, force: true });
+    const dir = path.join(resultsRoot, entry.name);
+    if (
+      !(
+        await Promise.all(
+          ['report.xlsx', 'report.pptx'].map(async (name) => {
+            try {
+              await fs.access(path.join(dir, name));
+              return true;
+            } catch {
+              return false;
+            }
+          }),
+        )
+      ).some(Boolean)
+    )
+      continue;
+    await fs.rm(dir, { recursive: true, force: true });
     removed++;
   }
   return removed;

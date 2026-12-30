@@ -3,9 +3,17 @@
  * Shared attachment category and filter defaults.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ATTCH_TYPES, $attachmentFilter } from '../../dist/lib/lib/workspace/attachments.js';
+import { $attachmentFilter } from '../../dist/lib/lib/workspace/attachments.js';
+
+// DATA
+import { ATTCH_TYPES } from '../../dist/lib/lib/workspace/attachments.js';
 
 // @terra-test-id docs.workspace.attachments.filter-defaults
 test('docs.workspace.attachments.filter-defaults exposes all categories and initializes an independent active filter', () => {

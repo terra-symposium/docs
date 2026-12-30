@@ -1,5 +1,6 @@
 /**
  * tests/authoring/browser/docs/accordion.spec.ts
+ * Exercises Markdown accordions and nested editor content in the browser.
  */
 
 /*//////////////////////////////////////////////////

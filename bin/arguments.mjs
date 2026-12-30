@@ -3,7 +3,7 @@
  * Separates Docs-owned flags from switches forwarded to Astro.
  */
 
-// hygiene-ignore single-use -- The CLI and its argument-parser contract tests import this named function across module boundaries.
+// @terra-test-source docs.tooling.arguments.parse
 /**
  * Routes flags consumed by Docs away from Astro-only switches so each process
  * receives the options it owns.
@@ -15,7 +15,6 @@
  *
  * @throws {Error} When a Docs option that requires a value is missing one.
  */
-// @terra-test-source docs.tooling.arguments.parse
 export function parseDocsArguments(args) {
   const opts = new Map();
   const passthrough = [];

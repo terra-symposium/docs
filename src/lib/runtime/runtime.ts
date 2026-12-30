@@ -31,6 +31,7 @@ CONFIG
 
 // @terra-test-source docs.runtime.cn
 export const cn = stylingCn;
+// @terra-test-source docs.runtime.is-rec
 /**
  * Narrows a non-array object to the record shape used for host payload inspection.
  *
@@ -38,8 +39,8 @@ export const cn = stylingCn;
  *
  * @returns Whether it is a non-null, non-array object.
  */
-// @terra-test-source docs.runtime.is-rec
 export const isRec = (val: unknown): val is Record<string, unknown> => Boolean(val && typeof val === 'object' && !Array.isArray(val));
+// @terra-test-source docs.runtime.is-string
 /**
  * Narrows unknown input to a string without coercing other values.
  *
@@ -47,8 +48,8 @@ export const isRec = (val: unknown): val is Record<string, unknown> => Boolean(v
  *
  * @returns Whether the input is a string.
  */
-// @terra-test-source docs.runtime.is-string
 export const isString = (val: unknown): val is string => typeof val === 'string';
+// @terra-test-source docs.runtime.is-number
 /**
  * Narrows unknown input to a finite number accepted by Docs metadata.
  *
@@ -56,8 +57,8 @@ export const isString = (val: unknown): val is string => typeof val === 'string'
  *
  * @returns Whether it is a finite number.
  */
-// @terra-test-source docs.runtime.is-number
 export const isNumber = (val: unknown): val is number => typeof val === 'number' && Number.isFinite(val);
+// @terra-test-source docs.runtime.validate-type
 /**
  * Checks an input's JavaScript type against an allowed list.
  *
@@ -66,8 +67,8 @@ export const isNumber = (val: unknown): val is number => typeof val === 'number'
  *
  * @returns Whether its type appears in `types`.
  */
-// @terra-test-source docs.runtime.validate-type
 export const validateType = (types: readonly string[], val: unknown): boolean => types.includes(typeof val);
+// @terra-test-source docs.runtime.warn
 /**
  * Writes a tagged diagnostic to the browser console without changing control flow.
  *
@@ -77,8 +78,8 @@ export const validateType = (types: readonly string[], val: unknown): boolean =>
  *
  * @returns No value; emits the diagnostic through `console.warn`.
  */
-// @terra-test-source docs.runtime.warn
 export const warn = (tag: string, msg: string, detail?: unknown): void => console.warn(`[${tag}] ${msg}`, detail ?? '');
+// @terra-test-source docs.runtime.log-err
 /**
  * Writes a tagged error diagnostic to the browser console without swallowing the error.
  *
@@ -88,8 +89,8 @@ export const warn = (tag: string, msg: string, detail?: unknown): void => consol
  *
  * @returns No value; emits the diagnostic through `console.error`.
  */
-// @terra-test-source docs.runtime.log-err
 export const logErr = (tag: string, msg: string, detail?: unknown): void => console.error(`[${tag}] ${msg}`, detail ?? '');
+// @terra-test-source docs.runtime.error-message
 /**
  * Extracts a useful message from common thrown values or falls back to caller text.
  *
@@ -98,8 +99,8 @@ export const logErr = (tag: string, msg: string, detail?: unknown): void => cons
  *
  * @returns The extracted or fallback message.
  */
-// @terra-test-source docs.runtime.error-message
 export const errorMessage = (reason: unknown, fallback: string): string => (reason instanceof Error ? reason.message : isRec(reason) && typeof reason.message === 'string' ? reason.message : fallback);
+// @terra-test-source docs.runtime.create-trace
 /**
  * Creates a debug logger scoped to one subsystem and enabled by the caller's trace flag.
  *
@@ -108,13 +109,13 @@ export const errorMessage = (reason: unknown, fallback: string): string => (reas
  *
  * @returns A logger that accepts an event and optional details.
  */
-// @terra-test-source docs.runtime.create-trace
 export const createTrace =
   (scope: string, enabled: boolean) =>
   // @terra-test-source docs.runtime.create-trace.logger
   (event: string, detail?: unknown): void => {
     if (enabled) console.debug(`[${scope}] ${event}`, detail ?? '');
   };
+// @terra-test-source docs.runtime.notify
 /**
  * Dispatches the shared Docs error-notification event when a browser document is available.
  *
@@ -123,7 +124,6 @@ export const createTrace =
  *
  * @returns Nothing; dispatches `docs:notify` only in a browser document.
  */
-// @terra-test-source docs.runtime.notify
 export const notify = ({ error: reason, fallback }: { error: unknown; fallback: string }): void => {
   if (typeof document !== 'undefined')
     document.dispatchEvent(
@@ -132,6 +132,7 @@ export const notify = ({ error: reason, fallback }: { error: unknown; fallback: 
       }),
     );
 };
+// @terra-test-source docs.runtime.canonical-id
 /**
  * Produces a lowercase route-safe ID while preserving letters, digits, underscores, and hyphens.
  *
@@ -139,12 +140,12 @@ export const notify = ({ error: reason, fallback }: { error: unknown; fallback: 
  *
  * @returns Trimmed lowercase ID with unsupported characters replaced by hyphens.
  */
-// @terra-test-source docs.runtime.canonical-id
 export const canonicalId = (val: string): string =>
   val
     .trim()
     .replace(/[^a-z0-9_-]/gi, '-')
     .toLowerCase();
+// @terra-test-source docs.runtime.norm-arc-graph
 /**
  * Retains the graph type for call sites whose graph payload already has a validated shape.
  *
@@ -152,21 +153,20 @@ export const canonicalId = (val: string): string =>
  *
  * @returns The same graph reference and type.
  */
-// @terra-test-source docs.runtime.norm-arc-graph
 export const normArcGraph = <T>(graph: T): T => graph;
-// hygiene-ignore single-use -- This exported runtime probe is a module API and defers DOM access until invocation.
+// @terra-test-source docs.runtime.is-dark-mode
 /**
  * Reports whether the document root currently carries Styling's dark theme class.
  *
  * @returns `true` when `document.documentElement` has the `dark` class.
  */
-// @terra-test-source docs.runtime.is-dark-mode
 export const isDarkMode = (): boolean => typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
 
 /*//////////////////////////////////////////////////
 HELPERS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.runtime.resolved-edges
 /**
  * Drops edges with missing endpoints and connects unconnected content nodes to a terminal node.
  *
@@ -174,7 +174,6 @@ HELPERS
  *
  * @return Edges whose source and target remain visible, including generated terminal connections.
  */
-// @terra-test-source docs.runtime.resolved-edges
 export function resolvedEdges(graph: unknown): ArcEdge[] {
   const record = isRec(graph) ? graph : {};
   const nodes: ArcNode[] = Array.isArray(record.nodes)
@@ -225,12 +224,12 @@ export function resolvedEdges(graph: unknown): ArcEdge[] {
   ];
 }
 
+// @terra-test-source docs.runtime.set-document-title
 /**
  * Sets the browser title using the active host's site title as its suffix.
  *
  * @param title Current document title, or an empty string for the host title alone.
  */
-// @terra-test-source docs.runtime.set-document-title
 export function setDocumentTitle(title: string): void {
   const siteTitle = getDocsHostAdapter()?.siteTitle ?? 'Terra Symposium';
   document.title = title ? `${title} | ${siteTitle}` : siteTitle;

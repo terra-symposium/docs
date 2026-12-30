@@ -96,51 +96,6 @@ const storageKey = (val: string): string => {
     return val.replace(G_REGEX(), '') || 'index.mdx';
   }
 };
-function treesFromNav(nodes: DocsNavNode[]): DocsTree[] {
-  const toLeaf = (node: DocsNavNode): DocsLeaf | null =>
-    node.href
-      ? {
-          ...(node.id ? { id: node.id } : {}),
-          ...(node.path ? { path: node.path } : {}),
-          title: node.title,
-          href: node.href,
-          ...(node.description ? { description: node.description } : {}),
-          ...(node.hue !== undefined ? { hue: node.hue } : {}),
-          ...(node.updatedAt ? { updatedAt: node.updatedAt } : {}),
-          ...(node.attachments ? { attachments: node.attachments } : {}),
-        }
-      : null;
-  return nodes.map((node) => {
-    const branches: DocsTree['branches'] = [];
-    let leaves: DocsLeaf[] = [];
-    for (const child of node.children ?? []) {
-      if (child.children?.length) {
-        if (leaves.length) {
-          branches.push({ title: 'Pages', leaves });
-          leaves = [];
-        }
-        branches.push({
-          title: child.title,
-          ...(child.id ? { id: child.id } : {}),
-          ...(child.path ? { path: child.path } : {}),
-          ...(child.hue !== undefined ? { hue: child.hue } : {}),
-          leaves: child.children.map(toLeaf).filter((leaf): leaf is DocsLeaf => leaf !== null),
-        });
-      } else {
-        const leaf = toLeaf(child);
-        if (leaf) leaves.push(leaf);
-      }
-    }
-    if (leaves.length) branches.push({ title: 'Pages', leaves });
-    return {
-      title: node.title,
-      ...(node.id ? { id: node.id } : {}),
-      ...(node.path ? { path: node.path } : {}),
-      ...(node.hue !== undefined ? { hue: node.hue } : {}),
-      branches: branches.length ? branches : [{ title: node.title, leaves: [node].map(toLeaf).filter((leaf): leaf is DocsLeaf => leaf !== null) }],
-    };
-  });
-}
 // Static content rendering
 /**
  * Checks whether React children contain a node that can produce visible output.
@@ -274,7 +229,53 @@ export function DocsStaticWorkspace({
   useEffect(() => setEdited(null), [currPath, srcMd, md]);
   const origSrc = srcMd ?? md;
   const srcBody = splitMdSrc(edited?.markdown ?? origSrc).body;
-  const workspaceSects = trees.length ? trees : treesFromNav(nodes);
+  const workspaceSects = trees.length
+    ? trees
+    : ((): DocsTree[] => {
+        const toLeaf = (node: DocsNavNode): DocsLeaf | null =>
+          node.href
+            ? {
+                ...(node.id ? { id: node.id } : {}),
+                ...(node.path ? { path: node.path } : {}),
+                title: node.title,
+                href: node.href,
+                ...(node.description ? { description: node.description } : {}),
+                ...(node.hue !== undefined ? { hue: node.hue } : {}),
+                ...(node.updatedAt ? { updatedAt: node.updatedAt } : {}),
+                ...(node.attachments ? { attachments: node.attachments } : {}),
+              }
+            : null;
+        return nodes.map((node) => {
+          const branches: DocsTree['branches'] = [];
+          let leaves: DocsLeaf[] = [];
+          for (const child of node.children ?? []) {
+            if (child.children?.length) {
+              if (leaves.length) {
+                branches.push({ title: 'Pages', leaves });
+                leaves = [];
+              }
+              branches.push({
+                title: child.title,
+                ...(child.id ? { id: child.id } : {}),
+                ...(child.path ? { path: child.path } : {}),
+                ...(child.hue !== undefined ? { hue: child.hue } : {}),
+                leaves: child.children.map(toLeaf).filter((leaf): leaf is DocsLeaf => leaf !== null),
+              });
+            } else {
+              const leaf = toLeaf(child);
+              if (leaf) leaves.push(leaf);
+            }
+          }
+          if (leaves.length) branches.push({ title: 'Pages', leaves });
+          return {
+            title: node.title,
+            ...(node.id ? { id: node.id } : {}),
+            ...(node.path ? { path: node.path } : {}),
+            ...(node.hue !== undefined ? { hue: node.hue } : {}),
+            branches: branches.length ? branches : [{ title: node.title, leaves: [node].map(toLeaf).filter((leaf): leaf is DocsLeaf => leaf !== null) }],
+          };
+        });
+      })();
   const currKey = routeKey(currPath);
   const allLeaves = workspaceSects.flatMap((s, v) =>
     s.branches.flatMap((group, i) =>
@@ -316,8 +317,6 @@ export function DocsStaticWorkspace({
   const effectivePageDesc = edited?.description ?? pageDesc ?? a?.leaf.description;
   const docContent = edited ? mdToDocsVal(srcBody) : Array.isArray(content) ? content : mdToDocsVal(srcBody);
   const mdSrc = edited?.markdown.trim() ? srcBody : md.trim() ? md : Array.isArray(content) ? docsValToMd(content as Parameters<typeof docsValToMd>[0]) : '';
-  const viewMarkdown = readmeAsIndex ? withoutLeadingDuplicateTitle(mdSrc, initialTitle) : mdSrc;
-  // hygiene-ignore single-use -- Resolve asset URLs before choosing the render fallback; moving this call into the edited branch would defer source validation.
   const editedPreview = srcPath ? siteImageUrls(srcBody, srcPath, rootPath) : srcBody;
   const markdownOpts = {
     ...(blockGuidanceEntries ? { blockGuidanceEntries } : {}),
@@ -326,7 +325,7 @@ export function DocsStaticWorkspace({
     (edited ? <DocsMd markdown={readmeAsIndex ? withoutLeadingDuplicateTitle(editedPreview, initialTitle) : editedPreview} options={markdownOpts} /> : undefined) ??
     renderContent ??
     (hasRenderableChildren(children) ? children : undefined) ??
-    (mdSrc ? <DocsMd markdown={viewMarkdown} options={markdownOpts} /> : undefined);
+    (mdSrc ? <DocsMd markdown={readmeAsIndex ? withoutLeadingDuplicateTitle(mdSrc, initialTitle) : mdSrc} options={markdownOpts} /> : undefined);
   const readyContent = contentSlot !== undefined || staticContent ? <StaticContentSlot key={currPath}>{contentSlot ?? null}</StaticContentSlot> : undefined;
   const tree: DocsHostTreeNode[] = workspaceSects.map((s) => {
     const sectionId = s.id ?? slug(s.title);
@@ -477,7 +476,7 @@ export function DocsStaticWorkspace({
         if (req?.type === 'nav') data = tree;
         else if (req?.type === 'folderEntries') {
           const folder = (req.path ?? '').replace(G_REGEX(), '');
-          data = allLeaves.filter((i) => !folder || (i.leaf.path ?? i.leaf.href).replace(/^\/+/, '').startsWith(`${folder}/`)).map((i) => i.leaf.path ?? i.leaf.href);
+          data = allLeaves.filter((i) => !folder || (i.leaf.path ?? i.leaf.href).replace(HygieneRegex.REGEX_PATTERN_REGEX_6(), '').startsWith(`${folder}/`)).map((i) => i.leaf.path ?? i.leaf.href);
         } else data = [];
       } else if (op === 'read.doc.get') {
         const sel = leafForPath((input as { path?: string } | undefined)?.path) ?? a?.leaf;

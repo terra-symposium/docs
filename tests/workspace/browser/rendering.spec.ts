@@ -1,5 +1,6 @@
 /**
  * tests/workspace/browser/rendering.spec.ts
+ * Checks workspace visual rendering and authored Docs content in the browser.
  */
 /* Workspace rendering browser contracts. */
 
@@ -7,7 +8,11 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-import { expect, test, XL_VIEWPORT_TEST, DESKTOP_BREAKPOINT_TEST, waitForWorkspaceReady } from '../../harnesses/workspace-support';
+// API
+import { expect, test, waitForWorkspaceReady } from '../../harnesses/workspace-support';
+
+// DATA
+import { XL_VIEWPORT_TEST, DESKTOP_BREAKPOINT_TEST } from '../../harnesses/workspace-support';
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -114,21 +119,10 @@ test.describe('read-only routes, Markdown, and responsive rendering', () => {
       },
     },
     async ({ page: p }) => {
-      await p.goto('/workspace-readonly/');
+      await p.goto('/workspace-single-section/');
       await expect(p.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
-      await expect.poll(() => p.evaluate(() => localStorage.getItem('docs-workspace-demo-v1'))).not.toBeNull();
-      if ((p.viewportSize()?.width ?? 0) < 768) await p.getByRole('button', { name: 'Toggle Sidebar' }).click();
-      const sectionSelect = p.getByRole('combobox', { name: 'Tree' });
-      await expect(sectionSelect).toBeVisible();
-      await p.evaluate(() => {
-        const key = 'docs-workspace-demo-v1';
-        const fixture = JSON.parse(localStorage.getItem(key) ?? '{}');
-        fixture.tree = fixture.tree.slice(0, 1);
-        localStorage.setItem(key, JSON.stringify(fixture));
-        window.dispatchEvent(new CustomEvent('docs-fixture-updated'));
-      });
-      await expect(sectionSelect).toHaveCount(0);
-      await expect(p.getByRole('link', { name: 'Salesphere Docs', exact: true })).toBeVisible();
+      await expect(p.locator('[aria-label="Tree"]')).toBeHidden();
+      await expect(p.locator('[data-docs-shell]')).toBeVisible();
     },
   );
   test('local Markdown thematic breaks render as visible dividers in the Docs workspace', XL_VIEWPORT_TEST, async ({ page: p }) => {
@@ -336,7 +330,7 @@ test.describe('read-only routes, Markdown, and responsive rendering', () => {
               '',
               '<Nodes direction="TB" nodes={[{"id":"orange-node","type":"terminator","data":{"title":"Orange section node","href":"/#green-page"}},{"id":"primary-node","type":"process","data":{"title":"Primary section node","href":"/#green-page"}}]} edges={[]} height={240} />',
               '',
-              ...Array.from({ length: 36 }, (_, index) => `Long page background check ${index + 1}.`),
+              ...Array.from({ length: 36 }, (_, i) => `Long page background check ${i + 1}.`),
             ].join('\n\n'),
           },
           {

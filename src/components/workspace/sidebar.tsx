@@ -475,7 +475,6 @@ export function Nav({
     }
     return sects[0];
   }, [sects, sectsMap, viewedSecId, urlIds.sectionId]);
-  const sidebarTreeMatchesPage = aViewed?.origName === urlIds.sectionId;
   const children = useMemo(() => {
     return aViewed?.type === 'branch' ? aViewed.children : [];
   }, [aViewed]);
@@ -1090,7 +1089,7 @@ export function Nav({
         prevTree = c;
         const nTree = JSON.parse(JSON.stringify(c)) as Tree[];
         const sibs = getSiblings(nTree, pNorm);
-        const idx = sibs.findIndex((n) => n.type === 'branch' && [pNorm, n.origName].filter(Boolean).join('/') === f);
+        const idx = sibs.findIndex((n) => n.type === 'branch' && (n.path === n.origName ? n.origName : [pNorm, n.origName].filter(Boolean).join('/')) === f);
         if (idx !== -1) sibs.splice(idx, 1);
         return nTree;
       });
@@ -1241,6 +1240,34 @@ export function Nav({
                 parentId: aParentId,
               })) as ActionRes<Md>;
               if (err || !data) throw err || new Error('Failed to create Docs leaf.');
+              const stableLeafId = typeof data.id === 'string' ? data.id : typeof data._id === 'string' ? data._id : '';
+              if (stableLeafId && stableLeafId !== tLeafId) {
+                const stableRoute = buildRoute(sectId, aParentId === sectId ? undefined : aParentId, stableLeafId);
+                const stableUrl = new URL(stableRoute, window.location.origin);
+                stableUrl.searchParams.set('mode', 'edit');
+                memoryDrafts.delete(url);
+                memoryDrafts.set(stableRoute, {
+                  source: typeof data.source === 'string' ? data.source : '',
+                  draft: { content: Array.isArray(data.content) ? data.content : [], description: data.description || '', path: data.path || dPath, title: data.title || name },
+                  metadata: { ...data, pathname: stableRoute },
+                });
+                $unsavedDrafts.setKey(stableRoute, false);
+                window.history.replaceState(null, '', stableUrl.toString());
+                document.dispatchEvent(
+                  new CustomEvent('docs:navigate', {
+                    detail: {
+                      url: stableRoute,
+                      pathname: stableRoute,
+                      path: data.path || dPath,
+                      title: data.title || name,
+                      description: data.description || '',
+                      source: typeof data.source === 'string' ? data.source : '',
+                      content: Array.isArray(data.content) ? data.content : [],
+                      compiledMDX: '',
+                    },
+                  }),
+                );
+              }
               setTimeout(() => {
                 void refreshTree();
               }, 2500);
@@ -1407,7 +1434,7 @@ export function Nav({
               for (const n of nodes) {
                 if (n.type === 'leaf' && n.path === tgtPath) return currPath || '.';
                 if (n.type === 'branch' && n.children) {
-                  const found = findParentPath(n.children, tgtPath, currPath ? `${currPath}/${n.origName}` : n.origName);
+                  const found = findParentPath(n.children, tgtPath, n.path === n.origName ? n.origName : currPath ? `${currPath}/${n.origName}` : n.origName);
                   if (found) return found;
                 }
               }
@@ -1423,7 +1450,7 @@ export function Nav({
         const tgtSibs = getSiblings(nTree, v);
         let iIdx = tgtSibs.length;
         if (t) {
-          const tgtIdx = tgtSibs.findIndex((n) => (n.type === 'leaf' ? n.path === t : n.type === 'branch' && [v, n.origName].filter(Boolean).join('/') === t));
+          const tgtIdx = tgtSibs.findIndex((n) => (n.type === 'leaf' ? n.path === t : n.type === 'branch' && (n.path === n.origName ? n.origName : [v, n.origName].filter(Boolean).join('/')) === t));
           if (tgtIdx !== -1) iIdx = (r ?? 'before') === 'before' ? tgtIdx : tgtIdx + 1;
         }
         if (movedNode) tgtSibs.splice(iIdx, 0, movedNode);
@@ -1497,12 +1524,12 @@ export function Nav({
       try {
         const nTree = JSON.parse(JSON.stringify(tree)) as Tree[];
         const oldSibs = getSiblings(nTree, p);
-        const srcIdx = oldSibs.findIndex((n) => (n.type === 'branch' ? [p, n.origName].filter(Boolean).join('/') === f : false));
+        const srcIdx = oldSibs.findIndex((n) => (n.type === 'branch' ? (n.path === n.origName ? n.origName : [p, n.origName].filter(Boolean).join('/')) === f : false));
         let movedNode = null;
         if (srcIdx !== -1) movedNode = oldSibs.splice(srcIdx, 1)[0];
         const tgtSibs = getSiblings(nTree, t);
         let iIdx = tgtSibs.length;
-        const tIdx = tgtSibs.findIndex((n) => n.type === 'branch' && [t, n.origName].filter(Boolean).join('/') === r);
+        const tIdx = tgtSibs.findIndex((n) => n.type === 'branch' && (n.path === n.origName ? n.origName : [t, n.origName].filter(Boolean).join('/')) === r);
         if (tIdx !== -1) iIdx = (v ?? 'before') === 'before' ? tIdx : tIdx + 1;
         if (movedNode) tgtSibs.splice(iIdx, 0, movedNode);
         setTree(nTree);
@@ -1717,7 +1744,7 @@ export function Nav({
       mvBranch,
       mvLeaf,
       cPathname,
-      sidebarTreeMatchesPage,
+      aViewed?.origName === urlIds.sectionId,
       refreshTree,
       permission,
       openCreate,
@@ -3509,8 +3536,9 @@ export function Nav({
                 <CtxMenu>
                   <CtxMenuTrigger asChild>
                     <SelectTrigger
-                      className="w-full"
+                      className={cn('w-full', permission === 'read' && tree.length <= 1 && 'hidden')}
                       aria-label="Tree"
+                      hidden={permission === 'read' && tree.length <= 1}
                       data-docs-navigation="true"
                       onPointerDown={(e) => {
                         if (e.button === 0) setSectionOpen(true);
@@ -3631,7 +3659,7 @@ export function Nav({
                 <AvatarFallback>
                   {userData ? (
                     (userData.name ?? userData.email ?? '?')
-                      .split(/[\s@._-]+/)
+                      .split(HygieneRegex.REGEX_S_REGEX())
                       .filter(Boolean)
                       .slice(0, 2)
                       .map((p) => p[0]?.toUpperCase())

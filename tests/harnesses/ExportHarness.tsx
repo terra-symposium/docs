@@ -1,16 +1,34 @@
+/**
+ * tests/harnesses/ExportHarness.tsx
+ * Mounts the actual export dialog with a deterministic asynchronous host callback.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { useEffect, useRef, useState } from 'react';
+
+// COMPONENTS
+import { Button } from '@terra-symposium/styling/ui';
 import { ExportDialog } from '../../src/components/workspace/export.js';
+
+// TYPES
 import type { DocsExportOpts, ExportTgt } from '../../src/lib/types.js';
 
-type ExportHarnessWindow = Window & { __finishExport?: () => void };
-
+/**
+ * Mounts the export dialog with an externally controlled asynchronous completion callback.
+ *
+ * @return The export dialog and captured request payload fixture.
+ */
 export default function ExportHarness() {
-  const [target, setTarget] = useState<ExportTgt>(null);
+  const [tgt, setTgt] = useState<ExportTgt>(null);
   const [payload, setPayload] = useState('');
   const finishExport = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    const fixtureWindow = window as ExportHarnessWindow;
+    const fixtureWindow = window as Window & { __finishExport?: () => void };
     fixtureWindow.__finishExport = () => finishExport.current?.();
     return () => {
       delete fixtureWindow.__finishExport;
@@ -20,9 +38,10 @@ export default function ExportHarness() {
   return (
     <main>
       <h1>Export fixture</h1>
-      <button
+      <Button
+        type="button"
         onClick={() =>
-          setTarget({
+          setTgt({
             paths: ['guide/start.md'],
             rootDir: 'guide',
             filename: 'guide.zip',
@@ -31,16 +50,16 @@ export default function ExportHarness() {
         }
       >
         Open export
-      </button>
+      </Button>
       <output aria-label="Export payload">{payload}</output>
       <ExportDialog
-        target={target}
-        setTarget={setTarget}
-        onExport={async (selectedTarget, options: DocsExportOpts, progress) => {
-          setPayload(JSON.stringify({ selectedTarget, options }));
+        target={tgt}
+        setTarget={setTgt}
+        onExport={async (selectedTgt, opts: DocsExportOpts, progress) => {
+          setPayload(JSON.stringify({ selectedTarget: selectedTgt, options: opts }));
           progress(34);
-          await new Promise<void>((resolve) => {
-            finishExport.current = resolve;
+          await new Promise<void>((res) => {
+            finishExport.current = res;
           });
           finishExport.current = null;
           progress(100);

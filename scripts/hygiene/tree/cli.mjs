@@ -181,7 +181,7 @@ function routeAliases(root, moves) {
  */
 function rewriteTgt(tgt, srcPath, referenceRoot, docsRoot, aliases) {
   if (!tgt || /^(?:[a-z][a-z\d+.-]*:|#|\/\/)/i.test(tgt)) return tgt;
-  const suffixAt = tgt.search(/[?#]/);
+  const suffixAt = tgt.search(HygieneRegex.REGEX_PATTERN_REGEX_4());
   const pathname = suffixAt < 0 ? tgt : tgt.slice(0, suffixAt);
   const suffix = suffixAt < 0 ? '' : tgt.slice(suffixAt);
   let oldRel;

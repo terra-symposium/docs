@@ -22,6 +22,7 @@ import type { FlowNodeLike, FlowSize, Pos } from '../../../../lib/types.js';
 LAYOUT
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.flow.chrome.group-id
 /**
  * Resolves a node's structural group id from its parent or embedded data.
  *
@@ -29,11 +30,11 @@ LAYOUT
  *
  * @return The resolved group id when present, otherwise `undefined`.
  */
-// @terra-test-source docs.flow.chrome.group-id
 export function getGroupId(n: { parentId?: string | null; data?: unknown }): string | undefined {
   return n.parentId || (isRec(n.data) && typeof n.data.groupId === 'string' ? n.data.groupId : undefined);
 }
 
+// @terra-test-source docs.flow.chrome.node-size
 /**
  * Measures a flow node using persisted dimensions, runtime measurements, or defaults.
  *
@@ -43,7 +44,6 @@ export function getGroupId(n: { parentId?: string | null; data?: unknown }): str
  *
  * @return The computed width and height used by layout.
  */
-// @terra-test-source docs.flow.chrome.node-size
 export function getNodeSize(
   n: FlowNodeLike,
   defaults: {
@@ -72,11 +72,13 @@ export function getNodeSize(
   };
 }
 
+// @terra-test-source docs.flow.chrome.top-left-from-center
 /**
  * Converts Dagre's center-based layout coordinates to React Flow's top-left position.
  *
  * @param center - Center point returned by Dagre.
  * @param size - Measured node size used by Dagre.
+ *
  * @returns The React Flow node position for the measured bounds.
  */
 export function topLeftFromCenter(center: { x: number; y: number }, size: FlowSize): { x: number; y: number } {
@@ -87,6 +89,7 @@ export function topLeftFromCenter(center: { x: number; y: number }, size: FlowSi
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.flow.chrome.handles
 /**
  * Renders all handles for a node based on editability and required directions.
  *
@@ -96,7 +99,6 @@ COMPONENTS
  *
  * @return The full handle set for a node.
  */
-// @terra-test-source docs.flow.chrome.handles
 export function Handles({ editable = false, sources: srcs = [], tgts = [] }: { editable?: boolean; sources?: Pos[]; tgts?: Pos[] }): JSX.Element {
   return (
     <ErrBoundary name="Handles">

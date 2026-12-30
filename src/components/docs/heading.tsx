@@ -24,6 +24,7 @@ import type { ReactNode } from 'react';
 HELPERS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.heading.slug
 /**
  * Normalizes text into the URL identifier used by Docs headings and their table of contents.
  *
@@ -31,13 +32,13 @@ HELPERS
  *
  * @return The heading's URL fragment.
  */
-// @terra-test-source docs.heading.slug
 export const toHeadingId = (text: string): string => text.toLowerCase().replace(HygieneRegex.REGEX_A_Z0_9_G_REGEX(), '-').replace(HygieneRegex.REGEX_G_REGEX_6(), '');
 
 /*//////////////////////////////////////////////////
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.heading.component
 /**
  * Renders a Docs heading with a keyboard-accessible control for copying its link.
  *
@@ -46,7 +47,6 @@ COMPONENTS
  *
  * @return A heading with a copy-link button.
  */
-// @terra-test-source docs.heading.component
 export function Heading({ children, level }: { children: ReactNode; level: 'h2' | 'h3' | 'h4' | 'h5' | 'h6' }): React.JSX.Element {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [text, setText] = useState(

@@ -289,6 +289,7 @@ export function EditProvider({
     optimistic: false,
     version: 0,
   });
+  const savedDraft = useRef<Draft>({ content, description: desc, path: path || pathname, source: src, title });
   const draftContent = isDocBody(state.draft.content) ? state.draft.content : [];
   const dirtyRef = useRef(state.dirty);
   dirtyRef.current = state.dirty;
@@ -300,6 +301,7 @@ export function EditProvider({
     bodyEdited.current = false;
     bodyInteracted.current = false;
     refs.current.route = { path, pathname };
+    savedDraft.current = { content, description: desc, path: path || pathname, source: src, title };
     setState((p) => ({
       ...p,
       draft: {
@@ -369,6 +371,11 @@ export function EditProvider({
         content?: DocBody;
         source?: string;
       };
+      savedDraft.current = {
+        ...draft,
+        ...(Array.isArray(saved.content) ? { content: saved.content } : {}),
+        ...(typeof saved.source === 'string' ? { source: saved.source } : {}),
+      };
       setState((p) => ({
         ...p,
         busy: null,
@@ -398,6 +405,13 @@ export function EditProvider({
           const hostedDraft = await loadDraft(draftPath);
           if (hostedDraft) {
             const hostedContent = Array.isArray(hostedDraft.content) ? (hostedDraft.content as DocBody) : [];
+            savedDraft.current = {
+              content: hostedContent,
+              ...(hostedDraft.description !== undefined ? { description: hostedDraft.description } : {}),
+              path: hostedDraft.path ?? draftPath,
+              source: hostedDraft.source ?? '',
+              title: hostedDraft.title ?? state.draft.title,
+            };
             setState((p) => ({
               ...p,
               dirty: false,
@@ -459,8 +473,24 @@ export function EditProvider({
       applySearchText: setCode,
       busy: state.busy,
       dirty: state.dirty,
-      discard: () => {
-        setState((p) => ({ ...p, dirty: false }));
+      discard: async () => {
+        const draftPath = state.draft.path || path || pathname;
+        const loadDraft = getDocsHostAdapter()?.loadDraft;
+        const hostedDraft = loadDraft && draftPath ? await loadDraft(draftPath) : null;
+        // hygiene-ignore single-use -- Snapshot the saved draft before scheduling a React functional state update; savedDraft.current may change before that updater runs.
+        const resetDraft: Draft = hostedDraft
+          ? {
+              content: Array.isArray(hostedDraft.content) ? (hostedDraft.content as DocBody) : [],
+              ...(hostedDraft.description !== undefined ? { description: hostedDraft.description } : {}),
+              path: hostedDraft.path ?? draftPath,
+              source: hostedDraft.source ?? '',
+              title: hostedDraft.title ?? savedDraft.current.title,
+            }
+          : savedDraft.current;
+        srcEdited.current = false;
+        bodyEdited.current = false;
+        bodyInteracted.current = false;
+        setState((p) => ({ ...p, dirty: false, loaded: true, version: p.version + 1, draft: { ...p.draft, ...resetDraft } }));
       },
       insert,
       optimistic: state.optimistic,

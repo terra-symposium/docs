@@ -3,6 +3,11 @@
  * Server-side fallback behavior for shared workspace state.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { $mode, $sidebar, $transition, clearTransition, setTransition, transitionStore } from '../../dist/lib/lib/workspace/state.js';

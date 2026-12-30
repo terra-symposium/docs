@@ -1,3 +1,13 @@
+/**
+ * tests/tooling/cli.test.mjs
+ * Tests Docs CLI argument separation, starter initialization, installer and cache contracts.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -7,12 +17,16 @@ import test from 'node:test';
 import { parseDocsArguments } from '../../bin/arguments.mjs';
 import { initDocsProject } from '../../bin/init.mjs';
 
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
+
 // @terra-test-id docs.tooling.arguments.separates-options
 test('parseDocsArguments separates Docs options from Astro arguments', () => {
-  const { options, passthrough } = parseDocsArguments(['--title', 'Example', '--watch', '--port', '4400', '--verbose']);
+  const { options: opts, passthrough } = parseDocsArguments(['--title', 'Example', '--watch', '--port', '4400', '--verbose']);
 
-  assert.equal(options.get('--title'), 'Example');
-  assert.equal(options.get('--port'), '4400');
+  assert.equal(opts.get('--title'), 'Example');
+  assert.equal(opts.get('--port'), '4400');
   assert.deepEqual(passthrough, ['--watch', '--verbose']);
 });
 
@@ -24,14 +38,14 @@ test('parseDocsArguments rejects missing values for Docs options', () => {
 // @terra-test-id docs.tooling.init.no-install
 test('initDocsProject copies the starter without installing dependencies when requested', async () => {
   const parent = await mkdtemp(join(tmpdir(), 'docs-init-test-'));
-  const destination = join(parent, 'site');
+  const dest = join(parent, 'site');
 
   try {
-    await initDocsProject([destination, '--no-install']);
+    await initDocsProject([dest, '--no-install']);
 
-    assert.match(await readFile(join(destination, 'package.json'), 'utf8'), /"name"/);
-    assert.match(await readFile(join(destination, 'docs/index.md'), 'utf8'), /#/);
-    assert.match(await readFile(join(destination, '.github/workflows/docs.yml'), 'utf8'), /docs/);
+    assert.match(await readFile(join(dest, 'package.json'), 'utf8'), /"name"/);
+    assert.match(await readFile(join(dest, 'docs/index.md'), 'utf8'), /#/);
+    assert.match(await readFile(join(dest, '.github/workflows/docs.yml'), 'utf8'), /docs/);
   } finally {
     await rm(parent, { recursive: true, force: true });
   }
@@ -45,14 +59,14 @@ test('initDocsProject rejects an ambiguous destination before creating it', asyn
 // @terra-test-id docs.tooling.init.no-overwrite
 test('initDocsProject does not overwrite an existing destination', async () => {
   const parent = await mkdtemp(join(tmpdir(), 'docs-init-existing-'));
-  const destination = join(parent, 'site');
+  const dest = join(parent, 'site');
 
   try {
-    await mkdir(destination);
-    await writeFile(join(destination, 'keep.txt'), 'existing content');
+    await mkdir(dest);
+    await writeFile(join(dest, 'keep.txt'), 'existing content');
 
-    await assert.rejects(initDocsProject([destination, '--no-install']), { code: 'EEXIST' });
-    assert.equal(await readFile(join(destination, 'keep.txt'), 'utf8'), 'existing content');
+    await assert.rejects(initDocsProject([dest, '--no-install']), { code: 'EEXIST' });
+    assert.equal(await readFile(join(dest, 'keep.txt'), 'utf8'), 'existing content');
   } finally {
     await rm(parent, { recursive: true, force: true });
   }
@@ -65,16 +79,16 @@ test(
     skip: process.platform === 'win32' ? 'Unix executable shim is not supported on Windows.' : false,
   },
   async () => {
-    const result = await withPnpmShim(0, async ({ destination, trace }) => {
-      await initDocsProject([destination]);
+    const result = await withPnpmShim(0, async ({ dest, trace }) => {
+      await initDocsProject([dest]);
 
       return {
         trace: JSON.parse(await readFile(trace, 'utf8')),
-        destination: await realpath(destination),
+        dest: await realpath(dest),
       };
     });
 
-    assert.deepEqual(result.trace, { cwd: result.destination, args: ['install'] });
+    assert.deepEqual(result.trace, { cwd: result.dest, args: ['install'] });
   },
 );
 
@@ -85,24 +99,24 @@ test(
     skip: process.platform === 'win32' ? 'Unix executable shim is not supported on Windows.' : false,
   },
   async () => {
-    const result = await withPnpmShim(17, async ({ destination, trace }) => {
-      let errorMessage;
+    const result = await withPnpmShim(17, async ({ dest, trace }) => {
+      let errMessage;
       try {
-        await initDocsProject([destination]);
-      } catch (error) {
-        errorMessage = error.message;
+        await initDocsProject([dest]);
+      } catch (err) {
+        errMessage = err.message;
       }
 
       return {
-        errorMessage,
+        errMessage,
         trace: JSON.parse(await readFile(trace, 'utf8')),
-        starter: await readFile(join(destination, 'docs/index.md'), 'utf8'),
-        destination,
-        realDestination: await realpath(destination),
+        starter: await readFile(join(dest, 'docs/index.md'), 'utf8'),
+        dest,
+        realDestination: await realpath(dest),
       };
     });
 
-    assert.equal(result.errorMessage, `pnpm install failed in ${result.destination}`);
+    assert.equal(result.errMessage, `pnpm install failed in ${result.dest}`);
     assert.deepEqual(result.trace, {
       cwd: result.realDestination,
       args: ['install'],
@@ -117,7 +131,8 @@ test(
  * Runs a callback with an isolated `pnpm` executable that records its process contract.
  *
  * @param {number} exitCode Exit code returned by the fake package manager.
- * @param {(paths: { destination: string; trace: string }) => Promise<void>} callback Assertions run while the fake executable is first in `PATH`.
+ * @param callback Assertions receiving fixture destination and trace while the fake executable is first in `PATH`.
+ * @return Callback result after the isolated PATH and fixture are restored.
  */
 async function withPnpmShim(exitCode, callback) {
   const root = await mkdtemp(join(tmpdir(), 'docs-pnpm-shim-'));
@@ -137,7 +152,7 @@ async function withPnpmShim(exitCode, callback) {
     process.env.PATH = `${bin}${delimiter}${oldPath ?? ''}`;
     process.env.DOCS_INIT_TRACE = trace;
     process.env.DOCS_INIT_EXIT = String(exitCode);
-    return await callback({ destination: join(root, 'site'), trace });
+    return await callback({ dest: join(root, 'site'), trace });
   } finally {
     if (oldPath === undefined) delete process.env.PATH;
     else process.env.PATH = oldPath;

@@ -1,5 +1,6 @@
 /**
  * tests/workspace/browser/navigation.spec.ts
+ * Exercises workspace navigation, sidebar, table of contents, and scroll behavior.
  */
 /* Workspace navigation browser contracts. */
 
@@ -7,17 +8,22 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-import { expect, test, XL_VIEWPORT_TEST, DESKTOP_BREAKPOINT_TEST, waitForWorkspaceReady } from '../../harnesses/workspace-support';
+// API
+import { expect, test, waitForWorkspaceReady } from '../../harnesses/workspace-support';
+
+// DATA
+import { XL_VIEWPORT_TEST, DESKTOP_BREAKPOINT_TEST } from '../../harnesses/workspace-support';
 
 /*//////////////////////////////////////////////////
 TESTS
 //////////////////////////////////////////////////*/
 
 test.describe('shared shell and document navigation', () => {
-  test('read-only workspace shows the tree selector with one section', XL_VIEWPORT_TEST, async ({ page }) => {
+  test('read-only workspace hides the tree selector when it has one section', XL_VIEWPORT_TEST, async ({ page }) => {
     await page.goto('/workspace-single-section/');
     await waitForWorkspaceReady(page);
-    await expect(page.getByRole('combobox', { name: 'Tree' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Salesphere', exact: true })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Tree' })).toHaveCount(0);
   });
   test('shared workspace keeps the Terra header, toolbar position, section navigation, and tree selection', DESKTOP_BREAKPOINT_TEST, async ({ page: p }) => {
     await p.setViewportSize({ width: 1440, height: 1000 });
@@ -106,9 +112,9 @@ test.describe('shared shell and document navigation', () => {
     await expect(p.getByRole('menuitem', { name: 'Add leaf' })).toBeVisible();
     await p.keyboard.press('Escape');
     await leaf.click({ button: 'right' });
-    const contextMenu = p.getByRole('menu');
-    await expect(contextMenu).toBeVisible();
-    await expect.poll(() => contextMenu.evaluate((menu) => menu.closest('[data-radix-popper-content-wrapper]')?.parentElement === document.body)).toBe(true);
+    const ctxMenu = p.getByRole('menu');
+    await expect(ctxMenu).toBeVisible();
+    await expect.poll(() => ctxMenu.evaluate((menu) => menu.closest('[data-radix-popper-content-wrapper]')?.parentElement === document.body)).toBe(true);
     await expect(p.getByRole('menuitem', { name: 'Files' })).toBeVisible();
     await expect(p.getByRole('menuitem', { name: 'Rename leaf' })).toBeVisible();
     await expect(p.getByRole('menuitem', { name: 'Delete leaf' })).toBeVisible();
@@ -273,12 +279,13 @@ test.describe('shared shell and document navigation', () => {
     await expect(tgt).toHaveCSS('padding-left', '0px');
     expect(await tgt.evaluate((link) => getComputedStyle(link).fontFamily)).toContain('monospace');
     expect(await childLinks.first().textContent()).toContain('↳');
-    const childLinkGap = await childLinks.evaluateAll((links) => {
-      const [first, second] = links.map((link) => link.getBoundingClientRect());
-      if (!first || !second) throw new Error('Expected two table of contents links.');
-      return second.top - first.bottom;
-    });
-    expect(childLinkGap).toBeLessThanOrEqual(2);
+    expect(
+      await childLinks.evaluateAll((links) => {
+        const [first, second] = links.map((link) => link.getBoundingClientRect());
+        if (!first || !second) throw new Error('Expected two table of contents links.');
+        return second.top - first.bottom;
+      }),
+    ).toBeLessThanOrEqual(2);
     const tocRowHeights = await toc.evaluate((element) => ({
       h2: element.querySelector<HTMLElement>('ol > li > [data-docs-toc-id]')?.offsetHeight,
       h3: element.querySelector<HTMLElement>('ol > li > ol > li > [data-docs-toc-id]')?.offsetHeight,
@@ -288,10 +295,11 @@ test.describe('shared shell and document navigation', () => {
     await p.evaluate(() => {
       const state = window as Window & { __docsScrollBehaviors?: Array<string | undefined> };
       state.__docsScrollBehaviors = [];
+      // hygiene-ignore single-use -- Capture the original function before installing the test stub so cleanup can restore it exactly.
       const original = HTMLElement.prototype.scrollIntoView;
-      HTMLElement.prototype.scrollIntoView = function (options?: boolean | ScrollIntoViewOptions) {
-        state.__docsScrollBehaviors?.push(typeof options === 'object' ? options.behavior : undefined);
-        original.call(this, options);
+      HTMLElement.prototype.scrollIntoView = function (opts?: boolean | ScrollIntoViewOptions) {
+        state.__docsScrollBehaviors?.push(typeof opts === 'object' ? opts.behavior : undefined);
+        original.call(this, opts);
       };
     });
     await tgt.click();
@@ -309,8 +317,7 @@ test.describe('shared shell and document navigation', () => {
           )?.y ?? Number.POSITIVE_INFINITY,
       )
       .toBeLessThan(180);
-    const childTarget = toc.getByRole('link', { name: 'Jump to Implementation detail two' });
-    await childTarget.click();
+    await toc.getByRole('link', { name: 'Jump to Implementation detail two' }).click();
     await expect(p).toHaveURL(/#implementation-detail-two$/);
     await expect.poll(() => p.evaluate(() => (window as Window & { __docsScrollBehaviors?: string[] }).__docsScrollBehaviors?.at(-1))).toBe('smooth');
     await expect

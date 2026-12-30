@@ -81,6 +81,7 @@ export const ATTR_TYPES = ['text', 'number', 'boolean', 'date', 'select', 'image
 CACHE HELPERS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.datatable.cache.is-patch-bundle
 /**
  * Returns `true` when a cache bucket is a patch bundle.
  *
@@ -88,9 +89,9 @@ CACHE HELPERS
  *
  * @returns Whether the value contains an array of record updates.
  */
-// @terra-test-source docs.datatable.cache.is-patch-bundle
 export const isPatchBundle = (val: unknown): val is PatchBundle => isRecord(val) && Array.isArray(val.updates);
 
+// @terra-test-source docs.datatable.cache.extract-rows
 /**
  * Extracts row data from a cache bucket.
  *
@@ -98,9 +99,9 @@ export const isPatchBundle = (val: unknown): val is PatchBundle => isRecord(val)
  *
  * @returns Cached rows, patch updates, or an empty array when no rows exist.
  */
-// @terra-test-source docs.datatable.cache.extract-rows
 export const extractRows = (bucket: CacheBucket | undefined): unknown[] => (Array.isArray(bucket) ? bucket : isPatchBundle(bucket) ? bucket.updates : []);
 
+// @terra-test-source docs.datatable.cache.resolve
 /**
  * Resolves cache rows and an optional patch bundle.
  *
@@ -108,12 +109,12 @@ export const extractRows = (bucket: CacheBucket | undefined): unknown[] => (Arra
  *
  * @returns Rows alongside the patch bundle when the entry uses that form.
  */
-// @terra-test-source docs.datatable.cache.resolve
 export const resCacheBucket = (bucket: CacheBucket | undefined): { rows: unknown[]; bundle: PatchBundle | null } => ({
   rows: extractRows(bucket),
   bundle: isPatchBundle(bucket) ? bucket : null,
 });
 
+// @terra-test-source docs.datatable.cache.assign-rows
 /**
  * Writes rows back into a cache bucket.
  *
@@ -122,9 +123,9 @@ export const resCacheBucket = (bucket: CacheBucket | undefined): { rows: unknown
  *
  * @returns The rows in the original array or patch-bundle representation.
  */
-// @terra-test-source docs.datatable.cache.assign-rows
 export const assignCacheRows = (bucket: CacheBucket | undefined, rows: unknown[]): CacheBucket => (isPatchBundle(bucket) ? { ...bucket, updates: rows } : rows);
 
+// @terra-test-source docs.datatable.record-keys.omit
 /**
  * Removes a top-level key from a record.
  *
@@ -133,13 +134,13 @@ export const assignCacheRows = (bucket: CacheBucket | undefined, rows: unknown[]
  *
  * @returns A shallow copy with the selected property removed.
  */
-// @terra-test-source docs.datatable.record-keys.omit
 export function omitRecordKey<T extends Record<string, unknown>>(record: T, key: string): T {
   const { [key]: removed, ...rest } = record;
   void removed;
   return rest as T;
 }
 
+// @terra-test-source docs.datatable.record-keys.rename
 /**
  * Renames a top-level key on a record.
  *
@@ -149,11 +150,11 @@ export function omitRecordKey<T extends Record<string, unknown>>(record: T, key:
  *
  * @returns A shallow copy with the property stored under its new name.
  */
-// @terra-test-source docs.datatable.record-keys.rename
 export function renameRecordKey(record: Record<string, unknown>, key: string, nextKey: string): Record<string, unknown> {
   return { ...omitRecordKey(record, key), [nextKey]: record[key] };
 }
 
+// @terra-test-source docs.datatable.record-keys.replace-mapping
 /**
  * Replaces or removes the source key mapped by a field.
  *
@@ -163,7 +164,6 @@ export function renameRecordKey(record: Record<string, unknown>, key: string, ne
  *
  * @returns The updated mapping, or the original mapping when no match exists.
  */
-// @terra-test-source docs.datatable.record-keys.replace-mapping
 export function replaceMappingVal(mapping: Record<string, string>, key: string, nextKey?: string): Record<string, string> {
   const field = Object.keys(mapping).find(
     // @terra-test-source docs.datatable.record-keys.find-mapping
@@ -172,6 +172,7 @@ export function replaceMappingVal(mapping: Record<string, string>, key: string, 
   return !field ? mapping : nextKey ? { ...mapping, [field]: nextKey } : omitRecordKey(mapping, field);
 }
 
+// @terra-test-source docs.datatable.record-keys.replace-list
 /**
  * Replaces or removes a value in a unique string list.
  *
@@ -181,7 +182,6 @@ export function replaceMappingVal(mapping: Record<string, string>, key: string, 
  *
  * @returns A deduplicated list with the requested replacement applied.
  */
-// @terra-test-source docs.datatable.record-keys.replace-list
 export function replaceListVal(vals: string[] | undefined, val: string, nextVal?: string): string[] {
   const next = new Set(vals ?? []);
   next.delete(val);
@@ -198,6 +198,7 @@ STORES
  */
 export const $filters = map<FilterState>({});
 
+// @terra-test-source docs.datatable.cache.interface-store
 /**
  * Creates an interface config store.
  *
@@ -205,9 +206,9 @@ export const $filters = map<FilterState>({});
  *
  * @returns A Nanostores store containing the editable interface state.
  */
-// @terra-test-source docs.datatable.cache.interface-store
 export const createInterfaceStore = (cfg: InterfaceCfg): MapStore<InterfaceCfg> => map<InterfaceCfg>(cfg);
 
+// @terra-test-source docs.datatable.cache.create-store
 /**
  * Creates a cache store.
  *
@@ -215,7 +216,6 @@ export const createInterfaceStore = (cfg: InterfaceCfg): MapStore<InterfaceCfg> 
  *
  * @returns A Nanostores store containing cache buckets by source id.
  */
-// @terra-test-source docs.datatable.cache.create-store
 export const createCacheStore = (cache: CacheRecord = {}): MapStore<CacheRecord> => map<CacheRecord>(cache);
 
 /*//////////////////////////////////////////////////
@@ -231,13 +231,13 @@ const LINK_PATTERN = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$
 UTILITIES
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.datatable.utils.download
 /**
  * Downloads a JSON value as a browser-generated file.
  *
  * @param data - Value serialized into the downloaded JSON document.
  * @param name - Filename assigned to the downloaded document.
  */
-// @terra-test-source docs.datatable.utils.download
 export function download(data: unknown, name: string): void {
   Object.assign(document.createElement('a'), {
     href: `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify(data, null, 2))}`,
@@ -245,6 +245,7 @@ export function download(data: unknown, name: string): void {
   }).click();
 }
 
+// @terra-test-source docs.datatable.utils.trimmed-string
 /**
  * Converts primitive schema values to strings, optionally preserving whitespace.
  *
@@ -253,11 +254,11 @@ export function download(data: unknown, name: string): void {
  *
  * @returns The converted string, or an empty string for unsupported values.
  */
-// @terra-test-source docs.datatable.utils.trimmed-string
 export function toTrimmedString(val: unknown, opts: { preserveWhitespace?: boolean } = {}): string {
   return isString(val) || isNumber(val) || isBoolean(val) || typeof val === 'bigint' ? (opts.preserveWhitespace ? String(val) : String(val).trim()) : '';
 }
 
+// @terra-test-source docs.datatable.accessor.get-key
 /**
  * Returns the direct record key when a column uses an accessor key.
  *
@@ -265,11 +266,11 @@ export function toTrimmedString(val: unknown, opts: { preserveWhitespace?: boole
  *
  * @returns The accessor path, or `null` when the column uses another accessor form.
  */
-// @terra-test-source docs.datatable.accessor.get-key
 export function getAccessorKey(col: TableCol): string | null {
   return 'accessorKey' in col && isString(col.accessorKey) ? col.accessorKey : null;
 }
 
+// @terra-test-source docs.datatable.accessor.get-function
 /**
  * Returns the callback for columns that derive their value from a row.
  *
@@ -277,11 +278,11 @@ export function getAccessorKey(col: TableCol): string | null {
  *
  * @returns Its row accessor, or `null` when no accessor function is configured.
  */
-// @terra-test-source docs.datatable.accessor.get-function
 export function getAccessor(col: TableCol): ((row: DataRecord, index: number) => unknown) | null {
   return 'accessorFn' in col && isFn(col.accessorFn) ? (col.accessorFn as (row: DataRecord, index: number) => unknown) : null;
 }
 
+// @terra-test-source docs.datatable.accessor.has
 /**
  * Checks whether a column can resolve values without falling back to schema paths.
  *
@@ -289,9 +290,9 @@ export function getAccessor(col: TableCol): ((row: DataRecord, index: number) =>
  *
  * @returns Whether the column has a direct key or computed accessor.
  */
-// @terra-test-source docs.datatable.accessor.has
 export const hasAccessor = (col: TableCol): boolean => Boolean(getAccessor(col) || getAccessorKey(col));
 
+// @terra-test-source docs.datatable.draft.normalize
 /**
  * Combines a draft with its base row while retaining a valid row identifier.
  *
@@ -300,7 +301,6 @@ export const hasAccessor = (col: TableCol): boolean => Boolean(getAccessor(col) 
  *
  * @returns The base row or a merged record with its identifier normalized.
  */
-// @terra-test-source docs.datatable.draft.normalize
 export function normDraft(base: DataRecord, input?: DataRecord): DataRecord {
   return !input
     ? base
@@ -311,6 +311,7 @@ export function normDraft(base: DataRecord, input?: DataRecord): DataRecord {
       };
 }
 
+// @terra-test-source docs.datatable.persisted-ui.coerce
 /**
  * Sanitizes persisted filter and column settings before table initialization.
  *
@@ -318,7 +319,6 @@ export function normDraft(base: DataRecord, input?: DataRecord): DataRecord {
  *
  * @returns A snapshot containing only supported filter, order, size, and visibility values.
  */
-// @terra-test-source docs.datatable.persisted-ui.coerce
 export function coerceUi(src: unknown): DataTablePersistedUi {
   const ui = isRecord(src) ? src : {};
   const cols = isRecord(ui.columns) ? ui.columns : isRecord(ui.cols) ? ui.cols : {};
@@ -350,6 +350,7 @@ export function coerceUi(src: unknown): DataTablePersistedUi {
 /** Empty fallback view config. */
 export const EMPTY_VIEW_CFG: ViewCfg = { groups: [] };
 
+// @terra-test-source docs.datatable.view-config.coerce
 /**
  * Normalizes legacy or partial group data into a view configuration.
  *
@@ -357,7 +358,6 @@ export const EMPTY_VIEW_CFG: ViewCfg = { groups: [] };
  *
  * @returns A view configuration with unique string fields and stable labels.
  */
-// @terra-test-source docs.datatable.view-config.coerce
 export function coerceViewCfg(src: unknown): ViewCfg {
   const groups = Array.isArray(src) ? src : isRecord(src) ? src.groups : null;
   return !Array.isArray(groups)
@@ -387,6 +387,7 @@ export function coerceViewCfg(src: unknown): ViewCfg {
       };
 }
 
+// @terra-test-source docs.datatable.view-config.field-order
 /**
  * Resolves configured field order and fields omitted from the view.
  *
@@ -395,7 +396,6 @@ export function coerceViewCfg(src: unknown): ViewCfg {
  *
  * @returns Visible fields in view order and the names excluded from that view.
  */
-// @terra-test-source docs.datatable.view-config.field-order
 export function extractViewFieldOrder(schema: SchemaAttr[], view?: ViewCfg): { ordered: SchemaAttr[]; hidden: Set<string> } {
   const groups = coerceViewCfg(view).groups;
   if (!groups.length)
@@ -443,6 +443,7 @@ export function extractViewFieldOrder(schema: SchemaAttr[], view?: ViewCfg): { o
   };
 }
 
+// @terra-test-source docs.datatable.view-config.apply-schema
 /**
  * Reorders the schema and updates hidden flags to match a saved view.
  *
@@ -451,7 +452,6 @@ export function extractViewFieldOrder(schema: SchemaAttr[], view?: ViewCfg): { o
  *
  * @returns The schema arranged and marked according to the view.
  */
-// @terra-test-source docs.datatable.view-config.apply-schema
 export function applyViewToSchema(schema: SchemaAttr[], view?: ViewCfg): SchemaAttr[] {
   const { ordered, hidden } = extractViewFieldOrder(schema, view);
   if (!ordered.length && !hidden.size) return schema;
@@ -478,14 +478,15 @@ export function applyViewToSchema(schema: SchemaAttr[], view?: ViewCfg): SchemaA
   ];
 }
 
+// @terra-test-source docs.datatable.view-config.create-id
 /**
  * Creates a unique identifier for a newly added view group.
  *
  * @returns A UUID when available, otherwise a randomly generated group id.
  */
-// @terra-test-source docs.datatable.view-config.create-id
 export const createId = (): string => (typeof crypto !== 'undefined' && isFn(crypto.randomUUID) ? crypto.randomUUID() : `grp_${Math.random().toString(36).slice(2, 10)}`);
 
+// @terra-test-source docs.datatable.values.resolve-alias
 /**
  * Applies schema aliases to a value, including aliases for empty values.
  *
@@ -494,13 +495,13 @@ export const createId = (): string => (typeof crypto !== 'undefined' && isFn(cry
  *
  * @returns The matching alias or a formatted representation of the value.
  */
-// @terra-test-source docs.datatable.values.resolve-alias
 export function res(val: unknown, attr?: SchemaAttr): string {
   if (val == null || val === '') return attr?.aliases?.['null'] ?? attr?.aliases?.[''] ?? '';
   const key = fmtVal(val);
   return attr?.aliases?.[key] ?? key;
 }
 
+// @terra-test-source docs.datatable.fields.label
 /**
  * Resolves the label used for a schema field in the table UI.
  *
@@ -508,9 +509,9 @@ export function res(val: unknown, attr?: SchemaAttr): string {
  *
  * @returns The configured label, final path segment, or full field name.
  */
-// @terra-test-source docs.datatable.fields.label
 export const fieldLabel = (field: SchemaAttr): string => field.aliases?.__label?.trim() || field.name.split('.').at(-1) || field.name;
 
+// @terra-test-source docs.datatable.sort.text
 /**
  * Compares strings using case-insensitive, numeric-aware locale ordering.
  *
@@ -519,9 +520,9 @@ export const fieldLabel = (field: SchemaAttr): string => field.aliases?.__label?
  *
  * @returns A negative, zero, or positive value according to locale order.
  */
-// @terra-test-source docs.datatable.sort.text
 export const sortText = (first: string, second: string): number => first.localeCompare(second, undefined, { sensitivity: 'base', numeric: true });
 
+// @terra-test-source docs.datatable.sort.fields
 /**
  * Sorts schema fields by name without mutating the supplied array.
  *
@@ -529,13 +530,13 @@ export const sortText = (first: string, second: string): number => first.localeC
  *
  * @returns A new array sorted by canonical field name.
  */
-// @terra-test-source docs.datatable.sort.fields
 export const sortFieldsByName = (fields: SchemaAttr[]): SchemaAttr[] =>
   [...fields].sort(
     // @terra-test-source docs.datatable.sort.field-comparator
     (f, s) => sortText(f.name, s.name),
   );
 
+// @terra-test-source docs.datatable.fields.preview
 /**
  * Finds the preferred schema field corresponding to a column name.
  *
@@ -544,7 +545,6 @@ export const sortFieldsByName = (fields: SchemaAttr[]): SchemaAttr[] =>
  *
  * @returns The marked preview field, first nested member, or exact match.
  */
-// @terra-test-source docs.datatable.fields.preview
 export function resPreviewField(fields: SchemaAttr[], name: string): (SchemaAttr & { name: string }) | undefined {
   const members = fields.filter(
     // @terra-test-source docs.datatable.fields.nested-members
@@ -563,6 +563,7 @@ export function resPreviewField(fields: SchemaAttr[], name: string): (SchemaAttr
   );
 }
 
+// @terra-test-source docs.datatable.records.coerce
 /**
  * Extracts record rows from serialized data, arrays, or common export envelopes.
  *
@@ -570,7 +571,6 @@ export function resPreviewField(fields: SchemaAttr[], name: string): (SchemaAttr
  *
  * @returns Cloned object records; unsupported or malformed values yield an empty list.
  */
-// @terra-test-source docs.datatable.records.coerce
 export function coerceRecords(payload: unknown): Record<string, unknown>[] {
   if (isString(payload)) {
     try {
@@ -588,6 +588,7 @@ export function coerceRecords(payload: unknown): Record<string, unknown>[] {
   return payload.updates !== undefined ? coerceRecords(payload.updates) : payload.d !== undefined ? coerceRecords(payload.d) : [deepClone(payload)];
 }
 
+// @terra-test-source docs.datatable.filter.parse
 /**
  * Parses query text and retains only structurally valid filter tokens.
  *
@@ -595,7 +596,6 @@ export function coerceRecords(payload: unknown): Record<string, unknown>[] {
  *
  * @returns AND and OR clauses in their original query order.
  */
-// @terra-test-source docs.datatable.filter.parse
 export function parse(text: string): { and: FilterToken[]; or: FilterToken[] } {
   const parsed = parseFilterQuery(text);
   return {
@@ -604,6 +604,7 @@ export function parse(text: string): { and: FilterToken[]; or: FilterToken[] } {
   };
 }
 
+// @terra-test-source docs.datatable.table-sort.resolve-value
 /**
  * Reads a row's sortable value from a computed accessor or field path.
  *
@@ -613,7 +614,6 @@ export function parse(text: string): { and: FilterToken[]; or: FilterToken[] } {
  *
  * @returns The resolved value used by the sort comparator.
  */
-// @terra-test-source docs.datatable.table-sort.resolve-value
 function getSortVal(record: DataRecord, col: string, accessor?: TableCol): unknown {
   return accessor && getAccessor(accessor) ? getAccessor(accessor)!(record, 0) : getPath(record, col);
 }
@@ -622,6 +622,7 @@ function getSortVal(record: DataRecord, col: string, accessor?: TableCol): unkno
 HOOKS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.datatable.table-sort.pipeline
 /**
  * Applies the shared query, schema aliases, and requested sort order to table rows.
  *
@@ -633,7 +634,6 @@ HOOKS
  *
  * @returns A filtered and sorted row array without mutating the input data.
  */
-// @terra-test-source docs.datatable.table-sort.pipeline
 export function useTablePipeline(data: DataRecord[], sort: SortingState, schema: SchemaAttr[], cols: TableCol[] = [], filter = ''): DataRecord[] {
   const query = useStore($filters).query ?? '';
   return useMemo(
@@ -719,6 +719,7 @@ export function useTablePipeline(data: DataRecord[], sort: SortingState, schema:
   );
 }
 
+// @terra-test-source docs.datatable.values.to-string
 /**
  * Formats values for comparisons while excluding unserializable placeholders.
  *
@@ -726,12 +727,12 @@ export function useTablePipeline(data: DataRecord[], sort: SortingState, schema:
  *
  * @returns A stable text value, or an empty string for unsupported sentinels.
  */
-// @terra-test-source docs.datatable.values.to-string
 export function toStr(val: unknown): string {
   const text = fmtVal(val);
   return text === '[unserializable]' || text === '[unknown]' ? '' : text;
 }
 
+// @terra-test-source docs.datatable.values.to-date
 /**
  * Parses supported scalar and object values as dates.
  *
@@ -739,7 +740,6 @@ export function toStr(val: unknown): string {
  *
  * @returns A valid `Date`, or `null` when conversion fails.
  */
-// @terra-test-source docs.datatable.values.to-date
 export function toDate(val: unknown): Date | null {
   const date =
     val == null
@@ -756,6 +756,7 @@ export function toDate(val: unknown): Date | null {
   return date && !Number.isNaN(date.valueOf()) ? date : null;
 }
 
+// @terra-test-source docs.datatable.schema.named-field
 /**
  * Narrows a schema attribute to one with a non-empty field name.
  *
@@ -763,11 +764,11 @@ export function toDate(val: unknown): Date | null {
  *
  * @returns Whether `name` is a non-empty string.
  */
-// @terra-test-source docs.datatable.schema.named-field
 export function isNamed(attr: SchemaAttr): attr is SchemaAttr & { name: string } {
   return isString(attr.name) && attr.name.length > 0;
 }
 
+// @terra-test-source docs.datatable.records.assign-nested-value
 /**
  * Writes a value into a record path, creating intermediate objects as needed.
  *
@@ -775,7 +776,6 @@ export function isNamed(attr: SchemaAttr): attr is SchemaAttr & { name: string }
  * @param path - Dot-separated field path.
  * @param val - Value assigned at the final path segment.
  */
-// @terra-test-source docs.datatable.records.assign-nested-value
 export function assignNestedVal(tgt: DataRecord, path: string, val: unknown): void {
   const keys = path.split('.').filter(Boolean);
   if (!keys.length) return;
@@ -789,6 +789,7 @@ export function assignNestedVal(tgt: DataRecord, path: string, val: unknown): vo
   );
 }
 
+// @terra-test-source docs.datatable.schema.snapshot
 /**
  * Adds source mappings, defaults, overrides, and merge-key metadata to fields.
  *
@@ -796,7 +797,6 @@ export function assignNestedVal(tgt: DataRecord, path: string, val: unknown): vo
  *
  * @returns A schema snapshot enriched with source-specific configuration.
  */
-// @terra-test-source docs.datatable.schema.snapshot
 export function buildSchemaSnapshot(configuration: InterfaceCfg): SchemaAttr[] {
   return configuration.fields.map(
     // @terra-test-source docs.datatable.schema.snapshot-field
@@ -826,6 +826,7 @@ export function buildSchemaSnapshot(configuration: InterfaceCfg): SchemaAttr[] {
   );
 }
 
+// @terra-test-source docs.datatable.records.compute-updates
 /**
  * Builds minimal patches for changed rows, honoring field persistence rules.
  *
@@ -837,7 +838,6 @@ export function buildSchemaSnapshot(configuration: InterfaceCfg): SchemaAttr[] {
  *
  * @returns New rows and changed-row patches; unchanged rows are omitted.
  */
-// @terra-test-source docs.datatable.records.compute-updates
 export function computeRecordUpdates({ data, original, schema, mergeKey, persist }: RecordDiffOpts): DataRecord[] {
   const originalById = new Map(
     original.map(
@@ -868,6 +868,7 @@ export function computeRecordUpdates({ data, original, schema, mergeKey, persist
   );
 }
 
+// @terra-test-source docs.datatable.records.merge-local
 /**
  * Applies updates to local rows, appending records that are not already present.
  *
@@ -876,7 +877,6 @@ export function computeRecordUpdates({ data, original, schema, mergeKey, persist
  *
  * @returns A cloned local layer containing the updates.
  */
-// @terra-test-source docs.datatable.records.merge-local
 export function mergeLocalRecords(local: DataRecord[], updates: DataRecord[]): DataRecord[] {
   const rows = local.map(
     // @terra-test-source docs.datatable.records.clone-local-row
@@ -899,6 +899,7 @@ export function mergeLocalRecords(local: DataRecord[], updates: DataRecord[]): D
   return rows;
 }
 
+// @terra-test-source docs.datatable.records.normalize-ids
 /**
  * Preserves unique ids and assigns increasing numeric ids to missing or duplicate ones.
  *
@@ -906,7 +907,6 @@ export function mergeLocalRecords(local: DataRecord[], updates: DataRecord[]): D
  *
  * @returns Cloned records with unique, non-empty identifiers.
  */
-// @terra-test-source docs.datatable.records.normalize-ids
 export function normRecordIds(records: DataRecord[]): DataRecord[] {
   const state = {
     value: records.reduce(
@@ -935,6 +935,7 @@ export function normRecordIds(records: DataRecord[]): DataRecord[] {
   );
 }
 
+// @terra-test-source docs.datatable.records.create-export
 /**
  * Builds an export snapshot containing schema, updates, local rows, UI, and interface data.
  *
@@ -948,7 +949,6 @@ export function normRecordIds(records: DataRecord[]): DataRecord[] {
  *
  * @returns The complete export bundle consumed by callbacks and download controls.
  */
-// @terra-test-source docs.datatable.records.create-export
 export function createInterfaceExport({ configuration, data, original, local, ui, schema, persist }: InterfaceExportOpts): InterfaceExportBundle {
   const snapshot = buildSchemaSnapshot(configuration);
   const updates = computeRecordUpdates({
@@ -967,6 +967,7 @@ export function createInterfaceExport({ configuration, data, original, local, ui
   };
 }
 
+// @terra-test-source docs.datatable.rows.visible-cell-guard
 // hygiene-ignore single-use -- Keep visible-cell validation as a reusable type guard before reading TanStack rows.
 /**
  * Narrows an unknown value to a TanStack row with visible-cell access.
@@ -975,11 +976,11 @@ export function createInterfaceExport({ configuration, data, original, local, ui
  *
  * @returns Whether the candidate has a callable visible-cell accessor.
  */
-// @terra-test-source docs.datatable.rows.visible-cell-guard
 function hasVisibleCells(row: unknown): row is TableRow & { getVisibleCells: () => TableRowCell[] } {
   return isRecord(row) && isFn(row.getVisibleCells);
 }
 
+// @terra-test-source docs.datatable.rows.extract-visible-cells
 /**
  * Reads visible cells from a row when the row model exposes that method.
  *
@@ -987,11 +988,11 @@ function hasVisibleCells(row: unknown): row is TableRow & { getVisibleCells: () 
  *
  * @returns Visible cells, or an empty list for an absent or incompatible row.
  */
-// @terra-test-source docs.datatable.rows.extract-visible-cells
 export function extractVisibleCells(row: TableRow | null | undefined): TableRowCell[] {
   return hasVisibleCells(row) ? row.getVisibleCells() : [];
 }
 
+// @terra-test-source docs.datatable.records.extract-paths
 /**
  * Produces leaf paths for object values, using the first array element as the shape.
  *
@@ -1000,7 +1001,6 @@ export function extractVisibleCells(row: TableRow | null | undefined): TableRowC
  *
  * @returns Dot-separated paths to leaf fields.
  */
-// @terra-test-source docs.datatable.records.extract-paths
 export function extract(tgt: unknown, prefix = ''): string[] {
   if (!tgt || typeof tgt !== 'object') return [];
   if (Array.isArray(tgt)) return tgt.length ? extract(tgt[0], prefix ? `${prefix}.0` : '0') : [];
@@ -1010,6 +1010,7 @@ export function extract(tgt: unknown, prefix = ''): string[] {
   );
 }
 
+// @terra-test-source docs.datatable.fields.validation
 /**
  * Applies type-specific validation for schema types with additional constraints.
  *
@@ -1018,7 +1019,6 @@ export function extract(tgt: unknown, prefix = ''): string[] {
  *
  * @returns Whether the value satisfies the applicable constraint.
  */
-// @terra-test-source docs.datatable.fields.validation
 export function valid(val: unknown, type: SchemaAttr['type']): boolean {
   return !val ? true : type === 'phone' ? PHONE_PATTERN.test(fmtVal(val)) : type === 'url' ? LINK_PATTERN.test(fmtVal(val)) : true;
 }

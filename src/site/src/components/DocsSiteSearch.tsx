@@ -38,16 +38,16 @@ const S_REGEX = HygieneRegex.REGEX_S_REGEX_2();
 COMPONENTS
 //////////////////////////////////////////////////*/
 
-// hygiene-ignore single-use -- The Astro search island imports this named client component; keep its module API stable.
+// @terra-test-source docs.site.search.component
 /**
  * Provides a keyboard-accessible dialog for searching the generated Docs index.
  *
  * @param base - Public base path used to fetch the site's search index.
+ * @param indexUrl - Optional authenticated hosted search index endpoint.
  *
  * @return Search controls, loading and error states, and links to matching pages.
  */
-// @terra-test-source docs.site.search.component
-export function DocsSiteSearch({ base = '/' }: { base?: string }) {
+export function DocsSiteSearch({ base = '/', indexUrl }: { base?: string; indexUrl?: string }) {
   const [query, setQuery] = useState('');
   const [docs, setDocs] = useState<SearchDoc[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -106,27 +106,33 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
     // @terra-test-source docs.site.search.fetch-effect
     () => {
       if (!opened || loaded) return;
-      fetch(`${normBase}_docs/search-index.json`)
+      const controller = new AbortController();
+      fetch(indexUrl ?? `${normBase}_docs/search-index.json`, { credentials: 'same-origin', cache: indexUrl ? 'no-store' : 'default', signal: controller.signal })
         .then(
           // @terra-test-source docs.site.search.fetch-response
-          (response) => {
-            if (!response.ok) throw new Error(`Search index returned ${response.status}`);
-            return response.json() as Promise<SearchDoc[]>;
+          (res) => {
+            if (!res.ok) throw new Error(`Search index returned ${res.status}`);
+            return res.json() as Promise<SearchDoc[]>;
           },
         )
         .then(
           // @terra-test-source docs.site.search.fetch-data
           (data) => {
-            setDocs(data);
-            setLoaded(true);
+            if (!controller.signal.aborted) {
+              setDocs(data);
+              setLoaded(true);
+            }
           },
         )
         .catch(
           // @terra-test-source docs.site.search.fetch-error
-          () => setFailed(true),
+          () => {
+            if (!controller.signal.aborted) setFailed(true);
+          },
         );
+      return controller.abort.bind(controller);
     },
-    [loaded, normBase, opened],
+    [loaded, normBase, indexUrl, opened],
   );
   const results = useMemo(
     // @terra-test-source docs.site.search.rank-results
@@ -136,19 +142,19 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
       return docs
         .map(
           // @terra-test-source docs.site.search.rank-map
-          (document) => {
-            const title = document.title.toLowerCase();
+          (doc) => {
+            const title = doc.title.toLowerCase();
             return {
-              document,
+              document: doc,
               score:
                 terms.filter(
                   // @terra-test-source docs.site.search.rank-match
-                  (term) => title.includes(term) || `${document.description} ${document.text}`.toLowerCase().includes(term),
+                  (t) => title.includes(t) || `${doc.description} ${doc.text}`.toLowerCase().includes(t),
                 ).length *
                   10 +
                 terms.filter(
                   // @terra-test-source docs.site.search.title-match
-                  (term) => title.includes(term),
+                  (t) => title.includes(t),
                 ).length *
                   5,
             };
@@ -156,22 +162,22 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
         )
         .filter(
           // @terra-test-source docs.site.search.rank-filter
-          (result) => result.score > 0,
+          (r) => r.score > 0,
         )
         .sort(
           // @terra-test-source docs.site.search.rank-sort
-          (left, right) => right.score - left.score || left.document.title.localeCompare(right.document.title),
+          (l, r) => r.score - l.score || l.document.title.localeCompare(r.document.title),
         )
         .slice(0, 10)
         .map(
           // @terra-test-source docs.site.search.excerpt-map
-          ({ document, score }) => {
-            const normText = document.text.replace(HygieneRegex.REGEX_S_G_REGEX(), ' ').trim();
+          ({ document: doc, score: s }) => {
+            const normText = doc.text.replace(HygieneRegex.REGEX_S_G_REGEX(), ' ').trim();
             const start = Math.max(0, normText.toLowerCase().indexOf((query.trim().split(S_REGEX)[0] ?? query).toLowerCase()) - 72);
             const end = Math.min(normText.length, start + 190);
             return {
-              document,
-              score,
+              document: doc,
+              score: s,
               excerpt: `${start > 0 ? '…' : ''}${normText.slice(start, end)}${end < normText.length ? '…' : ''}`,
             };
           },
@@ -182,18 +188,26 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
   return (
     <CmdDialog
       open={opened}
+      modal={false}
       onOpenChange={
         // @terra-test-source docs.site.search.dialog-state
         (n) => {
           setOpened(n);
-          if (!n) setQuery('');
+          if (!n) {
+            setQuery('');
+            if (indexUrl) {
+              setDocs([]);
+              setLoaded(false);
+              setFailed(false);
+            }
+          }
         }
       }
       size="lg"
       className="max-w-2xl"
       aria-label="Search documentation"
     >
-      <CmdInput value={query} onValueChange={setQuery} placeholder="Search documentation…" />
+      <CmdInput autoFocus value={query} onValueChange={setQuery} placeholder="Search documentation…" />
       <CmdList className="max-h-[min(60vh,32rem)] p-2">
         {failed ? <CmdEmpty>Search is unavailable right now.</CmdEmpty> : null}
         {!loaded && !failed ? <CmdEmpty>Loading search…</CmdEmpty> : null}
@@ -205,7 +219,8 @@ export function DocsSiteSearch({ base = '/' }: { base?: string }) {
               ({ document: d, excerpt: e }) => (
                 <CmdItem
                   key={d.href}
-                  value={`${d.title} ${d.description} ${d.text}`}
+                  // This component already filters and ranks the results above. Keep cmdk's secondary value small instead of rescoring each full page body on every keystroke.
+                  value={`${query} ${d.title}`}
                   onSelect={
                     // @terra-test-source docs.site.search.navigate
                     () => {

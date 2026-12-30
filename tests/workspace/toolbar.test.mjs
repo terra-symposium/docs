@@ -3,10 +3,26 @@
  * Docs editor selection to toolbar block mapping.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { toolbarFocusValue } from '../../dist/lib/lib/workspace/toolbar.js';
 
+/**
+ * Builds a minimal element-shaped fixture for toolbar selection without a browser.
+ *
+ * @param tagName Element tag name supplied by the fixture.
+ * @param text Nearest text ancestor, or null.
+ * @param cell Nearest table cell, or null.
+ * @param block Nearest structured editor block, or null.
+ * @param matches Selector strings accepted by the fixture.
+ *
+ * @return Element-like fixture supporting the selection predicates.
+ */
 const element = ({ tagName = 'SPAN', text = null, cell = null, block = null, matches = [] } = {}) => ({
   tagName,
   closest(selector) {
@@ -49,11 +65,18 @@ test('docs.workspace.toolbar.block-kind maps known Docs blocks and allowed custo
 
 // @terra-test-id docs.workspace.toolbar.data-attribute-fallback
 test('docs.workspace.toolbar.data-attribute-fallback reads legacy data-block kinds', () => {
-  const block = {
-    getAttribute: (name) => (name === 'data-block' ? 'table' : null),
-    matches: () => false,
-  };
-  assert.equal(toolbarFocusValue(element({ block }), []), 'table');
+  assert.equal(
+    toolbarFocusValue(
+      element({
+        block: {
+          getAttribute: (name) => (name === 'data-block' ? 'table' : null),
+          matches: () => false,
+        },
+      }),
+      [],
+    ),
+    'table',
+  );
 });
 
 // @terra-test-id docs.workspace.toolbar.math-and-component

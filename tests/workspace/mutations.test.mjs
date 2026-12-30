@@ -1,3 +1,13 @@
+/**
+ * tests/workspace/mutations.test.mjs
+ * Tests mutation scheduling, failure notification, and shared rate limiting.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { toast } from 'sonner';
@@ -6,8 +16,8 @@ import { runMutation } from '../../dist/lib/lib/workspace/mutations.js';
 
 // @terra-test-id docs.workspace.mutations.lifecycle
 test('workspace mutations report failures, release transitions, and recover their circuit breaker', async (t) => {
-  const now = Date.now();
-  t.mock.timers.enable({ apis: ['Date'], now });
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  // hygiene-ignore single-use -- Install the toast mock before invoking mutations; keep the handle for its recorded calls.
   const notify = t.mock.method(toast, 'error');
   const warn = t.mock.method(console, 'warn');
   const events = [];

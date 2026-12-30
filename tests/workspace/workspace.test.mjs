@@ -1,5 +1,6 @@
 /**
  * tests/workspace/workspace.test.mjs
+ * Tests exported workspace dispatch, host action permissions, and shared component registry behavior.
  */
 
 /*//////////////////////////////////////////////////
@@ -10,12 +11,12 @@ IMPORTS
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { configureDocsHost, getDocsHostAdapter } from '@terra-symposium/docs';
-
-// COMPONENTS
-import React from 'react';
-import { DocsSiteLayout } from '../../dist/lib/components/SiteLayout.js';
 import { actionProxy } from '../../dist/lib/lib/runtime/action-proxy.js';
 import { components } from '../../dist/lib/lib/docs/custom-components.js';
+
+// COMPONENTS
+import { DocsWorkspace } from '@terra-symposium/docs';
+import React from 'react';
 
 /*//////////////////////////////////////////////////
 CONFIG
@@ -37,13 +38,14 @@ const trees = [
 TESTS
 //////////////////////////////////////////////////*/
 
-// @terra-test-id docs.workspace.site-layout.forwards-props
-// @terra-test-id docs.workspace.site-layout.optional-props
-test('React static adapter forwards host and leaf data to the shared workspace', () => {
+// @terra-test-id docs.workspace.static.forwards-props
+// @terra-test-id docs.workspace.static.optional-props
+test('public static workspace forwards host and leaf data to its shared renderer', () => {
   const body = React.createElement('p', null, 'Body text');
-  const attachments = [{ title: 'Notes', href: '/notes.pdf' }];
+  const attchs = [{ title: 'Notes', href: '/notes.pdf' }];
   const quiz = { title: 'Check your understanding' };
-  const el = DocsSiteLayout({
+  const el = DocsWorkspace({
+    variant: 'static',
     title: 'Docs',
     homeHref: '/home',
     pageTitle: 'Intro',
@@ -58,7 +60,7 @@ test('React static adapter forwards host and leaf data to the shared workspace',
     sourcePath: '',
     content: null,
     quiz,
-    attachments,
+    attachments: attchs,
     children: body,
   });
   assert.equal(typeof el.type, 'function');
@@ -76,8 +78,8 @@ test('React static adapter forwards host and leaf data to the shared workspace',
   assert.equal(el.props.sourcePath, '');
   assert.equal(el.props.content, null);
   assert.equal(el.props.quiz, quiz);
-  assert.equal(el.props.attachments, attachments);
-  assert.equal(el.props.renderContent, body);
+  assert.equal(el.props.attachments, attchs);
+  assert.equal(el.props.children, body);
 });
 // @terra-test-id docs.workspace.host.configure-capabilities
 // @terra-test-id docs.workspace.host.custom-blocks
@@ -88,12 +90,13 @@ test('public host adapter forwards allowed operations and enforces write capabil
   const calls = [];
   const host = {
     capabilities: { read: true, write: true, attachments: false, reorder: false, history: false },
-    invoke: async (operation, input) => {
-      calls.push({ operation, input });
-      return { data: operation };
+    invoke: async (op, input) => {
+      calls.push({ operation: op, input });
+      return { data: op };
     },
   };
   assert.equal(getDocsHostAdapter(), undefined);
+  // hygiene-ignore single-use -- Capture the component array identity before registration to prove it is retained.
   const componentRegistry = components;
   const firstBlock = { name: 'first', render: () => 'first renderer' };
   const secondBlock = { name: 'second', render: () => 'second renderer' };
@@ -115,9 +118,8 @@ test('public host adapter forwards allowed operations and enforces write capabil
     ['write.doc.reorder', /Reordering is disabled/],
     ['write.doc.versions.get', /History is disabled/],
   ];
-  for (const [operation, message] of denied) {
-    const result = await actionProxy.invoke(operation, payload);
-    assert.match(result.error.message, message);
+  for (const [op, message] of denied) {
+    assert.match((await actionProxy.invoke(op, payload)).error.message, message);
   }
 
   assert.deepEqual(calls, [
@@ -126,21 +128,20 @@ test('public host adapter forwards allowed operations and enforces write capabil
   ]);
 
   const fullCapabilityCalls = [];
-  const fullCapabilityHost = {
+  configureDocsHost({
     capabilities: { write: true, attachments: true, reorder: true, history: true },
-    invoke: async (operation, input) => {
-      fullCapabilityCalls.push({ operation, input });
-      return { data: operation };
+    invoke: async (op, input) => {
+      fullCapabilityCalls.push({ operation: op, input });
+      return { data: op };
     },
-  };
-  configureDocsHost(fullCapabilityHost);
-  for (const operation of ['write.attachment.add', 'write.doc.reorder', 'write.doc.versions.get']) {
-    assert.deepEqual(await actionProxy.invoke(operation, payload), { data: operation });
+  });
+  for (const op of ['write.attachment.add', 'write.doc.reorder', 'write.doc.versions.get']) {
+    assert.deepEqual(await actionProxy.invoke(op, payload), { data: op });
   }
   assert.deepEqual(
     fullCapabilityCalls,
-    ['write.attachment.add', 'write.doc.reorder', 'write.doc.versions.get'].map((operation) => ({
-      operation,
+    ['write.attachment.add', 'write.doc.reorder', 'write.doc.versions.get'].map((op) => ({
+      operation: op,
       input: payload,
     })),
   );
@@ -151,8 +152,7 @@ test('public host adapter forwards allowed operations and enforces write capabil
     invoke: async (...args) => readOnlyCalls.push(args),
   };
   configureDocsHost(readOnlyHost);
-  const readOnlyResult = await actionProxy.invoke('write.doc.save', payload);
-  assert.match(readOnlyResult.error.message, /read-only/);
+  assert.match((await actionProxy.invoke('write.doc.save', payload)).error.message, /read-only/);
   assert.deepEqual(readOnlyCalls, []);
   assert.equal(getDocsHostAdapter(), readOnlyHost);
 });

@@ -3,6 +3,11 @@
  * Serializer-safe payload contracts for Docs graph blocks.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { decodeNodesPayload, encodeNodesPayload, parseNodesPayload, validateNodesBlockData } from '../../dist/lib/lib/runtime/nodes.js';

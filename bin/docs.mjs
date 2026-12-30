@@ -65,7 +65,7 @@ const mode = requestedMode === 'docs' ? 'dev' : requestedMode;
 const root = resolve(process.cwd());
 const consumerProject = createConsumerProject(root, process.env.DOCS_PACKAGE_ROOT ?? '.');
 const docsCfg = consumerProject.manifest.docs ?? {};
-const docsAuthConfig = resolveDocsAuthConfig(docsCfg.auth ?? {}, process.env);
+const docsAuthCfg = resolveDocsAuthConfig(docsCfg.auth ?? {}, process.env);
 const args = [
   resolve(dirname(createRequire(import.meta.url).resolve('astro/package.json')), 'bin/astro.mjs'),
   mode,
@@ -119,6 +119,7 @@ HELPERS
 /**
  * Creates the search index from visible Docs pages and copies their supporting assets.
  *
+ * @return Completion after writing the generated search index and assets.
  */
 async function buildSearchIndex() {
   const files = [];
@@ -146,10 +147,9 @@ async function buildSearchIndex() {
   if (containerIndex) throw new Error(`Tree and branch folders cannot have index pages: docs/${containerIndex}. Move this content to a named leaf.`);
   // A colocated SKILL.md describes the folder's agent workflow. An explicit
   // index page is the reader-facing route and takes precedence over that alias.
-  const indexedDirectories = new Set(files.filter((file) => /^index\.mdx?$/i.test(file.relativePath.split(sep).at(-1) ?? '')).map((file) => dirname(file.relativePath)));
+  const indexedDirs = new Set(files.filter((file) => /^index\.mdx?$/i.test(file.relativePath.split(sep).at(-1) ?? '')).map((file) => dirname(file.relativePath)));
   const routeFilesToIndex = files.filter((file) => {
-    const basename = file.relativePath.split(sep).at(-1) ?? '';
-    return !/^SKILL\.md$/i.test(basename) || !indexedDirectories.has(dirname(file.relativePath));
+    return !/^SKILL\.md$/i.test(file.relativePath.split(sep).at(-1) ?? '') || !indexedDirs.has(dirname(file.relativePath));
   });
   const misplaced = routeFilesToIndex.filter((f) => !['index.md', 'index.mdx'].includes(f.relativePath.toLowerCase()) && !f.relativePath.includes('/'));
   if (misplaced.length)
@@ -256,7 +256,7 @@ const child = spawn(process.execPath, args, {
     DOCS_OUT: opts.get('--out') ?? docsCfg.out ?? 'dist/docs',
     PUBLIC_DOCS_TITLE: opts.get('--title') ?? docsCfg.title ?? 'Documentation',
     PUBLIC_DOCS_DESCRIPTION: opts.get('--description') ?? docsCfg.description ?? '',
-    DOCS_AUTH_CONFIG: JSON.stringify(docsAuthConfig),
+    DOCS_AUTH_CONFIG: JSON.stringify(docsAuthCfg),
   },
   stdio: 'inherit',
 });

@@ -1,36 +1,75 @@
+/**
+ * runtime/client/main.jsx
+ * Renders the configured Docs workspace, account and administrator controls.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { DocsWorkspace, mdToDocsVal } from '../../dist/lib/lib/index.js';
-import { AuthDialog } from '@terra-symposium/auth/docs/dialog';
-import '@terra-symposium/auth/docs/dialog.css';
-import { Button } from '@terra-symposium/styling/ui';
+import { mdToDocsVal } from '../../dist/lib/lib/index.js';
+import { applyHue } from '@terra-symposium/styling';
 import { normalizeWarrantTarget, warrantAccess } from '../warrants.mjs';
+import { routeFor, buildHostedRoute, resolveHostedRoute } from '../navigation.mjs';
+
+// COMPONENTS
+import { DocsWorkspace } from '../../dist/lib/lib/index.js';
+import { AuthDialog } from '@terra-symposium/auth/docs/dialog';
+import { Button, Checkbox, Label } from '@terra-symposium/styling/ui';
+import { ErrBoundary as ErrorBoundary } from '@terra-symposium/boundaries/react';
+import { DocsSiteSearch } from '../../src/site/src/components/DocsSiteSearch.tsx';
+import * as HygieneRegex from '../../src/lib/regex.mjs';
+
+// STYLES
+import '@terra-symposium/auth/docs/dialog.css';
 import '@terra-symposium/styling/global.css';
 import '@terra-symposium/styling/effects.css';
 import '../../dist/lib/utilities.css';
 import '../../dist/lib/prose.css';
 import './runtime.css';
 
-const config = __DOCS_CONFIG__;
+const cfg = __DOCS_CONFIG__;
 
-async function requestJson(url, options = {}) {
+/**
+ * Loads a JSON response with same-origin credentials and bounded request duration.
+ *
+ * @param url Relative request target.
+ * @param opts Optional Fetch request initialization.
+ *
+ * @return Parsed server JSON, or a structured request error.
+ */
+async function requestJson(url, opts = {}) {
   const response = await fetch(url, {
     credentials: 'same-origin',
-    ...options,
-    signal: options.signal ?? AbortSignal.timeout(20000),
+    ...opts,
+    signal: opts.signal ?? AbortSignal.timeout(20000),
   });
-  const type = response.headers.get('content-type') ?? '';
-  if (!type.includes('application/json')) throw new Error(`The Docs server returned ${response.status} without JSON.`);
+  if (!(response.headers.get('content-type') ?? '').includes('application/json')) throw new Error(`The Docs server returned ${response.status} without JSON.`);
   const payload = await response.json();
   if (!response.ok) throw Object.assign(new Error(payload.error ?? `Request failed (${response.status}).`), { status: response.status, payload });
   return payload;
 }
 
+/*//////////////////////////////////////////////////
+COMPONENTS
+//////////////////////////////////////////////////*/
+
+/**
+ * Renders the signed-in avatar or anonymous account control.
+ *
+ * @param user The signed-in user or null.
+ * @param onClick Opens the account controls.
+ *
+ * @return Accessible account button.
+ */
 function AccountAvatar({ user, onClick }) {
   const label = user ? `Account: ${user.name || user.email}` : 'Account';
   const initials =
     (user?.name || user?.email || '?')
-      .split(/[\s@._-]+/)
+      .split(HygieneRegex.REGEX_S_REGEX())
       .filter(Boolean)
       .slice(0, 2)
       .map((part) => part[0]?.toUpperCase())
@@ -52,9 +91,38 @@ function AccountAvatar({ user, onClick }) {
   );
 }
 
+/**
+ * Renders one scoped grant using the shared checkbox and associated label.
+ *
+ * @param id Stable HTML identity shared by the control and label.
+ * @param checked Current warrant grant state.
+ * @param disabled Whether the warrant cannot be changed.
+ * @param onCheckedChange Handler receiving the updated grant state.
+ * @param children Visible description of the grant.
+ *
+ * @return A labeled, keyboard-operable grant control.
+ */
+function GrantCheckbox({ id, checked, disabled, onCheckedChange, children }) {
+  return (
+    <Label htmlFor={id}>
+      <Checkbox id={id} checked={checked} disabled={disabled} onCheckedChange={onCheckedChange} />
+      {children}
+    </Label>
+  );
+}
+
+/**
+ * Lists user warrants and controls their scoped grants.
+ *
+ * @param onBack Returns to the documentation workspace.
+ * @param onAccount Opens the account controls.
+ * @param user Currently signed-in administrator.
+ *
+ * @return Administrator interface.
+ */
 function AdminDashboard({ onBack, onAccount, user }) {
   const [data, setData] = useState(null);
-  const [error, setError] = useState('');
+  const [err, setErr] = useState('');
   const [busyKey, setBusyKey] = useState('');
   const sections = useMemo(() => {
     const sectionMap = new Map();
@@ -62,13 +130,13 @@ function AdminDashboard({ onBack, onAccount, user }) {
       const [sectionPath, groupPath] = normalizeWarrantTarget(document.path).split('/');
       const section = sectionMap.get(sectionPath) ?? {
         path: sectionPath,
-        label: formatWarrantLabel(sectionPath),
+        label: fmtWarrantLabel(sectionPath),
         groups: new Map(),
       };
       if (groupPath) {
         section.groups.set(groupPath, {
           path: `${sectionPath}/${groupPath}`,
-          label: formatWarrantLabel(groupPath),
+          label: fmtWarrantLabel(groupPath),
         });
       }
       sectionMap.set(sectionPath, section);
@@ -80,7 +148,7 @@ function AdminDashboard({ onBack, onAccount, user }) {
     try {
       setData(await requestJson('/api/docs/admin/users'));
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not load administrators.');
+      setErr(cause instanceof Error ? cause.message : 'Could not load administrators.');
     }
   }, []);
   useEffect(() => {
@@ -88,9 +156,8 @@ function AdminDashboard({ onBack, onAccount, user }) {
   }, [load]);
 
   async function change(userId, warrant, enabled) {
-    const key = `${userId}:${warrant}`;
-    setBusyKey(key);
-    setError('');
+    setBusyKey(`${userId}:${warrant}`);
+    setErr('');
     try {
       await requestJson('/api/docs/admin/users', {
         method: 'POST',
@@ -99,7 +166,7 @@ function AdminDashboard({ onBack, onAccount, user }) {
       });
       await load();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not update this warrant.');
+      setErr(cause instanceof Error ? cause.message : 'Could not update this warrant.');
     } finally {
       setBusyKey('');
     }
@@ -109,7 +176,7 @@ function AdminDashboard({ onBack, onAccount, user }) {
     <main className="admin-page">
       <header className="admin-header">
         <div>
-          <p className="eyebrow">{config.title}</p>
+          <p className="eyebrow">{cfg.title}</p>
           <h1>Admin dashboard</h1>
           <p>Manage Docs warrants for registered users.</p>
         </div>
@@ -120,9 +187,9 @@ function AdminDashboard({ onBack, onAccount, user }) {
           </Button>
         </div>
       </header>
-      {error && (
+      {err && (
         <p className="auth-error" role="alert">
-          {error}
+          {err}
         </p>
       )}
       {!data ? (
@@ -147,24 +214,22 @@ function AdminDashboard({ onBack, onAccount, user }) {
                       <span>{user.email}</span>
                     </td>
                     <td>
-                      <label>
-                        <input
-                          type="checkbox"
-                          checked={hasGlobalWrite}
-                          disabled={busyKey.startsWith(`${user.id}:`) || user.isAdmin}
-                          onChange={(event) => change(user.id, 'docs:write', event.target.checked)}
-                        />{' '}
+                      <GrantCheckbox
+                        id={`${user.id}:docs:write`}
+                        checked={hasGlobalWrite}
+                        disabled={busyKey.startsWith(`${user.id}:`) || user.isAdmin}
+                        onCheckedChange={(next) => change(user.id, 'docs:write', next === true)}
+                      >
                         Write all documents
-                      </label>
-                      <label>
-                        <input
-                          type="checkbox"
-                          checked={user.warrants.includes('docs/read/*') || hasGlobalWrite}
-                          disabled={busyKey.startsWith(`${user.id}:`) || hasGlobalWrite}
-                          onChange={(event) => change(user.id, 'docs/read/*', event.target.checked)}
-                        />{' '}
+                      </GrantCheckbox>
+                      <GrantCheckbox
+                        id={`${user.id}:docs/read/*`}
+                        checked={user.warrants.includes('docs/read/*') || hasGlobalWrite}
+                        disabled={busyKey.startsWith(`${user.id}:`) || hasGlobalWrite}
+                        onCheckedChange={(next) => change(user.id, 'docs/read/*', next === true)}
+                      >
                         Read all documents
-                      </label>
+                      </GrantCheckbox>
                       <details className="admin-scope-list">
                         <summary>Sections and groups</summary>
                         {sections.map((section) => (
@@ -179,24 +244,22 @@ function AdminDashboard({ onBack, onAccount, user }) {
                                   <strong>
                                     {scope.kind}: {scope.label}
                                   </strong>
-                                  <label>
-                                    <input
-                                      type="checkbox"
-                                      checked={read.granted}
-                                      disabled={!read.managedHere || busyKey === `${user.id}:${readWarrant}`}
-                                      onChange={(event) => change(user.id, readWarrant, event.target.checked)}
-                                    />{' '}
+                                  <GrantCheckbox
+                                    id={`${user.id}:${readWarrant}`}
+                                    checked={read.granted}
+                                    disabled={!read.managedHere || busyKey === `${user.id}:${readWarrant}`}
+                                    onCheckedChange={(next) => change(user.id, readWarrant, next === true)}
+                                  >
                                     Read
-                                  </label>
-                                  <label>
-                                    <input
-                                      type="checkbox"
-                                      checked={write.granted}
-                                      disabled={!write.managedHere || busyKey === `${user.id}:${writeWarrant}`}
-                                      onChange={(event) => change(user.id, writeWarrant, event.target.checked)}
-                                    />{' '}
+                                  </GrantCheckbox>
+                                  <GrantCheckbox
+                                    id={`${user.id}:${writeWarrant}`}
+                                    checked={write.granted}
+                                    disabled={!write.managedHere || busyKey === `${user.id}:${writeWarrant}`}
+                                    onCheckedChange={(next) => change(user.id, writeWarrant, next === true)}
+                                  >
                                     Write
-                                  </label>
+                                  </GrantCheckbox>
                                 </div>
                               );
                             })}
@@ -213,38 +276,35 @@ function AdminDashboard({ onBack, onAccount, user }) {
                         return (
                           <div className="document-grant" key={writeWarrant}>
                             <strong>{document.title}</strong>
-                            <label>
-                              <input
-                                type="checkbox"
-                                checked={read.granted}
-                                disabled={!read.managedHere || busyKey === `${user.id}:${readWarrant}`}
-                                onChange={(event) => change(user.id, readWarrant, event.target.checked)}
-                              />{' '}
+                            <GrantCheckbox
+                              id={`${user.id}:${readWarrant}`}
+                              checked={read.granted}
+                              disabled={!read.managedHere || busyKey === `${user.id}:${readWarrant}`}
+                              onCheckedChange={(next) => change(user.id, readWarrant, next === true)}
+                            >
                               Read
-                            </label>
-                            <label>
-                              <input
-                                type="checkbox"
-                                checked={write.granted}
-                                disabled={!write.managedHere || busyKey === `${user.id}:${writeWarrant}`}
-                                onChange={(event) => change(user.id, writeWarrant, event.target.checked)}
-                              />{' '}
+                            </GrantCheckbox>
+                            <GrantCheckbox
+                              id={`${user.id}:${writeWarrant}`}
+                              checked={write.granted}
+                              disabled={!write.managedHere || busyKey === `${user.id}:${writeWarrant}`}
+                              onCheckedChange={(next) => change(user.id, writeWarrant, next === true)}
+                            >
                               Write
-                            </label>
+                            </GrantCheckbox>
                           </div>
                         );
                       })}
                     </td>
                     <td>
-                      <label>
-                        <input
-                          type="checkbox"
-                          checked={user.isAdmin}
-                          disabled={busyKey === `${user.id}:docs:admin` || user.configuredAdmin}
-                          onChange={(event) => change(user.id, 'docs:admin', event.target.checked)}
-                        />{' '}
+                      <GrantCheckbox
+                        id={`${user.id}:docs:admin`}
+                        checked={user.isAdmin}
+                        disabled={busyKey === `${user.id}:docs:admin` || user.configuredAdmin}
+                        onCheckedChange={(next) => change(user.id, 'docs:admin', next === true)}
+                      >
                         docs:admin
-                      </label>
+                      </GrantCheckbox>
                     </td>
                   </tr>
                 );
@@ -257,17 +317,30 @@ function AdminDashboard({ onBack, onAccount, user }) {
   );
 }
 
-function formatWarrantLabel(value) {
-  return value
+/**
+ * Formats a persisted navigation slug for its warrant label.
+ *
+ * @param val Scope slug.
+ *
+ * @return Human-readable label.
+ */
+function fmtWarrantLabel(val) {
+  return val
     .replace(/^\d+-/u, '')
     .split('-')
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ');
 }
 
+/**
+ * Loads the live instance and routes between documentation and account management.
+ *
+ *
+ * @return The workspace or authentication state.
+ */
 function App() {
   const [data, setData] = useState(null);
-  const [error, setError] = useState('');
+  const [err, setErr] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [isAdminRoute, setAdminRoute] = useState(window.location.pathname === '/admin');
 
@@ -276,25 +349,25 @@ function App() {
       const result = await requestJson(`/api/docs?path=${encodeURIComponent(window.location.pathname)}`);
       if (result.document) result.document.content = mdToDocsVal(result.document.source ?? '');
       setData(result);
-      setError('');
+      setErr('');
       return result;
     } catch (cause) {
       if (cause.status === 401 && cause.payload?.authRequired) {
         setData(cause.payload);
         setDialogOpen(cause.payload.workflow !== 'api');
-        setError('');
+        setErr('');
         return cause.payload;
       }
       throw cause;
     }
   }, []);
   useEffect(() => {
-    load().catch((cause) => setError(cause instanceof Error ? cause.message : 'Documentation could not load.'));
+    load().catch((cause) => setErr(cause instanceof Error ? cause.message : 'Documentation could not load.'));
   }, [load]);
   useEffect(() => {
     const update = () => {
       setAdminRoute(window.location.pathname === '/admin');
-      load().catch((cause) => setError(cause.message));
+      load().catch((cause) => setErr(cause.message));
     };
     window.addEventListener('popstate', update);
     window.addEventListener('docs:navigate', update);
@@ -303,6 +376,16 @@ function App() {
       window.removeEventListener('docs:navigate', update);
     };
   }, [load]);
+
+  useEffect(() => {
+    // Auth and Admin render outside DocsWorkspace, which normally owns the palette.
+    if (data && !data.authRequired && !isAdminRoute) return;
+    const scheme = window.matchMedia('(prefers-color-scheme: dark)');
+    const applyRuntimeHue = () => applyHue(cfg.hue ?? null);
+    applyRuntimeHue();
+    scheme.addEventListener('change', applyRuntimeHue);
+    return () => scheme.removeEventListener('change', applyRuntimeHue);
+  }, [data, isAdminRoute]);
 
   const host = useMemo(
     () => ({
@@ -318,15 +401,12 @@ function App() {
       },
       rootPath: '/',
       homePath: '/',
-      siteTitle: data?.siteTitle ?? config.title,
-      siteDescription: data?.siteDescription ?? config.description,
-      routePath: (path) => (path === 'index.md' ? '/' : `/${String(path).replace(/(?:\/index)?\.mdx?$/u, '')}/`),
-      buildRoute: (_tree, _branch, leaf) => data?.tree?.[0]?.children?.find((item) => item.origName === leaf)?.url ?? '/',
-      resolveRoute: (value) => {
-        const url = new URL(value, window.location.origin);
-        const leaf = data?.tree?.[0]?.children?.find((item) => item.url === url.pathname);
-        return { treeId: 'pages', branchId: 'pages', ...(leaf ? { leafId: leaf.origName } : {}), targetId: leaf?.origName ?? 'pages', pathname: `${url.pathname}${url.search}${url.hash}` };
-      },
+      siteTitle: data?.siteTitle ?? cfg.title,
+      siteDescription: data?.siteDescription ?? cfg.description,
+      hue: data?.hue ?? cfg.hue ?? null,
+      routePath: routeFor,
+      buildRoute: (tree, branch, leaf) => buildHostedRoute(data?.tree ?? [], tree, branch, leaf),
+      resolveRoute: (val) => resolveHostedRoute(val, data?.tree ?? []),
       async invoke(op, input) {
         try {
           const result = await requestJson('/api/docs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op, input }) });
@@ -353,7 +433,7 @@ function App() {
   if (data?.authRequired)
     return (
       <main className="error-page">
-        <h1>Sign in to {data.siteTitle ?? config.title}</h1>
+        <h1>Sign in to {data.siteTitle ?? cfg.title}</h1>
         {data.workflow === 'api' ? (
           <p>Sign in through this site's authentication client to continue.</p>
         ) : (
@@ -391,7 +471,7 @@ function App() {
         ) : (
           <main className="error-page">
             <h1>Administrator access required</h1>
-            <p>{data ? 'Sign in with an administrator account to manage warrants.' : error}</p>
+            <p>{data ? 'Sign in with an administrator account to manage warrants.' : err}</p>
             <AccountAvatar user={data?.user} onClick={() => setDialogOpen(true)} />
           </main>
         )}
@@ -411,19 +491,20 @@ function App() {
   if (!data)
     return (
       <main className="error-page">
-        <h1>{error ? 'Documentation is unavailable' : 'Loading documentation…'}</h1>
-        {error && <p role="alert">{error}</p>}
+        <h1>{err ? 'Documentation is unavailable' : 'Loading documentation…'}</h1>
+        {err && <p role="alert">{err}</p>}
       </main>
     );
 
   return (
     <>
       <DocsWorkspace
+        variant="hosted"
         host={host}
         tree={data.tree}
         pathname={window.location.href}
         permission={data.canEdit ? 'write' : 'read'}
-        mode={data.canEdit ? 'edit' : 'view'}
+        mode="view"
         staticContent={!data.canEdit}
         title={data.document?.title ?? data.siteTitle}
         description={data.document?.description ?? data.siteDescription}
@@ -434,6 +515,7 @@ function App() {
         userData={data.user}
         onUserClick={() => setDialogOpen(true)}
       />
+      <DocsSiteSearch key={data.user?.id ?? 'anonymous'} indexUrl="/api/docs/search-index" />
       {data.workflow !== 'api' && (
         <AuthDialog
           open={dialogOpen}
@@ -449,4 +531,8 @@ function App() {
   );
 }
 
-createRoot(document.getElementById('root')).render(<App />);
+createRoot(document.getElementById('root')).render(
+  <ErrorBoundary name="Docs runtime">
+    <App />
+  </ErrorBoundary>,
+);

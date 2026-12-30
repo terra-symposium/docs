@@ -36,8 +36,7 @@ export const DESKTOP_BREAKPOINT_TEST = {
  * @param page - Browser page containing the Docs workspace.
  */
 export async function waitForWorkspaceReady(page: Page): Promise<void> {
-  const shell = page.locator('[data-docs-shell]').first();
-  await expect(shell).toHaveAttribute('data-loading', 'false', { timeout: 30_000 });
+  await expect(page.locator('[data-docs-shell]').first()).toHaveAttribute('data-loading', 'false', { timeout: 30_000 });
 }
 
 export const test = base.extend<{ workspaceSetup: void }>({

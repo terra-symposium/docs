@@ -60,6 +60,7 @@ export const PROBLEM_BLOCK_TYPES = [
 GUARDS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.runtime.schema.is-doc-body
 /**
  * Checks that a value is an array of block-shaped objects before rendering stored content.
  *
@@ -67,7 +68,6 @@ GUARDS
  *
  * @return Whether the value is an array of Docs blocks.
  */
-// @terra-test-source docs.runtime.schema.is-doc-body
 export const isDocBody = (val: unknown): val is DocBody =>
   Array.isArray(val) &&
   val.every(

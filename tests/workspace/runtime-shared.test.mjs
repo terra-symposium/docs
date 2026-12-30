@@ -3,6 +3,11 @@
  * Shared route and path utility contracts.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { configureDocsHost } from '@terra-symposium/docs';
@@ -37,18 +42,20 @@ test('runtime.shared.is-docs-path matches only the root and its descendants', ()
 // @terra-test-id docs.runtime.shared.to-paths
 // @terra-test-id docs.runtime.shared.to-paths.node-callback
 test('runtime.shared.to-paths flattens nested leaves and omits leaves without paths', () => {
-  const nodes = [
-    { type: 'leaf', path: 'root.md' },
-    { type: 'leaf', title: 'No route' },
-    {
-      type: 'branch',
-      children: [
-        { type: 'leaf', path: 'guide/start.md' },
-        { type: 'branch', children: [{ type: 'leaf', path: 'guide/deep/topic.mdx' }] },
-      ],
-    },
-  ];
-  assert.deepEqual(toPaths(nodes), ['root.md', 'guide/start.md', 'guide/deep/topic.mdx']);
+  assert.deepEqual(
+    toPaths([
+      { type: 'leaf', path: 'root.md' },
+      { type: 'leaf', title: 'No route' },
+      {
+        type: 'branch',
+        children: [
+          { type: 'leaf', path: 'guide/start.md' },
+          { type: 'branch', children: [{ type: 'leaf', path: 'guide/deep/topic.mdx' }] },
+        ],
+      },
+    ]),
+    ['root.md', 'guide/start.md', 'guide/deep/topic.mdx'],
+  );
   assert.deepEqual(toPaths([]), []);
 });
 
@@ -121,6 +128,7 @@ test('runtime.shared.parse-route normalizes URLs, draft/index suffixes, and inva
 
 // @terra-test-id docs.runtime.shared.host-routing
 test('runtime.shared routes defer to the installed host adapters', () => {
+  // hygiene-ignore single-use -- Capture the original host action before installing the fixture so teardown restores it.
   const originalInvoke = actionProxy.invoke;
   configureDocsHost({
     capabilities: { read: true },

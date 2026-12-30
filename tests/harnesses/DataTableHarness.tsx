@@ -8,36 +8,46 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
+import { useState } from 'react';
+
+// COMPONENTS
 import { Button } from '@terra-symposium/styling/ui';
 import { DataTable, DataTableDialogCell, DataTableToggleList } from '@terra-symposium/docs/datatable';
-import type { DataRecord, SchemaAttr } from '@terra-symposium/docs/datatable';
-
-// REACT
-import { useState, type JSX } from 'react';
-
-// INTERNAL
 import { AddSheet } from '../../src/components/datatable/components/record/Record.js';
 
+// DATA
+import { HARNESS_PAGE_CLASS } from './layout-classes.js';
+
+// TYPES
+import type { DataRecord, SchemaAttr } from '@terra-symposium/docs/datatable';
+import type { JSX } from 'react';
+
+// hygiene-ignore single-use -- Keep the small fixture records stable across harness state updates and DataTable rerenders.
 const records: DataRecord[] = [
   { _id: 'a', name: 'Zebra', group: 'same' },
   { _id: 'b', name: 'Alpha', group: 'same' },
 ];
+// hygiene-ignore single-use -- Keep the primary schema identity stable across edits and table rerenders.
 const schema: SchemaAttr[] = [
   { name: 'name', type: 'text' },
   { name: 'group', type: 'text', hidden: true },
 ];
+// hygiene-ignore single-use -- Maintain an independent stable interface schema reference from the table schema under test.
 const interfaceSchema: SchemaAttr[] = [
   { name: 'name', type: 'text' },
   { name: 'group', type: 'text', hidden: true },
 ];
 
-/** Provides public DataTable surfaces with deterministic records for browser tests. */
+/**
+ * Provides public DataTable surfaces with deterministic records for browser tests.
+ *
+ * @return The DataTable harness with add, save, and toggle payload evidence.
+ */
 export default function DataTableHarness(): JSX.Element {
-  const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
-  const data = params?.has('pagination')
-    ? Array.from({ length: 201 }, (_, index) => ({
-        _id: `page-${index}`,
-        name: `Record ${String(index).padStart(3, '0')}`,
+  const data = (typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null)?.has('pagination')
+    ? Array.from({ length: 201 }, (_, i) => ({
+        _id: `page-${i}`,
+        name: `Record ${String(i).padStart(3, '0')}`,
         group: 'pagination',
       }))
     : records;
@@ -46,7 +56,7 @@ export default function DataTableHarness(): JSX.Element {
   const [addedPayload, setAddedPayload] = useState('not-added');
 
   return (
-    <main className="theme-scope mx-auto min-h-svh max-w-5xl p-6">
+    <main className={HARNESS_PAGE_CLASS}>
       <h1 className="mb-4 text-xl font-semibold">DataTable fixture</h1>
       <section aria-label="Add record fixture" className="mb-6">
         <AddSheet

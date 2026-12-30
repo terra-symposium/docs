@@ -30,14 +30,14 @@ export type { DataTableDialogCellProps, DataTableDialogCellRenderProps } from '.
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.datatable.component.compose
 /**
- * Displays the data table with configurable list and map views.
+ * Displays the data table with configurable tabular views.
  *
  * @param props - Table data, schema, slots, and persistence controls.
  *
  * @returns The composed data table.
  */
-// @terra-test-source docs.datatable.component.compose
 export default function DataTable(props: DataTableProps): JSX.Element {
   // CONTROLLER
   // Keep table orchestration here while feature components own their rendering.

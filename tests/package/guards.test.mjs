@@ -1,3 +1,13 @@
+/**
+ * tests/package/guards.test.mjs
+ * Tests implementation-level DataTable guard behavior and type validation.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { isBoolean, isFn, isNumber, isRecord, isString, trimmed, validType } from '../../src/components/datatable/core/guards.ts';

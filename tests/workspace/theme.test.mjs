@@ -1,3 +1,13 @@
+/**
+ * tests/workspace/theme.test.mjs
+ * Checks generated theme hue scales and neutral palette defaults.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { colors, invert } from '@terra-symposium/styling';

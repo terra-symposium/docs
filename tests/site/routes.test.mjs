@@ -1,7 +1,21 @@
+/**
+ * tests/site/routes.test.mjs
+ * Checks base-aware route generation, fallback navigation, and asset URL rewriting.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { firstAvailableLeafHref, notFoundHomeHref, pageHref } from '../../src/site/src/lib/routes.ts';
 import { basePathRemarkPlugin } from '../../src/site/base-path-remark-plugin.mjs';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id docs.site.routes.page-href
 test('Docs page routes preserve a non-root deployment base', () => {
@@ -11,13 +25,19 @@ test('Docs page routes preserve a non-root deployment base', () => {
 
 // @terra-test-id docs.site.routes.catalog-fallback
 test('404 fallback selects a visible catalog leaf under its configured base', () => {
-  const pages = [
-    { slug: '', hidden: false },
-    { slug: '404', hidden: false },
-    { slug: 'guide/start', hidden: false },
-    { slug: 'guide/hidden', hidden: true },
-  ];
-  assert.equal(firstAvailableLeafHref([], pages, '/preview/'), '/preview/guide/start/');
+  assert.equal(
+    firstAvailableLeafHref(
+      [],
+      [
+        { slug: '', hidden: false },
+        { slug: '404', hidden: false },
+        { slug: 'guide/start', hidden: false },
+        { slug: 'guide/hidden', hidden: true },
+      ],
+      '/preview/',
+    ),
+    '/preview/guide/start/',
+  );
 });
 
 // @terra-test-id docs.site.routes.not-found-home
@@ -28,34 +48,45 @@ test('404 home uses the same base-aware leaf selection and root fallback', () =>
 
 // @terra-test-id docs.site.routes.navigation-leaf
 test('404 fallback prefers a non-agent navigation leaf and ignores the base root', () => {
-  const navigation = [
-    {
-      id: 'agents/introduction',
-      title: 'Agent introduction',
-      href: '/preview/agents/introduction/',
-    },
-    {
-      id: 'guide',
-      title: 'Guide',
-      href: '/preview/',
-      children: [{ id: 'guide/start', title: 'Start', href: '/preview/guide/start/' }],
-    },
-  ];
-  assert.equal(firstAvailableLeafHref(navigation, [], '/preview/'), '/preview/guide/start/');
+  assert.equal(
+    firstAvailableLeafHref(
+      [
+        {
+          id: 'agents/introduction',
+          title: 'Agent introduction',
+          href: '/preview/agents/introduction/',
+        },
+        {
+          id: 'guide',
+          title: 'Guide',
+          href: '/preview/',
+          children: [{ id: 'guide/start', title: 'Start', href: '/preview/guide/start/' }],
+        },
+      ],
+      [],
+      '/preview/',
+    ),
+    '/preview/guide/start/',
+  );
 });
 
 // @terra-test-id docs.site.routes.agent-fallback
 test('404 fallback retains an agent leaf when no other navigation leaf exists', () => {
-  const navigation = [
-    { id: 'agents/introduction', title: 'Agent introduction', href: '/agents/introduction/' },
-    {
-      id: 'agents/reference',
-      title: 'Agent reference',
-      href: '/agents/reference/',
-    },
-  ];
   // Keep the first agent leaf when every available navigation leaf is agent-only.
-  assert.equal(firstAvailableLeafHref(navigation, []), '/agents/introduction/');
+  assert.equal(
+    firstAvailableLeafHref(
+      [
+        { id: 'agents/introduction', title: 'Agent introduction', href: '/agents/introduction/' },
+        {
+          id: 'agents/reference',
+          title: 'Agent reference',
+          href: '/agents/reference/',
+        },
+      ],
+      [],
+    ),
+    '/agents/introduction/',
+  );
 });
 
 // @terra-test-id docs.site.routes.empty-catalog
@@ -95,7 +126,7 @@ test('non-root base rewriting prefixes Markdown and MDX asset URLs without dupli
   basePathRemarkPlugin({ base: '/preview/' })(tree);
 
   assert.deepEqual(
-    tree.children.map((node) => node.url ?? node.value),
+    tree.children.map((n) => n.url ?? n.value),
     [
       '/preview/',
       '/preview/guide/start/',
@@ -109,7 +140,7 @@ test('non-root base rewriting prefixes Markdown and MDX asset URLs without dupli
     ],
   );
   assert.deepEqual(
-    tree.children.at(-1).children.map((node) => node.url),
+    tree.children.at(-1).children.map((n) => n.url),
     ['//cdn.example.com/guide', '#section', 'relative/guide', 42],
   );
 });

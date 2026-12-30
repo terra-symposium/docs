@@ -14,6 +14,7 @@ import { parseDocument } from 'yaml';
 // COMPONENTS
 import * as HygieneRegex from '../regex.mjs';
 
+// @terra-test-source docs.site.local-markdown.split
 /**
  * Separate repository metadata from the body shown in the editor.
  *
@@ -21,12 +22,12 @@ import * as HygieneRegex from '../regex.mjs';
  *
  * @returns The unchanged frontmatter and editable body.
  */
-// @terra-test-source docs.site.local-markdown.split
 export function splitMdSrc(src: string): { frontmatter: string; body: string } {
   const match = /^(---\r?\n[\s\S]*?\r?\n---\r?\n)(?:\r?\n)?/.exec(src);
   return match ? { frontmatter: match[1]!, body: src.slice(match[0].length) } : { frontmatter: '', body: src };
 }
 
+// @terra-test-source docs.site.local-markdown.edit
 /**
  * Preserve authored metadata while applying title and description edits.
  *
@@ -34,7 +35,6 @@ export function splitMdSrc(src: string): { frontmatter: string; body: string } {
  *
  * @returns The complete Markdown source with updated metadata when necessary.
  */
-// @terra-test-source docs.site.local-markdown.edit
 export function editedMdSrc(input: { original: string; body: string; title: string; description?: string; initialTitle: string; initialDescription?: string }): string {
   const { frontmatter } = splitMdSrc(input.original);
   const titleChanged = input.title !== input.initialTitle;

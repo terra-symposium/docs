@@ -113,6 +113,7 @@ COMPONENTS
  * Renders the local or host-backed Docs workspace with seeded fixture state and demo metadata.
  *
  * @param readOnly - Uses the host-free, read-only workspace adapter.
+ * @param singleSection - Renders the fixture with one navigation section for boundary testing.
  * @param quizEnabled - Adds the deterministic sample quiz flow to the workspace.
  * @param routeBase - Root path used for navigation in the local read-only workspace.
  * @param hue - Base hue used to derive the demonstration's primary and secondary palettes.

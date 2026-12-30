@@ -1468,11 +1468,10 @@ export default function Nodes({
           };
         }
         const measured = measuredSizes.get(node.id);
-        const size = getNodeSize(measured ? { ...node, measured } : node);
         return {
           ...node,
           ...(measured ? { measured } : {}),
-          position: persisted ?? topLeftFromCenter({ x: dagreNode?.x ?? 0, y: dagreNode?.y ?? 0 }, size),
+          position: persisted ?? topLeftFromCenter({ x: dagreNode?.x ?? 0, y: dagreNode?.y ?? 0 }, getNodeSize(measured ? { ...node, measured } : node)),
         };
       }),
       graph.edges,
@@ -1529,17 +1528,17 @@ export default function Nodes({
                 const typedChanges = r as NodeChange<FlowNode>[];
                 const dimensionChanges = typedChanges.filter((change) => change.type === 'dimensions' && change.dimensions);
                 if (dimensionChanges.length) {
-                  setMeasuredSizes((current) => {
+                  setMeasuredSizes((curr) => {
                     let next: Map<string, { width: number; height: number }> | undefined;
                     for (const change of dimensionChanges) {
                       if (change.type !== 'dimensions' || !change.dimensions) continue;
                       const { width, height } = change.dimensions;
-                      const previous = (next ?? current).get(change.id);
-                      if (previous?.width === width && previous.height === height) continue;
-                      next ??= new Map(current);
+                      const prev = (next ?? curr).get(change.id);
+                      if (prev?.width === width && prev.height === height) continue;
+                      next ??= new Map(curr);
                       next.set(change.id, { width, height });
                     }
-                    return next ?? current;
+                    return next ?? curr;
                   });
                 }
                 const nodeChanges = {

@@ -3,14 +3,18 @@
  * Exercises the public DataTable export through a local fixture route.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { expect, test } from '@playwright/test';
 
 // @terra-test-id docs.datatable.record.add-sheet
 test('record sheet groups visible fields, applies defaults, edits nested data, and submits the draft', { tag: '@viewport:xl' }, async ({ page }) => {
   await page.goto('/datatable-harness/');
 
-  const fixture = page.getByRole('region', { name: 'Add record fixture' });
-  await fixture.getByRole('button', { name: 'Add record' }).click();
+  await page.getByRole('region', { name: 'Add record fixture' }).getByRole('button', { name: 'Add record' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'New Record' })).toBeVisible();
   await expect(dialog.getByRole('heading', { name: 'General' })).toBeVisible();
@@ -43,12 +47,12 @@ test(
 
     const rows = page.locator('tbody tr');
     const pager = page.getByRole('navigation', { name: 'pagination' });
-    const previous = pager.getByRole('button', { name: 'Go to previous page' });
+    const prev = pager.getByRole('button', { name: 'Go to previous page' });
     const next = pager.getByRole('button', { name: 'Go to next page' });
 
     await expect(rows).toHaveCount(50);
     await expect(rows.first().getByRole('textbox')).toHaveValue('Record 000');
-    await expect(previous).toHaveClass(/pointer-events-none/);
+    await expect(prev).toHaveClass(/pointer-events-none/);
     await expect(pager.getByText('…')).toBeVisible();
 
     await next.click();
@@ -60,13 +64,13 @@ test(
     await expect(rows.first().getByRole('textbox')).toHaveValue('Record 200');
     await expect(next).toHaveClass(/pointer-events-none/);
 
-    await previous.click();
+    await prev.click();
     await expect(rows).toHaveCount(50);
     await expect(rows.first().getByRole('textbox')).toHaveValue('Record 150');
 
     await pager.getByRole('button', { name: '1', exact: true }).click();
     await expect(rows.first().getByRole('textbox')).toHaveValue('Record 000');
-    await expect(previous).toHaveClass(/pointer-events-none/);
+    await expect(prev).toHaveClass(/pointer-events-none/);
   },
 );
 
@@ -179,6 +183,25 @@ test('filter suggests operators and values, then applies the selected query', { 
   await expect(page.locator('tbody tr').getByRole('textbox')).toHaveValue('Alpha');
 });
 
+// @terra-test-id docs.datatable.filter.refocus-blur-race
+test('filter keeps the suggestion list open after rapid blur and refocus, and closes on a settled blur', { tag: '@viewport:xl' }, async ({ page }) => {
+  await page.goto('/datatable-filter-harness/');
+  const filter = page.getByPlaceholder('Filter');
+  await filter.focus();
+  await expect(page.getByRole('option', { name: 'Sort:', exact: true })).toBeVisible();
+  await page.clock.install();
+
+  await filter.blur();
+  await filter.focus();
+  await page.clock.runFor(250);
+  await expect(filter).toBeFocused();
+  await expect(page.getByRole('option', { name: 'Sort:', exact: true })).toBeVisible();
+
+  await filter.blur();
+  await page.clock.runFor(250);
+  await expect(page.getByRole('option')).toHaveCount(0);
+});
+
 // @terra-test-id docs.datatable.filter.quoted-values
 test('filter quotes phrase suggestions and omits fields already used in the query', { tag: '@viewport:xl' }, async ({ page }) => {
   await page.goto('/datatable-filter-harness/');
@@ -226,11 +249,11 @@ test('filter moves the active suggestion with the keyboard and commits it with E
   await filter.fill('score:');
   await filter.press('ArrowDown');
 
-  const activeOption = page.getByRole('option', { name: '>= (value)', exact: true });
-  await expect(activeOption).toHaveAttribute('aria-selected', 'true');
+  const activeOpt = page.getByRole('option', { name: '>= (value)', exact: true });
+  await expect(activeOpt).toHaveAttribute('aria-selected', 'true');
   const activeId = await filter.getAttribute('aria-activedescendant');
   expect(activeId).toBeTruthy();
-  await expect(activeOption).toHaveAttribute('id', activeId!);
+  await expect(activeOpt).toHaveAttribute('id', activeId!);
 
   await filter.press('Enter');
   await expect(filter).toHaveValue('score:>=:');
@@ -326,14 +349,12 @@ test(
   async ({ page }) => {
     await page.goto('/datatable-harness/');
 
-    const row = page.locator('tbody tr').first();
-    await row.getByRole('textbox').fill('Gamma');
+    await page.locator('tbody tr').first().getByRole('textbox').fill('Gamma');
     const save = page.getByRole('button', { name: 'Save', exact: true });
     await expect(save).toBeEnabled();
     await save.click();
 
-    const bundle = JSON.parse((await page.getByLabel('Save payload').textContent()) ?? '');
-    expect(bundle.updates).toEqual([{ _id: 'a', name: 'Gamma', group: 'same' }]);
+    expect(JSON.parse((await page.getByLabel('Save payload').textContent()) ?? '').updates).toEqual([{ _id: 'a', name: 'Gamma', group: 'same' }]);
   },
 );
 

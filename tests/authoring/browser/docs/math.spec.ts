@@ -1,5 +1,6 @@
 /**
  * tests/authoring/browser/docs/math.spec.ts
+ * Verifies authored mathematical content and its rendering in Docs.
  */
 
 /*//////////////////////////////////////////////////

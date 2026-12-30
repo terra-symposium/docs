@@ -1,3 +1,13 @@
+/**
+ * tests/workspace/runtime.test.mjs
+ * Tests shared runtime guards, diagnostics, events, theme detection, and title updates.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { configureDocsHost } from '@terra-symposium/docs';
@@ -19,9 +29,17 @@ import {
   warn,
 } from '../../dist/lib/lib/runtime/runtime.js';
 
-const setGlobal = (key, value) => {
+/**
+ * Installs a temporary global value without losing the original property descriptor.
+ *
+ * @param key Global property name.
+ * @param val Disposable test value.
+ *
+ * @return Cleanup function restoring or deleting the property.
+ */
+const setGlobal = (key, val) => {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, key);
-  Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
+  Object.defineProperty(globalThis, key, { configurable: true, writable: true, value: val });
   return () => {
     if (descriptor) Object.defineProperty(globalThis, key, descriptor);
     else delete globalThis[key];
@@ -54,6 +72,7 @@ test('runtime classes and guards preserve the supported values and reject mismat
 // @terra-test-id docs.runtime.create-trace.logger
 test('runtime diagnostics add their scope and keep disabled traces silent', () => {
   const calls = [];
+  // hygiene-ignore single-use -- Install the console stub before exercising the code; retain its exact cleanup closure.
   const restoreWarn = setGlobal('console', {
     warn: (...args) => calls.push(['warn', ...args]),
     error: (...args) => calls.push(['error', ...args]),
@@ -85,9 +104,11 @@ test('runtime error messages prefer Error and host-record messages over fallback
 // @terra-test-id docs.runtime.notify
 test('runtime notifications dispatch the error detail only when a document exists', () => {
   const events = [];
+  // hygiene-ignore single-use -- Install the document fixture before exercising the code; retain its exact cleanup closure.
   const restoreDocument = setGlobal('document', {
     dispatchEvent: (event) => events.push(event),
   });
+  // hygiene-ignore single-use -- Install the event constructor fixture before exercising the code; retain its exact cleanup closure.
   const restoreEvent = setGlobal(
     'CustomEvent',
     class {
@@ -124,6 +145,7 @@ test('runtime identifiers normalize route labels and graph normalization preserv
 
 // @terra-test-id docs.runtime.is-dark-mode
 test('runtime dark-mode probe reflects the document root class and is safe without a document', () => {
+  // hygiene-ignore single-use -- Install the document fixture before exercising the code; retain its exact cleanup closure.
   const restoreDocument = setGlobal('document', {
     documentElement: { classList: { contains: (name) => name === 'dark' } },
   });
@@ -148,29 +170,31 @@ test('runtime dark-mode probe reflects the document root class and is safe witho
 // @terra-test-id docs.runtime.resolved-edges.connect-content
 // @terra-test-id docs.runtime.resolved-edges.has-outgoing-edge
 test('runtime graph edges discard hidden or dangling links and connect unlinked content to terminal', () => {
-  const graph = {
-    nodes: [
-      { _key: 'hidden', type: 'content', hidden: true },
-      { _key: 'intro', type: 'content' },
-      { _key: 'next', type: 'content' },
-      { _key: 'existing', type: 'content' },
-      { _key: 'terminal', type: 'terminal' },
-      { type: 'content' },
-      null,
-    ],
-    edges: [
+  assert.deepEqual(
+    resolvedEdges({
+      nodes: [
+        { _key: 'hidden', type: 'content', hidden: true },
+        { _key: 'intro', type: 'content' },
+        { _key: 'next', type: 'content' },
+        { _key: 'existing', type: 'content' },
+        { _key: 'terminal', type: 'terminal' },
+        { type: 'content' },
+        null,
+      ],
+      edges: [
+        { _key: 'ok', source: 'intro', target: 'next' },
+        { _key: 'hidden-link', source: 'hidden', target: 'terminal' },
+        { _key: 'dangling', source: 'missing', target: 'terminal' },
+        { _key: 'bad-shape', source: 1, target: 'terminal' },
+        null,
+      ],
+    }),
+    [
       { _key: 'ok', source: 'intro', target: 'next' },
-      { _key: 'hidden-link', source: 'hidden', target: 'terminal' },
-      { _key: 'dangling', source: 'missing', target: 'terminal' },
-      { _key: 'bad-shape', source: 1, target: 'terminal' },
-      null,
+      { _key: 'terminal:next', _type: 'edge', source: 'next', target: 'terminal' },
+      { _key: 'terminal:existing', _type: 'edge', source: 'existing', target: 'terminal' },
     ],
-  };
-  assert.deepEqual(resolvedEdges(graph), [
-    { _key: 'ok', source: 'intro', target: 'next' },
-    { _key: 'terminal:next', _type: 'edge', source: 'next', target: 'terminal' },
-    { _key: 'terminal:existing', _type: 'edge', source: 'existing', target: 'terminal' },
-  ]);
+  );
   assert.deepEqual(resolvedEdges({ nodes: [{ _key: 'a', type: 'content' }], edges: [] }), []);
   assert.deepEqual(resolvedEdges(null), []);
 });
@@ -178,9 +202,10 @@ test('runtime graph edges discard hidden or dangling links and connect unlinked 
 // @terra-test-id docs.runtime.set-document-title
 test('runtime title uses host branding as its suffix and alone for an empty title', () => {
   const titles = [];
+  // hygiene-ignore single-use -- Install the document fixture before exercising the code; retain its exact cleanup closure.
   const restoreDocument = setGlobal('document', {
-    set title(value) {
-      titles.push(value);
+    set title(val) {
+      titles.push(val);
     },
   });
   try {

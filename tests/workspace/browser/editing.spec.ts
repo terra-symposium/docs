@@ -1,5 +1,6 @@
 /**
  * tests/workspace/browser/editing.spec.ts
+ * Checks browser document editing and the workspace toolbar workflow.
  */
 /* Workspace editing browser contracts. */
 
@@ -7,7 +8,11 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
-import { expect, test, XL_VIEWPORT_TEST, waitForWorkspaceReady } from '../../harnesses/workspace-support';
+// API
+import { expect, test, waitForWorkspaceReady } from '../../harnesses/workspace-support';
+
+// DATA
+import { XL_VIEWPORT_TEST } from '../../harnesses/workspace-support';
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -43,21 +48,21 @@ test.describe('attachments and document editing', () => {
         exact: true,
       })
       .click({ button: 'right' });
-    const attachmentMenu = p.locator('[data-docs-attachment-menu]');
-    await expect(attachmentMenu.getByRole('menuitem', { name: 'Delete', exact: true })).toBeVisible();
+    const attchMenu = p.locator('[data-docs-attachment-menu]');
+    await expect(attchMenu.getByRole('menuitem', { name: 'Delete', exact: true })).toBeVisible();
     await expect
       .poll(async () => {
-        const bounds = await attachmentMenu.boundingBox();
+        const bounds = await attchMenu.boundingBox();
         const viewport = p.viewportSize();
         return Boolean(bounds && viewport && bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= viewport.width && bounds.y + bounds.height <= viewport.height);
       })
       .toBe(true);
     p.once('dialog', (dialog) => dialog.accept());
-    await attachmentMenu.getByRole('menuitem', { name: 'Delete', exact: true }).click();
+    await attchMenu.getByRole('menuitem', { name: 'Delete', exact: true }).click();
     await expect(p.getByText(filename, { exact: true })).toHaveCount(0);
-    const stateWithoutAttachment = await p.evaluate(() => JSON.parse(localStorage.getItem('docs-workspace-demo-v1') ?? '{}'));
-    expect(stateWithoutAttachment.documents.salesphere.attachments).not.toContainEqual(expect.objectContaining({ name: filename }));
-    expect(Object.values(stateWithoutAttachment.assets).map((asset) => (asset as { name: string }).name)).not.toContain(filename);
+    const stateWithoutAttch = await p.evaluate(() => JSON.parse(localStorage.getItem('docs-workspace-demo-v1') ?? '{}'));
+    expect(stateWithoutAttch.documents.salesphere.attachments).not.toContainEqual(expect.objectContaining({ name: filename }));
+    expect(Object.values(stateWithoutAttch.assets).map((asset) => (asset as { name: string }).name)).not.toContain(filename);
     await p.goto('/workspace-demo/?section=overview&group=start-here&leaf=salesphere');
     await p.getByRole('combobox', { name: 'Mode' }).click();
     await p.getByRole('option', { name: 'Attachments' }).click();

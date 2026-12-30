@@ -37,6 +37,7 @@ FUNCTIONS
 //////////////////////////////////////////////////*/
 
 // MUTATION NORMALISATION
+// @terra-test-source docs.datatable.save.create-field-mask
 // hygiene-ignore single-use -- Keep field-mask construction named because save and discard compare mutation scopes.
 /**
  * Builds a mask of record identifiers to the set of fields they mutated.
@@ -45,7 +46,6 @@ FUNCTIONS
  *
  * @returns Map keyed by record identifier with the mutated field names.
  */
-// @terra-test-source docs.datatable.save.create-field-mask
 function createFieldMask(mutations: DataRecord[]): Map<string, Set<string>> {
   return mutations.reduce<Map<string, Set<string>>>(
     // @terra-test-source docs.datatable.save.create-field-mask.reduce
@@ -72,6 +72,7 @@ function createFieldMask(mutations: DataRecord[]): Map<string, Set<string>> {
   );
 }
 
+// @terra-test-source docs.datatable.save.create-signature
 /**
  * Produces a deterministic signature for a mutation record.
  *
@@ -79,7 +80,6 @@ function createFieldMask(mutations: DataRecord[]): Map<string, Set<string>> {
  *
  * @returns Stable JSON signature excluding identifier metadata.
  */
-// @terra-test-source docs.datatable.save.create-signature
 function createSignature(record: DataRecord): string {
   return JSON.stringify(
     Object.entries(record)
@@ -94,6 +94,7 @@ function createSignature(record: DataRecord): string {
   );
 }
 
+// @terra-test-source docs.datatable.save.normalize-mutations
 /**
  * Normalises mutation arrays into stable, sortable structures for comparison.
  *
@@ -103,7 +104,6 @@ function createSignature(record: DataRecord): string {
  *
  * @returns Sorted mutation list suitable for deep comparison.
  */
-// @terra-test-source docs.datatable.save.normalize-mutations
 function normMutations(mutations: DataRecord[], key: string, mask?: Map<string, Set<string>>): DataRecord[] {
   const named = new Map<string, DataRecord>();
   const rest: DataRecord[] = [];
@@ -153,6 +153,7 @@ function normMutations(mutations: DataRecord[], key: string, mask?: Map<string, 
   );
 }
 
+// @terra-test-source docs.datatable.save.comparable-interface
 /**
  * Normalises interface configuration for structural comparisons.
  *
@@ -160,7 +161,6 @@ function normMutations(mutations: DataRecord[], key: string, mask?: Map<string, 
  *
  * @returns Interface snapshot stripped of transient source data.
  */
-// @terra-test-source docs.datatable.save.comparable-interface
 function toComparableInterface(cfg: InterfaceCfg): ComparableInterfaceCfg {
   return {
     ...cfg,
@@ -177,6 +177,7 @@ function toComparableInterface(cfg: InterfaceCfg): ComparableInterfaceCfg {
   };
 }
 
+// @terra-test-source docs.datatable.save.normalize-ui
 /**
  * Produces a deterministic serialisable UI snapshot for equality checks.
  *
@@ -184,7 +185,6 @@ function toComparableInterface(cfg: InterfaceCfg): ComparableInterfaceCfg {
  *
  * @returns Stable UI payload with sorted object keys.
  */
-// @terra-test-source docs.datatable.save.normalize-ui
 function normUi(ui: DataTablePersistedUi): DataTablePersistedUi {
   return {
     filter: ui.filter,
@@ -207,6 +207,7 @@ function normUi(ui: DataTablePersistedUi): DataTablePersistedUi {
 }
 
 // BASELINE SNAPSHOT
+// @terra-test-source docs.datatable.save.baseline-snapshot
 // hygiene-ignore single-use -- Keep baseline serialization as a named change-detection boundary.
 /**
  * Creates the serialised baseline payload used to detect changes.
@@ -216,7 +217,6 @@ function normUi(ui: DataTablePersistedUi): DataTablePersistedUi {
  *
  * @returns The baseline serialisation and mutation field mask.
  */
-// @terra-test-source docs.datatable.save.baseline-snapshot
 function createBaselineSnapshot(ctx: ChangeDetectionCtx, key: string): { mask: Map<string, Set<string>>; payload: string } {
   const baselineMutations = normMutations(ctx.payload.updates, key);
   // Limit comparisons to fields that changed during this editing session.
@@ -232,6 +232,7 @@ function createBaselineSnapshot(ctx: ChangeDetectionCtx, key: string): { mask: M
 }
 
 // SAVE AND DISCARD ACTIONS
+// @terra-test-source docs.datatable.save.create-discard
 // hygiene-ignore single-use -- Keep discard closure construction separate from its later toolbar invocation.
 /**
  * Creates a discard execution closure that resets the table state.
@@ -240,7 +241,6 @@ function createBaselineSnapshot(ctx: ChangeDetectionCtx, key: string): { mask: M
  *
  * @returns Discard closure bound to the provided context.
  */
-// @terra-test-source docs.datatable.save.create-discard
 function createDiscard(ctx: DiscardActionCtx): () => void {
   return (
     // @terra-test-source docs.datatable.save.create-discard.execute
@@ -266,6 +266,7 @@ function createDiscard(ctx: DiscardActionCtx): () => void {
   );
 }
 
+// @terra-test-source docs.datatable.save.create-save
 // hygiene-ignore single-use -- Keep save closure construction separate from its later toolbar invocation.
 /**
  * Creates a save execution closure routing export requests.
@@ -274,7 +275,6 @@ function createDiscard(ctx: DiscardActionCtx): () => void {
  *
  * @returns Save closure bound to the provided context.
  */
-// @terra-test-source docs.datatable.save.create-save
 function createSave(ctx: SaveActionCtx): () => void {
   return (
     // @terra-test-source docs.datatable.save.create-save.execute
@@ -294,6 +294,7 @@ function createSave(ctx: SaveActionCtx): () => void {
   );
 }
 
+// @terra-test-source docs.datatable.save.run-save
 // hygiene-ignore single-use -- Keep handler arity dispatch named to preserve the save callback contract.
 /**
  * Invokes a save handler that may accept either zero or one payload argument.
@@ -302,12 +303,12 @@ function createSave(ctx: SaveActionCtx): () => void {
  * @param payload - Export bundle passed to handlers that accept an argument.
  *
  */
-// @terra-test-source docs.datatable.save.run-save
 function runSave(save: NonNullable<SaveActionCtx['onSave']>, payload: InterfaceExportBundle): void {
   if (save.length > 0) (save as (bundle: InterfaceExportBundle) => void)(payload);
   else (save as () => void)();
 }
 
+// @terra-test-source docs.datatable.save.has-changes
 /**
  * Resolves whether the current table state differs from the comparison snapshot.
  *
@@ -316,7 +317,6 @@ function runSave(save: NonNullable<SaveActionCtx['onSave']>, payload: InterfaceE
  *
  * @returns True when exportable changes are present.
  */
-// @terra-test-source docs.datatable.save.has-changes
 export function hasChanges({ changed, changeContext: changeCtx }: { changed?: boolean | undefined; changeContext?: ChangeDetectionCtx | undefined }): boolean {
   if (typeof changed === 'boolean') return changed;
   if (!changeCtx) return false;
@@ -336,6 +336,7 @@ export function hasChanges({ changed, changeContext: changeCtx }: { changed?: bo
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.datatable.save.controls
 // hygiene-ignore single-use -- Keep save controls as a named component boundary shared by toolbars.
 /**
  * Renders the save/discard controls used in the data table toolbar.
@@ -355,7 +356,6 @@ COMPONENTS
  *
  * @returns Button group when changes exist, otherwise null.
  */
-// @terra-test-source docs.datatable.save.controls
 export function SaveControls({
   changed,
   changeContext: changeCtx,

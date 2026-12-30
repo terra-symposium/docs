@@ -8,15 +8,16 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { Button } from '@terra-symposium/styling/ui';
 import { map } from 'nanostores';
 import { useStore } from '@nanostores/react';
+import { useState } from 'react';
 
-// REACT
-import { useState, type JSX } from 'react';
-
-// INTERNAL
+// COMPONENTS
+import { Button } from '@terra-symposium/styling/ui';
 import { SaveControls } from '../../src/components/datatable/features/save.js';
+
+// TYPES
+import type { JSX } from 'react';
 import type { CacheRecord, DataRecord, DataTablePersistedUi, DataTableUiState, InterfaceCfg, InterfaceExportBundle } from '../../src/components/datatable/core/types.js';
 
 const baselineInterface: InterfaceCfg = {
@@ -38,22 +39,10 @@ const baselineInterface: InterfaceCfg = {
   mergeKey: '_id',
   view: { groups: [] },
 };
-const currentInterface: InterfaceCfg = {
-  ...baselineInterface,
-  sources: baselineInterface.sources.map((source) => ({
-    ...source,
-    name: 'Changed source',
-    mapping: { name: 'display_name' },
-  })),
-};
 const baselineCache: CacheRecord = {
   primary: [{ _id: 'a', nested: { value: 'baseline cache' } }],
 };
-const currentCache: CacheRecord = {
-  primary: [{ _id: 'a', nested: { value: 'changed cache' } }],
-};
 const baselineData: DataRecord[] = [{ _id: 'a', nested: { value: 'baseline draft' } }];
-const currentData: DataRecord[] = [{ _id: 'a', nested: { value: 'changed draft' } }];
 const baselineUi: DataTablePersistedUi = {
   filter: 'name:Alpha',
   columns: {
@@ -69,14 +58,27 @@ const payload: InterfaceExportBundle = {
   interface: baselineInterface,
 };
 
-const interfaceStore = map<InterfaceCfg>(currentInterface);
-const cacheStore = map<CacheRecord>(currentCache);
+const interfaceStore = map<InterfaceCfg>({
+  ...baselineInterface,
+  sources: baselineInterface.sources.map((src) => ({
+    ...src,
+    name: 'Changed source',
+    mapping: { name: 'display_name' },
+  })),
+});
+const cacheStore = map<CacheRecord>({ primary: [{ _id: 'a', nested: { value: 'changed cache' } }] });
 
-/** Exposes DataTable SaveControls state transitions for browser recovery assertions. */
+/**
+ * Exposes DataTable SaveControls state transitions for browser recovery assertions.
+ *
+ * @return The SaveControls harness with baseline recovery and recorded export state.
+ */
 export default function SaveControlsHarness(): JSX.Element {
+  // hygiene-ignore single-use -- Keep the interface-store hook unconditional at the component top level.
   const storedInterface = useStore(interfaceStore);
+  // hygiene-ignore single-use -- Keep the cache-store hook unconditional at the component top level.
   const storedCache = useStore(cacheStore);
-  const [draftData, setDraftData] = useState(currentData);
+  const [draftData, setDraftData] = useState<DataRecord[]>(() => [{ _id: 'a', nested: { value: 'changed draft' } }]);
   const [hasLocalEdits, setHasLocalEdits] = useState(true);
   const [filter, setFilter] = useState('name:Changed');
   const [ui, setUi] = useState<DataTableUiState>({
@@ -141,9 +143,9 @@ export default function SaveControlsHarness(): JSX.Element {
       <Button
         type="button"
         onClick={() => {
-          const current = interfaceStore.get();
-          current.sources[0]!.mapping.name = 'mutated after discard';
-          interfaceStore.set({ ...current });
+          const curr = interfaceStore.get();
+          curr.sources[0]!.mapping.name = 'mutated after discard';
+          interfaceStore.set({ ...curr });
           const cached = cacheStore.get();
           (cached.primary as DataRecord[])[0]!.nested = { value: 'mutated after discard' };
           cacheStore.set({ ...cached });

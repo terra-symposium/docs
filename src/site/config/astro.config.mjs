@@ -10,6 +10,7 @@ IMPORTS
 // API
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
+import { terraErrBoundaryIntegration } from '@terra-symposium/boundaries/astro-integration';
 import { basePathRemarkPlugin } from '../base-path-remark-plugin.mjs';
 import { createConsumerProject, createProjectExportAliases, resolveConsumerDependency } from '../project-config.mjs';
 import { createRequire } from 'node:module';
@@ -44,7 +45,7 @@ const consumerProject = createConsumerProject(projectRoot, process.env.DOCS_PACK
 const consumerRoot = consumerProject.root;
 const projectManifest = consumerProject.manifest;
 const requireFromProject = consumerProject.require;
-const readmeAsIndex = !['index.md', 'index.mdx'].some((file) => existsSync(resolve(projectRoot, 'docs', file))) && existsSync(resolve(projectRoot, 'README.md'));
+const readmeAsIndex = !['index.md', 'index.mdx'].some((f) => existsSync(resolve(projectRoot, 'docs', f))) && existsSync(resolve(projectRoot, 'README.md'));
 // hygiene-ignore single-use -- Capture README contents once while loading the site config.
 const readmeSrc = readmeAsIndex ? readFileSync(resolve(projectRoot, 'README.md'), 'utf8') : null;
 // hygiene-ignore single-use -- Keep the explicit Docs block allowlist separate from its validation loop.
@@ -77,7 +78,6 @@ const movedConsumerPagePaths = [
   '2-audience-profiles/2-developer',
   '2-audience-profiles/3-university',
 ];
-// hygiene-ignore single-use -- Keep legacy developer routes grouped as one redirect policy list.
 const movedDeveloperPagePaths = [
   '',
   '0-repository/0-overview',
@@ -103,81 +103,97 @@ const movedDeveloperPagePaths = [
   '5-agent-tooling/2-tree-hygiene',
   '5-agent-tooling/4-tree-hygiene-guide',
 ];
-const mergedDeveloperPagePaths = movedDeveloperPagePaths.filter((path) => path.startsWith('0-repository/') || path.startsWith('1-implementation/'));
-const developerDestination = (path) => {
+const mergedDeveloperPagePaths = movedDeveloperPagePaths.filter((p) => p.startsWith('0-repository/') || p.startsWith('1-implementation/'));
+/**
+ * Resolves a moved legacy developer route, including consolidated README sections.
+ *
+ * @param path Relative legacy developer route.
+ *
+ * @return Its canonical destination.
+ */
+const developerDest = (path) => {
   if (path === '') return '/1-developer/0-overview/0-overview';
   if (path === '0-repository/3-config') return '/#configuration';
   if (path === '1-implementation/1-scripts') return '/#checks';
   if (mergedDeveloperPagePaths.includes(path)) return '/#repo';
-  const moved = {
-    '3-component/0-host-integration': '0-components/0-applications',
-    '3-component/1-api-reference': '0-components/1-api-reference',
-    '3-component/2-styling': '3-styles/0-styling',
-    '4-fixture/0-fixtures': '1-components/3-blocks',
-    '4-fixture/1-all-blocks': '1-components/3-blocks',
-    '4-fixture/2-code': '1-components/2-blocks/02-code',
-    '4-fixture/3-controls': '1-components/3-blocks',
-    '4-fixture/4-data-table': '1-components/2-blocks/04-data-table',
-    '4-fixture/5-nodes': '1-components/2-blocks/12-nodes',
-    '5-agent-tooling/0-css-compact': '2-maintenance/0-css-compact',
-    '5-agent-tooling/1-skill-authoring': '2-maintenance/1-skill-authoring',
-    '5-agent-tooling/2-tree-hygiene': '2-maintenance/2-tree-hygiene',
-    '5-agent-tooling/4-tree-hygiene-guide': '2-maintenance/4-tree-hygiene-guide',
-  }[path];
-  return migratedDeveloperDestination(`/1-developer/${moved ?? path}`);
+  return migratedDeveloperDest(
+    `/1-developer/${
+      {
+        '3-component/0-host-integration': '0-components/0-applications',
+        '3-component/1-api-reference': '0-components/1-api-reference',
+        '3-component/2-styling': '3-styles/0-styling',
+        '4-fixture/0-fixtures': '1-components/3-blocks',
+        '4-fixture/1-all-blocks': '1-components/3-blocks',
+        '4-fixture/2-code': '1-components/2-blocks/02-code',
+        '4-fixture/3-controls': '1-components/3-blocks',
+        '4-fixture/4-data-table': '1-components/2-blocks/04-data-table',
+        '4-fixture/5-nodes': '1-components/2-blocks/12-nodes',
+        '5-agent-tooling/0-css-compact': '2-maintenance/0-css-compact',
+        '5-agent-tooling/1-skill-authoring': '2-maintenance/1-skill-authoring',
+        '5-agent-tooling/2-tree-hygiene': '2-maintenance/2-tree-hygiene',
+        '5-agent-tooling/4-tree-hygiene-guide': '2-maintenance/4-tree-hygiene-guide',
+      }[path] ?? path
+    }`,
+  );
 };
 
-const migratedDeveloperDestination = (target) => {
-  const replacements = {
-    '0-components/0-applications': '0-overview/0-overview',
-    '0-components/0-host-integration': '0-overview/0-overview',
-    '0-components/1-api-reference': '1-components/0-workspace',
-    '0-components/1-editor': '1-components/1-editor',
-    '0-components/2-blocks': '1-components/3-blocks',
-    '2-blocks/00-choose-a-block': '1-components/3-blocks',
-    '2-blocks/00-blocks': '1-components/3-blocks',
-    '2-blocks/01-prose': '1-components/2-blocks/13-prose',
-    '2-blocks/02-headings': '1-components/2-blocks/07-headings',
-    '2-blocks/03-lists': '1-components/2-blocks/10-lists',
-    '2-blocks/04-quotes': '1-components/2-blocks/15-quotes',
-    '2-blocks/05-links': '1-components/2-blocks/09-links',
-    '2-blocks/06-tables': '1-components/2-blocks/17-tables',
-    '2-blocks/07-callouts': '1-components/2-blocks/01-callouts',
-    '2-blocks/08-code': '1-components/2-blocks/02-code',
-    '2-blocks/09-images': '1-components/2-blocks/08-images',
-    '2-blocks/10-embeds': '1-components/2-blocks/05-embeds',
-    '2-blocks/11-math': '1-components/2-blocks/11-math',
-    '2-blocks/12-nodes': '1-components/2-blocks/12-nodes',
-    '2-blocks/13-quizzes': '1-components/2-blocks/14-quizzes',
-    '2-blocks/14-raw': '1-components/2-blocks/16-raw',
-    '2-blocks/15-typescript-references': '1-components/2-blocks/19-typescript-references',
-    '2-blocks/16-tabs': '1-components/2-blocks/18-tabs',
-    '2-blocks/17-accordions': '1-components/2-blocks/00-accordions',
-    '2-blocks/18-custom-blocks': '1-components/2-blocks/03-custom-blocks',
-    '2-blocks/19-guidance': '1-components/2-blocks/06-guidance',
-    '0-components/3-workspace': '1-components/0-workspace',
-    '0-components/2-technical-review': '0-overview/0-overview',
-    '1-lib/0-format-and-conversion': '1-components/1-editor',
-    '1-lib/1-workspace-and-contracts': '1-components/0-workspace',
-    '1-lib/2-runtime-and-flow': '1-components/4-runtime',
-    '1-lib/3-callables': '0-overview/0-overview',
-    '2-site/0-catalog-and-routes': '1-components/0-workspace',
-    '2-site/1-rendering-and-build': '0-overview/2-site',
-    '2-site/2-callables': '0-overview/2-site',
-    '3-styles/0-styling': '0-overview/1-styling',
-    '3-styles/1-tokens-and-prose': '0-overview/1-styling',
-    '4-cli-and-sources/0-commands-and-config': '0-overview/3-cli-and-sources',
-    '4-cli-and-sources/1-postgres-and-transfer': '0-overview/3-cli-and-sources',
-    '4-cli-and-sources/2-callables': '0-overview/3-cli-and-sources',
-    '0-components/4-callables': '1-components/1-editor',
-    '1-components/2-markdown': '1-components/1-editor',
-    '1-components/5-export-dialog': '1-components/0-workspace',
-    '1-components/6-site-layout': '1-components/0-workspace',
-  };
-  if (!target.startsWith('/1-developer/')) return target;
-  const path = target.slice('/1-developer/'.length);
+/**
+ * Maps intermediate developer routes to current component and overview paths.
+ *
+ * @param tgt Intermediate developer route.
+ *
+ * @return Canonical developer route or unchanged external destination.
+ */
+const migratedDeveloperDest = (tgt) => {
+  if (!tgt.startsWith('/1-developer/')) return tgt;
+  const path = tgt.slice('/1-developer/'.length);
   return `/1-developer/${
-    replacements[path] ??
+    {
+      '0-components/0-applications': '0-overview/0-overview',
+      '0-components/0-host-integration': '0-overview/0-overview',
+      '0-components/1-api-reference': '1-components/0-workspace',
+      '0-components/1-editor': '1-components/1-editor',
+      '0-components/2-blocks': '1-components/3-blocks',
+      '2-blocks/00-choose-a-block': '1-components/3-blocks',
+      '2-blocks/00-blocks': '1-components/3-blocks',
+      '2-blocks/01-prose': '1-components/2-blocks/13-prose',
+      '2-blocks/02-headings': '1-components/2-blocks/07-headings',
+      '2-blocks/03-lists': '1-components/2-blocks/10-lists',
+      '2-blocks/04-quotes': '1-components/2-blocks/15-quotes',
+      '2-blocks/05-links': '1-components/2-blocks/09-links',
+      '2-blocks/06-tables': '1-components/2-blocks/17-tables',
+      '2-blocks/07-callouts': '1-components/2-blocks/01-callouts',
+      '2-blocks/08-code': '1-components/2-blocks/02-code',
+      '2-blocks/09-images': '1-components/2-blocks/08-images',
+      '2-blocks/10-embeds': '1-components/2-blocks/05-embeds',
+      '2-blocks/11-math': '1-components/2-blocks/11-math',
+      '2-blocks/12-nodes': '1-components/2-blocks/12-nodes',
+      '2-blocks/13-quizzes': '1-components/2-blocks/14-quizzes',
+      '2-blocks/14-raw': '1-components/2-blocks/16-raw',
+      '2-blocks/15-typescript-references': '1-components/2-blocks/19-typescript-references',
+      '2-blocks/16-tabs': '1-components/2-blocks/18-tabs',
+      '2-blocks/17-accordions': '1-components/2-blocks/00-accordions',
+      '2-blocks/18-custom-blocks': '1-components/2-blocks/03-custom-blocks',
+      '2-blocks/19-guidance': '1-components/2-blocks/06-guidance',
+      '0-components/3-workspace': '1-components/0-workspace',
+      '0-components/2-technical-review': '0-overview/0-overview',
+      '1-lib/0-format-and-conversion': '1-components/1-editor',
+      '1-lib/1-workspace-and-contracts': '1-components/0-workspace',
+      '1-lib/2-runtime-and-flow': '1-components/4-runtime',
+      '1-lib/3-callables': '0-overview/0-overview',
+      '2-site/0-catalog-and-routes': '1-components/0-workspace',
+      '2-site/1-rendering-and-build': '0-overview/2-site',
+      '2-site/2-callables': '0-overview/2-site',
+      '3-styles/0-styling': '0-overview/1-styling',
+      '3-styles/1-tokens-and-prose': '0-overview/1-styling',
+      '4-cli-and-sources/0-commands-and-config': '0-overview/3-cli-and-sources',
+      '4-cli-and-sources/1-postgres-and-transfer': '0-overview/3-cli-and-sources',
+      '4-cli-and-sources/2-callables': '0-overview/3-cli-and-sources',
+      '0-components/4-callables': '1-components/1-editor',
+      '1-components/2-markdown': '1-components/1-editor',
+      '1-components/5-export-dialog': '1-components/0-workspace',
+      '1-components/6-site-layout': '1-components/0-workspace',
+    }[path] ??
     path
       .replace(/^5-verification\//, '3-verification/')
       .replace(/^6-maintenance\//, '2-maintenance/')
@@ -209,7 +225,7 @@ function stylingAlias() {
   const aliases = [
     {
       find: /^@terra-symposium\/styling\/brand-kit$/,
-      replacement: resolve(packageRoot, '../styling/dist/components/brand-kit.js'),
+      replacement: fileURLToPath(import.meta.resolve('@terra-symposium/styling/brand-kit')),
     },
   ];
   try {
@@ -232,12 +248,12 @@ function stylingAlias() {
  * @return Vite aliases for the Docs React runtime and public subpaths.
  */
 function reactAliases() {
-  return ['react', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'react-dom', 'react-dom/client', 'react-dom/server', 'react/compiler-runtime'].map((specifier) => ({
-    find: new RegExp(`^${specifier.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
-    replacement: requireFromPackage.resolve(specifier),
+  return ['react', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'react-dom', 'react-dom/client', 'react-dom/server', 'react/compiler-runtime'].map((s) => ({
+    find: new RegExp(`^${s.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
+    replacement: requireFromPackage.resolve(s),
     customResolver(src, importer, opts) {
       if (opts?.ssr) return null;
-      return requireFromPackage.resolve(specifier);
+      return requireFromPackage.resolve(s);
     },
   }));
 }
@@ -364,15 +380,15 @@ function packageDependencyAliases() {
       return [
         n,
         ...Object.keys(manifest.exports ?? {})
-          .filter((key) => key.startsWith('./') && !key.includes('*'))
-          .map((key) => `${n}${key.slice(1)}`),
-      ].flatMap((specifier) => {
+          .filter((k) => k.startsWith('./') && !k.includes('*'))
+          .map((k) => `${n}${k.slice(1)}`),
+      ].flatMap((s) => {
         try {
-          const entry = requireFromPackage.resolve(specifier);
+          const entry = requireFromPackage.resolve(s);
           if (!isEsmDependencyEntry(entry)) return [];
           return [
             {
-              find: new RegExp(`^${specifier.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
+              find: new RegExp(`^${s.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
               replacement: entry,
             },
           ];
@@ -400,15 +416,15 @@ function stylingDependencyAliases() {
       return [
         n,
         ...Object.keys(manifest.exports ?? {})
-          .filter((key) => key.startsWith('./') && !key.includes('*'))
-          .map((key) => `${n}${key.slice(1)}`),
-      ].flatMap((specifier) => {
+          .filter((k) => k.startsWith('./') && !k.includes('*'))
+          .map((k) => `${n}${k.slice(1)}`),
+      ].flatMap((s) => {
         try {
-          const entry = requireFromPackage.resolve(specifier);
+          const entry = requireFromPackage.resolve(s);
           if (!isEsmDependencyEntry(entry)) return [];
           return [
             {
-              find: new RegExp(`^${specifier.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
+              find: new RegExp(`^${s.replace(HygieneRegex.REGEX_G_REGEX_9(), '\\$&')}$`),
               replacement: entry,
             },
           ];
@@ -472,11 +488,11 @@ export default defineConfig({
       '5-agent-tooling/2-tree-hygiene': '2-maintenance/2-tree-hygiene',
       '5-agent-tooling/3-readme': '2-maintenance/3-readme',
       '5-agent-tooling/4-tree-hygiene-guide': '2-maintenance/4-tree-hygiene-guide',
-    }).map(([from, to]) => [`/1-developer/${from}`, `/1-developer/${to}`]),
-    ...movedConsumerPagePaths.flatMap((path) =>
+    }).map(([f, t]) => [`/1-developer/${f}`, `/1-developer/${t}`]),
+    ...movedConsumerPagePaths.flatMap((p) =>
       [
-        [`/1-consumer/${path}`, `/0-consumer/${path}`],
-        [`/2-consumer/${path}`, `/0-consumer/${path}`],
+        [`/1-consumer/${p}`, `/0-consumer/${p}`],
+        [`/2-consumer/${p}`, `/0-consumer/${p}`],
         ...[
           '0-components/0-applications',
           '0-components/1-editor',
@@ -495,14 +511,14 @@ export default defineConfig({
           '4-cli-and-sources/0-commands-and-config',
           '4-cli-and-sources/1-postgres-and-transfer',
           '4-cli-and-sources/2-callables',
-        ].map((path) => [`/1-developer/${path}`, migratedDeveloperDestination(`/1-developer/${path}`)]),
-      ].map(([from, to]) => [from, migratedDeveloperDestination(to)]),
+        ].map((p) => [`/1-developer/${p}`, migratedDeveloperDest(`/1-developer/${p}`)]),
+      ].map(([f, t]) => [f, migratedDeveloperDest(t)]),
     ),
-    ...movedDeveloperPagePaths.flatMap((path) => [
-      [`/2-developer/${path}`, developerDestination(path)],
-      [`/3-developer/${path}`, developerDestination(path)],
+    ...movedDeveloperPagePaths.flatMap((p) => [
+      [`/2-developer/${p}`, developerDest(p)],
+      [`/3-developer/${p}`, developerDest(p)],
     ]),
-    ...mergedDeveloperPagePaths.map((path) => [`/1-developer/${path}`, developerDestination(path)]),
+    ...mergedDeveloperPagePaths.map((p) => [`/1-developer/${p}`, developerDest(p)]),
     ['/1-developer/2-blocks/00-blocks', '/1-developer/1-components/3-blocks'],
     ['/1-developer/1-components/2-blocks', '/1-developer/1-components/3-blocks'],
     ['/1-developer/1-components/2-blocks/accordions', '/1-developer/1-components/2-blocks/00-accordions'],
@@ -532,9 +548,9 @@ export default defineConfig({
     ['/1-developer/1-components/0-editor', '/1-developer/1-components/1-editor'],
     ['/1-developer/1-components/3-datatable', '/1-developer/1-components/2-blocks/04-data-table'],
     ['/1-developer/2-maintenance/6-callables', '/1-developer/2-maintenance/6-build-and-checks'],
-    ...['0-css-compact', '1-skill-authoring', '2-tree-hygiene', '3-readme', '4-tree-hygiene-guide', '5-scripts-and-releases'].flatMap((leaf) => [
-      [`/1-developer/4-maintenance/${leaf}`, `/1-developer/2-maintenance/${leaf}`],
-      [`/1-developer/6-maintenance/${leaf}`, `/1-developer/2-maintenance/${leaf}`],
+    ...['0-css-compact', '1-skill-authoring', '2-tree-hygiene', '3-readme', '4-tree-hygiene-guide', '5-scripts-and-releases'].flatMap((l) => [
+      [`/1-developer/4-maintenance/${l}`, `/1-developer/2-maintenance/${l}`],
+      [`/1-developer/6-maintenance/${l}`, `/1-developer/2-maintenance/${l}`],
     ]),
     ['/1-developer/6-maintenance/3-readme/0-readme-template', '/1-developer/2-maintenance/3-readme/0-readme-template'],
     ['/1-developer/6-maintenance/3-readme/SKILL', '/1-developer/2-maintenance/3-readme/SKILL'],
@@ -659,9 +675,9 @@ export default defineConfig({
     ['/consumer/1-usage/4-validation', '/0-consumer/1-authoring/1-leaf'],
     ['/consumer/1-usage/0-syntax', '/0-consumer/1-authoring/2-blocks'],
     ['/consumer/1-usage/1-syntax', '/0-consumer/1-authoring/2-blocks'],
-    ...blockSectionIds.flatMap((id) => ['0-syntax', '1-syntax', '2-blocks'].map((prefix) => [`/consumer/1-usage/${prefix}/${id}`, `/0-consumer/1-authoring/2-blocks/#${id}`])),
+    ...blockSectionIds.flatMap((id) => ['0-syntax', '1-syntax', '2-blocks'].map((p) => [`/consumer/1-usage/${p}/${id}`, `/0-consumer/1-authoring/2-blocks/#${id}`])),
   ]),
-  integrations: [docsNotFoundRoute(), react(), mdx()],
+  integrations: [terraErrBoundaryIntegration(), docsNotFoundRoute(), react(), mdx()],
   markdown: { processor: unified({ remarkPlugins: [[basePathRemarkPlugin, { base }]] }) },
   vite: {
     define: {

@@ -1,4 +1,5 @@
 /**
+ * tests/workspace/error-boundary.test.mjs
  * tests/nested-error-boundary.test.mjs
  * Checks recovery behavior for nested Docs error boundaries.
  */

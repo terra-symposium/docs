@@ -1,9 +1,17 @@
 /**
  * tests/authoring/browser/docs/public-docs.spec.ts
+ * Checks public Docs rendering and the corresponding document editor surface.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { expect, test } from '@playwright/test';
 import { openEditor } from '../../../harnesses/editor-support.js';
+
+// TYPES
 import type { Content } from '../../../harnesses/editor-support.js';
 
 const content = [
@@ -39,10 +47,8 @@ test('public Docs wrapper lazy-loads the editor in read-only mode', DESKTOP_VIEW
 test('public Docs wrapper forwards controlled editor changes to its caller', DESKTOP_VIEWPORT, async ({ page }) => {
   await openEditor(page, content, { publicWrapper: true });
 
-  const wrapper = page.locator('.docs.public-docs');
-  await expect(wrapper).toBeVisible();
-  const editor = page.getByRole('textbox', { name: 'Document editor' });
-  await editor.click();
+  await expect(page.locator('.docs.public-docs')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Document editor' }).click();
   await page.keyboard.press('ControlOrMeta+End');
   await page.keyboard.type(' updated');
   await expect(page.getByTestId('editor-output')).toContainText('Public Docs content updated');

@@ -1,5 +1,6 @@
 /**
  * tests/workspace/local-routing.test.mjs
+ * Verifies hash route precedence and same-name local document resolution.
  */
 
 /*//////////////////////////////////////////////////

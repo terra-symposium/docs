@@ -20,6 +20,7 @@ import type { Branch, Tree as TreeType } from '../types.js';
 CONFIG
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.workspace.tree.parse-route
 /**
  * Parses a Docs route, treating an empty pathname as the configured Docs root.
  *
@@ -27,8 +28,8 @@ CONFIG
  *
  * @return The normalized Docs route segments.
  */
-// @terra-test-source docs.workspace.tree.parse-route
 export const parseDocsRoute = (pathname: string): ReturnType<typeof parseRoute> => parseRoute(pathname || docsRootPath());
+// @terra-test-source docs.workspace.tree.sanitize-name
 /**
  * Converts a display name to a lowercase route segment, replacing non-alphanumeric runs with hyphens.
  *
@@ -36,8 +37,8 @@ export const parseDocsRoute = (pathname: string): ReturnType<typeof parseRoute> 
  *
  * @return Lowercase route text with each non-alphanumeric run replaced by a hyphen.
  */
-// @terra-test-source docs.workspace.tree.sanitize-name
 export const sanitizeName = (name: string): string => name.replace(HygieneRegex.REGEX_A_Z0_9_GI_REGEX(), '-').toLowerCase();
+// @terra-test-source docs.workspace.tree.index-file
 /**
  * Checks whether a path points to an `index.md` or `index.mdx` page.
  *
@@ -45,8 +46,8 @@ export const sanitizeName = (name: string): string => name.replace(HygieneRegex.
  *
  * @return `true` when the path ends with a supported index-file name.
  */
-// @terra-test-source docs.workspace.tree.index-file
 export const isIndexFile = (path: string): boolean => HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(path || '');
+// @terra-test-source docs.workspace.tree.stable-key
 /**
  * Returns a node's stored source identity, using a generated fallback for unnamed nodes.
  *
@@ -54,12 +55,12 @@ export const isIndexFile = (path: string): boolean => HygieneRegex.REGEX_INDEX_M
  *
  * @return The original name for a branch or leaf, or a generated key for other node types.
  */
-// @terra-test-source docs.workspace.tree.stable-key
 export const getStableKey = (node: TreeType): string => {
   if (node.type === 'branch') return node.origName;
   if (node.type === 'leaf') return node.origName;
   return Math.random().toString();
 };
+// @terra-test-source docs.workspace.tree.keep-deep-path
 /**
  * Keeps a deeper existing route when the next route is only a suffix of it.
  *
@@ -68,7 +69,6 @@ export const getStableKey = (node: TreeType): string => {
  *
  * @return The current route when it extends the new route by complete segments; otherwise the new route.
  */
-// @terra-test-source docs.workspace.tree.keep-deep-path
 export const keepDeepPath = (curr: string, n: string): string => {
   // prettier-ignore
   const cur = curr.replace(HygieneRegex.REGEX_DOCS_REGEX(), '').replace(HygieneRegex.REGEX_PATTERN_REGEX_3(), '').split('/').filter(Boolean);
@@ -83,6 +83,7 @@ export const keepDeepPath = (curr: string, n: string): string => {
 HELPERS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.workspace.tree.extract-node-ids
 /**
  * Collects every source node identifier and leaf path once, in navigation-tree order.
  *
@@ -90,7 +91,6 @@ HELPERS
  *
  * @return Unique original names and leaf paths in depth-first order.
  */
-// @terra-test-source docs.workspace.tree.extract-node-ids
 export function extractAllNodeIds(nodes: TreeType[]): string[] {
   const ids: string[] = [];
   const pending = [...nodes].reverse();
@@ -108,6 +108,7 @@ export function extractAllNodeIds(nodes: TreeType[]): string[] {
   return [...new Set(ids)];
 }
 
+// @terra-test-source docs.workspace.tree.siblings
 /**
  * Returns the children at the branch addressed by a slash-separated path.
  *
@@ -116,18 +117,20 @@ export function extractAllNodeIds(nodes: TreeType[]): string[] {
  *
  * @return Matching siblings, or an empty list when any path segment is absent.
  */
-// @terra-test-source docs.workspace.tree.siblings
 export function getSiblings(nodes: TreeType[], tgtPath: string): TreeType[] {
   if (!tgtPath || tgtPath === '.') return nodes;
   let curr = nodes;
+  let parent = '';
   for (const segment of tgtPath.split('/')) {
+    const expected = [parent, segment].filter(Boolean).join('/');
     const branch = curr.find(
       // @terra-test-source docs.workspace.tree.siblings.branch-predicate
-      (n): n is Branch => n.type === 'branch' && n.origName === segment,
+      (n): n is Branch => n.type === 'branch' && (n.origName === segment || (n.origName === expected && n.path === expected)),
     );
     // @terra-test-source docs.workspace.tree.siblings-empty-branch
     if (!branch?.children) return [];
     curr = branch.children;
+    parent = expected;
   }
   return curr;
 }

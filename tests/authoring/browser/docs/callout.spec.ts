@@ -1,5 +1,6 @@
 /**
  * tests/authoring/browser/docs/callout.spec.ts
+ * Exercises callout insertion, rendering, and editing in the Docs browser.
  */
 
 /*//////////////////////////////////////////////////

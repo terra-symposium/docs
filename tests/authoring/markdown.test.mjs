@@ -1,5 +1,6 @@
 /**
  * tests/authoring/markdown.test.mjs
+ * Tests Markdown parser and HTML rendering semantics for authored content.
  */
 
 /*//////////////////////////////////////////////////
@@ -33,8 +34,8 @@ test('heading depth check ignores code and rejects headings deeper than H3', () 
   assert.deepEqual(mdHeadingDepthIssues('```md\n#### Example\n```\n## Topic'), []);
   assert.deepEqual(mdHeadingDepthIssues('~~~\n##### Example\n~~~'), []);
 });
-test('renderer replaces Markdown that contains H4 headings with an error', () => {
-  assert.match(renderMd('## Topic\n#### Too deep'), /H2 and H3 headings only/);
+test('renderer filters Markdown headings deeper than H3', () => {
+  assert.match(renderMd('## Topic\n#### Too deep'), /<h2[^>]*>.*Topic.*<\/h2>/);
   assert.doesNotMatch(renderMd('## Topic\n#### Too deep'), /<h4/);
 });
 test('images keep alt text and omit visible captions', () => {
@@ -46,7 +47,7 @@ test('renders accordion callouts when Prettier joins the title and directive', (
   const html = renderMd('===[Worked example] :::tip[Example]\n\nTrace the **packet**.\n\n:::\n\n===');
   assert.match(html, /class="[^"]*\bdocs-markdown-accordions/);
   assert.match(html, /Worked example/);
-  assert.match(html, /class="callout tip"/);
+  assert.match(html, /data-docs-aside="tip"/);
   assert.match(html, /Trace the <\/span><span><strong>packet<\/strong>/);
   assert.doesNotMatch(html, /===[Worked example]|:::tip/);
 });
@@ -103,10 +104,10 @@ test('sanitizes script markup and dangerous links', () => {
 });
 test('renders Docs callout directives as shared rich blocks', () => {
   const html = renderMd(':::warning[Check this]\nReview **the source**.\n:::');
-  assert.match(html, /class="callout warning"/);
-  assert.match(html, /data-docs-aside="warning"><strong class="title">Check this<\/strong>/);
+  assert.match(html, /data-docs-aside="warning"/);
+  assert.match(html, /<h5[^>]*>Check this<\/h5>/);
   assert.match(html, /Review <\/span><span><strong>the source<\/strong>/);
-  assert.doesNotMatch(renderMd(':::warning[Check this]\nBody.\n:::', { callout: false }), /class="callout/);
+  assert.doesNotMatch(renderMd(':::warning[Check this]\nBody.\n:::', { callout: false }), /data-docs-aside=/);
 });
 test('renders Nodes as a default Markdown block without a page import', () => {
   const markdown = [
@@ -129,7 +130,7 @@ test('renders Nodes as a default Markdown block without a page import', () => {
   assert.equal(nodes.nodes[1].data.title, 'Result');
 
   const html = renderMd(markdown);
-  assert.match(html, /class="callout example"/);
+  assert.match(html, /data-docs-aside="example"/);
   assert.match(html, /data-docs-editor-block="Nodes"/);
   assert.doesNotMatch(html, /&lt;Nodes|data-docs-code-block="view"/);
 });

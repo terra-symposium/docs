@@ -1,4 +1,15 @@
 #!/usr/bin/env node
+
+/**
+ * runtime/cli.mjs
+ * Runs or builds the configured Docs instance with its Vite client and server-side handlers.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { createServer as createHttpServer } from 'node:http';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,47 +19,56 @@ import { handleAuthRequest, handleDocsRequest } from './server.mjs';
 import { mergeHostedDocsAuthSettings } from '@terra-symposium/auth/docs/hosted-policy';
 
 const runtimeDir = dirname(fileURLToPath(import.meta.url));
-const clientDir = resolve(runtimeDir, 'client');
 const args = process.argv.slice(2);
-const command = args.find((arg) => !arg.startsWith('--')) || 'dev';
-const option = (name, fallback) => {
+/**
+ * Reads a named command-line option and falls back when it was omitted.
+ *
+ * @param name Long command-line option to look up.
+ * @param fallback Default value when the option was not supplied.
+ *
+ * @returns The selected argument value or its default.
+ */
+const opt = (name, fallback) => {
   const index = args.indexOf(name);
   return index >= 0 ? args[index + 1] : fallback;
 };
-const configPath = resolve(option('--config', 'docs.json'));
-let config = JSON.parse(await readFile(configPath, 'utf8'));
+let cfg = JSON.parse(await readFile(resolve(opt('--config', 'docs.json')), 'utf8'));
 try {
   const manifest = JSON.parse(await readFile(resolve(process.cwd(), 'package.json'), 'utf8'));
-  config = mergeHostedDocsAuthSettings(config, manifest.docs);
-} catch (error) {
-  if (error.code !== 'ENOENT') throw error;
+  cfg = mergeHostedDocsAuthSettings(cfg, manifest.docs);
+} catch (err) {
+  if (err.code !== 'ENOENT') throw err;
 }
 const schema = await readFile(resolve(runtimeDir, 'schema.sql'), 'utf8');
-const configSource = { config, schema };
-const generatedRuntimeRoot = resolve(process.cwd(), '.netlify/docs-runtime');
-async function prepareNetlifyFunctions() {
-  await mkdir(resolve(generatedRuntimeRoot, 'dist'), { recursive: true });
-  await cp(resolve(runtimeDir, '../dist/lib'), resolve(generatedRuntimeRoot, 'dist/lib'), { recursive: true, force: true });
-  await cp(runtimeDir, resolve(generatedRuntimeRoot, 'runtime'), { recursive: true, force: true });
-  await rm(resolve(generatedRuntimeRoot, 'runtime/netlify/instance.mjs'), { force: true });
-  await writeFile(resolve(generatedRuntimeRoot, 'runtime/instance.mjs'), `export const config = ${JSON.stringify(config)};\nexport const schema = ${JSON.stringify(schema)};\n`);
+const cfgSrc = { config: cfg, schema };
+const genRuntimeRoot = resolve(process.cwd(), '.netlify/docs-runtime');
+/**
+ * Copies the runtime, compiled library and shared regex dependency into the generated Netlify function bundle, then writes the instance configuration and schema.
+ */
+async function prepareNetlifyFns() {
+  await mkdir(resolve(genRuntimeRoot, 'dist'), { recursive: true });
+  await cp(resolve(runtimeDir, '../dist/lib'), resolve(genRuntimeRoot, 'dist/lib'), { recursive: true, force: true });
+  await cp(runtimeDir, resolve(genRuntimeRoot, 'runtime'), { recursive: true, force: true });
+  await mkdir(resolve(genRuntimeRoot, 'src/lib'), { recursive: true });
+  await cp(resolve(runtimeDir, '../src/lib/regex.mjs'), resolve(genRuntimeRoot, 'src/lib/regex.mjs'), { force: true });
+  await rm(resolve(genRuntimeRoot, 'runtime/netlify/instance.mjs'), { force: true });
+  await writeFile(resolve(genRuntimeRoot, 'runtime/instance.mjs'), `export const config = ${JSON.stringify(cfg)};\nexport const schema = ${JSON.stringify(schema)};\n`);
 }
-const viteOptions = {
+const viteOpts = {
   configFile: resolve(runtimeDir, 'vite.config.mjs'),
-  root: clientDir,
-  define: { __DOCS_CONFIG__: JSON.stringify(config) },
+  root: resolve(runtimeDir, 'client'),
+  define: { __DOCS_CONFIG__: JSON.stringify(cfg) },
 };
 
-if (command === 'build') {
-  await build({ ...viteOptions, build: { outDir: resolve(process.cwd(), option('--out', 'dist')), emptyOutDir: true } });
-  await prepareNetlifyFunctions();
+if ((args.find((a) => !a.startsWith('--')) || 'dev') === 'build') {
+  await build({ ...viteOpts, build: { outDir: resolve(process.cwd(), opt('--out', 'dist')), emptyOutDir: true } });
+  await prepareNetlifyFns();
   process.exit(0);
 }
 
-await prepareNetlifyFunctions();
+await prepareNetlifyFns();
 const vite = await createServer({
-  ...viteOptions,
-  configFile: viteOptions.configFile,
+  ...viteOpts,
   server: {
     middlewareMode: true,
     hmr: { server: undefined },
@@ -57,51 +77,49 @@ const vite = await createServer({
   },
   appType: 'spa',
 });
-const host = option('--host', '127.0.0.1');
-const port = Number(option('--port', String(config.port ?? 3000)));
-const server = createHttpServer(async (request, response) => {
+const host = opt('--host', '127.0.0.1');
+const port = Number(opt('--port', String(cfg.port ?? 3000)));
+const server = createHttpServer(async (req, res) => {
   try {
-    const origin = `http://${request.headers.host || `${host}:${port}`}`;
-    const url = new URL(request.url || '/', origin);
+    const url = new URL(req.url || '/', `http://${req.headers.host || `${host}:${port}`}`);
     if (url.pathname.startsWith('/api/')) {
       const chunks = [];
-      for await (const chunk of request) chunks.push(chunk);
+      for await (const chunk of req) chunks.push(chunk);
       const body = chunks.length ? Buffer.concat(chunks) : undefined;
-      const headers = new Headers(request.headers);
-      const functionsProxyUrl = process.env.DOCS_FUNCTIONS_PROXY_URL;
-      if (functionsProxyUrl) {
+      const headers = new Headers(req.headers);
+      const fnsProxyUrl = process.env.DOCS_FUNCTIONS_PROXY_URL;
+      if (fnsProxyUrl) {
         headers.delete('host');
         headers.delete('content-length');
-        const functionUrl = new URL(`${url.pathname}${url.search}`, functionsProxyUrl);
-        const proxied = await fetch(functionUrl, {
-          method: request.method,
+        const proxied = await fetch(new URL(`${url.pathname}${url.search}`, fnsProxyUrl), {
+          method: req.method,
           headers,
-          ...(body && !['GET', 'HEAD'].includes(request.method || 'GET') ? { body } : {}),
+          ...(body && !['GET', 'HEAD'].includes(req.method || 'GET') ? { body } : {}),
         });
-        const responseHeaders = Object.fromEntries(proxied.headers);
+        const resHeaders = Object.fromEntries(proxied.headers);
         const cookies = proxied.headers.getSetCookie();
-        if (cookies.length) responseHeaders['set-cookie'] = cookies;
-        response.writeHead(proxied.status, responseHeaders);
-        response.end(Buffer.from(await proxied.arrayBuffer()));
+        if (cookies.length) resHeaders['set-cookie'] = cookies;
+        res.writeHead(proxied.status, resHeaders);
+        res.end(Buffer.from(await proxied.arrayBuffer()));
         return;
       }
-      const webRequest = new Request(url, { method: request.method, headers, ...(body && !['GET', 'HEAD'].includes(request.method || 'GET') ? { body } : {}) });
-      const result = url.pathname.startsWith('/api/auth/') ? await handleAuthRequest(webRequest, configSource) : await handleDocsRequest(webRequest, configSource);
-      response.writeHead(result.status, Object.fromEntries(result.headers));
-      response.end(Buffer.from(await result.arrayBuffer()));
+      const webReq = new Request(url, { method: req.method, headers, ...(body && !['GET', 'HEAD'].includes(req.method || 'GET') ? { body } : {}) });
+      const result = url.pathname.startsWith('/api/auth/') ? await handleAuthRequest(webReq, cfgSrc) : await handleDocsRequest(webReq, cfgSrc);
+      res.writeHead(result.status, Object.fromEntries(result.headers));
+      res.end(Buffer.from(await result.arrayBuffer()));
       return;
     }
-    vite.middlewares(request, response, (error) => {
-      if (error) vite.ssrFixStacktrace(error);
-      if (!response.headersSent) {
-        response.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
-        response.end(error?.message || 'Development server error.');
+    vite.middlewares(req, res, (err) => {
+      if (err) vite.ssrFixStacktrace(err);
+      if (!res.headersSent) {
+        res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end(err?.message || 'Development server error.');
       }
     });
-  } catch (error) {
-    console.error('[DOCS:DEV] Request failed', error);
-    if (!response.headersSent) response.writeHead(500, { 'Content-Type': 'application/json' });
-    response.end(JSON.stringify({ error: error instanceof Error ? error.message : 'Request failed.' }));
+  } catch (err) {
+    console.error('[DOCS:DEV] Request failed', err);
+    if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: err instanceof Error ? err.message : 'Request failed.' }));
   }
 });
 server.listen(port, host, () => console.info(`Docs instance running at http://${host}:${port}`));

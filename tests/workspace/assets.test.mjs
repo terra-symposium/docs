@@ -7,6 +7,7 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actionProxy } from '../../dist/lib/lib/runtime/action-proxy.js';
@@ -16,7 +17,16 @@ import { uploadAssetChunked } from '../../dist/lib/lib/workspace/assets.js';
 HELPERS
 //////////////////////////////////////////////////*/
 
+/**
+ * Runs an asset upload test against a temporary host action and restores the original action even on failure.
+ *
+ * @param handler Disposable host action implementation.
+ * @param run Test callback using the temporary implementation.
+ *
+ * @return The callback's result.
+ */
 const withUploadAction = async (handler, run) => {
+  // hygiene-ignore single-use -- Capture the original function before installing the test stub so cleanup can restore it exactly.
   const original = actionProxy.invoke;
   actionProxy.invoke = handler;
   try {
@@ -25,7 +35,14 @@ const withUploadAction = async (handler, run) => {
     actionProxy.invoke = original;
   }
 };
-const formValues = (form) => Object.fromEntries([...form.entries()]);
+/**
+ * Projects the submitted multipart fields into a record for exact request assertions.
+ *
+ * @param form The captured FormData request body.
+ *
+ * @return The named submitted field values.
+ */
+const formVals = (form) => Object.fromEntries([...form.entries()]);
 
 /*//////////////////////////////////////////////////
 TESTS
@@ -35,15 +52,12 @@ TESTS
 test('workspace.assets.upload sends one empty file chunk and returns host metadata', async () => {
   const calls = [];
   await withUploadAction(
-    async (operation, form) => {
-      calls.push({ operation, values: formValues(form), file: form.get('file') });
+    async (op, form) => {
+      calls.push({ operation: op, values: formVals(form), file: form.get('file') });
       return { data: { id: 'asset-1', path: 'images/empty.png', name: 'empty.png' } };
     },
     async () => {
-      const file = new File([], 'empty.png', { type: 'image/png' });
-      const result = await uploadAssetChunked(file, 'images/empty.png');
-
-      assert.deepEqual(result, { id: 'asset-1', path: 'images/empty.png', name: 'empty.png' });
+      assert.deepEqual(await uploadAssetChunked(new File([], 'empty.png', { type: 'image/png' }), 'images/empty.png'), { id: 'asset-1', path: 'images/empty.png', name: 'empty.png' });
       assert.equal(calls.length, 1);
       assert.equal(calls[0].operation, 'write.asset.upload');
       assert.equal(calls[0].file.name, 'empty.png');
@@ -62,40 +76,44 @@ test('workspace.assets.upload sends ordered chunks with options and reports per-
   const calls = [];
   const progress = [];
   await withUploadAction(
-    async (operation, form) => {
-      calls.push({ operation, values: formValues(form), file: form.get('file') });
+    async (op, form) => {
+      calls.push({ operation: op, values: formVals(form), file: form.get('file') });
       return {
         data: calls.length === 2 ? { id: 'asset-final', compressedSize: 12 } : { id: 'partial' },
       };
     },
     async () => {
-      const file = new File([new Uint8Array(Math.ceil(chunkSize) + 3)], 'diagram.png', {
-        type: 'image/png',
-      });
-      const result = await uploadAssetChunked(file, 'docs/diagram.png', {
-        resize: true,
-        grayscale: true,
-        previewAssetPath: 'preview/diagram.png',
-        onProgress: (event) => progress.push(event),
-      });
-
-      assert.deepEqual(result, { id: 'asset-final', compressedSize: 12 });
+      assert.deepEqual(
+        await uploadAssetChunked(
+          new File([new Uint8Array(Math.ceil(chunkSize) + 3)], 'diagram.png', {
+            type: 'image/png',
+          }),
+          'docs/diagram.png',
+          {
+            resize: true,
+            grayscale: true,
+            previewAssetPath: 'preview/diagram.png',
+            onProgress: (event) => progress.push(event),
+          },
+        ),
+        { id: 'asset-final', compressedSize: 12 },
+      );
       assert.equal(calls.length, 2);
       assert.deepEqual(
-        calls.map(({ operation }) => operation),
+        calls.map(({ operation: op }) => op),
         ['write.asset.upload', 'write.asset.upload'],
       );
       assert.deepEqual(
-        calls.map(({ values }) => [values.chunkIndex, values.totalChunks]),
+        calls.map(({ values: vals }) => [vals.chunkIndex, vals.totalChunks]),
         [
           ['0', '2'],
           ['1', '2'],
         ],
       );
-      assert.ok(calls.every(({ values }) => values.path === 'docs/diagram.png'));
-      assert.ok(calls.every(({ values }) => values.resize === 'true'));
-      assert.ok(calls.every(({ values }) => values.grayscale === 'true'));
-      assert.ok(calls.every(({ values }) => values.assetPath === 'preview/diagram.png'));
+      assert.ok(calls.every(({ values: vals }) => vals.path === 'docs/diagram.png'));
+      assert.ok(calls.every(({ values: vals }) => vals.resize === 'true'));
+      assert.ok(calls.every(({ values: vals }) => vals.grayscale === 'true'));
+      assert.ok(calls.every(({ values: vals }) => vals.assetPath === 'preview/diagram.png'));
       assert.deepEqual(
         calls.map(({ file: chunk }) => chunk.size),
         [Math.floor(chunkSize), 4],
@@ -112,46 +130,50 @@ test('workspace.assets.upload sends ordered chunks with options and reports per-
 // @terra-test-id docs.workspace.assets.action-error
 test('workspace.assets.upload stops after an action error and preserves its message', async () => {
   const calls = [];
-  const errors = [];
-  const originalError = console.error;
-  console.error = (...args) => errors.push(args);
+  const errs = [];
+  // hygiene-ignore single-use -- Capture the original console method before installing the test stub so teardown restores it.
+  const originalErr = console.error;
+  console.error = (...args) => errs.push(args);
   try {
     await withUploadAction(
-      async (operation) => {
-        calls.push(operation);
+      async (op) => {
+        calls.push(op);
         return { error: { message: 'upload rejected' } };
       },
       async () => {
-        const file = new File([new Uint8Array(Math.ceil(0.9 * 1024 * 1024) + 1)], 'large.bin');
-        await assert.rejects(uploadAssetChunked(file, 'large.bin'), /upload rejected/);
+        await assert.rejects(uploadAssetChunked(new File([new Uint8Array(Math.ceil(0.9 * 1024 * 1024) + 1)], 'large.bin'), 'large.bin'), /upload rejected/);
         assert.deepEqual(calls, ['write.asset.upload']);
-        assert.equal(errors.length, 1);
-        assert.match(errors[0][0], /Error on chunk 0/);
+        assert.equal(errs.length, 1);
+        assert.match(errs[0][0], /Error on chunk 0/);
       },
     );
     assert.deepEqual(calls, ['write.asset.upload']);
   } finally {
-    console.error = originalError;
+    console.error = originalErr;
   }
 });
 
 // @terra-test-id docs.workspace.assets.action-error-instance
 test('workspace.assets.upload preserves native Error messages from the host action', async () => {
-  const originalError = console.error;
+  // hygiene-ignore single-use -- Capture the original console method before installing the test stub so teardown restores it.
+  const originalErr = console.error;
+  // hygiene-ignore single-use -- Capture the original host action before installing the fixture so teardown restores it.
   const originalInvoke = actionProxy.invoke;
   console.error = () => {};
   actionProxy.invoke = async () => ({ error: new Error('native host failure') });
   try {
-    await assert.rejects(uploadAssetChunked(new File(['x'], 'x.txt'), 'x.txt'), (error) => error instanceof Error && error.message === 'native host failure');
+    await assert.rejects(uploadAssetChunked(new File(['x'], 'x.txt'), 'x.txt'), (err) => err instanceof Error && err.message === 'native host failure');
   } finally {
     actionProxy.invoke = originalInvoke;
-    console.error = originalError;
+    console.error = originalErr;
   }
 });
 
 // @terra-test-id docs.workspace.assets.action-error-fallback
 test('workspace.assets.upload uses a safe fallback for malformed host error messages', async () => {
-  const originalError = console.error;
+  // hygiene-ignore single-use -- Capture the original console method before installing the test stub so teardown restores it.
+  const originalErr = console.error;
+  // hygiene-ignore single-use -- Capture the original host action before installing the fixture so teardown restores it.
   const originalInvoke = actionProxy.invoke;
   console.error = () => {};
   actionProxy.invoke = async () => ({ error: { message: 42 } });
@@ -159,15 +181,16 @@ test('workspace.assets.upload uses a safe fallback for malformed host error mess
     await assert.rejects(uploadAssetChunked(new File(['x'], 'x.txt'), 'x.txt'), /Action rejected the payload/);
   } finally {
     actionProxy.invoke = originalInvoke;
-    console.error = originalError;
+    console.error = originalErr;
   }
 });
 
 // @terra-test-id docs.workspace.assets.missing-final
 test('workspace.assets.upload rejects a missing final attachment result', async () => {
-  const errors = [];
-  const originalError = console.error;
-  console.error = (...args) => errors.push(args);
+  const errs = [];
+  // hygiene-ignore single-use -- Capture the original console method before installing the test stub so teardown restores it.
+  const originalErr = console.error;
+  console.error = (...args) => errs.push(args);
   try {
     await withUploadAction(
       async () => ({ data: undefined }),
@@ -175,8 +198,8 @@ test('workspace.assets.upload rejects a missing final attachment result', async 
         await assert.rejects(uploadAssetChunked(new File(['x'], 'x.txt'), 'x.txt'), /Upload failed to return final attachment/);
       },
     );
-    assert.equal(errors.length, 0);
+    assert.equal(errs.length, 0);
   } finally {
-    console.error = originalError;
+    console.error = originalErr;
   }
 });

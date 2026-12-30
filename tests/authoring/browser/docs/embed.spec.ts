@@ -1,5 +1,6 @@
 /**
  * tests/authoring/browser/docs/embed.spec.ts
+ * Verifies embedded media and PDF network responses in real Docs surfaces.
  */
 
 /*//////////////////////////////////////////////////
@@ -36,6 +37,7 @@ test(
   { tag: '@viewport:xl', annotation: { type: 'viewport-reason', description: 'The embedded PDF viewer needs enough vertical space to show its page.' } } as const,
   async ({ page: p }) => {
     await p.route('**/files/checklist.pdf', (route) => route.fulfill({ body: createPdfFixture(), contentType: 'application/pdf' }));
+    // hygiene-ignore single-use -- Register the response listener before navigation or interaction so a fast response cannot be missed.
     const response = p.waitForResponse((item) => item.url().endsWith('/files/checklist.pdf'));
     await openEditor(p, [{ _key: 'pdf-embed-under-test', _type: 'embed', src: '/files/checklist.pdf', title: 'Checklist PDF', width: '100%', height: '720px' }] satisfies Content);
 
@@ -53,6 +55,7 @@ test(
   { tag: '@viewport:xl', annotation: { type: 'viewport-reason', description: 'The native PDF viewer needs a wide, tall frame to expose the page and controls.' } } as const,
   async ({ page: p }) => {
     await p.route('**/files/checklist.pdf', (route) => route.fulfill({ body: createPdfFixture(), contentType: 'application/pdf' }));
+    // hygiene-ignore single-use -- Register the response listener before navigation or interaction so a fast response cannot be missed.
     const response = p.waitForResponse((item) => item.url().endsWith('/files/checklist.pdf'));
     await p.goto('/mdx-embed-harness/');
 
@@ -88,6 +91,7 @@ function createPdfFixture(): Buffer {
     offsets.push(Buffer.byteLength(pdf));
     pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
   }
+  // hygiene-ignore single-use -- Record the PDF byte offset before the compound append writes the cross-reference table.
   const xrefOffset = Buffer.byteLength(pdf);
   pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets
     .slice(1)

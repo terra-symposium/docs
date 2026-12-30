@@ -9,6 +9,7 @@ IMPORTS
 
 // API
 import react from '@astrojs/react';
+import { terraErrBoundaryIntegration } from '@terra-symposium/boundaries/astro-integration';
 import { defineConfig } from 'astro/config';
 import { testHarnessRoutes } from '../tests/harnesses/integration.mjs';
 
@@ -17,7 +18,7 @@ import { DOCS_VITE_OPTIMIZE_DEPS } from '.././dist/lib/lib/astro.js';
 export default defineConfig({
   outDir: './dist/site/',
   devToolbar: { enabled: false },
-  integrations: [react(), testHarnessRoutes()],
+  integrations: [terraErrBoundaryIntegration(), react(), testHarnessRoutes()],
   vite: {
     // Linked local packages (notably the live Styling checkout) must resolve
     // React through this app. Otherwise Radix's portal providers load a second

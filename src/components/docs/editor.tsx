@@ -128,6 +128,7 @@ const DOCS_INSERTIONS: readonly {
   { label: 'Callout', type: 'callout', value: 'docs:callout' },
 ];
 
+// @terra-test-source docs.authoring.editor.erase-block-renderer
 /**
  * Adapts a typed custom-block renderer to the editor's shared renderer registry.
  *
@@ -141,6 +142,7 @@ const eraseBlockRenderer = <Props,>(renderer: (props: Props) => JSX.Element | nu
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.authoring.editor.change-listener
 // hygiene-ignore single-use -- Portable Text registers this component as an editor listener; keep its hook and subscription boundary.
 /**
  * Keeps host content synchronized with Portable Text and renders the optional insertion controls.
@@ -156,7 +158,11 @@ COMPONENTS
  */
 function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachments: v, blocks: b, nested: n }: ContentChangeListenerProps): JSX.Element | null {
   const editor = useEditor();
-  const val = useEditorSelector(editor, (s) => s.context.value);
+  const val = useEditorSelector(
+    editor,
+    // @terra-test-source docs.authoring.editor.change-listener.read-value
+    (s) => s.context.value,
+  );
   const prev = useRef(val);
   const [attchPickerOpen, setAttchPickerOpen] = useState(false);
   const [receivedValOpen, setReceivedValOpen] = useState(false);
@@ -165,33 +171,55 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
   const [attchMode, setAttchMode] = useState<'embed' | 'link'>('embed');
   const [attchPath, setAttchPath] = useState('');
   const [toolbarSlot, setToolbarSlot] = useState<HTMLElement | null>(null);
-  useLayoutEffect(() => {
-    if (!n) setToolbarSlot(document.querySelector<HTMLElement>('[data-docs-edit-toolbar-slot]'));
-  }, [n]);
+  useLayoutEffect(
+    // @terra-test-source docs.authoring.editor.change-listener.toolbar-slot
+    () => {
+      if (!n) setToolbarSlot(document.querySelector<HTMLElement>('[data-docs-edit-toolbar-slot]'));
+    },
+    [n],
+  );
   const enabled = new Set(enabledDocsBlocks(b));
-  const attch = v.find((i) => i.path === attchPath);
-  const visualEmbedAvailable = attch ? canEmbedAttch(attch, b) : v.some((i) => canEmbedAttch(i, b));
+  const attch = v.find(
+    // @terra-test-source docs.authoring.editor.change-listener.find-attachment
+    (i) => i.path === attchPath,
+  );
+  const visualEmbedAvailable = attch
+    ? canEmbedAttch(attch, b)
+    : v.some(
+        // @terra-test-source docs.authoring.editor.change-listener.embed-availability
+        (i) => canEmbedAttch(i, b),
+      );
   const selectedMode = attchMode === 'embed' && visualEmbedAvailable && (!attch || canEmbedAttch(attch, b)) ? 'embed' : 'link';
-  useEffect(() => {
-    if (prev.current === val) return;
-    prev.current = val;
-    o(toContentVal(val as EditorVal));
-  }, [o, val]);
-  useEffect(() => {
-    if (t) return;
-    setAttchPickerOpen(false);
-    setReceivedValOpen(false);
-    setEndpoint('');
-    setInsertMenuOpen(false);
-    setAttchMode('embed');
-    setAttchPath('');
-  }, [t]);
+  useEffect(
+    // @terra-test-source docs.authoring.editor.change-listener.emit-change
+    () => {
+      if (prev.current === val) return;
+      prev.current = val;
+      o(toContentVal(val as EditorVal));
+    },
+    [o, val],
+  );
+  useEffect(
+    // @terra-test-source docs.authoring.editor.change-listener.reset-toolbar
+    () => {
+      if (t) return;
+      setAttchPickerOpen(false);
+      setReceivedValOpen(false);
+      setEndpoint('');
+      setInsertMenuOpen(false);
+      setAttchMode('embed');
+      setAttchPath('');
+    },
+    [t],
+  );
+  // @terra-test-source docs.authoring.editor.change-listener.sync
   /**
    * Commits the editor's current snapshot through the host value callback.
    *
    * @returns No value; emits the converted content through the editor change callback.
    */
   const sync = (): void => o(toContentVal(editor.getSnapshot().context.value as EditorVal));
+  // @terra-test-source docs.authoring.editor.change-listener.run-action
   /**
    * Runs a toolbar action and restores editor focus after its control closes.
    *
@@ -205,6 +233,7 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
     action();
     editor.send({ type: 'focus' });
   };
+  // @terra-test-source docs.authoring.editor.change-listener.insert-block
   /**
    * Inserts a new block of the requested type after the current editor selection.
    *
@@ -220,12 +249,14 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
       ...(override ?? {}),
     };
     if (type === 'table') {
+      // @terra-test-source docs.authoring.editor.change-listener.table-key
       /**
        * Creates a unique key for each new cell, row, and text member.
        *
        * @returns A UUID suitable for a Portable Text `_key` value.
        */
       const key = (): string => crypto.randomUUID();
+      // @terra-test-source docs.authoring.editor.change-listener.table-cell
       /**
        * Builds a table cell containing one Portable Text paragraph.
        *
@@ -260,6 +291,7 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
     sync();
     editor.send({ type: 'focus' });
   };
+  // @terra-test-source docs.authoring.editor.change-listener.choose-insertion
   /**
    * Applies an insertion-menu choice and dismisses the menu.
    *
@@ -286,10 +318,13 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
           )}
           <div className={DOCS_LAYOUT_CLASSES.compactRow}>
             <Select
-              onValueChange={(s) => {
-                editor.send({ type: 'style.toggle', style: s } as never);
-                editor.send({ type: 'focus' });
-              }}
+              onValueChange={
+                // @terra-test-source docs.authoring.editor.change-listener.change-style
+                (s) => {
+                  editor.send({ type: 'style.toggle', style: s } as never);
+                  editor.send({ type: 'focus' });
+                }
+              }
             >
               <SelectTrigger className="w-32 sm:w-36" size="sm" aria-label="Block type">
                 <SelectVal placeholder="Text" />
@@ -303,11 +338,14 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
                   { title: 'Heading 5', value: 'h5' },
                   { title: 'Heading 6', value: 'h6' },
                   { title: 'Quote', value: 'blockquote' },
-                ].map(({ title: t, value: v }) => (
-                  <SelectItem key={v} value={v}>
-                    {t}
-                  </SelectItem>
-                ))}
+                ].map(
+                  // @terra-test-source docs.authoring.editor.change-style.options
+                  ({ title: t, value: v }) => (
+                    <SelectItem key={v} value={v}>
+                      {t}
+                    </SelectItem>
+                  ),
+                )}
               </SelectContent>
             </Select>
             <div className="mx-1 hidden h-6 w-px bg-primary-5 sm:block" />
@@ -316,22 +354,43 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
               { Icon: ItalicIcon, decorator: 'em', label: 'Italic' },
               { Icon: UnderlineIcon, decorator: 'underline', label: 'Underline' },
               { Icon: StrikethroughIcon, decorator: 'strike-through', label: 'Strikethrough' },
-            ].map(({ Icon, decorator: d, label: l }) => (
-              <ToolbarButton key={l} label={l} onMouseDown={(event) => run(event, () => editor.send({ type: 'decorator.toggle', decorator: d } as never))}>
-                <Icon className="size-4" aria-hidden="true" />
-              </ToolbarButton>
-            ))}
+            ].map(
+              // @terra-test-source docs.authoring.editor.format-buttons
+              ({ Icon, decorator: d, label: l }) => (
+                <ToolbarButton
+                  key={l}
+                  label={l}
+                  onMouseDown={
+                    // @terra-test-source docs.authoring.editor.toggle-decorator
+                    (event) =>
+                      run(
+                        event,
+                        // @terra-test-source docs.authoring.editor.send-decorator
+                        () => editor.send({ type: 'decorator.toggle', decorator: d } as never),
+                      )
+                  }
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                </ToolbarButton>
+              ),
+            )}
             <ToolbarButton
               label="Link"
-              onMouseDown={(e) =>
-                run(e, () => {
-                  const href = window.prompt('Link URL');
-                  if (href)
-                    editor.send({
-                      type: 'annotation.add',
-                      annotation: { name: 'link', value: { href } },
-                    } as never);
-                })
+              onMouseDown={
+                // @terra-test-source docs.authoring.editor.insert-link
+                (e) =>
+                  run(
+                    e,
+                    // @terra-test-source docs.authoring.editor.prompt-link
+                    () => {
+                      const href = window.prompt('Link URL');
+                      if (href)
+                        editor.send({
+                          type: 'annotation.add',
+                          annotation: { name: 'link', value: { href } },
+                        } as never);
+                    },
+                  )
               }
             >
               <LinkIcon className="size-4" aria-hidden="true" />
@@ -341,10 +400,13 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
             <ErrBoundary name="DocsAttachmentPicker">
               <Dialog
                 open={attchPickerOpen}
-                onOpenChange={(n) => {
-                  setAttchPickerOpen(n);
-                  if (!n) setAttchPath('');
-                }}
+                onOpenChange={
+                  // @terra-test-source docs.authoring.editor.attachment-picker.open-change
+                  (n) => {
+                    setAttchPickerOpen(n);
+                    if (!n) setAttchPath('');
+                  }
+                }
               >
                 <DialogContent size="xs" className="space-y-4">
                   <div>
@@ -359,7 +421,10 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
                         placeholder: 'Select an attachment',
                         value: attchPath,
                         onValueChange: setAttchPath,
-                        options: v.map((i) => ({ value: i.path, label: i.name })),
+                        options: v.map(
+                          // @terra-test-source docs.authoring.editor.attachment-picker.options
+                          (i) => ({ value: i.path, label: i.name }),
+                        ),
                       },
                     ]}
                   />
@@ -368,7 +433,12 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
                       <Button
                         aria-pressed={selectedMode === 'embed'}
                         className="flex-1"
-                        onClick={() => setAttchMode('embed')}
+                        onClick={
+                          // @terra-test-source docs.authoring.editor.attachment-picker.set-embed
+                          () => {
+                            setAttchMode('embed');
+                          }
+                        }
                         size="sm"
 
                         variant={selectedMode === 'embed' ? 'default' : 'outline'}
@@ -379,7 +449,12 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
                     <Button
                       aria-pressed={selectedMode === 'link'}
                       className="flex-1"
-                      onClick={() => setAttchMode('link')}
+                      onClick={
+                        // @terra-test-source docs.authoring.editor.attachment-picker.set-link
+                        () => {
+                          setAttchMode('link');
+                        }
+                      }
                       size="sm"
 
                       variant={selectedMode === 'link' ? 'default' : 'outline'}
@@ -390,64 +465,67 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
                   <Button
                     className="w-full"
                     disabled={!attch}
-                    onClick={() => {
-                      if (!attch) return;
-                      let member: Record<string, unknown>;
-                      if (selectedMode === 'link') {
-                        const linkKey = crypto.randomUUID();
-                        member = {
-                          _key: crypto.randomUUID(),
-                          _type: 'block',
-                          children: [
-                            {
-                              _key: crypto.randomUUID(),
-                              _type: 'span',
-                              marks: [linkKey],
-                              text: attch.name,
-                            },
-                          ],
-                          markDefs: [
-                            {
-                              _key: linkKey,
-                              _type: 'link',
-                              href: attch.path,
-                            },
-                          ],
-                          style: 'normal',
-                        };
-                      } else if (imgFile.test(attch.name)) {
-                        member = {
-                          _key: crypto.randomUUID(),
-                          _type: 'docImage',
-                          alt: attch.name,
-                          title: attch.name,
-                          url: attch.path,
-                        };
-                      } else {
-                        member = {
-                          _key: crypto.randomUUID(),
-                          _type: 'embed',
-                          src: attch.path,
-                          title: attch.name,
-                        };
+                    onClick={
+                      // @terra-test-source docs.authoring.editor.attachment-picker.insert
+                      () => {
+                        if (!attch) return;
+                        let member: Record<string, unknown>;
+                        if (selectedMode === 'link') {
+                          const linkKey = crypto.randomUUID();
+                          member = {
+                            _key: crypto.randomUUID(),
+                            _type: 'block',
+                            children: [
+                              {
+                                _key: crypto.randomUUID(),
+                                _type: 'span',
+                                marks: [linkKey],
+                                text: attch.name,
+                              },
+                            ],
+                            markDefs: [
+                              {
+                                _key: linkKey,
+                                _type: 'link',
+                                href: attch.path,
+                              },
+                            ],
+                            style: 'normal',
+                          };
+                        } else if (imgFile.test(attch.name)) {
+                          member = {
+                            _key: crypto.randomUUID(),
+                            _type: 'docImage',
+                            alt: attch.name,
+                            title: attch.name,
+                            url: attch.path,
+                          };
+                        } else {
+                          member = {
+                            _key: crypto.randomUUID(),
+                            _type: 'embed',
+                            src: attch.path,
+                            title: attch.name,
+                          };
+                        }
+                        if (member._type === 'block') {
+                          editor.send({
+                            type: 'insert.block',
+                            block: { ...member, _type: 'block' },
+                            placement: 'after',
+                          } as never);
+                        } else {
+                          editor.send({
+                            type: 'insert.block object',
+                            blockObject: { name: String(member._type), value: member },
+                            placement: 'after',
+                          } as never);
+                        }
+                        sync();
+                        editor.send({ type: 'focus' });
+                        setAttchPickerOpen(false);
                       }
-                      if (member._type === 'block') {
-                        editor.send({
-                          type: 'insert.block',
-                          block: { ...member, _type: 'block' },
-                          placement: 'after',
-                        } as never);
-                      } else {
-                        editor.send({
-                          type: 'insert.block object',
-                          blockObject: { name: String(member._type), value: member },
-                          placement: 'after',
-                        } as never);
-                      }
-                      sync();
-                      editor.send({ type: 'focus' });
-                      setAttchPickerOpen(false);
-                    }}
+                    }
                   >
                     {selectedMode === 'embed' ? 'Insert visual attachment' : 'Insert text link'}
                   </Button>
@@ -471,18 +549,23 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
                           className="min-w-0 px-3 py-2"
                           value="inline:docs:math"
                           keywords={['Docs', 'Math']}
-                          onSelect={() =>
-                            choose(() => {
-                              editor.send({
-                                type: 'insert.inline object',
-                                inlineObject: {
-                                  name: 'math',
-                                  value: { code: 'E = mc^2', inline: true },
+                          onSelect={
+                            // @terra-test-source docs.authoring.editor.insert-inline-math
+                            () =>
+                              choose(
+                                // @terra-test-source docs.authoring.editor.build-inline-math
+                                () => {
+                                  editor.send({
+                                    type: 'insert.inline object',
+                                    inlineObject: {
+                                      name: 'math',
+                                      value: { code: 'E = mc^2', inline: true },
+                                    },
+                                  } as never);
+                                  sync();
+                                  editor.send({ type: 'focus' });
                                 },
-                              } as never);
-                              sync();
-                              editor.send({ type: 'focus' });
-                            })
+                              )
                           }
                         >
                           Math
@@ -490,31 +573,45 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
                       </CmdGroup>
                     )}
                     <CmdGroup heading="Block" className="border-t border-primary-5 px-1 py-2 [&_[cmdk-group-items]]:grid [&_[cmdk-group-items]]:grid-cols-2 [&_[cmdk-group-items]]:gap-1">
-                      {DOCS_INSERTIONS.filter((c) => {
-                        if (c.value === 'docs:code-received') return enabled.has('code');
-                        if (c.type === 'attachment') return true;
-                        if (!enabled.has(c.type)) return false;
-                        return !n || !['tabs', 'accordion', 'callout'].includes(c.type);
-                      }).map((c) => (
-                        <CmdItem
-                          className="min-w-0 px-3 py-2"
-                          key={c.value}
-                          value={`block:${c.value}`}
-                          keywords={['Docs', c.label, c.type]}
-                          onSelect={() =>
-                            choose(() => {
-                              if (c.type === 'attachment') setAttchPickerOpen(true);
-                              else if (c.value === 'docs:code-received') setReceivedValOpen(true);
-                              else {
-                                const insertion = DOCS_INSERTIONS.find((candidate) => candidate.value === c.value);
-                                if (insertion && insertion.type !== 'attachment') insertBlock(insertion.type);
-                              }
-                            })
-                          }
-                        >
-                          {c.label}
-                        </CmdItem>
-                      ))}
+                      {DOCS_INSERTIONS.filter(
+                        // @terra-test-source docs.authoring.editor.insertions.filter
+                        (c) => {
+                          if (c.value === 'docs:code-received') return enabled.has('code');
+                          if (c.type === 'attachment') return true;
+                          if (!enabled.has(c.type)) return false;
+                          return !n || !['tabs', 'accordion', 'callout'].includes(c.type);
+                        },
+                      ).map(
+                        // @terra-test-source docs.authoring.editor.insertions.render-items
+                        (c) => (
+                          <CmdItem
+                            className="min-w-0 px-3 py-2"
+                            key={c.value}
+                            value={`block:${c.value}`}
+                            keywords={['Docs', c.label, c.type]}
+                            onSelect={
+                              // @terra-test-source docs.authoring.editor.insertions.select
+                              () =>
+                                choose(
+                                  // @terra-test-source docs.authoring.editor.insertions.choose-received
+                                  () => {
+                                    if (c.type === 'attachment') setAttchPickerOpen(true);
+                                    else if (c.value === 'docs:code-received') setReceivedValOpen(true);
+                                    else {
+                                      const insertion = DOCS_INSERTIONS.find(
+                                        // @terra-test-source docs.authoring.editor.insertions.find
+                                        (candidate) => candidate.value === c.value,
+                                      );
+                                      if (insertion && insertion.type !== 'attachment') insertBlock(insertion.type);
+                                    }
+                                  },
+                                )
+                            }
+                          >
+                            {c.label}
+                          </CmdItem>
+                        ),
+                      )}
                     </CmdGroup>
                   </CmdList>
                 </Cmd>
@@ -523,10 +620,13 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
           </div>
           <Dialog
             open={receivedValOpen}
-            onOpenChange={(o) => {
-              setReceivedValOpen(o);
-              if (!o) setEndpoint('');
-            }}
+            onOpenChange={
+              // @terra-test-source docs.authoring.editor.received-value.open-change
+              (o) => {
+                setReceivedValOpen(o);
+                if (!o) setEndpoint('');
+              }
+            }
           >
             <DialogContent aria-describedby={undefined}>
               <DialogHeader>
@@ -539,24 +639,37 @@ function ContentChangeListener({ onChange: o, toolbar: t, actions: a, attachment
                     id: 'docs-received-code-endpoint',
                     label: 'API endpoint',
                     value: endpoint,
+                    // @terra-test-source docs.authoring.editor.received-value.input
                     onValueChange: setEndpoint,
                     placeholder: '/api/docs?action=testimonials',
                   },
                 ]}
               />
               <div className={DOCS_LAYOUT_CLASSES.dialogActions}>
-                <Button variant="outline" onClick={() => setReceivedValOpen(false)}>
+                <Button
+                  variant="outline"
+                  onClick={
+                    // @terra-test-source docs.authoring.editor.received-value.cancel
+                    () => {
+                      setEndpoint('');
+                      setReceivedValOpen(false);
+                    }
+                  }
+                >
                   Cancel
                 </Button>
                 <Button
                   disabled={!endpoint.trim()}
-                  onClick={() => {
-                    const src = endpoint.trim();
-                    if (!src) return;
-                    insertBlock('code', { language: 'json', source: src, value: '' });
-                    setEndpoint('');
-                    setReceivedValOpen(false);
-                  }}
+                  onClick={
+                    // @terra-test-source docs.authoring.editor.received-value.insert
+                    () => {
+                      const src = endpoint.trim();
+                      if (!src) return;
+                      insertBlock('code', { language: 'json', source: src, value: '' });
+                      setEndpoint('');
+                      setReceivedValOpen(false);
+                    }
+                  }
                 >
                   Receive value
                 </Button>
@@ -580,38 +693,53 @@ const editorNodeComps: {
     callout: eraseBlockRenderer(renderCallout),
     code: eraseBlockRenderer(renderCode),
     docImage: eraseBlockRenderer(renderImage),
-    embed: eraseBlockRenderer(({ attributes: a, children: c, node: n }: BlockObjectRenderProps): JSX.Element => (
-      <div {...a} data-docs-editor-block="Embed">
-        <Embed block={n as unknown as import('../../lib/types.js').DocsBlock<'embed'>} />
-        {c}
-      </div>
-    )),
+    embed: eraseBlockRenderer(
+      // @terra-test-source docs.authoring.editor.renderer.embed
+      ({ attributes: a, children: c, node: n }: BlockObjectRenderProps): JSX.Element => (
+        <div {...a} data-docs-editor-block="Embed">
+          <Embed block={n as unknown as import('../../lib/types.js').DocsBlock<'embed'>} />
+          {c}
+        </div>
+      ),
+    ),
     math: eraseBlockRenderer(renderMathBlock),
-    nodes: eraseBlockRenderer(({ attributes: a, children: c, node: n }: BlockObjectRenderProps): JSX.Element => (
-      <div {...a} data-docs-editor-block="Diagram">
-        <NodesBlock block={n as unknown as import('../../lib/types.js').DocsBlock<'nodes'>} />
-        {c}
-      </div>
-    )),
-    quiz: eraseBlockRenderer(({ attributes: a, children: c, node: n }: BlockObjectRenderProps): JSX.Element => (
-      <div {...a} data-docs-editor-block="Quiz generator">
-        <QuizBlock data={(n as unknown as { data?: unknown }).data} />
-        {c}
-      </div>
-    )),
-    raw: eraseBlockRenderer(({ attributes: a, children: c, node: n, readOnly: r, blocks: b }: BlockObjectRenderProps & { blocks: DocsBlockOpts }): JSX.Element => (
-      <div {...a} data-docs-editor-block="Raw Markdown">
-        {r ? <DocsMarkdown markdown={typeof n.markdown === 'string' ? n.markdown : ''} options={b} /> : <Raw block={n as unknown as import('../../lib/types.js').DocsBlock<'raw'>} />}
-        {c}
-      </div>
-    )),
+    nodes: eraseBlockRenderer(
+      // @terra-test-source docs.authoring.editor.renderer.nodes
+      ({ attributes: a, children: c, node: n }: BlockObjectRenderProps): JSX.Element => (
+        <div {...a} data-docs-editor-block="Diagram">
+          <NodesBlock block={n as unknown as import('../../lib/types.js').DocsBlock<'nodes'>} />
+          {c}
+        </div>
+      ),
+    ),
+    quiz: eraseBlockRenderer(
+      // @terra-test-source docs.authoring.editor.renderer.quiz
+      ({ attributes: a, children: c, node: n }: BlockObjectRenderProps): JSX.Element => (
+        <div {...a} data-docs-editor-block="Quiz generator">
+          <QuizBlock data={(n as unknown as { data?: unknown }).data} />
+          {c}
+        </div>
+      ),
+    ),
+    raw: eraseBlockRenderer(
+      // @terra-test-source docs.authoring.editor.renderer.raw
+      ({ attributes: a, children: c, node: n, readOnly: r, blocks: b }: BlockObjectRenderProps & { blocks: DocsBlockOpts }): JSX.Element => (
+        <div {...a} data-docs-editor-block="Raw Markdown">
+          {r ? <DocsMarkdown markdown={typeof n.markdown === 'string' ? n.markdown : ''} options={b} /> : <Raw block={n as unknown as import('../../lib/types.js').DocsBlock<'raw'>} />}
+          {c}
+        </div>
+      ),
+    ),
     table: eraseBlockRenderer(renderTable),
-    tsDocs: eraseBlockRenderer(({ attributes: a, children: c, node: n }: BlockObjectRenderProps) => (
-      <div {...a} data-docs-editor-block="TypeScript docs">
-        <TsDocs block={n as unknown as import('../../lib/types.js').DocsBlock<'tsDocs'>} />
-        {c}
-      </div>
-    )),
+    tsDocs: eraseBlockRenderer(
+      // @terra-test-source docs.authoring.editor.renderer.tsdocs
+      ({ attributes: a, children: c, node: n }: BlockObjectRenderProps) => (
+        <div {...a} data-docs-editor-block="TypeScript docs">
+          <TsDocs block={n as unknown as import('../../lib/types.js').DocsBlock<'tsDocs'>} />
+          {c}
+        </div>
+      ),
+    ),
   },
   ContentChangeListener,
 };
@@ -628,6 +756,7 @@ HELPERS
  *
  * @returns `true` when the document enables the matching visual renderer.
  */
+// @terra-test-source docs.authoring.editor.attachment-picker.can-embed
 function canEmbedAttch(attch: DocsHostAttch, blocks: DocsBlockOpts): boolean {
   return imgFile.test(attch.name) ? blocks.docImage !== false : blocks.embed !== false;
 }
@@ -641,6 +770,7 @@ function canEmbedAttch(attch: DocsHostAttch, blocks: DocsBlockOpts): boolean {
  *
  * @returns The shared Styling button configured for this editor action.
  */
+// @terra-test-source docs.authoring.editor.toolbar-button
 function ToolbarButton({ children, label, onMouseDown }: { children: ReactNode; label: string; onMouseDown: MouseEventHandler<HTMLButtonElement> }): JSX.Element {
   return (
     <Button variant="ghost" size="icon-sm" aria-label={label} title={label} onMouseDown={onMouseDown}>
@@ -656,6 +786,7 @@ function ToolbarButton({ children, label, onMouseDown }: { children: ReactNode; 
  *
  * @returns `true` when the value is a non-array object with a string `_type`.
  */
+// @terra-test-source docs.authoring.editor.normalize.member
 function isMem(v: unknown): v is ContentMember {
   return Boolean(v && typeof v === 'object' && !Array.isArray(v) && typeof (v as { _type?: unknown })._type === 'string');
 }
@@ -667,6 +798,7 @@ function isMem(v: unknown): v is ContentMember {
  *
  * @returns `true` when the member has a string `_key`.
  */
+// @terra-test-source docs.authoring.editor.normalize.preserved-member
 function isPreservedMember(val: unknown): val is ContentMember {
   return isMem(val) && typeof val._key === 'string';
 }
@@ -679,6 +811,7 @@ function isPreservedMember(val: unknown): val is ContentMember {
  *
  * @returns Editor-ready content for arrays, or the original value otherwise.
  */
+// @terra-test-source docs.authoring.editor.normalize.nested-content
 function normNestedContent(val: unknown, opts: DocsBlockOpts): unknown {
   return Array.isArray(val) ? toEditorVal(val, opts) : val;
 }
@@ -691,23 +824,31 @@ function normNestedContent(val: unknown, opts: DocsBlockOpts): unknown {
  *
  * @returns Child members with unsupported source preserved behind editor aliases.
  */
-function normTextChildren(val: unknown, opts: DocsBlockOpts): unknown[] {
+// @terra-test-source docs.authoring.editor.normalize.text-children
+function normTextChildren(val: unknown, opts: DocsBlockOpts, parentKey = 'legacy-text'): unknown[] {
+  if (typeof val === 'string') return [{ _key: `${parentKey}-text`, _type: 'span', marks: [], text: val }];
   if (!Array.isArray(val)) return [];
-  return val.map((c) => {
-    if (!isMem(c)) return c;
-    if (c._type === 'span')
+  return val.map(
+    // @terra-test-source docs.authoring.editor.normalize.text-child
+    (c) => {
+      if (!isMem(c)) return c;
+      if (c._type === 'span')
+        return {
+          ...c,
+          marks: (Array.isArray(c.marks) ? c.marks : []).map(
+            // @terra-test-source docs.authoring.editor.normalize.mark
+            (mark: unknown) => (mark === 'code' ? INLINE_CODE_MARK : mark),
+          ),
+        };
+      if (c._type === 'todoInline') return c;
+      if (c._type === 'math' && opts.inlineMath !== false) return c;
       return {
-        ...c,
-        marks: (Array.isArray(c.marks) ? c.marks : []).map((mark: unknown) => (mark === 'code' ? INLINE_CODE_MARK : mark)),
+        ...(c._key ? { _key: c._key } : {}),
+        _type: 'todoInline',
+        source: c,
       };
-    if (c._type === 'todoInline') return c;
-    if (c._type === 'math' && opts.inlineMath !== false) return c;
-    return {
-      ...(c._key ? { _key: c._key } : {}),
-      _type: 'todoInline',
-      source: c,
-    };
-  });
+    },
+  );
 }
 
 /**
@@ -717,18 +858,25 @@ function normTextChildren(val: unknown, opts: DocsBlockOpts): unknown[] {
  *
  * @returns Original preserved children, with temporary aliases removed.
  */
+// @terra-test-source docs.authoring.editor.normalize.restore-children
 function restoreTextChildren(val: unknown): unknown {
   if (!Array.isArray(val)) return val;
-  return val.map((c) => {
-    if (!isMem(c)) return c;
-    if (c._type === 'todoInline' && isPreservedMember(c.source)) return c.source;
-    if (c._type === 'span' && Array.isArray(c.marks))
-      return {
-        ...c,
-        marks: c.marks.map((mark: unknown) => (mark === INLINE_CODE_MARK ? 'code' : mark)),
-      };
-    return c;
-  });
+  return val.map(
+    // @terra-test-source docs.authoring.editor.normalize.restore-child
+    (c) => {
+      if (!isMem(c)) return c;
+      if (c._type === 'todoInline' && isPreservedMember(c.source)) return c.source;
+      if (c._type === 'span' && Array.isArray(c.marks))
+        return {
+          ...c,
+          marks: c.marks.map(
+            // @terra-test-source docs.authoring.editor.normalize.restore-mark
+            (mark: unknown) => (mark === INLINE_CODE_MARK ? 'code' : mark),
+          ),
+        };
+      return c;
+    },
+  );
 }
 
 /**
@@ -739,66 +887,79 @@ function restoreTextChildren(val: unknown): unknown {
  *
  * @returns Portable Text members ready for the Docs editor.
  */
+// @terra-test-source docs.authoring.editor.normalize.to-editor
 function toEditorVal(val: unknown[], opts: DocsBlockOpts = {}): EditorVal {
-  return val.filter(isMem).map((m) => {
-    if (m._type === 'tabs' || m._type === 'accordion')
-      return {
-        _key: m._key,
-        _type: 'raw',
-        markdown: docsValueToMarkdown([m] as unknown as Parameters<typeof docsValueToMarkdown>[0]),
-      } as unknown as PortableTextBlock;
-    if (m._type === 'block') {
-      const { children, ...rest } = m;
-      return {
-        ...rest,
-        _type: 'block',
-        children: normTextChildren(children, opts),
-      } as unknown as PortableTextBlock;
-    }
-    if (m._type === 'todoBlock') return m as unknown as PortableTextBlock;
-    if (DOCS_BLOCK_TYPES.includes(m._type as DocsBlockType)) {
-      if (opts[m._type as DocsBlockType] === false)
+  return val
+    .filter(
+      // @terra-test-source docs.authoring.editor.normalize.editor-block
+      isMem,
+    )
+    .map(
+      // @terra-test-source docs.authoring.editor.normalize.content-block
+      (m) => {
+        if (m._type === 'tabs' || m._type === 'accordion')
+          return {
+            _key: m._key,
+            _type: 'raw',
+            markdown: docsValueToMarkdown([m] as unknown as Parameters<typeof docsValueToMarkdown>[0]),
+          } as unknown as PortableTextBlock;
+        if (m._type === 'block') {
+          const { children, c, ...rest } = m;
+          return {
+            ...rest,
+            _type: 'block',
+            children: normTextChildren(Array.isArray(children) || typeof children === 'string' ? children : c, opts, typeof m._key === 'string' ? m._key : 'legacy-text'),
+          } as unknown as PortableTextBlock;
+        }
+        if (m._type === 'todoBlock') return m as unknown as PortableTextBlock;
+        if (DOCS_BLOCK_TYPES.includes(m._type as DocsBlockType)) {
+          if (opts[m._type as DocsBlockType] === false)
+            return {
+              _key: m._key,
+              _type: 'todoBlock',
+              source: m,
+            } as unknown as PortableTextBlock;
+          if (m._type === 'callout')
+            return {
+              ...m,
+              content: normNestedContent(m.content, opts),
+            } as unknown as PortableTextBlock;
+          if (m._type === 'table')
+            return {
+              ...m,
+              rows: Array.isArray(m.rows)
+                ? m.rows.map(
+                    // @terra-test-source docs.authoring.editor.normalize.editor-row
+                    (row: unknown) =>
+                      isMem(row)
+                        ? {
+                            ...row,
+                            cells: Array.isArray(row.cells)
+                              ? row.cells.map(
+                                  // @terra-test-source docs.authoring.editor.normalize.editor-cell
+                                  (cell: unknown) =>
+                                    isMem(cell)
+                                      ? {
+                                          ...cell,
+                                          content: normNestedContent(cell.content, opts),
+                                        }
+                                      : cell,
+                                )
+                              : row.cells,
+                          }
+                        : row,
+                  )
+                : m.rows,
+            } as unknown as PortableTextBlock;
+          return m as unknown as PortableTextBlock;
+        }
         return {
           _key: m._key,
           _type: 'todoBlock',
           source: m,
         } as unknown as PortableTextBlock;
-      if (m._type === 'callout')
-        return {
-          ...m,
-          content: normNestedContent(m.content, opts),
-        } as unknown as PortableTextBlock;
-      if (m._type === 'table')
-        return {
-          ...m,
-          rows: Array.isArray(m.rows)
-            ? m.rows.map((row: unknown) =>
-                isMem(row)
-                  ? {
-                      ...row,
-                      cells: Array.isArray(row.cells)
-                        ? row.cells.map((cell: unknown) =>
-                            isMem(cell)
-                              ? {
-                                  ...cell,
-                                  content: normNestedContent(cell.content, opts),
-                                }
-                              : cell,
-                          )
-                        : row.cells,
-                    }
-                  : row,
-              )
-            : m.rows,
-        } as unknown as PortableTextBlock;
-      return m as unknown as PortableTextBlock;
-    }
-    return {
-      _key: m._key,
-      _type: 'todoBlock',
-      source: m,
-    } as unknown as PortableTextBlock;
-  });
+      },
+    );
 }
 
 /**
@@ -808,39 +969,47 @@ function toEditorVal(val: unknown[], opts: DocsBlockOpts = {}): EditorVal {
  *
  * @returns Docs content with temporary aliases removed and nested callout/table content restored.
  */
+// @terra-test-source docs.authoring.editor.normalize.to-content
 function toContentVal(val: EditorVal): unknown[] {
-  return val.map((block) => {
-    const b = block as unknown as ContentMember;
-    // prettier-ignore
-    if (b._type === 'block') return { ...b, _type: 'block', children: restoreTextChildren(b.children) };
-    if (b._type === 'todoBlock' && isPreservedMember(b.source)) return b.source;
-    // prettier-ignore
-    if (b._type === 'callout') return { ...b, content: Array.isArray(b.content) ? toContentVal(b.content as EditorVal) : b.content, };
-    if (b._type === 'table')
-      return {
-        ...b,
-        rows: Array.isArray(b.rows)
-          ? b.rows.map((r: unknown) =>
-              isMem(r)
-                ? {
-                    ...r,
-                    cells: Array.isArray(r.cells)
-                      ? r.cells.map((c: unknown) =>
-                          isMem(c)
-                            ? {
-                                ...c,
-                                content: Array.isArray(c.content) ? toContentVal(c.content as EditorVal) : c.content,
-                              }
-                            : c,
-                        )
-                      : r.cells,
-                  }
-                : r,
-            )
-          : b.rows,
-      };
-    return b;
-  });
+  return val.map(
+    // @terra-test-source docs.authoring.editor.normalize.to-content-block
+    (block) => {
+      const b = block as unknown as ContentMember;
+      // prettier-ignore
+      if (b._type === 'block') return { ...b, _type: 'block', children: restoreTextChildren(b.children) };
+      if (b._type === 'todoBlock' && isPreservedMember(b.source)) return b.source;
+      // prettier-ignore
+      if (b._type === 'callout') return { ...b, content: Array.isArray(b.content) ? toContentVal(b.content as EditorVal) : b.content, };
+      if (b._type === 'table')
+        return {
+          ...b,
+          rows: Array.isArray(b.rows)
+            ? b.rows.map(
+                // @terra-test-source docs.authoring.editor.normalize.content-row
+                (r: unknown) =>
+                  isMem(r)
+                    ? {
+                        ...r,
+                        cells: Array.isArray(r.cells)
+                          ? r.cells.map(
+                              // @terra-test-source docs.authoring.editor.normalize.content-cell
+                              (c: unknown) =>
+                                isMem(c)
+                                  ? {
+                                      ...c,
+                                      content: Array.isArray(c.content) ? toContentVal(c.content as EditorVal) : c.content,
+                                    }
+                                  : c,
+                            )
+                          : r.cells,
+                      }
+                    : r,
+              )
+            : b.rows,
+        };
+      return b;
+    },
+  );
 }
 
 /**
@@ -852,6 +1021,7 @@ function toContentVal(val: EditorVal): unknown[] {
  *
  * @returns The selected heading, blockquote, or paragraph element.
  */
+// @terra-test-source docs.authoring.editor.render-text-style
 function renderTextStyle(style: unknown, children: ReactNode, readOnly: boolean): JSX.Element {
   if (style === 'blockquote') return <blockquote>{children}</blockquote>;
   if (typeof style === 'string' && HygieneRegex.REGEX_H_2_6_REGEX().test(style) && readOnly) return <Heading level={style as 'h2' | 'h3' | 'h4' | 'h5' | 'h6'}>{children}</Heading>;
@@ -859,6 +1029,7 @@ function renderTextStyle(style: unknown, children: ReactNode, readOnly: boolean)
   return <p>{children}</p>;
 }
 
+// @terra-test-source docs.authoring.editor.content-text-block
 // hygiene-ignore single-use -- The editor schema registers this renderer by component identity for text blocks.
 /**
  * Renders a Portable Text paragraph or list item with Docs heading, list, and blockquote semantics.
@@ -901,6 +1072,7 @@ function ContentTextBlock({ attributes: attrs, children, node: n, readOnly }: Te
   );
 }
 
+// @terra-test-source docs.authoring.editor.unsupported-block
 // hygiene-ignore single-use -- The editor schema registers this fallback block renderer by component identity.
 /**
  * Keeps an unsupported block visible and retains its source for a later editor round trip.
@@ -924,6 +1096,7 @@ function UnsupportedBlock({ attributes: attrs, children, node }: BlockObjectRend
   );
 }
 
+// @terra-test-source docs.authoring.editor.unsupported-inline
 // hygiene-ignore single-use -- The editor schema registers this fallback inline renderer by component identity.
 /**
  * Keeps unsupported inline content readable while preserving its original source value.
@@ -952,6 +1125,7 @@ function UnsupportedInline({ attributes: attrs, children, node }: InlineObjectRe
  *
  * @returns `true` for valid content or the nesting error message.
  */
+// @terra-test-source docs.authoring.editor.valid-nesting
 function validNesting(v: unknown, d = 0): true | string {
   if (Array.isArray(v)) {
     for (const item of v) {
@@ -979,9 +1153,13 @@ function validNesting(v: unknown, d = 0): true | string {
  *
  * @returns An ordered list containing the current list item and computed start value.
  */
+// @terra-test-source docs.authoring.editor.ordered-list-item
 function OrderedListItem({ block, children, level }: { block: PortableTextBlock; children: ReactNode; level: number }): JSX.Element {
   const val = useEditorSelector(useEditor(), selectors.getValue);
-  const index = val.findIndex((c) => c._key === block._key);
+  const index = val.findIndex(
+    // @terra-test-source docs.authoring.editor.ordered-list-item.find-index
+    (c) => c._key === block._key,
+  );
   let start = 1;
   if (index >= 0) {
     for (let cursor = index - 1; cursor >= 0; cursor--) {
@@ -1020,6 +1198,7 @@ function OrderedListItem({ block, children, level }: { block: PortableTextBlock;
  *
  * @returns The configured Portable Text editor with block adapters and optional toolbar controls.
  */
+// @terra-test-source docs.authoring.editor.wrapper
 export function ContentEditor({
   content = [],
   onChange,
@@ -1075,10 +1254,13 @@ export function ContentEditor({
             annotations: [{ name: 'link', fields: [{ name: 'href', type: 'string' }] }],
             lists: [{ name: 'bullet' }, { name: 'number' }],
             blockObjects: [
-              ...enabledDocsBlocks(blocks).map((n) => ({
-                name: n,
-                fields: DOCS_BLOCK_FIELDS[n],
-              })),
+              ...enabledDocsBlocks(blocks).map(
+                // @terra-test-source docs.authoring.editor.schema.enabled-blocks
+                (n) => ({
+                  name: n,
+                  fields: DOCS_BLOCK_FIELDS[n],
+                }),
+              ),
               { name: 'todoBlock', fields: [{ name: 'source', type: 'object' as const }] },
             ],
             inlineObjects: [
@@ -1105,30 +1287,50 @@ export function ContentEditor({
               render: ContentTextBlock,
             }),
             ...Object.keys(editorNodeComps.renderers)
-              .filter((t) => blocks[t as DocsBlockType] !== false)
-              .map((t) =>
-                defineBlockObject({
-                  type: t,
-                  render: (props) => editorNodeComps.renderers[t]!({ ...props, readOnly, blocks } as never) ?? <></>,
-                }),
+              .filter(
+                // @terra-test-source docs.authoring.editor.plugin.enabled-filter
+                (t) => blocks[t as DocsBlockType] !== false,
+              )
+              .map(
+                // @terra-test-source docs.authoring.editor.plugin.block-node
+                (t) =>
+                  defineBlockObject({
+                    type: t,
+                    // @terra-test-source docs.authoring.editor.plugin.render-block
+                    render: (props) => editorNodeComps.renderers[t]!({ ...props, readOnly, blocks } as never) ?? <></>,
+                  }),
               ),
-            ...(blocks.inlineMath === false ? [] : [defineInlineObject({ type: 'math', render: (p) => <MathInline {...p} /> })]),
+            ...(blocks.inlineMath === false
+              ? []
+              : [
+                  defineInlineObject({
+                    type: 'math',
+                    // @terra-test-source docs.authoring.editor.plugin.inline-math
+                    render: (p) => <MathInline {...p} />,
+                  }),
+                ]),
             defineBlockObject({ type: 'todoBlock', render: UnsupportedBlock }),
             defineInlineObject({ type: 'todoInline', render: UnsupportedInline }),
           ]}
         />
         {!readOnly && (
           <editorNodeComps.ContentChangeListener
-            onChange={(v) => {
-              const result = validNesting(v, nested ? 1 : 0);
-              if (result !== true) {
-                setNestingErr(result);
-                setRejectedChanges((count) => count + 1);
-                return;
+            onChange={
+              // @terra-test-source docs.authoring.editor.wrapper.on-change
+              (v) => {
+                const result = validNesting(v, nested ? 1 : 0);
+                if (result !== true) {
+                  setNestingErr(result);
+                  setRejectedChanges(
+                    // @terra-test-source docs.authoring.editor.valid-nesting.rejection-count
+                    (count) => count + 1,
+                  );
+                  return;
+                }
+                setNestingErr(undefined);
+                onChange?.(v);
               }
-              setNestingErr(undefined);
-              onChange?.(v);
-            }}
+            }
             toolbar={toolbar}
             actions={toolbarActions}
             attachments={docsAttchs}
@@ -1148,47 +1350,62 @@ export function ContentEditor({
                   contentClassName,
                 )}
                 contentEditable={!readOnly}
-                renderListItem={({ block: b, children: c, level: l, value: v }) => {
-                  return v === 'number' ? (
-                    <OrderedListItem block={b} level={l}>
-                      {c}
-                    </OrderedListItem>
-                  ) : (
-                    <ul
-                      className="list-outside list-disc pl-6 leading-6"
-                      data-docs-list-level={l}
-                      style={{
-                        marginInlineStart: `${Math.max(0, l - 1) * 1.5}rem`,
-                      }}
-                    >
-                      <li data-level={l} data-list-item={v}>
+                renderListItem={
+                  // @terra-test-source docs.authoring.editor.render-list-item
+                  ({ block: b, children: c, level: l, value: v }) => {
+                    return v === 'number' ? (
+                      <OrderedListItem block={b} level={l}>
                         {c}
-                      </li>
-                    </ul>
-                  );
-                }}
-                renderAnnotation={({ children: c, value: v }) => {
-                  let href: string | undefined;
-                  if (typeof v.href === 'string' && v.href.trim()) {
-                    try {
-                      href = ['http:', 'https:', 'mailto:', 'tel:'].includes(new URL(v.href, 'https://docs.invalid').protocol) ? v.href : undefined;
-                    } catch {
-                      href = undefined;
-                    }
+                      </OrderedListItem>
+                    ) : (
+                      <ul
+                        className="list-outside list-disc pl-6 leading-6"
+                        data-docs-list-level={l}
+                        style={{
+                          marginInlineStart: `${Math.max(0, l - 1) * 1.5}rem`,
+                        }}
+                      >
+                        <li data-level={l} data-list-item={v}>
+                          {c}
+                        </li>
+                      </ul>
+                    );
                   }
-                  return href ? <a href={href}>{c}</a> : <>{c}</>;
-                }}
+                }
+                renderAnnotation={
+                  // @terra-test-source docs.authoring.editor.render-annotation
+                  ({ children: c, value: v }) => {
+                    let href: string | undefined;
+                    if (typeof v.href === 'string' && v.href.trim()) {
+                      try {
+                        href = ['http:', 'https:', 'mailto:', 'tel:'].includes(new URL(v.href, 'https://docs.invalid').protocol) ? v.href : undefined;
+                      } catch {
+                        href = undefined;
+                      }
+                    }
+                    return href ? <a href={href}>{c}</a> : <>{c}</>;
+                  }
+                }
                 // prettier-ignore
-                renderBlock={({ children: c }) => readOnly ? <div className="contents" data-pt-block>{c}</div> : <>{c}</>}
-                renderDecorator={({ children: c, value: v }) => {
-                  if (v === 'strong') return <strong>{c}</strong>;
-                  if (v === 'em') return <em>{c}</em>;
-                  if (v === 'underline') return <u>{c}</u>;
-                  if (v === 'strike-through') return <s>{c}</s>;
-                  if (v === INLINE_CODE_MARK) return <code>{c}</code>;
-                  return <>{c}</>;
-                }}
-                renderStyle={({ children: c, schemaType: s }) => renderTextStyle(s.value, c, readOnly)}
+                renderBlock={
+                  // @terra-test-source docs.authoring.editor.render-block
+                  ({ children: c }) => readOnly ? <div className="contents" data-pt-block>{c}</div> : <>{c}</>
+                }
+                renderDecorator={
+                  // @terra-test-source docs.authoring.editor.render-decorator
+                  ({ children: c, value: v }) => {
+                    if (v === 'strong') return <strong>{c}</strong>;
+                    if (v === 'em') return <em>{c}</em>;
+                    if (v === 'underline') return <u>{c}</u>;
+                    if (v === 'strike-through') return <s>{c}</s>;
+                    if (v === INLINE_CODE_MARK) return <code>{c}</code>;
+                    return <>{c}</>;
+                  }
+                }
+                renderStyle={
+                  // @terra-test-source docs.authoring.editor.render-style
+                  ({ children: c, schemaType: s }) => renderTextStyle(s.value, c, readOnly)
+                }
               />
             </div>
           </section>
@@ -1207,14 +1424,21 @@ export { Editor } from './blocks/index.js';
  *
  * @returns The Docs editor surface with the public `.docs` root class.
  */
+// @terra-test-source docs.public-docs.render
 export function Docs(editorOpts: DocsProps): JSX.Element {
   return (
     <div className={['docs', editorOpts.className].filter(Boolean).join(' ')}>
+      {/* @terra-test-source docs.public-docs.load-editor */}
       <ContentEditor
         content={editorOpts.value}
         readOnly={editorOpts.mode === 'view'}
         {...(editorOpts.blocks !== undefined ? { blocks: editorOpts.blocks } : {})}
-        {...(editorOpts.mode === 'edit' ? { onChange: (val: unknown[]) => editorOpts.onChange(val as DocsValue) } : {})}
+        {...(editorOpts.mode === 'edit'
+          ? {
+              // @terra-test-source docs.public-docs.change
+              onChange: (val: unknown[]) => editorOpts.onChange(val as DocsValue),
+            }
+          : {})}
       />
     </div>
   );

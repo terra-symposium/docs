@@ -1,5 +1,6 @@
 /**
  * tests/authoring/browser/docs/nesting.spec.ts
+ * Checks Portable Text nesting, heading and inline formatting behavior.
  */
 
 /*//////////////////////////////////////////////////
@@ -72,8 +73,7 @@ test('root editor applies a selected block style to its current paragraph', XL_V
   await p.getByRole('option', { name: 'Heading 2', exact: true }).click();
   await expect
     .poll(async () => {
-      const output = JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]');
-      return output[0]?.style;
+      return JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]')[0]?.style;
     })
     .toBe('h2');
   await textEditor.click();
@@ -82,8 +82,7 @@ test('root editor applies a selected block style to its current paragraph', XL_V
   await expect
     .poll(
       async () => {
-        const output = JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]');
-        return output[0]?.children?.[0]?.marks;
+        return JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]')[0]?.children?.[0]?.marks;
       },
       { timeout: 15_000 },
     )
@@ -92,8 +91,7 @@ test('root editor applies a selected block style to its current paragraph', XL_V
   await p.getByRole('button', { name: 'Link' }).click();
   await expect
     .poll(async () => {
-      const output = JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]');
-      return output[0]?.markDefs?.some((mark: { href?: string }) => mark.href === 'https://example.test/link');
+      return JSON.parse((await p.getByTestId('editor-output').textContent()) ?? '[]')[0]?.markDefs?.some((mark: { href?: string }) => mark.href === 'https://example.test/link');
     })
     .toBe(true);
 });

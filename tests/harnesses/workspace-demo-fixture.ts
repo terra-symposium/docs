@@ -549,8 +549,8 @@ export function createWorkspaceDemoHost(readOnly = false): DocsHostAdapter {
       const groupId = requestedDoc ? position.groupId : requestedGroupMatch?.node.type === 'branch' && requestedGroupAncestors.length > 0 ? requestedGroupMatch.node.origName : undefined;
       const leafId = doc?.id;
       return {
-        sectionId,
-        ...(groupId ? { groupId } : {}),
+        treeId: sectionId,
+        ...(groupId ? { branchId: groupId } : {}),
         ...(leafId ? { leafId } : {}),
         targetId: leafId ?? groupId ?? sectionId,
         pathname: `${url.pathname}${url.search}${url.hash}`,

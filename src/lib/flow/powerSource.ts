@@ -14,6 +14,7 @@ import type { PowerSrcGraph } from '../types.js';
 HELPERS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.flow.power-source.positions
 /**
  * Assigns rows from question numbering and places the origin and terminal around content nodes.
  *
@@ -22,7 +23,6 @@ HELPERS
  *
  * @return Graph with deterministic row positions for its content and terminal nodes.
  */
-// @terra-test-source docs.flow.power-source.positions
 export function withPowerSrcPositions(graph: PowerSrcGraph, questions: { _id?: string; question?: string }[]): PowerSrcGraph {
   const titleById = new Map<string, string>();
   for (const q of questions) {

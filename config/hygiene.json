@@ -130,7 +130,7 @@
       "fileHeader": true,
       "multilineTsdoc": true
     },
-    "commandRoots": ["."]
+    "cmdRoots": ["."]
   },
   "typecheckCommand": {
     "command": "pnpm",
@@ -170,15 +170,27 @@
   "security": {
     "runtimeRoots": [
       "bin/docs.mjs",
+      "bin/postgres-source.mjs",
+      "config/playwright.actual-hosted.config.ts",
       "config/playwright.config.ts",
       "config/playwright.published.config.ts",
       "config/playwright.static.config.ts",
+      "runtime/cli.mjs",
+      "runtime/server.mjs",
       "scripts/playwright-port.mjs",
+      "scripts/test-support/validate-source-coverage.mjs",
       "scripts/uni-audit.mjs",
+      "src/lib/auth-config.ts",
       "src/site/config/astro.config.mjs",
-      "tests/astro-config-runtime.test.mjs"
+      "tests/actual-hosted/actual-runtime.mjs",
+      "tests/actual-hosted/run.mjs",
+      "tests/scripts/run-browser.mjs",
+      "tests/site/astro-config-runtime.test.mjs",
+      "tests/site/astro-config.test.mjs",
+      "tests/site/base-build.test.mjs",
+      "tests/tooling/cli.test.mjs"
     ],
-    "clientRoots": ["src/site/src"]
+    "clientRoots": ["runtime/client", "src/site/src"]
   },
   "github": {
     "repositories": ["Terra-Symposium/docs"]

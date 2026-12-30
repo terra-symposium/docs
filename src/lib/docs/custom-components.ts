@@ -14,8 +14,8 @@ import type { DocsCustomBlock } from '../types.js';
 CONFIG
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.workspace.custom-components.registry
 /**
  * Mutated in place by a host before the workspace renders.
  */
-// @terra-test-source docs.workspace.custom-components.registry
 export const components: DocsCustomBlock[] = [];

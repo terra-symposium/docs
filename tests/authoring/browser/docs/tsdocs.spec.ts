@@ -1,5 +1,6 @@
 /**
  * tests/authoring/browser/docs/tsdocs.spec.ts
+ * Verifies TypeScript documentation blocks in rendered and editable surfaces.
  */
 
 /*//////////////////////////////////////////////////

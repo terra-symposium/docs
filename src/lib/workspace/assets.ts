@@ -20,6 +20,7 @@ const ASSET_CHUNK_SIZE_BYTES = 0.9 * 1024 * 1024;
 HELPERS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.workspace.assets.upload-chunked
 /**
  * Uploads a browser `File` in sequential chunks and returns the final attachment metadata.
  *
@@ -29,7 +30,6 @@ HELPERS
  *
  * @return Metadata returned for the final uploaded attachment.
  */
-// @terra-test-source docs.workspace.assets.upload-chunked
 export async function uploadAssetChunked(
   file: File,
   dPath: string,

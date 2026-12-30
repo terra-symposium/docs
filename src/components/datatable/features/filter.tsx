@@ -9,7 +9,7 @@ IMPORTS
 
 // API
 import { useStore } from '@nanostores/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { $filters, collectUniqueValues, parse, res } from '../core/utils.js';
 import { cn } from '@terra-symposium/styling/ui';
 
@@ -45,6 +45,7 @@ const WHITESPACE = /\s/;
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.datatable.filter.component
 // hygiene-ignore single-use -- Keep the filter as a named component boundary used by table views.
 /**
  * Renders the interactive query builder for table filtering.
@@ -55,7 +56,6 @@ COMPONENTS
  *
  * @returns JSX fragment containing the filter input and suggestion list.
  */
-// @terra-test-source docs.datatable.filter.component
 export function Filter({ data, schema, className }: { data: DataRecord[]; schema: SchemaAttr[]; className?: string }): JSX.Element | null {
   // QUERY STATE
   // Start from the shared filter store before syncing later external changes.
@@ -65,6 +65,8 @@ export function Filter({ data, schema, className }: { data: DataRecord[]; schema
   const [suggestions, setSuggestions] = useState<{ label: string; value: string }[]>([]);
   const [open, setOpen] = useState<boolean>(false);
   const [hydrated, setHydrated] = useState<boolean>(false);
+  const blurTimer = useRef<number | undefined>(undefined);
+  const blurGen = useRef(0);
 
   // Track field keys already present so suggestions do not duplicate them.
 
@@ -116,8 +118,8 @@ export function Filter({ data, schema, className }: { data: DataRecord[]; schema
   // QUOTED TOKENS
   // Preserve quoted phrases when extracting or replacing the active token.
 
-  // hygiene-ignore single-use -- Keep token extraction paired with replacement to preserve quoted query handling.
   // @terra-test-source docs.datatable.filter.trailing-token
+  // hygiene-ignore single-use -- Keep token extraction paired with replacement to preserve quoted query handling.
   const getWord = (text: string): string => {
     const trimmed = text.trim();
     let quoted = false;
@@ -330,6 +332,11 @@ export function Filter({ data, schema, className }: { data: DataRecord[]; schema
         onValueChange={
           // @terra-test-source docs.datatable.filter.change-query
           (val) => {
+            blurGen.current += 1;
+            if (blurTimer.current !== undefined) {
+              window.clearTimeout(blurTimer.current);
+              blurTimer.current = undefined;
+            }
             setQuery(val);
             $filters.setKey('query', val.trim());
             suggest(val);
@@ -338,10 +345,18 @@ export function Filter({ data, schema, className }: { data: DataRecord[]; schema
         }
         onBlur={
           // @terra-test-source docs.datatable.filter.close-on-blur
-          () => {
-            window.setTimeout(
+          (event) => {
+            const input = event.currentTarget;
+            const gen = blurGen.current + 1;
+            blurGen.current = gen;
+            if (blurTimer.current !== undefined) window.clearTimeout(blurTimer.current);
+            blurTimer.current = window.setTimeout(
               // @terra-test-source docs.datatable.filter.close-after-blur
-              () => setOpen(false),
+              () => {
+                // A delayed blur from the previous selection must not close suggestions after refocus.
+                if (blurGen.current === gen && document.activeElement !== input) setOpen(false);
+                blurTimer.current = undefined;
+              },
               200,
             );
           }
@@ -349,6 +364,11 @@ export function Filter({ data, schema, className }: { data: DataRecord[]; schema
         onFocus={
           // @terra-test-source docs.datatable.filter.open-on-focus
           () => {
+            blurGen.current += 1;
+            if (blurTimer.current !== undefined) {
+              window.clearTimeout(blurTimer.current);
+              blurTimer.current = undefined;
+            }
             suggest(query);
             setOpen(true);
           }
@@ -367,6 +387,10 @@ export function Filter({ data, schema, className }: { data: DataRecord[]; schema
                   <CmdItem
                     key={i}
                     value={s.value}
+                    onMouseDown={
+                      // @terra-test-source docs.datatable.filter.keep-focus-on-select
+                      (event) => event.preventDefault()
+                    }
                     onSelect={
                       // @terra-test-source docs.datatable.filter.render-suggestion
                       // @terra-test-source docs.datatable.filter.select-suggestion

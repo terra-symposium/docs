@@ -1180,3 +1180,75 @@ export const REGEX_PATTERN_REGEX_7 = () => /\/+$/;
 
 // @terra-hygiene-regex-key "^\\/?docs\\/"
 export const REGEX_DOCS_REGEX_2 = () => /^\/?docs\//;
+
+// @hygiene-regex-key "(?:\\/index)?\\.mdx?$/u"
+/**
+ * Matches a trailing Markdown extension and optional index filename when deriving document routes.
+ *
+ * @returns A fresh regular expression for this parsing boundary.
+ */
+export const REGEX_INDEX_MDX_U_REGEX = () => /(?:\/index)?\.mdx?$/u;
+
+// @hygiene-regex-key "[\\s@._-]+"
+/**
+ * Splits author and account labels on whitespace, at signs, periods, underscores, and hyphens.
+ *
+ * @returns A fresh regular expression for this parsing boundary.
+ */
+export const REGEX_S_REGEX = () => /[\s@._-]+/;
+
+// @hygiene-regex-key "\\n```$"
+/**
+ * Recognizes a closing Markdown code fence preceded by a newline.
+ *
+ * @returns A fresh regular expression for this parsing boundary.
+ */
+export const REGEX_N_REGEX = () => /\n```$/;
+
+// @hygiene-regex-key "^[A-Za-z_][A-Za-z0-9_]*$"
+/**
+ * Validates environment-variable names before reading the configured PostgreSQL URL.
+ *
+ * @returns A fresh regular expression for this parsing boundary.
+ */
+export const REGEX_A_ZA_Z_A_ZA_Z0_9_REGEX = () => /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+// @hygiene-regex-key "^\\/+|\\/+$/gu"
+/**
+ * Matches leading or trailing path slashes for route normalization.
+ *
+ * @returns A fresh regular expression for this parsing boundary.
+ */
+export const REGEX_GU_REGEX_3 = () => /^\/+|\/+$/gu;
+
+// @hygiene-regex-key "^\\/docs\\/"
+/**
+ * Matches the absolute Docs path prefix for catalogue links.
+ *
+ * @returns A fresh regular expression for this parsing boundary.
+ */
+export const REGEX_DOCS_REGEX_3 = () => /^\/docs\//;
+
+// @hygiene-regex-key "^\\s*(:{3,})(note|tip|caution|danger|example|warning)(?:\\[([^\\]\\n]*)\\])?\\s*$"
+/**
+ * Captures the opening fence, callout kind, and optional title in a Markdown callout block.
+ *
+ * @returns A fresh regular expression for this parsing boundary.
+ */
+export const REGEX_S_3_NOTE_TIP_CAUTION_DANGER_EXAMPLE_WARNING_N_S_REGEX = () => /^\s*(:{3,})(note|tip|caution|danger|example|warning)(?:\[([^\]\n]*)\])?\s*$/;
+
+// @hygiene-regex-key "^\\s*(:{3,})\\s*$"
+/**
+ * Captures a closing Markdown colon fence and its length.
+ *
+ * @returns A fresh regular expression for this parsing boundary.
+ */
+export const REGEX_S_3_S_REGEX = () => /^\s*(:{3,})\s*$/;
+
+// @hygiene-regex-key "^```mdx\\n"
+/**
+ * Matches the opening MDX code fence and its newline in catalogue examples.
+ *
+ * @returns A fresh regular expression for this parsing boundary.
+ */
+export const REGEX_MDX_N_REGEX = () => /^```mdx\n/;

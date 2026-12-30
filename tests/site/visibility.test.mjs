@@ -1,5 +1,5 @@
 /**
- * tests/visibility.test.mjs
+ * tests/site/visibility.test.mjs
  * Checks consistent private-page filtering in navigation and search.
  */
 
@@ -11,6 +11,10 @@ IMPORTS
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { findContainerIndex, isPageHidden, isSidebarHidden } from '../../src/site/src/lib/visibility.mjs';
+
+/*//////////////////////////////////////////////////
+TESTS
+//////////////////////////////////////////////////*/
 
 // @terra-test-id docs.site.visibility.container-index
 test('folder indexes belong only to leaves, never trees or branches', () => {

@@ -10,11 +10,12 @@ IMPORTS
 // API
 import { docsValToMd, mdToDocsVal } from '../../../lib/docs/markdown-model.js';
 import katex from 'katex';
+import { calloutHue, calloutHueStyle, calloutVariant } from './callout.js';
 
 // COMPONENTS
 import * as HygieneRegex from '../../../lib/regex.mjs';
 import { Alert, AlertTitle } from '@terra-symposium/styling/ui';
-import { CalloutIcon, calloutHue, calloutHueStyle, calloutVariant } from './callout.js';
+import { CalloutIcon } from './callout.js';
 import { BlockGuidance } from '../guidance.js';
 import { CodeBlock } from './code.js';
 import { DataTableContent } from '@terra-symposium/styling/ui';
@@ -23,6 +24,7 @@ import { NodesBlock } from './nodes.js';
 import { QuizBlock } from '../quiz.js';
 
 // DATA
+import { DOCS_LAYOUT_CLASSES } from '../../../lib/docs/layout-classes.js';
 import { DOCS_BLOCK_TYPES } from '../../../lib/docs/block-types.js';
 
 // TYPES
@@ -226,10 +228,17 @@ export function DocsRichBlock({ block: b, options: opts }: { block: RichBlock; o
       const content = Array.isArray(b.content) ? (b.content as RichBlock[]) : [];
       const kind = text(b.kind).toLowerCase().replace(HygieneRegex.REGEX_A_Z0_9_GI_REGEX(), '') || 'note';
       return (
-        <Alert className="my-0 flow-root" data-callout-hue={calloutHue(kind) ?? 'neutral'} data-docs-aside={kind} role="note" style={calloutHueStyle(kind)} variant={calloutVariant(kind)}>
+        <Alert
+          className={DOCS_LAYOUT_CLASSES.calloutSurface}
+          data-callout-hue={calloutHue(kind) ?? 'neutral'}
+          data-docs-aside={kind}
+          role="note"
+          style={calloutHueStyle(kind)}
+          variant={calloutVariant(kind)}
+        >
           <CalloutIcon kind={kind} />
           <AlertTitle>{text(b.title) || (kind === 'note' ? 'Note' : kind)}</AlertTitle>
-          <div className="flow copy">
+          <div className={DOCS_LAYOUT_CLASSES.flowingCopy}>
             <NestedContent value={content.length ? content : typeof b.markdown === 'string' ? b.markdown : ''} options={opts} />
           </div>
         </Alert>

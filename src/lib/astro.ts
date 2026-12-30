@@ -6,6 +6,7 @@
  * and its nested CommonJS dependencies is optimized explicitly.
  */
 
+// @terra-test-source docs.site.astro.resolvable-prebundle
 /**
  * Checks a direct package import before adding its specifier to Vite's optimizer list.
  *
@@ -16,7 +17,6 @@
  *
  * @throws Error when the dependency does not resolve to a local package file.
  */
-// @terra-test-source docs.site.astro.resolvable-prebundle
 export const resolvablePrebundle = (specifier: string, resolvedImport: string): string => {
   if (!resolvedImport.startsWith('file:')) throw new Error(`Vite prebundle dependency did not resolve to a package file: ${specifier}`);
   return specifier;
@@ -26,7 +26,9 @@ export const resolvablePrebundle = (specifier: string, resolvedImport: string): 
 export const DOCS_VITE_OPTIMIZE_DEPS = [
   '@terra-symposium/docs',
   '@terra-symposium/docs/astro',
+  '@terra-symposium/docs/auth',
   '@terra-symposium/docs/datatable',
+  '@terra-symposium/docs/local-workspace',
   // Docs imports shared UI and hue utilities from this peer package. Include
   // it as a root so Vite also pre-bundles its CommonJS runtime dependencies.
   '@terra-symposium/styling',

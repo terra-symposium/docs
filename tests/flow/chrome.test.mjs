@@ -3,12 +3,20 @@
  * Layout helpers and shared React Flow node chrome.
  */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { getGroupId, getNodeSize, topLeftFromCenter } from '../../dist/lib/components/docs/blocks/nodes/_chrome.js';
+
+// COMPONENTS
 import { ReactFlowProvider } from '@xyflow/react';
-import { getGroupId, getNodeSize, Handles, SkeletonCard, topLeftFromCenter } from '../../dist/lib/components/docs/blocks/nodes/_chrome.js';
+import { Handles, SkeletonCard } from '../../dist/lib/components/docs/blocks/nodes/_chrome.js';
 
 // @terra-test-id docs.flow.chrome.group-id
 test('flow chrome group id prefers parent metadata and accepts embedded group ids', () => {
@@ -20,6 +28,7 @@ test('flow chrome group id prefers parent metadata and accepts embedded group id
 });
 
 // @terra-test-id docs.flow.chrome.node-size
+// @terra-test-id docs.flow.chrome.top-left-from-center
 test('flow chrome node size respects measured and styled dimensions before type defaults', () => {
   assert.deepEqual(getNodeSize({ type: 'group' }), { w: 160, h: 100 });
   assert.deepEqual(getNodeSize({ type: 'erd' }), { w: 224, h: 60 });
@@ -32,8 +41,7 @@ test('flow chrome node size respects measured and styled dimensions before type 
     }),
     { w: 300, h: 85 },
   );
-  const measuredSize = getNodeSize({ type: 'process', measured: { width: 300, height: 80 } });
-  assert.deepEqual(topLeftFromCenter({ x: 250, y: 100 }, measuredSize), { x: 100, y: 60 });
+  assert.deepEqual(topLeftFromCenter({ x: 250, y: 100 }, getNodeSize({ type: 'process', measured: { width: 300, height: 80 } })), { x: 100, y: 60 });
   assert.deepEqual(
     getNodeSize({ type: 'erd', style: { width: 'invalid', height: 40 } }, { width: 120, height: 45, erdWidth: 210, groupHeight: 90 }, () => 75),
     { w: 120, h: 75 },
@@ -53,8 +61,7 @@ test('flow chrome renders eight handles with read-only direction visibility and 
   assert.match(readonly, /data-handleid="left"[^>]*style="opacity:1;pointer-events:none/);
   assert.match(readonly, /data-handleid="right"[^>]*style="opacity:0;pointer-events:none/);
 
-  const editable = renderToStaticMarkup(createElement(ReactFlowProvider, null, createElement(Handles, { editable: true })));
-  assert.equal((editable.match(/style="opacity:1;pointer-events:auto/g) ?? []).length, 8);
+  assert.equal((renderToStaticMarkup(createElement(ReactFlowProvider, null, createElement(Handles, { editable: true }))).match(/style="opacity:1;pointer-events:auto/g) ?? []).length, 8);
 });
 
 // @terra-test-id docs.flow.chrome.skeleton-card

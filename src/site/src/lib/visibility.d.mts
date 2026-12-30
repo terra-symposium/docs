@@ -22,8 +22,21 @@ export type PageVisibilityMetadata = { hidden?: boolean; visibility?: 'visible' 
  */
 export function isPageHidden(relativePath: string, frontmatter?: PageVisibilityMetadata): boolean;
 
-/** Whether a page is hidden from navigation, including agent guidance. */
+/**
+ * Determines whether navigation excludes the page, including agent guidance.
+ *
+ * @param relativePath Markdown path relative to the docs directory.
+ * @param frontmatter Authored visibility metadata.
+ *
+ * @return Whether navigation excludes the page.
+ */
 export function isSidebarHidden(relativePath: string, frontmatter?: PageVisibilityMetadata): boolean;
 
-/** Return an index path when its folder also contains a child Markdown page. */
+/**
+ * Returns an authored index that occupies a tree or branch.
+ *
+ * @param paths Markdown file paths from the Docs tree.
+ *
+ * @return The first tree or branch index, or undefined.
+ */
 export function findContainerIndex(paths: string[]): string | undefined;

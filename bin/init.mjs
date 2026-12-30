@@ -15,13 +15,12 @@ import { fileURLToPath } from 'node:url';
 
 const starterFiles = ['.gitignore', '.github/workflows/docs.yml', 'README.md', 'package.json', 'pnpm-workspace.yaml', 'docs/index.md'];
 
-// hygiene-ignore single-use -- This CLI operation owns the entire init transaction and is called from the docs command dispatcher.
+// @terra-test-source docs.tooling.init.project
 /**
  * Copy the no-code Docs starter into a new directory and install its dependencies.
  *
  * @param {string[]} args - CLI arguments containing the destination and optional install flag.
  */
-// @terra-test-source docs.tooling.init.project
 export async function initDocsProject(args) {
   const names = args.filter(
     // @terra-test-source docs.tooling.init.filter-args

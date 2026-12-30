@@ -357,13 +357,16 @@ function inline(
     }
     if (token.type === 'link') {
       const href = typeof token.href === 'string' ? token.href : '';
-      let permittedHref = false;
-      try {
-        permittedHref = ['http:', 'https:', 'mailto:', 'tel:'].includes(new URL(href, 'https://docs.invalid').protocol);
-      } catch {
-        permittedHref = false;
-      }
-      if (!href || !permittedHref) {
+      if (
+        !(() => {
+          try {
+            return ['http:', 'https:', 'mailto:', 'tel:'].includes(new URL(href, 'https://docs.invalid').protocol);
+          } catch {
+            return false;
+          }
+        })() ||
+        !href
+      ) {
         result.push(...inline(token.tokens, markDefs, inlineMath, aMarks));
         continue;
       }
@@ -1172,6 +1175,44 @@ function parseMarkdown(markdown: string, opts: DocsBlockOpts, blocks: RichBlock[
           let tableData = parseYaml(p) as RichBlock;
           if (tableData?._type !== 'table') return rawPlaceholder(blocks, s);
           const srcData = tableData as Record<string, unknown>;
+          if (srcData._docsCellFormat !== 'markdown-v1' && Array.isArray(srcData.rows)) {
+            tableData = {
+              ...srcData,
+              rows: srcData.rows.map((row) => {
+                if (!row || typeof row !== 'object') return row;
+                const rowData = row as Record<string, unknown>;
+                return {
+                  ...rowData,
+                  cells: Array.isArray(rowData.cells)
+                    ? rowData.cells.map((cell) => {
+                        if (!cell || typeof cell !== 'object') return cell;
+                        const cellData = cell as Record<string, unknown>;
+                        return {
+                          ...cellData,
+                          content: Array.isArray(cellData.content)
+                            ? cellData.content.map((member) => {
+                                if (!member || typeof member !== 'object') return member;
+                                const block = member as Record<string, unknown>;
+                                if (block._type !== 'block') return member;
+                                const srcChildren = Array.isArray(block.children) || typeof block.children === 'string' ? block.children : block.c;
+                                return {
+                                  ...block,
+                                  children:
+                                    typeof srcChildren === 'string'
+                                      ? [{ _key: `${String(block._key ?? 'legacy-block')}-text`, _type: 'span', marks: [], text: srcChildren }]
+                                      : Array.isArray(srcChildren)
+                                        ? srcChildren
+                                        : [],
+                                };
+                              })
+                            : [],
+                        };
+                      })
+                    : rowData.cells,
+                };
+              }),
+            } as unknown as RichBlock;
+          }
           if (srcData._docsCellFormat === 'markdown-v1' && Array.isArray(srcData.rows)) {
             const { rows: srcRows, ...tableFields } = srcData;
             delete tableFields._docsCellFormat;
@@ -1225,7 +1266,7 @@ function parseMarkdown(markdown: string, opts: DocsBlockOpts, blocks: RichBlock[
   const nestedFences = codeFenceRanges(calloutSrc);
   let nestedFenceIndex = 0;
   let nestedOffset = 0;
-  while (nestedOffset < calloutSrc.length) {
+  while (enabled(opts, 'callout') && nestedOffset < calloutSrc.length) {
     const newline = calloutSrc.indexOf('\n', nestedOffset);
     const end = newline === -1 ? calloutSrc.length : newline + 1;
     const line = calloutSrc.slice(nestedOffset, end).replace(R_N_REGEX, '');
@@ -1235,20 +1276,23 @@ function parseMarkdown(markdown: string, opts: DocsBlockOpts, blocks: RichBlock[
       nestedOffset = end;
       continue;
     }
-    const opened = line.match(/^\s*(:{3,})(note|tip|caution|danger|example|warning)(?:\[([^\]\n]*)\])?\s*$/);
+    const opened = line.match(HygieneRegex.REGEX_S_3_NOTE_TIP_CAUTION_DANGER_EXAMPLE_WARNING_N_S_REGEX());
     if (opened) nestedStack.push({ start: nestedOffset, bodyStart: end, fenceLength: opened[1]!.length, kind: opened[2]!, ...(opened[3] ? { title: opened[3].trim() } : {}) });
-    else if (nestedStack.length > 0 && line.match(/^\s*(:{3,})\s*$/)?.[1]?.length === nestedStack.at(-1)!.fenceLength) {
+    else if (nestedStack.length > 0 && line.match(HygieneRegex.REGEX_S_3_S_REGEX())?.[1]?.length === nestedStack.at(-1)!.fenceLength) {
       const aside = nestedStack.pop();
       if (aside) {
         const body = calloutSrc.slice(aside.bodyStart, nestedOffset).trimEnd();
-        const block = {
-          _type: 'callout' as const,
-          kind: aside.kind,
-          title: aside.title || aside.kind,
-          content: parseMarkdown(body, opts, blocks),
-          ...(!DOCSBLOCK_D_PLACEHOLDER_REGEX.test(body) ? { markdown: body } : {}),
-        };
-        nestedCallouts.push({ start: aside.start, end, placeholder: richPlaceholder(blocks, block) });
+        nestedCallouts.push({
+          start: aside.start,
+          end,
+          placeholder: richPlaceholder(blocks, {
+            _type: 'callout' as const,
+            kind: aside.kind,
+            title: aside.title || aside.kind,
+            content: parseMarkdown(body, opts, blocks),
+            ...(!DOCSBLOCK_D_PLACEHOLDER_REGEX.test(body) ? { markdown: body } : {}),
+          }),
+        });
       }
     }
     nestedOffset = end;
@@ -1365,7 +1409,7 @@ function parseMarkdown(markdown: string, opts: DocsBlockOpts, blocks: RichBlock[
       offset = end;
       continue;
     }
-    const open = line.match(/^\s*(:{3,})(note|tip|caution|danger|example|warning)(?:\[([^\]\n]*)\])?\s*$/);
+    const open = line.match(HygieneRegex.REGEX_S_3_NOTE_TIP_CAUTION_DANGER_EXAMPLE_WARNING_N_S_REGEX());
     if (open)
       stack.push({
         start: offset,
@@ -1374,7 +1418,7 @@ function parseMarkdown(markdown: string, opts: DocsBlockOpts, blocks: RichBlock[
         kind: open[2]!,
         ...(open[3] ? { title: open[3].trim() } : {}),
       });
-    else if (stack.length > 0 && line.match(/^\s*(:{3,})\s*$/)?.[1]?.length === stack.at(-1)!.fenceLength) {
+    else if (stack.length > 0 && line.match(HygieneRegex.REGEX_S_3_S_REGEX())?.[1]?.length === stack.at(-1)!.fenceLength) {
       const closed = stack.pop();
       if (closed && stack.length === 0) ranges.push({ ...closed, closeStart: offset, end });
     }
@@ -1752,7 +1796,7 @@ function onlyOwnFields(val: Record<string, unknown>, fields: string[]): boolean 
  * @return Whether its fields, annotations, children, and inline math are supported.
  */
 function markdownInlineBlock(block: RichBlock): boolean {
-  if (!onlyOwnFields(block, ['_type', '_key', 'style', 'listItem', 'level', 'markDefs', 'children'])) return false;
+  if (!onlyOwnFields(block as Record<string, unknown>, ['_type', '_key', 'style', 'listItem', 'level', 'markDefs', 'children', 'c'])) return false;
   if (!['normal', 'blockquote', 'h2', 'h3', 'h4', 'h5', 'h6'].includes(String(block.style ?? 'normal'))) return false;
   if (block.listItem !== undefined && block.listItem !== 'bullet' && block.listItem !== 'number') return false;
   if (block.level !== undefined && (!Number.isInteger(block.level) || Number(block.level) < 1)) return false;
@@ -1763,8 +1807,15 @@ function markdownInlineBlock(block: RichBlock): boolean {
     if (!onlyOwnFields(mark, ['_type', '_key', 'href']) || mark._type !== 'link' || typeof mark._key !== 'string' || typeof mark.href !== 'string') return false;
     links.add(mark._key);
   }
-  if (!Array.isArray(block.children)) return false;
-  return block.children.every((c) => {
+  const rawChildren = Array.isArray(block.children)
+    ? block.children
+    : typeof (block as Record<string, unknown>).children === 'string'
+      ? [{ _type: 'span', text: (block as Record<string, unknown>).children as string, marks: [] }]
+      : Array.isArray((block as Record<string, unknown>).c)
+        ? ((block as Record<string, unknown>).c as unknown[])
+        : undefined;
+  if (!rawChildren) return false;
+  return rawChildren.every((c) => {
     if (!c || typeof c !== 'object') return false;
     const val = c as Record<string, unknown>;
     if (val._type === 'span')
@@ -1791,7 +1842,15 @@ function blockContentToMarkdown(block: RichBlock): string {
       .filter((m): m is { _key: string; _type: string; href: string } => typeof m === 'object' && m !== null && '_key' in m && 'href' in m)
       .map((m) => [m._key, m.href]),
   );
-  const children = Array.isArray(block.children) ? (block.children as { _type?: string; text?: string; marks?: string[]; code?: string }[]) : [];
+  const children = (
+    Array.isArray(block.children)
+      ? block.children
+      : typeof (block as Record<string, unknown>).children === 'string'
+        ? [{ _type: 'span', text: (block as Record<string, unknown>).children as string, marks: [] }]
+        : Array.isArray((block as Record<string, unknown>).c)
+          ? ((block as Record<string, unknown>).c as unknown[])
+          : []
+  ) as { _type?: string; text?: string; marks?: string[]; code?: string }[];
   const readable = children
     .map((c) => {
       if (c._type === 'math') return '$' + String(c.code ?? '') + '$';

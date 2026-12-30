@@ -41,6 +41,7 @@ type MathBlockData = DocsBlock<'math'>;
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.authoring.math.render
 /**
  * Renders the formula display and, when supplied, its edit popover.
  *
@@ -82,7 +83,6 @@ COMPONENTS
  * \frac{a^2}{b_n}
  * $$
  */
-// @terra-test-source docs.authoring.math.render
 export function renderMath({ code, inline, className, write }: { code: string; inline?: boolean; className?: string; write?: (code: string, inline?: boolean) => void }): JSX.Element {
   const [open, setOpen] = useState(false);
   const [val, setVal] = useState(code);

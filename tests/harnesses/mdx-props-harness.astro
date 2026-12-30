@@ -1,0 +1,38 @@
+---
+/**
+ * tests/harnesses/mdx-props-harness.astro
+ * Renders the real Docs MDX components with malformed optional props.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// COMPONENTS
+import { DocsAccordion, DocsBlock, DocsCallout, DocsMath, Emails, Form, Nodes } from '../../src/site/src/components/mdx.js';
+
+// STYLES
+import '@terra-symposium/docs/utilities.css';
+import '@terra-symposium/docs/prose.css';
+---
+
+<!doctype html>
+<html lang="en" class="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MDX property fallback test fixture</title>
+  </head>
+  <body>
+    <main class="theme-scope mx-auto max-w-5xl p-6">
+      <h1>MDX property fallback fixture</h1>
+      <DocsCallout kind={42} title={false}>Fallback body</DocsCallout>
+      <DocsAccordion title={42}>Accordion body</DocsAccordion>
+      <Nodes nodes="not-json" edges="[]" />
+      <DocsBlock data={false} />
+      <DocsMath code="x^2" inline={true} />
+      <Form />
+      <Emails />
+    </main>
+  </body>
+</html>

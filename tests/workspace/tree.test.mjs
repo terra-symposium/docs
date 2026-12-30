@@ -7,6 +7,7 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { extractAllNodeIds, getSiblings, getStableKey, isIndexFile, keepDeepPath, parseDocsRoute, sanitizeName } from '../../dist/lib/lib/workspace/tree.js';
@@ -15,6 +16,14 @@ import { extractAllNodeIds, getSiblings, getStableKey, isIndexFile, keepDeepPath
 FIXTURES
 //////////////////////////////////////////////////*/
 
+/**
+ * Constructs a read-only navigation leaf for tree resolution tests.
+ *
+ * @param origName Authored navigation label.
+ * @param path Document path, which may be omitted.
+ *
+ * @return The leaf with the canonical URL and read permission.
+ */
 const leaf = (origName, path = '') => ({
   type: 'leaf',
   origName,
@@ -71,6 +80,7 @@ test('workspace.tree.stable-key uses source identity for leaves and branches', (
 
 // @terra-test-id docs.workspace.tree.stable-key-fallback
 test('workspace.tree.stable-key gives unsupported runtime nodes a generated key', () => {
+  // hygiene-ignore single-use -- Capture the original random function before installing the deterministic stub for teardown.
   const originalRandom = Math.random;
   Math.random = () => 0.5;
   try {
@@ -99,11 +109,29 @@ test('workspace.tree.get-siblings resolves original-name branches and safe misse
   assert.deepEqual(getSiblings(tree, 'Guides'), tree[0].children);
   assert.deepEqual(getSiblings(tree, 'Guides/missing'), []);
   assert.deepEqual(getSiblings(tree, 'Reference'), []);
+  const hosted = [
+    {
+      type: 'branch',
+      origName: 'consumer',
+      path: 'consumer',
+      permission: 'read',
+      children: [
+        { type: 'branch', origName: 'consumer/shared', path: 'consumer/shared', permission: 'read', children: [] },
+        {
+          type: 'branch',
+          origName: 'consumer/other',
+          path: 'consumer/other',
+          permission: 'read',
+          children: [{ type: 'branch', origName: 'consumer/other/shared', path: 'consumer/other/shared', permission: 'read', children: [tree[0].children[0]] }],
+        },
+      ],
+    },
+  ];
+  assert.equal(getSiblings(hosted, 'consumer/shared'), hosted[0].children[0].children);
+  assert.equal(getSiblings(hosted, 'consumer/other/shared'), hosted[0].children[1].children[0].children);
 });
 
 // @terra-test-id docs.workspace.tree.siblings-empty-branch
 test('workspace.tree.get-siblings returns empty for a matching branch without children', () => {
-  const branchWithoutChildren = [{ type: 'branch', origName: 'Empty', permission: 'read' }];
-
-  assert.deepEqual(getSiblings(branchWithoutChildren, 'Empty'), []);
+  assert.deepEqual(getSiblings([{ type: 'branch', origName: 'Empty', permission: 'read' }], 'Empty'), []);
 });

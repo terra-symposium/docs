@@ -22,6 +22,7 @@ import type { DataTablePagerProps } from '../../core/types.js';
 COMPONENTS
 //////////////////////////////////////////////////*/
 
+// @terra-test-source docs.datatable.pager
 // hygiene-ignore single-use -- Keep the pager exported for the DataTable page composition.
 /**
  * Renders pagination controls for the DataTable.
@@ -30,7 +31,6 @@ COMPONENTS
  *
  * @returns Pagination element when multiple pages exist, otherwise `null`.
  */
-// @terra-test-source docs.datatable.pager
 export function Pager({ pager }: { pager: DataTablePagerProps }): JSX.Element | null {
   const { state, change, total } = pager;
 

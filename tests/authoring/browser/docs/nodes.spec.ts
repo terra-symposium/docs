@@ -1,5 +1,6 @@
 /**
  * tests/authoring/browser/docs/nodes.spec.ts
+ * Exercises diagram nodes, connecting edges, and persisted layout behavior.
  */
 
 /*//////////////////////////////////////////////////
@@ -101,7 +102,7 @@ test.describe(
     });
     test('nodes.spec: Auto-layout graphs with self-loop edges', async ({ page: p }) => {
       const pageErrs: string[] = [];
-      p.on('pageerror', (error) => pageErrs.push(error.message));
+      p.on('pageerror', (err) => pageErrs.push(err.message));
       await openEditor(p, [
         {
           _key: 'nodes-with-self-loop',
@@ -135,7 +136,7 @@ test.describe(
     });
     test('nodes.spec: Auto-layout compound groups with group-target and self-loop edges', async ({ page: p }) => {
       const pageErrs: string[] = [];
-      p.on('pageerror', (error) => pageErrs.push(error.message));
+      p.on('pageerror', (err) => pageErrs.push(err.message));
       await openEditor(p, [
         {
           _key: 'nodes-with-compound-groups',

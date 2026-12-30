@@ -14,8 +14,12 @@ import { useQuizContext, parseQuiz } from './quiz.js';
 import { useCallback, useEffect, useMemo } from 'react';
 
 // COMPONENTS
+import * as HygieneRegex from '../../lib/regex.mjs';
 import { DocsRichBlock } from './blocks/index.js';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Checkbox, Tabs, TabsContent, TabsList, TabsTrigger } from '@terra-symposium/styling/ui';
+
+// DATA
+import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
 
 // TYPES
 import type { DocsBlockOpts, DocsMdProps } from '../../lib/types.js';
@@ -92,7 +96,7 @@ export function DocsMd({ markdown, options: opts }: DocsMdProps): JSX.Element {
   const quizCtx = useQuizContext();
   const parsed = useMemo(() => {
     const issues = mdHeadingDepthIssues(markdown);
-    const lines = markdown.split(/\r?\n/);
+    const lines = markdown.split(HygieneRegex.REGEX_R_N_REGEX());
     const removed = new Set(issues);
     if (issues.length) {
       console.warn(
@@ -100,8 +104,7 @@ export function DocsMd({ markdown, options: opts }: DocsMdProps): JSX.Element {
         issues.map((line) => ({ line, heading: lines[line - 1] })),
       );
     }
-    const filteredMarkdown = issues.length ? lines.filter((_, index) => !removed.has(index + 1)).join('\n') : markdown;
-    const blocks = mdToDocsVal(filteredMarkdown, opts) as RichBlock[];
+    const blocks = mdToDocsVal(issues.length ? lines.filter((_, i) => !removed.has(i + 1)).join('\n') : markdown, opts) as RichBlock[];
     if (!quizCtx) return { blocks, pageQuiz: null };
     const quizBlock = blocks.at(-1);
     const heading = blocks.at(-2);
@@ -343,7 +346,7 @@ function MdGroup({ block, options: opts }: { block: Record<string, unknown>; opt
 export function MdTabs({ items, body }: { items: Record<string, unknown>[]; body: (item: Record<string, unknown>) => JSX.Element }): JSX.Element {
   return (
     <Tabs defaultValue="tab-0">
-      <TabsList variant="line" className="mb-0 w-full justify-start gap-0 border-b border-primary-6">
+      <TabsList variant="line" className={DOCS_LAYOUT_CLASSES.documentationTabs}>
         {items.map((item, i) => (
           <TabsTrigger
             key={i}

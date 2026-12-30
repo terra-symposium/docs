@@ -1,5 +1,6 @@
 /**
  * tests/authoring/browser/docs/raw.spec.ts
+ * Verifies raw authored content and its editor round trip.
  */
 
 /*//////////////////////////////////////////////////

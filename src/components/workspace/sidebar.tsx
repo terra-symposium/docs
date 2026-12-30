@@ -16,7 +16,7 @@ import { runMutation } from '../../lib/workspace/mutations.js';
 import { navigateDocs as navDocs } from '../../lib/workspace/navigation.js';
 import { $unsavedDrafts, memoryDrafts, useAtom, $mode, $transition, $leafTitle } from '../../lib/workspace/state.js';
 import { extractAllNodeIds, getStableKey, isIndexFile, sanitizeName, getSiblings, parseDocsRoute } from '../../lib/workspace/tree.js';
-import { actions } from '../../lib/runtime/action-proxy.js';
+import { actions, actionProxy } from '../../lib/runtime/action-proxy.js';
 import { currLeafSrc } from '../../lib/runtime/leaf.js';
 import { cn, notify, createTrace, errorMessage } from '../../lib/runtime/runtime.js';
 import { bName, cTitle, dirname, docsPath, docsRootPath, toNodeLabel, toPaths, isDocsPath, buildRoute } from '../../lib/runtime/shared.js';
@@ -73,7 +73,7 @@ import { DOCS_LAYOUT_CLASSES } from '../../lib/docs/layout-classes.js';
 
 // TYPES
 import type { JSX } from 'react';
-import type { DocsHostUser } from '../../lib/types.js';
+import type { DocsHostUser, DocsHostOperationContracts } from '../../lib/types.js';
 import type {
   ActionRes,
   TreeMenuAction,
@@ -1421,7 +1421,10 @@ export function Nav({
         tPosition: r,
       });
       const prevTree = JSON.parse(JSON.stringify(tree)) as Tree[];
+      const documentReorder = getDocsHostAdapter()?.capabilities.documentReorder === true;
       let _nPath = p;
+      let moved = false;
+      let ordersWritten = 0;
       try {
         const pPath =
           (
@@ -1446,11 +1449,13 @@ export function Nav({
             }
           )(tree, p) || '';
         const isMovingBranch = pPath !== v;
+        if (documentReorder && !isMovingBranch && t === p) return;
         const nTree = JSON.parse(JSON.stringify(tree)) as Tree[];
         const oldSibs = getSiblings(nTree, pPath);
         const sIdx = oldSibs.findIndex((n) => (n.type === 'leaf' ? n.path === p : false));
         let movedNode = null;
         if (sIdx !== -1) movedNode = oldSibs.splice(sIdx, 1)[0];
+        if (documentReorder && (movedNode?.type !== 'leaf' || movedNode.permission !== 'write')) throw new Error('This document cannot be reordered.');
         const tgtSibs = getSiblings(nTree, v);
         let iIdx = tgtSibs.length;
         if (t) {
@@ -1461,18 +1466,36 @@ export function Nav({
         setTree(nTree);
         if (isMovingBranch) {
           const tgtNorm = v === '.' ? '' : v;
+          const prefix = tgtNorm ? `${tgtNorm}/` : '';
           const folderBacked = HygieneRegex.REGEX_INDEX_MD_MDX_I_REGEX().test(p);
           const leafDirName = folderBacked ? p.split('/').slice(-2)[0] : bName(p, p.match(HygieneRegex.REGEX_I_REGEX())?.[0]);
           const ext = p.match(HygieneRegex.REGEX_I_REGEX())?.[0] ?? '.mdx';
-          const nPath = folderBacked ? `${tgtNorm === '.' ? '' : `${tgtNorm}/`}${leafDirName}/index${ext}` : `${tgtNorm === '.' ? '' : `${tgtNorm}/`}${leafDirName}${ext}`;
+          const nPath = folderBacked ? `${prefix}${leafDirName}/index${ext}` : `${prefix}${leafDirName}${ext}`;
           if (p !== nPath) {
-            const { data: docData } = await actions.read.doc.get({ path: p });
+            const { data: docData, error: readErr } = await actions.read.doc.get({ path: p });
+            if (documentReorder && (readErr || !docData || typeof docData !== 'object' || !('source' in docData) || typeof docData.source !== 'string')) {
+              throw new Error('Could not read the document before moving it.');
+            }
             const { data: movedDoc, error } = await actions.write.doc.commit({
               cur: p,
               next: nPath,
               source: docData && typeof docData === 'object' && 'source' in docData && typeof docData.source === 'string' ? docData.source : '',
             });
             _nPath = (movedDoc as Md | undefined)?.path || nPath;
+            if (documentReorder) {
+              if (error || !movedDoc) throw new Error(typeof error === 'string' ? error : errorMessage(error, 'Could not move document.'));
+              moved = true;
+              // The path is already committed. Reconcile the active route before attempting sibling order writes.
+              if (movedNode?.type === 'leaf' && window.location.pathname === new URL(movedNode.url, window.location.origin).pathname) {
+                const route = (movedDoc as Md).pathname || getDocsHostAdapter()?.routePath?.(_nPath);
+                if (route) {
+                  const next = new URL(window.location.href);
+                  next.pathname = new URL(route, window.location.origin).pathname;
+                  window.history.replaceState(null, '', next.toString());
+                  document.dispatchEvent(new CustomEvent('docs:navigate', { detail: { url: next.pathname + next.search, pathname: next.pathname + next.search } }));
+                }
+              }
+            }
             if (error) {
               setTree(prevTree);
               toast.error(errorMessage(error, 'Move failed'));
@@ -1483,6 +1506,22 @@ export function Nav({
               return;
             }
           }
+        }
+        if (documentReorder) {
+          const leaves = tgtSibs.filter((node): node is Leaf => node.type === 'leaf');
+          if (leaves.some((node) => node.permission !== 'write' || !node.path)) throw new Error('Not every destination document can be reordered.');
+          for (const [order, node] of leaves.entries()) {
+            const { error } = await actionProxy.invoke<DocsHostOperationContracts['write.doc.reorder']['output']>('write.doc.reorder', {
+              path: node === movedNode ? _nPath : node.path!,
+              parent: v === '.' ? '' : v,
+              order,
+              type: 'leaf',
+            } satisfies DocsHostOperationContracts['write.doc.reorder']['input']);
+            if (error) throw new Error(typeof error === 'string' ? error : errorMessage(error, 'Could not save document order.'));
+            ordersWritten += 1;
+          }
+          await refreshTree();
+          return;
         }
         if (tgtSibs.length > 0) {
           const parentIds = v.split('/');
@@ -1511,6 +1550,12 @@ export function Nav({
         }
         await refreshTree();
       } catch (err: unknown) {
+        if (documentReorder && (moved || ordersWritten > 0)) {
+          toast.warning(moved ? 'Document moved, but its order could not be saved.' : 'Only part of the document order could be saved.');
+          console.warn('[docs:mv-leaf] Partial persisted change:', err);
+          void refreshTree();
+          return;
+        }
         setTree(prevTree);
         toast.error(err instanceof Error ? err.message : 'Move failed');
         notify({
@@ -1524,7 +1569,7 @@ export function Nav({
   );
   const mvBranch = useCallback(
     async ({ fPath: f, pPath: p, tpath: t, tPosition: v, tTarget: r }: { fPath: string; pPath: string; tpath: string; tPosition?: 'after' | 'before'; tTarget?: string }): Promise<void> => {
-      if (p !== t) return;
+      if (getDocsHostAdapter()?.capabilities.documentReorder || p !== t) return;
       try {
         const nTree = JSON.parse(JSON.stringify(tree)) as Tree[];
         const oldSibs = getSiblings(nTree, p);

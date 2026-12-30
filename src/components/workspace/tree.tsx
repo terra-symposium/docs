@@ -373,7 +373,8 @@ const TREE_COMPS = {
     const path = n.path ?? '';
     const drop = `leaf:${path}`;
     const disabled = creating || renaming || progress !== null;
-    const canReorder = getDocsHostAdapter()?.capabilities.reorder === true;
+    const capabilities = getDocsHostAdapter()?.capabilities;
+    const canReorder = capabilities?.reorder === true && (!capabilities.documentReorder || n.permission === 'write');
     const isIdx = isIndexFile(path);
     const [sis, setSis] = useState<{ id?: string; path: string; name: string; title?: string; isMd: boolean }[]>([]);
     const [sisLoading, setSisLoading] = useState(false);
@@ -928,7 +929,7 @@ const TREE_COMPS = {
                     }
                     return;
                   }
-                  if (!drag || drag.kind !== 'leaf') return;
+                  if (!canReorder || !drag || drag.kind !== 'leaf') return;
                   e.preventDefault();
                   e.stopPropagation();
                   if (isDragOverFile) setIsDragOverFile(false);
@@ -1231,7 +1232,8 @@ const TREE_COMPS = {
     const [contexting, setContexting] = useState(false);
     const drop = n.type === 'branch' ? `branch:${fPath}` : `leaf:${n.path ?? ''}`;
     const disabled = creating || renaming;
-    const canReorder = getDocsHostAdapter()?.capabilities.reorder === true;
+    const capabilities = getDocsHostAdapter()?.capabilities;
+    const canReorder = capabilities?.reorder === true && (!capabilities.documentReorder || n.permission === 'write');
 
     // TREE NODE HANDLERS
     const treeActions = {
@@ -1315,7 +1317,7 @@ const TREE_COMPS = {
         }
         if (!canReorder || !drag) return;
         if (n.type === 'leaf' && drag.kind !== 'leaf') return;
-        if (n.type === 'branch' && drag.kind === 'branch' && drag.pPath !== bPath) return;
+        if (n.type === 'branch' && drag.kind === 'branch' && (capabilities?.documentReorder || drag.pPath !== bPath)) return;
         e.preventDefault();
         e.stopPropagation();
         const rect = e.currentTarget.getBoundingClientRect();
@@ -1380,7 +1382,7 @@ const TREE_COMPS = {
                 : dPath && dParent
                   ? { fPath: dPath, kind: 'branch' as const, pPath: dParent }
                   : null);
-            if (!move) return;
+            if (!move || (move.kind === 'branch' && capabilities?.documentReorder)) return;
             const rect = e.currentTarget.getBoundingClientRect();
             const tPos = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
             if (move.kind === 'leaf') void ctx.mvLeaf({ path: move.path, tPosition: tPos, tTarget: fPath, tpath: bPath });
@@ -1398,7 +1400,7 @@ const TREE_COMPS = {
           <span className="min-w-0 flex-1 truncate">
             <span className={cn(ctx.dimText && 'opacity-50')}>{cTitle(toNodeLabel(n.title || n.origName))}</span>
           </span>
-          {permission === 'write' && canReorder && !n.simulated && (
+          {permission === 'write' && canReorder && !capabilities?.documentReorder && !n.simulated && (
             <DragHandle
               disabled={disabled}
               isVisible={hovered === drop}

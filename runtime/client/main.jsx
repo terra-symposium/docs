@@ -399,6 +399,7 @@ function App() {
         write: Boolean(data?.canEdit),
         navigationWrite: Boolean(data?.canEdit),
         reorder: Boolean(data?.canEdit),
+        documentReorder: true,
         attachments: false,
         export: true,
         history: Boolean(data?.canEdit),

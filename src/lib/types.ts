@@ -704,6 +704,8 @@ export type DocsHostCapabilities = {
    */
   navigationWrite?: boolean;
   reorder?: boolean;
+  /** Reorder persisted individual leaves by full storage path; branch order is not supported. */
+  documentReorder?: boolean;
   attachments?: boolean;
   export?: boolean;
   history?: boolean;

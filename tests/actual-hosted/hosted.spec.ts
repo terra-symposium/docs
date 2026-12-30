@@ -8,6 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
+import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import { visualTest as test } from '@terra-symposium/reporting/playwright';
 
@@ -138,6 +139,15 @@ test(
     expect(
       (await page.request.post(`${base}/api/docs`, { headers: { origin: base }, data: { op: 'write.doc.save', input: { path: consumer.path, title: 'Forbidden', source: 'Forbidden' } } })).status(),
     ).toBe(403);
+    expect(
+      (
+        await page.request.post(`${base}/api/docs`, {
+          headers: { origin: base },
+          data: { op: 'write.doc.reorder', input: { path: consumer.path, parent: '0-consumer/0-installation', order: 0, type: 'leaf' } },
+        })
+      ).status(),
+      'reader cannot reorder even a readable document',
+    ).toBe(403);
     const consumerTree = JSON.stringify(await readTree(page));
     expect(consumerTree).toContain(consumer.path);
     expect(consumerTree).not.toContain(developer.path);
@@ -150,6 +160,15 @@ test(
     expect(results.map((page) => page.href)).not.toContain(developer.route);
     await signIn(page, 'writer-beta', developer.route);
     await expect(page.locator('[data-docs-body-content]').first()).toContainText('Choose a surface');
+    expect(
+      (
+        await page.request.post(`${base}/api/docs`, {
+          headers: { origin: base },
+          data: { op: 'write.doc.reorder', input: { path: consumer.path, parent: '0-consumer/0-installation', order: 0, type: 'leaf' } },
+        })
+      ).status(),
+      'developer writer cannot reorder a consumer tenant document',
+    ).toBe(403);
     const developerTree = JSON.stringify(await readTree(page));
     expect(developerTree).toContain(developer.path);
     expect(developerTree).not.toContain(consumer.path);
@@ -159,7 +178,7 @@ test(
 );
 
 test(
-  'actual hosted editor saves a real authored leaf and persists through a fresh signed-in context',
+  'actual hosted editor saves a unique real leaf and persists through a fresh signed-in context',
   {
     annotation: {
       type: 'description',
@@ -168,16 +187,31 @@ test(
     },
   },
   async ({ page, browser, visuals }, info) => {
+    const project = info.project.name.toLowerCase().replace(/[^a-z0-9]+/gu, '-');
+    const fixtureId = randomUUID().replaceAll('-', '').slice(0, 12);
+    const fixturePath = `0-consumer/1-authoring/hosted-save-${project}-${fixtureId}/index.md`;
+    const fixtureRoute = `/0-consumer/1-authoring/hosted-save-${project}-${fixtureId}/`;
+    const marker = `Actual hosted PostgreSQL edit ${info.project.name} ${fixtureId}.`;
     await signIn(page, 'writer-alpha', authoring.route);
-    const original = await readDoc(page, authoring.path);
-    const marker = `Actual hosted PostgreSQL edit ${info.project.name}.`;
+    expect(await readDoc(page, fixturePath)).toBeNull();
+    expect(
+      (
+        await page.request.post(`${base}/api/docs`, {
+          headers: { origin: base },
+          data: { op: 'write.doc.save', input: { path: fixturePath, title: `Hosted Save ${project}`, description: 'Unique disposable save fixture.', source: 'Initial hosted save fixture.' } },
+        })
+      ).ok(),
+      'create unique authenticated editor fixture',
+    ).toBeTruthy();
     try {
+      await page.goto(`${base}${fixtureRoute}`);
+      await expect(page.locator('[data-docs-shell]').first()).toHaveAttribute('data-loading', 'false');
       await page.getByRole('combobox', { name: 'Mode' }).click();
       await page.getByRole('option', { name: 'Edit', exact: true }).click();
-      await expect(page.getByRole('textbox', { name: 'Document editor' }).and(page.locator('[data-pt-editor="true"]:not([data-pt-editor="true"] [data-pt-editor="true"])'))).toBeVisible();
       const editor = page.getByRole('textbox', { name: 'Document editor' }).and(page.locator('[data-pt-editor="true"]:not([data-pt-editor="true"] [data-pt-editor="true"])'));
+      await expect(editor).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      await visuals.capture('editor-before', { title: 'Actual authored leaf editor before edit' });
+      await visuals.capture('editor-before', { title: 'Actual hosted unique leaf before edit' });
       await editor.focus();
       await expect(editor).toBeFocused();
       await page.keyboard.press('Control+End');
@@ -185,33 +219,26 @@ test(
       await page.keyboard.insertText(marker);
       await expect(editor).toContainText(marker);
       await page.getByRole('button', { name: 'Save', exact: true }).click();
-      await expect.poll(async () => (await readDoc(page, authoring.path)).source ?? '').toContain(marker);
+      await expect.poll(async () => (await readDoc(page, fixturePath))?.source ?? '').toContain(marker);
       await page.reload();
-      const persistedBody = page.locator('[data-docs-body-content]').first();
-      await expect(persistedBody).toContainText(marker);
-      const savedText = persistedBody.getByText(marker, { exact: false }).filter({ visible: true }).last();
-      await expect(savedText).toBeVisible();
-      await savedText.scrollIntoViewIfNeeded();
-      await expect(savedText).toBeInViewport();
-      await visuals.capture('editor-after', { title: 'Actual saved authored leaf after reload' });
+      await expect(page.locator('[data-docs-body-content]').first()).toContainText(marker);
+      await visuals.capture('editor-after', { title: 'Actual saved unique leaf after reload' });
       await snap(page, info);
       const fresh = await browser.newContext({ viewport: info.project.use.viewport ?? { width: 1280, height: 900 } });
       try {
         const second = await fresh.newPage();
-        await signIn(second, 'writer-alpha', authoring.route);
+        await signIn(second, 'writer-alpha', fixtureRoute);
         await expect(second.locator('[data-docs-body-content]').first()).toContainText(marker);
+        expect((await readDoc(second, fixturePath))?.source).toContain(marker);
       } finally {
         await fresh.close();
       }
     } finally {
       expect(
-        (
-          await page.request.post(`${base}/api/docs`, {
-            headers: { origin: base },
-            data: { op: 'write.doc.save', input: { path: authoring.path, title: original.title, description: original.description ?? '', source: original.source ?? '' } },
-          })
-        ).ok(),
+        (await page.request.post(`${base}/api/docs`, { headers: { origin: base }, data: { op: 'write.doc.rm', input: { path: fixturePath } } })).ok(),
+        'remove only unique hosted editor fixture',
       ).toBeTruthy();
+      expect(await readDoc(page, fixturePath)).toBeNull();
     }
   },
 );

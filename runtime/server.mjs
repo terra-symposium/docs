@@ -519,7 +519,8 @@ const docsHandlers = {
           .toLowerCase()
           .replace(/[^a-z0-9]+/gu, '-')
           .replace(/^-|-$/gu, '') || 'untitled';
-      const parent = String(data.path ?? '').replace(HygieneRegex.REGEX_GU_REGEX_3(), '');
+      const pathInput = String(data.path ?? '').replace(HygieneRegex.REGEX_GU_REGEX_3(), '');
+      const parent = /\.(?:md|mdx)$/iu.test(pathInput) ? pathInput.slice(0, Math.max(0, pathInput.lastIndexOf('/'))) : pathInput;
       let candidate = `${parent ? `${parent}/` : ''}${title}.md`;
       let suffix = 2;
       while (await doc(runtime, candidate)) candidate = `${parent ? `${parent}/` : ''}${title}-${suffix++}.md`;

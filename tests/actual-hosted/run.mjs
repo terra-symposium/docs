@@ -29,7 +29,9 @@ const sharedEnv = {
   ASTRO_TELEMETRY_DISABLED: '1',
   CI: process.env.CI ?? 'true',
   PNPM_HOME: process.env.PNPM_HOME ?? '/workspace/.pnpm-home',
-  XDG_CONFIG_HOME: '/workspace/.config',
+  XDG_CONFIG_HOME: process.env.XDG_CONFIG_HOME ?? '/workspace/.config',
+  XDG_DATA_HOME: process.env.XDG_DATA_HOME ?? '/workspace/.local/share',
+  XDG_CACHE_HOME: process.env.XDG_CACHE_HOME ?? '/workspace/.cache',
 };
 const dockerEnv = { ...sharedEnv };
 // The explicit local Unix endpoint below is the sole authority for Docker operations.

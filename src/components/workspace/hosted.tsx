@@ -68,7 +68,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from '@terra-symposium/styling/ui';
-import { ContentEditor, TransitionShell, EditProvider, Loader } from './editor.js';
+import { EditorComponent, TransitionShell, EditProvider, Loader } from './editor.js';
 import { DocsToolbarActions, Toolbar } from './toolbar.js';
 import { Nav } from './sidebar.js';
 import { Attchs } from './attachments.js';
@@ -415,6 +415,7 @@ const navigateHeading = (id: string, text: string): void => {
  * @return The read-only editor view for the supplied document body.
  */
 function View({ body, blocks, resetKey }: { body: DocBody; blocks?: DocsBlockOpts | undefined; resetKey?: string }): JSX.Element {
+  const ContentEditor = useContext(EditorComponent);
   useEffect(() => {
     return ((timer: number) => () => {
       window.clearTimeout(timer);
@@ -452,6 +453,7 @@ const EditorSurfaces = {
    */
   Edit({ blocks, className, editable = false }: { blocks?: DocsBlockOpts | undefined; className?: string; editable?: boolean }): JSX.Element {
     // INIT
+    const ContentEditor = useContext(EditorComponent);
     const surface = useContext(EditorSurfaceCtx);
     const editorRefs = {
       toolbar: useAtom($toolbar),

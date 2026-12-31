@@ -16,7 +16,8 @@ import { normalizeWarrantTarget, warrantAccess } from '../warrants.mjs';
 import { routeFor, buildHostedRoute, resolveHostedRoute } from '../navigation.mjs';
 
 // COMPONENTS
-import { DocsWorkspace } from '../../dist/lib/lib/index.js';
+import { ContentEditor, DocsWorkspace } from '../../dist/lib/lib/index.js';
+import { EditorComponent } from '../../dist/lib/components/workspace/editor.js';
 import { AuthDialog } from '@terra-symposium/auth/docs/dialog';
 import { Button, Checkbox, Label } from '@terra-symposium/styling/ui';
 import { ErrBoundary as ErrorBoundary } from '@terra-symposium/boundaries/react';
@@ -553,6 +554,8 @@ function App() {
 
 createRoot(document.getElementById('root')).render(
   <ErrorBoundary name="Docs runtime">
-    <App />
+    <EditorComponent.Provider value={ContentEditor}>
+      <App />
+    </EditorComponent.Provider>
   </ErrorBoundary>,
 );

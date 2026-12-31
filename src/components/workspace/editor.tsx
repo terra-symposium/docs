@@ -624,4 +624,7 @@ export const textAsset = (sis: Sister): boolean => {
  *
  * @returns The lazily loaded content editor component.
  */
-export const ContentEditor = lazy(() => import('../docs/editor.js').then((module) => ({ default: module.ContentEditor })));
+const LazyEditor = lazy(() => import('../docs/editor.js').then((module) => ({ default: module.ContentEditor })));
+
+/** Hosts that already import the editor can render it without suspending on the same module. */
+export const EditorComponent = React.createContext<React.ComponentType<React.ComponentProps<typeof LazyEditor>>>(LazyEditor);

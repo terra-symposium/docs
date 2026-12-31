@@ -16,7 +16,7 @@ import { calloutHue, calloutHueStyle, calloutVariant } from '../../../../dist/li
 
 // COMPONENTS
 import * as HygieneRegex from '../../../lib/regex.mjs';
-import { Alert, AlertTitle, Button, Checkbox, CodeBlock as StylingCodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockFooter, CodeBlockHeader, CodeBlockTitle } from '@terra-symposium/styling/ui';
+import { Alert, Button, Checkbox, CodeBlock as StylingCodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockFooter, CodeBlockHeader, CodeBlockTitle } from '@terra-symposium/styling/ui';
 import { CheckmarkFilled, Copy, WarningAltFilled } from '@carbon/icons-react';
 import { ErrBoundary as DocsStaticErrorBoundary } from '@terra-symposium/boundaries/react';
 import { DocsSiteIsland } from './DocsSiteIsland.js';
@@ -93,7 +93,7 @@ export function DocsCallout({ kind, title, children }: MdxProps) {
       variant={calloutVariant(safeKind)}
     >
       <CalloutIcon kind={safeKind} />
-      <AlertTitle>{asText(title) || (safeKind === 'note' ? 'Note' : safeKind)}</AlertTitle>
+      <strong data-docs-callout-title="">{asText(title) || (safeKind === 'note' ? 'Note' : safeKind)}</strong>
       <div className={DOCS_LAYOUT_CLASSES.flowingCopy}>{children}</div>
     </Alert>
   );

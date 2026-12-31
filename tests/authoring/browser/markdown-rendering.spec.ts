@@ -33,7 +33,8 @@ test('test MDX property fixture safely falls back for non-string callout and acc
   await page.goto('/mdx-props-harness/');
   const callout = page.locator('[data-docs-aside="note"]');
   await expect(callout).toBeVisible();
-  await expect(callout.locator('h5')).toHaveText('Note');
+  await expect(callout.locator('strong[data-docs-callout-title]')).toHaveText('Note');
+  await expect(callout.getByRole('heading')).toHaveCount(0);
   await expect(callout.locator('.flow.copy')).toHaveText('Fallback body');
   const accordion = page.locator('details.docs-accordion-item');
   await expect(accordion.locator('summary')).toContainText('Details');
@@ -101,7 +102,8 @@ test('prose rhythm and callout hues carry through accordions', { tag: '@viewport
   await expect(page.locator('[data-docs-aside]').filter({ hasText: 'Outside callout' })).toHaveCSS('margin-block-end', '24px');
   await expect(insideCallout).toHaveCSS('margin-block-end', '24px');
   await expect(insideCallout).toHaveCSS('min-height', '0px');
-  const insideTitle = insideCallout.locator('h5');
+  const insideTitle = insideCallout.locator('strong[data-docs-callout-title]');
+  await expect(insideCallout.getByRole('heading')).toHaveCount(0);
   const lightCalloutColor = await insideCallout.evaluate((element) => getComputedStyle(element).color);
   await expect(insideTitle).toHaveCSS('color', lightCalloutColor);
   await expect(insideTitle).toHaveCSS('line-height', '20px');

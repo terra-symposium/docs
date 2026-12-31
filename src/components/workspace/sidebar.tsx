@@ -3564,7 +3564,7 @@ export function Nav({
           </DialogContent>
         </Dialog>
         {/* HEADER */}
-        <SidebarHeader className="print:hidden" data-docs-navigation="true">
+        <SidebarHeader role="region" aria-label="Documentation workspace" className="print:hidden" data-docs-navigation="true">
           {/* Keep the original single-brand header; site description is optional. */}
           <a className="font-serif text-2xl hover:italic hover:tracking-tight" href={homePath}>
             {siteTitle}
@@ -3667,7 +3667,7 @@ export function Nav({
         {/* TOC */}
         <CtxMenu>
           <CtxMenuTrigger className="flex min-h-0 flex-1 flex-col outline-none">
-            <SidebarContent className={DOCS_LAYOUT_CLASSES.flexScrollArea}>
+            <SidebarContent role="navigation" aria-label="Documentation" className={DOCS_LAYOUT_CLASSES.flexScrollArea}>
               <SidebarMenu>
                 {children.map((n) => (
                   <TreeComponent key={getStableKey(n)} bPath={aViewed?.origName ?? ''} node={n} ctx={treeCtx} siblings={children} />
@@ -3698,7 +3698,7 @@ export function Nav({
           )}
         </CtxMenu>
         {/* USER */}
-        <SidebarFooter className="!flex-row justify-between">
+        <SidebarFooter role="region" aria-label="Documentation tools" className="!flex-row justify-between">
           {showAccount && (
             <div className="mr-auto flex min-w-0 items-center gap-2 pl-0 text-sm text-primary-11" title={userLabel}>
               <Button

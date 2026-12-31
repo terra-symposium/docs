@@ -14,7 +14,7 @@ import { calloutHue, calloutHueStyle, calloutVariant } from './callout.js';
 
 // COMPONENTS
 import * as HygieneRegex from '../../../lib/regex.mjs';
-import { Alert, AlertTitle } from '@terra-symposium/styling/ui';
+import { Alert } from '@terra-symposium/styling/ui';
 import { CalloutIcon } from './callout.js';
 import { BlockGuidance } from '../guidance.js';
 import { CodeBlock } from './code.js';
@@ -237,7 +237,7 @@ export function DocsRichBlock({ block: b, options: opts }: { block: RichBlock; o
           variant={calloutVariant(kind)}
         >
           <CalloutIcon kind={kind} />
-          <AlertTitle>{text(b.title) || (kind === 'note' ? 'Note' : kind)}</AlertTitle>
+          <strong data-docs-callout-title="">{text(b.title) || (kind === 'note' ? 'Note' : kind)}</strong>
           <div className={DOCS_LAYOUT_CLASSES.flowingCopy}>
             <NestedContent value={content.length ? content : typeof b.markdown === 'string' ? b.markdown : ''} options={opts} />
           </div>

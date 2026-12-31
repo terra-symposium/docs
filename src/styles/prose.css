@@ -35,6 +35,7 @@ PROSE AND EDITOR CONTENT
 /* DIAGRAM STACKING */
 /* Keep graph controls above diagram nodes. */
 .flow { @apply isolate; }
+.flow .react-flow { --xy-edge-stroke: rgb(var(--primary-11)); }
 .flow .react-flow__controls { z-index: 40 !important; }
 .react-flow__attribution { display: none !important; }
 /* STICKY TOOLBAR BACKDROP */
@@ -89,7 +90,8 @@ PROSE AND EDITOR CONTENT
 .prose :is(ul, ol):not(:where(.not-prose, .not-prose *)) { margin-block: 0.25rem !important; }
 .prose li:not(:where(.not-prose, .not-prose *)) { margin-block: 0 !important; }
 .prose blockquote:not(:where(.not-prose, .not-prose *)) { margin-block: 1.5rem !important; }
-.prose [data-docs-aside]:not(:where(.not-prose, .not-prose *)) > :is(h1, h2, h3, h4, h5, h6):not(:where(.not-prose, .not-prose *)) {
+.prose [data-docs-aside]:not(:where(.not-prose, .not-prose *)) > [data-docs-callout-title]:not(:where(.not-prose, .not-prose *)) {
+  display: block;
   color: inherit !important;
   line-height: 1.25 !important;
   margin-block: 0 0.5rem !important;
@@ -312,7 +314,11 @@ PROSE AND EDITOR CONTENT
   --tw-prose-quotes: theme('colors.primary.11');
   --tw-prose-code: theme('colors.primary.12');
 }
-.prose :is(p, div.p) a:not(:where(.not-prose, .not-prose *)) { @apply text-primary-9 underline underline-offset-2; }
+.prose :is(p, div.p) a:not(:where(.not-prose, .not-prose *)) { @apply text-primary-11 underline underline-offset-2; }
+:is(.prose, .copy) code:not(pre code, :where(.not-prose, .not-prose *)) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 
 .prose [data-docs-editor='inline']:not(:where(.not-prose, .not-prose *)) {
   docstable[html] { @apply hidden; }

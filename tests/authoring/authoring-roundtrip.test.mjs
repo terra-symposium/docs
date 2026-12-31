@@ -36,6 +36,8 @@ test('all authored aside types retain their type and render', () => {
     const rendered = renderMd(exported);
     assert.match(rendered, new RegExp(`data-docs-aside="${kind}"`));
     assert.match(rendered, /role="note"/);
+    assert.match(rendered, /<strong data-docs-callout-title="">Title<\/strong>/);
+    assert.doesNotMatch(rendered, /<h[1-6]\b/);
   }
 });
 test('authored blocks parse and render through the shared package', () => {

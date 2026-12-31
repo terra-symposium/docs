@@ -1424,93 +1424,95 @@ const TREE_COMPS = {
     // RENDER
     return (
       <ErrBoundary name="Tree">
-        <SidebarGroup className={cn('p-0', !bPath.includes('/') && 'mt-4 first:mt-0')}>
-          {/* SECTIONS */}
-          {permission === 'write' && !n.simulated ? (
-            <CtxMenu onOpenChange={setContexting}>
-              <CtxMenuTrigger asChild>{label}</CtxMenuTrigger>
-              <CtxMenuContent>
-                <Menu
-                  actions={[
-                    {
-                      disabled,
-                      icon: <AttchsLinkIcon />,
-                      label: 'Copy link',
-                      onSelect: () => {
-                        void navigator.clipboard.writeText(`${window.location.origin}${nodeUrl}`);
-                        toast.success('Link copied');
+        <SidebarMenuItem className={cn(!bPath.includes('/') && 'mt-4 first:mt-0')}>
+          <SidebarGroup className="p-0">
+            {/* SECTIONS */}
+            {permission === 'write' && !n.simulated ? (
+              <CtxMenu onOpenChange={setContexting}>
+                <CtxMenuTrigger asChild>{label}</CtxMenuTrigger>
+                <CtxMenuContent>
+                  <Menu
+                    actions={[
+                      {
+                        disabled,
+                        icon: <AttchsLinkIcon />,
+                        label: 'Copy link',
+                        onSelect: () => {
+                          void navigator.clipboard.writeText(`${window.location.origin}${nodeUrl}`);
+                          toast.success('Link copied');
+                        },
                       },
-                    },
-                    {
-                      disabled,
-                      icon: <Add />,
-                      label: 'Add leaf',
-                      onSelect: () => {
-                        ctx.openCreate(fPath, n.origName);
+                      {
+                        disabled,
+                        icon: <Add />,
+                        label: 'Add leaf',
+                        onSelect: () => {
+                          ctx.openCreate(fPath, n.origName);
+                        },
                       },
-                    },
-                    {
-                      disabled,
-                      icon: <Box />,
-                      label: 'Manage attachments',
-                      onSelect: () => {
-                        ctx.setManageAttTgt({
-                          path: slugPath,
-                          title: n.title || slugPath,
-                          scope: 'group',
-                          node: n,
-                        });
+                      {
+                        disabled,
+                        icon: <Box />,
+                        label: 'Manage attachments',
+                        onSelect: () => {
+                          ctx.setManageAttTgt({
+                            path: slugPath,
+                            title: n.title || slugPath,
+                            scope: 'group',
+                            node: n,
+                          });
+                        },
                       },
-                    },
-                    {
-                      disabled,
-                      icon: <Download />,
-                      label: 'Download branch',
-                      onSelect: () => {
-                        ctx.setExportTarget({
-                          paths: toPaths(n.children),
-                          rootDir: slugPath,
-                          filename: sanitizeName(cTitle(toNodeLabel(n.title || n.origName)) || n.origName),
-                          title: `${cTitle(toNodeLabel(n.title || n.origName))} docs`,
-                          nodeIds: extractAllNodeIds([n]),
-                        });
+                      {
+                        disabled,
+                        icon: <Download />,
+                        label: 'Download branch',
+                        onSelect: () => {
+                          ctx.setExportTarget({
+                            paths: toPaths(n.children),
+                            rootDir: slugPath,
+                            filename: sanitizeName(cTitle(toNodeLabel(n.title || n.origName)) || n.origName),
+                            title: `${cTitle(toNodeLabel(n.title || n.origName))} docs`,
+                            nodeIds: extractAllNodeIds([n]),
+                          });
+                        },
                       },
-                    },
-                    {
-                      disabled,
-                      icon: <Edit />,
-                      label: 'Rename branch',
-                      onSelect: treeActions.renameNode,
-                    },
-                    {
-                      separator: true,
-                      intent: 'destructive' as const,
-                      disabled,
-                      icon: <TrashCan />,
-                      label: 'Delete branch',
-                      onSelect: () => {
-                        ctx.setDelTarget({
-                          kind: 'branch',
-                          path: fPath,
-                          bPath,
-                          slugPath,
-                          title: n.title || slugPath,
-                        });
+                      {
+                        disabled,
+                        icon: <Edit />,
+                        label: 'Rename branch',
+                        onSelect: treeActions.renameNode,
                       },
-                    },
-                  ]}
-                />
-              </CtxMenuContent>
-            </CtxMenu>
-          ) : (
-            label
-          )}
+                      {
+                        separator: true,
+                        intent: 'destructive' as const,
+                        disabled,
+                        icon: <TrashCan />,
+                        label: 'Delete branch',
+                        onSelect: () => {
+                          ctx.setDelTarget({
+                            kind: 'branch',
+                            path: fPath,
+                            bPath,
+                            slugPath,
+                            title: n.title || slugPath,
+                          });
+                        },
+                      },
+                    ]}
+                  />
+                </CtxMenuContent>
+              </CtxMenu>
+            ) : (
+              label
+            )}
 
-          {/* GROUPS */}
-          <SidebarGroupContent>
-            <SidebarMenu>{n.type === 'branch' && n.children?.map((c) => <TREE_COMPS.Tree key={getStableKey(c)} bPath={fPath} node={c} ctx={ctx} siblings={n.children} />)}</SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+            {/* GROUPS */}
+            <SidebarGroupContent>
+              <SidebarMenu>{n.type === 'branch' && n.children?.map((c) => <TREE_COMPS.Tree key={getStableKey(c)} bPath={fPath} node={c} ctx={ctx} siblings={n.children} />)}</SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarMenuItem>
       </ErrBoundary>
     );
   },

@@ -13,7 +13,7 @@ import { hueStyle } from '@terra-symposium/styling';
 
 // COMPONENTS
 import { Chemistry as ExampleIcon, ErrorFilled as ErrorIcon, Idea as TipIcon, Information as NoteIcon, WarningAlt as WarningIcon } from '@carbon/icons-react';
-import { Alert, AlertTitle, Input } from '@terra-symposium/styling/ui';
+import { Alert, Input } from '@terra-symposium/styling/ui';
 import { ErrBoundary } from '@terra-symposium/boundaries/react';
 import { Editor } from './shared.js';
 import React from 'react';
@@ -126,7 +126,7 @@ function Callout({ block }: { block: CalloutBlock }): JSX.Element {
         variant={calloutVariant(kind)}
       >
         <CalloutIcon kind={kind} />
-        <AlertTitle>{typeof block.title === 'string' ? block.title : kind === 'note' ? 'Note' : kind}</AlertTitle>
+        <strong data-docs-callout-title="">{typeof block.title === 'string' ? block.title : kind === 'note' ? 'Note' : kind}</strong>
         <div className={DOCS_LAYOUT_CLASSES.flowingCopy}>
           <Editor content={(block.content ?? []) as unknown as Content} docsAttachments={[]} nested readOnly />
         </div>

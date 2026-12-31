@@ -105,7 +105,8 @@ test('sanitizes script markup and dangerous links', () => {
 test('renders Docs callout directives as shared rich blocks', () => {
   const html = renderMd(':::warning[Check this]\nReview **the source**.\n:::');
   assert.match(html, /data-docs-aside="warning"/);
-  assert.match(html, /<h5[^>]*>Check this<\/h5>/);
+  assert.match(html, /<strong data-docs-callout-title="">Check this<\/strong>/);
+  assert.doesNotMatch(html, /<h[1-6]\b/);
   assert.match(html, /Review <\/span><span><strong>the source<\/strong>/);
   assert.doesNotMatch(renderMd(':::warning[Check this]\nBody.\n:::', { callout: false }), /data-docs-aside=/);
 });

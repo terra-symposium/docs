@@ -18,6 +18,7 @@ import { defineConfig } from 'astro/config';
 import { dirname, resolve } from 'node:path';
 import { docsContentPlugin } from '../docs-content-plugin.mjs';
 import { localSourceRebuildPlugin } from '../local-source-rebuild-plugin.mjs';
+import { staticAliases } from '../static-aliases.mjs';
 import { fileURLToPath } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
 import { unified } from '@astrojs/markdown-remark';
@@ -677,7 +678,7 @@ export default defineConfig({
     ['/consumer/1-usage/1-syntax', '/0-consumer/1-authoring/2-blocks'],
     ...blockSectionIds.flatMap((id) => ['0-syntax', '1-syntax', '2-blocks'].map((p) => [`/consumer/1-usage/${p}/${id}`, `/0-consumer/1-authoring/2-blocks/#${id}`])),
   ]),
-  integrations: [terraErrBoundaryIntegration(), docsNotFoundRoute(), react(), mdx()],
+  integrations: [terraErrBoundaryIntegration(), docsNotFoundRoute(), react(), mdx(), staticAliases(projectManifest.docs?.staticAliases)],
   markdown: { processor: unified({ remarkPlugins: [[basePathRemarkPlugin, { base }]] }) },
   vite: {
     define: {

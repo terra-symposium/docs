@@ -34,6 +34,12 @@ pnpm install --frozen-lockfile
 
 Follow the [consumer getting started guide](docs/0-consumer/0-installation/0-getting-started.mdx) to choose a workflow and document source, initialise a site, run it, and publish it. See [Applications](docs/1-developer/0-overview/0-overview.mdx) for code customization and architecture.
 
+### Preserve old page URLs
+
+In the consuming package manifest, set `docs.staticAliases` to a list of old and new paths, for example `[["/guide/start/", "/guide/0-start/"]]`. Use lowercase directory paths relative to the site base, including both slashes. Point directly to a built page. Duplicate or occupied sources and missing targets fail the build.
+
+Static builds write a compatibility page outside search and navigation. JavaScript replaces the old history entry and preserves the query and fragment. Without JavaScript, follow the page link manually. Retain existing heading IDs and asset paths separately. Development routes are unchanged.
+
 ### Starter template
 
 `docs init` copies only the paths listed by `bin/init.mjs`. The consumer owns those files after initialization; package upgrades do not overwrite their settings or Markdown.

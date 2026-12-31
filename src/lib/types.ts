@@ -775,6 +775,8 @@ export type DocsHostOperationContracts = {
  */
 export type DocsHostAdapter = {
   capabilities: DocsHostCapabilities;
+  /** Explicitly configured authentication and path warrant controls; absent for public static hosts. */
+  auth?: { enabled: boolean; warrantsEnabled: boolean };
   /**
    * Whether this host must load each document as its own browser page.
    */

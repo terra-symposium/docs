@@ -405,6 +405,7 @@ function App() {
         history: Boolean(data?.canEdit),
         publish: false,
       },
+      auth: data?.auth,
       rootPath: '/',
       homePath: '/',
       siteTitle: data?.siteTitle ?? cfg.title,

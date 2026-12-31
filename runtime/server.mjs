@@ -350,6 +350,9 @@ const docsHandlers = {
       document,
       canEdit: Boolean(user && document && canWrite(runtime, user, document.path)),
       canAdmin: Boolean(user && !runtime.authPolicy && isAdmin(runtime, user)),
+      auth: runtime.authPolicy
+        ? { enabled: runtime.authPolicy.enabled === true, warrantsEnabled: runtime.authPolicy.warrantsEnabled === true }
+        : { enabled: runtime.config.auth?.readAccess === 'warrants', warrantsEnabled: runtime.config.auth?.readAccess === 'warrants' },
       user: user ? { id: user.id, name: user.name, email: user.email, image: user.image } : null,
       providers: runtime.providers,
       socialMode: runtime.socialMode,

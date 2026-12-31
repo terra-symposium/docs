@@ -31,6 +31,7 @@ const HARNESS_ROUTES = [
   ['/parity-demo/', 'parity-demo.astro'],
   ['/workspace-readonly/', 'workspace-readonly.astro'],
   ['/workspace-single-section/', 'workspace-single-section.astro'],
+  ['/workspace-navigation-controls/', 'workspace-navigation-controls.astro'],
   ['/workspace-stable-demo/', 'workspace-stable-demo.astro'],
   ['/hue-first-paint/', 'hue-first-paint.astro'],
   ['/static-leaf-swap/[page]/', 'static-leaf-swap.astro'],

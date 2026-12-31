@@ -110,18 +110,20 @@ test.describe('read-only routes, Markdown, and responsive rendering', () => {
     await expect(first.locator('..')).toHaveAttribute('data-active', 'true');
   });
   test(
-    'read-only Docs hides the tree selector when navigation has one tree',
+    'read-only Docs exposes the tree selector when navigation has one tree',
     {
       tag: '@viewport:xl @viewport:md @viewport:mobile',
       annotation: {
         type: 'viewport-reason',
-        description: 'Navigation with one tree should stay compact at every supported width.',
+        description: 'Navigation with one tree remains discoverable at every supported width.',
       },
     },
     async ({ page: p }) => {
       await p.goto('/workspace-single-section/');
       await expect(p.locator('[data-docs-shell]')).toHaveAttribute('data-loading', 'false');
-      await expect(p.locator('[aria-label="Tree"]')).toBeHidden();
+      const tree = p.getByRole('combobox', { name: 'Tree' });
+      if (!(await tree.isVisible())) await p.locator('[data-sidebar="trigger"]').first().click();
+      await expect(tree).toBeVisible();
       await expect(p.locator('[data-docs-shell]')).toBeVisible();
     },
   );

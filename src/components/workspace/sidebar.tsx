@@ -256,6 +256,7 @@ COMPONENTS
  * @param items Navigation tree supplied by the Docs host.
  * @param pathname Browser path used to determine the active section and document.
  * @param permission Read or write capability granted to the current viewer.
+ * @param showAccount Whether the host has explicitly configured both authentication and path warrants.
  * @param userData Signed-in user details displayed in the sidebar, or `null` if signed out.
  * @param siteTitle Optional site name shown above sidebar navigation.
  * @param siteDesc Optional short description shown below the site name.
@@ -270,6 +271,7 @@ export function Nav({
   pathname,
   permission,
   userData,
+  showAccount = false,
   onUserClick,
   siteTitle = 'Terra Symposium',
   siteDescription: siteDesc,
@@ -280,6 +282,7 @@ export function Nav({
   pathname: string;
   permission: import('../../lib/types.js').DocsPermissionLevel;
   userData?: DocsHostUser | null | undefined;
+  showAccount?: boolean;
   onUserClick?: (() => void) | undefined;
   siteTitle?: string | undefined;
   siteDescription?: string | undefined;
@@ -475,6 +478,9 @@ export function Nav({
     }
     return sects[0];
   }, [sects, sectsMap, viewedSecId, urlIds.sectionId]);
+  // The synthetic new-tree scaffold is not an actual selectable tree.
+  const selectableSections = sects.filter((s) => !(s.simulated && s.origName === 'new-section'));
+  const selectedSection = selectableSections.find((s) => s.origName === aViewed?.origName);
   const children = useMemo(() => {
     return aViewed?.type === 'branch' ? aViewed.children : [];
   }, [aViewed]);
@@ -3567,10 +3573,10 @@ export function Nav({
           <div className="mt-2 flex items-center">
             <div className={cn('block min-w-0 flex-1 rounded-md transition-opacity')}>
               <Select
-                disabled={transitioning}
+                disabled={transitioning || (permission === 'read' && selectableSections.length === 0)}
                 open={sectionOpen}
                 onOpenChange={setSectionOpen}
-                value={aViewed ? aViewed.origName : ''}
+                value={selectedSection?.origName ?? ''}
                 onValueChange={async (v) => {
                   if (v === '__add_section__') {
                     setTimeout(() => {
@@ -3585,15 +3591,14 @@ export function Nav({
                 <CtxMenu>
                   <CtxMenuTrigger asChild>
                     <SelectTrigger
-                      className={cn('w-full', permission === 'read' && tree.length <= 1 && 'hidden')}
+                      className="w-full"
                       aria-label="Tree"
-                      hidden={permission === 'read' && tree.length <= 1}
                       data-docs-navigation="true"
                       onPointerDown={(e) => {
-                        if (e.button === 0) setSectionOpen(true);
+                        if (e.button === 0 && (selectableSections.length > 0 || permission === 'write')) setSectionOpen(true);
                       }}
                     >
-                      <SelectVal placeholder="Tree">{aViewed && <span>{cTitle(toNodeLabel(aViewed.title || aViewed.origName))}</span>}</SelectVal>
+                      <SelectVal placeholder="No trees">{selectedSection && <span>{cTitle(toNodeLabel(selectedSection.title || selectedSection.origName))}</span>}</SelectVal>
                     </SelectTrigger>
                   </CtxMenuTrigger>
                   {aViewed && (
@@ -3603,7 +3608,7 @@ export function Nav({
                   )}
                 </CtxMenu>
                 <SelectContent className="w-[var(--radix-select-trigger-width)] shadow-lg">
-                  {sects.map((s) => {
+                  {selectableSections.map((s) => {
                     if (s.simulated)
                       return (
                         <SelectItem
@@ -3644,7 +3649,7 @@ export function Nav({
                   })}
                   {permission === 'write' && (
                     <>
-                      {sects.length > 0 && !sects[0]?.simulated && <Separator className="my-1" />}
+                      {selectableSections.length > 0 && !selectableSections[0]?.simulated && <Separator className="my-1" />}
                       <SelectItem
                         value="__add_section__"
                         icon={<Add className="size-4" />}
@@ -3694,35 +3699,37 @@ export function Nav({
         </CtxMenu>
         {/* USER */}
         <SidebarFooter className="!flex-row justify-between">
-          <div className="mr-auto flex min-w-0 items-center gap-2 pl-0 text-sm text-primary-11" title={userLabel}>
-            <Button
-              type="button"
-              variant="ghost"
-              className="size-9 shrink-0 rounded-full p-0"
-              aria-label={userData ? `Account: ${userLabel}` : 'Account'}
-              title={userData ? `Account: ${userLabel}` : 'Account'}
-              onClick={onUserClick}
-            >
-              <Avatar size="sm" aria-hidden="true">
-                {userData?.image ? <AvatarImg src={userData.image} alt="" /> : null}
-                <AvatarFallback>
-                  {userData ? (
-                    (userData.name ?? userData.email ?? '?')
-                      .split(HygieneRegex.REGEX_S_REGEX())
-                      .filter(Boolean)
-                      .slice(0, 2)
-                      .map((p) => p[0]?.toUpperCase())
-                      .join('') || '?'
-                  ) : (
-                    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none">
-                      <circle cx="12" cy="8" r="3.25" stroke="currentColor" strokeWidth="1.6" />
-                      <path d="M5.5 20c.55-3.6 2.9-5.5 6.5-5.5s5.95 1.9 6.5 5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                    </svg>
-                  )}
-                </AvatarFallback>
-              </Avatar>
-            </Button>
-          </div>
+          {showAccount && (
+            <div className="mr-auto flex min-w-0 items-center gap-2 pl-0 text-sm text-primary-11" title={userLabel}>
+              <Button
+                type="button"
+                variant="ghost"
+                className="size-9 shrink-0 rounded-full p-0"
+                aria-label={userData ? `Account: ${userLabel}` : 'Account'}
+                title={userData ? `Account: ${userLabel}` : 'Account'}
+                onClick={onUserClick}
+              >
+                <Avatar size="sm" aria-hidden="true">
+                  {userData?.image ? <AvatarImg src={userData.image} alt="" /> : null}
+                  <AvatarFallback>
+                    {userData ? (
+                      (userData.name ?? userData.email ?? '?')
+                        .split(HygieneRegex.REGEX_S_REGEX())
+                        .filter(Boolean)
+                        .slice(0, 2)
+                        .map((p) => p[0]?.toUpperCase())
+                        .join('') || '?'
+                    ) : (
+                      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none">
+                        <circle cx="12" cy="8" r="3.25" stroke="currentColor" strokeWidth="1.6" />
+                        <path d="M5.5 20c.55-3.6 2.9-5.5 6.5-5.5s5.95 1.9 6.5 5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                      </svg>
+                    )}
+                  </AvatarFallback>
+                </Avatar>
+              </Button>
+            </div>
+          )}
           <Button
             variant="primary-underline"
             aria-label="Search (Cmd+K)"

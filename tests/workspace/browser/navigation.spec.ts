@@ -19,11 +19,51 @@ TESTS
 //////////////////////////////////////////////////*/
 
 test.describe('shared shell and document navigation', () => {
-  test('read-only workspace hides the tree selector when it has one section', XL_VIEWPORT_TEST, async ({ page }) => {
+  for (const trees of [0, 1, 2]) {
+    test(`tree selector remains visible with ${trees} trees`, XL_VIEWPORT_TEST, async ({ page }) => {
+      await page.goto(`/workspace-navigation-controls/?trees=${trees}`);
+      const tree = page.getByRole('combobox', { name: 'Tree' });
+      await expect(tree).toBeVisible();
+      if (trees === 0) {
+        await expect(tree).toBeDisabled();
+        await expect(tree).toHaveText('No trees');
+      } else {
+        await expect(tree).toBeEnabled();
+        await tree.click();
+        await expect(page.getByRole('option')).toHaveCount(trees);
+      }
+      await expect(page.getByRole('button', { name: /^Account/ })).toHaveCount(0);
+    });
+  }
+  test('empty writable workspace offers Add tree without a fake tree option', XL_VIEWPORT_TEST, async ({ page }) => {
+    await page.goto('/workspace-navigation-controls/?trees=0&write=true');
+    const tree = page.getByRole('combobox', { name: 'Tree' });
+    await expect(tree).toBeVisible();
+    await expect(tree).toHaveText('No trees');
+    await tree.click();
+    await expect(page.getByRole('option')).toHaveCount(1);
+    await expect(page.getByRole('option', { name: 'Add tree' })).toBeVisible();
+  });
+  for (const [auth, warrants] of [
+    [false, false],
+    [true, false],
+    [false, true],
+    [true, true],
+  ]) {
+    test(`account requires both auth=${auth} and warrants=${warrants}`, XL_VIEWPORT_TEST, async ({ page }) => {
+      await page.goto(`/workspace-navigation-controls/?trees=1&auth=${auth}&warrants=${warrants}`);
+      await expect(page.getByRole('combobox', { name: 'Tree' })).toBeVisible();
+      if (auth && warrants) await expect(page.getByRole('button', { name: 'Account: Fixture profile' })).toBeVisible();
+      else await expect(page.getByRole('button', { name: /^Account/ })).toHaveCount(0);
+    });
+  }
+  test('read-only workspace retains the tree selector when it has one section', XL_VIEWPORT_TEST, async ({ page }) => {
     await page.goto('/workspace-single-section/');
     await waitForWorkspaceReady(page);
     await expect(page.getByRole('heading', { name: 'Salesphere', exact: true })).toBeVisible();
-    await expect(page.getByRole('combobox', { name: 'Tree' })).toHaveCount(0);
+    await expect(page.getByRole('combobox', { name: 'Tree' })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Tree' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: /^Account/ })).toHaveCount(0);
   });
   test('shared workspace keeps the Terra header, toolbar position, section navigation, and tree selection', DESKTOP_BREAKPOINT_TEST, async ({ page: p }) => {
     await p.setViewportSize({ width: 1440, height: 1000 });

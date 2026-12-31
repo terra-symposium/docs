@@ -2979,6 +2979,7 @@ function DocsWorkspaceScaffold({
             }
           : {})}
         onUserClick={onUserClick}
+        showAccount={host?.auth?.enabled === true && host.auth.warrantsEnabled === true}
         siteTitle={host?.siteTitle ?? 'Terra Symposium'}
         {...(host?.siteDescription === undefined ? {} : { siteDescription: host.siteDescription })}
         homePath={host?.homePath ?? docsRootPath()}

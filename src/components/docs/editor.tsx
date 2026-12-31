@@ -9,7 +9,7 @@ IMPORTS
 
 // API
 import * as selectors from '@portabletext/editor/selectors';
-import { createElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createElement, useCallback, useMemo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
 import { defaultDocsBlock } from './blocks/schema.js';
@@ -1413,6 +1413,8 @@ function OrderedListItem({ block, children, level }: { block: PortableTextBlock;
   );
 }
 
+const defaultBlocks: DocsBlockOpts = {};
+
 /**
  * Edits a Docs Portable Text body with enabled rich-text and custom block controls.
  *
@@ -1440,7 +1442,7 @@ export function ContentEditor({
   toolbar = true,
   docsAttachments: docsAttchs = [],
   toolbarActions,
-  blocks = {},
+  blocks = defaultBlocks,
   className,
   contentClassName,
 }: {
@@ -1456,6 +1458,115 @@ export function ContentEditor({
   className?: string;
   contentClassName?: string;
 }): JSX.Element {
+  // Keep the node renderers and editable surface stable when only toolbar state changes.
+  const nodes = useMemo(
+    () => (
+      <NodePlugin
+        nodes={[
+          defineTextBlock({
+            type: 'block',
+            render: ContentTextBlock,
+          }),
+          ...Object.keys(editorNodeComps.renderers)
+            .filter(
+              // @terra-test-source docs.authoring.editor.plugin.enabled-filter
+              (t) => blocks[t as DocsBlockType] !== false,
+            )
+            .map(
+              // @terra-test-source docs.authoring.editor.plugin.block-node
+              (t) =>
+                defineBlockObject({
+                  type: t,
+                  // @terra-test-source docs.authoring.editor.plugin.render-block
+                  render: (props) => editorNodeComps.renderers[t]!({ ...props, readOnly, blocks } as never) ?? <></>,
+                }),
+            ),
+          ...(blocks.inlineMath === false
+            ? []
+            : [
+                defineInlineObject({
+                  type: 'math',
+                  // @terra-test-source docs.authoring.editor.plugin.inline-math
+                  render: (p) => <MathInline {...p} />,
+                }),
+              ]),
+          defineBlockObject({ type: 'todoBlock', render: UnsupportedBlock }),
+          defineInlineObject({ type: 'todoInline', render: UnsupportedInline }),
+        ]}
+      />
+    ),
+    [blocks, readOnly],
+  );
+  const canvas = useMemo(
+    () => (
+      <PortableTextEditable
+        aria-label={readOnly ? (nested ? undefined : 'Document viewer') : 'Document editor'}
+        aria-readonly={readOnly || undefined}
+        className={cn(
+          'copy mx-auto flex max-w-3xl flex-col gap-y-3 text-base leading-8 text-primary-12 [&_a:not([data-docs-flow-node-link])]:text-secondary-10 [&_a:not([data-docs-flow-node-link])]:underline [&_h2]:mb-3 [&_h2]:mt-10 [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:mb-3 [&_h3]:mt-8 [&_h3]:text-2xl [&_h3]:font-semibold [&_h4]:mb-2 [&_h4]:mt-6 [&_h4]:text-xl [&_h5]:mb-2 [&_h5]:mt-6 [&_h5]:font-semibold [&_h6]:mb-2 [&_h6]:mt-5 [&_h6]:font-semibold [&_p:first-child]:mt-0 [&_p]:my-4 outline-none',
+          contentClassName,
+        )}
+        contentEditable={!readOnly}
+        renderListItem={
+          // @terra-test-source docs.authoring.editor.render-list-item
+          ({ block: b, children: c, level: l, value: v }) => {
+            return v === 'number' ? (
+              <OrderedListItem block={b} level={l}>
+                {c}
+              </OrderedListItem>
+            ) : (
+              <ul
+                className="list-outside list-disc pl-6 leading-6"
+                data-docs-list-level={l}
+                style={{
+                  marginInlineStart: `${Math.max(0, l - 1) * 1.5}rem`,
+                }}
+              >
+                <li data-level={l} data-list-item={v}>
+                  {c}
+                </li>
+              </ul>
+            );
+          }
+        }
+        renderAnnotation={
+          // @terra-test-source docs.authoring.editor.render-annotation
+          ({ children: c, value: v }) => {
+            let href: string | undefined;
+            if (typeof v.href === 'string' && v.href.trim()) {
+              try {
+                href = ['http:', 'https:', 'mailto:', 'tel:'].includes(new URL(v.href, 'https://docs.invalid').protocol) ? v.href : undefined;
+              } catch {
+                href = undefined;
+              }
+            }
+            return href ? <a href={href}>{c}</a> : <>{c}</>;
+          }
+        }
+        // prettier-ignore
+        renderBlock={
+                  // @terra-test-source docs.authoring.editor.render-block
+                  ({ children: c }) => readOnly ? <div className="contents" data-pt-block>{c}</div> : <>{c}</>
+                }
+        renderDecorator={
+          // @terra-test-source docs.authoring.editor.render-decorator
+          ({ children: c, value: v }) => {
+            if (v === 'strong') return <strong>{c}</strong>;
+            if (v === 'em') return <em>{c}</em>;
+            if (v === 'underline') return <u>{c}</u>;
+            if (v === 'strike-through') return <s>{c}</s>;
+            if (v === INLINE_CODE_MARK) return <code>{c}</code>;
+            return <>{c}</>;
+          }
+        }
+        renderStyle={
+          // @terra-test-source docs.authoring.editor.render-style
+          ({ children: c, schemaType: s }) => renderTextStyle(s.value, c, readOnly)
+        }
+      />
+    ),
+    [readOnly, nested, contentClassName],
+  );
   const [nestingErr, setNestingErr] = useState<string | undefined>(undefined);
   const [rejectedChanges, setRejectedChanges] = useState(0);
   return (
@@ -1512,39 +1623,7 @@ export function ContentEditor({
           }),
         }}
       >
-        <NodePlugin
-          nodes={[
-            defineTextBlock({
-              type: 'block',
-              render: ContentTextBlock,
-            }),
-            ...Object.keys(editorNodeComps.renderers)
-              .filter(
-                // @terra-test-source docs.authoring.editor.plugin.enabled-filter
-                (t) => blocks[t as DocsBlockType] !== false,
-              )
-              .map(
-                // @terra-test-source docs.authoring.editor.plugin.block-node
-                (t) =>
-                  defineBlockObject({
-                    type: t,
-                    // @terra-test-source docs.authoring.editor.plugin.render-block
-                    render: (props) => editorNodeComps.renderers[t]!({ ...props, readOnly, blocks } as never) ?? <></>,
-                  }),
-              ),
-            ...(blocks.inlineMath === false
-              ? []
-              : [
-                  defineInlineObject({
-                    type: 'math',
-                    // @terra-test-source docs.authoring.editor.plugin.inline-math
-                    render: (p) => <MathInline {...p} />,
-                  }),
-                ]),
-            defineBlockObject({ type: 'todoBlock', render: UnsupportedBlock }),
-            defineInlineObject({ type: 'todoInline', render: UnsupportedInline }),
-          ]}
-        />
+        {nodes}
         {!readOnly && (
           <editorNodeComps.ContentChangeListener
             onChange={
@@ -1577,73 +1656,7 @@ export function ContentEditor({
             className={cn('bg-transparent', nested ? !readOnly && 'my-4' : 'my-6', className)}
             data-content-editor
           >
-            <div className={cn('min-h-96', nested && !readOnly && 'min-h-24')}>
-              <PortableTextEditable
-                aria-label={readOnly ? (nested ? undefined : 'Document viewer') : 'Document editor'}
-                aria-readonly={readOnly || undefined}
-                className={cn(
-                  'copy mx-auto flex max-w-3xl flex-col gap-y-3 text-base leading-8 text-primary-12 [&_a:not([data-docs-flow-node-link])]:text-secondary-10 [&_a:not([data-docs-flow-node-link])]:underline [&_h2]:mb-3 [&_h2]:mt-10 [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:mb-3 [&_h3]:mt-8 [&_h3]:text-2xl [&_h3]:font-semibold [&_h4]:mb-2 [&_h4]:mt-6 [&_h4]:text-xl [&_h5]:mb-2 [&_h5]:mt-6 [&_h5]:font-semibold [&_h6]:mb-2 [&_h6]:mt-5 [&_h6]:font-semibold [&_p:first-child]:mt-0 [&_p]:my-4 outline-none',
-                  contentClassName,
-                )}
-                contentEditable={!readOnly}
-                renderListItem={
-                  // @terra-test-source docs.authoring.editor.render-list-item
-                  ({ block: b, children: c, level: l, value: v }) => {
-                    return v === 'number' ? (
-                      <OrderedListItem block={b} level={l}>
-                        {c}
-                      </OrderedListItem>
-                    ) : (
-                      <ul
-                        className="list-outside list-disc pl-6 leading-6"
-                        data-docs-list-level={l}
-                        style={{
-                          marginInlineStart: `${Math.max(0, l - 1) * 1.5}rem`,
-                        }}
-                      >
-                        <li data-level={l} data-list-item={v}>
-                          {c}
-                        </li>
-                      </ul>
-                    );
-                  }
-                }
-                renderAnnotation={
-                  // @terra-test-source docs.authoring.editor.render-annotation
-                  ({ children: c, value: v }) => {
-                    let href: string | undefined;
-                    if (typeof v.href === 'string' && v.href.trim()) {
-                      try {
-                        href = ['http:', 'https:', 'mailto:', 'tel:'].includes(new URL(v.href, 'https://docs.invalid').protocol) ? v.href : undefined;
-                      } catch {
-                        href = undefined;
-                      }
-                    }
-                    return href ? <a href={href}>{c}</a> : <>{c}</>;
-                  }
-                }
-                // prettier-ignore
-                renderBlock={
-                  // @terra-test-source docs.authoring.editor.render-block
-                  ({ children: c }) => readOnly ? <div className="contents" data-pt-block>{c}</div> : <>{c}</>
-                }
-                renderDecorator={
-                  // @terra-test-source docs.authoring.editor.render-decorator
-                  ({ children: c, value: v }) => {
-                    if (v === 'strong') return <strong>{c}</strong>;
-                    if (v === 'em') return <em>{c}</em>;
-                    if (v === 'underline') return <u>{c}</u>;
-                    if (v === 'strike-through') return <s>{c}</s>;
-                    if (v === INLINE_CODE_MARK) return <code>{c}</code>;
-                    return <>{c}</>;
-                  }
-                }
-                renderStyle={
-                  // @terra-test-source docs.authoring.editor.render-style
-                  ({ children: c, schemaType: s }) => renderTextStyle(s.value, c, readOnly)
-                }
-              />
-            </div>
+            <div className={cn('min-h-96', nested && !readOnly && 'min-h-24')}>{canvas}</div>
           </section>
         </BlockContext>
       </EditorProvider>

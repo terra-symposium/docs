@@ -39,6 +39,19 @@ export async function waitForWorkspaceReady(page: Page): Promise<void> {
   await expect(page.locator('[data-docs-shell]').first()).toHaveAttribute('data-loading', 'false', { timeout: 30_000 });
 }
 
+/**
+ * Opens the drawer on compact screens before interacting with the document tree.
+ *
+ * @param page - Workspace page with the responsive sidebar.
+ */
+export async function openWorkspaceTree(page: Page): Promise<void> {
+  if ((page.viewportSize()?.width ?? 0) < 768) {
+    await page.getByRole('button', { name: 'Toggle Sidebar' }).click();
+    await expect(page.getByRole('dialog', { name: 'Sidebar' })).toBeVisible();
+  }
+  await expect(page.getByRole('combobox', { name: 'Tree' })).toBeVisible();
+}
+
 /*//////////////////////////////////////////////////
 TESTS
 //////////////////////////////////////////////////*/

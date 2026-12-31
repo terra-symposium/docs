@@ -9,7 +9,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { expect, test, waitForWorkspaceReady } from '../../harnesses/workspace-support';
+import { expect, openWorkspaceTree, test, waitForWorkspaceReady } from '../../harnesses/workspace-support';
 
 // DATA
 import { XL_VIEWPORT_TEST } from '../../harnesses/workspace-support';
@@ -79,6 +79,7 @@ test.describe('tree management and host capability modes', () => {
   test('tree rename, color, and deletion persist through tree actions', XL_VIEWPORT_TEST, async ({ page: p }) => {
     await p.goto('/workspace-demo/', { waitUntil: 'domcontentloaded' });
     await waitForWorkspaceReady(p);
+    await openWorkspaceTree(p);
     await p.getByRole('combobox', { name: 'Tree' }).click();
     await p.getByRole('option', { name: 'Add tree', exact: true }).click();
     const createDialog = p.getByRole('dialog', { name: 'Add Tree' });

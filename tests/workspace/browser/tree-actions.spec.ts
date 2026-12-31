@@ -9,7 +9,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
-import { expect, test, waitForWorkspaceReady } from '../../harnesses/workspace-support';
+import { expect, openWorkspaceTree, test, waitForWorkspaceReady } from '../../harnesses/workspace-support';
 
 // DATA
 import { XL_VIEWPORT_TEST } from '../../harnesses/workspace-support';
@@ -219,6 +219,7 @@ test.describe('sidebar and page organization actions', () => {
     });
     await p.reload();
     await waitForWorkspaceReady(p);
+    await openWorkspaceTree(p);
     const runtimeMap = p.getByRole('link', { name: 'Runtime map', exact: true });
     await p.getByRole('link', { name: 'Salesphere', exact: true }).click({ modifiers: ['Meta'] });
     await runtimeMap.click({ modifiers: ['Meta'] });
@@ -229,6 +230,13 @@ test.describe('sidebar and page organization actions', () => {
     const prompt = p.getByRole('dialog', { name: 'Merge Leaves' });
     await prompt.getByRole('textbox', { name: 'New leaf title' }).fill('Combined guide');
     await prompt.getByRole('button', { name: 'Save', exact: true }).click();
+    if ((p.viewportSize()?.width ?? 0) < 768) {
+      const drawer = p.getByRole('dialog', { name: 'Sidebar' });
+      await expect(prompt).not.toBeVisible();
+      await expect(runtimeMap).toHaveCount(0);
+      await p.keyboard.press('Escape');
+      await expect(drawer).not.toBeVisible();
+    }
     const mergedView = p.locator('[data-docs-view-root]');
     await expect(mergedView).toContainText('Salesphere helps sales professionals');
     await expect(mergedView).toContainText('The request enters through the Astro application.');

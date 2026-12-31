@@ -455,6 +455,7 @@ const EditorSurfaces = {
     // INIT
     const ContentEditor = useContext(EditorComponent);
     const surface = useContext(EditorSurfaceCtx);
+    const readinessPath = surface?.path || surface?.pathname;
     const editorRefs = {
       toolbar: useAtom($toolbar),
       empty: useRef<EditorRefs>({} as EditorRefs),
@@ -479,7 +480,7 @@ const EditorSurfaces = {
       setInit(false);
       if (!surface) return;
       if (!surface.editor.loaded) return;
-      resetEditorMounts(surface.path, ['root']);
+      resetEditorMounts(readinessPath, ['root']);
       if (surface.parseError) {
         setInit(true);
         return;
@@ -494,11 +495,11 @@ const EditorSurfaces = {
         check(): void {
           const root = body.querySelector<HTMLElement>('[data-content-editor]');
           if (root) {
-            setEditorMount(surface.path, 'root', true);
+            setEditorMount(readinessPath, 'root', true);
             obs.disconnect();
           }
           const mounts = $editorMounts.get();
-          setInit(!!root && mounts.path === surface.path && mounts.expected.length === mounts.mounted.length);
+          setInit(!!root && mounts.path === readinessPath && mounts.expected.length === mounts.mounted.length);
         },
         /**
          * Schedules a readiness check after the next DOM mutation frame.
@@ -513,10 +514,10 @@ const EditorSurfaces = {
       mountObs.queue();
       return () => {
         window.cancelAnimationFrame(frame);
-        setEditorMount(surface.path, 'root', false);
+        setEditorMount(readinessPath, 'root', false);
         obs.disconnect();
       };
-    }, [surface?.path, surface?.parseError, surface?.editor.loaded]);
+    }, [readinessPath, surface?.parseError, surface?.editor.loaded]);
     useEffect(() => {
       let a = true;
       const path = surface?.path;
@@ -543,16 +544,16 @@ const EditorSurfaces = {
       if (!init) return;
       return ((timer: number) => () => {
         window.clearTimeout(timer);
-        if ($editReadyPath.get() === surface?.path) $editReadyPath.set(null);
+        if ($editReadyPath.get() === readinessPath) $editReadyPath.set(null);
         if ($surfaceReady.get() === 'edit') $surfaceReady.set(null);
       })(
         window.setTimeout(() => {
-          $editReadyPath.set(surface?.path || null);
+          $editReadyPath.set(readinessPath || null);
           $surfaceReady.set('edit');
           document.dispatchEvent(new Event('docs:surface-ready'));
         }, 50),
       );
-    }, [init, surface?.path]);
+    }, [init, readinessPath]);
     // Bind editor navigation and media handlers unconditionally before validation.
     const editorRefsForRoot = surface ? surface.refs : editorRefs.empty;
     const mediaInsert = surface?.insert ?? (() => undefined);
@@ -3005,7 +3006,7 @@ function DocsWorkspaceScaffold({
                 loadingState.isSaving ? 'hidden' : isLoading ? 'pointer-events-none absolute inset-0 overflow-hidden opacity-0' : 'block',
               )}
               mode={a}
-              {...(currDoc.path === undefined ? {} : { path: currDoc.path })}
+              path={currDoc.path || currDoc.pathname}
               staticContent={staticContent}
             >
               <EditProvider

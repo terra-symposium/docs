@@ -8,6 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
+import { appendParagraph } from './paragraph.js';
 import { expect } from '@playwright/test';
 import { visualTest as test } from '@terra-symposium/reporting/playwright';
 
@@ -180,10 +181,7 @@ test(
     const marker = `Unsaved toolbar heading ${info.project.name}`;
     await mode(page, 'Edit');
     const editor = page.getByRole('textbox', { name: 'Document editor' }).and(page.locator('[data-pt-editor="true"]:not([data-pt-editor="true"] [data-pt-editor="true"])'));
-    await editor.focus();
-    await page.keyboard.press('Control+End');
-    await page.keyboard.press('Enter');
-    await page.keyboard.insertText(marker);
+    await appendParagraph(editor, marker);
     await expect(editor).toContainText(marker);
     await editor.getByText(marker, { exact: true }).click();
     await page

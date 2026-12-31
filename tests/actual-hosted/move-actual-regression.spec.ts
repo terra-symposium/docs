@@ -14,6 +14,7 @@ import { randomUUID } from 'node:crypto';
 
 // TYPES
 import type { Page } from '@playwright/test';
+import type { DocsHostTreeNode } from '../../src/lib/types.js';
 
 const base = 'http://127.0.0.1:4338';
 const seed = '0-consumer/1-authoring/1-leaf/index.md';
@@ -42,6 +43,23 @@ async function sidebar(page: Page) {
     if (!(await dialog.isVisible())) await page.getByRole('button', { name: 'Toggle Sidebar' }).click();
     await expect(dialog).toBeVisible();
   }
+}
+
+/**
+ * Finds a node in the real navigation payload by canonical path.
+ *
+ * @param nodes Authenticated navigation tree.
+ * @param path Exact node path.
+ *
+ * @return The matching node, or undefined when absent.
+ */
+function findNodeByPath(nodes: DocsHostTreeNode[], path: string): DocsHostTreeNode | undefined {
+  for (const node of nodes) {
+    if (node.path === path) return node;
+    const child = node.children ? findNodeByPath(node.children, path) : undefined;
+    if (child) return child;
+  }
+  return undefined;
 }
 test(
   'actual drag between authored branches persists unique leaf and must not report a failed move',
@@ -190,6 +208,14 @@ test(
       const dest = page.locator(`[data-docs-drop="leaf:${seed}"]`);
       await expect(src).toBeVisible();
       await expect(dest).toBeVisible();
+      const nav = await api<DocsHostTreeNode[]>(page, 'read.doc.list', { type: 'nav', pathname: '/', full: true });
+      const siblingNodes = findNodeByPath(nav, parent)?.children?.filter((node) => node.type === 'leaf') ?? [];
+      const expectedPaths = siblingNodes.map((node) => node.path).filter((siblingPath): siblingPath is string => Boolean(siblingPath));
+      expect(expectedPaths).toContain(path);
+      const targetIndex = expectedPaths.filter((siblingPath) => siblingPath !== path).indexOf(seed);
+      expect(targetIndex, 'the requested destination is present among the current siblings').toBeGreaterThanOrEqual(0);
+      const expectedOrder = expectedPaths.filter((siblingPath) => siblingPath !== path);
+      expectedOrder.splice(targetIndex, 0, path);
       await src.hover();
       const handle = src.getByRole('button', { name: 'Reorder item' });
       await expect(handle).toBeVisible();
@@ -202,12 +228,9 @@ test(
         if (req.op === 'write.doc.reorder') writes.push({ status: r.status(), input: req.input });
       });
       await handle.dragTo(dest, { targetPosition: { x: 15, y: 3 } });
-      await expect.poll(() => writes.length).toBe(2);
+      await expect.poll(() => writes.length).toBe(expectedOrder.length);
       expect(commits).toBe(0);
-      expect(writes).toEqual([
-        { status: 200, input: { path, parent, order: 0, type: 'leaf' } },
-        { status: 200, input: { path: seed, parent, order: 1, type: 'leaf' } },
-      ]);
+      expect(writes).toEqual(expectedOrder.map((expectedPath, order) => ({ status: 200, input: { path: expectedPath, parent, order, type: 'leaf' } })));
       await expect
         .poll(async () => page.locator(`[data-docs-drop="leaf:${path}"],[data-docs-drop="leaf:${seed}"]`).evaluateAll((nodes) => nodes.map((n) => n.getAttribute('data-docs-drop'))))
         .toEqual([`leaf:${path}`, `leaf:${seed}`]);
@@ -215,7 +238,7 @@ test(
         .find((n) => n.path === '0-consumer')
         ?.children?.find((n) => n.path === parent)
         ?.children?.map((n) => n.path);
-      expect(siblingOrder).toEqual([path, seed]);
+      expect(siblingOrder).toEqual(expectedOrder);
       expect((await api<{ source: string }>(page, 'read.doc.get', { id: path })).source).toBe(original.source);
       expect((await api<{ source: string }>(page, 'read.doc.get', { id: seed })).source).toBe(original.source);
       await expect(page).toHaveURL(`${base}/0-consumer/1-authoring/${key}/`);

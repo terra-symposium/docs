@@ -8,6 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
+import { appendParagraph } from './paragraph.js';
 import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import { visualTest as test } from '@terra-symposium/reporting/playwright';
@@ -110,10 +111,7 @@ function actions(page: Page) {
  * @param text Unique scenario marker to type.
  */
 async function appendLine(page: Page, text: string): Promise<void> {
-  await editor(page).focus();
-  await page.keyboard.press('Control+End');
-  await page.keyboard.press('Enter');
-  await page.keyboard.insertText(text);
+  await appendParagraph(editor(page), text);
 }
 
 /**
@@ -176,9 +174,9 @@ async function withFixture(page: Page, info: TestInfo, purpose: string, action: 
     ).ok(),
     `create unique hosted fixture ${fixture.path}`,
   ).toBeTruthy();
-  await page.goto(`${base}${fixture.route}`);
-  await expect(page.locator('[data-docs-shell]').first()).toHaveAttribute('data-loading', 'false');
   try {
+    await page.goto(`${base}${fixture.route}`);
+    await expect(page.locator('[data-docs-shell]').first()).toHaveAttribute('data-loading', 'false');
     await page.getByRole('combobox', { name: 'Mode' }).click();
     await page.getByRole('option', { name: 'Edit', exact: true }).click();
     await expect(page.locator('[data-docs-shell]').first()).toHaveAttribute('data-loading', 'false');
@@ -224,6 +222,23 @@ function findNode(nodes: DocsHostTreeNode[], title: string): DocsHostTreeNode | 
   for (const node of nodes) {
     if (node.title === title) return node;
     const child = node.children ? findNode(node.children, title) : undefined;
+    if (child) return child;
+  }
+  return undefined;
+}
+
+/**
+ * Locates an authorised navigation node by its exact canonical path.
+ *
+ * @param nodes Authorised navigation nodes to inspect.
+ * @param path Exact path from the real navigation payload.
+ *
+ * @return The matching node, or undefined when absent.
+ */
+function findNodeByPath(nodes: DocsHostTreeNode[], path: string): DocsHostTreeNode | undefined {
+  for (const node of nodes) {
+    if (node.path === path) return node;
+    const child = node.children ? findNodeByPath(node.children, path) : undefined;
     if (child) return child;
   }
   return undefined;
@@ -340,9 +355,9 @@ test(
       const create = page.getByRole('dialog', { name: 'Add Leaf' });
       await create.getByRole('textbox', { name: 'Leaf title', exact: true }).fill(originalTitle);
       await create.getByRole('button', { name: 'Save', exact: true }).click();
-      const created = findNode(await readTree(page), originalTitle);
-      expect(created?.path).toBeTruthy();
-      path = created?.path;
+      await expect.poll(async () => findNode(await readTree(page), originalTitle)?.path ?? '').not.toBe('');
+      path = findNode(await readTree(page), originalTitle)?.path;
+      expect(path).toBeTruthy();
       await page.getByRole('link', { name: originalTitle, exact: true }).click({ button: 'right' });
       await page.getByRole('menuitem', { name: 'Rename leaf', exact: true }).click();
       const rename = page.getByRole('dialog', { name: 'Rename leaf' });
@@ -383,7 +398,7 @@ test(
   'actual navigation moves a uniquely titled hosted leaf between authorised branches',
   { annotation: { type: 'description', description: 'Drag a unique hosted leaf between authorised branches and verify both successful reorder requests and the persisted destination document.' } },
   async ({ page }, info) => {
-    const moveResponses: Array<{ op: string; status: number; body: unknown }> = [];
+    const moveResponses: Array<{ op: string; status: number; input: Record<string, unknown>; body: unknown }> = [];
     const responseTasks: Promise<void>[] = [];
     page.on('response', (response) => {
       const request = response.request();
@@ -395,6 +410,7 @@ test(
         return;
       }
       if (typeof op !== 'string' || !op.startsWith('write.doc.')) return;
+      const input = request.postDataJSON()?.input;
       responseTasks.push(
         (async () => {
           let body: unknown;
@@ -403,7 +419,7 @@ test(
           } catch {
             body = null;
           }
-          moveResponses.push({ op, status: response.status(), body });
+          moveResponses.push({ op, status: response.status(), input: input as Record<string, unknown>, body });
         })(),
       );
     });
@@ -423,8 +439,18 @@ test(
       await expect.poll(async () => findNode(await readTree(page), title)?.path ?? '').not.toBe('');
       path = findNode(await readTree(page), title)?.path;
       expect(path).toBeTruthy();
+      const targetPath = '0-consumer/0-installation/0-getting-started.mdx';
+      const destination = findNodeByPath(await readTree(page), '0-consumer/0-installation');
+      const expectedPaths = (destination?.children ?? [])
+        .filter((node) => node.type === 'leaf')
+        .map((node) => node.path)
+        .filter((nodePath): nodePath is string => Boolean(nodePath));
+      const targetIndex = expectedPaths.indexOf(targetPath);
+      expect(targetIndex, 'destination target exists in the authenticated navigation tree').toBeGreaterThanOrEqual(0);
+      const sourcePath = path!;
+      expectedPaths.splice(targetIndex, 0, sourcePath);
       await page.locator('[data-docs-drop="branch:0-consumer/0-installation"]').click();
-      const tgt = page.locator('[data-docs-drop="leaf:0-consumer/0-installation/0-getting-started.mdx"]');
+      const tgt = page.locator(`[data-docs-drop="leaf:${targetPath}"]`);
       await expect(tgt).toBeVisible();
       await page
         .locator('[data-docs-drop^="leaf:"]')
@@ -433,18 +459,24 @@ test(
         .getByRole('button', { name: 'Reorder item' })
         .dragTo(tgt, { targetPosition: { x: 12, y: 8 } });
       await expect.poll(async () => findNode(await readTree(page), title)?.path ?? '').toContain('0-consumer/0-installation/');
-      await expect.poll(() => moveResponses.filter(({ op }) => op === 'write.doc.reorder').length).toBe(2);
+      const moved = findNode(await readTree(page), title);
+      if (moved?.path) path = moved.path;
+      expect(moved?.path).toBeTruthy();
+      const movedIndex = expectedPaths.indexOf(sourcePath);
+      expect(movedIndex).toBeGreaterThanOrEqual(0);
+      expectedPaths[movedIndex] = moved!.path!;
+      await expect.poll(() => moveResponses.filter(({ op }) => op === 'write.doc.reorder').length).toBe(expectedPaths.length);
       await Promise.all(responseTasks);
-      expect(moveResponses.filter(({ op }) => op === 'write.doc.reorder').map(({ status }) => status)).toEqual([200, 200]);
+      const reorderResponses = moveResponses.filter(({ op }) => op === 'write.doc.reorder');
+      expect(reorderResponses.map(({ status }) => status)).toEqual(expectedPaths.map(() => 200));
+      expect(reorderResponses.map(({ input }) => input)).toEqual(expectedPaths.map((expectedPath, order) => ({ path: expectedPath, parent: '0-consumer/0-installation', order, type: 'leaf' })));
       await info.attach('move-api-trace', { body: JSON.stringify(moveResponses, null, 2), contentType: 'application/json' });
       await expect(page.getByText('Move failed', { exact: true })).toHaveCount(0);
-      const moved = findNode(await readTree(page), title);
-      expect(moved?.path).toBeTruthy();
       expect(await readDoc(page, moved?.path ?? '')).not.toBeNull();
-      path = moved?.path;
       await snapshot(page, info);
     } finally {
-      if (path) await invoke(page, 'write.doc.rm', { path });
+      const persistedPath = findNode(await readTree(page).catch(() => []), title)?.path;
+      for (const cleanupPath of new Set([path, persistedPath].filter((candidate): candidate is string => Boolean(candidate)))) await invoke(page, 'write.doc.rm', { path: cleanupPath });
     }
   },
 );

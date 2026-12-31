@@ -8,6 +8,7 @@ IMPORTS
 //////////////////////////////////////////////////*/
 
 // API
+import { appendParagraph } from './paragraph.js';
 import { expect } from '@playwright/test';
 import { visualTest as test } from '@terra-symposium/reporting/playwright';
 import { randomUUID } from 'node:crypto';
@@ -90,14 +91,9 @@ async function mode(page: Page, val: 'Edit' | 'View') {
  * @param select Whether to select its text for formatting.
  */
 async function append(page: Page, text: string, select = false) {
-  await body(page).focus();
-  await page.keyboard.press('Control+End');
-  await page.keyboard.press('Enter');
-  await page.keyboard.insertText(text);
+  await appendParagraph(body(page), text);
   await expect(body(page).getByText(text, { exact: true })).toBeVisible();
   if (select) {
-    await body(page).getByText(text, { exact: true }).click();
-    await page.keyboard.press('End');
     await page.keyboard.press('Shift+Home');
     await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe(text);
   }
@@ -286,8 +282,6 @@ test(
   async ({ page, visuals }, info) => {
     await withLeaf(page, async (path) => {
       await append(page, 'Mark plain');
-      await body(page).getByText('Mark plain', { exact: true }).click();
-      await page.keyboard.press('End');
       await page.keyboard.press('Control+Shift+ArrowLeft');
       await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe('plain');
       await controls(page).getByRole('button', { name: 'Bold', exact: true }).click();

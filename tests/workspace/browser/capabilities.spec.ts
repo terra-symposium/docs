@@ -18,6 +18,17 @@ import { XL_VIEWPORT_TEST } from '../../harnesses/workspace-support';
 TESTS
 //////////////////////////////////////////////////*/
 
+test.describe('server-rendered mode control', () => {
+  test.use({ javaScriptEnabled: false });
+  test('read-only mode is labelled and disabled before hydration', async ({ page }) => {
+    await page.goto('/workspace-readonly/');
+    const mode = page.getByRole('combobox', { name: 'Mode' });
+    await expect(mode).toBeVisible();
+    await expect(mode).toHaveText('View');
+    await expect(mode).toBeDisabled();
+  });
+});
+
 test.describe('tree management and host capability modes', () => {
   test('tree creation is retained, and menus remain keyboard accessible and portaled', XL_VIEWPORT_TEST, async ({ page: p }) => {
     await p.setViewportSize({ width: 1280, height: 900 });

@@ -263,10 +263,15 @@ function ToolbarModeSelect({
   editable: boolean;
   size?: 'sm' | 'xs';
 }): JSX.Element {
+  // The server can show the current mode before the Select handlers are mounted.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   return (
     <Select
       size={size}
-      disabled={disabled}
+      disabled={!mounted || disabled}
       value={mode}
       onValueChange={(v) => {
         const n = (v || 'view') as Mode;
@@ -276,7 +281,7 @@ function ToolbarModeSelect({
       }}
     >
       <SelectTrigger aria-label="Mode" width="fit">
-        <SelectVal placeholder="Mode" />
+        <SelectVal>{mode.charAt(0).toUpperCase() + mode.slice(1)}</SelectVal>
       </SelectTrigger>
       <SelectContent align="start">
         {(editable ? ['view', 'edit', 'attachments'] : ['view', 'attachments']).map((o) => (

@@ -9,6 +9,7 @@ IMPORTS
 
 // API
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -19,6 +20,14 @@ import * as Docs from '@terra-symposium/docs';
 /*//////////////////////////////////////////////////
 TESTS
 //////////////////////////////////////////////////*/
+
+test('legacy authoring export names resolve to the migrated reader MDX sources', () => {
+  for (const name of ['authoring/structure.md', 'authoring/frontmatter.md', 'authoring/syntax.md', 'authoring/blocks.md', 'authoring/examples.md', 'configuration/component.md']) {
+    const url = import.meta.resolve(`@terra-symposium/docs/${name}`);
+    assert.ok(url.endsWith('.mdx'), name);
+    assert.match(readFileSync(new URL(url), 'utf8'), /^---\n/);
+  }
+});
 
 // @terra-test-id docs.authoring.math.inline.render
 // @terra-test-id docs.authoring.math.katex-render

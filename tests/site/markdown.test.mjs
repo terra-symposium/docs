@@ -130,6 +130,10 @@ test('root-relative raw Markdown routes are mounted without changing code or rem
     '```',
   ].join('\n');
   assert.equal(siteImageUrls(src, '/guide/page.md'), src);
+  const marker = ['{/* prettier-ignore */}', '```mdx', '{/* prettier-ignore */}', '```'].join('\n');
+  assert.equal(siteImageUrls(marker, '/guide/page.md'), marker);
+  assert.equal(siteImageUrls(marker, '/guide/page.mdx'), ['<!-- prettier-ignore -->', '```mdx', '{/* prettier-ignore */}', '```'].join('\n'));
+
   assert.equal(
     siteImageUrls(src, '/guide/page.md', '/preview/'),
     [

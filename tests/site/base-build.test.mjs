@@ -58,11 +58,30 @@ test('built Docs consumer serves its routes, bundles, search index, and copied a
     });
     assert.equal(build.status, 0, `${build.stdout}\n${build.stderr}`);
 
+    for (const route of [
+      '0-consumer/0-installation/1-component',
+      '0-consumer/0-installation/2-storage',
+      '0-consumer/0-installation/3-deploy',
+      '0-consumer/1-authoring/2-blocks',
+      '0-consumer/2-audience-profiles/0-product',
+      '0-consumer/2-audience-profiles/1-consumer',
+      '0-consumer/2-audience-profiles/3-university',
+    ]) {
+      const page = await readFile(join(output, route, 'index.html'), 'utf8');
+      assert.match(page, /<h1[^>]*>/);
+      // Hidden reader routes are intentionally absent from sidebar links but retain their native current path.
+      assert.ok(page.includes(`/preview/${route}/`), `${route} retains its mounted current path`);
+    }
     const html = await readFile(join(output, '0-consumer/1-authoring/2-blocks/index.html'), 'utf8');
     assert.match(html, /href="\/preview\/0-consumer\/1-authoring\/2-blocks\/"/);
     // Generated examples and JSX-only guidance must also preserve the native deployment base.
     assert.match(html, /src="\/preview\/_docs\/assets\/0-consumer\/1-authoring\/2-blocks\/_formatting\.png"/);
     assert.doesNotMatch(html, /(?:href|src)="\/(?:0-consumer\/|_docs\/assets\/)/);
+    assert.doesNotMatch(html, /<span>\{\/\* prettier-ignore \*\/\}<\/span>/);
+    assert.doesNotMatch(html, /No generated block guidance is available/);
+    assert.match(await readFile(join(output, '0-consumer/2-audience-profiles/1-consumer/index.html'), 'utf8'), /role="tablist"/);
+    assert.match(await readFile(join(output, '0-consumer/2-audience-profiles/3-university/index.html'), 'utf8'), /data-docs-node-block=/);
+
     const reference = await readFile(join(output, '1-developer/1-components/2-blocks/08-images/index.html'), 'utf8');
     assert.match(reference, /href="\/preview\/0-consumer\/1-authoring\/2-blocks\/"/);
     assert.doesNotMatch(reference, /(?:href|src)="\/(?:0-consumer\/|1-developer\/|_docs\/assets\/)/);

@@ -98,7 +98,8 @@ const pageInputs = import.meta.glob<string>('/docs/**/*.{md,mdx}', {
 });
 // Repository-authored MDX is compiled by Astro so imports resolve through Vite's build graph.
 // The parallel raw glob above remains the source of truth for downloads and metadata.
-const mdxContentInputs = import.meta.glob<MDXContent>('/docs/**/*.mdx', {
+// The generated Blocks guidance leaf intentionally uses the Docs renderer so its shared block registry and live controls remain available.
+const mdxContentInputs = import.meta.glob<MDXContent>(['/docs/**/*.mdx', '!/docs/0-consumer/1-authoring/2-blocks/index.mdx'], {
   eager: true,
   import: 'Content',
 });

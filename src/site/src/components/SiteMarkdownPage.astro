@@ -34,7 +34,7 @@ const base = import.meta.env.BASE_URL;
 const currPage = pageForSlug(slug);
 const MdxContent = currPage?.mdxContent;
 const hue = hueForPage(currPage);
-const blockGuidanceEntries = currPage?.file.endsWith('/0-consumer/1-authoring/2-blocks/index.md')
+const blockGuidanceEntries = currPage?.slug === '0-consumer/1-authoring/2-blocks'
   ? blockApi
   : undefined;
 const layoutProps = {

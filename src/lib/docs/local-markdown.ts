@@ -108,6 +108,9 @@ export function siteImageUrls(markdown: string, srcPath: string, base = '/'): st
           return line;
         }
         if (fence) return line;
+        // The generated MDX guide is rendered by Docs' Markdown viewer; normalize only its authoring marker.
+        if (srcPath.toLowerCase().endsWith('.mdx') && line.trim() === '{/* prettier-ignore */}') return line.replace('{/* prettier-ignore */}', '<!-- prettier-ignore -->');
+
         // @terra-test-source docs.site.local-markdown.rewrite-images.reference
         const rewrite = (match: string, opener: string, tgt: string, closer: string) => {
           if (/^(?:[a-z][a-z\d+.-]*:|\/\/|\/|#)/i.test(tgt)) return match;

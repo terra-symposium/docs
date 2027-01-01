@@ -87,7 +87,7 @@ The workspace `.zed/tasks.json` task tagged `bash-script` runs a selected README
 | `pnpm test`                      | Run unit and browser tests.             |
 | `pnpm run hygiene:all`           | Run full repository hygiene checks.     |
 
-The Blocks API generator runs before library compilation and writes `dist/cache/blocks-api.json`. After changing its annotated source, run `pnpm run blocks:api` and inspect the rendered [Blocks guide](docs/0-consumer/1-authoring/2-blocks/index.md).
+The Blocks API generator runs before library compilation and writes `dist/cache/blocks-api.json`. After changing its annotated source, run `pnpm run blocks:api` and inspect the rendered [Blocks guide](docs/0-consumer/1-authoring/2-blocks/index.mdx).
 
 `config/tests.json` declares unit, local/published browser and actual-hosted browser suites. The actual-hosted suite uses an exclusively disposable local PostgreSQL cluster; see `tests/actual-hosted/README.md` for guarded cloud test instructions. The source map in `config/test-coverage.json` covers selected complete files, not all repository functions. Playwright `--list` confirms test selection, not execution.
 

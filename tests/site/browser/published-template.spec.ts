@@ -182,3 +182,48 @@ test(
     await snap(page, info);
   },
 );
+
+test('Published template — migrated Blocks guide retains interactive guidance', async ({ page }, info) => {
+  await open(page, '/0-consumer/1-authoring/2-blocks/');
+  const trigger = page.getByRole('button', { name: 'Frontmatter example', exact: true });
+  await trigger.click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  const guidance = page.locator('.block-guidance').first();
+  await expect(guidance).toBeVisible();
+  const code = guidance.getByRole('tab', { name: /Code \(MDX\)/ });
+  await code.click();
+  await expect(code).toHaveAttribute('aria-selected', 'true');
+  await guidance.getByRole('tab', { name: /Rendered/ }).click();
+  await expect(guidance.getByRole('tab', { name: /Rendered/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText('{/* prettier-ignore */}', { exact: true })).toHaveCount(0);
+  await snap(page, info);
+});
+
+test('Published template — migrated consumer guide retains keyboard tabs and image', async ({ page }, info) => {
+  await open(page, '/0-consumer/2-audience-profiles/1-consumer/');
+  const markdown = page.getByRole('tab', { name: 'Markdown', exact: true });
+  const ui = page.getByRole('tab', { name: 'User interface', exact: true });
+  await expect(ui).toHaveAttribute('aria-selected', 'true');
+  await markdown.click();
+  await expect(page.getByRole('tabpanel', { name: 'Markdown' })).toBeVisible();
+  await markdown.press('ArrowLeft');
+  await expect(ui).toHaveAttribute('aria-selected', 'true');
+  const img = page.getByRole('img', { name: 'The Text menu open with Heading 2 available' });
+  await expect(img).toHaveAttribute('src', '/_docs/assets/0-consumer/1-authoring/2-blocks/_block-type-menu.png');
+  await img.evaluate((el: HTMLImageElement) => el.decode());
+  await img.scrollIntoViewIfNeeded();
+  await snap(page, info);
+});
+
+test('Published template — migrated university guide retains diagram nodes and edges', async ({ page }, info) => {
+  await open(page, '/0-consumer/2-audience-profiles/3-university/');
+  const diagram = page.locator('[data-docs-editor-block="Nodes"]').first();
+  await expect(diagram).toBeVisible();
+  await expect(diagram.locator('.react-flow__node')).toHaveCount(5);
+  await expect(diagram.locator('.react-flow__edge')).toHaveCount(4);
+  await expect(diagram.getByText('Read sources', { exact: true })).toBeVisible();
+  await expect(diagram.getByText('Repair and repeat', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-docs-node-error]')).toHaveCount(0);
+  await diagram.scrollIntoViewIfNeeded();
+  await snap(page, info);
+});

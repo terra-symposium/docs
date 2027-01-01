@@ -36,17 +36,17 @@
   "exports": {
     "./authoring/authoring.md": "./docs/0-consumer/1-authoring/1-leaf.mdx",
     "./authoring/ideology.md": "./docs/0-consumer/1-authoring/1-leaf.mdx",
-    "./authoring/structure.md": "./docs/0-consumer/1-authoring/2-blocks/index.md",
-    "./authoring/frontmatter.md": "./docs/0-consumer/1-authoring/2-blocks/index.md",
+    "./authoring/structure.md": "./docs/0-consumer/1-authoring/2-blocks/index.mdx",
+    "./authoring/frontmatter.md": "./docs/0-consumer/1-authoring/2-blocks/index.mdx",
     "./authoring/tree-handling.md": "./docs/0-consumer/1-authoring/0-tree/index.mdx",
     "./authoring/posterity.md": "./docs/0-consumer/1-authoring/1-leaf.mdx",
     "./authoring/validation.md": "./docs/0-consumer/1-authoring/3-tasks/index.mdx",
     "./authoring/tasks.md": "./docs/0-consumer/1-authoring/3-tasks/index.mdx",
-    "./authoring/syntax.md": "./docs/0-consumer/1-authoring/2-blocks/index.md",
-    "./authoring/blocks.md": "./docs/0-consumer/1-authoring/2-blocks/index.md",
+    "./authoring/syntax.md": "./docs/0-consumer/1-authoring/2-blocks/index.mdx",
+    "./authoring/blocks.md": "./docs/0-consumer/1-authoring/2-blocks/index.mdx",
     "./authoring/composing.md": "./docs/0-consumer/1-authoring/1-leaf.mdx",
-    "./authoring/examples.md": "./docs/0-consumer/1-authoring/2-blocks/index.md",
-    "./configuration/component.md": "./docs/0-consumer/0-installation/1-component.md",
+    "./authoring/examples.md": "./docs/0-consumer/1-authoring/2-blocks/index.mdx",
+    "./configuration/component.md": "./docs/0-consumer/0-installation/1-component.mdx",
     ".": {
       "types": "./dist/lib/lib/index.d.ts",
       "import": "./dist/lib/lib/index.js"

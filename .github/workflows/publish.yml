@@ -4,6 +4,17 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - .github/workflows/publish.yml
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package to release
+        required: true
+        type: choice
+        default: docs
+        options:
+          - docs
 
 permissions:
   contents: read
@@ -11,6 +22,7 @@ permissions:
 
 jobs:
   release-skills:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -41,6 +53,14 @@ jobs:
       - run: cd packages/skills && npm publish --access public
         if: steps.version.outputs.published != 'true'
   release:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && inputs.package == 'docs'))
+    permissions:
+      contents: read
+      id-token: write
+      security-events: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -68,10 +88,17 @@ jobs:
           fi
       - run: pnpm install --frozen-lockfile
         if: steps.version.outputs.published != 'true'
-      - name: Run full repository hygiene
-        run: pnpm run hygiene:all
-        if: steps.version.outputs.published != 'true'
       - run: pnpm run build
+        if: steps.version.outputs.published != 'true'
+      - name: Run full repository hygiene
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_HYGIENE_GH_TOKEN || github.token }}
+        run: |
+          if ! gh auth status --hostname github.com >/dev/null 2>&1; then
+            echo "Release Hygiene requires authenticated GitHub CLI access." >&2
+            exit 1
+          fi
+          pnpm run hygiene:all
         if: steps.version.outputs.published != 'true'
       - run: npm --version && npm publish --access public --loglevel verbose
         if: steps.version.outputs.published != 'true'

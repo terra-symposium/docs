@@ -2,6 +2,12 @@
  * src/site/static-aliases.mjs
  * Adds compatibility URLs to static output without creating catalog entries.
  */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { lstatSync, realpathSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join, posix } from 'node:path';
@@ -11,26 +17,29 @@ const pagePath = /^\/(?:[a-z0-9][a-z0-9_-]*\/)+$/;
 /**
  * Inspect only the validated path components under the resolved build root.
  * A missing source suffix can be created. Targets must already be ordinary pages.
+ *
  * @param root Physical Astro output directory.
  * @param route Validated local page path.
- * @param target Whether this route must exist as a canonical page.
+ * @param tgt Whether this route must exist as a canonical page.
  */
-function checkPagePath(root, route, target) {
+function checkPagePath(root, route, tgt) {
   let folder = root;
   for (const segment of route.slice(1, -1).split('/')) {
     folder = join(folder, segment);
     const entry = lstatSync(folder, { throwIfNoEntry: false });
-    if (!entry && !target) return;
+    if (!entry && !tgt) return;
     if (!entry?.isDirectory()) throw new Error('Expected a real Docs directory: ' + folder);
   }
   const index = lstatSync(join(folder, 'index.html'), { throwIfNoEntry: false });
-  if (target && !index?.isFile()) throw new Error('Missing regular Docs page: ' + route);
-  if (!target && index) throw new Error('Occupied Docs alias: ' + route);
+  if (tgt && !index?.isFile()) throw new Error('Missing regular Docs page: ' + route);
+  if (!tgt && index) throw new Error('Occupied Docs alias: ' + route);
 }
 
 /**
  * Emit only local, one-hop aliases after Astro has written pages and public files.
+ *
  * @param aliases Consumer docs.staticAliases pairs, relative to the site base.
+ *
  * @returns Astro integration for directory-format builds.
  */
 export function staticAliases(aliases = []) {
@@ -56,8 +65,11 @@ export function staticAliases(aliases = []) {
         }
         for (const { folder, href } of pending.values()) {
           await mkdir(folder, { recursive: true });
-          const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Page moved</title><meta name="robots" content="noindex"><link rel="canonical" href="${href}"><a href="${href}">Continue to the new page</a><script>location.replace(document.querySelector('a').href + location.search + location.hash)</script></html>`;
-          await writeFile(join(folder, 'index.html'), html, { flag: 'wx' });
+          await writeFile(
+            join(folder, 'index.html'),
+            `<!doctype html><html lang="en"><meta charset="utf-8"><title>Page moved</title><meta name="robots" content="noindex"><link rel="canonical" href="${href}"><a href="${href}">Continue to the new page</a><script>location.replace(document.querySelector('a').href + location.search + location.hash)</script></html>`,
+            { flag: 'wx' },
+          );
         }
       },
     },

@@ -231,11 +231,10 @@ test.describe('sidebar and page organization actions', () => {
     await prompt.getByRole('textbox', { name: 'New leaf title' }).fill('Combined guide');
     await prompt.getByRole('button', { name: 'Save', exact: true }).click();
     if ((p.viewportSize()?.width ?? 0) < 768) {
-      const drawer = p.getByRole('dialog', { name: 'Sidebar' });
       await expect(prompt).not.toBeVisible();
       await expect(runtimeMap).toHaveCount(0);
       await p.keyboard.press('Escape');
-      await expect(drawer).not.toBeVisible();
+      await expect(p.getByRole('dialog', { name: 'Sidebar' })).not.toBeVisible();
     }
     const mergedView = p.locator('[data-docs-view-root]');
     await expect(mergedView).toContainText('Salesphere helps sales professionals');

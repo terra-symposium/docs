@@ -8288,6 +8288,28 @@
           "file": "tests/workspace/tree.test.mjs"
         }
       ]
+    },
+    {
+      "id": "docs.authoring.editor.memo.nodes",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.authoring.editor.plugin.render-block",
+          "file": "tests/authoring/browser/docs/registry.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.authoring.editor.memo.canvas",
+      "source": "src/components/docs/editor.tsx",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.actual-hosted.table-cells-accessible",
+          "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        }
+      ]
     }
   ]
 }

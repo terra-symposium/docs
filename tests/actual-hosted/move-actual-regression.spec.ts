@@ -208,14 +208,16 @@ test(
       const dest = page.locator(`[data-docs-drop="leaf:${seed}"]`);
       await expect(src).toBeVisible();
       await expect(dest).toBeVisible();
-      const nav = await api<DocsHostTreeNode[]>(page, 'read.doc.list', { type: 'nav', pathname: '/', full: true });
-      const siblingNodes = findNodeByPath(nav, parent)?.children?.filter((node) => node.type === 'leaf') ?? [];
-      const expectedPaths = siblingNodes.map((node) => node.path).filter((siblingPath): siblingPath is string => Boolean(siblingPath));
+      const expectedPaths = (
+        findNodeByPath(await api<DocsHostTreeNode[]>(page, 'read.doc.list', { type: 'nav', pathname: '/', full: true }), parent)?.children?.filter((node) => node.type === 'leaf') ?? []
+      )
+        .map((node) => node.path)
+        .filter((siblingPath): siblingPath is string => Boolean(siblingPath));
       expect(expectedPaths).toContain(path);
-      const targetIndex = expectedPaths.filter((siblingPath) => siblingPath !== path).indexOf(seed);
-      expect(targetIndex, 'the requested destination is present among the current siblings').toBeGreaterThanOrEqual(0);
+      const tgtIndex = expectedPaths.filter((siblingPath) => siblingPath !== path).indexOf(seed);
+      expect(tgtIndex, 'the requested destination is present among the current siblings').toBeGreaterThanOrEqual(0);
       const expectedOrder = expectedPaths.filter((siblingPath) => siblingPath !== path);
-      expectedOrder.splice(targetIndex, 0, path);
+      expectedOrder.splice(tgtIndex, 0, path);
       await src.hover();
       const handle = src.getByRole('button', { name: 'Reorder item' });
       await expect(handle).toBeVisible();

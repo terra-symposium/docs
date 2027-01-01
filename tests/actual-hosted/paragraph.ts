@@ -3,18 +3,29 @@
  * Shared keyboard setup for real hosted toolbar scenarios.
  */
 
-import { expect, type Locator } from '@playwright/test';
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
+import { expect } from '@playwright/test';
+
+// TYPES
+import type { Locator } from '@playwright/test';
 
 /**
  * Verify the browser caret is at the end of the final paragraph before splitting it.
  *
  * @param editor Top-level editable document.
  * @param text Standalone marker for this scenario.
+ *
+ * @return Completion after verifying the new paragraph.
  */
 export async function appendParagraph(editor: Locator, text: string) {
   const paragraphs = editor.locator('[data-style="normal"] > p');
   const last = paragraphs.last();
   const count = await paragraphs.count();
+  expect(count).toBeGreaterThan(0);
   // The authored page may end with a heading or table. Click the last line of the paragraph itself.
   await last.click({ position: await last.evaluate((p) => ({ x: 2, y: p.clientHeight - 2 })) });
   await editor.press('End');

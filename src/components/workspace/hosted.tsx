@@ -37,7 +37,7 @@ import { dirname, docsRootPath } from '../../lib/runtime/shared.js';
 import { isDocBody } from '../../lib/runtime/schema.js';
 import { applyHue } from '@terra-symposium/styling';
 import { docsHueStyle } from '../../lib/docs/hue-style.js';
-import { useEffect, useRef, useState, useMemo, useCallback, useContext, useLayoutEffect } from 'react';
+import { createElement, useEffect, useRef, useState, useMemo, useCallback, useContext, useLayoutEffect } from 'react';
 import { toast } from 'sonner';
 import { toImgAlt, toImgMd } from '../docs/blocks/index.js';
 import { toHeadingId } from '../docs/heading.js';
@@ -415,7 +415,6 @@ const navigateHeading = (id: string, text: string): void => {
  * @return The read-only editor view for the supplied document body.
  */
 function View({ body, blocks, resetKey }: { body: DocBody; blocks?: DocsBlockOpts | undefined; resetKey?: string }): JSX.Element {
-  const ContentEditor = useContext(EditorComponent);
   useEffect(() => {
     return ((timer: number) => () => {
       window.clearTimeout(timer);
@@ -429,7 +428,7 @@ function View({ body, blocks, resetKey }: { body: DocBody; blocks?: DocsBlockOpt
   }, [resetKey, useTransitionState()]);
   return (
     <Suspense fallback={<div aria-hidden="true" data-docs-view-loading />}>
-      <ContentEditor content={body as unknown as PortableTextBlock[]} readOnly {...(blocks ? { blocks } : {})} {...(resetKey !== undefined ? { resetKey } : {})} />
+      {createElement(useContext(EditorComponent), { content: body as unknown as PortableTextBlock[], readOnly: true, ...(blocks ? { blocks } : {}), ...(resetKey !== undefined ? { resetKey } : {}) })}
     </Suspense>
   );
 }
@@ -453,10 +452,10 @@ const EditorSurfaces = {
    */
   Edit({ blocks, className, editable = false }: { blocks?: DocsBlockOpts | undefined; className?: string; editable?: boolean }): JSX.Element {
     // INIT
-    const ContentEditor = useContext(EditorComponent);
     const surface = useContext(EditorSurfaceCtx);
     const readinessPath = surface?.path || surface?.pathname;
     const editorRefs = {
+      ContentEditor: useContext(EditorComponent),
       toolbar: useAtom($toolbar),
       empty: useRef<EditorRefs>({} as EditorRefs),
     };
@@ -2127,7 +2126,7 @@ const EditorSurfaces = {
           </>
         ) : (
           <Suspense fallback={<div aria-hidden="true" data-docs-editor-loading />}>
-            <ContentEditor
+            <editorRefs.ContentEditor
               className="!my-0"
               contentClassName="!mx-0 w-full max-w-none !text-[inherit] !leading-[inherit]"
               content={(isDocBody(editor.draft.content) ? editor.draft.content : undefined) as unknown as Content}

@@ -410,7 +410,6 @@ test(
         return;
       }
       if (typeof op !== 'string' || !op.startsWith('write.doc.')) return;
-      const input = request.postDataJSON()?.input;
       responseTasks.push(
         (async () => {
           let body: unknown;
@@ -419,7 +418,7 @@ test(
           } catch {
             body = null;
           }
-          moveResponses.push({ op, status: response.status(), input: input as Record<string, unknown>, body });
+          moveResponses.push({ op, status: response.status(), input: request.postDataJSON()?.input as Record<string, unknown>, body });
         })(),
       );
     });
@@ -439,18 +438,17 @@ test(
       await expect.poll(async () => findNode(await readTree(page), title)?.path ?? '').not.toBe('');
       path = findNode(await readTree(page), title)?.path;
       expect(path).toBeTruthy();
-      const targetPath = '0-consumer/0-installation/0-getting-started.mdx';
-      const destination = findNodeByPath(await readTree(page), '0-consumer/0-installation');
-      const expectedPaths = (destination?.children ?? [])
+      const tgtPath = '0-consumer/0-installation/0-getting-started.mdx';
+      const expectedPaths = (findNodeByPath(await readTree(page), '0-consumer/0-installation')?.children ?? [])
         .filter((node) => node.type === 'leaf')
         .map((node) => node.path)
         .filter((nodePath): nodePath is string => Boolean(nodePath));
-      const targetIndex = expectedPaths.indexOf(targetPath);
-      expect(targetIndex, 'destination target exists in the authenticated navigation tree').toBeGreaterThanOrEqual(0);
-      const sourcePath = path!;
-      expectedPaths.splice(targetIndex, 0, sourcePath);
+      const tgtIndex = expectedPaths.indexOf(tgtPath);
+      expect(tgtIndex, 'destination target exists in the authenticated navigation tree').toBeGreaterThanOrEqual(0);
+      const srcPath = path!;
+      expectedPaths.splice(tgtIndex, 0, srcPath);
       await page.locator('[data-docs-drop="branch:0-consumer/0-installation"]').click();
-      const tgt = page.locator(`[data-docs-drop="leaf:${targetPath}"]`);
+      const tgt = page.locator(`[data-docs-drop="leaf:${tgtPath}"]`);
       await expect(tgt).toBeVisible();
       await page
         .locator('[data-docs-drop^="leaf:"]')
@@ -462,7 +460,7 @@ test(
       const moved = findNode(await readTree(page), title);
       if (moved?.path) path = moved.path;
       expect(moved?.path).toBeTruthy();
-      const movedIndex = expectedPaths.indexOf(sourcePath);
+      const movedIndex = expectedPaths.indexOf(srcPath);
       expect(movedIndex).toBeGreaterThanOrEqual(0);
       expectedPaths[movedIndex] = moved!.path!;
       await expect.poll(() => moveResponses.filter(({ op }) => op === 'write.doc.reorder').length).toBe(expectedPaths.length);

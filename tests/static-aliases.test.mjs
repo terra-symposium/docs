@@ -2,6 +2,12 @@
  * tests/static-aliases.test.mjs
  * Exercise the static build hook against an isolated output directory.
  */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,24 +23,23 @@ test('static aliases preserve site base, query and fragment without adding navig
   mkdirSync(join(root, 'new'));
   writeFileSync(join(root, 'new/index.html'), 'page');
   const pages = [{ pathname: 'new/' }];
-  const dir = pathToFileURL(root + sep);
-  await staticAliases([['/old/guide/', '/new/']]).hooks['astro:build:done']({ dir, pages });
+  await staticAliases([['/old/guide/', '/new/']]).hooks['astro:build:done']({ dir: pathToFileURL(root + sep), pages });
   assert.deepEqual(pages, [{ pathname: 'new/' }]);
   const html = readFileSync(join(root, 'old/guide/index.html'), 'utf8');
   const href = new URL(html.match(/<a href="([^"]+)"/)[1], 'https://example.org/docs/old/guide/').href;
   assert.equal(href, 'https://example.org/docs/new/');
-  let destination;
+  let dest;
   runInNewContext(html.match(/<script>(.*?)<\/script>/)[1], {
     document: { querySelector: () => ({ href }) },
     location: {
       search: '?x=1&x=a%20b',
       hash: '#part',
       replace: (url) => {
-        destination = url;
+        dest = url;
       },
     },
   });
-  assert.equal(destination, href + '?x=1&x=a%20b#part');
+  assert.equal(dest, href + '?x=1&x=a%20b#part');
 });
 
 test('conflicting, repeated, chained and non-local aliases fail before writing', async (t) => {
@@ -64,7 +69,7 @@ test('conflicting, repeated, chained and non-local aliases fail before writing',
   assert.equal(readFileSync(join(root, 'occupied/index.html'), 'utf8'), 'original');
 });
 
-for (const [source, target] of [
+for (const [src, tgt] of [
   ['/404/', '/new/'],
   ['/500/', '/new/'],
   ['/file/', '/new/'],
@@ -82,7 +87,7 @@ for (const [source, target] of [
   ['/other/', '/dangling/'],
   ['/other/', '/missing/'],
 ]) {
-  test(`preflight rejects ${source} to ${target} before writing earlier aliases`, async (t) => {
+  test(`preflight rejects ${src} to ${tgt} before writing earlier aliases`, async (t) => {
     const root = mkdtempSync(join(tmpdir(), 'docs-preflight-'));
     t.after(() => rmSync(root, { recursive: true, force: true }));
     const output = join(root, 'output');
@@ -100,12 +105,13 @@ for (const [source, target] of [
     mkdirSync(join(output, 'index-link'));
     symlinkSync(join(outside, 'index.html'), join(output, 'index-link/index.html'), 'file');
     mkdirSync(join(output, 'index-dir/index.html'), { recursive: true });
-    const build = { dir: pathToFileURL(output + sep), pages: [{ pathname: 'new/' }, { pathname: target.slice(1) }] };
-    const hook = staticAliases([
-      ['/valid/', '/new/'],
-      [source, target],
-    ]).hooks['astro:build:done'];
-    await assert.rejects(hook(build), /Docs/);
+    await assert.rejects(
+      staticAliases([
+        ['/valid/', '/new/'],
+        [src, tgt],
+      ]).hooks['astro:build:done']({ dir: pathToFileURL(output + sep), pages: [{ pathname: 'new/' }, { pathname: tgt.slice(1) }] }),
+      /Docs/,
+    );
     assert.equal(existsSync(join(output, 'valid')), false);
     assert.equal(existsSync(join(output, 'other')), false);
     assert.equal(existsSync(join(outside, 'fresh')), false);

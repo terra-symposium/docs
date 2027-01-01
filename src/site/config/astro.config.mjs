@@ -677,7 +677,9 @@ export default defineConfig({
       ['/consumer/1-usage/4-validation', '/0-consumer/1-authoring/1-leaf'],
       ['/consumer/1-usage/0-syntax', '/0-consumer/1-authoring/2-blocks'],
       ['/consumer/1-usage/1-syntax', '/0-consumer/1-authoring/2-blocks'],
-      ...blockSectionIds.flatMap((id) => ['0-syntax', '1-syntax', '2-blocks'].map((p) => [`/consumer/1-usage/${p}/${id}`, `/0-consumer/1-authoring/2-blocks/#${id}`])),
+      ...blockSectionIds.flatMap((id) =>
+        ['0-syntax', '1-syntax', '2-blocks'].map((p) => [`/consumer/1-usage/${p}/${id}`, `/0-consumer/1-authoring/2-blocks/#${id === 'embeds-and-custom-blocks' ? 'embeds' : id}`]),
+      ),
       ['/consumer/0-configuration/1-component', '/0-consumer/0-installation/0-getting-started'],
       ['/consumer/0-configuration/1-configure', '/0-consumer/0-installation/0-getting-started'],
     ],

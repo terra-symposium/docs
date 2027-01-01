@@ -66,6 +66,14 @@ test('built Docs consumer serves its routes, bundles, search index, and copied a
     const reference = await readFile(join(output, '1-developer/1-components/2-blocks/08-images/index.html'), 'utf8');
     assert.match(reference, /href="\/preview\/0-consumer\/1-authoring\/2-blocks\/"/);
     assert.doesNotMatch(reference, /(?:href|src)="\/(?:0-consumer\/|1-developer\/|_docs\/assets\/)/);
+    const leaf = await readFile(join(output, '0-consumer/1-authoring/1-leaf/index.html'), 'utf8');
+    assert.match(leaf, /href="\/preview\/0-consumer\/1-authoring\/2-blocks\/#diagrams"/);
+    assert.doesNotMatch(leaf, /href="[^"]*\/#nodes"/);
+    for (const section of ['0-syntax', '1-syntax', '2-blocks']) {
+      const alias = await readFile(join(output, 'consumer/1-usage', section, 'embeds-and-custom-blocks/index.html'), 'utf8');
+      assert.match(alias, /href="\/preview\/0-consumer\/1-authoring\/2-blocks\/#embeds"/);
+      assert.doesNotMatch(alias, /href="[^"]*#embeds-and-custom-blocks"/);
+    }
     const quiz = await readFile(join(output, 'quiz-demo/index.html'), 'utf8');
     assert.match(quiz, /href="\/preview\/quiz-demo\/"/);
     assert.doesNotMatch(quiz, /href="\/quiz-demo\/"/);

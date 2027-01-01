@@ -114,6 +114,40 @@ test('site image rewriting handles HTML and table images while preserving remote
   );
 });
 
+// @terra-test-id docs.site.local-markdown.root-url
+test('root-relative raw Markdown routes are mounted without changing code or remote references', () => {
+  const src = [
+    '[Home](/)',
+    '[Section](/guide/#section)',
+    '[Mounted](/preview?x=1#anchor)',
+    '<a href="/guide/">Guide</a>',
+    '![Root](/assets/photo.png)',
+    '[External](//example.org/)',
+    '`[Literal](/guide/)`',
+    '``[Example](/guide/) with `code` ``',
+    '```md',
+    '[Block](/guide/)',
+    '```',
+  ].join('\n');
+  assert.equal(siteImageUrls(src, '/guide/page.md'), src);
+  assert.equal(
+    siteImageUrls(src, '/guide/page.md', '/preview/'),
+    [
+      '[Home](/preview/)',
+      '[Section](/preview/guide/#section)',
+      '[Mounted](/preview/?x=1#anchor)',
+      '<a href="/preview/guide/">Guide</a>',
+      '![Root](/preview/assets/photo.png)',
+      '[External](//example.org/)',
+      '`[Literal](/guide/)`',
+      '``[Example](/guide/) with `code` ``',
+      '```md',
+      '[Block](/guide/)',
+      '```',
+    ].join('\n'),
+  );
+});
+
 // @terra-test-id docs.site.local-markdown.download
 test('Markdown download creates a named Blob link and revokes its URL after cleanup', async () => {
   const events = [];

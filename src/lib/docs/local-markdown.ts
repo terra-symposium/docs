@@ -68,7 +68,23 @@ export function mdDownloadName(srcPath: string): string {
 }
 
 /**
- * Resolve relative images against the copied assets in a generated Docs site.
+ * Prefixes root-relative published URLs without duplicating the deployed base.
+ *
+ * @param val - Authored root-relative URL.
+ * @param base - Native Docs site deployment base.
+ * @returns The published site URL.
+ */
+// @terra-test-source docs.site.local-markdown.root-url
+export function prefixRootUrl(val: string, base: string): string {
+  if (!val.startsWith('/') || val.startsWith('//')) return val;
+  const prefix = base === '/' ? '' : `/${base.replace(HygieneRegex.REGEX_G_REGEX_35(), '')}`;
+  if (!prefix || val.startsWith(`${prefix}/`)) return val;
+  if (val === prefix || val.startsWith(`${prefix}?`) || val.startsWith(`${prefix}#`)) return `${prefix}/${val.slice(prefix.length)}`;
+  return `${prefix}${val}`;
+}
+
+/**
+ * Resolve authored root URLs and relative images against the generated Docs site.
  *
  * @param markdown - Markdown body containing image references.
  * @param srcPath - Path of the leaf relative to the Docs root.
@@ -97,6 +113,17 @@ export function siteImageUrls(markdown: string, srcPath: string, base = '/'): st
           if (/^(?:[a-z][a-z\d+.-]*:|\/\/|\/|#)/i.test(tgt)) return match;
           return `${opener}${base}_docs/assets/${new URL(tgt, srcUrl).pathname.slice(1)}${closer}`;
         };
+        if (base !== '/') {
+          line = line.replace(
+            /(`+)(.*?)\1(?!`)|(\[[^\]]*\]\()(\/(?!\/)[^\s)]*)([^)]*\))|(\b(?:href|src)=["'])(\/(?!\/)[^"']*)(["'])/g,
+            // @terra-test-source docs.site.local-markdown.root-url-replace
+            (match, code, _body, opener, tgt, closer, attr, attrTgt, quote) => {
+              if (code) return match;
+              if (attr) return `${attr}${prefixRootUrl(attrTgt, base)}${quote}`;
+              return `${opener}${prefixRootUrl(tgt, base)}${closer}`;
+            },
+          );
+        }
         if (/<img\b/i.test(line)) return line.replace(/(<img\b[^>]*\bsrc=["'])([^"']+)(["'])/gi, rewrite);
         if (/^\s*\|/.test(line)) {
           const cells = line.split('|');

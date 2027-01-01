@@ -968,6 +968,8 @@ export type DocsEditorBlockType = Exclude<DocsBlockType, 'accordion' | 'tabs'>;
 export type DocsBlockOpts = Partial<Record<DocsBlockType | 'inlineMath', boolean>> & {
   /** TSDoc-generated reference entries used by the Blocks authoring page. */
   blockGuidanceEntries?: Record<string, unknown>;
+  /** Native deployment prefix for generated guidance examples. */
+  basePath?: string;
 };
 
 /** Open record shape used while converting host blocks to and from Portable Text. */

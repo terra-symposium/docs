@@ -197,4 +197,4 @@ Keep authored guides under `docs/` aligned with current package behavior. Update
 
 ## License
 
-The package declares [Apache-2.0](LICENSE). Review third-party dependency and asset terms separately.
+The package declares [Apache-2.0](https://github.com/terra-symposium/docs/blob/main/LICENSE). Review third-party dependency and asset terms separately.

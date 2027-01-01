@@ -351,9 +351,11 @@ const markdown = quizDemoLeaf.markdown;
 /**
  * A package-safe interactive demo for the host-configurable leaf quiz flow.
  *
+ * @param base - Native site deployment base.
  * @return The published Docs workspace showing the deterministic, host-configured interactive quiz demo.
  */
-export function QuizDemo() {
+export function QuizDemo({ base = '/' }: { base?: string }) {
+  const path = `${base.replace(/\/$/, '')}/quiz-demo/`;
   return (
     <DocsSiteIsland
       title="Docs quiz demo"
@@ -371,7 +373,7 @@ export function QuizDemo() {
                 {
                   id: quizDemoLeaf.id,
                   title: quizDemoLeaf.title,
-                  href: '/quiz-demo/',
+                  href: path,
                   description: 'The routing leaf shared with the quiz browser tests.',
                 },
               ],
@@ -379,8 +381,10 @@ export function QuizDemo() {
           ],
         },
       ]}
-      currentPath="/quiz-demo/"
-      rootPath="/quiz-demo/"
+      currentPath={path}
+      rootPath={path}
+      homeHref={base}
+      searchBase={base}
       staticContent
       markdown={markdown}
       renderContent={<p className="leading-7">{markdown.split('\n\n', 1)[0] ?? markdown}</p>}
@@ -402,7 +406,6 @@ export function QuizDemo() {
             ),
           }),
       }}
-      searchBase="/"
     />
   );
 }

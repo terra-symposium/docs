@@ -5,6 +5,7 @@
     "bin/init.mjs",
     "scripts/audit-utils.mjs",
     "src/site/base-path-remark-plugin.mjs",
+    "src/site/legacy-redirects.mjs",
     "src/site/src/components/DocsSiteIsland.tsx",
     "src/site/src/components/DocsSiteSearch.tsx",
     "src/site/src/components/mdx.tsx",
@@ -385,31 +386,56 @@
       "id": "docs.authoring.callout.hue",
       "source": "src/components/docs/blocks/callout.tsx",
       "kind": "behavior",
-      "tests": [{ "id": "docs.authoring.callout.palette", "file": "tests/authoring/blocks.test.mjs" }]
+      "tests": [
+        {
+          "id": "docs.authoring.callout.palette",
+          "file": "tests/authoring/blocks.test.mjs"
+        }
+      ]
     },
     {
       "id": "docs.authoring.callout.hue-style",
       "source": "src/components/docs/blocks/callout.tsx",
       "kind": "behavior",
-      "tests": [{ "id": "docs.authoring.callout.palette", "file": "tests/authoring/blocks.test.mjs" }]
+      "tests": [
+        {
+          "id": "docs.authoring.callout.palette",
+          "file": "tests/authoring/blocks.test.mjs"
+        }
+      ]
     },
     {
       "id": "docs.authoring.callout.hue-style.filter",
       "source": "src/components/docs/blocks/callout.tsx",
       "kind": "behavior",
-      "tests": [{ "id": "docs.authoring.callout.palette", "file": "tests/authoring/blocks.test.mjs" }]
+      "tests": [
+        {
+          "id": "docs.authoring.callout.palette",
+          "file": "tests/authoring/blocks.test.mjs"
+        }
+      ]
     },
     {
       "id": "docs.authoring.callout.hue-style.map",
       "source": "src/components/docs/blocks/callout.tsx",
       "kind": "behavior",
-      "tests": [{ "id": "docs.authoring.callout.palette", "file": "tests/authoring/blocks.test.mjs" }]
+      "tests": [
+        {
+          "id": "docs.authoring.callout.palette",
+          "file": "tests/authoring/blocks.test.mjs"
+        }
+      ]
     },
     {
       "id": "docs.authoring.callout.variant",
       "source": "src/components/docs/blocks/callout.tsx",
       "kind": "behavior",
-      "tests": [{ "id": "docs.authoring.callout.palette", "file": "tests/authoring/blocks.test.mjs" }]
+      "tests": [
+        {
+          "id": "docs.authoring.callout.palette",
+          "file": "tests/authoring/blocks.test.mjs"
+        }
+      ]
     },
     {
       "id": "docs.authoring.callout.renderer",
@@ -8308,6 +8334,127 @@
         {
           "id": "docs.actual-hosted.table-cells-accessible",
           "file": "tests/actual-hosted/toolbar-interactions.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.local-markdown.root-url",
+      "source": "src/lib/docs/local-markdown.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.local-markdown.root-url",
+          "file": "tests/site/markdown.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.legacy-redirects.canonical",
+      "source": "src/site/legacy-redirects.mjs",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.legacy-redirects.canonical",
+          "file": "tests/site/legacy-redirects.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.legacy-redirects.flatten",
+      "source": "src/site/legacy-redirects.mjs",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.legacy-redirects.flatten",
+          "file": "tests/site/legacy-redirects.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.local-markdown.root-url-replace",
+      "source": "src/lib/docs/local-markdown.ts",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.local-markdown.root-url",
+          "file": "tests/site/markdown.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.legacy-redirects.filter-skill",
+      "source": "src/site/legacy-redirects.mjs",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.legacy-redirects.canonical",
+          "file": "tests/site/legacy-redirects.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.legacy-redirects.find-index",
+      "source": "src/site/legacy-redirects.mjs",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.legacy-redirects.canonical",
+          "file": "tests/site/legacy-redirects.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.legacy-redirects.route-name",
+      "source": "src/site/legacy-redirects.mjs",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.legacy-redirects.canonical",
+          "file": "tests/site/legacy-redirects.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.legacy-redirects.filter-404",
+      "source": "src/site/legacy-redirects.mjs",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.legacy-redirects.canonical",
+          "file": "tests/site/legacy-redirects.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.legacy-redirects.route-key",
+      "source": "src/site/legacy-redirects.mjs",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.legacy-redirects.flatten",
+          "file": "tests/site/legacy-redirects.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.legacy-redirects.alias-pair",
+      "source": "src/site/legacy-redirects.mjs",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.legacy-redirects.flatten",
+          "file": "tests/site/legacy-redirects.test.mjs"
+        }
+      ]
+    },
+    {
+      "id": "docs.site.legacy-redirects.hidden-segment",
+      "source": "src/site/legacy-redirects.mjs",
+      "kind": "behavior",
+      "tests": [
+        {
+          "id": "docs.site.legacy-redirects.canonical",
+          "file": "tests/site/legacy-redirects.test.mjs"
         }
       ]
     }

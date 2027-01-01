@@ -60,6 +60,15 @@ test('built Docs consumer serves its routes, bundles, search index, and copied a
 
     const html = await readFile(join(output, '0-consumer/1-authoring/2-blocks/index.html'), 'utf8');
     assert.match(html, /href="\/preview\/0-consumer\/1-authoring\/2-blocks\/"/);
+    // Generated examples and JSX-only guidance must also preserve the native deployment base.
+    assert.match(html, /src="\/preview\/_docs\/assets\/0-consumer\/1-authoring\/2-blocks\/_formatting\.png"/);
+    assert.doesNotMatch(html, /(?:href|src)="\/(?:0-consumer\/|_docs\/assets\/)/);
+    const reference = await readFile(join(output, '1-developer/1-components/2-blocks/08-images/index.html'), 'utf8');
+    assert.match(reference, /href="\/preview\/0-consumer\/1-authoring\/2-blocks\/"/);
+    assert.doesNotMatch(reference, /(?:href|src)="\/(?:0-consumer\/|1-developer\/|_docs\/assets\/)/);
+    const quiz = await readFile(join(output, 'quiz-demo/index.html'), 'utf8');
+    assert.match(quiz, /href="\/preview\/quiz-demo\/"/);
+    assert.doesNotMatch(quiz, /href="\/quiz-demo\/"/);
     const bundlePaths = [...new Set([...html.matchAll(/\/preview\/_astro\/[^"&<> ]+/g)].map((m) => m[0]))];
     assert.ok(
       bundlePaths.some((p) => p.endsWith('.js')),

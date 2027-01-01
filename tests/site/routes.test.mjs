@@ -112,6 +112,16 @@ test('non-root base rewriting prefixes Markdown and MDX asset URLs without dupli
       { type: 'mdxJsxAttribute', name: 'src', value: '/preview/assets/already.png' },
       { type: 'mdxJsxAttribute', name: 'href', value: 'https://example.com/guide' },
       {
+        type: 'mdxJsxFlowElement',
+        name: 'a',
+        attributes: [
+          { type: 'mdxJsxAttribute', name: 'href', value: '/guide/start/' },
+          { type: 'mdxJsxAttribute', name: 'src', value: '/preview?mode=1#anchor' },
+          { type: 'mdxJsxAttribute', name: 'href', value: { type: 'mdxJsxAttributeValueExpression', value: `'/untouched/'` } },
+        ],
+        children: [{ type: 'mdxJsxTextElement', name: 'img', attributes: [{ type: 'mdxJsxAttribute', name: 'src', value: '/assets/diagram.svg' }], children: [] }],
+      },
+      {
         type: 'paragraph',
         children: [
           { type: 'link', url: '//cdn.example.com/guide' },
@@ -137,8 +147,13 @@ test('non-root base rewriting prefixes Markdown and MDX asset URLs without dupli
       '/preview/assets/already.png',
       'https://example.com/guide',
       undefined,
+      undefined,
     ],
   );
+  assert.equal(tree.children.at(-2).attributes[0].value, '/preview/guide/start/');
+  assert.equal(tree.children.at(-2).attributes[1].value, '/preview/?mode=1#anchor');
+  assert.equal(tree.children.at(-2).attributes[2].value.value, `'/untouched/'`);
+  assert.equal(tree.children.at(-2).children[0].attributes[0].value, '/preview/assets/diagram.svg');
   assert.deepEqual(
     tree.children.at(-1).children.map((n) => n.url),
     ['//cdn.example.com/guide', '#section', 'relative/guide', 42],

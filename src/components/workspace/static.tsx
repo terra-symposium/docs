@@ -319,6 +319,7 @@ export function DocsStaticWorkspace({
   const mdSrc = edited?.markdown.trim() ? srcBody : md.trim() ? md : Array.isArray(content) ? docsValToMd(content as Parameters<typeof docsValToMd>[0]) : '';
   const editedPreview = srcPath ? siteImageUrls(srcBody, srcPath, rootPath) : srcBody;
   const markdownOpts = {
+    basePath: rootPath,
     ...(blockGuidanceEntries ? { blockGuidanceEntries } : {}),
   };
   const contentSlot =

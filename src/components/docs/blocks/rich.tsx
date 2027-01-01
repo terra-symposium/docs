@@ -198,7 +198,7 @@ export function DocsRichBlock({ block: b, options: opts }: { block: RichBlock; o
     case 'blockGuidance': {
       const entry = opts?.blockGuidanceEntries?.[text(b.id)];
       return entry && typeof entry === 'object' ? (
-        <BlockGuidance entry={entry as Parameters<typeof BlockGuidance>[0]['entry']} />
+        <BlockGuidance entry={entry as Parameters<typeof BlockGuidance>[0]['entry']} base={opts?.basePath ?? '/'} />
       ) : (
         <p role="alert">No generated block guidance is available for “{text(b.id)}”.</p>
       );

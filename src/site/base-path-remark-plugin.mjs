@@ -26,7 +26,7 @@ HELPERS
 function addBasePath(val, base) {
   if (typeof val !== 'string' || !val.startsWith('/') || val.startsWith('//') || base === '/') return val;
   const basePath = `/${base.replace(HygieneRegex.REGEX_G_REGEX_35(), '')}`;
-  if (val === basePath) return `${basePath}/`;
+  if (val === basePath || val.startsWith(`${basePath}?`) || val.startsWith(`${basePath}#`)) return `${basePath}/${val.slice(basePath.length)}`;
   if (val.startsWith(`${basePath}/`)) return val;
   return `${basePath}${val}`;
 }
@@ -70,6 +70,7 @@ export function basePathRemarkPlugin({ base }) {
         if (['link', 'image', 'definition'].includes(node.type) && typeof node.url === 'string') node.url = addBasePath(node.url, base);
         if (node.type === 'html' && typeof node.value === 'string') node.value = addBaseToHtml(node.value, base);
         if (node.type === 'mdxJsxAttribute' && ['href', 'src'].includes(node.name) && typeof node.value === 'string') node.value = addBasePath(node.value, base);
+        for (const attr of node.attributes ?? []) visit(attr);
         for (const child of node.children ?? []) visit(child);
       };
       visit(tree);

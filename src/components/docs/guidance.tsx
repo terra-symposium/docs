@@ -7,6 +7,9 @@
 IMPORTS
 //////////////////////////////////////////////////*/
 
+// API
+import { prefixRootUrl, siteImageUrls } from '../../lib/docs/local-markdown.js';
+
 // COMPONENTS
 import { DocsMd } from './view.js';
 import { DocsRichBlock } from './blocks/index.js';
@@ -96,6 +99,7 @@ COMPONENTS
 /**
  * Shows one block's reader purpose, render/source example, and three expandable guidance areas.
  *
+ * @param base - Native deployment prefix for generated links and assets.
  * @param entry Generated fields for one block, sourced from its implementation TSDoc.
  *
  * @returns The reader purpose, example tabs, and Do, Do not, and insertion accordions.
@@ -119,7 +123,7 @@ COMPONENTS
  * @docsRenderedExample
  * The page is built from the block's source TSDoc and generated demo data.
  */
-export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Element {
+export function BlockGuidance({ entry, base = '/' }: { entry: BlockGuidanceEntry; base?: string }): JSX.Element {
   // hygiene-ignore single-use -- Keep the three guidance groups named and ordered before rendering their accordion items.
   const guidance = [
     { id: 'do', title: '✅ Do', items: entry.dos },
@@ -157,7 +161,7 @@ export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Ele
                 </CardHeader>
                 <CardContent>
                   <CardDescription>
-                    <DocsMd markdown={entry.renderedExample} />
+                    <DocsMd markdown={siteImageUrls(entry.renderedExample, 'index.md', base)} />
                   </CardDescription>
                 </CardContent>
               </Card>
@@ -182,16 +186,16 @@ export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Ele
                   ]}
                   edges={[{ id: 'save', source: 'source', target: 'host' }]}
                 />
-                <DocsMd markdown={entry.renderedExample} />
+                <DocsMd markdown={siteImageUrls(entry.renderedExample, 'index.md', base)} />
               </>
             ) : /* @terra-test-source docs.block-guidance.render-embed */ entry.renderKind === 'embed' ? (
               <>
-                <DocsMd markdown={entry.renderedExample} />
+                <DocsMd markdown={siteImageUrls(entry.renderedExample, 'index.md', base)} />
                 <DocsRichBlock
                   block={
                     {
                       _type: 'embed',
-                      src: '/0-consumer/1-authoring/0-tree/',
+                      src: prefixRootUrl('/0-consumer/1-authoring/0-tree/', base),
                       title: 'Tree',
                     } as RichBlock
                   }
@@ -199,16 +203,16 @@ export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Ele
               </>
             ) : /* @terra-test-source docs.block-guidance.render-quiz */ entry.renderKind === 'quiz' ? (
               <>
-                <DocsMd markdown={entry.renderedExample} />
+                <DocsMd markdown={siteImageUrls(entry.renderedExample, 'index.md', base)} />
                 <DocsRichBlock block={{ _type: 'quiz' } as RichBlock} />
               </>
             ) : /* @terra-test-source docs.block-guidance.render-tsdocs */ entry.renderKind === 'tsdocs' ? (
               <>
-                <DocsMd markdown={entry.renderedExample} />
+                <DocsMd markdown={siteImageUrls(entry.renderedExample, 'index.md', base)} />
                 <DocsRichBlock block={{ _type: 'tsDocs', scope: '@terra-symposium/docs' } as RichBlock} />
               </>
             ) : (
-              <DocsMd markdown={entry.renderedExample} />
+              <DocsMd markdown={siteImageUrls(entry.renderedExample, 'index.md', base)} />
             )}
           </TabsContent>
           <TabsContent value="code" className={examplePanelClassName}>
@@ -249,7 +253,7 @@ export function BlockGuidance({ entry }: { entry: BlockGuidanceEntry }): JSX.Ele
                     {entry.editorImages.map(
                       // @terra-test-source docs.block-guidance.editor-images
                       (img) => (
-                        <img key={img.src} src={img.src} alt={img.alt} />
+                        <img key={img.src} src={prefixRootUrl(img.src, base)} alt={img.alt} />
                       ),
                     )}
                   </div>

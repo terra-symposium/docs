@@ -9,6 +9,7 @@ IMPORTS
 
 // API
 import blockApi from '../../../../dist/cache/blocks-api.json';
+import { siteImageUrls } from '../../../lib/docs/local-markdown.js';
 
 // COMPONENTS
 import * as HygieneRegex from '../../../lib/regex.mjs';
@@ -52,6 +53,7 @@ COMPONENTS
  */
 export function BlockReference({ block }: { block: keyof typeof blockApi }): JSX.Element {
   const reference = blockApi[block];
+  const base = import.meta.env.BASE_URL;
   const [direction, setDirection] = React.useState('LR');
   const [height, setHeight] = React.useState(220);
   const demo = 'demo' in reference && reference.demo && typeof reference.demo === 'object' ? { ...reference.demo, direction, height } : undefined;
@@ -142,7 +144,7 @@ export function BlockReference({ block }: { block: keyof typeof blockApi }): JSX
           <Alert variant="primary-tonal" role="note">
             <p className="mb-1 font-medium leading-none tracking-tight">Rendered example</p>
             <div className="prose docs-block-stack">
-              <DocsMd markdown={reference.renderedExample} />
+              <DocsMd markdown={siteImageUrls(reference.renderedExample, 'index.md', base)} />
             </div>
           </Alert>
         )}
@@ -190,7 +192,7 @@ export function BlockReference({ block }: { block: keyof typeof blockApi }): JSX
         </Tabs>
       </div>
 
-      <DocsMd markdown={sections.implementation} />
+      <DocsMd markdown={siteImageUrls(sections.implementation, 'index.md', base)} />
     </div>
   );
 }

@@ -42,6 +42,7 @@ const docsManifest = JSON.parse(readFileSync(resolve(packageRoot, 'package.json'
 const projectRoot = process.env.DOCS_ROOT ?? process.cwd();
 const site = process.env.DOCS_SITE;
 const base = process.env.DOCS_BASE ?? '/';
+const baseWithoutTrailingSlash = base.replace(/\/$/, '');
 const consumerProject = createConsumerProject(projectRoot, process.env.DOCS_PACKAGE_ROOT ?? '.');
 const consumerRoot = consumerProject.root;
 const projectManifest = consumerProject.manifest;
@@ -52,7 +53,6 @@ const readmeSrc = readmeAsIndex ? readFileSync(resolve(projectRoot, 'README.md')
 // hygiene-ignore single-use -- Keep the explicit Docs block allowlist separate from its validation loop.
 const blockSectionIds = [
   'frontmatter',
-  'prose',
   'lists-and-links',
   'code',
   'tables',
@@ -470,12 +470,16 @@ export default defineConfig({
   devToolbar: { enabled: false },
   build: { format: 'directory' },
   redirects: Object.fromEntries([
+    ...['/developer/component/blocks', '/1-developer/1-component', '/1-developer/1-component/1-api-reference', '/1-developer/3-component/1-api-reference'].map((from) => [
+      from,
+      baseWithoutTrailingSlash + migratedDeveloperDest('/1-developer/0-components/1-api-reference') + '/',
+    ]),
+    ...['0-syntax', '1-syntax', '2-blocks'].map((section) => [`/consumer/1-usage/${section}/prose`, `${baseWithoutTrailingSlash}/0-consumer/1-authoring/2-blocks/#prose-and-headings`]),
     ...Object.entries({
       '3-component/0-host-integration': '0-components/0-applications',
       '1-components/2-markdown': '1-components/1-editor',
       '1-components/5-export-dialog': '1-components/0-workspace',
       '1-components/6-site-layout': '1-components/0-workspace',
-      '3-component/1-api-reference': '0-components/1-api-reference',
       '3-component/2-styling': '3-styles/0-styling',
       '3-component/3-technical-review': '0-components/0-applications',
       '4-fixture/0-fixtures': '1-components/3-blocks',
@@ -554,7 +558,6 @@ export default defineConfig({
       [`/1-developer/6-maintenance/${l}`, `/1-developer/2-maintenance/${l}`],
     ]),
     ['/1-developer/6-maintenance/3-readme/0-readme-template', '/1-developer/2-maintenance/3-readme/0-readme-template'],
-    ['/1-developer/6-maintenance/3-readme/SKILL', '/1-developer/2-maintenance/3-readme/SKILL'],
     ['/1-developer/3-verification/0-fixtures', '/1-developer/1-components/3-blocks'],
     ['/1-developer/3-verification/6-tests-and-harnesses', '/#checks'],
     ['/1-developer/2-blocks/00-choose-a-block', '/1-developer/1-components/3-blocks'],
@@ -585,7 +588,6 @@ export default defineConfig({
     ['/developer/agent-tooling/skill-authoring', '/1-developer/2-maintenance/1-skill-authoring'],
     ['/developer/agent-tooling/tree-hygiene', '/1-developer/2-maintenance/2-tree-hygiene'],
     ['/developer/agent-tooling/tree-hygiene-guide', '/1-developer/2-maintenance/4-tree-hygiene-guide'],
-    ['/developer/component/blocks', '/1-developer/0-components/1-api-reference'],
     ['/developer/component/host-integration', '/1-developer/0-components/0-applications'],
     ['/developer/component/styling', '/1-developer/3-styles/0-styling'],
     ['/developer/fixture/all-blocks', '/1-developer/1-components/3-blocks'],
@@ -604,7 +606,6 @@ export default defineConfig({
     ['/1-developer/2-lifecycle/3-content-migration', '/#content-migration'],
     ['/developer/scripts', '/#checks'],
     ['/1-developer/0-agent-tooling', '/1-developer/2-maintenance/1-skill-authoring'],
-    ['/1-developer/1-component', '/1-developer/0-components/1-api-reference'],
     ['/1-developer/2-fixture', '/1-developer/1-components/3-blocks'],
     ['/1-developer/3-agent-tooling', '/1-developer/2-maintenance/1-skill-authoring'],
     ['/1-developer/0-repository/01-root-files', '/#repo'],
@@ -628,7 +629,6 @@ export default defineConfig({
     ['/1-developer/0-repository/3-lifecycle/2-release-and-upgrades', '/#release-and-upgrades'],
     ['/1-developer/0-repository/3-lifecycle/3-content-migration', '/#content-migration'],
     ['/1-developer/1-component/0-host-integration', '/1-developer/0-components/0-applications'],
-    ['/1-developer/1-component/1-api-reference', '/1-developer/0-components/1-api-reference'],
     ['/1-developer/1-component/2-styling', '/1-developer/3-styles/0-styling'],
     ['/1-developer/2-fixture/0-fixtures', '/1-developer/1-components/3-blocks'],
     ['/1-developer/2-fixture/1-all-blocks', '/1-developer/1-components/3-blocks'],

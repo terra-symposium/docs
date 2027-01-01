@@ -184,6 +184,7 @@
       "src/site/config/astro.config.mjs",
       "tests/actual-hosted/actual-runtime.mjs",
       "tests/actual-hosted/run.mjs",
+      "tests/release/check-published-version.test.mjs",
       "tests/scripts/reporting.mjs",
       "tests/scripts/run-browser.mjs",
       "tests/site/astro-config-runtime.test.mjs",

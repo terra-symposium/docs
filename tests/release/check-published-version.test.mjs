@@ -1,16 +1,36 @@
+/**
+ * tests/release/check-published-version.test.mjs
+ *
+ * Verify exact-version publication checks and every fail-closed workflow output with local synthetic npm stubs.
+ */
+
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import assert from 'node:assert/strict';
 import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
+import os from 'node:os';
+import path from 'node:path';
 
-const checker = new URL('../../scripts/release/check-published-version.mjs', import.meta.url);
-
+/**
+ * Run the checker with a temporary local npm stub and synthetic process results.
+ *
+ * @param status Synthetic npm process status.
+ * @param stdout Synthetic npm output.
+ * @param signal Optional synthetic termination signal.
+ * @param packageName Package name passed to the checker.
+ * @param version Package version passed to the checker.
+ *
+ * @returns The child process result.
+ */
 async function runChecker({ status, stdout, signal, packageName = '@terra-symposium/docs', version = '0.8.3' }) {
-  const directory = await mkdtemp(path.join(os.tmpdir(), 'npm-version-check-'));
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'npm-version-check-'));
   try {
-    const npmPath = path.join(directory, 'npm');
+    const npmPath = path.join(dir, 'npm');
     await writeFile(
       npmPath,
       `#!/bin/sh
@@ -23,18 +43,18 @@ exit "$TEST_NPM_STATUS"
     );
     await chmod(npmPath, 0o755);
 
-    return spawnSync(process.execPath, [checker.pathname, packageName, version], {
+    return spawnSync(process.execPath, [new URL('../../scripts/release/check-published-version.mjs', import.meta.url).pathname, packageName, version], {
       encoding: 'utf8',
       env: {
         ...process.env,
-        PATH: `${directory}${path.delimiter}${process.env.PATH}`,
+        PATH: `${dir}${path.delimiter}${process.env.PATH}`,
         TEST_NPM_STATUS: String(status),
         TEST_NPM_SIGNAL: signal ?? '',
         TEST_NPM_STDOUT: stdout,
       },
     });
   } finally {
-    await rm(directory, { recursive: true, force: true });
+    await rm(dir, { recursive: true, force: true });
   }
 }
 
@@ -77,7 +97,9 @@ test('fails closed on malformed JSON and unexpected successful output', async ()
 });
 
 test('preserves the workflow true/false output contract', async () => {
+  // hygiene-ignore single-use -- Keep the separately awaited published and unpublished child results explicit for this output-contract test.
   const published = await runChecker({ status: 0, stdout: '"0.8.3"\n' });
+  // hygiene-ignore single-use -- Keep the separately awaited published and unpublished child results explicit for this output-contract test.
   const unpublished = await runChecker({
     status: 1,
     stdout: JSON.stringify({ error: { code: 'E404', summary: 'No match found for version 0.8.3' } }),
@@ -88,15 +110,14 @@ test('preserves the workflow true/false output contract', async () => {
 
 test('all eight downstream workflow steps require the exact false output', async () => {
   const { readFile } = await import('node:fs/promises');
-  const YAML = await import('yaml');
-  const workflow = YAML.parse(await readFile(new URL('../../.github/workflows/publish.yml', import.meta.url), 'utf8'));
-  const commands = new Map([
+  const workflow = (await import('yaml')).parse(await readFile(new URL('../../.github/workflows/publish.yml', import.meta.url), 'utf8'));
+  const releaseCmdGroups = new Map([
     ['release', ['pnpm install --frozen-lockfile', 'pnpm run build', 'pnpm run hygiene:all', 'npm publish']],
     ['release-skills', ['pnpm install --frozen-lockfile', 'pnpm --filter @terra-symposium/skills test', 'pnpm --filter @terra-symposium/skills build', 'npm publish']],
   ]);
 
-  for (const [jobName, releaseCommands] of commands) {
-    const steps = workflow.jobs[jobName].steps.filter((step) => releaseCommands.some((command) => step.run?.includes(command)));
+  for (const [jobName, releaseCmds] of releaseCmdGroups) {
+    const steps = workflow.jobs[jobName].steps.filter((step) => releaseCmds.some((requiredCmd) => step.run?.includes(requiredCmd)));
     assert.equal(steps.length, 4, jobName + ' has four guarded steps');
     assert.ok(
       steps.every((step) => step.if === "steps.version.outputs.published == 'false'"),
@@ -104,8 +125,7 @@ test('all eight downstream workflow steps require the exact false output', async
     );
 
     for (const output of ['true', 'false', '', 'unknown']) {
-      const selected = steps.filter(() => output === 'false');
-      assert.equal(selected.length, output === 'false' ? 4 : 0, jobName + ', output=' + output);
+      assert.equal(steps.filter(() => output === 'false').length, output === 'false' ? 4 : 0, jobName + ', output=' + output);
     }
   }
 });
@@ -142,8 +162,7 @@ test('auth, network, server, package 404, and malformed outputs fail closed', as
     'not JSON',
     '"0.8.2"',
   ]) {
-    const status = output === '"0.8.2"' ? 0 : 1;
-    const result = await runChecker({ status, stdout: output });
+    const result = await runChecker({ status: output === '"0.8.2"' ? 0 : 1, stdout: output });
     assert.equal(result.status, 1);
     assert.equal(result.stdout, '');
   }

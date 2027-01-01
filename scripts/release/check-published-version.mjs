@@ -1,5 +1,15 @@
 #!/usr/bin/env node
+/**
+ * scripts/release/check-published-version.mjs
+ *
+ * Check an exact package version through npm and fail closed for every response except its exact E404.
+ */
 
+/*//////////////////////////////////////////////////
+IMPORTS
+//////////////////////////////////////////////////*/
+
+// API
 import { spawnSync } from 'node:child_process';
 import console from 'node:console';
 import process from 'node:process';
@@ -41,10 +51,9 @@ if (result.status === 0) {
   process.exit(1);
 }
 
-const missingVersionSummary = `No match found for version ${version}`;
 const detail = response?.error;
 
-if (result.status === 1 && result.signal === null && detail?.code === 'E404' && detail.summary === missingVersionSummary) {
+if (result.status === 1 && result.signal === null && detail?.code === 'E404' && detail.summary === `No match found for version ${version}`) {
   console.log('false');
   process.exit(0);
 }

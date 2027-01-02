@@ -28,7 +28,7 @@ The transfer initializes the destination; it does not change which source the si
 ```tsx
 const [value, setValue] = useState<DocsValue>(initialValue);
 
-<Docs mode="edit" value={value} onChange={setValue} />;
+<DocsEditor mode="edit" value={value} onChange={setValue} />;
 ```
 
 Do not save on every keystroke. Let the host load a draft, save it with a revision check, and publish it explicitly. The host adapter contract is:
